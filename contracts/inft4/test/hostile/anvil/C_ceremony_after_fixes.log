@@ -1,0 +1,64 @@
+deployer=0x06884b215DE85bE18f99a04d05108524Edc88d82 oracle=0xF47e7C427Edc849bF2028BCbc7D38053CaD140E1 hostile=0x8897866678C67D529F6B1ffF49E2020Fd68fa6e5 hardhat#10=0xBcd4042DE499D14e55001CcbB24a551F3b954096
+
+=== 1  hostile factory bootstrap + salt front-run (probe) ===
+factory placed by a hostile account at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+hostile copy of the salt landed at 0x92db71D66Cb02F01a1E5E8A4e1B4365Bb3AE10A2; the deployer's address 0x09D189cfA7586775dC7720D2A6354626d222e056 is still empty: 0x
+
+=== 2  C14  OVERLORD = hardhat #10 (published key) on a non-local chain id ===
+    ├─ [0] console::log("stage 0 PREFLIGHT  chainid:", 8453) [staticcall]
+    └─ ← [Revert] revert: DeployINFT4: a privileged address is a public test account (anvil/hardhat mnemonic) on a non-local chain. Its key is published. Set real addresses, or set ALLOW_PUBLIC_TEST_KEYS=1 to accept that deliberately.
+  stage 0 PREFLIGHT  chainid: 8453
+Error: script failed: revert: DeployINFT4: a privileged address is a public test account (anvil/hardhat mnemonic) on a non-local chain. Its key is published. Set real addresses, or set ALLOW_PUBLIC_TEST_KEYS=1 to accept that deliberately.
+PROBE: refused (no receipt)
+
+=== 3  C13  ORACLE = deployer: what the receipt says vs what the chain says ===
+factory placed by a hostile account at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+    └─ ← [Revert] revert: DeployINFT4: ORACLE is the deployer's or the OVERLORD's own key - the oracle must be a separate signer
+Error: script failed: revert: DeployINFT4: ORACLE is the deployer's or the OVERLORD's own key - the oracle must be a separate signer
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'deployments/8453/hostile-C13.json'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'deployments/8453/hostile-C13.json'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'deployments/8453/hostile-C13.json'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'deployments/8453/hostile-C13.json'
+receipt: deployer_holds_none= custody=
+error: invalid value 'oracle()(address)' for '[TO]': odd number of digits
+
+For more information, try '--help'.
+error: invalid value 'treasury()(address)' for '[TO]': odd number of digits
+
+For more information, try '--help'.
+error: invalid value 'feeRecipient()(address)' for '[TO]': odd number of digits
+
+For more information, try '--help'.
+chain:   oracle()= treasury()= feeRecipient()=
+error: invalid value 'hasRole(bytes32,address)(bool)' for '[TO]': invalid string length
+
+For more information, try '--help'.
+chain:   deployer holds ORACLE_ROLE: 
+FINDING C13 if the three addresses above equal deployer=0x06884b215DE85bE18f99a04d05108524Edc88d82
+
+=== 5  C17  the same run again: refused at stage 1, no resume path ===
+Error: script failed: revert: DeployINFT4: ORACLE is the deployer's or the OVERLORD's own key - the oracle must be a separate signer
+
+=== 4  C23  dry run (no --broadcast): a receipt is written anyway ===
+factory placed by a hostile account at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+receipt: handoff_done=True deployer_holds_none=True iNFT_7857=0x09D189cfA7586775dC7720D2A6354626d222e056
+chain:   code at iNFT_7857: '0x' (0x = nothing deployed)
+receipt broadcast=False  (since 2026-11-28 a dry run says broadcast=False)
+FINDING C23 (before 2026-11-28): a simulation wrote a custody receipt for contracts that do not exist
+
+=== 6  C24  a reorg drops the handoff after the receipt was written ===
+factory placed by a hostile account at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+ceremony mined blocks 2..20; receipt custody=handed-off
+reorg method: anvil_reorg; head now 20
+chain after reorg: deployer admin=true overlord admin=false
+receipt still says: deployer_holds_none=True
+receipt broadcast=True oracle=0xF47e7C427Edc849bF2028BCbc7D38053CaD140E1 treasury=0x8897866678C67D529F6B1ffF49E2020Fd68fa6e5 feeRecipient=0x8897866678C67D529F6B1ffF49E2020Fd68fa6e5
+done

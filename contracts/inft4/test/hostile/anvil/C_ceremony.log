@@ -1,0 +1,50 @@
+deployer=0x06884b215DE85bE18f99a04d05108524Edc88d82 oracle=0xF47e7C427Edc849bF2028BCbc7D38053CaD140E1 hostile=0x8897866678C67D529F6B1ffF49E2020Fd68fa6e5 hardhat#10=0xBcd4042DE499D14e55001CcbB24a551F3b954096
+
+=== 1  hostile factory bootstrap + salt front-run (probe) ===
+factory placed by a hostile account at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+hostile copy of the salt landed at 0x92db71D66Cb02F01a1E5E8A4e1B4365Bb3AE10A2; the deployer's address 0x09D189cfA7586775dC7720D2A6354626d222e056 is still empty: 0x
+
+=== 2  C14  OVERLORD = hardhat #10 (published key) on a non-local chain id ===
+  stage 0 PREFLIGHT  chainid: 8453
+  stage 6 HANDOFF    roles moved to: 0xBcd4042DE499D14e55001CcbB24a551F3b954096
+  stage 6 HANDOFF    roles moved to: 0xBcd4042DE499D14e55001CcbB24a551F3b954096
+  stage 6 HANDOFF    roles moved to: 0xBcd4042DE499D14e55001CcbB24a551F3b954096
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 8 LEDGER     receipt: deployments/8453/hostile-C14.json
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+receipt custody: handed-off; allow_public_test_keys flag present: 0
+FINDING C14: anyone with the published hardhat #10 key paused the suite: paused()=true, hostile is admin: true
+
+=== 3  C13  ORACLE = deployer: what the receipt says vs what the chain says ===
+factory placed by a hostile account at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+  stage 6 HANDOFF    roles moved to: 0x8897866678C67D529F6B1ffF49E2020Fd68fa6e5
+  stage 6 HANDOFF    roles moved to: 0x8897866678C67D529F6B1ffF49E2020Fd68fa6e5
+  stage 6 HANDOFF    roles moved to: 0x8897866678C67D529F6B1ffF49E2020Fd68fa6e5
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 8 LEDGER     receipt: deployments/8453/hostile-C13.json
+receipt: deployer_holds_none=True custody=handed-off
+chain:   oracle()=0x06884b215DE85bE18f99a04d05108524Edc88d82 treasury()=0x06884b215DE85bE18f99a04d05108524Edc88d82 feeRecipient()=0x06884b215DE85bE18f99a04d05108524Edc88d82
+chain:   deployer holds ORACLE_ROLE: true
+FINDING C13 if the three addresses above equal deployer=0x06884b215DE85bE18f99a04d05108524Edc88d82
+
+=== 5  C17  the same run again: refused at stage 1, no resume path ===
+    └─ ← [Revert] revert: DeployOps: predicted address already occupied - this deployer has used this salt on this chain
+Error: script failed: revert: DeployOps: predicted address already occupied - this deployer has used this salt on this chain
+
+=== 4  C23  dry run (no --broadcast): a receipt is written anyway ===
+factory placed by a hostile account at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+receipt: handoff_done=True deployer_holds_none=True iNFT_7857=0x09D189cfA7586775dC7720D2A6354626d222e056
+chain:   code at iNFT_7857: '0x' (0x = nothing deployed)
+FINDING C23: a simulation wrote a custody receipt for contracts that do not exist
+
+=== 6  C24  a reorg drops the handoff after the receipt was written ===
+factory placed by a hostile account at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+ceremony mined blocks 2..20; receipt custody=handed-off
+reorg method: anvil_reorg; head now 20
+chain after reorg: deployer admin=true overlord admin=false
+receipt still says: deployer_holds_none=True
+done

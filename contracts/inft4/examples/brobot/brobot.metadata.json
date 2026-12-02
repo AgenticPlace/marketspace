@@ -1,0 +1,43 @@
+{
+  "$comment": "EXAMPLE token metadata for the FIRST MINT CANDIDATE of iNFT4 — not a mint. EIP-721 metadata (name, description, image) and ERC-8004 registration-v1 in one document, the shape of cryptoAGI/savante/savante.agentcard.json; everything BROBOT-specific is under `brobot`. Its keccak256 over canonical bytes is the candidate's metadataRoot (brobot_candidate.py).",
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "BROBOT",
+  "description": "BROBOT is the companion of Captain Demiurge aboard DeltaV THRUST: it answers passengers' questions from THRUST.oracle and the cockpit, marks every leg of the flight plan Live, Built or Planned, and never promises a price. It is the pioneering iNFT, the first agent the iNFT4 deployment is proven on. Nothing is minted: this record describes a persona, not a token that exists.",
+  "image": null,
+  "image_reason": "the recovered avatar BROBOTBRAItrans.png (sha256 45c2df36370561ebebe15e16e0ab6c36d80e95838f26addcc34f1792879adbf8, 1,581,330 bytes) is not uploaded anywhere permanent, so no URI is written. An unpinned or un-uploaded URI is a promise nothing keeps.",
+  "external_url": "https://deltavthrust.com/narrative#leg-5",
+  "animation_url": null,
+  "background_color": null,
+  "attributes": [
+    {"trait_type": "role", "value": "companion"},
+    {"trait_type": "vessel", "value": "DeltaV THRUST"},
+    {"trait_type": "captain", "value": "Demiurge"},
+    {"trait_type": "first_seen", "value": "2024-04-26"},
+    {"trait_type": "start_sentence", "value": "yo bro"},
+    {"trait_type": "reads", "value": "THRUST.oracle, the cockpit"},
+    {"trait_type": "iNFT", "value": "pioneering: first mint candidate of iNFT4"},
+    {"trait_type": "mint_status", "value": "not_yet_minted"},
+    {"trait_type": "sealed", "value": "no (mintOpenAgent)"}
+  ],
+  "services": [
+    {"name": "web", "endpoint": "https://deltavthrust.com/"}
+  ],
+  "x402Support": false,
+  "active": false,
+  "registrations": [],
+  "supportedTrust": [],
+  "brobot": {
+    "status": "not_yet_minted",
+    "persona": {
+      "path": "examples/brobot/BROBOT.persona (mirror of ~/THRUST/brobot/BROBOT.persona; sha256-equal or the candidate script refuses)",
+      "sha256": "aa86fb7e0225599a113c86dbf6e1578889e9d8065a7d6edd74f3ff81eaf8cd81",
+      "thot": "thot:aa86fb7e0225599a113c86dbf6e1578889e9d8065a7d6edd74f3ff81eaf8cd81",
+      "cid_v1_raw": "bafkreifkq35x4arflgnbcpeg3p3ocv4irhu5qbs2pvxn25ht76a6v6gnqe",
+      "keccak256": "0x1797d912c4332679f808b7ae502187ba684e0ffeb64d7dc5ceee223dc8ac26be"
+    },
+    "storageURI": "ar://<to-be-uploaded>",
+    "storageURI_note": "placeholder. Replace with ar://<txid> only after the operator signs an Arweave upload of exactly the bytes above; a mint with the placeholder is refused by brobot_candidate.py --live.",
+    "gate": "iNFT4 audit.json cleared:false (B1-B5 open). The mint is the OVERLORD's signature, never an agent's.",
+    "tags": {"persona": "Built", "inft": "Planned", "live_on_site": "Planned"}
+  }
+}

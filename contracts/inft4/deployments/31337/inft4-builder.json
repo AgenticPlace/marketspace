@@ -1,0 +1,18 @@
+{
+  "Agency": "0x79eEd7d80513A6C9378490ee80A35B84834E415a",
+  "THOT_v1": "0xb87b83C24E4836216540D58d525106707ef41048",
+  "addressing": "create3d",
+  "chainId": 31337,
+  "create3dFactory": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+  "custody": "overlord-direct",
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "deployer_holds_none": false,
+  "handoff_done": false,
+  "iNFT_7857": "0x0c293fcd067f67BAe179279541a5478e0929Df83",
+  "iNFT_runtimeHash": "0x6373d4ea29675f39ff416a6c03a8e0d1e4ce63dc495d76c753f8d2e6aa7efb8d",
+  "overlord": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "salt_Agency": "deltaverse.agency.inft4.v1",
+  "salt_THOT_v1": "deltaverse.thot.pisd1vol",
+  "salt_iNFT_7857": "deltaverse.inft7857.pisfuu8j",
+  "simulatedAtBlock": 0
+}

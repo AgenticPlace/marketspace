@@ -1,0 +1,576 @@
+{
+  "$schema": "https://deltaverse.pythai.net/schema/contract-audit.v1.json",
+  "subject": "iNFT4",
+  "title": "iNFT_7857 · THOT_v1 · Agency · Fee — the deployable suite",
+  "repo": "/home/hacker/DeltaVerse/deploy/iNFT4",
+  "reviewed": "2026-11-27",
+  "reviewer": "mindX (machine review) — NOT an independent audit",
+  "standard": "cypherpunk2048 — audited by compiling and executing, never by reading alone",
+  "suite": {
+    "tests": 343,
+    "passing": 343,
+    "fuzz_runs": 256,
+    "profile": "default",
+    "high_fuzz": [
+      {
+        "fuzz_runs": 4096,
+        "passing": 238
+      },
+      {
+        "fuzz_runs": 20000,
+        "invariant_runs": 1024,
+        "passing": 238
+      }
+    ],
+    "before_final_pass": {
+      "commit": "ac99a3a",
+      "tests": 185,
+      "passing": 185
+    },
+    "before_red_team": {
+      "commit": "524ee49",
+      "tests": 238,
+      "passing": 238
+    },
+    "red_team_invariants": {
+      "properties": 11,
+      "runs": 256,
+      "calls_each": 128000,
+      "strict_grants": true,
+      "held": true,
+      "pre_fix_campaign": "1024 x 256 (262,144 calls each); the 5000 x 512 campaign did not complete"
+    }
+  },
+  "disclaimer": "A machine reading its own house's code is not an independent audit and this record does not claim to be one. Every finding below was written as a failing test before it was called fixed; that is the only claim being made.",
+  "contracts": {
+    "iNFT_7857": {
+      "name": "iNFT_7857 (iNFT4 lineage, uint256 dimensions)",
+      "runtime_bytes": 24076,
+      "status": "not deployed",
+      "note": "Forked from the frozen mindX inft/ template via iNFT2. Adds mintOpenAgent, openMint, TokenIsOpen and _mintCore. The template's own 58-test suite passes against it unmodified, which is the regression proof. 2026-11-27: N-1 (clone honours the THOT revoke gate) and N-2 (usage grants bound to the owner that made them) fixed; 1,448 B under EIP-170. 2026-11-28 (v4.3.0): red-team fixes A2/B1, A3, A5, A6, A7, B3/C5, C1, C2/C6, C11b; 500 B under EIP-170."
+    },
+    "THOT_v1": {
+      "name": "THOT_v1 — memory anchoring",
+      "runtime_bytes": 5255,
+      "status": "not deployed",
+      "note": "Ported unchanged from mindX daio/contracts/THOT/v1/THOT.sol. Dedicated suite since 2026-11-27: test/THOT_v1.t.sol, 26 tests (one fuzz)."
+    },
+    "Agency": {
+      "name": "Agency — bulk agent creation",
+      "runtime_bytes": 15059,
+      "status": "not deployed",
+      "note": "Holds MINTER_ROLE on the iNFT; takes exactly one fee and forwards 100% of it to feeRecipient. 15 dedicated tests plus Agency cases in the royalty and final-pass suites. 2026-11-28 (v4.3.0): A1 (ParentListed, accurate records, contentsHash), B4/B5 (64-byte label cap)."
+    },
+    "Fee": {
+      "name": "Fee — the BANKON phi/10 library",
+      "runtime_bytes": 0,
+      "status": "internal library, inlined",
+      "note": "17 tests including 3 fuzz. Vectors match test/cp2048/gas_service_test.sol and BankonBatchWrapper.t.sol, which already pass elsewhere in the tree."
+    },
+    "overlord": {
+      "name": "OVERLORD (handoff target)",
+      "address": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+      "note": "bankon.eth. The rehearsal used anvil account[1] as a stand-in; no live handoff has occurred."
+    }
+  },
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "blocker",
+      "title": "No independent audit",
+      "state": "open",
+      "detail": "The suite is machine-reviewed by its own house. That is not an audit and cannot be made into one by the authors.",
+      "check": "An external reviewer publishes findings against this commit.",
+      "note_2026_11_27": "Unchanged. The final pre-production pass is a machine review by the house, not an independent audit."
+    },
+    {
+      "id": "B2",
+      "severity": "blocker",
+      "title": "THOTCommitmentRegistry is deployed nowhere",
+      "state": "open",
+      "detail": "attachThotRoot requires a registry in which the root has been issued and not revoked. No such registry exists on any public chain, so genesis lineage attachment is unavailable and a bundle's on-chain binding stops at the token's contentRoot. DeployINFT4 leaves COMMITMENT_REGISTRY unwired rather than pointing at a plausible address.",
+      "check": "Deploy THOTCommitmentRegistry (needs BANKON_GATE, THOT_ADMIN_MULTISIG, the iNFT address), then attach a root that has actually been issued.",
+      "note_2026_11_27": "Unchanged; DeployINFT4 still leaves COMMITMENT_REGISTRY unwired. N-1 hardens the revoke gate for when a registry exists."
+    },
+    {
+      "id": "B3",
+      "severity": "blocker",
+      "title": "Transferable vs soulbound is undecided",
+      "state": "open",
+      "detail": "An open token is plainly transferable by ordinary transferFrom. Whether the seat should move at all is an operator decision that open mint makes more urgent, not less.",
+      "check": "The operator states the decision in writing before any live mint.",
+      "note_2026_11_27": "Left open for humans. CHANGELOG v4.1.0 records an operator decision of 2026-10-02 ('both', per token, via the ERC-5192 bond); closing B3 against that record is the operator's act."
+    },
+    {
+      "id": "B4",
+      "severity": "high",
+      "title": "SEAT_GAS_UNITS and CREATION_GAS_UNITS measured on anvil only",
+      "state": "open",
+      "detail": "310_000 and 222_400, from real createAgency transactions on anvil (2026-11-03; src/Agency.md). A stale or wrong constant misprices every agency on the chain, because the fee is computed from it.",
+      "check": "Measure real createAgency transactions on the target chain; update the constants and re-run the Agency suite.",
+      "note_2026_11_27": "Unchanged: 310_000 / 222_400, anvil only. See also N6 (zero quote at zero gas price, no floor)."
+    },
+    {
+      "id": "B5",
+      "severity": "medium",
+      "title": "Fuzzing at the development default",
+      "state": "evidence-recorded",
+      "detail": "3 fuzz tests at 256 runs. That is a development default, not a security argument.",
+      "check": "Re-run with --fuzz-runs 20000 and record the result here.",
+      "note_2026_11_27": "Re-run 2026-11-27: FOUNDRY_FUZZ_RUNS=4096 -> 238/238; FOUNDRY_FUZZ_RUNS=20000 FOUNDRY_INVARIANT_RUNS=1024 -> 238/238 (10 fuzz tests at 20,000 runs; 3 invariants at 1,024 runs x 500 calls). The default profile stays at 256."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "state": "closed",
+      "title": "cloneAgent could manufacture a sealed token from an open one",
+      "file": "src/iNFT_7857.sol",
+      "detail": "transferWithSealedKey was guarded against open tokens; cloneAgent was not. It derives the child's key hash from sealedKey and writes it into the child's payload, so cloning an open parent would mint a SEALED child asserting a key over the parent's own inspectable content root.",
+      "exploitability": "Any holder of an open token could clone it into a sealed one, changing the security model of the intelligence without anyone opting in, and making the transferWithSealedKey guard cosmetic.",
+      "fix": "revert TokenIsOpen(tokenId) in cloneAgent, placed before the fee check and the oracle verification. cloneOpenAgent is a recorded deliberate omission.",
+      "tests": "test_CloneAgent_RevertsOnOpenToken, test_CloneAgent_OnSealedToken_ReachesTheOracleCheck, plus test_Clone_happyPath_paysFee_emitsEvent from the ported suite proving sealed cloning still works"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "state": "mitigated",
+      "title": "uint32/uint256 selector divergence is invisible to dry runs",
+      "file": "src/iNFT_7857.sol",
+      "detail": "mintAgent(...uint32...) is 0xbabb11b9; ...uint256... is 0x3eaa48c1. Both types occupy one left-padded 32-byte word, so the calldata is byte-identical and only the selector differs. AgentMinted diverges the same way (0x0d880a2b... vs 0xc7c9f3bf...).",
+      "exploitability": "Not an attack: a client on the wrong ABI passes every dry run and reverts on its first live broadcast, or silently fails to parse a tokenId from a mint that landed. Costs a real transaction to discover.",
+      "fix": "iNFT4 standardises on uint256, matching the artifact already salted for 0G. The upstream mindX client now resolves the signature per chain and accepts both AgentMinted topic0 values.",
+      "tests": "selector values computed and pinned in the mindX client; the suite compiles against uint256 only"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "state": "accepted",
+      "title": "The usage permission bitmap is enforced by nothing",
+      "file": "src/iNFT_7857.sol",
+      "detail": "authorizeUsage stores a uint256 permissions bitmap the chain never reads, and isUsageAuthorized returns true on expiry alone without reading a bit.",
+      "exploitability": "A holder who believes the mask is a control has a capability expectation the contract does not enforce. The mitigation is documentation, not code.",
+      "fix": "Documented as a published expectation and never as a control. Closing it requires an executor that reads getUsageGrant and refuses on any out-of-mask bit.",
+      "tests": "none — there is nothing to test until an executor exists"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "state": "accepted",
+      "title": "Identity adapter failure is swallowed by design",
+      "file": "src/Agency.sol",
+      "detail": "createAgency wraps IIdentityAdapter.attach in try/catch so a registrar outage cannot destroy an otherwise good agency.",
+      "exploitability": "A caller who assumes an identity attached will be wrong. The AgentAttached event carries bytes32(0) when it did not.",
+      "fix": "Emit the outcome either way so it is on chain rather than inferred from silence.",
+      "tests": "test_AFailingAdapter_DoesNotDestroyTheAgency"
+    },
+    {
+      "id": "F5",
+      "severity": "informational",
+      "state": "accepted",
+      "title": "Stage 4 cannot assert bytecode equality",
+      "file": "script/DeployOps.sol",
+      "detail": "OZ v5 EIP712 caches address(this) and the chain id in immutables, which are written into the deployed code at construction, so a deployed contract always differs from its artifact.",
+      "exploitability": "None. A naive equality check would fail on a good deployment and teach operators to skip the stage.",
+      "fix": "Compare runtime length against the artifact and record keccak256(code) for later comparison.",
+      "tests": "exercised by the anvil rehearsal. runtimeHash is fixed per (build, chain, deployer, salt): re-run 2026-09-14 on fresh anvils, chain 31337 reproduces 0xaa5f50f74036c839fe073d5e27f367450daa818c10ea33c6d5a1ba471e57c8d3; chain 1337 gives 0xfbdca7231ad1e48500366bd0cc4526bef49ae2b208ef2970594b3d89c26cf2d8 at the same iNFT_7857 address; THOT_v1 and Agency hash the same on both chains; a same-chain rerun is refused at stage 1 (address occupied)"
+    },
+    {
+      "id": "F6",
+      "severity": "informational",
+      "state": "closed",
+      "title": "Agency fee rounding has a direction",
+      "file": "src/Fee.sol",
+      "detail": "agencyFee rounds once at the end and is always >= agencyFeePerSeatSum, by up to seats-1 wei. At 0.001 ether and 10 seats: 1618033988749894 vs 1618033988749890.",
+      "exploitability": "The batch form charges the payer up to seats-1 wei more, contrary to the library flooring in the payer's favour everywhere else.",
+      "fix": "Both forms are named and documented; Agency uses agencyFeePerSeatSum, which charges exactly what the same agents would cost minted one at a time.",
+      "tests": "test_AgencyFee_RoundsOnce_AndTheGapIsBoundedAndDirectional, testFuzz_PerSeatSumNeverExceedsTheBatchFee"
+    },
+    {
+      "id": "N1",
+      "severity": "medium",
+      "state": "closed",
+      "title": "cloneAgent ignored the THOT revoke gate",
+      "file": "src/iNFT_7857.sol",
+      "detail": "transferWithSealedKey refused a token whose attached THOT root was revoked; cloneAgent did not check, so a revoked intelligence could be replicated to a new owner under a fresh sealed key and the child (no thotRootOf) then moved freely.",
+      "fix": "Both sealed-key doors call _requireThotRootNotRevoked.",
+      "tests": "test_N1_CloneAgent_RefusesARevokedThotRoot (failed on ac99a3a), test_N1_CloneAgent_UnrevokedAttachedRootStillClones"
+    },
+    {
+      "id": "N2",
+      "severity": "medium",
+      "state": "closed",
+      "title": "Usage grants survived a change of owner and a burn",
+      "file": "src/iNFT_7857.sol",
+      "detail": "Despite the comment 'Clear all delegations on transfer', isUsageAuthorized kept returning true for grants made by a previous owner, so a seller could keep an executor authorised on the buyer's token.",
+      "fix": "Appended _grantOwner mapping: a grant is live only while the owner it was made under still owns the token; isUsageAuthorized and getUsageGrant honour it, revokeUsage clears it. ABI unchanged.",
+      "tests": "test_N2_UsageGrant_DiesWithAChangeOfOwner, test_N2_UsageGrant_DiesOnSealedTransferAndOnBurn (both failed on ac99a3a), test_N2_OperatorGrant_ValidWhileOwnerUnchanged"
+    },
+    {
+      "id": "N3",
+      "severity": "medium",
+      "state": "open",
+      "title": "Anyone can squat a canonical contentRoot through the permissionless Agency",
+      "file": "src/Agency.sol, src/iNFT_7857.sol",
+      "detail": "contentRoot is one-shot per deployment and Agency holds MINTER_ROLE for any fee payer, so a published canonical root (e.g. savante's identity.contentRoot) or a mempool mint can be pre-minted into a stranger's agency; the canonical mint then reverts ContentRootAlreadyMinted forever.",
+      "fix": "Not fixed - operator decision. Operational: mint canonical roots before stage 5 grants Agency MINTER_ROLE or before publishing the manifest; private relay. Code: namespace Agency-minted roots or a reserved-root list.",
+      "tests": "test_N3_AgencyLetsAnyoneSquatACanonicalContentRoot (asserts the squat succeeds)"
+    },
+    {
+      "id": "N4",
+      "severity": "high",
+      "state": "closed",
+      "title": "Deploy script accepted published test keys as privileged addresses on a live chain",
+      "file": "script/DeployINFT4.s.sol",
+      "detail": "The rehearsal uses anvil account[0] as deployer and account[1] as OVERLORD stand-in; nothing refused those published keys (or any of the ten mnemonic accounts) as deployer, OVERLORD, fee recipient, royalty receiver, treasury or oracle off a local chain.",
+      "fix": "_refuseStandIns refuses them off 31337/1337 unless ALLOW_PUBLIC_TEST_KEYS=1 (raw, default off), which the receipt records as allow_public_test_keys.",
+      "tests": "N-4 scenarios in test_Run_refusesEmptyDuplicateAndNonVanityLabels_beforeDeploy (failed on ac99a3a), test_PublicTestAccounts_AllTenAreKnown"
+    },
+    {
+      "id": "N5",
+      "severity": "high",
+      "state": "closed-in-workflow",
+      "title": "The CI Slither gate was blind",
+      "file": ".github/workflows/inft4.yml",
+      "detail": "Via the Foundry framework Slither 0.11.6 fails to resolve the AST (run 41575070868: 'Failed to resolved name for reference id', 'Missing inheritance' for AccessControl/ERC721*/ERC2981/EIP712), analyses a body-less model and exits 0; parsed cleanly the code reports a High that --fail-high would have stopped on.",
+      "fix": "Slither compiles with solc 0.8.24 directly using foundry.toml's settings; a parse failure in the log fails the step. Verified locally; not yet run on GitHub.",
+      "tests": "demonstrated by execution (CI log + local reproduction); a tooling finding no Foundry test can observe"
+    },
+    {
+      "id": "N6",
+      "severity": "low",
+      "state": "open",
+      "title": "Agency quote is zero at a zero gas price and applies no floor",
+      "file": "src/Agency.sol",
+      "detail": "Fee = phi/10 x reference gas x tx.gasprice. An eth_call at gasPrice 0 quotes 0 (then the real tx reverts Underpaid), and at an effective gas price of 0 an agency is free; Fee.atLeast exists for this and is unused.",
+      "fix": "Not fixed - a minimum fee is a pricing decision (sits with B4).",
+      "tests": "test_P_Agency_QuoteAtZeroGasPriceIsZero"
+    },
+    {
+      "id": "N7",
+      "severity": "informational",
+      "state": "accepted",
+      "title": "The admin can return the deployed contract to oracle dev mode",
+      "file": "src/iNFT_7857.sol",
+      "detail": "setOracle(address(0)) re-enables 'any signature accepted'; the F-7 guard covers only the constructor argument.",
+      "fix": "Trust assumption on the OVERLORD; changing the dev-mode branch is a reserved security-invariant change.",
+      "tests": "test_P_Access_SetOracleZeroReEntersDevMode"
+    }
+  ],
+  "cleared": false,
+  "horizon": "Not mainnet-cleared. B1 (independent audit) and B3 (operator act) gate any live mint; B2 gates THOT attachment; B4/N-6 gate real pricing; N-3 needs a mint-ordering rule before the Agency is granted MINTER_ROLE on a live chain. The 2026-11-28 red-team pass leaves custody as the largest risk: every power sits on bankon.eth (RED_TEAM.md). The deploy ceremony is rehearsed on anvil only, which proves the ceremony works and proves nothing about a public chain.",
+  "final_pass_2026_11_27": {
+    "branch": "audit/inft4-final",
+    "base": "ac99a3a (v4.2.1)",
+    "reviewer": "machine review by the house - NOT an independent audit",
+    "covers": [
+      "v4.1 bond",
+      "v4.2 enforced royalty",
+      "v4.2.1 CREATION_GAS_UNITS"
+    ],
+    "tests": {
+      "before": 185,
+      "after": 238,
+      "failed_first_by_design": 4,
+      "new_suites": [
+        "test/THOT_v1.t.sol (26)",
+        "test/FinalPass.t.sol (26)"
+      ],
+      "deploy_guards_added": 1
+    },
+    "slither": {
+      "version": "0.11.6",
+      "compile": "solc 0.8.24 via-ir (see N5)",
+      "raw": {
+        "iNFT_7857": {
+          "high": 1,
+          "medium": 0,
+          "low": 4
+        },
+        "Agency": {
+          "high": 2,
+          "medium": 2,
+          "low": 19
+        },
+        "THOT_v1": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        }
+      },
+      "triage": {
+        "arbitrary-send-eth (sweepEth, _payFee)": "intended; inline slither-disable with reason",
+        "reentrancy-no-eth / reentrancy-benign (_createAgency)": "false positive; test_P_Agency_OwnerCallbackCannotMoveParentOrRelease",
+        "uninitialized-local (createAgency.none)": "false positive; deliberate empty array",
+        "calls-loop x12": "intended; bounded by MAX_AGENCY_SIZE=50, trusted immutable callee, adapter try-wrapped",
+        "missing-zero-check (setTreasury, setOracle, setDefaultRoyaltyPolicy)": "intended; zero means unset (setOracle: see N7)",
+        "timestamp x3": "intended for expiry; royaltyFor is a false positive",
+        "locked-ether (foundry-framework run only)": "false positive from the broken parse; sweepEth and withdrawRoyalty send ETH"
+      },
+      "gate_after": {
+        "iNFT_7857": 0,
+        "Agency": "2 medium (both false positives)",
+        "THOT_v1": 0
+      }
+    },
+    "source_changes": [
+      "src/iNFT_7857.sol: _requireThotRootNotRevoked in cloneAgent and transferWithSealedKey (N1)",
+      "src/iNFT_7857.sol: _grantOwner appended; authorizeUsage/revokeUsage/isUsageAuthorized/getUsageGrant (N2)",
+      "src/iNFT_7857.sol, src/Agency.sol: slither-disable-next-line arbitrary-send-eth comments (N5 triage)",
+      "script/DeployINFT4.s.sol: _refuseStandIns + receipt flag; stale Agency-label comments corrected (N4)",
+      "script/DeployOps.sol: _isPublicTestAccount (N4)",
+      ".github/workflows/inft4.yml: Slither via solc; parse failure fails the step (N5)"
+    ],
+    "engineering_verdict": "Apart from the human-owned blockers, N3 (a mint-ordering rule or an operator code choice) and B4 (target-chain gas measurement) still stand between the suite and production; N6 is a pricing choice beside B4; the N5 workflow must go green once on GitHub with no parse errors."
+  },
+  "red_team_2026_11_28": {
+    "record": "deploy/iNFT4/RED_TEAM.md",
+    "reports": [
+      "test/hostile/A_REPORT.md",
+      "test/hostile/B_REPORT.md",
+      "test/hostile/C_REPORT.md"
+    ],
+    "version": "v4.3.0",
+    "reviewer": "three parallel machine red-team agents + house verification — NOT an independent audit",
+    "tests_added": 104,
+    "slither": "0.11.6 solc path: no High, no parse errors; iNFT_7857 4 Low, Agency 22 (triaged), THOT_v1 0",
+    "findings": [
+      {
+        "id": "A1",
+        "severity": "medium",
+        "state": "mitigated",
+        "title": "agency parent sold empty ahead of the fill"
+      },
+      {
+        "id": "A2",
+        "severity": "low",
+        "state": "fixed",
+        "title": "usage grant revives on a round trip (bypass of N-2)"
+      },
+      {
+        "id": "A3",
+        "severity": "medium",
+        "state": "fixed",
+        "title": "pre-revocation clone escapes the revoke gate (bypass of N-1)"
+      },
+      {
+        "id": "A4",
+        "severity": "low",
+        "state": "open",
+        "title": "agentId not unique; squattable"
+      },
+      {
+        "id": "A5",
+        "severity": "low",
+        "state": "fixed",
+        "title": "soulbound intelligence sold by clone then burn"
+      },
+      {
+        "id": "A6",
+        "severity": "low",
+        "state": "fixed",
+        "title": "paid royalty clearance spent by the owner, not the payer"
+      },
+      {
+        "id": "A7",
+        "severity": "info",
+        "state": "fixed",
+        "title": "vault and listing pointers survive a sale"
+      },
+      {
+        "id": "A8",
+        "severity": "low",
+        "state": "open",
+        "title": "creator-chosen royalty policy names the platform cut"
+      },
+      {
+        "id": "B1",
+        "severity": "low",
+        "state": "fixed",
+        "title": "= A2, found by the strict grant invariant"
+      },
+      {
+        "id": "B2",
+        "severity": "info",
+        "state": "accepted",
+        "title": "ETH forced into Agency is stranded"
+      },
+      {
+        "id": "B3",
+        "severity": "low",
+        "state": "fixed",
+        "title": "clone overpayment kept; fee cut pocketed"
+      },
+      {
+        "id": "B4",
+        "severity": "low",
+        "state": "mitigated",
+        "title": "Agency fee ignores caller bytes (label capped; URIs unpriced)"
+      },
+      {
+        "id": "B5",
+        "severity": "info",
+        "state": "mitigated",
+        "title": "50 fat seats exceed an L1 block"
+      },
+      {
+        "id": "B6",
+        "severity": "low",
+        "state": "open",
+        "title": "one-seat squat reverts a 50-seat batch (N-3 variant)"
+      },
+      {
+        "id": "B7",
+        "severity": "low",
+        "state": "open",
+        "title": "zero gas price: free state faucet (N-6 variant)"
+      },
+      {
+        "id": "C1",
+        "severity": "high",
+        "state": "mitigated",
+        "title": "pause then renounce freezes every token (burn now exempt; custody)"
+      },
+      {
+        "id": "C2",
+        "severity": "high",
+        "state": "fixed",
+        "title": "evil registry + non-consensual attach (attach half fixed; C2b custody)"
+      },
+      {
+        "id": "C15",
+        "severity": "high",
+        "state": "custody",
+        "title": "stolen deployer key squats vanity addresses on undeployed chains"
+      },
+      {
+        "id": "C14",
+        "severity": "high",
+        "state": "fixed",
+        "title": "published-key guard missed hardhat 10-19, ganache, low keys"
+      },
+      {
+        "id": "C13",
+        "severity": "medium",
+        "state": "fixed",
+        "title": "stage 7 / receipt ignored oracle, treasury, fee recipient"
+      },
+      {
+        "id": "C23",
+        "severity": "medium",
+        "state": "fixed",
+        "title": "dry run wrote a handed-off receipt"
+      },
+      {
+        "id": "C24",
+        "severity": "medium",
+        "state": "custody",
+        "title": "reorg after the receipt; verify after finality"
+      },
+      {
+        "id": "C12",
+        "severity": "medium",
+        "state": "open",
+        "title": "one-step handoff to an unsignable address"
+      },
+      {
+        "id": "C3",
+        "severity": "medium",
+        "state": "custody",
+        "title": "admin replaces the oracle"
+      },
+      {
+        "id": "C4",
+        "severity": "medium",
+        "state": "open",
+        "title": "stolen oracle + approved operator; proofs carry no deadline"
+      },
+      {
+        "id": "C6",
+        "severity": "medium",
+        "state": "fixed",
+        "title": "minter attaches without consent (C6b provenance/squat open)"
+      },
+      {
+        "id": "C9",
+        "severity": "medium",
+        "state": "custody",
+        "title": "lost admin + lost oracle; lost Agency admin + reverting recipient"
+      },
+      {
+        "id": "C18",
+        "severity": "medium",
+        "state": "open",
+        "title": "registry censura freezes attached tokens (now by consent)"
+      },
+      {
+        "id": "C8",
+        "severity": "medium",
+        "state": "open",
+        "title": "stolen pillar forges memories, claims rootIndex"
+      },
+      {
+        "id": "C5",
+        "severity": "low",
+        "state": "mitigated",
+        "title": "treasurer: overpayment impossible; redirect is custody"
+      },
+      {
+        "id": "C7",
+        "severity": "low",
+        "state": "custody",
+        "title": "Agency admin redirects or bricks"
+      },
+      {
+        "id": "C17",
+        "severity": "low",
+        "state": "open",
+        "title": "half-finished run not resumable"
+      },
+      {
+        "id": "C16",
+        "severity": "low",
+        "state": "fixed",
+        "title": "EXPECTED_CHAIN_ID accepted any chain"
+      },
+      {
+        "id": "C19",
+        "severity": "low",
+        "state": "open",
+        "title": "royalty receiver that cannot pull"
+      },
+      {
+        "id": "C20",
+        "severity": "low",
+        "state": "open",
+        "title": "external royalty policy rewrites royaltyFor"
+      },
+      {
+        "id": "C21",
+        "severity": "low",
+        "state": "custody",
+        "title": "EIP-7702-delegated role key"
+      },
+      {
+        "id": "C22",
+        "severity": "low",
+        "state": "open",
+        "title": "seat fee ignores caller gas (= B-4)"
+      },
+      {
+        "id": "C10",
+        "severity": "info",
+        "state": "open",
+        "title": "ORACLE_ROLE gates nothing"
+      },
+      {
+        "id": "C11b",
+        "severity": "info",
+        "state": "fixed",
+        "title": "royalty setters emitted no event"
+      }
+    ],
+    "verdict": "No house-fixable code finding remains open. Remaining: B-1, B-3, B-2, B-4/N-6, N-3, and custody of the single bankon.eth key (multisig + timelock, cold create3d key, verify after finality)."
+  }
+}

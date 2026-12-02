@@ -1,0 +1,56 @@
+# iNFT4 — the deployable suite: the iNFT, THOT, and the modular extensions.
+#
+# Self-contained Foundry project inside deploy/, following the house pattern set by
+# deploy/multisend and deploy/spintrade. Nothing is vendored twice: forge-std is borrowed
+# read-only from the shambaluv suite and OpenZeppelin from the deltaverse suite, exactly as
+# multisend borrows forge-std. If either sibling moves, this build fails loudly at resolve
+# time rather than silently compiling against a second copy.
+#
+#   OpenZeppelin 5.0.2  (contracts-evm/deltaverse/lib) — v5 layout: utils/ReentrancyGuard,
+#                                                        utils/Pausable, token/common/ERC2981
+#   solc 0.8.24 · cancun · optimizer 200 · via_ir
+#
+# via_ir is ON and not optional: iNFT_7857._mintCore takes eight parameters and the deploy
+# script builds a role array inline; without the IR pipeline both hit stack-too-deep.
+#
+#   forge build
+#   forge test -vv
+#   forge test --gas-report        # MAX_AGENCY_SIZE and SEAT_GAS_UNITS come from here
+[profile.default]
+src                    = "src"
+test                   = "test"
+script                 = "script"
+out                    = "out"
+libs                   = []
+auto_detect_remappings = false
+remappings = [
+    "forge-std/=../../shambaluv/lib/forge-std/src/",
+    "@openzeppelin/contracts/=../../contracts-evm/deltaverse/lib/openzeppelin-contracts/contracts/",
+]
+allow_paths = [
+    "../../shambaluv/lib/forge-std/src",
+    "../../contracts-evm/deltaverse/lib/openzeppelin-contracts",
+]
+solc           = "0.8.24"
+evm_version    = "cancun"
+optimizer      = true
+optimizer_runs = 200
+via_ir         = true
+
+# DeployINFT4.s.sol writes its handoff receipt to deployments/<chainId>/<stage>.json.
+# Stage 8 is the only thing that records whether custody actually moved, so the script
+# must be able to write it.
+#
+# It also READS the canonical Create3d creation code, so a local rehearsal can place the factory at
+# its one-address-on-every-chain location through Nick's CREATE2 proxy. Read-only, and only that
+# folder: the bytes must be the published artifact, never a local recompile (via_ir here would
+# produce different bytecode and therefore a different factory address).
+fs_permissions = [
+    { access = "read-write", path = "./deployments" },
+    { access = "read", path = "../artifacts/create3d" },
+]
+
+[fmt]
+line_length = 110
+tab_width = 4
+bracket_spacing = false

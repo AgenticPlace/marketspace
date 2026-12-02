@@ -1,0 +1,53 @@
+{
+  "$comment": "DERIVED OUTPUT of brobot_candidate.py; regenerable; never hand-edited.",
+  "what_this_is": "the FIRST MINT CANDIDATE of iNFT4 — not a mint, not a deployment. BROBOT is the pioneering iNFT: the test flight that proves the deployment before anyone else's.",
+  "status": "candidate",
+  "gate": {
+    "audit_json_cleared": false,
+    "open_blockers": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5"
+    ],
+    "rule": "no live mint while cleared is false; the mint is the OVERLORD's signature, never an agent's"
+  },
+  "contract": "iNFT_7857 (deploy/iNFT4/src)",
+  "function": "mintOpenAgent(address,bytes32,string,bytes32,uint256,uint8,string)",
+  "selector": "0x493752e6",
+  "why_open": "BROBOT seals nothing; mintAgent would revert on a zero sealedKeyHash and a non-zero one would claim a key that does not exist",
+  "to": null,
+  "to_note": "the OVERLORD's custody choice; not chosen here",
+  "params": {
+    "contentRoot": "0x1797d912c4332679f808b7ae502187ba684e0ffeb64d7dc5ceee223dc8ac26be",
+    "storageURI": "ar://<to-be-uploaded>",
+    "metadataRoot": "0xbf0fb147aa8e98c974dc493c230db23f363f34de8a5bb9cb93285643a5af651e",
+    "dimensions": 768,
+    "parallelUnits": 1,
+    "tokenURI": ""
+  },
+  "sources": {
+    "contentRoot": "keccak256(raw BROBOT.persona bytes)",
+    "metadataRoot": "keccak256(canonical brobot.metadata.json)",
+    "storageURI": "placeholder until an Arweave upload of the persona bytes exists",
+    "dimensions": "768, as cryptoAGI/savante/bind/savante_publish.py (on the _isValidDimension whitelist)"
+  },
+  "persona": {
+    "sha256": "aa86fb7e0225599a113c86dbf6e1578889e9d8065a7d6edd74f3ff81eaf8cd81",
+    "bytes": 26890,
+    "thot": "thot:aa86fb7e0225599a113c86dbf6e1578889e9d8065a7d6edd74f3ff81eaf8cd81",
+    "mirror_of": "~/THRUST/brobot/BROBOT.persona"
+  },
+  "metadata": {
+    "file": "brobot.metadata.json",
+    "canonical_bytes": 2766
+  },
+  "rehearsal": {
+    "where": "test/BROBOT_example.t.sol (forge's in-memory EVM): deploys iNFT_7857, mints these exact params with mintOpenAgent, asserts the payload; never a public chain",
+    "run": "forge test --match-contract BROBOT_ExampleTest -vv",
+    "to": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "to_note": "anvil #1, the OVERLORD stand-in of script/genesis_rehearsal.py",
+    "calldata": "0x493752e600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c81797d912c4332679f808b7ae502187ba684e0ffeb64d7dc5ceee223dc8ac26be00000000000000000000000000000000000000000000000000000000000000e0bf0fb147aa8e98c974dc493c230db23f363f34de8a5bb9cb93285643a5af651e000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000001561723a2f2f3c746f2d62652d75706c6f616465643e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

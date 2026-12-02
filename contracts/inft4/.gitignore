@@ -1,0 +1,8 @@
+# Forge build output and caches — reproducible from source, never committed.
+out/
+cache/
+
+# Forge's raw broadcast logs from local rehearsals. The receipt that MATTERS is
+# deployments/<chainId>/<stage>.json, which the deploy script writes deliberately and the
+# docs cite — that one is kept.
+broadcast/

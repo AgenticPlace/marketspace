@@ -1,0 +1,248 @@
+{
+  "chainId": 1337,
+  "label": "local rehearsal — not a deployment, not a mint of Savante (VERDICT: DEFER)",
+  "what_this_is": "local rehearsal, chain 1337, not a deployment — audit U2's 'Done when'",
+  "rehearsed_on": "2026-09-14",
+  "rpc": "anvil (local)",
+  "registry_kind": "real — mindX THOTCommitmentRegistry, vendored unedited at test/vendor/mindX (mindX 56fa394)",
+  "contracts": {
+    "THOTCommitmentRegistry": "0x8464135c8F25Da09e49BC8782676a84730C318bC",
+    "iNFT_7857": "0x0c293fcd067f67BAe179279541a5478e0929Df83",
+    "THOT_v1": "0xb87b83C24E4836216540D58d525106707ef41048",
+    "Agency": "0x79eEd7d80513A6C9378490ee80A35B84834E415a",
+    "create3dFactory": "0xa5A2581d564248801cc5e06DbB764c99c170320A"
+  },
+  "accounts": {
+    "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 (anvil #0)",
+    "overlord": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8 (anvil #1)",
+    "minter": "OVERLORD (holds MINTER_ROLE after stage 6)",
+    "registry_admin_gate_issuer": "OVERLORD"
+  },
+  "suite_receipt": {
+    "Agency": "0x79eEd7d80513A6C9378490ee80A35B84834E415a",
+    "THOT_v1": "0xb87b83C24E4836216540D58d525106707ef41048",
+    "addressing": "create3d",
+    "chainId": 1337,
+    "create3dFactory": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+    "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "deployer_holds_none": true,
+    "handoff_done": true,
+    "iNFT_7857": "0x0c293fcd067f67BAe179279541a5478e0929Df83",
+    "iNFT_runtimeHash": "0xfbdca7231ad1e48500366bd0cc4526bef49ae2b208ef2970594b3d89c26cf2d8",
+    "overlord": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "salt_Agency": "deltaverse.agency.inft4.v1",
+    "salt_THOT_v1": "deltaverse.thot.pisd1vol",
+    "salt_iNFT_7857": "deltaverse.inft7857.pisfuu8j",
+    "simulatedAtBlock": 2
+  },
+  "reproducibility": {
+    "run_specific": "tx and rehearsed_on. A tx hash covers the whole signed transaction, including the nonce and the gas fields forge and cast fill in from the node at send time, so the hashes identify THIS run's transactions and a re-run on a fresh anvil need not repeat them. Compare the fields below, not the hashes.",
+    "reproduces": [
+      "contracts",
+      "accounts",
+      "suite_receipt (including iNFT_runtimeHash)",
+      "tokenId",
+      "contentRoot",
+      "merkle_root",
+      "ternaryHead",
+      "mint_parameters",
+      "registry_issue",
+      "savante",
+      "assertions"
+    ],
+    "given": "a fresh anvil at chain 1337, the same build, and a clean savante checkout at 1fcca89"
+  },
+  "tx": {
+    "registry_deploy": "0xadd845337acaa1d6a37446a9ebfeea863d7ffcb3e02d46030fc5c47b1c337eb0",
+    "registry_authorizeIssuer_overlord": "0x4c757bf34ec9c4178f564ab6f064268b6030993fac7eb6a6ec34a3768b8f57ec",
+    "DeployINFT4": [
+      "0x455981a38632d0a777a45d042fde3db000aa83e4dd1c06b3a8a6f710f0ef319c",
+      "0x05cbbc00b45b480b232e0091adc5484aa1740e26fa30a85e8f0e791f33b2c1b9",
+      "0xcb63ad488fc39bd9160dfbeb0ae2af37cf0ee3f04de80a5087df240b6cb10be2",
+      "0xb55a1c2abcc2b2a9e4034d694017b79d60e4c51b42247f04d8cebc83814e0921",
+      "0xfb9c33df37fd3b5fbed0a12b17d9aba778ea06ebb574b8df3227f141cb30f53c",
+      "0x1dd97bbbc3301a3efaeb44c552693b409b691f645d423bc857a78ed19e78b93f",
+      "0x912707e06e5792c2a7b8383cdf462c10772bd2fccd0dc7706c7a17e7e1f915b8",
+      "0xeaba6396edbdef5a929bff2726f1f19057245a9d1c262df8c94ebecafde9a845",
+      "0x6cce81ac68341b1f28454badefeb4dfb1046b0958f45878ca51d14f229b06dd0",
+      "0x2232e3f2bd457c15bde909e84a6e6bd8a6ae8add6a055c05f7dfd494f58b9f84",
+      "0xfea9f1f5c18ff92fb109ad2e2b40a646663541c6e3e8b9de2faa56055a8714bc",
+      "0xa3b6c003ef72ba81aed29af52e1b916914bc42a422e2375cb4f8f3d9a0f2328b",
+      "0x3b47142196c0b6c273a6ffa42879169d882f2194b7e6bba211c0176202300e7f",
+      "0xf009847c3ad3551376dd72d5f37e584e41fc60323fedd66168c0defd736a6fda",
+      "0x7b4b714fed1debc885c7e3bc82e24633e68c35dbfa8638eeb9e670efc66adfde",
+      "0x997e29057597bba0b86d07421eabf8c5d172a9b244989369fa2fbef54b4a0b68",
+      "0x2887694242325669d7fa2b64add20603d6864e7f0cb1e4cbdca1c1f04dec0a81",
+      "0x9005af08d1578f5ee2d1ad78792edabc2b960189d49703840f2edf1654eb3f2a",
+      "0xb8a2cce5db4673a71ad0dd7c4809a5882ccb76b38b9e48cc6cbcec779c6b9555",
+      "0x9262475a3eebafc4a871980ac1e1b755c4e314912c8228c50ad1847df7ebeb88",
+      "0x4255ad458f2e34a7425da8657761ee94cfb508f9c7a01d6e25c53f33f1db6b0b"
+    ],
+    "mintOpenAgent": "0x0641975a1ddda99720c629121351891a10c5b041d6aa90a9bd0624652240d6de",
+    "registry_issueTHOT4096_merkle_root": "0x313d23df22afac74122103cbbc8df52368020e0d8d94879c904345aad1881fa4",
+    "attachThotRoot_merkle_root": "0xbac741549c11ea22967378bb39d99704d5c64da06d611c9fb8905f113aae4db2"
+  },
+  "tokenId": 1,
+  "contentRoot": "0x455777232477d8d970077681d00d089ecabd309ab8aba4a596c9f46891435473",
+  "merkle_root": "0xdc1d80957cf831aee6638fd569e22cf0f6e5a1ec99ddde91cfecb5a15408fbe1",
+  "attached_root_is": "merkle.root — never identity.contentRoot",
+  "ternaryHead": "0xfa931b538e35f9939f7dfacfa45e5a4b5c57842d295f7e55b683352d1f826ecc",
+  "mint_parameters": {
+    "to": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "storageURI": "local://f43097dd5805e4c5eededa99db7cc4d8dadf0fa08d0f2ccfbd0d9925ee651bfe",
+    "metadataRoot": "0x8622a7303877555e088c0dcdcee3ea23d795552ce708acc10546e6df0a0b6e75",
+    "dimensions": 768,
+    "parallelUnits": 1,
+    "tokenURI": "",
+    "calldata_source": "bind/savante_publish.py --calldata --to <OVERLORD>"
+  },
+  "registry_issue": {
+    "cid": "bafkreieerglzkjrkmwrxhmrk53bf3tvhp3aut3qlatwpdtoutmspuxrh4i",
+    "metadataURI": "local-rehearsal:chain-1337:not-a-deployment"
+  },
+  "savante": {
+    "repo": "github.com/cryptoAGI/savante",
+    "commit": "1fcca89f8033fe39fc7676409077279b6207cfc2",
+    "thot": "thot:84899795262a65a373b22aeec25dcea77ec149ee0b04ecf1cdd49b24fa5e27e2",
+    "cid": "bafkreieerglzkjrkmwrxhmrk53bf3tvhp3aut3qlatwpdtoutmspuxrh4i",
+    "rung": "referenced"
+  },
+  "assertions": [
+    {
+      "assert": "merkle.root reproduces from manifest facets (savante_bind.merkle_root)",
+      "expected": "0xdc1d80957cf831aee6638fd569e22cf0f6e5a1ec99ddde91cfecb5a15408fbe1",
+      "observed": "0xdc1d80957cf831aee6638fd569e22cf0f6e5a1ec99ddde91cfecb5a15408fbe1",
+      "pass": true
+    },
+    {
+      "assert": "suite receipt handoff_done",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "assert": "suite receipt deployer_holds_none",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "assert": "iNFT_7857.commitmentRegistry()",
+      "expected": "0x8464135c8F25Da09e49BC8782676a84730C318bC",
+      "observed": "0x8464135c8F25Da09e49BC8782676a84730C318bC",
+      "pass": true
+    },
+    {
+      "assert": "hasRole(MINTER_ROLE, OVERLORD)",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "assert": "hasRole(DEFAULT_ADMIN_ROLE, deployer)",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "assert": "calldata selector (mintOpenAgent)",
+      "expected": "0x493752e6",
+      "observed": "0x493752e6",
+      "pass": true
+    },
+    {
+      "assert": "exactly one token minted",
+      "expected": 1,
+      "observed": 1,
+      "pass": true
+    },
+    {
+      "assert": "getPayload(tokenId).sealedKeyHash",
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pass": true
+    },
+    {
+      "assert": "openMint(tokenId)",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "assert": "thotRootOf(tokenId) == merkle.root",
+      "expected": "0xdc1d80957cf831aee6638fd569e22cf0f6e5a1ec99ddde91cfecb5a15408fbe1",
+      "observed": "0xdc1d80957cf831aee6638fd569e22cf0f6e5a1ec99ddde91cfecb5a15408fbe1",
+      "pass": true
+    },
+    {
+      "assert": "getPayload(tokenId).contentRoot == identity.contentRoot",
+      "expected": "0x455777232477d8d970077681d00d089ecabd309ab8aba4a596c9f46891435473",
+      "observed": "0x455777232477d8d970077681d00d089ecabd309ab8aba4a596c9f46891435473",
+      "pass": true
+    },
+    {
+      "assert": "getPayload(tokenId).storageURI",
+      "expected": "local://f43097dd5805e4c5eededa99db7cc4d8dadf0fa08d0f2ccfbd0d9925ee651bfe",
+      "observed": "local://f43097dd5805e4c5eededa99db7cc4d8dadf0fa08d0f2ccfbd0d9925ee651bfe",
+      "pass": true
+    },
+    {
+      "assert": "getPayload(tokenId).metadataRoot",
+      "expected": "0x8622a7303877555e088c0dcdcee3ea23d795552ce708acc10546e6df0a0b6e75",
+      "observed": "0x8622a7303877555e088c0dcdcee3ea23d795552ce708acc10546e6df0a0b6e75",
+      "pass": true
+    },
+    {
+      "assert": "getPayload(tokenId).dimensions",
+      "expected": "768",
+      "observed": "768",
+      "pass": true
+    },
+    {
+      "assert": "ownerOf(tokenId)",
+      "expected": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "observed": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "pass": true
+    },
+    {
+      "assert": "registry.isRegistered(merkle.root)",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "assert": "registry.isRevoked(merkle.root)",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "assert": "registry.isRegistered(identity.contentRoot)",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "assert": "registry.ternaryHeadOf(merkle.root) == leaf[ternary_head_index]",
+      "expected": "0xfa931b538e35f9939f7dfacfa45e5a4b5c57842d295f7e55b683352d1f826ecc",
+      "observed": "0xfa931b538e35f9939f7dfacfa45e5a4b5c57842d295f7e55b683352d1f826ecc",
+      "pass": true
+    },
+    {
+      "assert": "eth_call attachThotRoot(tokenId, identity.contentRoot) before attach",
+      "observed": "reverted ThotRootNotRegistered(bytes32) (0x68ee930c)",
+      "pass": true
+    },
+    {
+      "assert": "eth_call mintOpenAgent with to = iNFT_7857 address",
+      "observed": "reverted ERC721InvalidReceiver(address) (0x64a0ae92)",
+      "pass": true
+    }
+  ],
+  "not": [
+    "not a deployment",
+    "not a mint of Savante — VERDICT: DEFER",
+    "not evidence of anything on a public chain",
+    "not an audit"
+  ]
+}

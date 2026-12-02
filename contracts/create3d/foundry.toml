@@ -1,0 +1,13 @@
+# create3d — DeltaVerse deterministic deploy (CREATE3 variant). Clean-room, no OpenZeppelin.
+# lib/forge-std vendored (tests only), gitignored (reproducible).
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc = "0.8.24"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+auto_detect_remappings = false
+remappings = ["forge-std/=lib/forge-std/src/"]
