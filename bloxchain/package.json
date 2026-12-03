@@ -1,0 +1,13 @@
+{
+  "name": "agenticplace-bloxchain",
+  "private": true,
+  "type": "module",
+  "description": "agent-8004's governed treasury on Bloxchain Protocol (ParticleCS). Separate from agent/ (pnpm tree) on purpose.",
+  "scripts": {},
+  "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
+    "tsx": "4.19.2",
+    "viem": "2.58.8"
+  }
+}
