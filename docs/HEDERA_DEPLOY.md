@@ -77,7 +77,7 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
   |---|---|---|
   | **Testnet** | Claude's own key `agent-8004` (`0x8004…777`) | Encrypted keystore in the gitignored `bankon-vault/`, made by `keycreator/ --agent`. Its key and keystore password are also held in AgenticPlace's BANKON vault ([`vault/AGENTICPLACE.md`](../vault/AGENTICPLACE.md)), so no plaintext password file is left. The deploy script fetches the password into a temp file that is shredded on exit |
   | **Mainnet** | **bankon.eth** `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` | **The operator signs**, for example with `--ledger --sender 0x10f7…D169`. Claude never holds this key |
-  | **Oracle** | `0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1` | A separate keystore. The deploy script refuses an oracle that is the deployer or the OVERLORD |
+  | **Oracle** | `0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1` | A separate keystore, whose key and password are held in the BANKON vault (`oracle-0ac1e`). The deploy script refuses an oracle that is the deployer or the OVERLORD |
 
 - **Environment variables:** Hedera's Foundry quickstart uses `HEDERA_PRIVATE_KEY` and `HEDERA_RPC_URL`. In this project only `HEDERA_RPC_URL` is set. No private key goes in `.env`.
 

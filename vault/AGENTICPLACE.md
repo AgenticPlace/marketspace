@@ -49,7 +49,10 @@ Every entry uses the context `agenticplace`. The `<agent>:pk` naming is the one 
 python3 -m venv vault/.venv && vault/.venv/bin/pip install -r vault/requirements.txt   # once
 keycreator/keycreator.sh agent-8004 --agent --starts-with 8004 --ends-with 777        # grind, seal, vault
 keycreator/keycreator.sh agent-8004 --agent --from bankon-vault/grind.json            # seal a key ground earlier
+vault/.venv/bin/python vault/agentvault.py import-keystore --agent oracle-0ac1e \
+  --keystore bankon-vault/keystore/oracle-0ac1e --password-file bankon-vault/oracle-0ac1e.password   # an existing keystore
 ```
+`import-keystore` decrypts the keystore in memory, without writing a plaintext key file. It stores the key, address and password, and checks that the vault's copy of the password re-opens the keystore and gives the same key. Only then does it shred the password file.
 Afterwards, `bankon-vault/` holds only:
 - `keystore/<agent>`: encrypted (scrypt + AES-128-CTR), mode 0600;
 - `<agent>.address`: public;
@@ -96,9 +99,15 @@ This is why the vault holds **testnet and agent keys only**. Mainnet value is si
 
 The vault package `bankon_vault/` itself is unchanged. To check it, run `(cd vault && sha256sum -c PROVENANCE.sha256)`. Every line matches except `requirements.txt` and `.gitignore`, the two deliberate changes (checked 2026-12-03, and upstream still matches all 29).
 
+## In the vault now
+| Agent | Address | Role |
+|---|---|---|
+| `oracle-0ac1e` | `0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1` | The iNFT oracle on Hedera testnet. A separate signer from the deployer and the OVERLORD. Imported 2026-12-03; the password file has been shredded |
+
 ## Tested (2026-12-03)
 | Test | Result |
 |---|---|
 | Upstream suite, `vault/.venv/bin/python -m pytest vault/tests -q` | 46 passed |
 | `agentvault.py` on a throwaway store | It stored a key, refused a duplicate, verified the address, stored a password (the file was shredded), handed it back as a 0600 file, and signed EIP-191 (`cast wallet verify`: valid). It refused a bad agent id. The key appeared nowhere in plaintext in the store |
 | `keycreator.sh demo --agent` on a throwaway vault | The key was ground, stored, sealed and verified. Only the keystore (0600), the address and the store were left. A re-run was refused before grinding. `with-password.sh … cast wallet sign` signed, and the signature verified |
+| `import-keystore` on a throwaway keystore, then on `oracle-0ac1e` | The address was kept, and the password file was shredded only after the vault copy re-opened the keystore. `verify` passed and `with-password.sh … cast wallet address` returned the same address. A wrong password was refused (MAC mismatch) and nothing was stored |

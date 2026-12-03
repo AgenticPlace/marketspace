@@ -12,6 +12,8 @@ move to a wallet (Human overseer) with manage_custody.py; see README.md.
 
   agentvault.py init
   agentvault.py store-agent    --agent ID --grind FILE        # key + address from a keycreator grind file
+  agentvault.py import-keystore --agent ID --keystore KS --password-file PW   # existing keystore: key decrypted in memory;
+                                                              # PW shredded only after the vault copy re-opens KS
   agentvault.py store-password --agent ID --file FILE         # keystore password; FILE is shredded after
   agentvault.py password-to    --agent ID --out FILE          # write it to a new 0600 file (for one forge run)
   agentvault.py address        --agent ID
@@ -103,6 +105,33 @@ def cmd_store_agent(a) -> None:
     sys.exit(0 if ok else 1)
 
 
+def cmd_import_keystore(a) -> None:
+    agent = _agent(a.agent)
+    ks, pwf = Path(a.keystore), Path(a.password_file)
+    blob = json.loads(ks.read_text())
+    pw = pwf.read_text().strip()
+    pk = "0x" + bytes(Account.decrypt(blob, pw)).hex()
+    addr = Account.from_key(pk).address
+    if blob.get("address") and blob["address"].lower().removeprefix("0x") != addr.lower().removeprefix("0x"):
+        sys.exit("keystore address field does not match its key")
+    v = _vault()
+    if v.retrieve(f"{agent}:pk") is not None:
+        v.lock()
+        sys.exit(f"agent {agent!r} already has a key in the vault")
+    v.store(f"{agent}:pk", pk, context=CONTEXT)
+    v.store(f"{agent}:address", addr, context=CONTEXT)
+    v.store(f"{agent}:keystore_password", pw, context=CONTEXT)
+    back_pw, back_pk = v.retrieve(f"{agent}:keystore_password"), v.retrieve(f"{agent}:pk")
+    v.lock()
+    # The vault copy must re-open the keystore and give the same key before the plaintext file goes.
+    ok = back_pk == pk and Account.from_key(bytes(Account.decrypt(blob, back_pw))).address == addr
+    pk = pw = back_pw = back_pk = None  # noqa: F841
+    if not ok:
+        sys.exit("vault round-trip failed; password file kept")
+    _shred(pwf)
+    print(f"imported {agent}: {addr}; {pwf.name} shredded")
+
+
 def cmd_store_password(a) -> None:
     agent = _agent(a.agent)
     p = Path(a.file)
@@ -183,6 +212,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")
     s = sub.add_parser("store-agent"); s.add_argument("--agent", required=True); s.add_argument("--grind", required=True); s.add_argument("--force", action="store_true")
+    s = sub.add_parser("import-keystore"); s.add_argument("--agent", required=True); s.add_argument("--keystore", required=True); s.add_argument("--password-file", required=True)
     s = sub.add_parser("store-password"); s.add_argument("--agent", required=True); s.add_argument("--file", required=True)
     s = sub.add_parser("password-to"); s.add_argument("--agent", required=True); s.add_argument("--out", required=True)
     for n in ("address", "verify"):
@@ -190,7 +220,7 @@ def main() -> None:
     s = sub.add_parser("sign-message"); s.add_argument("--agent", required=True); s.add_argument("--message", required=True)
     sub.add_parser("list")
     a = ap.parse_args()
-    {"init": cmd_init, "store-agent": cmd_store_agent, "store-password": cmd_store_password, "password-to": cmd_password_to,
+    {"init": cmd_init, "store-agent": cmd_store_agent, "import-keystore": cmd_import_keystore, "store-password": cmd_store_password, "password-to": cmd_password_to,
      "address": cmd_address, "verify": cmd_verify, "sign-message": cmd_sign_message, "list": cmd_list}[a.cmd](a)
 
 
