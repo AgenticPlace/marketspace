@@ -178,4 +178,8 @@ These are untrusted third-party code: read them, and never run scripts from insi
 | https://ens.domains/brand | `docs/ens.domains/brand.{html,txt}` | Trademark licence required before use; assets under `/assets/brand/` |
 | https://github.com/Uniswap/brand-assets | `src/Uniswap_brand-assets` @ 1d82991 | `Uniswap Brand Assets/Uniswap_Brand_Guidelines.pdf` p.8 lists the restrictions |
 | https://uniswap.org/trademark | — | Redirects to support.uniswap.org, which returns 403 to curl |
+
+## Hedera testnet page (added 2026-12-02)
+| URL | Local | Note |
+|---|---|---|
 | https://docs.hedera.com/networks/testnet | `docs/docs.hedera.com/networks/testnet.md` | Testnet resets (announced 2–4 weeks ahead on status.hedera.com; last completed 2024-02-01), throttles |
