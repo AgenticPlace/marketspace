@@ -94,6 +94,8 @@ contract DeployDrawbridge is Script {
         uint64 laneDelay = uint64(vm.parseJsonUint(cfg, ".laneDelay"));
         address usdc = vm.parseJsonAddress(cfg, _key(block.chainid, "usdc"));
         require(usdc == address(0) || usdc.code.length != 0, "DeployDrawbridge: no code at the configured USDC");
+        string memory paiName = vm.parseJsonString(cfg, _key(block.chainid, "paiName"));
+        string memory paiSymbol = vm.parseJsonString(cfg, _key(block.chainid, "paiSymbol"));
 
         // the endpoint must exist and must be the eid the config claims (0G: 40428, not the stale 40419)
         require(endpoint.code.length != 0, "DeployDrawbridge: no LayerZero endpoint at the configured address");
@@ -120,7 +122,7 @@ contract DeployDrawbridge is Script {
             c.deploy(SALT_WELL, abi.encodePacked(type(CreditWell).creationCode, abi.encode(usdc, s.pai)));
         }
         if (s.pai.code.length == 0) { // gate = the CreditWell (USDC in, PAI out); the Troll has no deposit path
-            c.deploy(SALT_PAI, abi.encodePacked(type(PAIm).creationCode, abi.encode(s.well, s.bridge)));
+            c.deploy(SALT_PAI, abi.encodePacked(type(PAIm).creationCode, abi.encode(s.well, s.bridge, paiName, paiSymbol)));
         }
         if (s.bridge.code.length == 0) {
             c.deploy(
@@ -134,6 +136,7 @@ contract DeployDrawbridge is Script {
         require(Troll(payable(s.troll)).drawbridge() == s.bridge, "troll.drawbridge");
         require(address(Troll(payable(s.troll)).royalT()) == s.royalt, "troll.royalT");
         require(PAIm(s.pai).drawbridge() == s.bridge && PAIm(s.pai).gate() == s.well, "pai minters");
+        require(keccak256(bytes(PAIm(s.pai).symbol())) == keccak256(bytes(paiSymbol)), "pai symbol");
         require(address(CreditWell(s.well).pai()) == s.pai && address(CreditWell(s.well).usdc()) == usdc, "well wiring");
         require(address(db.pai()) == s.pai && address(db.troll()) == s.troll, "bridge wiring");
         require(address(db.endpoint()) == endpoint && db.owner() == me, "bridge endpoint/owner");
@@ -154,6 +157,7 @@ contract DeployDrawbridge is Script {
         console2.log("RoyalT    ", s.royalt);
         console2.log("Troll     ", s.troll);
         console2.log("PAIm      ", s.pai);
+        console2.log("symbol    ", paiSymbol);
         console2.log("Drawbridge", s.bridge);
         console2.log("CreditWell", s.well);
         console2.log("lanes     ", db.laneCount());

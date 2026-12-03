@@ -4,7 +4,7 @@
 
 **Answer:** yes, but not with today's PAI on Hedera.
 - SaucerSwap pools move tokens only through the Hedera Token Service (HTS). Today's Hedera PAI (`PAIm`, the plain ERC-20 the bridge mints) cannot be pooled.
-- On Hedera, PAI has to become an **HTS token** with **few decimals**, minted and burned for the bridge by an adapter contract.
+- On Hedera, PAI has to become an **HTS token**, **hPAI**, with **few decimals**, minted and burned for the bridge by an adapter contract. (Naming: [DESIGN.md](DESIGN.md#naming-pai-hpai-gpai-xpai).)
 - We seed a PAI/HBAR V2 pool ourselves; the position fee is about $5 in testnet HBAR.
 
 Everything below was read from SaucerSwap's docs, the Hedera docs, or the chain itself.
@@ -64,21 +64,21 @@ A contract recipient (an ERC-6551 account, for example) must associate itself, a
 - **V1 `pairCreateFee()`:** 20,000,000,000 tinycents = **$200**. Too expensive; use V2.
 - **Existing pools:** the testnet REST API `test-api.saucerswap.finance/v2/pools` works without a key: 29 V2 pools, 16 against WHBAR.
   - A funded USDC/HBAR pool exists (0.0.9283328, fee 3000), but its USDC is SaucerSwap's test token **0.0.5449**. Our bridge can't deliver that, so it is no route for us.
-  - **There is no PAI pool. We create and seed it.**
+  - **There is no hPAI pool. We create and seed it.**
 
 ### Swapping PAI for HBAR (docs: developers/v2/swap/swap-tokens-for-hbar.md)
 The router is Uniswap-v3-shaped:
-1. `exactInput({path, recipient: router, deadline, amountIn, amountOutMinimum})`, where the path is `PAI ‖ fee(3 bytes) ‖ WHBAR`.
+1. `exactInput({path, recipient: router, deadline, amountIn, amountOutMinimum})`, where the path is `hPAI ‖ fee(3 bytes) ‖ WHBAR`.
 2. Then `unwrapWHBAR(amountOutMinimum, agent)`, batched in one `multicall`.
 3. Before that, an HTS allowance on PAI for the router is required.
 4. Quote first with QuoterV2 `quoteExactInput`, which costs no gas, and set `amountOutMinimum` from it to bound slippage.
 
-## Design consequence: an HTS adapter for PAI on Hedera ("PAIh")
+## Design consequence: an HTS adapter for PAI on Hedera (hPAI)
 The bridge is not the problem: DrawbridgeV2 already talks to PAI only through `IPAImBridge { mint(to, amt); burn(from, amt) }`. Only the Hedera side's token contract changes.
 
-**PAIh, deployed on Hedera only:**
+**hPAI, deployed on Hedera only:**
 - **Token creation:** creates an HTS fungible token through 0x167 `createFungibleToken`. This is payable in HBAR and can't happen in the constructor under Create3d, so it gets a one-shot `init()`.
-  - PAIh is the treasury and holds the supply and wipe keys. There is no admin key.
+  - hPAI is the treasury and holds the supply and wipe keys. There is no admin key.
   - **6 decimals**, matching USDC and the CreditWell's 1e12 scale, so 1 PAI on Base = 1 PAI on Hedera.
 - **`mint(to, amt18)`** (bridge only):
   - Requires `amt18 % 1e12 == 0` and `amt6 = amt18 / 1e12 ≤ int64.max`, checked, never a raw cast.
@@ -92,34 +92,34 @@ The bridge is not the problem: DrawbridgeV2 already talks to PAI only through `I
   - Then no TRANSIT ever reaches Hedera with dust, and the 0G / Base lanes behave the same.
 
 **Backing stays exact:**
-- Well USDC × 1e12 = Σ PAI supply on the EVM chains + PAIh supply × 1e12 + in flight.
+- Well USDC × 1e12 = PAI supply (Base) + gPAI supply (0G) + hPAI supply × 1e12 (Hedera) + xPAI (in flight).
 - The CreditWell invariant test gets a third term.
 
 **Testing:**
-- anvil has no HTS precompile, so PAIh needs `hashgraph/hedera-forking` (the HTS emulation scaffold-hbar uses, via `htsSetup()`).
+- anvil has no HTS precompile, so hPAI needs `hashgraph/hedera-forking` (the HTS emulation scaffold-hbar uses, via `htsSetup()`).
 - That library needs **`ffi = true`**, meaning forge shells out to the mirror node.
 - Options:
   - Enable `ffi` only in a separate `hedera` profile, with the library pinned by commit; or
-  - Test PAIh against a mock 0x167 written by us (`vm.etch`), then rehearse it on Hedera testnet itself.
+  - Test hPAI against a mock 0x167 written by us (`vm.etch`), then rehearse it on Hedera testnet itself.
 - 🔒 **The install and the `ffi` choice are the operator's decision.**
 
 ## The agent's swap, end to end (testnet)
 1. **Base:** USDC from x402 goes into `CreditWell.deposit` and comes out as PAI. Then `DrawbridgeV2.raise(40285, agent, amt)`.
-2. **Hedera:** the bridge calls `PAIh.mint`, and the agent (auto-associated) holds HTS PAI.
+2. **Hedera:** the bridge calls `hPAI.mint`, and the agent (auto-associated) holds hPAI.
 3. **Agent:**
    - Quotes the swap.
    - Checks its guardrails: the most it may swap per epoch, and the slippage bound from the quote.
-   - Sets an HTS allowance on PAI for the router, then runs `multicall[exactInput, unwrapWHBAR]` and receives HBAR.
+   - Sets an HTS allowance on hPAI for the router, then runs `multicall[exactInput, unwrapWHBAR]` and receives HBAR.
    - Writes the decision and the receipt to HCS.
 4. **One-time setup, by the operator, on testnet:**
-   - Create the PAI/WHBAR V2 pool (fee tier 3000) and mint the first position: $5 fee plus PAI and HBAR liquidity.
+   - Create the hPAI/WHBAR V2 pool (fee tier 3000) and mint the first position: $5 fee plus hPAI and HBAR liquidity.
    - **The seed sets the price.** On testnet the price is ours, and the README must say so.
 
 ## Open items
 - 🔒 **Approve** `hashgraph/hedera-forking` and `ffi` in a separate profile, or the mock-precompile route.
 - 🔒 **Fund** the agent's Hedera account. That is also what turns on auto-association.
-- **Build** PAIh with its tests, plus the 1e12 guard in `raise` and the CreditWell invariant's third term.
-- **Write** the deploy step for PAIh on Hedera. It needs an HBAR value for `createFungibleToken` (Hedera charges the HTS creation fee; read the current fee before sending).
+- **Build** hPAI with its tests, plus the 1e12 guard in `raise` and the CreditWell invariant's third term.
+- **Write** the deploy step for hPAI on Hedera. It needs an HBAR value for `createFungibleToken` (Hedera charges the HTS creation fee; read the current fee before sending).
 - **Write** the pool setup script (V2 `createPool` + `mint` through the NonfungiblePositionManager; LP NFT 0.0.1310436 must be associated first).
 - **Record** the plugin's zero-router finding for whichever feedback channel applies (BlockyDevs repo issue: outward, needs the operator's OK).
 

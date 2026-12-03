@@ -94,7 +94,7 @@ The original options, for the record:
   - **(b) BurnMint credit token, then a SaucerSwap swap to HBAR.** No vault and no oracle in the bridge. It also produces the Smartest DeFi Agent action. It needs a credit/HBAR pool on SaucerSwap testnet.
   - Recommended: **(b)** for this event, because it doesn't put liquidity at risk and it earns the second Hedera prize. Keep (a) as an adapter for after the event.
   - **(b), what the SaucerSwap research found** ([SAUCERSWAP.md](SAUCERSWAP.md), 2026-12-03):
-    - SaucerSwap pools take HTS tokens only: both factories call HTS `associateTokens`/`transferToken` and contain no ERC-20 transfer. So on Hedera, PAI must be an HTS token ("PAIh"): an adapter behind the same `IPAImBridge`, with 6 decimals, because HTS amounts are `int64`, which caps supply at about 9.22 PAI with 18 decimals.
+    - SaucerSwap pools take HTS tokens only: both factories call HTS `associateTokens`/`transferToken` and contain no ERC-20 transfer. So on Hedera, PAI must be an HTS token (hPAI): an adapter behind the same `IPAImBridge`, with 6 decimals, because HTS amounts are `int64`, which caps supply at about 9.22 PAI with 18 decimals.
     - `raise` must refuse amounts that aren't multiples of 1e12.
     - We seed a PAI/WHBAR V2 pool: the testnet `mintFee` is $5.
     - The BlockyDevs plugin's testnet router is `0x0`; use the docs' V2 SwapRouter 0.0.1414040.
@@ -117,3 +117,18 @@ The original options, for the record:
   - A Hedera fee-unit mismatch.
 
   These become hostile-env H11–H14.
+
+## Naming: PAI, hPAI, gPAI, xPAI
+One unit, PAI, backed 1:1 by USDC in the CreditWell on Base. A small-letter prefix appears only where the form or the chain matters:
+
+| Name | What it is | Where | On-chain symbol |
+|---|---|---|---|
+| **PAI** | The unit, and the token on the well chain | Base (PAIm, 18 dp, minted by the CreditWell and the bridge) | `PAI` |
+| **hPAI** | PAI on Hedera, as an **HTS** token so SaucerSwap can pool it | Hedera (the HTS adapter; 6 dp, because HTS amounts are int64) | `hPAI` |
+| **gPAI** | PAI on 0G | 0G Galileo (PAIm, 18 dp, minted only by the bridge) | `gPAI` |
+| **xPAI** | An **intermediary** form: burned on the source chain and not yet minted on the destination (the bridge's `inFlight`), or any wrapper between two forms | none of its own today; an accounting term | — |
+
+- **Backing:** well USDC × 1e12 = PAI + gPAI + hPAI × 1e12 + xPAI.
+- **One per chain:** the symbol comes from `paiSymbol` in `config/*.json`, and the deploy script refuses a PAIm whose `symbol()` differs. The address stays the same on every chain, because Create3d ignores constructor arguments.
+- **When a new chain joins,** pick its letter here first; xPAI is reserved.
+

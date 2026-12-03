@@ -92,7 +92,7 @@ contract DrawbridgeV2ClosureTest is TestHelperOz5, IDeliver {
         uint256 n = vm.getNonce(address(this));
         address trollAddr = vm.computeCreateAddress(address(this), n + 1);
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
-        p = new PAIm(trollAddr, dbAddr);
+        p = new PAIm(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
         Troll t = new Troll(dbAddr, payable(address(royal)));
         d = new DrawbridgeV2(endpoints[e], address(p), address(t), address(this), 0);
         (bool ok,) = payable(address(t)).call{value: 100 ether}(""); // the moat funds every ACK in the run

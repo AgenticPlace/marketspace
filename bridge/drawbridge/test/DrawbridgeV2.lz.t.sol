@@ -35,7 +35,7 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
         address paiAddr = vm.computeCreateAddress(address(this), n);
         address trollAddr = vm.computeCreateAddress(address(this), n + 1);
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
-        s.pai = new PAIm(trollAddr, dbAddr); // gate = the Troll, minter = the drawbridge
+        s.pai = new PAIm(trollAddr, dbAddr, "PYTHAI PAI", "PAI"); // gate = the Troll, minter = the drawbridge
         s.troll = new Troll(dbAddr, payable(address(royal)));
         s.db = new DrawbridgeV2(endpoints[eid], address(s.pai), address(s.troll), address(this), 0); // LANE_DELAY 0 in tests
         assertEq(address(s.pai), paiAddr);

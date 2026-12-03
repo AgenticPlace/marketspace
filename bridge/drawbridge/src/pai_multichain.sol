@@ -13,7 +13,11 @@ contract PAIm is ERC20 {
 
     error NotMinter();
 
-    constructor(address _gate, address _drawbridge) ERC20("PYTHAI PAI", "PAI", 18) {
+    /// Symbol per chain, a small-letter prefix where needed (bridge/DESIGN.md, Naming): PAI on Base (the well chain),
+    /// gPAI on 0G, hPAI on Hedera (HTS, via the Hedera adapter). Change (AgenticPlace, 2026-12-03): was fixed "PAI".
+    constructor(address _gate, address _drawbridge, string memory _name, string memory _symbol)
+        ERC20(_name, _symbol, 18)
+    {
         require(_gate != address(0) && _drawbridge != address(0), "PAI/zero");
         gate = _gate;
         drawbridge = _drawbridge;

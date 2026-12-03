@@ -65,3 +65,9 @@ Addresses for a real deploy from that key, the same on every chain once Create3d
 - **Rehearsal with real Base Sepolia USDC (FiatToken) on the fork:** deposit 20 → 20 PAI; redeem 5 → 5 USDC; the well holds 15 USDC for 15 PAI.
 - **Safety check seen in practice:** re-running the script on a fork that held the old PAIm (gate = Troll) refused with `pai minters`.
 - **All bridge suites: 28/28** (`test/logs/2026-12-03/drawbridge-all.log`).
+
+## Naming (2026-12-03)
+- `PAIm` now takes `(name, symbol)`; it used to be fixed at "PAI".
+- **Symbols per chain:** `PAI` on Base, `gPAI` on 0G, `hPAI` on Hedera; xPAI is the intermediary (in-flight) form. See bridge/DESIGN.md, Naming.
+- **Deploy check:** the script reads `paiSymbol` from the config and checks it.
+- **Results:** all suites 29/29, including `test_symbols_prefixPerChain`. Re-rehearsed on the Base Sepolia fork: the symbol is `PAI`, and the addresses are unchanged.

@@ -31,7 +31,7 @@ contract CreditWellTest is TestHelperOz5 {
         address trollAddr = vm.computeCreateAddress(address(this), n + 2);
         address dbAddr = vm.computeCreateAddress(address(this), n + 3);
         well[e] = new CreditWell(usdcAddr, paiAddr);
-        pai[e] = new PAIm(wellAddr, dbAddr); // gate = the well
+        pai[e] = e == BASE ? new PAIm(wellAddr, dbAddr, "PYTHAI PAI", "PAI") : new PAIm(wellAddr, dbAddr, "PYTHAI hPAI (Hedera)", "hPAI"); // gate = the well
         Troll t = new Troll(dbAddr, payable(address(royal)));
         db[e] = new DrawbridgeV2(endpoints[e], address(pai[e]), address(t), address(this), 0);
         assertEq(address(db[e]), dbAddr);
@@ -86,6 +86,12 @@ contract CreditWellTest is TestHelperOz5 {
         well[HEDERA].deposit(1e6, agent);
         vm.expectRevert(bytes("WELL/none-here"));
         well[HEDERA].redeem(1 ether, agent);
+    }
+
+    /// Naming: PAI on the well chain, a small-letter prefix elsewhere (bridge/DESIGN.md).
+    function test_symbols_prefixPerChain() public view {
+        assertEq(pai[BASE].symbol(), "PAI");
+        assertEq(pai[HEDERA].symbol(), "hPAI");
     }
 
     function test_onlyWellAndBridgeMint() public {

@@ -30,7 +30,7 @@ contract DrawbridgeV2LanesTest is TestHelperOz5 {
         uint256 n = vm.getNonce(address(this));
         address trollAddr = vm.computeCreateAddress(address(this), n + 1);
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
-        pai[e] = new PAIm(trollAddr, dbAddr);
+        pai[e] = new PAIm(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
         Troll t = new Troll(dbAddr, payable(address(royal)));
         db[e] = new DrawbridgeV2(endpoints[e], address(pai[e]), address(t), address(this), DELAY);
         (bool ok,) = payable(address(t)).call{value: 10 ether}("");

@@ -1,4 +1,6 @@
-No files changed, compilation skipped
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 8.67s
+Compiler run successful!
 Script ran successfully.
 
 == Return ==
@@ -11,6 +13,7 @@ s: struct DeployDrawbridge.Stack Stack({ royalt: 0x177Eff95C7c17AD1DBd25AFcEDB03
   RoyalT     0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8
   Troll      0x469c763A709082c775f0505F750b1A7591DC0d75
   PAIm       0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3
+  symbol     PAI
   Drawbridge 0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39
   CreditWell 0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d
   lanes      2
@@ -23,9 +26,9 @@ Chain 31337
 
 Estimated gas price: 0.011 gwei
 
-Estimated total gas used for script: 6740496
+Estimated total gas used for script: 6811960
 
-Estimated amount required: 0.000074145456 ETH
+Estimated amount required: 0.00007493156 ETH
 
 ==========================
 
@@ -38,8 +41,3 @@ Transactions saved to: ~/agenticplace/bridge/drawbridge/broadcast/DeployDrawbrid
 
 Sensitive values saved to: ~/agenticplace/bridge/drawbridge/cache/DeployDrawbridge.s.sol/31337/run-latest.json
 
-
-# real-USDC check on the same fork (cast, 2026-12-03)
-agent USDC 25000000 (balance slot set on the fork)
-approve + deposit(20e6): status 1  -> agent PAI 20e18, well USDC 20e6
-redeem(5e18):            status 1  -> agent USDC 10e6, PAI 15e18, well USDC 15e6
