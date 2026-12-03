@@ -58,12 +58,12 @@ Leave `DEPLOYER_PRIVATE_KEY` unset and give forge a wallet. The deployer is then
 forge script script/DeployINFT4.s.sol --rpc-url hedera_mainnet --broadcast --slow --ledger --sender 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
 # encrypted keystore (agent signer, testnet)
 forge script script/DeployINFT4.s.sol --rpc-url hedera_testnet --broadcast --slow \
-  --keystore ../../bankon-vault/keystore/agent-8004 --password-file ../../bankon-vault/agent-8004.password
+  --keystore ../../bankon-vault/keystore/agent-8004 --password-file ../../bankon-vault/agent-8004.password --sender $(cat ../../bankon-vault/agent-8004.address)
 # anvil rehearsal as bankon.eth, no key (anvil --auto-impersonate)
 forge script script/DeployINFT4.s.sol --rpc-url http://127.0.0.1:8547 --broadcast --unlocked --sender 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
 ```
 
-If no wallet is given, forge's default sender is refused with "no signer".
+If no wallet is given, forge's default sender is refused with "no signer". Always pass `--sender <address>` with `--keystore`: Foundry 0.3.0 does not set `msg.sender` from a keystore alone (found in the chain-296 rehearsal).
 
 **Rehearsed 2026-12-02** on anvil, impersonating bankon.eth with no key, using the default vanity salts and OVERLORD-direct custody:
 - All eight stages passed.

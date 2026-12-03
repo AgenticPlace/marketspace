@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# deploy-testnet.sh: put Create3d and the iNFT4 suite on Hedera testnet (296), signed by the agent's keystore.
+#
+#   hedera/scripts/deploy-testnet.sh            # preflight only (read-only)
+#   hedera/scripts/deploy-testnet.sh --broadcast
+#
+# Signer: bankon-vault/keystore/agent-8004 (encrypted; password file alongside). No key in the environment.
+# OVERLORD: bankon.eth. Every role is handed to it, and stage 7 proves the deployer kept nothing.
+# ORACLE:   bankon-vault/oracle-0ac1e.address, a separate signer, as the script requires.
+# Salts:    testnet-only labels, so testnet addresses never look like the mainnet vanity set.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+VAULT=${VAULT:-$ROOT/bankon-vault}
+SIGNER=${SIGNER:-agent-8004}
+KS="$VAULT/keystore/$SIGNER"; PW="$VAULT/$SIGNER.password"
+RPC=${HEDERA_RPC_URL:-https://testnet.hashio.io/api}
+NICK=0x4e59b44847b379578588920cA78FbF26c0B4956C
+FACTORY=0xa5A2581d564248801cc5e06DbB764c99c170320A
+BANKON=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+WALLET=(--keystore "$KS" --password-file "$PW")
+
+[[ -f "$KS" && -f "$PW" ]] || { echo "missing keystore $KS (run keycreator)"; exit 1; }
+ME=$(cast wallet address "${WALLET[@]}")
+ORACLE=$(cat "$VAULT/oracle-0ac1e.address")
+
+echo "== preflight (read-only)"
+CID=$(cast chain-id --rpc-url "$RPC"); echo "chain id      $CID"; [[ $CID == 296 ]] || { echo "not Hedera testnet"; exit 1; }
+echo "signer        $ME"
+echo "balance       $(cast balance "$ME" --rpc-url "$RPC" --ether) HBAR"
+echo "oracle        $ORACLE"
+echo "overlord      $BANKON (bankon.eth)"
+[[ $(cast code $NICK --rpc-url "$RPC") != 0x ]] && echo "nick proxy    present" || { echo "nick proxy absent"; exit 1; }
+FCODE=$(cast code $FACTORY --rpc-url "$RPC"); [[ $FCODE != 0x ]] && echo "create3d      present" || echo "create3d      ABSENT (will be placed)"
+for L in agenticplace.hedera-testnet.inft7857.v1 agenticplace.hedera-testnet.thot.v1 agenticplace.hedera-testnet.agency.v1; do
+  if [[ $FCODE != 0x ]]; then echo "predict       $L -> $(cast call $FACTORY 'addressOf(address,bytes32)(address)' "$ME" "$(cast keccak $L)" --rpc-url "$RPC")"; fi
+done
+[[ "${1:-}" == "--broadcast" ]] || { echo "preflight done; re-run with --broadcast to deploy"; exit 0; }
+
+if [[ $FCODE == 0x ]]; then
+  echo "== place Create3d via Nick's proxy"
+  INIT=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["bytecode"])' "$ROOT/contracts/artifacts/create3d/Create3d.json")
+  cast send $NICK "$(cast keccak deltaverse.create3d.v1)${INIT#0x}" "${WALLET[@]}" --rpc-url "$RPC"
+  [[ $(cast code $FACTORY --rpc-url "$RPC") != 0x ]] || { echo "Create3d did not land at $FACTORY"; exit 1; }
+fi
+
+echo "== deploy the suite"
+cd "$ROOT/contracts/inft4"
+env -u DEPLOYER_PRIVATE_KEY \
+  EXPECTED_CHAIN_ID=296 OVERLORD=$BANKON ORACLE="$ORACLE" RECEIPT_STAGE=hedera-testnet \
+  INFT_SALT=agenticplace.hedera-testnet.inft7857.v1 THOT_SALT=agenticplace.hedera-testnet.thot.v1 AGENCY_SALT=agenticplace.hedera-testnet.agency.v1 \
+  forge script script/DeployINFT4.s.sol --rpc-url "$RPC" --broadcast --slow --skip test "${WALLET[@]}" --sender "$ME"
+echo "receipt: contracts/inft4/deployments/296/hedera-testnet.json (copy to hedera/deployments/296.json)"
