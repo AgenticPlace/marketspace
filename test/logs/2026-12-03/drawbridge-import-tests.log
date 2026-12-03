@@ -1,0 +1,36 @@
+Compiling 28 files with Solc 0.8.26
+Solc 0.8.26 finished in 4.93s
+Compiler run successful!
+
+Ran 6 tests for test/DrawbridgeV2.invariants.t.sol:ClosureInvariants
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_BridgeAlwaysCloses() (runs: 0, calls: 0, reverts: 0)
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_ConservationWithFlight() (runs: 0, calls: 0, reverts: 0)
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_ExactlyOnce() (runs: 0, calls: 0, reverts: 0)
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_MoatPurposeLocked() (runs: 0, calls: 0, reverts: 0)
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_RoyalExact() (runs: 0, calls: 0, reverts: 0)
+[PASS] testFuzz_GoldenToll(uint128) (runs: 10000, μ: 5947, ~: 5947)
+Suite result: FAILED. 1 passed; 5 failed; 0 skipped; finished in 226.72ms (231.10ms CPU time)
+
+Ran 4 tests for test/Troll.t.sol:TrollTest
+[PASS] testFuzz_GoldenSplit(uint128) (runs: 10000, μ: 3810, ~: 3810)
+[PASS] test_CollectSplitsAndRefunds() (gas: 74456)
+[PASS] test_GoldenTollExample() (gas: 316)
+[FAIL: call reverted as expected, but without data] test_OnlyBridgeCollects() (gas: 15337)
+Suite result: FAILED. 3 passed; 1 failed; 0 skipped; finished in 278.14ms (277.87ms CPU time)
+
+Ran 2 test suites in 281.63ms (504.85ms CPU time): 4 tests passed, 6 failed, 0 skipped (10 total tests)
+
+Failing tests:
+Encountered 5 failing tests in test/DrawbridgeV2.invariants.t.sol:ClosureInvariants
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_BridgeAlwaysCloses() (runs: 0, calls: 0, reverts: 0)
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_ConservationWithFlight() (runs: 0, calls: 0, reverts: 0)
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_ExactlyOnce() (runs: 0, calls: 0, reverts: 0)
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_MoatPurposeLocked() (runs: 0, calls: 0, reverts: 0)
+[FAIL: failed to set up invariant testing environment: No contracts to fuzz.] invariant_RoyalExact() (runs: 0, calls: 0, reverts: 0)
+
+Encountered 1 failing test in test/Troll.t.sol:TrollTest
+[FAIL: call reverted as expected, but without data] test_OnlyBridgeCollects() (gas: 15337)
+
+Encountered a total of 6 failing tests, 4 tests succeeded
+Command exited with non-zero status 1
+peak 236576 KB, 6.11 s

@@ -27,3 +27,11 @@ Not included: build output, vendored libraries, website index pages.
 ## Already live before the event
 - Create3d factory `0xa5A2581d564248801cc5e06DbB764c99c170320A` on Ethereum, Optimism, Polygon, Arbitrum, Base.
 - Nothing from iNFT4 or THOT was deployed on any public chain before the event.
+
+## Pre-existing code imported during the event
+These files were written before the event, but imported after the `pre-hackathon` tag. Each was imported **byte-exact in
+its own commit**, with a `PROVENANCE.sha256`, so that commit's diff is not new work. Every later change to these paths is new work.
+
+| Path in this repo | Origin | Origin commit | Imported | What it is |
+|---|---|---|---|---|
+| `bridge/drawbridge/` | DeltaVerse · `contracts-evm/drawbridge` (bridge files only) | `a26e000` (2026-07-18) | 2026-12-03 | DrawbridgeV2 (LayerZero V2 burn-and-mint with two-phase closure), Troll (golden toll + moat), RoyalT, PAIm, DeterministicBreaker, their tests, deploy scripts, design docs. The CDP modules (vat, abacus, oracle, collateral factory, spring, toll dial, canonical PAI) were left out. See `bridge/drawbridge/IMPORT.md` |
