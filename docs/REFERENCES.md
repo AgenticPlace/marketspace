@@ -100,16 +100,15 @@ A paraphrased requirements reference is kept in the hackathon repo at `/home/hac
 - **Organization:** https://github.com/ensdomains
 - **Repos:** src/ensdomains_ens-contracts (v1: NameWrapper, PublicResolver) · src/ensdomains_contracts-v2 · src/ensdomains_ensips · src/ensdomains_ens-cli
 
-**⚠ UNRESOLVED: the docs and the `contracts-v2@main` source disagree** (main = 48b3e2d, 2026-07-03).
-
-| | Docs (permissioned-resolver page) | Source at main |
-|---|---|---|
-| Delegation function | `grantSetterRoles` | `authorizeTextRoles` / `authorizeDataRoles` / `authorizeAddrRoles` (PermissionedResolver.sol:66-75); `grantRoles` reverts (:720) |
-| Per-name scoping | none | roles scoped per name, on `resource(namehash, part)` |
-| Setter arguments | DNS-encoded names | `setText(bytes32 node, …)` :479, `setData(bytes32 node, …)` :428 |
-| `ROLE_SET_DATA` | `1<<24` | `1<<36` (PermissionedResolverLib.sol:52) |
-
-**Resolve this against the verified source of the deployed Sepolia `PermissionedResolverImpl 0x115eb53f0c60696633855f90b138178fb40b2b2c` before writing any ENS delegation code.**
+**✔ RESOLVED (2026-12-03): the docs are right; `contracts-v2@main` is stale.**
+- **What was checked:** the ABI of the deployed Sepolia `PermissionedResolverImpl 0x115eb53f0c60696633855f90b138178fb40b2b2c` (Blockscout), against the branch **`deploy/mainnet-v2-20261002` @ 0f10caf** (2026-10-27). Mirrored at `src/ensdomains_contracts-v2@deploy-mainnet-v2-20261002`.
+- **The API, from `contracts/src/resolver/PermissionedResolver.sol` on that branch:**
+  - `setData(bytes name, string key, bytes value)` :188 and `setText(bytes name, string key, string value)` :221. Names are DNS-encoded.
+  - `grantSetterRoles(bytes setter, address account)` :254.
+  - `grantRoles` is disabled (:297).
+  - `decodeSetter` (:307) keeps only the key or coin type and **drops the name**, so a delegated role covers that key on every name the resolver serves. Use **one resolver per agent** to scope delegation.
+- **Role bits (`PermissionedResolverLib.sol`):** ROLE_SET_ADDRESS = 1<<0 (:11), ROLE_SET_TEXT = 1<<4 (:16), ROLE_SET_DATA = 1<<24 (:43).
+- **Don't read main for ENSv2:** use the deploy branch.
 
 ### Tachi (not targeted this event)
 **Links on the prize page:**
@@ -143,7 +142,8 @@ A paraphrased requirements reference is kept in the hackathon repo at `/home/hac
 | blockydevs_hedera-agent-kit-saucer-swap-plugin | e1b6e9c | 2026-04-29 |
 | blockydevs_wad2026-x402-workshop | a678313 | 2026-07-10 |
 | blockydevs_x402 | 6fe0d4b | 2026-09-23 |
-| ensdomains_contracts-v2 | 48b3e2d | 2026-07-03 |
+| ensdomains_contracts-v2 (main, stale vs deployment) | 48b3e2d | 2026-07-03 |
+| ensdomains_contracts-v2@deploy-mainnet-v2-20261002 (**matches deployed Sepolia**) | 0f10caf | 2026-10-27 |
 | ensdomains_ens-cli | 9aa8a8c | 2026-11-06 |
 | ensdomains_ens-contracts | e2287fc | 2026-11-30 |
 | ensdomains_ensips | b9a2d8b | 2026-10-14 |
