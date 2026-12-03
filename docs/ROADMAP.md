@@ -223,7 +223,7 @@ Open:
 - [ ] 🔒 `<agent>.bankon.eth`. **Not written yet:** the existing-name path for ENSv2 (ens/PLAN §6). The operator signs, since Claude never holds bankon.eth. Do it only if Phase 3 finished by Dec 5 night; otherwise Sepolia stands
 
 ### 4.2 Submission package
-- [ ] README: before and after (with commit links), the architecture diagram, the economic model with a ledger table linked to HashScan, the decision logic, the ENS records, the Uniswap lines, how to run it (C)
+- [ ] README: before and after (with commit links), the architecture diagram, the economic model with a ledger table linked to HashScan, the decision logic, the ENS records, the Uniswap lines, how to run it (C). 2026-12-03: milestone commit links and the live ledger table (line #1, HashScan) added; the ENS records and more ledger lines follow their chain events
 - [x] `AI_ATTRIBUTION.md` updated with files and parts per tool: the team's decisions and approvals vs Claude Code's work, per area, with imports excluded (C)
 - [x] The test README's final results table: a final run of every fast suite, 163 passed, 0 failed, per suite and per file, plus the failures kept on purpose (C). **Proof:** `test/logs/2026-12-03/final/`
 - [x] Video script, 3:45: the problem, the agent earning live, the ledger, the sweep swap, ENS resolution, the hook swap, the vault's no-key signing, each with a fallback shot that is true before the deploys (C). **File:** `docs/VIDEO_SCRIPT.md`

@@ -53,7 +53,15 @@ Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   - Base USDC is credit until it is bridged.
   - Below an HBAR floor, hPAI is swapped for just enough HBAR to reach a target.
   - **Which pool:** the agent's own treasury swaps run on **SaucerSwap V2 on Hedera** (the hPAI/WHBAR pool, roadmap 2.6), because the agent's money lives on Hedera. The **Uniswap v4 pool** with the agent-holder fee hook is a market *for* agents on the hook chain: swappers who hold an iNFT or THOT, and the agents' own ERC-6551 accounts, pay the lower fee. The agent does not route its treasury through it.
-- **Books:** the ledger is the agent's profit and loss, readable by anyone. `/markets/` totals HBAR and Base USDC separately and counts `bridge` lines apart. A table of live lines, linked to HashScan, goes here once the agent is live (roadmap 2.1).
+- **Books:** the ledger is the agent's profit and loss, readable by anyone. `/markets/` totals HBAR and Base USDC separately and counts `bridge` lines apart.
+
+  Live lines on topic [0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903) (more once the agent is hosted, roadmap 2.1):
+
+  | # | Kind | Amount | What | Transaction |
+  |---|---|---|---|---|
+  | 1 | spend · fees | −0.40837993 HBAR | Creating the ledger topic itself (the agent's first transaction, which also completed its account) | [`0.0.11711769@1796290998.202343812`](https://hashscan.io/testnet/transaction/1796290998.202343812) |
+
+  Every account, topic, transaction and contract on testnet is listed and re-checked live in [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md).
 
 ## Decision logic
 The process that decides holds no key. Every rule that moves money is enforced again inside `signerd`, the only process that can sign, so neither a bug nor a persuaded model can get past it.
@@ -160,6 +168,18 @@ The baseline imported before the event is tagged **`pre-hackathon`**; origins an
 git diff pre-hackathon..main
 git log  pre-hackathon..main --stat
 ```
+Milestones of the new work on Hedera testnet, 2026-12-03:
+
+| Commit | What |
+|---|---|
+| [`9d2172f`](https://github.com/AgenticPlace/marketspace/commit/9d2172f) · [`042ad5e`](https://github.com/AgenticPlace/marketspace/commit/042ad5e) | agent-8004 funded: account 0.0.11711769 |
+| [`955ed3d`](https://github.com/AgenticPlace/marketspace/commit/955ed3d) | Account completed by its first vault-signed transaction; ledger topic 0.0.11711903 |
+| [`dabd3e3`](https://github.com/AgenticPlace/marketspace/commit/dabd3e3) | signerd draws from the owner's HBAR allowance (HIP-336), capped and inspected |
+| [`9280e3b`](https://github.com/AgenticPlace/marketspace/commit/9280e3b) · [`eb4424f`](https://github.com/AgenticPlace/marketspace/commit/eb4424f) | Deploy rehearsed on a fork of Hedera testnet, with the ERC-6551 stage; proof-of-testnet map |
+| [`3dc8460`](https://github.com/AgenticPlace/marketspace/commit/3dc8460) | iNFT4 suite + Create3d + ERC-6551 live on Hedera testnet, roles with bankon.eth |
+| [`4205e03`](https://github.com/AgenticPlace/marketspace/commit/4205e03) | All six contracts source-verified on Sourcify/HashScan; agent-8004's own guarded deploy lane |
+| [`ede7ca9`](https://github.com/AgenticPlace/marketspace/commit/ede7ca9) | ERC-8004 registration: signerd routes, CLI, and [`www/register.html`](www/register.html) |
+| [`1039ccd`](https://github.com/AgenticPlace/marketspace/commit/1039ccd) | ENS on Sepolia: check and simulations pass; resolver salt collision fixed |
 
 ## Status
 | Contribution | State |
