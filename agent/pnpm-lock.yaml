@@ -17,6 +17,9 @@ importers:
       '@x402/core':
         specifier: 2.16.0
         version: 2.16.0
+      '@x402/evm':
+        specifier: 2.16.0
+        version: 2.16.0(typescript@5.9.3)
       '@x402/fetch':
         specifier: 2.16.0
         version: 2.16.0
@@ -555,6 +558,9 @@ packages:
 
   '@x402/core@2.16.0':
     resolution: {integrity: sha512-7MjwOEiE6ICAYtOsK9vQl66Ho4jERDuuoRg/No2Nc2GQ7y/M/yu4DJ65LzeBycQE+Qrg2RqQG7KR51tyT+hzjQ==}
+
+  '@x402/evm@2.16.0':
+    resolution: {integrity: sha512-DGcwATWosIb3hmO/CfWASrn+xbxp7KQyzmMPcIW23XuDjo9YPVRElZWtHBur3euakdM021Hl8SPF1zR0G+W4hw==}
 
   '@x402/extensions@2.16.0':
     resolution: {integrity: sha512-LHh5QrvB1QwiPr2zFqzpJonmMGxqJq1nDHifihyqNx1lJvU3DQgYGxPuHXE2l6nxGG0chF0alA/BsidDHFie/A==}
@@ -2090,6 +2096,17 @@ snapshots:
   '@x402/core@2.16.0':
     dependencies:
       zod: 3.25.76
+
+  '@x402/evm@2.16.0(typescript@5.9.3)':
+    dependencies:
+      '@x402/core': 2.16.0
+      viem: 2.58.8(typescript@5.9.3)(zod@3.25.76)
+      zod: 3.25.76
+    transitivePeerDependencies:
+      - bufferutil
+      - mppx
+      - typescript
+      - utf-8-validate
 
   '@x402/extensions@2.16.0(typescript@5.9.3)':
     dependencies:
