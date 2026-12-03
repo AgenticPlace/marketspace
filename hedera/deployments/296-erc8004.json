@@ -1,0 +1,21 @@
+{
+  "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "chainId": 296,
+  "evm": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "txs": [
+    {
+      "call": "register",
+      "evmHash": "0x33a66ba6c816e007ffb2b8a2b6b1ff1b527aea475774efd1ee03eaded19a8b5b",
+      "hederaTxId": "0.0.7314364@1796334686.228861012",
+      "gasUsed": "1260097"
+    },
+    {
+      "call": "setAgentURI",
+      "evmHash": "0x092d43bd41bf3bb728b28400e64303978a6d0fddfb0b6b065d9132d92bfbde2d",
+      "hederaTxId": "0.0.7314364@1796334693.272977578",
+      "gasUsed": "265913"
+    }
+  ],
+  "agentId": "222",
+  "at": "2026-12-03T21:51:40.221Z"
+}

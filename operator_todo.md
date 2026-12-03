@@ -19,7 +19,9 @@ Key addresses
 |---|---|---|
 | agent-8004 (Hedera) | `0.0.11711769` = `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | [HashScan](https://hashscan.io/testnet/account/0.0.11711769) |
 | Ledger topic (HCS) | `0.0.11711903` | [HashScan](https://hashscan.io/testnet/topic/0.0.11711903) · [mirror](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11711903/messages) |
-| bankon.eth (OVERLORD) | `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` | holds every role on the testnet suite |
+| bankon.eth (OVERLORD) | `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` | holds every role on the testnet suite; `addr(bankon.eth)` on mainnet |
+| bankon.eth NameWrapper holder (mainnet) | `0x54165AdA93FA752cfec95F3f3bAE2676D3752A99` | signs every parent-side ENS step for bankon.eth ([ens/PLAN.md §6a](ens/PLAN.md)) |
+| agent-8004's ERC-8004 identity | **agentId 222** | `ownerOf(222)` = agent-8004 |
 | iNFT_7857 / Agency | `0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953` / `0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD` | [iNFT](https://hashscan.io/testnet/contract/0.0.11718625) · [Agency](https://hashscan.io/testnet/contract/0.0.11718629) |
 | ERC-8004 IdentityRegistry (296) | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | [HashScan](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
 | Everything on chain, checked live | [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) | `python3 docs/review/testnet_proof.py` |
@@ -28,7 +30,12 @@ Key addresses
 
 ## A. Hedera identity (today, agent-8004's own key, ≈ 4 HBAR)
 
-### A1. OK: register agent-8004 in ERC-8004 (≤ 2.6 HBAR)
+### A1. ✅ DONE 2026-12-03: agent-8004 registered in ERC-8004 as **agentId 222**
+- Register tx [`0x33a6…8b5b`](https://hashscan.io/testnet/transaction/1796334686.228861012); `setAgentURI` tx `0x092d…de2d`. Total 2.62 HBAR.
+- `ownerOf(222)` and `getAgentWallet(222)` both return agent-8004.
+- Log: `test/logs/2026-12-03/erc8004-register-send.log`.
+
+What was run, for the record:
 - **Who:** Claude on your explicit OK ("register agent-8004 in ERC-8004"), or you.
 - **Dry run already passes:** `test/logs/2026-12-03/erc8004-register-dryrun.log`. The file is 1,537 bytes; the transaction needs 1,435,811 gas.
 - **Commands:**
@@ -148,7 +155,15 @@ ens/scripts/agentens.sh verify
 
 ## H. Mainnet bonus (only if A–F finish by Dec 5 night)
 - **OK per tx:** Hedera mainnet agent account, HCS topic, and the suite through Create3d.
-- **`<agent>.bankon.eth` on Ethereum mainnet:** you sign, since only bankon.eth can. The ENSv2 existing-name path isn't written yet (ens/PLAN.md §6). If it isn't done, Sepolia stands.
+- **bankon.eth subnames, and subname minting as a service** (your decision, 2026-12-03). The full facts and steps are in [ens/PLAN.md §6a](ens/PLAN.md). Each step below is signed by the holder wallet **`0x54165AdA…2A99`**, not `0x10f7…`, and each is its own OK:
+  1. **Choose the mode.** *Managed* uses fuses 0: you can revoke, and no lock is needed. *Soulbound* is the registrar default and needs step 2.
+  2. **Soulbound only:** lock bankon.eth with `NameWrapper.setFuses(namehash("bankon.eth"), 1)`, which burns `CANNOT_UNWRAP`. **This is one-way.** The name is then lost at expiry plus grace if it isn't renewed.
+  3. **Renew bankon.eth.** Registration ends around 2027-01-20, and a subname can't outlive its parent.
+  4. **Deploy** `BankonSubnameRegistrar` and its resolver, oracle, gate and router (`~/mindX/openagents/bankoneth/contracts/`). Claude rehearses this on a mainnet fork first.
+  5. **Authorise the registrar:** `NameWrapper.setApprovalForAll(<registrar>, true)` from `0x5416…2A99`.
+  6. **Mint `agent-8004.bankon.eth`** (`registerAgentSubname`). Then `setAgentURI` on agentId 222 to add it.
+  7. **The service:** `BankonDomainHosting.enroll(...)` for each external owner's Locked name. The owner gets `ownerShareBps` of each sale.
+- **ENSv2:** the prize is judged on ENSv2, and bankon.eth on mainnet is a NameWrapper (v1) name. The ENSv2 existing-name path isn't written yet (ens/PLAN.md §6). The Sepolia name stays the ENSv2 demo.
 
 ## I. Submission (you)
 1. **Record the video in your own voice.** No text-to-speech. Length 2–4 min (Hedera allows ≤ 5). Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md).

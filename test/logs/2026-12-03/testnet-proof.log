@@ -1,4 +1,4 @@
-✅ verified     account     0.0.11711769  key ECDSA_SECP256K1; balance 974.83 HBAR
+✅ verified     account     0.0.11711769  key ECDSA_SECP256K1; balance 972.21 HBAR
 ✅ verified     account     0.0.11597507  key ED25519; balance 0.01 HBAR
 ✅ verified     topic       0.0.11711903  admin key none; submit key ECDSA_SECP256K1; 1 message(s)
 ✅ verified     transaction 0.0.11597507@1796290062.599419788  CRYPTOCREATEACCOUNT SUCCESS + CRYPTOTRANSFER SUCCESS; fee 1.02299175 HBAR
@@ -29,6 +29,8 @@
 ✅ verified     transaction 0.0.7314364@1796330070.627910942  ETHEREUMTRANSACTION SUCCESS; fee 0.04231253 HBAR
 ✅ verified     transaction 0.0.7314364@1796330076.186746515  ETHEREUMTRANSACTION SUCCESS; fee 0.04168385 HBAR
 ✅ verified     transaction 0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d  status 0x1, block 12265499, 1 ETH 0x10f7ee… → 0x80040c…
+✅ verified     transaction 0.0.7314364@1796334686.228861012  ETHEREUMTRANSACTION SUCCESS; fee 2.16736684 HBAR
+✅ verified     transaction 0.0.7314364@1796334693.272977578  ETHEREUMTRANSACTION SUCCESS; fee 0.45737036 HBAR
 ✅ verified     contract    0x4e59b44847b379578588920cA78FbF26c0B4956C  69 bytes of code
 ✅ verified     contract    0x8004A818BFB912233c491871b3d84c89A494BD9e  130 bytes of code
 ✅ verified     contract    0xa5A2581d564248801cc5e06DbB764c99c170320A  1,160 bytes of code; Sourcify exact_match

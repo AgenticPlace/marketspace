@@ -30,11 +30,20 @@
     {
       "name": "agentWallet",
       "endpoint": "eip155:84532:0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+    },
+    {
+      "name": "agentWallet",
+      "endpoint": "hedera:testnet:0.0.11711769"
     }
   ],
   "x402Support": true,
   "active": true,
-  "registrations": [],
+  "registrations": [
+    {
+      "agentId": 222,
+      "agentRegistry": "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e"
+    }
+  ],
   "supportedTrust": [
     "reputation"
   ]

@@ -171,6 +171,40 @@ ens/scripts/agentens.sh verify
 - **Script support:** a `config/mainnet.json` with these addresses and real USDC is enough for `check`/`agent`/`records`.
 - **What differs:** bankon.eth is an existing name. The `parent` path changes from register to "migrate or set subregistry/resolver on the existing name". That path is not written.
 
+## 6a. bankon.eth subnames, and subname minting as a service (operator decision, 2026-12-03)
+The operator owns bankon.eth. It wants subdomain minting under bankon.eth, and subdomain minting offered as a service. Read live on Ethereum mainnet on 2026-12-03:
+
+| fact | value | why it matters |
+|---|---|---|
+| ENS registry owner of `bankon.eth` | NameWrapper `0xD4416b13…6401` | the name is wrapped |
+| NameWrapper holder | `0x54165AdA93FA752cfec95F3f3bAE2676D3752A99` (an EOA, nonce 1066) | **this wallet signs every parent-side step**, not `0x10f7…D169` |
+| `addr(bankon.eth)` | `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` (the OVERLORD address) | |
+| fuses | `PARENT_CANNOT_CONTROL`, `IS_DOT_ETH` = **Emancipated, not Locked** | `CANNOT_UNWRAP` is not burned |
+| wrapper expiry | 2027-04-20, which includes the 90-day grace; registration ends ~**2027-01-20** | a subname's expiry can't pass its parent's, so renew before selling long terms |
+
+**The ENS docs say:** a parent must be **Locked** before it can issue subnames with fuses burned, or Emancipated subnames (llms-full.txt:590, :808). Burning owner-controlled fuses on a subname needs both `PARENT_CANNOT_CONTROL` and `CANNOT_UNWRAP` at once (:494).
+
+**What exists already (pre-existing, `~/mindX/openagents/bankoneth/contracts/`):**
+- `BankonSubnameRegistrar` (Flow A) mints `<label>.bankon.eth` in three steps: temp-self-own, write records, then transfer with `DEFAULT_FUSES`. Those fuses are soulbound: `PARENT_CANNOT_CONTROL | CANNOT_UNWRAP | CANNOT_TRANSFER | CAN_EXTEND_EXPIRY`.
+  - Payment is by EIP-712 gateway vouchers, with a reputation gate and length-tiered pricing.
+  - There is an optional ERC-8004 bundle.
+  - `registerAgentSubname` is free for mindX agents.
+- `BankonDomainHosting` (Flow C) is **subname minting as a service** for *other* owners' wrapped `.eth` names. The parent must have `CANNOT_UNWRAP` burned. The parent owner gets `ownerShareBps` of each sale; the rest goes to `BankonPaymentRouter`.
+- `BankonInftAdapter` binds a subname to an iNFT and its ERC-6551 TBA, so the resolver's `addr` returns the TBA.
+
+**Operator steps for bankon.eth, each signed by the holder wallet `0x5416…2A99`, each its own OK. None of these is done.**
+1. **Decide the subname mode.**
+   - *Managed:* fuses 0. The parent keeps control and can revoke. No parent lock is needed.
+   - *Soulbound/Emancipated:* the registrar default. Needs step 2.
+2. **(Soulbound only) Lock bankon.eth:** `NameWrapper.setFuses(namehash("bankon.eth"), CANNOT_UNWRAP)`. **This is one-way:** bankon.eth can never be unwrapped again. Once Locked, the name is lost at expiry plus grace if it isn't renewed (llms-full.txt:757).
+3. **Renew bankon.eth** well past the subname terms you plan to sell.
+4. **Deploy** `BankonSubnameRegistrar`, its resolver, the price oracle, the reputation gate and the payment router on mainnet. Claude prepares and rehearses this on a mainnet fork; the operator signs.
+5. **Authorise the registrar:** `NameWrapper.setApprovalForAll(registrar, true)` from `0x5416…2A99`. Today no operator is approved (`isApprovedForAll(0x5416…, 0x10f7…) = false`).
+6. **Mint `agent-8004.bankon.eth`.** The free path is `registerAgentSubname`. Point its records at the same ENSIP-25/26/28/31 values as the Sepolia name, then `setAgentURI` on ERC-8004 agentId 222 to add it.
+7. **The service:** `BankonDomainHosting.enroll(...)` for each external parent; that parent must be Locked.
+
+**ENSv2 vs this path:** the ENS prize is judged on ENSv2. bankon.eth on mainnet today is a NameWrapper (v1) name, so this path is v1. The ENSv2 existing-name path (section 6) is still not written. The Sepolia name `agent-8004.agenticplace.eth` stays the ENSv2 demo.
+
 ## 7. Still unverified, said plainly
 
 1. **No transaction has been sent.** Registration, subname creation and record writes were checked only by `eth_call` simulation and calldata decoding. The `register` step, and every step after a deployment, cannot be simulated until the earlier steps are mined.

@@ -100,6 +100,8 @@ This section is new work for ETHGlobal Agentic Markets. The rest of this file is
 - **What `register(agentURI)` does:** it mints the identity token to `msg.sender` and sets `agentWallet` to the sender. So the agent registers itself, with its own key.
 - **bankon.eth signs nothing here and receives nothing.** The OVERLORD's part is the operator's OK to send it, and nothing more.
 - **Live before sending (2026-12-03):** `balanceOf(agent-8004) = 0` and `balanceOf(bankon.eth) = 0`.
+- **Sent 2026-12-03 on the operator's OK: agentId 222.** Register tx [`0x33a6…8b5b`](https://hashscan.io/testnet/transaction/1796334686.228861012) and `setAgentURI` tx `0x092d…de2d`, 2.62 HBAR in total. Afterwards `ownerOf(222)` = `getAgentWallet(222)` = agent-8004, `balanceOf(bankon.eth)` is still 0, and the on-chain file equals `agent/registration/agent-8004.json`.
+- **bankon.eth is owned by the operator.** Subname minting under bankon.eth, and subname minting as a service, are wanted. The mainnet facts and steps are in `ens/PLAN.md` §6a: the NameWrapper holder is `0x5416…2A99`, and the name is not yet Locked.
 
 | step | signer | command (run from the repo root; tsx resolves only from `agent/`) | cost |
 |---|---|---|---|

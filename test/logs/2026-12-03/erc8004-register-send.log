@@ -1,0 +1,7 @@
+registry      0x8004A818BFB912233c491871b3d84c89A494BD9e (IdentityRegistry 2.0.0) on Hedera testnet
+agent         agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; owns 0 agentId(s)
+file          7 services; agentURI 1537 bytes (data:, the whole file on chain)
+note          PUBLIC_URL not set: endpoints use the planned host; setAgentURI updates them once hosted
+registered    agentId 222; tx 0x33a66ba6c816e007ffb2b8a2b6b1ff1b527aea475774efd1ee03eaded19a8b5b (0.0.7314364@1796334686.228861012)
+updated       the on-chain file now names agentId 222; tx 0x092d43bd41bf3bb728b28400e64303978a6d0fddfb0b6b065d9132d92bfbde2d (0.0.7314364@1796334693.272977578)
+wrote         hedera/deployments/296-erc8004.json, agent/registration/agent-8004.json; testnet/proof.json updated
