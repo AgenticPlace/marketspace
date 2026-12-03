@@ -110,6 +110,7 @@ One command does all of it, once approved:
 
 ```sh
 cd uniswap/hook
+./fetch-deps.sh    # or by hand:
 git clone https://github.com/OpenZeppelin/uniswap-hooks lib/uniswap-hooks
 git -C lib/uniswap-hooks checkout b5f10574f943911635754dd76ed6ce95858b7d93
 git -C lib/uniswap-hooks submodule update --init --recursive   # v4-core (+solmate, forge-std, OZ), v4-periphery, OZ, forge-std
@@ -133,3 +134,6 @@ As a git submodule in this repo instead: `git submodule add https://github.com/O
 - **Version drift.** The testnet PoolManagers are the December 2024 v4 release. The hook compiles against uniswap-hooks' pinned v4-core `d153b04`. v4's `IHooks` ABI has not changed between them (only Solidity file locations moved), but the swap path has not been run against the live testnet PoolManager.
 - **Deploy order.** The hook stores iNFT/THOT, registry, implementation and router addresses as immutables. All must exist, with final addresses, before mining, and any change means a new hook and a new pool.
 - **Experimental base.** OpenZeppelin marks `BaseHook` "experimental software … as is" (`BaseHook.sol:31-34`). Neither this hook nor `HolderSwapRouter` has been audited.
+
+## Tested (2026-12-03)
+`./fetch-deps.sh && forge test -vv`: **24 passed, 0 failed**, including a 256-run fuzz test. That took 10.7 s, with a 263 MB peak, solc 0.8.26. The log is at `test/logs/2026-12-03/uniswap-hook-tests.log`. One fix was needed at first compile: `MockERC20.approve.selector` does not resolve, because `approve` is inherited from solmate's ERC20. The test now uses `abi.encodeWithSignature`.

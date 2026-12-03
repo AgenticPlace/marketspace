@@ -353,7 +353,7 @@ contract AgentHolderFeeHookTest is Test, Deployers {
         vm.prank(alice);
         a.execute(
             Currency.unwrap(currency0),
-            abi.encodeWithSelector(MockERC20.approve.selector, address(router), type(uint256).max)
+            abi.encodeWithSignature("approve(address,uint256)", address(router), type(uint256).max)
         );
     }
 
