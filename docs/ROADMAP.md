@@ -32,7 +32,7 @@ Updated 2026-12-03 evening. Every on-chain claim is re-checked live in [TESTNET_
 | Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ tested, rehearsed, attacked | 56/56 incl. H11–H14 | 🔒 Base Sepolia / 0G funds, then deploy (3.3) |
 | hPAI (HTS on Hedera) | ✅ built against a mock 0x167 | 10/10, fork rehearsal | 🔒 deploy + `init()` (3.3) |
 | SaucerSwap pool + swap tool | ✅ built, dry-run | agent tests + live quotes | 🔒 pool + one real swap after hPAI (2.6) |
-| ENS (ENSv2 Sepolia) | ✅ **agent-8004.agenticplace.eth live**: 10 records verified through the Universal Resolver, linked both ways with ERC-8004 agentId 222 | `ens-agent-verify.log` | TBA consent + `records` (3.1); spawn/prune demo |
+| ENS (ENSv2 Sepolia) | ✅ **agent-8004.agenticplace.eth live**: 10 records verified through the Universal Resolver, linked both ways with ERC-8004 agentId 222 | `ens-agent-verify.log` | spawn/prune demo (3.1) |
 | Uniswap v4 hook | 🟡 tested, not deployed | 24/24 | decide the hook chain (3.2) |
 | `/markets/` page | 🟡 contracts filled, checked in Chrome | `markets-live-check.log` | 🔒 upload (3.4) |
 | Submission (README, video, form) | 🟡 README sections in place | README | Phase 4 |
@@ -42,7 +42,7 @@ All of it, with commands and links, in [operator_todo.md](../operator_todo.md). 
 1. ~~Testnet HBAR~~ done: 998.96 HBAR received 2026-12-03.
 2. ~~ERC-8004 registration~~ done: agentId 222 (2026-12-03, 2.62 HBAR).
 3. ~~Mint agent-8004's iNFT~~ done 2026-12-03: iNFT #1, TBA `0x023E…1459`, bound to agentId 222. (Was: OK to mint with `hedera/agentmint.py mint --broadcast`.) `Agency.createAgency` has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: `test/logs/2026-12-03/agentmint-dryrun.log`.
-4. ~~Sepolia ETH~~ done: 1 ETH from bankon.eth, tx `0x0f13…db6d` (2026-12-03). agenticplace.eth and **agent-8004.agenticplace.eth** live 2026-12-03. Left: the TBA's ENSIP-28 consent (signed by agent-8004, the iNFT's holder) and a `records` update, each on an OK.
+4. ~~Sepolia ETH~~ done: 1 ETH from bankon.eth, tx `0x0f13…db6d` (2026-12-03). agenticplace.eth and **agent-8004.agenticplace.eth** live 2026-12-03. The TBA's ENSIP-28 consent is signed and written too (valid through ERC-1271).
 5. **Base Sepolia ETH + Circle USDC**, **0G Galileo gas**: the Base rail and the bridge.
 6. **Decisions:** the Uniswap hook chain (3.2); who deploys the bridge (3.3); `RoyalT.CROWN` before any mainnet step.
 7. **Uploads and hosting:** `/markets/` and `www/` to agenticplace.pythai.net; the agent's public host.
@@ -163,12 +163,12 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] 🔒 `parent --mint-mock --broadcast` registers `agenticplace.eth` (C→OP, OK given 2026-12-03): **owned by agent-8004 until 2027-12-03**. 7 txs: resolver `0xd8b7…bE31`, UserRegistry `0x4191…eCa2`, MockUSDC mint and approve, commit, register [`0x9503…b4dd`](https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd), setParent. A stale nonce from the public RPC stopped the first run after step 3; the re-run skipped what was done, and `agentens.sh` now retries a stale nonce. **Proof:** `test/logs/2026-12-03/ens-parent-broadcast*.log`, `ens-parent-check-after.log`, TESTNET_PROOF.md (all 7 verified live)
 - [x] Fill `ens/agents/agent-8004.json` (C), 2026-12-03: owner and signer = agent-8004, `mcp`/`a2a` = the same planned host as the ERC-8004 file, coin-60, the EOA account's expiry and consent. Left, waiting on chain events: the ERC-8004 agentId (after `erc8004-register.ts --send`) and the ERC-6551 account (after the iNFT mint). **Proof:** `test/logs/2026-12-03/ens-sepolia-simulate.log`
 - [x] ENSIP-28 consent for the runtime EOA, signed locally by its vault key through `agentens.sh consent` (password via a shredded temp file); ecrecover returns `0x8004…dc9f0` (C)
-- [ ] ENSIP-28 consent for the ERC-6551 account, signed by the iNFT holder, after the mint (C, with OP if the holder's key isn't the agent's)
+- [x] ENSIP-28 consent for the ERC-6551 account, signed by the iNFT holder (agent-8004) on the operator's OK, 2026-12-03: TBA `0x023E…1459`, expiry 2027-12-03; `records --broadcast` wrote 11 records [`0x486f…8d11`](https://sepolia.etherscan.io/tx/0x486f53c3de91cb5fa7abc13a22e38a8a7fe763678a738e51c5b0c27a37978d11). **Proof:** `test/logs/2026-12-03/ens-tba-consent.log`, `ens-records-broadcast.log`
 - [x] `agent --simulate` (C), 2026-12-03: the resolver deployment with 9 record setters simulates ok. **Found and fixed:** with one key as operator and signer, the agent's resolver salt (`OwnedResolver`) predicted the parent resolver's address `0xd8b7…bE31`; agent resolvers now use their own `AgentResolver` salt domain (`0xadfF…D9eF`) and the script refuses a match
 - [x] 🔒 `agent --broadcast` (C→OP, OK given 2026-12-03): **agent-8004.agenticplace.eth** owned by agent-8004. Resolver `0xadfF…D9eF` deployed with 10 records [`0x7377…d857`](https://sepolia.etherscan.io/tx/0x7377875d6e053a11e0f731bcc0b68b2d1e654ec22df228e2206203962471d857); subname registered `0x0cb6…bfdf`; setter roles for 4 keys delegated `0xa0ba…bd9`. All verified live
 - [x] `agentens.sh verify` reads every record back through the Universal Resolver (C), 2026-12-03: endpoints, context, ENSIP-25 `[222] = "1"` **verified**, the EOA account's consent **valid** (ecrecover), accounts-chains 296, the HBAR payment preference, coin-60 addr. The reverse leg holds too: agentId 222's on-chain file names `agent-8004.agenticplace.eth`. **Proof:** verify output in `test/logs/`
 - [ ] Spawn and prune demo: `agent-2`, then `prune`, recorded for the video (C)
-- [ ] ERC-1271 check of the ERC-6551 consent on 296 via Hashio (C). **Proof:** `isValidSignature` returns the magic value
+- [x] ERC-1271 check of the ERC-6551 consent on 296 via Hashio (C), 2026-12-03: `isValidSignature` returns `0x1626ba7e` for the consent and `0xffffffff` for a wrong signature; `agentens.sh verify` reports both accounts valid (TBA by ERC-1271, EOA by ecrecover). **Proof:** `test/logs/2026-12-03/ens-agent-verify.log`
 
 ### 3.2 Uniswap (Build with Uniswap)
 - [ ] **Decide the hook chain** (OP). Unichain Sepolia or Base Sepolia both have a verified PoolManager. The hook needs THOT on that chain: deploy THOT there through Create3d, or use a stand-in ERC-20 labelled honestly. *Base Sepolia keeps the demo on chains we already use.*

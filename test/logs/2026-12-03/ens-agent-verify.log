@@ -7,7 +7,8 @@ agent-endpoint[mcp]: "https://agents.agenticplace.pythai.net/mcp"
 agent-endpoint[web]: "https://agenticplace.pythai.net/markets/"
 ENSIP-25 agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][222] = "1"  -> verified
    # the reverse leg: the ERC-8004 registration file for agentId 222 should list {"name":"ENS","endpoint":"agent-8004.agenticplace.eth"}
-accounts[296]: 0x00000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f0
+accounts[296]: 0x000000000000000000000000023e0cab9a34afec3e43569dbd31fc6d1823145900000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f0
+  0x023e0cab9a34afec3e43569dbd31fc6d18231459: expiresAt 1827868106 -> valid (ERC-1271 on chain 296)
   0x80040c8c06b886654bcc48fff648514b7a2dc9f0: expiresAt 1827868106 -> valid (ecrecover)
 accounts-chains: 0x0000000000000000000000000000000000000000000000000000000000000128
 payment-preference: 0x0001000002012800

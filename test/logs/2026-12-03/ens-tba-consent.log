@@ -1,0 +1,11 @@
+typed data: ~/agenticplace/ens/state/consent-agent-8004.agenticplace.eth-296-023e0cab9a34afec3e43569dbd31fc6d18231459.json
+   sign:  cast wallet sign --data --from-file ~/agenticplace/ens/state/consent-agent-8004.agenticplace.eth-296-023e0cab9a34afec3e43569dbd31fc6d18231459.json --keystore <SIGNER_KEYSTORE> --password-file <PASSWORD_FILE>
+   # EOA: the account itself signs. ERC-6551 TBA: the holder of the bound token signs (checked by the TBA's ERC-1271).
+   signature: 0xa1e04fb02145f7bc1d2e6397adf69125420e6e23113739cdb5d226adc61ca1ee2687a09de760d377ca0cf819f0c575d48dc74228b1629ef40593dc6aac9338621b
+   # put it in ~/agenticplace/ens/agents/agent-8004.json .accounts[] (address 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459) as .signature, then run 'records'
+typed data: ~/agenticplace/ens/state/consent-agent-8004.agenticplace.eth-296-80040c8c06b886654bcc48fff648514b7a2dc9f0.json
+   sign:  cast wallet sign --data --from-file ~/agenticplace/ens/state/consent-agent-8004.agenticplace.eth-296-80040c8c06b886654bcc48fff648514b7a2dc9f0.json --keystore <SIGNER_KEYSTORE> --password-file <PASSWORD_FILE>
+   # EOA: the account itself signs. ERC-6551 TBA: the holder of the bound token signs (checked by the TBA's ERC-1271).
+   signature: 0xf6283ac118bac7d38983afb23ec74c16e1c16c4362fbdf7af6b0c502dcdf1d7e50ba7f823264df134ec87d38c683b3c1e88c1cd07b273fc913cdf6b9c1fcabc61b
+   # put it in ~/agenticplace/ens/agents/agent-8004.json .accounts[] (address 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0) as .signature, then run 'records'
+# DRY-RUN: nothing was sent. Add --broadcast --keystore PATH --password-file PATH --sender ADDR to send.

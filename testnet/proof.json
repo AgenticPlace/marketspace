@@ -397,6 +397,16 @@
         "to": "0xadfF8632E1632E985C42488881caa235DB88D9eF"
       },
       "evidence": "test/logs/2026-12-03/ens-agent-broadcast.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x486f53c3de91cb5fa7abc13a22e38a8a7fe763678a738e51c5b0c27a37978d11",
+      "what": "ENS agent-8004.agenticplace.eth: records rewritten (11), adding the ERC-6551 TBA account with its ERC-1271-valid consent; signed by agent-8004 on the operator's OK",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xadfF8632E1632E985C42488881caa235DB88D9eF"
+      },
+      "evidence": "test/logs/2026-12-03/ens-records-broadcast.log"
     }
   ],
   "contracts": [

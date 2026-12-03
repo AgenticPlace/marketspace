@@ -113,7 +113,7 @@ ens/scripts/agentens.sh verify
 ```
 
 - **C3:** after A1, Claude writes the agentId into `ens/agents/agent-8004.json`. Then you OK `agentens.sh records --broadcast …` (same flags as C2).
-- **C4:** after A2, run `agentens.sh consent` for the TBA. The iNFT holder signs; that is agent-8004, so Claude can sign it on your OK. Claude then runs the ERC-1271 check on 296.
+- **C4 ✅ DONE 2026-12-03:** the TBA consent was signed by agent-8004, the iNFT holder. It is valid through the TBA's ERC-1271 on 296; a wrong signature is refused. `records` wrote 11 records [`0x486f…8d11`](https://sepolia.etherscan.io/tx/0x486f53c3de91cb5fa7abc13a22e38a8a7fe763678a738e51c5b0c27a37978d11).
 - **Demo for the video:** spawn and prune `agent-2` (`agentens.sh agent` then `prune`), each with an OK.
 
 ## D. Hosting and revenue (Hedera prize: third-party revenue is required)

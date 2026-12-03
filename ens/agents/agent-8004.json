@@ -33,10 +33,11 @@
     {
       "chainId": 296,
       "address": "0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459",
-      "expiresAt": "TODO: unix seconds, at most 2 years ahead",
-      "signature": "TODO: EIP-712 Consent signature, made with `agentens.sh consent`",
+      "expiresAt": 1827868106,
+      "signature": "0xa1e04fb02145f7bc1d2e6397adf69125420e6e23113739cdb5d226adc61ca1ee2687a09de760d377ca0cf819f0c575d48dc74228b1629ef40593dc6aac9338621b",
       "$note": "TBA: signed by the holder of the bound iNFT; checked through the TBA's ERC-1271 isValidSignature (contracts/inft4/src/iNFTAccount.sol:186).",
-      "$address": "ERC-6551 TBA of iNFT_7857 #1 on Hedera testnet, created 2026-12-03 (0.0.7314364@1796336070.693555192); token() = (296, iNFT_7857, 1), owner() = agent-8004"
+      "$address": "ERC-6551 TBA of iNFT_7857 #1 on Hedera testnet, created 2026-12-03 (0.0.7314364@1796336070.693555192); token() = (296, iNFT_7857, 1), owner() = agent-8004",
+      "$signature": "ENSIP-28 Consent (domain 'ENS Name Owned Accounts' v1, Sepolia 11155111; node namehash(agent-8004.agenticplace.eth)), signed 2026-12-03 by agent-8004, the holder of iNFT_7857 #1; valid through the TBA's ERC-1271 on 296"
     },
     {
       "chainId": 296,
