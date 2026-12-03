@@ -38,3 +38,20 @@ H1   PASS     impostor at the Create3d address is refused
 H1   PASS     impostor at the Create3d address is refused
 H2   PASS     runbook refuses a non-296 chain
 H3   PASS     published test key refused as deployer
+H4   PASS     oracle == deployer refused
+H5   PASS     underfunded deployer refused before signing
+H6   PASS     replayed deploy refused (addresses occupied)
+H7   PASS     wrong password: refused, nonce unchanged (1)
+H8a  PASS     grind: key absent from stdout/stderr
+H8b  PASS     grind refuses to overwrite an unsealed grind.json
+H8c  PASS     seal: modes 700/600/600, plaintext shredded
+H8d  PASS     seal output carries no 64-hex secret
+H8e  PASS     seal refuses to overwrite an existing keystore
+H9   PASS     no wallet: refused, Foundry's default sender never signs
+H10a PASS     agentvault output never carries the key
+H10b PASS     no plaintext key in the store files
+H10c PASS     stolen ciphertext without .master.key: unlock refused, no new key minted
+H10d PASS     stolen ciphertext + a different key file decrypts nothing
+H10e PASS     ciphertext swapped between entries fails authentication (AAD = id)
+H10f PASS     a tampered ciphertext byte is rejected
+H10g PASS     path-like agent id refused

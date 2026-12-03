@@ -83,9 +83,16 @@ Each scenario attacks the tooling on anvil and reports PASS (the defence held) o
 |---|---|---|
 | H1 | Impostor code at the canonical Create3d address | **FINDING, fixed.** The suite deployed through it, because `stage1Factory` only checked that code existed. `DeployOps` now pins the Create3d runtime codehash (`0xf037…63a7`, read identically on Ethereum mainnet and anvil). `DeployGuards.t.sol` asserts the refusal |
 | H2 | Runbook pointed at a non-296 chain | PASS |
+| H3 | A published test key (anvil #0) as deployer on chain 296 | PASS: refused |
+| H4 | Oracle set to the deployer's own key | PASS: refused |
+| H5 | Deployer with zero balance | PASS: refused, no execution completed |
+| H6 | The same deploy run twice | PASS: refused, addresses already occupied |
+| H7 | Wrong keystore password | PASS: refused, nonce unchanged |
+| H8a–e | keycreator: key on stdout/stderr; overwriting an unsealed grind; file modes and shredding; 64-hex in seal output; overwriting a keystore | PASS (5/5) |
+| H9 | No wallet at all | PASS: refused; Foundry's default sender never signs |
 | H10a–g | BANKON vault: key in CLI output; plaintext in the store; stolen ciphertext without its key file; stolen ciphertext + another key file; ciphertexts swapped between entries; one tampered byte; a path-like agent id | PASS (7/7) |
 
-H3–H9 (published test key, oracle = deployer, no funds, replay, wrong keystore password, no wallet, keycreator leaks) run with the full set. Their results are appended below when that run completes.
+**20/20 after the H1 fix** (run 2026-12-03T04:50Z, `hostile-env.log`). The first full run stopped after H1. Its cause was a bug in the harness's scenario loop, which passed all the names to H1 as one argument. It is fixed.
 
 ### Vault and agent runtime
 | Test | Result |
