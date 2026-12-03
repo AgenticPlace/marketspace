@@ -367,6 +367,36 @@
         "to": "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2"
       },
       "evidence": "test/logs/2026-12-03/ens-parent-broadcast*.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x7377875d6e053a11e0f731bcc0b68b2d1e654ec22df228e2206203962471d857",
+      "what": "ENS agent-8004.agenticplace.eth, signed by agent-8004 on the operator's OK: deploy agent-8004.agenticplace.eth's PermissionedResolver with its records",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xda70306c98e97ece36f997a21368e53298572991"
+      },
+      "evidence": "test/logs/2026-12-03/ens-agent-broadcast.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x0cb6f395953e2ca2d2b103f8744f762d0e626f09b85b163334d036c8b6a0bfdf",
+      "what": "ENS agent-8004.agenticplace.eth, signed by agent-8004 on the operator's OK: register 'agent-8004' in agenticplace.eth's UserRegistry: owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, resolver 0xadfF8632E1632E985C424",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2"
+      },
+      "evidence": "test/logs/2026-12-03/ens-agent-broadcast.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xa0baf564eada1ba0840426501d58ea49ed7630621a95712360a4f2ed27b04bd9",
+      "what": "ENS agent-8004.agenticplace.eth, signed by agent-8004 on the operator's OK: grantSetterRoles to the agent signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 4 key(s) (multicall)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xadfF8632E1632E985C42488881caa235DB88D9eF"
+      },
+      "evidence": "test/logs/2026-12-03/ens-agent-broadcast.log"
     }
   ],
   "contracts": [
@@ -504,6 +534,15 @@
       "status": "deployed",
       "role": "subname registry for <agent>.agenticplace.eth; parent set to the .eth registry",
       "evidence": "test/logs/2026-12-03/ens-parent-broadcast.log"
+    },
+    {
+      "network": "sepolia",
+      "address": "0xadfF8632E1632E985C42488881caa235DB88D9eF",
+      "name": "agent-8004.agenticplace.eth PermissionedResolver",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "the agent's own resolver: ENSIP-25/26/28/31 records; setter roles for 4 keys delegated to agent-8004",
+      "evidence": "test/logs/2026-12-03/ens-agent-verify.log"
     }
   ]
 }

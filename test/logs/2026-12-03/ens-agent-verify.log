@@ -1,0 +1,15 @@
+# agent-8004.agenticplace.eth  node 0x4b81fbfc227d0d57318bad94f65466b99654533c4ef17ac8b1264d5aa57c2491
+resolver (UR.findResolver): 0xadfF8632E1632E985C42488881caa235DB88D9eF
+subname registry 0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2  owner of 'agent-8004': 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+agent-context: "# agent-8004\n\nAn AgenticPlace market agent. It sells research and signals for HBAR over x402 on Hedera testnet and keeps its books on a Hedera Consensus Service topic.\n\n- Identity: ERC-8004 Ident
+agent-endpoint[a2a]: "https://agents.agenticplace.pythai.net/.well-known/agent-card.json"
+agent-endpoint[mcp]: "https://agents.agenticplace.pythai.net/mcp"
+agent-endpoint[web]: "https://agenticplace.pythai.net/markets/"
+ENSIP-25 agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][222] = "1"  -> verified
+   # the reverse leg: the ERC-8004 registration file for agentId 222 should list {"name":"ENS","endpoint":"agent-8004.agenticplace.eth"}
+accounts[296]: 0x00000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f0
+  0x80040c8c06b886654bcc48fff648514b7a2dc9f0: expiresAt 1827868106 -> valid (ecrecover)
+accounts-chains: 0x0000000000000000000000000000000000000000000000000000000000000128
+payment-preference: 0x0001000002012800
+addr(coinType 60): 0x80040c8c06b886654bcc48fff648514b7a2dc9f0
+# DRY-RUN: nothing was sent. Add --broadcast --keystore PATH --password-file PATH --sender ADDR to send.

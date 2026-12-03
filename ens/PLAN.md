@@ -72,6 +72,7 @@ Gas, from `cast estimate`: step 1 is 817k, step 2 is 934k, step 5 is 129k. Step 
 Every step is idempotent: on a re-run, the script skips any proxy that is already deployed, a name the sender already owns, a sufficient allowance, a live commitment, and a parent that is already set.
 
 ## 3. Creating each agent subname (one resolver per agent)
+**Done for agent-8004 2026-12-03:** resolver `0xadfF8632E1632E985C42488881caa235DB88D9eF`, 10 records, 4 delegated keys. `verify` passes (`test/logs/2026-12-03/ens-agent-verify.log`).
 
 The settled design calls for `grantSetterRoles` and one resolver per agent (docs/REFERENCES.md, ENS section).
 - **Why one resolver per agent:** a setter role covers its key on every name the resolver serves (decodeSetter, PermissionedResolver.sol:307-338). The docs give the same pattern: "point those names at a separate resolver instance" (docs:9919).

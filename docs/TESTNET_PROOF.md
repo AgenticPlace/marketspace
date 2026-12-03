@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).
-Last checked: **2026-12-03 22:27 UTC**. All entries agree with the chain.
+Last checked: **2026-12-03 22:31 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -64,6 +64,9 @@ Last checked: **2026-12-03 22:27 UTC**. All entries agree with the chain.
 | [`0x5ebab7f328721acff999a21b6b8da48afe4345411dd8a5d3ba86edabeb2b7836`](https://sepolia.etherscan.io/tx/0x5ebab7f328721acff999a21b6b8da48afe4345411dd8a5d3ba86edabeb2b7836) | ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: commit (registration step 1 of 2) | status 0x1, block 12265682, 0 ETH 0x80040c… → 0xf633e7… | ✅ verified | `test/logs/2026-12-03/ens-parent-broadcast*.log` |
 | [`0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd`](https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd) | ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: register agenticplace.eth to 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 31536000s, subregistry 0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa | status 0x1, block 12265689, 0 ETH 0x80040c… → 0xf633e7… | ✅ verified | `test/logs/2026-12-03/ens-parent-broadcast*.log` |
 | [`0x308953831c72e8e23eeacd9f4cc4242d8ac6a9ab1928eef13c0add80312fbb37`](https://sepolia.etherscan.io/tx/0x308953831c72e8e23eeacd9f4cc4242d8ac6a9ab1928eef13c0add80312fbb37) | ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: UserRegistry.setParent(.eth registry, 'agenticplace') | status 0x1, block 12265690, 0 ETH 0x80040c… → 0x4191e5… | ✅ verified | `test/logs/2026-12-03/ens-parent-broadcast*.log` |
+| [`0x7377875d6e053a11e0f731bcc0b68b2d1e654ec22df228e2206203962471d857`](https://sepolia.etherscan.io/tx/0x7377875d6e053a11e0f731bcc0b68b2d1e654ec22df228e2206203962471d857) | ENS agent-8004.agenticplace.eth, signed by agent-8004 on the operator's OK: deploy agent-8004.agenticplace.eth's PermissionedResolver with its records | status 0x1, block 12265706, 0 ETH 0x80040c… → 0xda7030… | ✅ verified | `test/logs/2026-12-03/ens-agent-broadcast.log` |
+| [`0x0cb6f395953e2ca2d2b103f8744f762d0e626f09b85b163334d036c8b6a0bfdf`](https://sepolia.etherscan.io/tx/0x0cb6f395953e2ca2d2b103f8744f762d0e626f09b85b163334d036c8b6a0bfdf) | ENS agent-8004.agenticplace.eth, signed by agent-8004 on the operator's OK: register 'agent-8004' in agenticplace.eth's UserRegistry: owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, resolver 0xadfF8632E1632E985C424 | status 0x1, block 12265707, 0 ETH 0x80040c… → 0x4191e5… | ✅ verified | `test/logs/2026-12-03/ens-agent-broadcast.log` |
+| [`0xa0baf564eada1ba0840426501d58ea49ed7630621a95712360a4f2ed27b04bd9`](https://sepolia.etherscan.io/tx/0xa0baf564eada1ba0840426501d58ea49ed7630621a95712360a4f2ed27b04bd9) | ENS agent-8004.agenticplace.eth, signed by agent-8004 on the operator's OK: grantSetterRoles to the agent signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 4 key(s) (multicall) | status 0x1, block 12265708, 0 ETH 0x80040c… → 0xadff86… | ✅ verified | `test/logs/2026-12-03/ens-agent-broadcast.log` |
 
 ## Contracts
 
@@ -82,6 +85,7 @@ Last checked: **2026-12-03 22:27 UTC**. All entries agree with the chain.
 | hedera-testnet | agent-8004 TBA (iNFT_7857 #1) | [`0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459`](https://hashscan.io/testnet/contract/0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459) | ours | agent-8004's ERC-6551 token-bound account (iNFTAccount proxy); ENSIP-28 account | 173 bytes of code · 0.0.11719727 · deploy tx `0.0.7314364@1796336070.693555192` | ✅ verified | `hedera/deployments/296-agent-inft.json` |
 | sepolia | agenticplace.eth PermissionedResolver | [`0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31`](https://sepolia.etherscan.io/address/0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31) | ours | the parent name's resolver (ENSv2 VerifiableFactory proxy) | 77 bytes of code | ✅ verified | `test/logs/2026-12-03/ens-parent-broadcast.log` |
 | sepolia | agenticplace.eth UserRegistry | [`0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2`](https://sepolia.etherscan.io/address/0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2) | ours | subname registry for <agent>.agenticplace.eth; parent set to the .eth registry | 77 bytes of code | ✅ verified | `test/logs/2026-12-03/ens-parent-broadcast.log` |
+| sepolia | agent-8004.agenticplace.eth PermissionedResolver | [`0xadfF8632E1632E985C42488881caa235DB88D9eF`](https://sepolia.etherscan.io/address/0xadfF8632E1632E985C42488881caa235DB88D9eF) | ours | the agent's own resolver: ENSIP-25/26/28/31 records; setter roles for 4 keys delegated to agent-8004 | 77 bytes of code | ✅ verified | `test/logs/2026-12-03/ens-agent-verify.log` |
 
 ## Keeping it current
 - Every new testnet action adds its entry to `testnet/proof.json` in the same commit, then this page is regenerated.

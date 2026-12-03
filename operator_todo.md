@@ -93,7 +93,7 @@ What was run, for the record:
 - **Second testnet account** (for the self-test buy, roadmap 2.1): creating it needs your OK, or create it yourself at [portal.hedera.com](https://portal.hedera.com/register).
 
 ## C. ENS on Sepolia
-✅ **C1 DONE 2026-12-03:** agenticplace.eth is registered to agent-8004 until 2027-12-03 (register tx [`0x9503…b4dd`](https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd); all 7 txs are verified in TESTNET_PROOF.md). C2 simulates ok: steps 1–2, with 10 records including ERC-8004 agentId 222.
+✅ **C1 DONE 2026-12-03:** agenticplace.eth is registered to agent-8004 until 2027-12-03 (register tx [`0x9503…b4dd`](https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd); all 7 txs are verified in TESTNET_PROOF.md). ✅ **C2 DONE 2026-12-03:** **agent-8004.agenticplace.eth** resolves. Its 10 records are verified, and it is linked both ways with ERC-8004 agentId 222 (resolver tx [`0x7377…d857`](https://sepolia.etherscan.io/tx/0x7377875d6e053a11e0f731bcc0b68b2d1e654ec22df228e2206203962471d857)). **Left:** C4, the TBA consent plus a `records` update; then the spawn/prune demo.
 - **Operator on Sepolia:** agent-8004 (testnet: its own key).
 - **Cost:** registration is 8.000021 MockUSDC, which the tool mints, plus gas.
 - **Docs:** [ens/PLAN.md](ens/PLAN.md) · [ens/README.md](ens/README.md).
@@ -105,7 +105,7 @@ S=0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; PW=$(mktemp); chmod 600 $PW
 vault/.venv/bin/python vault/agentvault.py password-to --agent agent-8004 --out $PW
 # C1  (OK) register agenticplace.eth: resolver, UserRegistry, commit, 60 s wait, register, setParent
 ens/scripts/agentens.sh parent --mint-mock --broadcast --keystore bankon-vault/keystore/agent-8004 --password-file $PW --sender $S
-# C2  (OK) agent-8004.agenticplace.eth: own resolver with every record, subname, delegation
+# C2  ✅ DONE 2026-12-03: agent-8004.agenticplace.eth, its own resolver with 10 records, the subname, delegation (verified)
 ens/scripts/agentens.sh agent --broadcast --keystore bankon-vault/keystore/agent-8004 --password-file $PW --sender $S
 shred -u $PW
 # C5  read every record back (Claude can run this, read-only)
