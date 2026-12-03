@@ -14,6 +14,15 @@ This is a reference for the build. It paraphrases the ETHGlobal prize page as re
 | ENS | $5,000 | [#ens](https://ethglobal.com/events/agenticmarkets/prizes#ens) | ✅ |
 | Tachi | $1,750 | [#tachi](https://ethglobal.com/events/agenticmarkets/prizes#tachi) | — (3-partner cap) |
 
+Sponsor GitHub organizations:
+- Hedera: [hashgraph](https://github.com/hashgraph) · [hedera-dev](https://github.com/hedera-dev) · [hiero-ledger](https://github.com/hiero-ledger)
+- Uniswap: [Uniswap](https://github.com/Uniswap), plus [OpenZeppelin/uniswap-hooks](https://github.com/OpenZeppelin/uniswap-hooks) for `BaseHook`
+- ENS: [ensdomains](https://github.com/ensdomains)
+- Tachi: [tachibtc](https://github.com/tachibtc)
+- Cross-cutting: [erc-8004](https://github.com/erc-8004) · [x402-foundation](https://github.com/x402-foundation) · [blockydevs](https://github.com/blockydevs) (Blocky402)
+
+The full URL → source map is in [REFERENCES.md](REFERENCES.md).
+
 ---
 
 ## Agentic Markets Finalist (top 10 teams)
