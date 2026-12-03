@@ -60,8 +60,12 @@ Every claim here cites a file in this repo or in the RTFM mirror ([REFERENCES.md
 3. **Units:** allowances are compared against `msg.value`, which on Hedera is **tinybars** (`docs/HEDERA_DEPLOY.md` §3). The runtime config must set allowances in tinybars. *(still to test on testnet)*
 4. **ERC-6551 registry on Hedera:** the canonical `0x000000006551c19487814612e58FE06813775758` is **absent on 295 and 296** but present on Sepolia (checked on-chain 2026-12-03). **Decision:** deploy `inft4/src/ERC6551Registry.sol` through Create3d on Hedera.
 
+5. **Contract sizes** (`forge build --sizes`, 2026-12-02): every deployable contract is under EIP-170.
+   - **iNFT_7857** has a runtime of 24,076 B (500 B margin) and initcode of 27,568 B. That initcode is larger than Hedera's ~24 KB creation-transaction payload (HIP-1086, `docs/HEDERA_DEPLOY.md` §5).
+   - **Decision:** deploy it through Create3d, where the initcode is calldata of a contract call (128 KB cap).
+   - Others: Agency 15,155 B, THOT_v2 10,684 B, iNFTAccount 10,237 B, ERC6551Registry 806 B.
+
 ## Still open (read before building)
-5. **Contract sizes:** is every contract under ~24 KB? Run `forge build --sizes` once the test compile finishes.
 6. **Uniswap v4 PoolManager testnet:** the per-chain v4 deployment page wasn't found in `docs/docs.uniswap.org/llms.txt`, which lists v2/v3 deployments. Fetch developers.uniswap.org's v4 deployments page into the mirror.
 7. **ENS name on Sepolia:** read the ENSv2 ETHRegistrar `0xf633e7fc…` register ABI and price.
    - ENSv2 resolver delegation is **settled**: `grantSetterRoles`, with one resolver per agent (REFERENCES.md, ENS).
