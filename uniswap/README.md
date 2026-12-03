@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="brand/Uniswap_horizontallogo_pink.svg" alt="Uniswap" width="240">
+</p>
+
 # Uniswap contribution
 
 > Prize pool: [ethglobal.com/events/agenticmarkets/prizes#uniswap-foundation](https://ethglobal.com/events/agenticmarkets/prizes#uniswap-foundation) · Track: **Build with Uniswap** (and the Continuity pool)
@@ -31,3 +35,6 @@ Exact contracts and line numbers will be listed here once the hook lands, as the
 - [x] `FEEDBACK.md` in the repository
 - [ ] Feedback form submitted with the FEEDBACK.md link (submitted by the operator)
 - [ ] README points to the exact contracts and lines
+
+## Logo
+The Uniswap logo above is the official horizontal pink logo, copied unaltered from [Uniswap/brand-assets](https://github.com/Uniswap/brand-assets) (`brand/`). It appears alone, is not combined with other graphics, and does not imply a relationship with, or endorsement by, Uniswap. See [BRANDING.md](../BRANDING.md).
