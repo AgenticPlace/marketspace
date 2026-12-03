@@ -92,7 +92,7 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [ ] Base Sepolia ETH (for gas, as needed) and USDC from Circle's faucet for a self-test from a second account (**OP**)
 
 ### 2.5 Smartest DeFi Agent (stretch, same agent)
-- [ ] Read the SaucerSwap testnet router and the BlockyDevs agent-kit plugin docs (RTFM) (C)
+- [x] Read the SaucerSwap testnet router and the BlockyDevs agent-kit plugin docs (RTFM): [bridge/SAUCERSWAP.md](../bridge/SAUCERSWAP.md). The plugin's testnet router is 0x0; the docs' V2 SwapRouter is 0.0.1414040 (C)
 - [ ] Decision logic: swap HBAR earnings into a stable token when a mirror-node signal crosses a threshold, within `policy.json` caps, with the reason written to HCS (C)
 - [ ] 🔒 One real testnet swap (C→OP). **Proof:** a tx plus an HCS reason line
 - **Cut rule:** if it's not done by Dec 5 18:00 UTC, drop it and keep Most Profitable Agent
@@ -133,7 +133,11 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [x] Deploy script rewritten (`42ec8c9`): Create3d (it resolves the address cycle the old script couldn't), keystore-only, eid checked against the endpoint, idempotent, lanes proposed. Rehearsed on a Base Sepolia fork against the real EndpointV2, as the agent address (C)
 - [x] Lane registry (`3eb71fb`): propose, then activate after a delay; an active lane is never repointed; freezing is one-way; the endpoint delegate follows the owner. Lanes suite 9/9, including a third chain joining live (C)
 - [x] Credit token (`45a0ec1`): PAIm with a CreditWell gate (USDC→PAI 1:1, no owner). 7/7 tests; deposit and redeem with real Base Sepolia USDC on the fork. All bridge suites 28/28 (C)
-- [ ] Hedera leg of D1(b): read the SaucerSwap testnet docs (router, pool creation, ERC-20 vs HTS support) before planning the PAI→HBAR swap. PAI is an ERC-20 on Hedera EVM, not an HTS token (C)
+- [x] Hedera leg of D1(b), research: pools take **HTS only** (factory bytecode: HTS associate/transfer, no ERC-20 transfer). HTS amounts are `int64`, so 18 decimals caps supply at about 9.22 PAI. Auto-association is unlimited for EVM-alias accounts. Testnet V2 `mintFee` is $5; V1 pair creation is $200 (C)
+- [ ] 🔒 Decide how to test HTS: `hashgraph/hedera-forking` (needs `ffi = true`, an install) **or** a mock 0x167 of our own, plus a rehearsal on Hedera testnet (OP)
+- [ ] PAIh: an HTS adapter behind `IPAImBridge` (6 decimals, `init()` creates the token, PAIh is the treasury with the supply and wipe keys, bounded int64 casts, every non-22 response reverts). Add the multiple-of-1e12 guard to `raise`, and a third term in the CreditWell backing invariant (C)
+- [ ] Scripts: deploy and `init()` PAIh on Hedera; create the PAI/WHBAR V2 pool (fee tier 3000) and seed the first position (associate the LP NFT 0.0.1310436 first) (C→OP)
+- [ ] Agent swap tool: QuoterV2 quote → guardrails (per-epoch cap, slippage from the quote) → HTS allowance → `multicall[exactInput, unwrapWHBAR]` → HCS record (C)
 - [ ] 🔒 Bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both; Create3d is on neither), then deploy the bridge on all three and activate the lanes (C→OP)
 - [ ] Extend it in new commits (C):
   - an append-only lane registry (`proposeLane`/`activateLane`, LANE_DELAY);

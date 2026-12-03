@@ -93,6 +93,11 @@ The original options, for the record:
   - **(a) LockRelease, USDC → HBAR.** This is literally "Base → HBAR". It needs an HBAR vault we fund on Hedera, plus a rate oracle (Pyth's HBAR/USD and USDC/USD on Hedera; verify the feed ids first).
   - **(b) BurnMint credit token, then a SaucerSwap swap to HBAR.** No vault and no oracle in the bridge. It also produces the Smartest DeFi Agent action. It needs a credit/HBAR pool on SaucerSwap testnet.
   - Recommended: **(b)** for this event, because it doesn't put liquidity at risk and it earns the second Hedera prize. Keep (a) as an adapter for after the event.
+  - **(b), what the SaucerSwap research found** ([SAUCERSWAP.md](SAUCERSWAP.md), 2026-12-03):
+    - SaucerSwap pools take HTS tokens only: both factories call HTS `associateTokens`/`transferToken` and contain no ERC-20 transfer. So on Hedera, PAI must be an HTS token ("PAIh"): an adapter behind the same `IPAImBridge`, with 6 decimals, because HTS amounts are `int64`, which caps supply at about 9.22 PAI with 18 decimals.
+    - `raise` must refuse amounts that aren't multiples of 1e12.
+    - We seed a PAI/WHBAR V2 pool: the testnet `mintFee` is $5.
+    - The BlockyDevs plugin's testnet router is `0x0`; use the docs' V2 SwapRouter 0.0.1414040.
 - **D2:** install `@x402/evm` (2.33.0, the same family as the `@x402/*` we already use) for the Base rail. That's a download, so it needs your OK.
 - **D3, the lane admin on testnet:** the operator key with `LANE_DELAY = 0`. On mainnet: a timelock with no instant path.
 - **D4:** import DrawbridgeV2 and its tests into this repo as pre-existing work (pinned to DeltaVerse `a26e000`), and extend it in new commits. This follows the Continuity rule.
