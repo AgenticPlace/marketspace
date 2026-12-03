@@ -1,0 +1,10 @@
+PASS  balance under the floor: raised mode
+PASS  HTTP 402 lists both rails at the raised price
+PASS  402 for /signal carries extensions.bazaar, serviceName and 5 tags
+PASS  402 for /research carries extensions.bazaar, serviceName and 5 tags
+PASS  UCP profile at /.well-known/ucp: v2026-08-25, mcp + a2a, both x402 rails, cacheable
+PASS  A2A card: interface and x402 extension
+PASS  ERC-8004 registration file served
+PASS  MCP unpaid call returns x402 terms (raised)
+PASS  A2A SendMessage waits for payment
+PASS  admin buy path runs (non-402 target passed through)

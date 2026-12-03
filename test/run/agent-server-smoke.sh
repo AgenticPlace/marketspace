@@ -18,6 +18,9 @@ for R in signal research; do
   BZ=$(curl -s -D - -o /dev/null "http://127.0.0.1:8492/$R" | grep -i '^payment-required' | cut -d' ' -f2 | tr -d '\r' | base64 -d | J '[d["extensions"]["bazaar"]["info"]["input"]["method"], d["resource"].get("serviceName"), len(d["resource"].get("tags",[])), sorted(d["extensions"]["bazaar"]["info"]["input"].get("queryParams",{}).keys())]')
   [[ $R == signal && $BZ == "['GET', 'AgenticPlace agent-8004', 5, []]" || $R == research && $BZ == "['GET', 'AgenticPlace agent-8004', 5, ['q']]" ]] && ok PASS "402 for /$R carries extensions.bazaar, serviceName and 5 tags" || ok FAIL "bazaar /$R: $BZ"
 done
+U=$(curl -s -D "$W/ucp.h" http://127.0.0.1:8492/.well-known/ucp | J '[d["ucp"]["version"], sorted(b["transport"] for v in d["ucp"]["services"].values() for b in v), [h["config"]["network"] for v in d["ucp"]["payment_handlers"].values() for h in v]]')
+CC=$(grep -i '^cache-control' "$W/ucp.h" | tr -d '\r' | cut -d' ' -f2-)
+[[ $U == "['2026-08-25', ['a2a', 'mcp'], ['hedera:testnet', 'eip155:84532']]" && $CC == "public, max-age=60" ]] && ok PASS "UCP profile at /.well-known/ucp: v2026-08-25, mcp + a2a, both x402 rails, cacheable" || ok FAIL "ucp: $U / $CC"
 C=$(curl -s http://127.0.0.1:8492/.well-known/agent-card.json | J 'd["supportedInterfaces"][0]["url"]+" "+d["capabilities"]["extensions"][0]["uri"]')
 [[ $C == "https://agent.example/a2a https://github.com/google-a2a/a2a-x402/v0.1" ]] && ok PASS "A2A card: interface and x402 extension" || ok FAIL "card: $C"
 R=$(curl -s http://127.0.0.1:8492/.well-known/agent-registration.json | J 'd["type"]')

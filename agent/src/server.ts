@@ -13,6 +13,7 @@
 import { readFileSync } from "node:fs";
 import { earnKind } from "./books.js";
 import { routeDiscovery } from "./bazaar.js";
+import { ucpProfile } from "./ucp.js";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
@@ -173,6 +174,15 @@ app.get("/.well-known/agent-card.json", async (c) => c.json(await card()));
 app.get("/.well-known/agent-registration.json", async (c) =>
     c.json(registrationFile({ name: AGENT, description: (await card()).description, image: "https://agenticplace.pythai.net/favicon.ico", publicUrl: PUBLIC_URL, ens: ENS_NAME, evm: status.evm ?? "", hederaAccount: status.accountId, agentId: process.env.AGENT_ID })),
 );
+// UCP business profile (src/ucp.ts): the MCP and A2A doors and the x402 terms per rail, from the same offersFor() the 402
+// uses, so the profile cannot drift from what buyers are asked to pay.
+app.get("/.well-known/ucp", (c) => {
+    const rails = offersFor("signal", market, network, status.accountId, status.evm).map((o) => ({
+        id: `x402-${o.network.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, network: o.network, payTo: o.payTo, asset: o.price.asset, facilitators: FACILITATORS,
+    }));
+    c.header("Cache-Control", "public, max-age=60");
+    return c.json(ucpProfile({ publicUrl: PUBLIC_URL, rails }));
+});
 app.post("/mcp", async (c) => {
     const msg = await c.req.json().catch(() => null);
     const r = await handleMcp(msg, { server: x402Server, tools, info: { name: AGENT, version: "0.2.0" }, baseUrl: PUBLIC_URL, onSettled: bookSettled("mcp") });
