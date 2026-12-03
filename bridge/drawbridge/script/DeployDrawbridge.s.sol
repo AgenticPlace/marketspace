@@ -18,6 +18,7 @@ import {DrawbridgeV2} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
 import {RoyalT} from "../src/royalt.sol";
 import {PAIm} from "../src/pai_multichain.sol";
+import {CreditWell} from "../src/credit_well.sol";
 
 interface ICreate3d {
     function deploy(bytes32 salt, bytes calldata creationCode) external payable returns (address deployed);
@@ -42,12 +43,14 @@ contract DeployDrawbridge is Script {
     bytes32 public constant SALT_TROLL = keccak256("agenticplace/drawbridge/troll/v1");
     bytes32 public constant SALT_PAI = keccak256("agenticplace/drawbridge/paim/v1");
     bytes32 public constant SALT_BRIDGE = keccak256("agenticplace/drawbridge/v2-lanes");
+    bytes32 public constant SALT_WELL = keccak256("agenticplace/drawbridge/creditwell/v1");
 
     struct Stack {
         address royalt;
         address troll;
         address pai;
         address bridge;
+        address well;
     }
 
     function _config() internal view returns (string memory) {
@@ -68,6 +71,7 @@ contract DeployDrawbridge is Script {
         s.troll = c.addressOf(deployer, SALT_TROLL);
         s.pai = c.addressOf(deployer, SALT_PAI);
         s.bridge = c.addressOf(deployer, SALT_BRIDGE);
+        s.well = c.addressOf(deployer, SALT_WELL);
     }
 
     function _factory() internal {
@@ -88,6 +92,8 @@ contract DeployDrawbridge is Script {
         uint32 eid = uint32(vm.parseJsonUint(cfg, _key(block.chainid, "eid")));
         address endpoint = vm.parseJsonAddress(cfg, _key(block.chainid, "endpoint"));
         uint64 laneDelay = uint64(vm.parseJsonUint(cfg, ".laneDelay"));
+        address usdc = vm.parseJsonAddress(cfg, _key(block.chainid, "usdc"));
+        require(usdc == address(0) || usdc.code.length != 0, "DeployDrawbridge: no code at the configured USDC");
 
         // the endpoint must exist and must be the eid the config claims (0G: 40428, not the stale 40419)
         require(endpoint.code.length != 0, "DeployDrawbridge: no LayerZero endpoint at the configured address");
@@ -110,8 +116,11 @@ contract DeployDrawbridge is Script {
         if (s.troll.code.length == 0) {
             c.deploy(SALT_TROLL, abi.encodePacked(type(Troll).creationCode, abi.encode(s.bridge, payable(s.royalt))));
         }
-        if (s.pai.code.length == 0) {
-            c.deploy(SALT_PAI, abi.encodePacked(type(PAIm).creationCode, abi.encode(s.troll, s.bridge)));
+        if (s.well.code.length == 0) {
+            c.deploy(SALT_WELL, abi.encodePacked(type(CreditWell).creationCode, abi.encode(usdc, s.pai)));
+        }
+        if (s.pai.code.length == 0) { // gate = the CreditWell (USDC in, PAI out); the Troll has no deposit path
+            c.deploy(SALT_PAI, abi.encodePacked(type(PAIm).creationCode, abi.encode(s.well, s.bridge)));
         }
         if (s.bridge.code.length == 0) {
             c.deploy(
@@ -124,7 +133,8 @@ contract DeployDrawbridge is Script {
         DrawbridgeV2 db = DrawbridgeV2(payable(s.bridge));
         require(Troll(payable(s.troll)).drawbridge() == s.bridge, "troll.drawbridge");
         require(address(Troll(payable(s.troll)).royalT()) == s.royalt, "troll.royalT");
-        require(PAIm(s.pai).drawbridge() == s.bridge && PAIm(s.pai).gate() == s.troll, "pai minters");
+        require(PAIm(s.pai).drawbridge() == s.bridge && PAIm(s.pai).gate() == s.well, "pai minters");
+        require(address(CreditWell(s.well).pai()) == s.pai && address(CreditWell(s.well).usdc()) == usdc, "well wiring");
         require(address(db.pai()) == s.pai && address(db.troll()) == s.troll, "bridge wiring");
         require(address(db.endpoint()) == endpoint && db.owner() == me, "bridge endpoint/owner");
 
@@ -145,6 +155,7 @@ contract DeployDrawbridge is Script {
         console2.log("Troll     ", s.troll);
         console2.log("PAIm      ", s.pai);
         console2.log("Drawbridge", s.bridge);
+        console2.log("CreditWell", s.well);
         console2.log("lanes     ", db.laneCount());
     }
 

@@ -48,13 +48,20 @@ The new script also:
 
 Log: `test/logs/2026-12-03/drawbridge-deploy-rehearsal.log`.
 
-Predicted addresses for a real deploy from that key, on every chain once Create3d is placed:
+Addresses for a real deploy from that key, the same on every chain once Create3d is placed (Create3d depends only on deployer + salt, never on constructor arguments):
 
 | Contract | Address |
 |---|---|
 | RoyalT | `0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8` |
 | Troll | `0x469c763A709082c775f0505F750b1A7591DC0d75` |
-| PAIm | `0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3` |
+| PAIm (the credit token) | `0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3` |
 | DrawbridgeV2 | `0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39` |
+| CreditWell | `0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d` |
 
-These will change once the CreditWell is added, because PAIm's constructor arguments change.
+## Credit token (D1 = b): PAIm, with CreditWell as its gate
+- **Finding (pre-existing):** PAIm's gate was the Troll, which has no deposit path, so no PAI could ever be created.
+- **The fix:** `src/credit_well.sol`. No owner and no fee. USDC (6 decimals) in, PAI (18 decimals) out, 1:1; redeem burns exact multiples of 1e12 only. Deployed with `usdc = 0` on Hedera and 0G, where it refuses deposits and PAI arrives only by bridge.
+- **Tests:** `test/CreditWell.t.sol` 7/7, including deposit → bridge out → bridge back → redeem with the backing invariant (well USDC × 1e12 = supply on every chain + in flight) at every step, and 10k fuzz runs.
+- **Rehearsal with real Base Sepolia USDC (FiatToken) on the fork:** deposit 20 → 20 PAI; redeem 5 → 5 USDC; the well holds 15 USDC for 15 PAI.
+- **Safety check seen in practice:** re-running the script on a fork that held the old PAIm (gate = Troll) refused with `pai minters`.
+- **All bridge suites: 28/28** (`test/logs/2026-12-03/drawbridge-all.log`).

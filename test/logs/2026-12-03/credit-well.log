@@ -1,0 +1,15 @@
+Compiling 72 files with Solc 0.8.26
+Solc 0.8.26 finished in 92.81s
+Compiler run successful!
+
+Ran 7 tests for test/CreditWell.t.sol:CreditWellTest
+[PASS] testFuzz_depositRedeem_neverBreaksBacking(uint64,uint64) (runs: 10000, μ: 144047, ~: 145774)
+[PASS] test_cannotRedeemOthersCredit() (gas: 105394)
+[PASS] test_depositBridgeOutBridgeBackRedeem_staysFullyBacked() (gas: 2644164)
+[PASS] test_deposit_mintsOneToOne_redeem_returnsExactly() (gas: 147588)
+[PASS] test_noWellChain_refusesDepositAndRedeem() (gas: 13666)
+[PASS] test_onlyWellAndBridgeMint() (gas: 11305)
+[PASS] test_redeem_refusesDust() (gas: 102307)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 1.70s (1.70s CPU time)
+
+Ran 1 test suite in 1.71s (1.70s CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
