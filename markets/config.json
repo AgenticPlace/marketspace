@@ -1,0 +1,56 @@
+{
+  "$what": "The whole configuration of agenticplace.pythai.net/markets/. The page reads every fact live, in the visitor's browser, from the endpoints below. Only names, ids and addresses live here; no balances, records or ledger lines.",
+  "$todo": "Any value that begins with \"TODO\" is a placeholder for something not yet deployed or registered. The page shows it as \"not yet deployed\" and never guesses. Replace it with the real value from hedera/deployments/296.json or the ENS scripts once that step has happened.",
+
+  "networks": {
+    "sepolia": {
+      "chainId": 11155111,
+      "name": "Ethereum Sepolia",
+      "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+      "explorer": "https://sepolia.etherscan.io",
+      "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+      "$universalResolver": "UpgradableUniversalResolverProxy on Sepolia (ENSv2): docs.ens.domains/learn/deployments, mirrored at ~/ethglobal-refs/docs/docs.ens.domains/learn/deployments.txt. Its EIP-1967 slot points at ManagedUniversalResolverProxy 0x6d80F2172CFdEc5730fE683860C33d26fC42e6F1 (checked with cast, 2026-12-02)."
+    },
+    "hedera": {
+      "chainId": 296,
+      "name": "Hedera testnet",
+      "rpc": "https://testnet.hashio.io/api",
+      "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+      "hashscan": "https://hashscan.io/testnet"
+    }
+  },
+
+  "ens": {
+    "namespace": "agenticplace.eth",
+    "$namespace": "Sepolia parent name for <agent>.agenticplace.eth. Not registered yet: the page resolves it live and says so.",
+    "textKeys": ["agent-context", "agent-endpoint[mcp]", "agent-endpoint[a2a]", "agent-endpoint[web]"]
+  },
+
+  "contracts": [
+    { "id": "create3d",         "chain": "hedera",  "name": "Create3d",                        "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A", "note": "Canonical deterministic deployer address. Placed on Hedera testnet only when the testnet deploy runs; the code check shows whether it is there." },
+    { "id": "identityRegistry", "chain": "hedera",  "name": "ERC-8004 IdentityRegistry",       "address": "0x8004A818BFB912233c491871b3d84c89A494BD9e", "note": "Official ERC-8004 registry on Hedera testnet (docs/HEDERA_DEPLOY.md)." },
+    { "id": "reputationRegistry","chain": "hedera", "name": "ERC-8004 ReputationRegistry",     "address": "0x8004B663056A597Dffe9eCcC1965A193B7388713", "note": "Official ERC-8004 registry on Hedera testnet." },
+    { "id": "inft",             "chain": "hedera",  "name": "iNFT_7857",                       "address": "TODO: from hedera/deployments/296.json after the testnet deploy" },
+    { "id": "thot",             "chain": "hedera",  "name": "THOT",                            "address": "TODO: from hedera/deployments/296.json after the testnet deploy" },
+    { "id": "agency",           "chain": "hedera",  "name": "Agency",                          "address": "TODO: from hedera/deployments/296.json after the testnet deploy" },
+    { "id": "tbaRegistry",      "chain": "hedera",  "name": "ERC6551Registry",                 "address": "TODO: from hedera/deployments/296.json (the canonical 0x0000…6551 registry is absent on Hedera)" },
+    { "id": "tbaImpl",          "chain": "hedera",  "name": "iNFTAccount (ERC-6551 implementation)", "address": "TODO: from hedera/deployments/296.json after the testnet deploy" },
+    { "id": "universalResolver","chain": "sepolia", "name": "ENS Universal Resolver (proxy)",  "address": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe", "note": "Read-only: every ENS record on this page is resolved through it." }
+  ],
+
+  "agents": [
+    {
+      "ens": "TODO: <agent>.agenticplace.eth on Sepolia, once registered",
+      "agentId": "TODO: ERC-8004 agentId returned by register(agentURI)",
+      "tokenId": "TODO: iNFT_7857 tokenId bound with bindAgentId",
+      "hederaAccount": "TODO: the agent's Hedera account, 0.0.N",
+      "ledgerTopic": "TODO: the agent's HCS ledger topic, 0.0.N",
+      "tba": "TODO: the agent's ERC-6551 account (EVM address)"
+    }
+  ],
+
+  "ledger": {
+    "maxMessages": 200,
+    "$schema": "One HCS message per line of the books, UTF-8 JSON: {\"kind\":\"earn\"|\"spend\",\"amount\":\"<tinybars, decimal string>\",\"counterparty\":\"0.0.N or 0x…\",\"tx\":\"<Hedera transaction id>\",\"thot\":\"0x<32-byte THOT commitment>\"}. See markets/README.md."
+  }
+}

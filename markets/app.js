@@ -1,0 +1,566 @@
+/*!
+ * AgenticPlace markets: the live page for AgenticPlace agents.
+ * (c) 2026 BANKON / PYTHAI. MIT.
+ *
+ * One agent = an ENS name + an iNFT_7857 token + an ERC-8004 agentId on Hedera testnet + an ERC-6551 account.
+ * Every fact on this page is read now, in the visitor's browser:
+ *   ENS:     Sepolia JSON-RPC, eth_call to the ENS Universal Resolver: resolve(dnsName, addr(node) | text(node, key))
+ *   Hedera:  the public mirror node (account balance, HCS ledger topic messages) and the Hashio JSON-RPC relay
+ *            (eth_getCode and the ERC-8004 / iNFT views)
+ * config.json holds only names, ids and addresses. A value that begins with "TODO" is a placeholder and is shown as
+ * not yet deployed. No number on this page comes from anywhere but the chain.
+ *
+ * Zero dependencies, no build step. A classic script (not type=module) so it also runs from file://.
+ * Chain data is untrusted text: it is rendered with textContent, and only http(s)/ipfs URLs become links.
+ */
+(function (global) {
+  'use strict';
+
+  // ── keccak-256 (Keccak padding, as Ethereum uses it), for ENS namehash. BigInt lanes; names are short. ────────────
+  var M64 = (1n << 64n) - 1n, RC = [], ROT = new Array(25).fill(0);
+  (function init() {
+    var x = 1, y = 0, t, j, r = 1;
+    for (t = 0; t < 24; t++) { ROT[x + 5 * y] = ((t + 1) * (t + 2) / 2) % 64; var nx = y, ny = (2 * x + 3 * y) % 5; x = nx; y = ny; }
+    for (t = 0; t < 24; t++) {                       // round constants from the LFSR x^8+x^6+x^5+x^4+1
+      var rc = 0n;
+      for (j = 0; j < 7; j++) {
+        if (r & 1) rc |= 1n << BigInt((1 << j) - 1);
+        r = (r & 0x80) ? ((r << 1) ^ 0x71) & 0xff : (r << 1) & 0xff;
+      }
+      RC.push(rc);
+    }
+  })();
+  function rotl(v, n) { return n === 0 ? v : ((v << BigInt(n)) | (v >> BigInt(64 - n))) & M64; }
+  function keccakF(s) {
+    var C = new Array(5), B = new Array(25), x, y, i;
+    for (var round = 0; round < 24; round++) {
+      for (x = 0; x < 5; x++) C[x] = s[x] ^ s[x + 5] ^ s[x + 10] ^ s[x + 15] ^ s[x + 20];
+      for (x = 0; x < 5; x++) { var D = C[(x + 4) % 5] ^ rotl(C[(x + 1) % 5], 1); for (y = 0; y < 25; y += 5) s[x + y] ^= D; }
+      for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) B[y + 5 * ((2 * x + 3 * y) % 5)] = rotl(s[x + 5 * y], ROT[x + 5 * y]);
+      for (i = 0; i < 25; i++) { x = i % 5; y = i - x; s[i] = B[i] ^ ((~B[y + (x + 1) % 5] & M64) & B[y + (x + 2) % 5]); }
+      s[0] ^= RC[round];
+    }
+  }
+  function keccak256(bytes) {                         // Uint8Array -> Uint8Array(32)
+    var rate = 136, n = Math.floor(bytes.length / rate) + 1, p = new Uint8Array(n * rate), s = new Array(25).fill(0n), i, k;
+    p.set(bytes); p[bytes.length] ^= 0x01; p[p.length - 1] ^= 0x80;
+    for (var blk = 0; blk < n; blk++) {
+      for (i = 0; i < rate / 8; i++) { var v = 0n; for (k = 7; k >= 0; k--) v = (v << 8n) | BigInt(p[blk * rate + i * 8 + k]); s[i] ^= v; }
+      keccakF(s);
+    }
+    var out = new Uint8Array(32);
+    for (i = 0; i < 4; i++) for (k = 0; k < 8; k++) out[i * 8 + k] = Number((s[i] >> BigInt(8 * k)) & 0xffn);
+    return out;
+  }
+  function hex(b) { return Array.prototype.map.call(b, function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
+  var enc = new TextEncoder();
+
+  // ── ENS names: namehash and DNS wire encoding (ENSIP-1, ENSIP-10) ───────────────────────────────────────────────────
+  // Full ENSIP-15 normalisation needs large tables; this page lower-cases, applies NFC, and flags anything non-ASCII.
+  function normalize(name) { return String(name || '').trim().toLowerCase().normalize('NFC').replace(/\.$/, ''); }
+  function isAsciiName(n) { return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n); }
+  function namehash(name) {
+    var node = new Uint8Array(32), labels = name ? name.split('.') : [];
+    for (var i = labels.length - 1; i >= 0; i--) {
+      var buf = new Uint8Array(64); buf.set(node); buf.set(keccak256(enc.encode(labels[i])), 32); node = keccak256(buf);
+    }
+    return '0x' + hex(node);
+  }
+  function dnsEncode(name) {
+    var out = '';
+    name.split('.').forEach(function (l) {
+      var b = enc.encode(l); if (b.length < 1 || b.length > 255) throw new Error('bad label: ' + l);
+      out += b.length.toString(16).padStart(2, '0') + hex(b);
+    });
+    return '0x' + out + '00';
+  }
+
+  // ── ABI helpers ─────────────────────────────────────────────────────────────────────────────────────────────────────
+  var SEL = {
+    resolve: '9061b923',            // resolve(bytes,bytes)
+    addr: '3b3b57de',               // addr(bytes32)
+    text: '59d1d43c',               // text(bytes32,string)
+    ownerOf: '6352211e',            // ownerOf(uint256)
+    tokenURI: 'c87b56dd',           // tokenURI(uint256)
+    getAgentWallet: '00339509',     // getAgentWallet(uint256)   (ERC-8004 IdentityRegistry)
+    getAgentId: '00000000'          // filled in at boot: getAgentId(uint256) (iNFT_7857)
+  };
+  var ERR = {                       // UniversalResolverV2 custom errors (deployment ABI, ensdomains/contracts-v2)
+    '77209fe8': 'not registered: the Universal Resolver found no resolver for this name',
+    '1e9535f2': 'the resolver set for this name is not a contract',
+    '95c0c752': 'the resolver reverted',
+    '7b1c461b': 'the resolver does not support this record type',
+    '556f1830': 'answered off-chain (CCIP-Read); this page does not follow gateways',
+    '01800152': 'gateway HTTP error',
+    '7e273289': 'no such token: ERC721NonexistentToken'   // OpenZeppelin 5 ERC-721 (8004 registry, iNFT_7857)
+  };
+  function strip(h) { return String(h || '').replace(/^0x/, ''); }
+  function pad32(h) { return strip(h).padStart(64, '0'); }
+  function u256(n) { return BigInt(n).toString(16).padStart(64, '0'); }
+  function word(h, i) { return strip(h).slice(i * 64, (i + 1) * 64); }
+  function abiBytesAt(h, off) {                       // dynamic bytes whose head sits at byte offset off
+    h = strip(h); var o = off * 2, len = parseInt(h.slice(o, o + 64), 16);
+    if (!isFinite(len) || o + 64 + len * 2 > h.length) return null;
+    return h.slice(o + 64, o + 64 + len * 2);
+  }
+  function abiString(h) {                             // a single ABI-encoded string return value
+    h = strip(h); if (h.length < 128) return null;
+    var b = abiBytesAt(h, parseInt(word(h, 0), 16)); return b == null ? null : utf8(b);
+  }
+  function abiStringArg(s) {                          // tail encoding of one string argument
+    var b = hex(enc.encode(s)), padded = b.padEnd(Math.ceil(b.length / 64) * 64 || 0, '0');
+    return u256(b.length / 2) + padded;
+  }
+  function abiBytesArg(h) { h = strip(h); return u256(h.length / 2) + h.padEnd(Math.ceil(h.length / 64) * 64, '0'); }
+  function utf8(h) { var m = h.match(/../g) || [], b = new Uint8Array(m.length); m.forEach(function (x, i) { b[i] = parseInt(x, 16); }); return new TextDecoder().decode(b); }
+  function addrOf(w) { return w && w.length >= 40 ? '0x' + w.slice(-40) : null; }
+  function isZeroAddr(a) { return !a || /^0x0{40}$/i.test(a); }
+  function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || ''); }
+  function isHederaId(a) { return /^\d+\.\d+\.\d+$/.test(a || ''); }
+  function isTodo(v) { return v == null || v === '' || /^TODO/i.test(String(v)); }
+
+  // ERC-7930 interoperable address for an EVM contract (ENSIP-25 key): version 0001, chain type 0000 (eip155),
+  // chain-reference length + big-endian chain id, address length 0x14 + address.
+  function erc7930(chainId, address) {
+    var c = BigInt(chainId).toString(16); if (c.length % 2) c = '0' + c;
+    return '0x0001' + '0000' + (c.length / 2).toString(16).padStart(2, '0') + c + '14' + strip(address).toLowerCase();
+  }
+
+  // ── JSON-RPC: one batched POST; every answer is kept separately (value, revert data, or unreachable) ────────────────
+  function rpc(url, calls) {
+    var body = calls.map(function (c, i) { return { jsonrpc: '2.0', id: i, method: c[0], params: c[1] }; });
+    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rs) {
+        var out = calls.map(function () { return { down: true }; });
+        (Array.isArray(rs) ? rs : [rs]).forEach(function (x) {
+          if (x && typeof x.id === 'number') out[x.id] = x.error ? { err: x.error, revert: revertData(x.error) } : { ok: x.result };
+        });
+        return out;
+      })
+      .catch(function (e) { return calls.map(function () { return { down: true, why: String(e && e.message || e) }; }); });
+  }
+  function revertData(e) {
+    var d = e && (typeof e.data === 'string' ? e.data : e.data && e.data.data);
+    return typeof d === 'string' && /^0x[0-9a-fA-F]*$/.test(d) ? d : null;
+  }
+  function ethCall(to, data) { return ['eth_call', [{ to: to, data: '0x' + data }, 'latest']]; }
+  function errText(r) {
+    if (!r || r.down) return 'unreachable: no answer from the node';
+    var d = r.revert, s = d ? strip(d).slice(0, 8) : '';
+    if (ERR[s]) return ERR[s];
+    if (s === '08c379a0') { var m = abiString('0x' + strip(d).slice(8)); return 'reverted: ' + (m || '?'); }
+    return 'reverted' + (s ? ' (0x' + s + ')' : '') + (r.err && r.err.message ? ': ' + r.err.message : '');
+  }
+
+  // ── ENS: everything about one name, through the Universal Resolver ──────────────────────────────────────────────────
+  // Returns { name, normalized, ascii, block, resolver, addr:{state,v}, text:{key:{state,v}} }
+  // state: value | none (the chain says it is unset) | error (with a reason) | down (unreachable)
+  function readEns(net, name, keys) {
+    var n = normalize(name), o = { name: name, normalized: n, ascii: isAsciiName(n), text: {} };
+    var dns; try { dns = dnsEncode(n); } catch (e) { o.invalid = String(e.message); return Promise.resolve(o); }
+    var node = pad32(namehash(n)), head = u256(64);          // resolve(bytes name, bytes data): two dynamic args
+    function q(inner) { var a = abiBytesArg(dns), b = abiBytesArg(inner); return SEL.resolve + head + u256(64 + a.length / 2) + a + b; }
+    var calls = [['eth_blockNumber', []], ethCall(net.universalResolver, q(SEL.addr + node))];
+    keys.forEach(function (k) { calls.push(ethCall(net.universalResolver, q(SEL.text + node + u256(64) + abiStringArg(k)))); });
+    return rpc(net.rpc, calls).then(function (r) {
+      o.block = r[0].ok ? parseInt(r[0].ok, 16) : null;
+      function decode(x, kind) {
+        if (!x || x.down) return { state: 'down' };
+        if (!x.ok) return { state: 'error', why: errText(x), notRegistered: x.revert && strip(x.revert).slice(0, 8) === '77209fe8' };
+        var h = strip(x.ok); o.resolver = o.resolver || addrOf(word(h, 1));
+        var inner = abiBytesAt(h, parseInt(word(h, 0), 16));
+        if (inner == null) return { state: 'error', why: 'undecodable answer' };
+        if (kind === 'addr') { var a = addrOf(inner.slice(0, 64)); return inner.length < 64 || isZeroAddr(a) ? { state: 'none' } : { state: 'value', v: a }; }
+        var s = abiString(inner); return s == null ? { state: 'error', why: 'undecodable text' } : s === '' ? { state: 'none' } : { state: 'value', v: s };
+      }
+      o.addr = decode(r[1], 'addr');
+      keys.forEach(function (k, i) { o.text[k] = decode(r[2 + i], 'text'); });
+      o.notRegistered = !!o.addr.notRegistered;
+      return o;
+    });
+  }
+
+  // ── Hedera: mirror node REST (CORS *) ───────────────────────────────────────────────────────────────────────────────
+  function getJson(url) {
+    return fetch(url, { headers: { accept: 'application/json' } }).then(function (r) {
+      if (r.status === 404) return { notFound: true };
+      if (!r.ok) return { down: true, why: 'HTTP ' + r.status };
+      return r.json().then(function (j) { return { ok: j }; });
+    }).catch(function (e) { return { down: true, why: String(e && e.message || e) }; });
+  }
+  function readAccount(net, id) {
+    return getJson(net.mirror + '/accounts/' + encodeURIComponent(id) + '?transactions=false').then(function (r) {
+      if (!r.ok) return r;
+      var a = r.ok; return { ok: true, account: a.account, evm: a.evm_address, tinybars: a.balance ? BigInt(a.balance.balance) : null, at: a.balance && a.balance.timestamp, deleted: a.deleted };
+    });
+  }
+  // Up to max messages, newest first, following links.next
+  function readTopic(net, topic, max) {
+    var url = net.mirror + '/topics/' + encodeURIComponent(topic) + '/messages?order=desc&limit=100', all = [];
+    var origin = net.mirror.replace(/\/api\/v1\/?$/, '');
+    function page(u) {
+      return getJson(u).then(function (r) {
+        if (!r.ok) return all.length ? { ok: true, messages: all, partial: r } : r;
+        all = all.concat(r.ok.messages || []);
+        var next = r.ok.links && r.ok.links.next;
+        if (next && all.length < max) return page(origin + next);
+        return { ok: true, messages: all.slice(0, max), more: !!next };
+      });
+    }
+    // /topics/{id} answers 404 for an id that is not a topic; the messages endpoint alone would return an empty list.
+    return getJson(net.mirror + '/topics/' + encodeURIComponent(topic)).then(function (t) {
+      if (!t.ok) return t;
+      return page(url).then(function (r) { if (r.ok) { r.memo = t.ok.memo; r.deleted = t.ok.deleted; r.submitKey = !!t.ok.submit_key; } return r; });
+    });
+  }
+  function b64utf8(s) { try { var bin = atob(s), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return null; } }
+
+  // One ledger line from one HCS message. Canonical fields: kind, amount (tinybars), counterparty, tx, thot.
+  // Accepted aliases: txId / thotCommitment. Anything else is reported as "not a ledger line", never coerced.
+  function ledgerLine(m) {
+    var text = b64utf8(m.message), line = { seq: m.sequence_number, ts: m.consensus_timestamp, raw: text, msgTx: null };
+    var it = m.chunk_info && m.chunk_info.initial_transaction_id;
+    if (it && it.account_id && it.transaction_valid_start) line.msgTx = it.account_id + '-' + it.transaction_valid_start.replace('.', '-');
+    var j = null; try { j = text != null ? JSON.parse(text) : null; } catch (e) { j = null; }
+    if (!j || typeof j !== 'object') { line.bad = text == null ? 'not UTF-8' : 'not JSON'; return line; }
+    var kind = j.kind, amt = j.amount;
+    if (kind !== 'earn' && kind !== 'spend') { line.bad = 'no kind earn|spend'; return line; }
+    if (!(typeof amt === 'string' && /^\d+$/.test(amt)) && !(typeof amt === 'number' && Number.isSafeInteger(amt) && amt >= 0)) { line.bad = 'amount is not whole tinybars'; return line; }
+    line.kind = kind; line.amount = BigInt(amt);
+    line.counterparty = j.counterparty != null ? String(j.counterparty) : null;
+    line.tx = j.tx != null ? String(j.tx) : j.txId != null ? String(j.txId) : null;
+    line.thot = j.thot != null ? String(j.thot) : j.thotCommitment != null ? String(j.thotCommitment) : null;
+    return line;
+  }
+  // "0.0.5@1700000000.123456789" -> "0.0.5-1700000000-123456789" (the form HashScan and the mirror node use)
+  function txPath(id) {
+    var m = /^(\d+\.\d+\.\d+)[@-](\d+)[.-](\d+)$/.exec(id || ''); return m ? m[1] + '-' + m[2] + '-' + m[3] : null;
+  }
+  function hbar(tinybars) {
+    if (tinybars == null) return '—';
+    var neg = tinybars < 0n, v = neg ? -tinybars : tinybars, s = v.toString().padStart(9, '0');
+    var whole = s.slice(0, -8), frac = s.slice(-8).replace(/0+$/, '');
+    return (neg ? '−' : '') + Number(whole).toLocaleString('en-US') + (frac ? '.' + frac : '') + ' ℏ';
+  }
+  function when(ts) { var s = Number(String(ts).split('.')[0]); return isFinite(s) && s > 0 ? new Date(s * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC') : '?'; }
+
+  // ── Hedera EVM: code presence and contract views (Hashio relay) ─────────────────────────────────────────────────────
+  function codeCheck(net, list) {                    // list of addresses -> [{state:'code'|'empty'|'down', bytes}]
+    if (!list.length) return Promise.resolve([]);
+    var calls = list.map(function (a) { return ['eth_getCode', [a, 'latest']]; });
+    calls.push(['eth_blockNumber', []]);
+    return rpc(net.rpc, calls).then(function (r) {
+      var block = r[r.length - 1].ok ? parseInt(r[r.length - 1].ok, 16) : null;
+      return list.map(function (a, i) {
+        var x = r[i]; if (!x.ok) return { state: 'down', block: block };
+        var n = (x.ok.length - 2) / 2; return { state: n > 0 ? 'code' : 'empty', bytes: n, block: block };
+      });
+    });
+  }
+  function readRegistry(net, registry, agentId) {    // ERC-8004 IdentityRegistry views
+    var id = u256(agentId);
+    return rpc(net.rpc, [ethCall(registry, SEL.ownerOf + id), ethCall(registry, SEL.tokenURI + id), ethCall(registry, SEL.getAgentWallet + id)])
+      .then(function (r) {
+        return {
+          owner: r[0].ok ? { state: 'value', v: addrOf(word(r[0].ok, 0)) } : { state: r[0].down ? 'down' : 'error', why: errText(r[0]) },
+          uri: r[1].ok ? { state: 'value', v: abiString(r[1].ok) } : { state: r[1].down ? 'down' : 'error', why: errText(r[1]) },
+          wallet: r[2].ok ? (isZeroAddr(addrOf(word(r[2].ok, 0))) ? { state: 'none' } : { state: 'value', v: addrOf(word(r[2].ok, 0)) }) : { state: r[2].down ? 'down' : 'error', why: errText(r[2]) }
+        };
+      });
+  }
+  function readInft(net, inft, tokenId) {
+    var id = u256(tokenId);
+    return rpc(net.rpc, [ethCall(inft, SEL.ownerOf + id), ethCall(inft, SEL.getAgentId + id)]).then(function (r) {
+      return {
+        owner: r[0].ok ? { state: 'value', v: addrOf(word(r[0].ok, 0)) } : { state: r[0].down ? 'down' : 'error', why: errText(r[0]) },
+        agentId: r[1].ok ? (abiString(r[1].ok) ? { state: 'value', v: abiString(r[1].ok) } : { state: 'none' }) : { state: r[1].down ? 'down' : 'error', why: errText(r[1]) }
+      };
+    });
+  }
+
+  // ── DOM (textContent only; chain data is untrusted) ─────────────────────────────────────────────────────────────────
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function link(href, text) { var a = el('a', null, text); a.href = href; a.rel = 'noopener'; a.target = '_blank'; return a; }
+  function safeUrl(u) { return /^(https?:\/\/|ipfs:\/\/)/i.test(u || '') ? u : null; }
+  function short(a) { return a && a.length > 18 ? a.slice(0, 10) + '…' + a.slice(-6) : a; }
+  function row(dl, k, v, cls) {
+    dl.appendChild(el('dt', null, k));
+    var dd = el('dd', cls || null); if (v instanceof Node) dd.appendChild(v); else dd.textContent = v == null ? '—' : v; dl.appendChild(dd);
+  }
+  // A "reading…" row. Returns put(k, v, cls), which adds rows in its place (so late answers keep their order),
+  // and put.done(), which removes the placeholder.
+  function pending(dl, text) {
+    var dt = el('dt', 'dim', '…'), dd = el('dd', 'dim', text); dl.append(dt, dd);
+    function put(k, v, cls) {
+      var t = el('dt', null, k), d = el('dd', cls || null);
+      if (v instanceof Node) d.appendChild(v); else d.textContent = v == null ? '—' : v;
+      dl.insertBefore(t, dt); dl.insertBefore(d, dt);
+    }
+    put.done = function () { dt.remove(); dd.remove(); };
+    return put;
+  }
+  function todoNode(v) { var s = el('span', 'todo'); s.appendChild(el('strong', null, 'not yet deployed')); s.appendChild(document.createTextNode(' · ' + String(v).replace(/^TODO:?\s*/i, ''))); return s; }
+  function stateNode(x, render) {
+    if (!x || x.state === 'down') return el('span', 'warn', 'unreachable (not a verdict)');
+    if (x.state === 'none') return el('span', 'dim', 'not set');
+    if (x.state === 'error') return el('span', 'warn', x.why);
+    return render ? render(x.v) : document.createTextNode(String(x.v));
+  }
+
+  var CFG = null, BYID = {};
+  function net(k) { return CFG.networks[k]; }
+  function explorerFor(chain, addr) {
+    return chain === 'hedera' ? net('hedera').hashscan + '/contract/' + addr : net('sepolia').explorer + '/address/' + addr;
+  }
+
+  // ── contracts table ─────────────────────────────────────────────────────────────────────────────────────────────────
+  function renderContracts() {
+    var body = document.getElementById('contracts-body'); body.replaceChildren();
+    var byChain = { hedera: [], sepolia: [] };
+    CFG.contracts.forEach(function (c) {
+      var tr = el('tr');
+      tr.appendChild(el('th', null, c.name)).setAttribute('scope', 'row');
+      tr.appendChild(el('td', null, net(c.chain) ? net(c.chain).name : c.chain));
+      var tdA = el('td', 'mono'), tdS = el('td');
+      if (isTodo(c.address) || !isAddr(c.address)) { tdA.appendChild(todoNode(c.address)); tdS.appendChild(el('span', 'dim', 'no address yet')); }
+      else { tdA.appendChild(link(explorerFor(c.chain, c.address), c.address)); tdS.appendChild(el('span', 'dim', 'reading…')); byChain[c.chain] && byChain[c.chain].push({ a: c.address, td: tdS }); }
+      tr.appendChild(tdA); tr.appendChild(tdS);
+      var tdN = el('td', 'dim', c.note || ''); tr.appendChild(tdN);
+      body.appendChild(tr);
+    });
+    Object.keys(byChain).forEach(function (k) {
+      var items = byChain[k]; if (!items.length) return;
+      codeCheck(net(k), items.map(function (i) { return i.a; })).then(function (res) {
+        res.forEach(function (r, i) {
+          var td = items[i].td; td.replaceChildren();
+          if (r.state === 'code') td.appendChild(el('span', 'ok', 'code present · ' + r.bytes.toLocaleString('en-US') + ' B'));
+          else if (r.state === 'empty') td.appendChild(el('span', 'warn', 'no code at this address: not yet deployed here'));
+          else td.appendChild(el('span', 'warn', 'unreachable (not a verdict)'));
+          if (r.block) td.appendChild(el('span', 'dim small', ' · block ' + r.block.toLocaleString('en-US')));
+        });
+      });
+    });
+  }
+
+  // ── the ENS namespace line ──────────────────────────────────────────────────────────────────────────────────────────
+  function renderNamespace() {
+    var out = document.getElementById('namespace'), ns = CFG.ens.namespace, s = net('sepolia');
+    out.replaceChildren(el('p', 'dim', 'resolving ' + ns + ' on ' + s.name + '…'));
+    readEns(s, ns, []).then(function (o) {
+      var p = el('p');
+      p.appendChild(el('strong', 'mono', ns)); p.appendChild(document.createTextNode(' on ' + s.name + ': '));
+      if (o.addr.state === 'down') p.appendChild(el('span', 'warn', 'unreachable (not a verdict)'));
+      else if (o.notRegistered) p.appendChild(el('span', 'warn', 'not registered yet (the Universal Resolver finds no resolver)'));
+      else if (o.addr.state === 'error') p.appendChild(el('span', 'warn', o.addr.why));
+      else { p.appendChild(el('span', 'ok', 'registered')); p.appendChild(document.createTextNode(' · resolver ')); p.appendChild(link(s.explorer + '/address/' + o.resolver, short(o.resolver))); }
+      if (o.block) p.appendChild(el('span', 'dim', ' · read at block ' + o.block.toLocaleString('en-US')));
+      out.replaceChildren(p);
+    });
+  }
+
+  // ── one agent card ──────────────────────────────────────────────────────────────────────────────────────────────────
+  function agentCard(a, heading) {
+    var box = el('article', 'card'), h = el('h3', null, heading || (isTodo(a.ens) ? 'Agent (not yet registered)' : a.ens));
+    box.appendChild(h);
+    if (isTodo(a.ens) && isTodo(a.agentId) && isTodo(a.hederaAccount) && isTodo(a.ledgerTopic))
+      box.appendChild(el('p', 'notice', 'Nothing to read yet: this agent has no ENS name, ERC-8004 id, Hedera account or ledger topic in config.json. Each section below says what is missing.'));
+
+    var grid = el('div', 'cols'); box.appendChild(grid);
+    var ens = section(grid, 'ENS (Sepolia)'), id = section(grid, 'Identity (Hedera testnet)'), hed = section(grid, 'Treasury (Hedera testnet)');
+    var led = el('section', 'ledger'); led.appendChild(el('h4', null, 'Books: HCS ledger')); box.appendChild(led);
+
+    // ENS
+    if (isTodo(a.ens)) row(ens, 'name', todoNode(a.ens));
+    else {
+      var keys = CFG.ens.textKeys.slice(), reg = BYID.identityRegistry;
+      var ensip25 = null;
+      if (reg && isAddr(reg.address) && !isTodo(a.agentId) && /^\d+$/.test(String(a.agentId))) {
+        ensip25 = 'agent-registration[' + erc7930(net('hedera').chainId, reg.address) + '][' + a.agentId + ']'; keys.push(ensip25);
+      }
+      row(ens, 'name', el('span', 'mono', a.ens));
+      var wait = pending(ens, 'resolving…');
+      readEns(net('sepolia'), a.ens, keys).then(function (o) {
+        if (o.invalid) { wait('error', o.invalid, 'warn'); wait.done(); return; }
+        if (!o.ascii) wait('note', 'non-ASCII name: ENSIP-15 normalisation is not applied here', 'warn');
+        if (o.notRegistered) { wait('status', 'not registered (no resolver found)', 'warn'); }
+        else {
+          wait('addr', stateNode(o.addr, function (v) { return link(net('sepolia').explorer + '/address/' + v, short(v)); }));
+          CFG.ens.textKeys.forEach(function (k) {
+            wait(k, stateNode(o.text[k], function (v) {
+              if (k === 'agent-context') { var pre = el('pre', 'context'); pre.textContent = v; return pre; }
+              var u = safeUrl(v); return u ? link(u, v) : el('span', 'mono', v);
+            }));
+          });
+          if (ensip25) wait('ENSIP-25', stateNode(o.text[ensip25], function (v) { return el('span', v === '1' ? 'ok' : 'warn', v === '1' ? 'verified: points at ERC-8004 agentId ' + a.agentId : 'record is "' + v + '", expected "1"'); }));
+          if (o.resolver) wait('resolver', link(net('sepolia').explorer + '/address/' + o.resolver, short(o.resolver)));
+        }
+        if (o.block) wait('block', o.block.toLocaleString('en-US'), 'dim');
+        wait.done();
+      });
+    }
+
+    // Identity: ERC-8004 + iNFT_7857
+    var regC = BYID.identityRegistry, inftC = BYID.inft, H = net('hedera');
+    if (isTodo(a.agentId)) row(id, 'ERC-8004 agentId', todoNode(a.agentId));
+    else if (!regC || !isAddr(regC.address)) row(id, 'ERC-8004', todoNode('IdentityRegistry address'));
+    else {
+      row(id, 'ERC-8004 agentId', link(H.hashscan + '/contract/' + regC.address, '#' + a.agentId));
+      var w1 = pending(id, 'reading the registry…');
+      readRegistry(H, regC.address, a.agentId).then(function (r) {
+        w1('owner', stateNode(r.owner, function (v) { return link(H.hashscan + '/account/' + v, short(v)); }));
+        w1('agentURI', stateNode(r.uri, function (v) { var u = safeUrl(v); return u ? link(u, short(v)) : el('span', 'mono', short(v)); }));
+        w1('agent wallet', stateNode(r.wallet, function (v) { return link(H.hashscan + '/account/' + v, short(v)); }));
+        w1.done();
+      });
+    }
+    if (isTodo(a.tokenId)) row(id, 'iNFT_7857 token', todoNode(a.tokenId));
+    else if (!inftC || isTodo(inftC.address) || !isAddr(inftC.address)) row(id, 'iNFT_7857 #' + a.tokenId, todoNode(inftC ? inftC.address : 'iNFT_7857 address'));
+    else {
+      row(id, 'iNFT_7857', link(H.hashscan + '/contract/' + inftC.address, '#' + a.tokenId));
+      var w2 = pending(id, 'reading the token…');
+      readInft(H, inftC.address, a.tokenId).then(function (r) {
+        w2('token owner', stateNode(r.owner, function (v) { return link(H.hashscan + '/account/' + v, short(v)); }));
+        w2('bound agentId', stateNode(r.agentId, function (v) { return el('span', !isTodo(a.agentId) && v === String(a.agentId) ? 'ok' : 'warn', v + (!isTodo(a.agentId) && v === String(a.agentId) ? ' (matches)' : ' (does not match config)')); }));
+        w2.done();
+      });
+    }
+
+    // Treasury: Hedera account + ERC-6551 account balances (mirror node)
+    [['agent account', a.hederaAccount], ['ERC-6551 account', a.tba]].forEach(function (pair) {
+      var label = pair[0], v = pair[1];
+      if (isTodo(v)) { row(hed, label, todoNode(v)); return; }
+      if (!isHederaId(v) && !isAddr(v)) { row(hed, label, 'not a Hedera id or EVM address: ' + v, 'warn'); return; }
+      var dd = el('span', 'dim', 'reading…'); row(hed, label, dd);
+      readAccount(H, v).then(function (r) {
+        var s = el('span');
+        if (r.notFound) { s.appendChild(el('span', 'warn', 'no such account on ' + H.name + ' (not yet created or funded)')); s.appendChild(document.createTextNode(' · ' + v)); }
+        else if (!r.ok) s.appendChild(el('span', 'warn', 'mirror node unreachable (not a verdict)'));
+        else {
+          s.appendChild(link(H.hashscan + '/account/' + r.account, r.account));
+          s.appendChild(document.createTextNode(' · '));
+          s.appendChild(el('strong', null, hbar(r.tinybars)));
+          if (r.deleted) s.appendChild(el('span', 'warn', ' · deleted'));
+          if (r.at) s.appendChild(el('span', 'dim small', ' · mirror balance timestamp ' + when(r.at)));
+        }
+        dd.replaceWith(s);
+      });
+    });
+
+    // Ledger
+    if (isTodo(a.ledgerTopic)) led.appendChild(el('p', null, '')).appendChild(todoNode(a.ledgerTopic));
+    else if (!isHederaId(a.ledgerTopic)) led.appendChild(el('p', 'warn', 'not a topic id: ' + a.ledgerTopic));
+    else ledger(led, a.ledgerTopic);
+    return box;
+  }
+  function section(grid, title) { var s = el('section'); s.appendChild(el('h4', null, title)); var dl = el('dl', 'facts'); s.appendChild(dl); grid.appendChild(s); return dl; }
+
+  function ledger(box, topic) {
+    var H = net('hedera'), max = (CFG.ledger && CFG.ledger.maxMessages) || 200;
+    var p = el('p', 'dim'); p.appendChild(document.createTextNode('topic ')); p.appendChild(link(H.hashscan + '/topic/' + topic, topic)); p.appendChild(document.createTextNode(' · reading…'));
+    box.appendChild(p);
+    readTopic(H, topic, max).then(function (r) {
+      p.lastChild.textContent = '';
+      if (r.notFound) { box.appendChild(el('p', 'warn', 'no such topic on ' + H.name)); return; }
+      if (!r.ok) { box.appendChild(el('p', 'warn', 'mirror node unreachable (not a verdict)')); return; }
+      var lines = r.messages.map(ledgerLine), good = lines.filter(function (l) { return !l.bad; }), bad = lines.length - good.length;
+      var earned = 0n, spent = 0n; good.forEach(function (l) { if (l.kind === 'earn') earned += l.amount; else spent += l.amount; });
+      p.lastChild.textContent = ' · ' + lines.length + ' message' + (lines.length === 1 ? '' : 's') + (r.more ? ' (newest ' + max + ' shown)' : '') + (r.partial ? ' (a later page did not load)' : '');
+      if (r.memo) p.appendChild(el('span', 'dim', ' · memo "' + r.memo + '"'));
+      if (r.deleted) p.appendChild(el('span', 'warn', ' · topic deleted'));
+      if (!r.submitKey) p.appendChild(el('span', 'warn', ' · no submit key: anyone can write to this topic'));
+      if (!lines.length) { box.appendChild(el('p', 'dim', 'the topic exists and has no messages yet')); return; }
+
+      if (!good.length) box.appendChild(el('p', 'dim', 'no ledger lines on this topic yet, so there are no totals'));
+      else {
+        var sum = el('dl', 'totals');
+      row(sum, 'earned', hbar(earned), 'ok'); row(sum, 'spent', hbar(spent)); row(sum, 'net', hbar(earned - spent), earned >= spent ? 'ok' : 'warn');
+        box.appendChild(sum);
+      }
+      if (bad) box.appendChild(el('p', 'warn', bad + ' message' + (bad === 1 ? ' is' : 's are') + ' not ledger lines; shown as such, not counted.'));
+
+      var wrap = el('div', 'tablewrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'ledger lines for topic ' + topic);
+      var t = el('table', 'ledger-t'), cap = el('caption', null, 'Revenue and cost lines on HCS topic ' + topic + ', newest first. Amounts in HBAR (1 ℏ = 100,000,000 tinybars).');
+      t.appendChild(cap);
+      var thead = el('thead'), hr = el('tr');
+      ['#', 'consensus time', 'kind', 'amount', 'counterparty', 'payment tx', 'THOT commitment', 'HCS message'].forEach(function (c) { var th = el('th', null, c); th.scope = 'col'; hr.appendChild(th); });
+      thead.appendChild(hr); t.appendChild(thead);
+      var tb = el('tbody');
+      lines.forEach(function (l) {
+        var tr = el('tr', l.bad ? 'bad' : l.kind);
+        tr.appendChild(el('td', 'mono', String(l.seq)));
+        tr.appendChild(el('td', 'mono small', when(l.ts)));
+        if (l.bad) {
+          var td = el('td', 'warn', 'not a ledger line (' + l.bad + ')'); td.colSpan = 5;
+          if (l.raw) { td.appendChild(document.createElement('br')); td.appendChild(el('span', 'mono small dim', l.raw.length > 140 ? l.raw.slice(0, 140) + '…' : l.raw)); }
+          tr.appendChild(td);
+        } else {
+          tr.appendChild(el('td', l.kind === 'earn' ? 'ok' : null, l.kind));
+          tr.appendChild(el('td', 'mono num', (l.kind === 'spend' ? '−' : '+') + hbar(l.amount)));
+          var cp = el('td', 'mono'); if (l.counterparty == null) cp.textContent = '—'; else if (isHederaId(l.counterparty) || isAddr(l.counterparty)) cp.appendChild(link(H.hashscan + '/account/' + l.counterparty, short(l.counterparty))); else cp.textContent = short(l.counterparty);
+          tr.appendChild(cp);
+          var tx = el('td', 'mono small'), tp = txPath(l.tx); if (tp) tx.appendChild(link(H.hashscan + '/transaction/' + tp, short(tp))); else tx.textContent = l.tx ? short(l.tx) + ' (unrecognised id)' : '—';
+          tr.appendChild(tx);
+          var th = el('td', 'mono small', l.thot ? short(l.thot) : '—'); if (l.thot) th.title = l.thot; tr.appendChild(th);
+        }
+        var mt = el('td', 'mono small'); if (l.msgTx) mt.appendChild(link(H.hashscan + '/transaction/' + l.msgTx, 'submit tx')); else mt.textContent = '—';
+        tr.appendChild(mt);
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+    });
+  }
+
+  // ── lookup form: read any name / account / topic now ────────────────────────────────────────────────────────────────
+  function lookup(ev) {
+    if (ev) ev.preventDefault();
+    var f = document.getElementById('lookup'), out = document.getElementById('lookup-out');
+    var a = { ens: f.ens.value.trim() || 'TODO: no name entered', agentId: f.agentId.value.trim() || 'TODO: no agentId entered', tokenId: 'TODO: not part of a lookup',
+              hederaAccount: f.account.value.trim() || 'TODO: no account entered', ledgerTopic: f.topic.value.trim() || 'TODO: no topic entered', tba: 'TODO: not part of a lookup' };
+    var q = new URLSearchParams();
+    ['ens', 'agentId', 'account', 'topic'].forEach(function (k) { if (f[k].value.trim()) q.set(k, f[k].value.trim()); });
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + '#lookup-h');
+    out.replaceChildren(agentCard(a, 'Lookup'));
+  }
+
+  // ── boot ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  function start(cfg) {
+    CFG = cfg; BYID = {}; (cfg.contracts || []).forEach(function (c) { BYID[c.id] = c; });
+    document.getElementById('cfg-state').replaceChildren(el('span', 'dim', 'config.json loaded · ' + cfg.agents.length + ' agent' + (cfg.agents.length === 1 ? '' : 's') + ' · ' + cfg.contracts.filter(function (c) { return isTodo(c.address); }).length + ' contract addresses still TODO'));
+    renderContracts();
+    renderNamespace();
+    var list = document.getElementById('agents'); list.replaceChildren();
+    if (!cfg.agents.length) list.appendChild(el('p', 'dim', 'No agents in config.json yet.'));
+    cfg.agents.forEach(function (a) { list.appendChild(agentCard(a)); });
+    var f = document.getElementById('lookup'); f.addEventListener('submit', lookup);
+    var qs = new URLSearchParams(location.search), any = false;
+    ['ens', 'agentId', 'account', 'topic'].forEach(function (k) { if (qs.get(k)) { f[k].value = qs.get(k); any = true; } });
+    if (any) lookup();
+  }
+  function boot() {
+    var cfgState = document.getElementById('cfg-state'); if (!cfgState) return;
+    fetch('config.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(start)
+      .catch(function (e) {
+        // file:// pages cannot fetch() neighbours in most browsers: let the visitor hand config.json over instead.
+        cfgState.replaceChildren();
+        var p = el('p', 'warn', 'config.json did not load (' + (e && e.message || e) + ').' + (location.protocol === 'file:' ? ' Opened from file://, the browser will not let the page read it. Serve the folder (python3 -m http.server) or choose the file here:' : ''));
+        cfgState.appendChild(p);
+        if (location.protocol === 'file:') {
+          var lab = el('label', null, 'config.json '), inp = el('input'); inp.type = 'file'; inp.accept = 'application/json,.json'; lab.appendChild(inp); cfgState.appendChild(lab);
+          inp.addEventListener('change', function () {
+            var file = inp.files && inp.files[0]; if (!file) return;
+            file.text().then(function (t) { start(JSON.parse(t)); }).catch(function (err) { p.textContent = 'that file is not valid JSON: ' + err.message; });
+          });
+        }
+      });
+  }
+
+  // getAgentId(uint256) selector, computed rather than typed
+  SEL.getAgentId = hex(keccak256(enc.encode('getAgentId(uint256)'))).slice(0, 8);
+
+  global.Markets = { keccak256: keccak256, hex: hex, namehash: namehash, dnsEncode: dnsEncode, erc7930: erc7930, readEns: readEns,
+                     readAccount: readAccount, readTopic: readTopic, ledgerLine: ledgerLine, codeCheck: codeCheck, readRegistry: readRegistry,
+                     txPath: txPath, hbar: hbar, abiStringArg: abiStringArg, SEL: SEL };
+  if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot(); }
+})(typeof window !== 'undefined' ? window : globalThis);
