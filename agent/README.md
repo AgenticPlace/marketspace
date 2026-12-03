@@ -38,10 +38,40 @@ curl -X POST http://127.0.0.1:8403/buy -d '{"url":"https://<another agent>/data/
 ```
 Anyone can read it: `https://testnet.mirrornode.hedera.com/api/v1/topics/<topicId>/messages`. The topic's submit key is the agent's key, so only the agent can write its books.
 
+## Treasury: hPAI → HBAR on SaucerSwap (Smartest DeFi Agent)
+The agent earns USDC on Base (x402), turns it into PAI in the CreditWell, and bridges it to Hedera as **hPAI**, an HTS token (see `bridge/DESIGN.md`, Naming). It pays for its own inputs in HBAR, so it has to decide when to turn hPAI into HBAR.
+
+### Decision logic (`src/defi.ts`, run with `src/tools/sweep.ts`)
+- **Hold** while the HBAR balance is at or above `floorTinybar` (`sweep.json`).
+- **Below the floor,** swap enough hPAI to bring HBAR back to `targetTinybar`. The amount is sized from a live QuoterV2 quote for 1 hPAI and rounded up.
+- **Limits:** never more than the agent holds or the signer's per-swap cap, and never less than `minSwapUnits` (dust isn't worth the fees). No quote, meaning no liquidity, means hold.
+- **Every decision goes to the HCS ledger,** holds included, with the reason and the quote. A swap line also carries signerd's quote, floor and transaction ids.
+
+### Guardrails (in signerd, which holds the key; `policy.json` → `defi`)
+| Rule | Why the deciding process can't get around it |
+|---|---|
+| Per-swap and rolling 24 h caps in hPAI units | Checked before any quote; the spend is reserved before execution, so a lost reply still counts |
+| Slippage floor = **signerd's own** QuoterV2 quote − `maxSlippageBps` (1%) | The caller sends only `amountIn`; it can't choose the floor |
+| The exact bytes are decoded before signing | Two calls only: `exactInput` with route hPAI → WHBAR at the policy fee and the router as recipient, then `unwrapWHBAR` to the agent. Amounts must match, and the deadline must fall within `maxDeadlineSec` |
+| HTS allowance = exactly `amountIn`, per swap | The router never holds a standing allowance |
+| Disabled until `defi.tokenIn` (hPAI's token id) is set | No swaps before hPAI exists |
+
+```bash
+AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/sweep.ts             # decide and print, no signing
+AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/sweep.ts --execute   # ask signerd, then log to HCS
+```
+
+### The pool (one time, operator: `src/tools/pool-setup.ts`)
+- **Creates** the hPAI/WHBAR V2 pool (fee 3000) and seeds the first position (±50%).
+- **Seed price:** 1 hPAI = 1 USD (hPAI is USDC-backed 1:1) at the network's own HBAR/USD rate from the mirror node. **On testnet the pool's price is ours.**
+- **Cost:** pool creation is $10, about 205 HBAR, plus a 5% margin that `refundETH` returns if unused. Add the $0.05 position fee and the HBAR side of the position.
+- **Dry run by default;** `--execute` signs under the vault key pipe. Addresses and fees are verified in `bridge/SAUCERSWAP.md`.
+
 ## Tests
 | Test | Result (2026-12-03) |
 |---|---|
-| `npx tsx --test test/*.test.ts`: policy and guarded signer, offline, signing real Hedera transfers with a throwaway key | 5/5 |
+| `npx tsx --test test/*.test.ts`: policy and guarded signer, offline, signing real Hedera transfers with a throwaway key; SaucerSwap ABI (equal to `cast calldata`), the swap guard (a tamper case per field), math, decision, and the swap sequence with fake signers | 17/17 (+3 live skipped) |
+| `LIVE=1 npx tsx --test test/saucer.live.test.ts`: read-only on Hedera testnet (getPool with the WHBAR token, a QuoterV2 quote through our path, tick spacing, fees) | 3/3 |
 | `test/run/agent-signerd.sh`: the real daemon under `run-with-key`, attacked | 11/11. Covers: an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap and a ledger write without a topic; the key absent from output, state and the process environment |
 | `vault/.venv/bin/python -m pytest test/vault -q`: `signd` and `agentsign` | 10/10 |
 

@@ -1,0 +1,6 @@
+{
+  "_comment": "The agent's treasury rule (src/defi.ts): hold while HBAR >= floor; below it, swap hPAI toward target. Tinybars (1 HBAR = 100000000); hPAI units (1 hPAI = 1000000). The signer's caps (policy.json defi) still apply on top.",
+  "floorTinybar": "2000000000",
+  "targetTinybar": "4000000000",
+  "minSwapUnits": "100000"
+}

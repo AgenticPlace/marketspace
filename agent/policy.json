@@ -1,8 +1,23 @@
 {
   "_comment": "Spend policy enforced inside hedera-signerd (the only process with the key). Amounts in tinybars (1 HBAR = 100000000). Testnet caps.",
   "network": "hedera:testnet",
-  "assets": ["0.0.0"],
+  "assets": [
+    "0.0.0"
+  ],
   "maxPerPayment": "100000000",
   "maxPerDay": "500000000",
-  "denyPayTo": []
+  "denyPayTo": [],
+  "defi": {
+    "_comment": "hPAI -> HBAR swaps on SaucerSwap V2, enforced inside signerd. tokenIn is hPAI's HTS token id, known only after HPAI.init() on Hedera: until set, signerd refuses every swap. Amounts in hPAI smallest units (6 dp: 1000000 = 1 hPAI). signerd quotes for itself and sets amountOutMinimum = quote less maxSlippageBps; the caller can't choose the floor.",
+    "router": "0.0.1414040",
+    "quoter": "0.0.1390002",
+    "rpc": "https://testnet.hashio.io/api",
+    "tokenIn": "",
+    "tokenOut": "0.0.15058",
+    "fee": 3000,
+    "maxInPerSwap": "5000000",
+    "maxInPerDay": "20000000",
+    "maxSlippageBps": 100,
+    "maxDeadlineSec": 300
+  }
 }

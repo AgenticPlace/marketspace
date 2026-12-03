@@ -11,6 +11,8 @@
 //   POST /x402/pay   {paymentRequired}  -> {paymentSignature}   (base64 header values, x402 v2)
 //   POST /hcs/submit {line}             -> {transactionId, sequence} on the configured ledger topic (JSON line <= 1 KB)
 //   POST /hcs/create-topic {memo}       -> {topicId}  only if no topic is configured yet; written to agent/state/topic.json
+//   POST /defi/swap  {amountIn}         -> hPAI -> HBAR on SaucerSwap V2 within policy.defi (2026-12-03): signerd quotes
+//                                          for itself, sets the floor, checks the exact bytes, approves exactly amountIn
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
@@ -18,7 +20,22 @@ import { fileURLToPath } from "node:url";
 import { x402Client } from "@x402/core/client";
 import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from "@x402/core/http";
 import { ExactHederaScheme } from "@x402/hedera/exact/client";
-import { AccountId, Client, TopicCreateTransaction, TopicId, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
+import {
+    AccountAllowanceApproveTransaction,
+    AccountId,
+    Client,
+    ContractExecuteTransaction,
+    ContractId,
+    Status,
+    TokenId,
+    TopicCreateTransaction,
+    TopicId,
+    TopicMessageSubmitTransaction,
+} from "@hiero-ledger/sdk";
+import { quoteExactInput } from "./saucer/rpc.js";
+import { SwapPolicy } from "./saucer/swap.js";
+import { executeSwap } from "./saucer/execute.js";
+import { SAUCER_TESTNET } from "./saucer/config.js";
 import { guardedSigner, readKeyFromVaultPipe, resolveAccountId } from "./keyed.js";
 import { SpendPolicy } from "./policy.js";
 
@@ -50,6 +67,25 @@ const policy = new SpendPolicy(
 const signer = guardedSigner(accountId, key, cfg.network, policy, (r) =>
     console.log(`signed x402 payment ${r.amount} ${r.asset} -> ${r.payTo} (${r.tx})`),
 );
+// hPAI -> HBAR swaps (policy.defi). Disabled until defi.tokenIn (hPAI's HTS token id) is set.
+const defi = cfg.defi;
+const toEvm = (id: string) => "0x" + TokenId.fromString(id).toSolidityAddress();
+const swapPolicy =
+    defi && defi.tokenIn
+        ? new SwapPolicy(
+              {
+                  router: toEvm(defi.router),
+                  tokenIn: toEvm(defi.tokenIn),
+                  tokenOut: toEvm(defi.tokenOut),
+                  fee: Number(defi.fee),
+                  maxInPerSwap: BigInt(defi.maxInPerSwap),
+                  maxInPerDay: BigInt(defi.maxInPerDay),
+                  maxSlippageBps: Number(defi.maxSlippageBps),
+                  maxDeadlineSec: Number(defi.maxDeadlineSec),
+              },
+              join(STATE, "swaps.jsonl"),
+          )
+        : undefined;
 const x402 = new x402Client().register("hedera:*", new ExactHederaScheme(signer));
 const hedera = (cfg.network === "hedera:mainnet" ? Client.forMainnet() : Client.forTestnet()).setOperator(
     AccountId.fromString(accountId),
@@ -92,6 +128,34 @@ const srv = createServer(async (req, res) => {
             const tx = await new TopicMessageSubmitTransaction().setTopicId(TopicId.fromString(topicId)).setMessage(line).execute(hedera);
             const rc = await tx.getReceipt(hedera);
             return send(res, 200, { transactionId: tx.transactionId.toString(), sequence: rc.topicSequenceNumber?.toString() });
+        }
+        if (req.url === "/defi/swap") {
+            if (!swapPolicy) return send(res, 409, { error: "defi disabled: set policy.defi.tokenIn (hPAI's HTS token id) after HPAI.init()" });
+            const c = swapPolicy.cfg;
+            const out = await executeSwap(swapPolicy, evm, String(b.amountIn ?? ""), {
+                now: () => Date.now(),
+                quote: (amt) => quoteExactInput(defi.rpc ?? SAUCER_TESTNET.rpc, toEvm(defi.quoter), [c.tokenIn, c.tokenOut], [c.fee], amt),
+                approve: async (amt) => {
+                    const tx = await new AccountAllowanceApproveTransaction()
+                        .approveTokenAllowance(TokenId.fromString(defi.tokenIn), AccountId.fromString(accountId), ContractId.fromString(defi.router), amt)
+                        .execute(hedera);
+                    const rc = await tx.getReceipt(hedera);
+                    if (rc.status !== Status.Success) throw new Error(`allowance: ${rc.status}`);
+                    return tx.transactionId.toString();
+                },
+                execute: async (data) => {
+                    const tx = await new ContractExecuteTransaction()
+                        .setContractId(ContractId.fromString(defi.router))
+                        .setGas(SAUCER_TESTNET.gas.swap)
+                        .setFunctionParameters(Buffer.from(data.slice(2), "hex"))
+                        .execute(hedera);
+                    const rc = await tx.getReceipt(hedera);
+                    if (rc.status !== Status.Success) throw new Error(`swap: ${rc.status}`);
+                    return tx.transactionId.toString();
+                },
+            });
+            console.log(`swapped ${out.amountIn} hPAI units, floor ${out.minOut} tinybar (quoted ${out.quoted}) (${out.transactionId})`);
+            return send(res, 200, out);
         }
         if (req.url === "/hcs/create-topic") {
             if (topicId) return send(res, 409, { error: `topic already configured: ${topicId}` });

@@ -1,0 +1,73 @@
+{
+  "network": "hedera:testnet",
+  "tokens": {
+    "token0": "0x0000000000000000000000000000000000003ad2",
+    "token1": "0x000000000000000000000000000000000042e4be",
+    "hPAI": "0.0.4383934 (0x000000000000000000000000000000000042e4be)",
+    "WHBAR": "0.0.15058 (0x0000000000000000000000000000000000003ad2)",
+    "hpaiIsToken0": false
+  },
+  "exchangeRate": {
+    "cent_equivalent": 146460,
+    "expiration_time": 1796284800,
+    "hbar_equivalent": 30000,
+    "usdPerHbar": "0.04882"
+  },
+  "seed": {
+    "rule": "1 hPAI = 1 USD at the network HBAR/USD rate",
+    "sqrtPriceX96": "1750565927697605323440634752",
+    "priceRawToken1PerToken0": 0.0004882,
+    "hbarPerHpai": "20.4834"
+  },
+  "pool": {
+    "exists": false
+  },
+  "fees": {
+    "poolCreateFee": "100000000000 tinycent = $10",
+    "mintFee": "500000000 tinycent = $0.05",
+    "createValueTinybar": "21507578862",
+    "mintValueTinybar": "6648168660",
+    "marginBps": "500"
+  },
+  "position": {
+    "range": "+/-50%",
+    "tickSpacing": 60,
+    "tickLower": -83220,
+    "tickUpper": -72180,
+    "hpaiUnits": "5000000",
+    "hbarTinybar": "6540630765"
+  },
+  "steps": [
+    "create: multicall[createAndInitializePoolIfNecessary, refundETH] value 215.07578862 HBAR, gas 7000000",
+    "allowance: hPAI 5000000 units -> positionManager 0.0.1308184",
+    "mint: multicall[mint, refundETH] value 66.4816866 HBAR, gas 1200000"
+  ]
+}
+simulate create from 0x00000000000000000000000000000000001243eE: FAILED eth_call 0x000000000000000000000000000000000013f618: [Request ID: 3e91d25a-6ff2-45be-a581-756eae380bf5] Error occurred during transaction simulation: INVALID_CONTRACT_ID
+dry run: nothing signed. Add --execute (under the vault key pipe) to send.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: Transform failed with 3 errors:
+/tmp/claude-1000/-home-hacker-agenticplace/3af99d2f-c4e9-4cd8-a3ae-e5e371707620/scratchpad/simdiff.ts:7:30: ERROR: Top-level await is currently not supported with the "cjs" output format
+/tmp/claude-1000/-home-hacker-agenticplace/3af99d2f-c4e9-4cd8-a3ae-e5e371707620/scratchpad/simdiff.ts:7:87: ERROR: Top-level await is currently not supported with the "cjs" output format
+/tmp/claude-1000/-home-hacker-agenticplace/3af99d2f-c4e9-4cd8-a3ae-e5e371707620/scratchpad/simdiff.ts:9:10: ERROR: Top-level await is currently not supported with the "cjs" output format
+    at failureErrorWithLog (/home/hacker/agenticplace/agent/node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1752:15)
+    at /home/hacker/agenticplace/agent/node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1019:50
+    at responseCallbacks.<computed> (/home/hacker/agenticplace/agent/node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:886:9)
+    at handleIncomingPacket (/home/hacker/agenticplace/agent/node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:941:12)
+    at Socket.readFromStdout (/home/hacker/agenticplace/agent/node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:864:7)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:526:3)
+    at Readable.push (node:internal/streams/readable:406:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {
+  name: 'TransformError'
+}
+
+Node.js v24.23.0
+no value      -> revert PCF (fee not met)
+half the fee  -> revert PCF (fee not met)
+fee - 1%      -> revert PCF (fee not met)
+fee + 5%      -> simulator: INVALID_CONTRACT_ID

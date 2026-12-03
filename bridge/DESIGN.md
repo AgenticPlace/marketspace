@@ -96,7 +96,7 @@ The original options, for the record:
   - **(b), what the SaucerSwap research found** ([SAUCERSWAP.md](SAUCERSWAP.md), 2026-12-03):
     - SaucerSwap pools take HTS tokens only: both factories call HTS `associateTokens`/`transferToken` and contain no ERC-20 transfer. So on Hedera, PAI must be an HTS token (hPAI): an adapter behind the same `IPAImBridge`, with 6 decimals, because HTS amounts are `int64`, which caps supply at about 9.22 PAI with 18 decimals.
     - `raise` must refuse amounts that aren't multiples of 1e12.
-    - We seed a PAI/WHBAR V2 pool: the testnet `mintFee` is $5.
+    - We create and seed an hPAI/WHBAR V2 pool: testnet `poolCreateFee` is $10 (about 205 HBAR) and `mintFee` is $0.05 (1 USD = 10¹⁰ tinycents; an earlier note read these 100× too high).
     - The BlockyDevs plugin's testnet router is `0x0`; use the docs' V2 SwapRouter 0.0.1414040.
 - **D2:** install `@x402/evm` (2.33.0, the same family as the `@x402/*` we already use) for the Base rail. That's a download, so it needs your OK.
 - **D3, the lane admin on testnet:** the operator key with `LANE_DELAY = 0`. On mainnet: a timelock with no instant path.

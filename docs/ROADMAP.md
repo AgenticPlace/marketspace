@@ -133,12 +133,13 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [x] Deploy script rewritten (`42ec8c9`): Create3d (it resolves the address cycle the old script couldn't), keystore-only, eid checked against the endpoint, idempotent, lanes proposed. Rehearsed on a Base Sepolia fork against the real EndpointV2, as the agent address (C)
 - [x] Lane registry (`3eb71fb`): propose, then activate after a delay; an active lane is never repointed; freezing is one-way; the endpoint delegate follows the owner. Lanes suite 9/9, including a third chain joining live (C)
 - [x] Credit token (`45a0ec1`): PAIm with a CreditWell gate (USDC→PAI 1:1, no owner). 7/7 tests; deposit and redeem with real Base Sepolia USDC on the fork. All bridge suites 28/28 (C)
-- [x] Hedera leg of D1(b), research: pools take **HTS only** (factory bytecode: HTS associate/transfer, no ERC-20 transfer). HTS amounts are `int64`, so 18 decimals caps supply at about 9.22 PAI. Auto-association is unlimited for EVM-alias accounts. Testnet V2 `mintFee` is $5; V1 pair creation is $200 (C)
+- [x] Hedera leg of D1(b), research: pools take **HTS only** (factory bytecode: HTS associate/transfer, no ERC-20 transfer). HTS amounts are `int64`, so 18 decimals caps supply at about 9.22 PAI. Auto-association is unlimited for EVM-alias accounts. Testnet V2 `poolCreateFee` is $10 and `mintFee` $0.05; V1 pair creation is $2 (corrected: 1 USD = 10¹⁰ tinycents) (C)
 - [x] Test HTS with our own mock 0x167 (`test/mocks/MockHTS.sol`); then rehearse on Hedera testnet itself (OP, 2026-12-03)
 - [x] hPAI built (`src/hpai_hedera.sol`): 6 decimals, one-shot `init()`, hPAI is the treasury with the supply and wipe keys, bounded int64 casts, every non-22 response reverts. `raise` refuses dust (1e12). A failed destination mint now bounces (it used to stick). Backing check PAI + hPAI + xPAI. Tests 10/10, all suites 39/39 (C)
 - [x] Script: deploy and `init()` hPAI on Hedera (`paiKind: "hts"`; rehearsed with the mock on a fork) (C)
-- [ ] Script: create the hPAI/WHBAR V2 pool (fee tier 3000) and seed the first position (associate the LP NFT 0.0.1310436 first) (C→OP)
-- [ ] Agent swap tool: QuoterV2 quote → guardrails (per-epoch cap, slippage from the quote) → HTS allowance → `multicall[exactInput, unwrapWHBAR]` → HCS record (C)
+- [x] Pool setup tool (`agent/src/tools/pool-setup.ts`): dry run by default, `multicall[createAndInitialize, refundETH]`, exact-amount allowance, `multicall[mint, refundETH]`. Seed price 1 hPAI = $1 at the network rate. Dry run plus a fee differential on testnet (C)
+- [ ] 🔒 Execute the pool setup on testnet: about 300 HBAR on the agent after hPAI is deployed (OP)
+- [x] Agent swap tool: signerd `/defi/swap` (own quote → floor → caps → decode the exact bytes → exact allowance → reserve → execute) plus a keyless decision (`src/defi.ts`, `src/tools/sweep.ts`) logged to HCS. Agent tests 17 + 3 live (C)
 - [ ] 🔒 Bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both; Create3d is on neither), then deploy the bridge on all three and activate the lanes (C→OP)
 - [ ] Extend it in new commits (C):
   - an append-only lane registry (`proposeLane`/`activateLane`, LANE_DELAY);

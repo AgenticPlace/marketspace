@@ -5,7 +5,7 @@
 **Answer:** yes, but not with today's PAI on Hedera.
 - SaucerSwap pools move tokens only through the Hedera Token Service (HTS). Today's Hedera PAI (`PAIm`, the plain ERC-20 the bridge mints) cannot be pooled.
 - On Hedera, PAI has to become an **HTS token**, **hPAI**, with **few decimals**, minted and burned for the bridge by an adapter contract. (Naming: [DESIGN.md](DESIGN.md#naming-pai-hpai-gpai-xpai).)
-- We seed a PAI/HBAR V2 pool ourselves; the position fee is about $5 in testnet HBAR.
+- We create and seed an hPAI/HBAR V2 pool ourselves. Pool creation costs $10 (about 205 testnet HBAR) and a position $0.05; see the fee correction below.
 
 Everything below was read from SaucerSwap's docs, the Hedera docs, or the chain itself.
 
@@ -23,7 +23,7 @@ Source: docs.saucerswap.finance/developers/contracts.md. The mirror node shows e
 | SaucerSwapV1Factory | 0.0.9959 | `0x…26e7` | yes (as `factory`) |
 | SaucerSwapV1RouterV3 | 0.0.19264 | `0x…4b40` | — |
 | WHBAR contract | 0.0.15057 | `0x…3ad1` | yes |
-| WHBAR token | 0.0.15058 | — | used as "HBAR" in swap paths |
+| WHBAR token | 0.0.15058 | `0x…3ad2` | **no: the plugin's `wrappedHBAR` is the wrapper contract 0x3ad1.** Pools and paths use the token; `getPool(0x3ad1, SAUCE, 3000)` returns 0, `getPool(0x3ad2, …)` the pool |
 
 **Finding (BlockyDevs `hedera-agent-kit-saucer-swap-plugin` @ e1b6e9c):**
 - Its testnet `router` is the zero address, and its `factory` points to V1, not V2.
@@ -60,8 +60,16 @@ An EVM-alias account that has paid for one transaction gets `maxAutoAssociations
 A contract recipient (an ERC-6551 account, for example) must associate itself, as `BankonPAIHedera.associate()` does.
 
 ### Fees and liquidity (testnet, read on chain via hashio)
-- **V2 `mintFee()`:** 500,000,000 tinycents = **$5**, paid in HBAR at the mirror node exchange rate, for each position minted or increased.
-- **V1 `pairCreateFee()`:** 20,000,000,000 tinycents = **$200**. Too expensive; use V2.
+- **Correction (2026-12-03):** this section first read the fees 100× too high. A tinycent is 10⁻⁸ US cent, so **1 USD = 10¹⁰ tinycents**. SaucerSwap's own conversion formula confirms it: `tinybar = tinycent / (cent_equivalent / hbar_equivalent)`.
+- **V2 `mintFee()`:** 500,000,000 tinycents = **$0.05** (about 1.02 testnet HBAR) per position minted or increased.
+- **V2 `poolCreateFee()`:** 100,000,000,000 tinycents = **$10** (about 205 testnet HBAR at 4.88¢). The developer docs don't mention it; it's on the factory and was read on chain.
+- **V1 `pairCreateFee()`:** 20,000,000,000 tinycents = **$2**. We use V2 anyway: it is SaucerSwap's recommended AMM for new integrations.
+- **How a real testnet pool was created** (pool 0.0.11692680; mirror node `contracts/results/.../actions`):
+  - The caller called `positionManager.createAndInitializePoolIfNecessary` (`0x13ead562`) and sent 250 HBAR.
+  - The position manager converted the fee with the exchange-rate system contract (0.0.360) and passed exactly 194.46 HBAR to `factory.createPool`.
+  - The pool associated its tokens through HTS (0.0.359).
+  - **The other 55.54 HBAR stayed in the position manager,** because the caller sent no `refundETH`. Our tool always sends `multicall[…, refundETH]`.
+  - The call used 5,723,950 gas; the transaction fee was 9.44 HBAR.
 - **Existing pools:** the testnet REST API `test-api.saucerswap.finance/v2/pools` works without a key: 29 V2 pools, 16 against WHBAR.
   - A funded USDC/HBAR pool exists (0.0.9283328, fee 3000), but its USDC is SaucerSwap's test token **0.0.5449**. Our bridge can't deliver that, so it is no route for us.
   - **There is no hPAI pool. We create and seed it.**
@@ -119,22 +127,43 @@ The bridge is not the problem: DrawbridgeV2 already talks to PAI only through `I
    - Checks its guardrails: the most it may swap per epoch, and the slippage bound from the quote.
    - Sets an HTS allowance on hPAI for the router, then runs `multicall[exactInput, unwrapWHBAR]` and receives HBAR.
    - Writes the decision and the receipt to HCS.
-4. **One-time setup, by the operator, on testnet:**
-   - Create the hPAI/WHBAR V2 pool (fee tier 3000) and mint the first position: $5 fee plus hPAI and HBAR liquidity.
-   - **The seed sets the price.** On testnet the price is ours, and the README must say so.
+4. **One-time setup, by the operator, on testnet** (`agent/src/tools/pool-setup.ts`):
+   - Create the hPAI/WHBAR V2 pool (fee tier 3000, tick spacing 60) at the seed price, then mint the first position (±50% by default).
+   - **The seed price** is 1 hPAI = 1 USD (hPAI is USDC-backed) at the network's own HBAR/USD rate. Today that is 20.48 HBAR per hPAI.
+   - **On testnet the price is ours,** and the README must say so.
+   - **Cost:** about 215 HBAR for creation including a 5% margin (refunded if unused), plus about 1 HBAR for the position fee, the HBAR side of the position (about 65 HBAR for 5 hPAI), and transaction fees.
+
+## Built (2026-12-03): pool setup and the swap tool
+Both live in `agent/`, and the key stays in `signerd`.
+
+| Piece | File | What it does |
+|---|---|---|
+| ABI coding | `src/saucer/abi.ts` | A minimal encoder and decoder with no new dependency. Byte-for-byte equal to `cast calldata` (`test/fixtures/saucer-abi.json`) |
+| Pool setup | `src/tools/pool-setup.ts` | Dry run by default: reads the fees, rate, tick spacing and pool state on chain, and prints the plan. With `--execute` it runs `multicall[createAndInitialize…, refundETH]`, an exact-amount HTS allowance, then `multicall[mint, refundETH]`. It refuses when the agent can't receive the LP NFT, holds too little, or the pool sits at an extreme price |
+| Swap | `src/saucer/{swap,execute}.ts`, signerd `POST /defi/swap` | signerd quotes for itself, sets the floor (quote − `maxSlippageBps`), enforces per-swap and daily caps, decodes the exact bytes it will sign (route, recipients, amounts, deadline), approves exactly `amountIn`, and reserves the spend before executing |
+| Decision | `src/defi.ts`, `src/tools/sweep.ts` | Hold while HBAR ≥ floor. Below it, swap enough hPAI to reach the target, sized from a live 1-hPAI quote and capped by the balance and the signer's limits. Every decision, hold or swap, goes to HCS |
+
+**Evidence:**
+- Agent tests: 17 offline (encoder vs cast, a tamper case for every guard field, math, decision, the swap sequence with fake signers) plus 3 live read-only, all passing (`test/logs/2026-12-03/agent-saucer-tests.log`).
+- Live checks: getPool with the WHBAR token, a QuoterV2 quote through our path encoding (1 HBAR → 53.93 SAUCE), tick spacing, fees.
+- Pool setup dry run with a stand-in HTS token: `test/logs/2026-12-03/pool-setup-dryrun.log`.
+- **Simulation limit:** the relay's `eth_call` can't simulate pool creation, because the pool contract is deployed and associated through HTS (`INVALID_CONTRACT_ID`).
+  - A differential confirms our fee math: no value, half the fee, and fee − 1% all revert `PCF`; fee + 5% gets past the fee check to the step the simulator can't model.
+  - So the first real create is the test of the rest.
 
 ## Open items
 - [x] Test route decided: the mock precompile (operator, 2026-12-03).
 - 🔒 **Fund** the agent's Hedera account. That is also what turns on auto-association.
 - [x] **Built** `src/hpai_hedera.sol` + `src/hedera/IHTS.sol`. `test/HPAI.t.sol` passes 10/10, including the full Base ↔ Hedera path with the backing check PAI + hPAI + xPAI at every step, the bounce, and 10k fuzz runs. The 1e12 guard is in `raise`. All suites 39/39.
 - [x] **Deploy step:** `paiKind: "hts"` in the config deploys HPAI at the PAIm salt and calls `init{value: htsInitValue}`, where `htsInitValue` is in weibars. There is no well on Hedera. Rehearsed on the Base Sepolia fork with the mock at 0x167 (`config/rehearsal-hts.json`, `test/logs/2026-12-03/hpai-deploy-rehearsal.log`): hPAI is at `0x6198…25a3`, the same address as PAIm elsewhere, the token has 6 decimals and symbol hPAI, and a second `init` reverts.
-- **Write** the pool setup script (V2 `createPool` + `mint` through the NonfungiblePositionManager; LP NFT 0.0.1310436 must be associated first).
-- **Record** the plugin's zero-router finding for whichever feedback channel applies (BlockyDevs repo issue: outward, needs the operator's OK).
+- [x] **Pool setup and swap tool built** (see above). Executing them needs: hPAI deployed and `init()`ed on Hedera, about 300 testnet HBAR on the agent, and the operator's OK.
+- **Record** the plugin's three config slips (zero router, V1 factory, wrapper as WHBAR) for whichever feedback channel applies (BlockyDevs repo issue: outward, needs the operator's OK).
 
 ## Sources (retrieved 2026-12-03)
 - docs.saucerswap.finance: `llms.txt`; developers/contracts.md; developers/overview.md; v2/swap/swap-tokens-for-hbar.md; v2/liquidity/new-liquidity-position.md and liquidity-position-fee.md; v1/liquidity/create-a-new-pool.md and pool-creation-fee.md; tutorials/erc20-wrapping.md; get-started/faq.md and bridged-assets.md; resources/troubleshooting.md.
 - testnet.mirrornode.hedera.com `/api/v1/contracts/{0.0.1197038, 0.0.1414040, 0.0.1390002, 0.0.9959, 0.0.19264, 0.0.15057}`.
-- testnet.hashio.io: `mintFee()` and `pairCreateFee()`.
+- testnet.hashio.io: `mintFee()`, `pairCreateFee()`, `poolCreateFee()`, `feeAmountTickSpacing(3000)`, `getPool`, `WHBAR()` on the router/quoter/position manager, and QuoterV2 quotes.
+- Mirror node `contracts/results/0.0.7314364-1796160636-721045823/actions` and `transactions/…` (how pool 0.0.11692680 was created, and where its HBAR went).
 - test-api.saucerswap.finance `/v2/pools` and `/tokens`.
 - docs.hedera.com: define-a-token (SDK types); learn/core-concepts/accounts/auto-account-creation (local mirror).
 - `~/ethglobal-refs/src/hedera-dev_hedera-code-snippets/multisig-sc-account/IHederaTokenService.sol` (int64 signatures).

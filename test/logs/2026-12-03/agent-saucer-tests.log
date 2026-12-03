@@ -1,0 +1,41 @@
+✔ policy: caps, network, asset, payees (1.965132ms)
+✔ policy: the daily cap survives a restart (0.905525ms)
+✔ guarded signer: signs within policy, and the signed bytes move exactly the asked amount (88.379509ms)
+✔ guarded signer: refuses before signing when policy says no (1.478636ms)
+✔ guarded signer: a reserved spend counts even if the payment never settles (18.120118ms)
+﹣ live: getPool finds SAUCE/WHBAR with the WHBAR token, not the wrapper contract (1.755954ms) # SKIP
+﹣ live: QuoterV2 quotes 1 HBAR -> SAUCE through our path encoding (0.203558ms) # SKIP
+﹣ live: tick spacing 60, fees and the exchange rate read as documented (0.190903ms) # SKIP
+✔ abi: path, quote, exactInput, unwrap, multicall equal cast calldata (3.630594ms)
+✔ abi: pool creation, mint (negative int24 ticks), getPool, tick spacing equal cast calldata (0.671348ms)
+✔ abi: decoders read back what cast wrote (2.958173ms)
+✔ guard: accepts exactly the policy swap (0.644527ms)
+✔ guard: refuses every tampered field (1.982956ms)
+✔ math: isqrt, sqrtPriceX96, fee conversion, ticks (1.076861ms)
+✔ decide: hold at or above the floor; hold with no liquidity (0.511685ms)
+✔ decide: below the floor, swap enough to reach the target, rounded up (0.226712ms)
+✔ decide: capped by maxSwap and by the balance; dust holds (0.471088ms)
+✔ swap: own quote sets the floor; approves exactly amountIn; the signed bytes pass the guard (4.732002ms)
+✔ swap: caps refuse before any quote; a zero quote refuses before any approval (1.157734ms)
+✔ swap: the spend is reserved before execution (a lost reply still counts) (0.505342ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 1049.138997
+✔ live: getPool finds SAUCE/WHBAR with the WHBAR token, not the wrapper contract (374.759125ms)
+1 HBAR -> 53932322 SAUCE units (6 dp)
+✔ live: QuoterV2 quotes 1 HBAR -> SAUCE through our path encoding (722.7893ms)
+poolCreateFee 100000000000 tinycent ($10), mintFee 500000000 tinycent ($0.05), 146460/30000 cents/HBAR
+✔ live: tick spacing 60, fees and the exchange rate read as documented (631.579871ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1906.886086
