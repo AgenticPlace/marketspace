@@ -65,6 +65,14 @@ Every claim here cites a file in this repo or in the RTFM mirror ([REFERENCES.md
    - **Decision:** deploy it through Create3d, where the initcode is calldata of a contract call (128 KB cap).
    - Others: Agency 15,155 B, THOT_v2 10,684 B, iNFTAccount 10,237 B, ERC6551Registry 806 B.
 
+## Deployment custody (operator decisions, 2026-12-02)
+| Network | Signer | Salts | Roles end with |
+|---|---|---|---|
+| Hedera testnet | The agent keystore `agent-8004` (Claude's own key; `keycreator/`, `bankon-vault/`) | `agenticplace.hedera-testnet.*.v1` | bankon.eth (stage 6 handoff, stage 7 proof) |
+| Mainnet | **bankon.eth**, signed by the operator; Claude never holds the key | The recorded vanity salts (`0x7857…`, `0x8887…`, `0x77AE…`) | bankon.eth (OVERLORD-direct) |
+
+The oracle is always a separate signer (`0x0AC1E4f9…3cf1` on testnet). `DeployINFT4.s.sol` refuses an oracle that is the deployer or the OVERLORD.
+
 ## Still open (read before building)
 6. **Uniswap v4 PoolManager testnet:** the per-chain v4 deployment page wasn't found in `docs/docs.uniswap.org/llms.txt`, which lists v2/v3 deployments. Fetch developers.uniswap.org's v4 deployments page into the mirror.
 7. **ENS name on Sepolia:** read the ENSv2 ETHRegistrar `0xf633e7fc…` register ABI and price.

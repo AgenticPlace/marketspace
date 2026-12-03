@@ -18,7 +18,7 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
 
 | What | Where | Notes |
 |---|---|---|
-| **Account and keys** | 🌐 [portal.hedera.com](https://portal.hedera.com/register) | Hedera Developer Portal. Create an **ECDSA** testnet account and copy the HEX private key into `.env` as `HEDERA_PRIVATE_KEY` |
+| **Account and keys** | 🌐 [portal.hedera.com](https://portal.hedera.com/register) | Hedera Developer Portal. Create an **ECDSA** testnet account. Seal the key in an encrypted keystore (`keycreator/`), never in `.env` |
 | **Test HBAR** | 🌐 [portal.hedera.com/faucet](https://portal.hedera.com/faucet) | Paste an EVM address and press *Receive 100 testnet HBAR*. A new address becomes a hollow account (§2). Guide: [Get test HBAR](https://docs.hedera.com/evm/quickstart/get-test-hbar) ✔ |
 | **JSON-RPC (Hashio)** | `https://testnet.hashio.io/api` ✔ | `eth_chainId` returns `0x128` (296). Development only and rate-limited. A plain GET returns 405; use POST |
 | **JSON-RPC (alternative)** | `https://296.rpc.thirdweb.com` ✔ | Also returns `0x128` |
@@ -37,10 +37,10 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
 - `TokenAssociateTransaction`: 100 tps. NFT mint: 50 tps.
 
 **Shortest path from zero to a deploy:**
-1. Create an ECDSA account on the Portal, or fund an EVM address at the faucet.
-2. Put the key in `.env` as `HEDERA_PRIVATE_KEY`, and set `HEDERA_RPC_URL=https://testnet.hashio.io/api`.
+1. Make a signer with `keycreator/keycreator.sh <name> …`; it prints only the address. Then fund that address at the faucet.
+2. Set `HEDERA_RPC_URL=https://testnet.hashio.io/api`.
 3. Run `cast chain-id --rpc-url $HEDERA_RPC_URL`. It should print 296.
-4. Run the preflight in §7, then deploy.
+4. Run `hedera/scripts/deploy-testnet.sh` for the preflight, then the same command with `--broadcast`.
 
 ## 1. Networks
 | | Testnet | Mainnet |
@@ -71,7 +71,15 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
 - **Completing a hollow account:** use it as the **fee payer** of a transaction signed with the matching ECDSA key. Our first deploy does this.
 - **Mainnet:** send HBAR to the key's EVM address. This auto-creates a hollow account; complete it the same way.
 - **Two identities per account:** every account has a `0.0.N` account ID and an EVM address. HashScan shows both; record both in `deployments/<chainId>.json`.
-- **Environment variable names** (Hedera's Foundry quickstart): `HEDERA_PRIVATE_KEY` (the 0x-prefixed hex ECDSA key) and `HEDERA_RPC_URL`. Keep them in `.env` only. Never put a key on a command line or in chat.
+- **Signers in this project:**
+
+  | Network | Signer | How it signs |
+  |---|---|---|
+  | **Testnet** | Claude's own key `agent-8004` (`0x8004…777`) | Encrypted keystore in the gitignored `bankon-vault/`, made by `keycreator/`: `--keystore bankon-vault/keystore/agent-8004 --password-file bankon-vault/agent-8004.password --sender <addr>` |
+  | **Mainnet** | **bankon.eth** `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` | **The operator signs**, for example with `--ledger --sender 0x10f7…D169`. Claude never holds this key |
+  | **Oracle** | `0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1` | A separate keystore. The deploy script refuses an oracle that is the deployer or the OVERLORD |
+
+- **Environment variables:** Hedera's Foundry quickstart uses `HEDERA_PRIVATE_KEY` and `HEDERA_RPC_URL`. In this project only `HEDERA_RPC_URL` is set. No private key goes in `.env`.
 
 ## 3. Units: the #1 source of bugs
 | Where | Unit | Decimals |
@@ -141,7 +149,7 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
   - `addressOf(deployer, salt)` mixes in the deployer, so a second deployer with the same salt gets a different address ⚒.
   - A repeated salt reverts ⚒.
   - Use **the same deployer key and the same salt** on every chain to get the same address.
-- **Deployer of record: bankon.eth** `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` (operator decision, 2026-12-02).
+- **Mainnet deployer: bankon.eth** `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`, signed by the operator (operator decision, 2026-12-02).
   - The recorded vanity salts give these addresses on every chain (⚒ `addressOf` on anvil). All three are free on 295 and 296 ✔:
 
     | Contract | Salt label | Address |
@@ -150,7 +158,10 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
     | THOT_v1 | `deltaverse.thot.pisd1vol` | `0x88877Da0d977536504375DC79c9b36b3465ab888` |
     | Agency | `deltaverse.agency.inft4.nm63` | `0x77AE89c2042777Ad87917922Fb820d79f0619777` |
 
-  - bankon.eth has **no Hedera testnet account yet** ✔ (mirror node: not found). Fund its EVM address at the faucet, which auto-creates the account; the first deploy then completes it.
+- **Testnet deployer: the agent signer** `agent-8004`, using testnet-only salt labels `agenticplace.hedera-testnet.{inft7857,thot,agency}.v1`, so testnet addresses never look like the mainnet vanity set.
+  - Every role is handed to bankon.eth; stage 7 proves the deployer kept nothing.
+  - Runbook: `hedera/scripts/deploy-testnet.sh`. It runs the preflight by default; add `--broadcast` to deploy.
+  - Fund the signer's EVM address at the faucet first, which auto-creates the account.
 - **ERC-8004 registries:**
   - **Testnet** has them at Identity `0x8004A818BFB912233c491871b3d84c89A494BD9e` ✔ and Reputation `0x8004B663056A597Dffe9eCcC1965A193B7388713`.
   - **Mainnet does not** ✔. Deploy them ourselves through Create3d, or use the official vanity procedure (`VANITY_DEPLOYMENT_GUIDE.md` in erc-8004/erc-8004-contracts).
@@ -170,11 +181,12 @@ hedera_mainnet = "https://mainnet.hashio.io/api"
 cast chain-id --rpc-url hedera_testnet                                          # 296
 cast code 0x4e59b44847b379578588920cA78FbF26c0B4956C --rpc-url hedera_testnet  # non-empty
 cast code 0xa5A2581d564248801cc5e06DbB764c99c170320A --rpc-url hedera_testnet  # 0x until placed
-cast balance $(cast wallet address $HEDERA_PRIVATE_KEY) --rpc-url hedera_testnet --ether   # HBAR
+cast balance $(cat bankon-vault/agent-8004.address) --rpc-url hedera_testnet --ether        # HBAR
 forge build --sizes                                                             # §5 limits
 
-# 1. deploy (the script reads HEDERA_PRIVATE_KEY from .env; --slow sends one tx at a time for Hashio's limits)
-forge script script/Deploy.s.sol --rpc-url hedera_testnet --broadcast --slow
+# 1. deploy from an encrypted keystore (--sender is required with --keystore in Foundry 0.3.0; --slow sends one tx at a time)
+forge script script/DeployINFT4.s.sol --rpc-url hedera_testnet --broadcast --slow \
+  --keystore bankon-vault/keystore/agent-8004 --password-file bankon-vault/agent-8004.password --sender $(cat bankon-vault/agent-8004.address)
 
 # 2. verify through Sourcify (HashScan reads Sourcify; manual HashScan verification is disabled)
 forge verify-contract <0x address> src/X.sol:X --chain-id 296 \
@@ -215,14 +227,19 @@ forge verify-contract <0x address> src/X.sol:X --chain-id 296 \
 | Same salt again | reverts |
 | Same salt, other deployer | different address (namespaced) |
 | `forge build --sizes`, iNFT4 sources | all deployable contracts under EIP-170; iNFT_7857 initcode 27,568 B (§5) |
+| `DeployINFT4.s.sol` as bankon.eth, impersonated (`anvil --auto-impersonate`, `--unlocked --sender`, no key) | 8/8 stages. Vanity addresses `0x7857…5d88`, `0x8887…b888` and `0x77AE…9777`. Gas: iNFT_7857 5,635,426 · Agency 3,536,172 · THOT_v1 1,321,892 · factory 305,124 (all under 15M) |
+| `hedera/scripts/deploy-testnet.sh --broadcast` on anvil `--chain-id 296`, throwaway keystore | 8/8 with every live-chain guard on. Create3d placed; roles handed to bankon.eth; deployer holds nothing |
+| Found by the rehearsal | Foundry 0.3.0 does not take `msg.sender` from `--keystore` alone, so pass `--sender`. The script's no-signer guard caught it |
+| iNFT4 tests, one file at a time | every file run so far passes (see `hedera/README.md`) |
 
+- **Receipts** from these rehearsals are in `hedera/deployments/rehearsals/`. They are local only.
 - **Machine note.** The via-IR build of the whole iNFT4 suite (124 files) runs out of memory on 5.8 GB of RAM. Build the sources alone (`forge build --skip test --skip script`, 0.8 GB peak), and run tests in sparse mode by path: `FOUNDRY_SPARSE_MODE=true forge test --match-path 'test/*.t.sol'`.
 
 ## 10. Testnet → mainnet checklist
 1. Rehearse on anvil (§9), then deploy to testnet, verify and smoke-test. Record `deployments/296.json`, with each address's EVM address, `0.0.N` ID, tx hash and HashScan link.
 2. Run `forge build --sizes`. Every deployed contract must be under EIP-170. Anything with initcode over ~24 KB goes through Create3d.
 3. Fund the mainnet ECDSA account, complete the hollow account, and check the balance.
-4. **The operator approves each mainnet transaction individually.**
+4. **The operator signs every mainnet transaction as bankon.eth and approves each one individually.** Claude prepares the commands and never holds the key.
 5. Use the same deployer key and the same Create3d salts, so addresses match testnet.
 6. Verify on Sourcify (chain 295) and confirm that HashScan shows the contract as verified.
 7. Record `deployments/295.json` and update the README proof table.

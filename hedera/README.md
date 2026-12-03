@@ -22,9 +22,23 @@
 ## Layout (filled in as it is built)
 | Path | Contents |
 |---|---|
-| `deployments/` | Addresses and tx hashes per chain, with HashScan links |
-| `agent/` | Runtime: Hedera Agent Kit, x402 server and client, HCS ledger writer |
-| `scripts/` | Foundry deploy scripts targeting the Hashio relay |
+| [`deployments/`](deployments/) | Addresses and tx hashes per chain, with HashScan links. [`rehearsals/`](deployments/rehearsals/) holds the anvil receipts |
+| `agent/` | Runtime: Hedera Agent Kit, x402 server and client, HCS ledger writer (planned) |
+| [`scripts/deploy-testnet.sh`](scripts/deploy-testnet.sh) | Places Create3d if needed, then deploys iNFT_7857, THOT_v1 and Agency, signed by the agent keystore, with every role handed to bankon.eth |
+
+## Who signs
+| Network | Signer |
+|---|---|
+| Hedera testnet | The agent's own key `agent-8004`, from an encrypted keystore (`keycreator/`). The oracle is a separate key, `0x0AC1E4f9…3cf1` |
+| Hedera mainnet | **bankon.eth** (`0x10f7…D169`), signed by the operator. The vanity addresses are `0x7857…5d88` (iNFT_7857), `0x8887…b888` (THOT_v1) and `0x77AE…9777` (Agency) |
+
+## Tested so far
+| Check | Result |
+|---|---|
+| Create3d placed via Nick's proxy (anvil) | Canonical `0xa5A2…320A`, 305,124 gas |
+| Mainnet-shape deploy as bankon.eth (anvil, impersonated) | 8/8 stages. Largest transaction 5.64M gas, under Hedera's 15M cap |
+| Testnet runbook on anvil `--chain-id 296` | 8/8. Roles handed to bankon.eth; deployer holds nothing |
+| iNFT4 unit tests, one file at a time | All passing so far |
 
 ## Technology
 [Hedera Smart Contract Service](https://docs.hedera.com/hedera/core-concepts/smart-contracts) · [Consensus Service](https://docs.hedera.com/hedera/sdks-and-apis/sdks/consensus-service) · [Mirror Node REST](https://docs.hedera.com/hedera/sdks-and-apis/rest-api) · [Hashio JSON-RPC relay](https://github.com/hiero-ledger/hiero-json-rpc-relay) · [HashScan](https://hashscan.io) · [Hedera Agent Kit](https://github.com/hashgraph/hedera-agent-kit-js) · [Hiero SDK](https://github.com/hiero-ledger) · [x402](https://github.com/x402-foundation/x402) (`@x402/hedera`) · [Blocky402](https://blocky402.com) · [SaucerSwap plugin](https://github.com/blockydevs/hedera-agent-kit-saucer-swap-plugin) · [Foundry](https://getfoundry.sh) · [Sourcify](https://sourcify.dev)
