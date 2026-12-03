@@ -52,7 +52,8 @@ Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   - HBAR is the working balance.
   - Base USDC is credit until it is bridged.
   - Below an HBAR floor, hPAI is swapped for just enough HBAR to reach a target.
-- **Books:** the ledger is the agent's profit and loss, readable by anyone. A table of live lines, linked to HashScan, goes here once the agent is live (roadmap 2.1).
+  - **Which pool:** the agent's own treasury swaps run on **SaucerSwap V2 on Hedera** (the hPAI/WHBAR pool, roadmap 2.6), because the agent's money lives on Hedera. The **Uniswap v4 pool** with the agent-holder fee hook is a market *for* agents on the hook chain: swappers who hold an iNFT or THOT, and the agents' own ERC-6551 accounts, pay the lower fee. The agent does not route its treasury through it.
+- **Books:** the ledger is the agent's profit and loss, readable by anyone. `/markets/` totals HBAR and Base USDC separately and counts `bridge` lines apart. A table of live lines, linked to HashScan, goes here once the agent is live (roadmap 2.1).
 
 ## Decision logic
 The process that decides holds no key. Every rule that moves money is enforced again inside `signerd`, the only process that can sign, so neither a bug nor a persuaded model can get past it.
@@ -66,6 +67,41 @@ The process that decides holds no key. Every rule that moves money is enforced a
 | **Price** | `src/pricing.ts`: list prices at or above 20 HBAR; +50% below it on every rail; below 5 HBAR, discretionary buys and paid inference pause too. Selling never stops. Earnings are booked as the buyer signed them | The signer's caps apply in every mode |
 
 Details: [agent/README.md](agent/README.md) and [bridge/DESIGN.md](bridge/DESIGN.md).
+
+## Where each partner's technology is used (exact lines)
+Permalinks to commit `0be6dff`.
+
+**Uniswap v4** (`uniswap/hook/`, built on OpenZeppelin uniswap-hooks v1.3.0 `b5f1057`)
+| What | Lines |
+|---|---|
+| The hook: `BaseOverrideFee`, which returns the fee from `beforeSwap` with the override flag | [`AgentHolderFeeHook.sol:53-53`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L53-L53) |
+| Constructor: fee bounds checked against `LPFeeLibrary.MAX_LP_FEE` | [`AgentHolderFeeHook.sol:100-122`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L100-L122) |
+| Hook permissions: `afterInitialize` (dynamic-fee pools only) and `beforeSwap` | [`AgentHolderFeeHook.sol:129-146`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L129-L146) |
+| The fee decision per swap (`_getFee`) | [`AgentHolderFeeHook.sol:152-159`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L152-L159) |
+| Who the swapper is: trusted routers report their caller; anyone else is judged as itself | [`AgentHolderFeeHook.sol:176-178`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L176-L178) |
+| Holder check: iNFT or THOT `balanceOf`, or an agent's own ERC-6551 account | [`AgentHolderFeeHook.sol:181-187`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L181-L187) |
+| Router: `PoolManager.unlock`, then `swap` inside `unlockCallback` | [`HolderSwapRouter.sol:46-71`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/HolderSwapRouter.sol#L46-L71), [`HolderSwapRouter.sol:75-82`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/HolderSwapRouter.sol#L75-L82) |
+| Deploy: a CREATE2 salt mined so the address carries the permission flags | [`DeployAgentHolderFeeHook.s.sol:47-50`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/script/DeployAgentHolderFeeHook.s.sol#L47-L50) |
+
+**Hedera** (`agent/`)
+| What | Lines |
+|---|---|
+| x402 seller on `hedera:*` (Blocky402 facilitator) | [`server.ts:108-111`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/server.ts#L108-L111) |
+| x402 buyer: the guarded Hedera signer (the transfer is decoded; net outflow must equal the ask) | [`keyed.ts:45-69`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/keyed.ts#L45-L69), [`signerd.ts:160-165`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/signerd.ts#L160-L165) |
+| HCS ledger: every line submitted by the signer | [`signerd.ts:193-201`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/signerd.ts#L193-L201) |
+| Its own HBAR fees, read from the mirror node (`charged_tx_fee`) | [`fees.ts:15-45`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/fees.ts#L15-L45) |
+| Adaptive prices from the mirror-node balance | [`pricing.ts:10-25`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/pricing.ts#L10-L25) |
+| SaucerSwap V2 sweep: the decision, the quote, the swap call and its decoder | [`defi.ts:29-48`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/defi.ts#L29-L48), [`rpc.ts:29-32`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/saucer/rpc.ts#L29-L32), [`swap.ts:27-57`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/saucer/swap.ts#L27-L57) |
+| The signer's swap endpoint (own quote, 1% floor, exact approve) | [`signerd.ts:202-229`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/signerd.ts#L202-L229) |
+| ERC-8004 registration on Hedera testnet (IdentityRegistry `0x8004A818…`) | [`registration.ts:23-52`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/agent/src/registration.ts#L23-L52) |
+
+**ENS** (`ens/scripts/agentens.sh`, Sepolia ENSv2)
+| What | Lines |
+|---|---|
+| ENSIP-26 `agent-context` and `agent-endpoint[...]`, ENSIP-25 `agent-registration[...]`, ENSIP-28 `accounts[...]`, ENSIP-31 `payment-preference` | [`agentens.sh:195-256`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/ens/scripts/agentens.sh#L195-L256) |
+| Delegating record edits to the agent's signer (ENSv2 roles) | [`agentens.sh:258-268`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/ens/scripts/agentens.sh#L258-L268) |
+| ENSIP-28 consent, signed locally | [`agentens.sh:449`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/ens/scripts/agentens.sh#L449) |
+| Reading every record back through the Universal Resolver | [`agentens.sh:495`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/ens/scripts/agentens.sh#L495) |
 
 ## Repository layout
 | Path | Contents |
@@ -115,6 +151,7 @@ git clone --recurse-submodules https://github.com/AgenticPlace/marketspace
 cd marketspace/contracts/create3d && forge test      # Create3d factory
 cd ../inft4 && forge build --sizes && forge test     # iNFT4 suite (via_ir: allow several minutes)
 ```
+Every suite, one command each, and the latest results (163 passed, 0 failed in the final run): [test/README.md](test/README.md).
 Hedera deployment, step by step: [docs/HEDERA_DEPLOY.md](docs/HEDERA_DEPLOY.md).
 
 ## Pre-existing vs new (Continuity track)
@@ -133,12 +170,12 @@ git log  pre-hackathon..main --stat
 | Hedera testnet deploy | Ready: [`hedera/scripts/deploy-testnet.sh`](hedera/scripts/deploy-testnet.sh), waiting on faucet funding |
 | Hostile-environment tests | Solidity attack suites **114/114**; tooling and vault scenarios H1–H10 **20/20**. H1 found an impostor-factory hole, fixed by pinning the Create3d codehash ([test/](test/)) |
 | BANKON vault and agent keys | [`vault/`](vault/) seals agent keys (AES-256-GCM); signing without holding the key (`signd.py`, 10/10); [`keycreator/`](keycreator/) `--agent` |
-| Agent runtime, x402, HCS ledger | Built, tested offline: [`agent/`](agent/), with agent tests 28/28 and the real signer attacked 17/17. It covers both rails (HBAR, Base USDC), the HTTP, MCP and A2A front doors, and the ERC-8004 registration file. The keyed signer enforces every cap. The live run waits on the testnet account |
+| Agent runtime, x402, HCS ledger | Built, tested offline: [`agent/`](agent/), with agent tests 41/41, the real signer attacked 18/18 and the real server against fakes 7/7. It covers both rails (HBAR, Base USDC), the HTTP, MCP and A2A front doors, the ERC-8004 registration file, adaptive prices, its own fee lines and the bridge policy. The keyed signer enforces every cap. The live run waits on the testnet account |
 | Bridge and hPAI | [`bridge/`](bridge/): DrawbridgeV2 with lanes, CreditWell and hPAI (HTS), **56/56** including hostile scenarios H11–H14, rehearsed on forks ([findings](bridge/drawbridge/FINDINGS.md)) |
 | SaucerSwap treasury | Pool setup and swap tools built, dry-run on testnet; execution waits on hPAI and funding ([SAUCERSWAP.md](bridge/SAUCERSWAP.md)) |
 | ENS names and records (Sepolia) | Dry-run tooling ready: [`ens/`](ens/) (`agentens.sh` selftest and live on-chain check pass). Registration needs the operator's OK and Sepolia ETH |
 | Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) compiles and passes **24/24** against uniswap-hooks `b5f1057`. Deploy waits on the iNFT/THOT deploy |
-| Live page | [`markets/`](markets/): static, reads ENS and the Hedera mirror node; config placeholders until deploy |
+| Live page | [`markets/`](markets/): static, reads ENS, the Hedera mirror node and the bridge on each chain (crossings OPEN or CLOSED); config placeholders until deploy |
 Day-by-day plan: [docs/plan.md](docs/plan.md). Live TODO to submission: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Trademarks

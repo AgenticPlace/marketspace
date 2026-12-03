@@ -48,7 +48,8 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 6. ~~Inference cost line and adaptive price~~ done (2.4).
 7. ~~The signerd bridge policy~~ done (3.3).
 8. ~~The `/markets/` crossings view~~ done (3.3).
-9. **Next without approval:** the video script (4), `AI_ATTRIBUTION.md` per file (4), the test README's results table (4), and the README's treasury-pool sentence and contract-line links (3.2). Everything else on the critical path waits on funding or an OK.
+9. ~~The video script, `AI_ATTRIBUTION.md` per file, the test results table, the README's pool sentence and contract-line links~~ done (3.2, 4).
+10. **Waiting on you:** testnet HBAR for `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` (about 350); Base Sepolia ETH and USDC; Sepolia ETH; the hook chain; then the deploy OKs. Everything left on the critical path needs one of these.
 
 ---
 
@@ -164,10 +165,10 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [ ] Mine the salt and 🔒 deploy `AgentHolderFeeHook` + `HolderSwapRouter` with `script/DeployAgentHolderFeeHook.s.sol` (C→OP). **Proof:** the address's low bits = `0x1080`, verified source
 - [ ] 🔒 Initialise a dynamic-fee pool and add liquidity (C→OP)
 - [ ] 🔒 Two swaps: a holder (discount) and a non-holder (base fee), with the fee difference shown from the logs (C→OP). **Proof:** 2 tx links in the README
-- [ ] Say plainly in the README which pool the agent's treasury uses: SaucerSwap on Hedera (2.6) for hPAI → HBAR; the v4 hook pool for holder discounts on the hook chain (C)
+- [x] Say plainly in the README which pool the agent's treasury uses: SaucerSwap V2 on Hedera for hPAI → HBAR; the v4 hook pool is a market for agents and holders on the hook chain, not the treasury route (C)
 - [ ] FEEDBACK.md final: on-chain findings added, the draft banner removed (C)
 - [ ] 🔒 Submit the form at developers.uniswap.org/hackathon-feedback with the FEEDBACK.md link (**OP**)
-- [ ] README links to the exact contract lines used (C)
+- [x] README links to the exact contract lines used: permalinks for the Uniswap hook and router, the Hedera x402, HCS, fee, price and SaucerSwap code, and the ENS record builder; every range checked (C)
 
 ### 3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../bridge/DESIGN.md))
 Done:
@@ -207,9 +208,9 @@ Open:
 
 ### 4.2 Submission package
 - [ ] README: before and after (with commit links), the architecture diagram, the economic model with a ledger table linked to HashScan, the decision logic, the ENS records, the Uniswap lines, how to run it (C)
-- [ ] `AI_ATTRIBUTION.md` updated with files and parts per tool (C)
-- [ ] The test README's final results table (C)
-- [ ] Video script, 2–4 min: the problem, the agent earning live, the ledger, the sweep swap, ENS resolution, the hook swap, the vault's no-key signing (C)
+- [x] `AI_ATTRIBUTION.md` updated with files and parts per tool: the team's decisions and approvals vs Claude Code's work, per area, with imports excluded (C)
+- [x] The test README's final results table: a final run of every fast suite, 163 passed, 0 failed, per suite and per file, plus the failures kept on purpose (C). **Proof:** `test/logs/2026-12-03/final/`
+- [x] Video script, 3:45: the problem, the agent earning live, the ledger, the sweep swap, ENS resolution, the hook swap, the vault's no-key signing, each with a fallback shot that is true before the deploys (C). **File:** `docs/VIDEO_SCRIPT.md`
 - [ ] Record the video **in your own voice** (no TTS) and upload it (**OP**)
 - [ ] Walk through `~/.claude/skills/ethglobal/templates/submission-checklist.md` item by item (C+OP)
 - [ ] 🔒 Submit on the ETHGlobal dashboard and pick **Hedera, ENS, Uniswap** (**OP**) by **16:00 UTC**
