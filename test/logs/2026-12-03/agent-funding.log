@@ -1,0 +1,7 @@
+# Funding agent-8004 on Hedera testnet, 2026-12-03. Read back from the testnet mirror node.
+# From the operator's testnet account 0.0.11597507 (ED25519). The key was read once from stdin and not stored.
+1 HBAR test   tx 0.0.11597507@1796290062.599419788  SUCCESS  auto-created 0.0.11711769 (hollow, alias 0x80040c8c06b886654bcc48fff648514b7a2dc9f0); creation fee 1.02094987 HBAR
+399 HBAR      tx 0.0.11597507@1796290100.913153422  SUCCESS
+agent  0.0.11711769  400.0 HBAR
+funder 0.0.11597507  598.97496637 HBAR
+https://hashscan.io/testnet/account/0.0.11711769
