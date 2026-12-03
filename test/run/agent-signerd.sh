@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# agent-signerd.sh: start hedera-signerd under the vault (run-with-key) with a throwaway agent, offline, and attack it.
+# No network, no transactions: the account id is given, and no ledger topic is configured.
+set -uo pipefail
+ROOT=$(cd "$(dirname "$0")/../.." && pwd); PY="$ROOT/vault/.venv/bin/python"
+W=$(mktemp -d /tmp/ap-XXXX); chmod 700 "$W"; PID=
+trap '[[ -n $PID ]] && kill $PID 2>/dev/null; rm -rf "$W"' EXIT
+export BANKON_VAULT_DIR=$W/store BANKON_DATA_DIR=$W/data
+"$PY" - "$W/g.json" <<'PY'
+import json,sys; from eth_account import Account
+a=Account.create(); k=a.key.hex(); k=k if k.startswith("0x") else "0x"+k
+json.dump({"wallets":[{"address":a.address,"private_key":k}]},open(sys.argv[1],"w"))
+PY
+"$PY" "$ROOT/vault/agentvault.py" store-agent --agent t1 --grind "$W/g.json" > /dev/null; rm -f "$W/g.json"
+K=$("$PY" -c 'import sys;sys.path.insert(0,sys.argv[1]);import agentsign as a;v=a.open_unlocked_vault();print(v.retrieve("t1:pk")[2:]);v.lock()' "$ROOT/vault")
+[[ ${#K} -eq 64 ]] || { echo "FAIL could not read the throwaway key back"; exit 1; }
+SIGNERD_SOCKET=$W/h.sock AGENT_STATE=$W/state AGENT_ACCOUNT_ID=0.0.5005 \
+  "$PY" "$ROOT/vault/agentvault.py" run-with-key --agent t1 -- node --import "$ROOT/agent/node_modules/tsx/dist/esm/index.mjs" "$ROOT/agent/src/signerd.ts" > "$W/out.txt" 2>&1 & PID=$!
+for i in $(seq 1 60); do [[ -S $W/h.sock ]] && break; sleep 0.5; done
+ok() { printf "%-5s %s\n" "$1" "$2"; }
+[[ -S $W/h.sock ]] || { ok FAIL "daemon did not start"; cat "$W/out.txt"; exit 1; }
+[[ $(stat -c %a "$W/h.sock") == 600 ]] && ok PASS "socket is owner-only (0600)" || ok FAIL "socket mode $(stat -c %a "$W/h.sock")"
+C() { curl -s --unix-socket "$W/h.sock" "$@"; }
+pr() { python3 -c 'import base64,json,sys;print(base64.b64encode(json.dumps({"x402Version":2,"resource":{"url":"https://shop.example/data"},"accepts":[{"scheme":"exact","network":sys.argv[3],"amount":sys.argv[1],"asset":"0.0.0","payTo":sys.argv[2],"maxTimeoutSeconds":180,"extra":{"feePayer":"0.0.7162784"}}]}).encode()).decode())' "$@"; }
+C http://x/status | grep -q '"accountId":"0.0.5005"' && ok PASS "status reports the agent account" || ok FAIL "status"
+R=$(C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pr 25000000 0.0.6006 hedera:testnet)\"}")
+python3 - "$R" <<'PY' && ok PASS "in-policy payment signed (0.25 HBAR to 0.0.6006)" || ok FAIL "in-policy payment: $R"
+import sys,json,base64; d=json.loads(sys.argv[1]); p=json.loads(base64.b64decode(d["paymentSignature"])); assert p["accepted"]["amount"]=="25000000"
+PY
+C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pr 900000000 0.0.6006 hedera:testnet)\"}" | grep -q "per-payment" && ok PASS "over the per-payment cap: refused" || ok FAIL "over-cap payment"
+C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pr 1000 0.0.5005 hedera:testnet)\"}" | grep -q "denied" && ok PASS "paying itself: refused" || ok FAIL "self-payment"
+C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pr 1000 0.0.6006 hedera:mainnet)\"}" | grep -qi "network\|no.*scheme\|not.*support" && ok PASS "mainnet terms: refused" || ok FAIL "mainnet payment"
+for i in 1 2 3 4 5; do C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pr 99000000 0.0.6006 hedera:testnet)\"}" > "$W/last.json"; done
+grep -q "daily cap" "$W/last.json" && ok PASS "daily cap (5 HBAR) stops a burst of payments" || ok FAIL "daily cap: $(cat $W/last.json)"
+C -X POST http://x/hcs/submit -d '{"line":{"kind":"earn"}}' | grep -q "no ledger topic" && ok PASS "ledger write without a configured topic: refused" || ok FAIL "hcs submit"
+C -X POST http://x/nope -d '{}' | grep -q "not found" && ok PASS "unknown route: 404" || ok FAIL "unknown route"
+grep -rqi -- "$K" "$W/out.txt" "$W/state" && ok FAIL "the key appears in daemon output or state" || ok PASS "the key appears nowhere in daemon output or state"
+tr '\0' '\n' < /proc/$(pgrep -f "agent/src/signerd.ts" | tail -1)/environ 2>/dev/null | grep -qi -- "$K" && ok FAIL "key in the daemon's environment" || ok PASS "key not in the daemon's environment"

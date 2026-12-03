@@ -20,6 +20,7 @@ move to a wallet (Human overseer) with manage_custody.py; see README.md.
   agentvault.py verify         --agent ID                     # decrypt, re-derive, compare to stored address
   agentvault.py sign-message   --agent ID --message TEXT      # EIP-191 signature, offline
   agentvault.py list
+  agentvault.py run-with-key   --agent ID -- CMD ...          # CMD reads the key once from the pipe fd in $AGENT_KEY_FD
 
 No command ever prints a private key or a password.
 """
@@ -96,8 +97,8 @@ def cmd_store_agent(a) -> None:
     if v.retrieve(f"{agent}:pk") is not None and not a.force:
         v.lock()
         sys.exit(f"agent {agent!r} already has a key in the vault (use --force to replace)")
-    v.store(f"{agent}:pk", pk if pk.startswith("0x") else "0x" + pk, context=CONTEXT)
-    v.store(f"{agent}:address", acct.address, context=CONTEXT)
+    v.store(f"{agent}:pk", pk if pk.startswith("0x") else "0x" + pk, context=f"agenticplace/{agent}")
+    v.store(f"{agent}:address", acct.address, context=f"agenticplace/{agent}")
     ok = (v.retrieve(f"{agent}:address") == acct.address)
     v.lock()
     pk = None  # noqa: F841
@@ -118,9 +119,9 @@ def cmd_import_keystore(a) -> None:
     if v.retrieve(f"{agent}:pk") is not None:
         v.lock()
         sys.exit(f"agent {agent!r} already has a key in the vault")
-    v.store(f"{agent}:pk", pk, context=CONTEXT)
-    v.store(f"{agent}:address", addr, context=CONTEXT)
-    v.store(f"{agent}:keystore_password", pw, context=CONTEXT)
+    v.store(f"{agent}:pk", pk, context=f"agenticplace/{agent}")
+    v.store(f"{agent}:address", addr, context=f"agenticplace/{agent}")
+    v.store(f"{agent}:keystore_password", pw, context=f"agenticplace/{agent}")
     back_pw, back_pk = v.retrieve(f"{agent}:keystore_password"), v.retrieve(f"{agent}:pk")
     v.lock()
     # The vault copy must re-open the keystore and give the same key before the plaintext file goes.
@@ -137,7 +138,7 @@ def cmd_store_password(a) -> None:
     p = Path(a.file)
     pw = p.read_text().strip()
     v = _vault()
-    v.store(f"{agent}:keystore_password", pw, context=CONTEXT)
+    v.store(f"{agent}:keystore_password", pw, context=f"agenticplace/{agent}")
     ok = v.retrieve(f"{agent}:keystore_password") == pw
     v.lock()
     pw = None  # noqa: F841
@@ -199,6 +200,38 @@ def cmd_sign_message(a) -> None:
     print(json.dumps({"agent": agent, "address": acct.address, "signature": sig if sig.startswith("0x") else "0x" + sig}))
 
 
+def cmd_run_with_key(a) -> None:
+    """Start CMD with the agent's key on an inherited pipe. It never passes through env, argv, a file or stdout.
+
+    CMD's environment gets AGENT_KEY_FD (the read end) and AGENT_ADDRESS. CMD must read the fd once and close it.
+    """
+    import subprocess
+    agent = _agent(a.agent)
+    cmd = a.command[1:] if a.command[:1] == ["--"] else a.command
+    if not cmd:
+        sys.exit("run-with-key: no command given")
+    v = _vault()
+    pk, addr = v.retrieve(f"{agent}:pk"), v.retrieve(f"{agent}:address")
+    v.lock()
+    if pk is None or addr is None:
+        sys.exit(f"no agent {agent!r}")
+    r, w = os.pipe()
+    os.write(w, pk.encode())  # 66 bytes; far below the pipe buffer, so this never blocks
+    os.close(w)
+    pk = None  # noqa: F841
+    env = {k: val for k, val in os.environ.items() if not k.startswith(("BANKON_", "DEPLOYER_PRIVATE_KEY"))}
+    env.update(AGENT_KEY_FD=str(r), AGENT_ADDRESS=addr, AGENT_ID=agent)
+    try:
+        p = subprocess.Popen(cmd, pass_fds=(r,), env=env)
+    finally:
+        os.close(r)
+    try:
+        sys.exit(p.wait())
+    except KeyboardInterrupt:
+        p.terminate()
+        sys.exit(p.wait())
+
+
 def cmd_list(_a) -> None:
     v = _vault()
     rows = v.list_entries()
@@ -219,9 +252,10 @@ def main() -> None:
         s = sub.add_parser(n); s.add_argument("--agent", required=True)
     s = sub.add_parser("sign-message"); s.add_argument("--agent", required=True); s.add_argument("--message", required=True)
     sub.add_parser("list")
+    s = sub.add_parser("run-with-key"); s.add_argument("--agent", required=True); s.add_argument("command", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     {"init": cmd_init, "store-agent": cmd_store_agent, "import-keystore": cmd_import_keystore, "store-password": cmd_store_password, "password-to": cmd_password_to,
-     "address": cmd_address, "verify": cmd_verify, "sign-message": cmd_sign_message, "list": cmd_list}[a.cmd](a)
+     "address": cmd_address, "verify": cmd_verify, "sign-message": cmd_sign_message, "list": cmd_list, "run-with-key": cmd_run_with_key}[a.cmd](a)
 
 
 if __name__ == "__main__":

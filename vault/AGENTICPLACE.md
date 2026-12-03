@@ -68,6 +68,20 @@ No plaintext key or password is left on disk.
 | An EIP-191 message, offline | `vault/.venv/bin/python vault/agentvault.py sign-message --agent <agent> --message "…"` |
 | Over HTTP (not running yet) | `uvicorn app:app --host 127.0.0.1 --port 8800`, then `POST /vault/sign/<agent>`. Each request needs a fresh challenge signed by `SHADOW_OVERLORD_ADDRESS`, a single-use nonce, and a JWT. The server recomputes the message hash, so a stolen JWT cannot redirect it. See the in-house `usage.md` |
 
+## Signing without holding the key (AuthorAgent's method)
+mindX's AuthorAgent signs every article it publishes, yet never holds a key. `agents/wordpress_agent/vault_creds.py` opens the vault for each request, decrypts `<agent>:pk`, locks the vault again before signing, and hands back only `(signature, address)`. AgenticPlace has the same mechanism:
+
+| mindX | AgenticPlace | What it does |
+|---|---|---|
+| `vault_creds.sign_as(agent, msg)` | `agentsign.sign_as(agent, msg)` | Decrypt on demand, re-lock, sign; `None` if the agent has no key, so a chain of custody degrades link by link |
+| the `wordpress.agent.keys` context | `agenticplace/<agent>` | One HKDF namespace per agent |
+| key file, then the Human-overseer proof | `agentsign.open_unlocked_vault()` | The unlock chain after a custody handoff |
+| the publication footer `mindX AuthorAgent publication \| slug \| sha256` | `agentsign.provenance()` / `verify()` | Anyone can recover who wrote a body; changing one byte breaks it |
+| WordPress credentials decrypted per publish | `agentsign.secret(agent, name)` | API keys decrypted per call, never in env |
+| wordpress.agent loopback service (127.0.0.1:8765) | `vault/signd.py` on `bankon-vault/run/signd.sock` | Agents ask for signatures over an owner-only Unix socket, scoped to `AgenticPlace <agent> …` messages, rate-limited, with each message's sha256 in an audit log |
+
+Hedera transactions (x402 payments, HCS) cannot be signed by an EIP-191 service, so they go to `agent/src/signerd.ts`. It receives the key from `agentvault.py run-with-key` on an inherited pipe and enforces the spend policy. The process that decides still never holds the key. See [`../agent/README.md`](../agent/README.md).
+
 ## Other commands
 ```bash
 A="vault/.venv/bin/python vault/agentvault.py"
@@ -75,6 +89,7 @@ $A init                      # create the store (first use), print vault info
 $A list                      # entry ids and metadata, never values
 $A address --agent agent-8004
 $A verify  --agent agent-8004 # decrypt, re-derive the address from the key, compare
+$A run-with-key --agent agent-8004 -- CMD   # CMD reads the key once from the pipe fd in $AGENT_KEY_FD
 ```
 No command prints a private key or a password. `BANKON_VAULT_DIR` and `BANKON_DATA_DIR` move the store elsewhere.
 

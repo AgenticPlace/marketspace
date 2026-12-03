@@ -9,3 +9,5 @@ node_modules/
 *.key
 drafts/
 bankon-vault/
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,4 @@
+# Install scripts stay off: the runtime and all tests pass without them (2026-12-03).
+allowBuilds:
+  esbuild: false
+  protobufjs: false

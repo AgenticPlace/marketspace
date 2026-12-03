@@ -1,0 +1,124 @@
+// signerd.ts: the agent's keyed Hedera signer. The ONLY process that holds the agent key.
+//
+//   vault/.venv/bin/python vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx agent/src/signerd.ts   (one process: plain `tsx` forks a child that would not inherit the key pipe)
+//
+// The design is mindX AuthorAgent's: the agent that decides (agent/src/server.ts, or an LLM) never holds a key.
+// It asks this daemon over a Unix socket that only the owner can open (bankon-vault/run/hedera-signerd.sock, 0600).
+// The daemon refuses anything outside policy (agent/policy.json): the wrong network or asset, over a cap, a denied
+// payee, a topic it was not configured for.
+//
+//   GET  /status                       account, network, 24 h spend, caps, ledger topic
+//   POST /x402/pay   {paymentRequired}  -> {paymentSignature}   (base64 header values, x402 v2)
+//   POST /hcs/submit {line}             -> {transactionId, sequence} on the configured ledger topic (JSON line <= 1 KB)
+//   POST /hcs/create-topic {memo}       -> {topicId}  only if no topic is configured yet; written to agent/state/topic.json
+import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { x402Client } from "@x402/core/client";
+import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from "@x402/core/http";
+import { ExactHederaScheme } from "@x402/hedera/exact/client";
+import { AccountId, Client, TopicCreateTransaction, TopicId, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
+import { guardedSigner, readKeyFromVaultPipe, resolveAccountId } from "./keyed.js";
+import { SpendPolicy } from "./policy.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const AGENT_DIR = join(HERE, "..");
+const ROOT = join(AGENT_DIR, "..");
+const cfg = JSON.parse(readFileSync(process.env.AGENT_POLICY ?? join(AGENT_DIR, "policy.json"), "utf8"));
+const STATE = process.env.AGENT_STATE ?? join(AGENT_DIR, "state");
+const SOCK = process.env.SIGNERD_SOCKET ?? join(ROOT, "bankon-vault", "run", "hedera-signerd.sock");
+const MIRROR = process.env.HEDERA_MIRROR ?? "https://testnet.mirrornode.hedera.com";
+
+const key = readKeyFromVaultPipe(); // once, from the vault pipe; the fd is closed afterwards
+const evm = process.env.AGENT_ADDRESS!;
+const accountId = process.env.AGENT_ACCOUNT_ID ?? (await resolveAccountId(evm, MIRROR));
+const topicFile = join(STATE, "topic.json");
+let topicId: string | undefined = existsSync(topicFile) ? JSON.parse(readFileSync(topicFile, "utf8")).topicId : undefined;
+
+const policy = new SpendPolicy(
+    {
+        network: cfg.network,
+        assets: cfg.assets,
+        maxPerPayment: BigInt(cfg.maxPerPayment),
+        maxPerDay: BigInt(cfg.maxPerDay),
+        allowPayTo: cfg.allowPayTo,
+        denyPayTo: [...(cfg.denyPayTo ?? []), accountId], // paying itself is not revenue
+    },
+    join(STATE, "spend.jsonl"),
+);
+const signer = guardedSigner(accountId, key, cfg.network, policy, (r) =>
+    console.log(`signed x402 payment ${r.amount} ${r.asset} -> ${r.payTo} (${r.tx})`),
+);
+const x402 = new x402Client().register("hedera:*", new ExactHederaScheme(signer));
+const hedera = (cfg.network === "hedera:mainnet" ? Client.forMainnet() : Client.forTestnet()).setOperator(
+    AccountId.fromString(accountId),
+    key,
+);
+
+async function body(req: IncomingMessage): Promise<any> {
+    let s = "";
+    for await (const c of req) {
+        s += c;
+        if (s.length > 64 * 1024) throw new Error("body too large");
+    }
+    return s ? JSON.parse(s) : {};
+}
+const send = (res: ServerResponse, code: number, obj: unknown) => {
+    res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(obj));
+};
+
+const srv = createServer(async (req, res) => {
+    try {
+        if (req.method === "GET" && req.url === "/status") {
+            return send(res, 200, {
+                accountId, evm, network: cfg.network, topicId,
+                spent24h: policy.spentLast24h("0.0.0").toString(),
+                maxPerPayment: cfg.maxPerPayment, maxPerDay: cfg.maxPerDay,
+            });
+        }
+        if (req.method !== "POST") return send(res, 405, { error: "method" });
+        const b = await body(req);
+        if (req.url === "/x402/pay") {
+            const pr = decodePaymentRequiredHeader(String(b.paymentRequired ?? ""));
+            const payload = await x402.createPaymentPayload(pr); // the guarded signer enforces policy inside
+            return send(res, 200, { paymentSignature: encodePaymentSignatureHeader(payload) });
+        }
+        if (req.url === "/hcs/submit") {
+            if (!topicId) return send(res, 409, { error: "no ledger topic configured" });
+            const line = typeof b.line === "string" ? b.line : JSON.stringify(b.line);
+            if (Buffer.byteLength(line) > 1024) return send(res, 413, { error: "ledger line over 1 KB" });
+            JSON.parse(line); // ledger lines must be JSON
+            const tx = await new TopicMessageSubmitTransaction().setTopicId(TopicId.fromString(topicId)).setMessage(line).execute(hedera);
+            const rc = await tx.getReceipt(hedera);
+            return send(res, 200, { transactionId: tx.transactionId.toString(), sequence: rc.topicSequenceNumber?.toString() });
+        }
+        if (req.url === "/hcs/create-topic") {
+            if (topicId) return send(res, 409, { error: `topic already configured: ${topicId}` });
+            const tx = await new TopicCreateTransaction()
+                .setTopicMemo(String(b.memo ?? "AgenticPlace agent ledger").slice(0, 100))
+                .setSubmitKey(key.publicKey) // only this agent can write its books
+                .execute(hedera);
+            const rc = await tx.getReceipt(hedera);
+            topicId = rc.topicId!.toString();
+            mkdirSync(STATE, { recursive: true });
+            writeFileSync(topicFile, JSON.stringify({ topicId, createdBy: accountId, tx: tx.transactionId.toString() }) + "\n");
+            return send(res, 200, { topicId });
+        }
+        send(res, 404, { error: "not found" });
+    } catch (e) {
+        send(res, 400, { error: (e as Error).message });
+    }
+});
+
+mkdirSync(dirname(SOCK), { recursive: true, mode: 0o700 });
+if (existsSync(SOCK)) unlinkSync(SOCK);
+const oldMask = process.umask(0o177);
+srv.listen(SOCK, () => {
+    process.umask(oldMask);
+    chmodSync(SOCK, 0o600);
+    console.log(`hedera-signerd: ${accountId} (${evm}) on ${cfg.network}, socket ${SOCK}, ledger topic ${topicId ?? "none"}`);
+});
+const stop = () => srv.close(() => process.exit(0));
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);
