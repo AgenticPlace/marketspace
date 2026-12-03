@@ -29,6 +29,7 @@ The agent sells research over **x402** on Hedera, pays its own inputs, writes ev
 |---|---|
 | [`contracts/`](contracts/) | Shared Foundry workspace: iNFT4 suite, Create3d, legacy ERC-8004 registries, pinned libraries |
 | [`hedera/`](hedera/) | Hedera contribution: deployments, agent runtime, x402 server, HCS ledger |
+| [`bridge/`](bridge/) | Base → Hedera (HBAR) bridge for x402 revenue, with a 0G branch: DrawbridgeV2 lanes over LayerZero V2 ([design](bridge/DESIGN.md)) |
 | [`ens/`](ens/) | ENS contribution: ENSv2 names and ENSIP-25/26/28/31 records on Sepolia |
 | [`uniswap/`](uniswap/) | Uniswap contribution: v4 hook on OpenZeppelin `BaseHook`, treasury sweep |
 | [`tachi/`](tachi/) | Reference notes only. Not entered this event (three-partner cap) |

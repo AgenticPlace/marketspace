@@ -1,7 +1,7 @@
 # Roadmap: TODO to submission
 
 **Deadline: Sun Dec 6 2026, 12:00 EST (17:00 UTC).** Written on 2026-12-03 at about 05:00 UTC, which leaves about 3.5 days.
-Track: Ship a Feature (Continuity). Partners: Hedera, ENS and Uniswap. The first plan is in [plan.md](plan.md), and what each prize asks for is in [PRIZES.md](PRIZES.md).
+Track: Ship a Feature (Continuity). Partners: Hedera, ENS and Uniswap. **Chains: Hedera (home), Base (x402 USDC rail, bridged to HBAR), 0G (the iNFT's home, a bridge branch).** Bridge design: [bridge/DESIGN.md](../bridge/DESIGN.md). The first plan is in [plan.md](plan.md), and what each prize asks for is in [PRIZES.md](PRIZES.md).
 
 **Legend**
 - `[x]` done and verified · `[ ]` open.
@@ -43,8 +43,8 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 
 ## Phase 1: Dec 3, keys and the Hedera testnet deploy
 ### 1.1 Agent key
-- [ ] **Decision at 12:00 UTC Dec 3** (C→OP): if the `0x8004…777` grind (7 fixed hex characters, about 2.7×10⁸ tries) hasn't finished, stop it and grind `0x8004…` with 4 characters, which takes seconds. **Proof:** an address
-- [ ] Seal it: `keycreator/keycreator.sh agent-8004 --agent --from bankon-vault/grind.json`. Only the address is shown, and the plaintext is shredded (C). **Proof:** `agentvault.py verify --agent agent-8004` OK
+- [x] Key chosen: `0x8004` is enough (OP, 2026-12-03). Picked the best of 64 candidates by pattern score: **`0x80040C8C06B886654bCc48fFf648514b7A2dC9F0`**. The other 63 were shredded (C)
+- [x] Sealed: `keycreator.sh agent-8004 --agent --from …`; `agentvault.py verify` OK. The same key is the agent's EVM address on Hedera, Base and 0G (C)
 - [ ] Fund it with testnet HBAR at portal.hedera.com/faucet (**OP**). **Proof:** mirror node balance > 0 and an account id `0.0.N` resolved from the EVM address
 
 ### 1.2 Contracts on Hedera testnet (296)
@@ -84,6 +84,13 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [ ] Inference cost line: log the LLM/API cost per research note as a `spend` line (pre-paid credits, recorded honestly) (C)
 - [ ] Adaptive price: raise prices if the balance falls under a floor, and pause if it falls under the minimum. The rule goes in README (C). **Proof:** a unit test plus a log line
 
+### 2.5 Base rail for x402 (buyers pay USDC on Base)
+- [ ] 🔒 Install `@x402/evm` 2.33.0 (D2 in the bridge design) (C→OP)
+- [ ] The seller offers `accepts: [HBAR on hedera:testnet, USDC on eip155:84532]`, with two facilitators (Blocky402 and x402.org) in one `x402ResourceServer` (C). **Proof:** a 402 response lists both rails
+- [ ] The signerd buyer side can pay on Base too, with policy caps per network and asset (C). **Proof:** guard tests extended
+- [ ] The ledger books `rail: base` earn lines (C)
+- [ ] Base Sepolia ETH (for gas, as needed) and USDC from Circle's faucet for a self-test from a second account (**OP**)
+
 ### 2.5 Smartest DeFi Agent (stretch, same agent)
 - [ ] Read the SaucerSwap testnet router and the BlockyDevs agent-kit plugin docs (RTFM) (C)
 - [ ] Decision logic: swap HBAR earnings into a stable token when a mirror-node signal crosses a threshold, within `policy.json` caps, with the reason written to HCS (C)
@@ -114,6 +121,22 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [ ] FEEDBACK.md final: on-chain findings added and the draft banner removed (C)
 - [ ] 🔒 Submit the form at developers.uniswap.org/hackathon-feedback with the FEEDBACK.md link (**OP**)
 - [ ] README links to the exact contract lines used (C)
+
+### 3.3 Bridge: Base → Hedera, plus the 0G branch (design: bridge/DESIGN.md)
+- [x] LayerZero V2 endpoints checked on chain: Base Sepolia eid 40245, Hedera testnet 40285, **0G Galileo 40428 (chain 16602; not 40419)** (C)
+- [ ] **Decision D1** (OP): the asset on the Base→Hedera lane. (b) is recommended: a burn/mint credit token, then a SaucerSwap swap to HBAR. (a) is the alternative: lock USDC, release HBAR from a vault
+- [ ] Import DrawbridgeV2 and its tests as pre-existing work (DeltaVerse `a26e000`) and record it in PREEXISTING.md (C)
+- [ ] Extend it in new commits (C):
+  - an append-only lane registry (`proposeLane`/`activateLane`, LANE_DELAY);
+  - the v1 payload with a `bytes32` recipient;
+  - asset adapters (BurnMint, LockRelease, Message);
+  - a fee unit per chain for Hedera.
+- [ ] Tests: the existing invariants plus the lane invariants, and an LZ TestHelper with three endpoints on the real eids (C). **Proof:** a test count in `test/logs/`
+- [ ] Hostile scenarios H11–H14: a spoofed peer, a replayed CONFIRM, a wrong eid (40419), a fee-unit mismatch (C)
+- [ ] 🔒 Deploy on Base Sepolia, Hedera testnet and 0G Galileo; activate the lanes (C→OP). 0G gas comes from the 0G faucet (**OP**)
+- [ ] 🔒 One crossing per lane: Base→Hedera with value, and 0G↔Hedera message only (a THOT commitment) (C→OP). **Proof:** LayerZero Scan links plus HCS `bridge` lines
+- [ ] The treasury policy in signerd bridges Base revenue above a threshold, under a daily bridge cap (C)
+- [ ] `/markets/` shows crossings as OPEN or CLOSED (C)
 
 ### 3.3 `/markets/` live (the ENS prize requires a live demo link)
 - [ ] Config filled with no TODOs left; check it locally at http://127.0.0.1:8765 (C) plus a browser check (**OP**, or Brave with the extension)
@@ -146,10 +169,11 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 
 ## Cut list (in this order, if time runs short)
 1. Hedera mainnet and bankon.eth mainnet → testnet only, said plainly
-2. Smartest DeFi Agent (SaucerSwap) → dropped
-3. MCP endpoint → the A2A card and plain HTTP x402 only
-4. Uniswap agent sweep → two demo swaps only
-5. ENS spawn and prune demo → one agent name
+2. Smartest DeFi Agent (SaucerSwap) → dropped (unless D1 = b, where the swap is part of the bridge path)
+3. Bridge LockRelease adapter → BurnMint only; then the 0G branch → message-only demo
+4. MCP endpoint → the A2A card and plain HTTP x402 only
+5. Uniswap agent sweep → two demo swaps only
+6. ENS spawn and prune demo → one agent name
 
 **Never cut:** third-party revenue on the HCS ledger, ENS records resolving live, a hook passing tests plus one real swap, FEEDBACK.md and the form, the live `/markets/` link, and the video in your own voice.
 
@@ -162,4 +186,6 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 | A hosted agent needs a VPS change | Ask on Dec 4; the demo-only fallback is a tunnel |
 | THOT is missing on the hook chain | A stand-in ERC-20, labelled in the README |
 | ENSv2 resolver display in explorers | Use our own `verify` and the `/markets/` page as the demo, not the ENS app |
+| The wrong LayerZero eid for 0G (40419 vs 40428) | Read `eid()` on the chain; it is hostile scenario H13 |
+| Hedera fee units (tinybar vs weibar) in LZ fees | Quote on testnet before moving any value; a fee unit per chain |
 | Memory (5.8 GB) | One forge compile at a time, per-file sparse runs |
