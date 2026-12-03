@@ -67,3 +67,40 @@ export function guardedSigner(
         },
     };
 }
+
+// ── Base (EVM) payments: x402 exact = an EIP-3009 TransferWithAuthorization signature (2026-12-03) ─────────────────
+// The policy is applied to what is actually signed, read from the typed data itself: the chain (domain.chainId), the
+// asset (domain.verifyingContract), the payee (message.to) and the amount (message.value). Nothing else is signed:
+// any other primaryType (Permit2, Permit, an order) is refused.
+export type TypedData = { domain: Record<string, unknown>; types: Record<string, unknown>; primaryType: string; message: Record<string, unknown> };
+export type EvmSign = (td: TypedData) => Promise<`0x${string}`>;
+
+export function guardedEvmSigner(
+    address: `0x${string}`,
+    sign: EvmSign,
+    policy: SpendPolicy,
+    opts: { maxValiditySec: number; now?: () => number },
+    onSigned: (r: { amount: string; asset: string; payTo: string; tx: string }) => void,
+): { readonly address: `0x${string}`; signTypedData(td: TypedData): Promise<`0x${string}`> } {
+    const lc = (x: unknown) => String(x).toLowerCase();
+    return {
+        address,
+        async signTypedData(td: TypedData) {
+            if (td.primaryType !== "TransferWithAuthorization") throw new Error(`guard: refusing to sign ${td.primaryType}`);
+            const m = td.message;
+            const chainId = Number(td.domain.chainId);
+            if (!Number.isSafeInteger(chainId) || chainId <= 0) throw new Error("guard: typed data has no chainId");
+            if (lc(m.from) !== lc(address)) throw new Error(`guard: authorization from ${m.from} is not the agent ${address}`);
+            const nowSec = BigInt(Math.floor((opts.now ?? Date.now)() / 1000));
+            const validBefore = BigInt(m.validBefore as bigint | string);
+            if (validBefore <= nowSec) throw new Error("guard: authorization already expired");
+            if (validBefore - nowSec > BigInt(opts.maxValiditySec)) throw new Error(`guard: authorization valid for ${validBefore - nowSec}s, more than ${opts.maxValiditySec}s`);
+            const ask = { network: `eip155:${chainId}`, asset: lc(td.domain.verifyingContract), amount: BigInt(m.value as bigint | string).toString(), payTo: lc(m.to) };
+            policy.check(ask);
+            const sig = await sign(td);
+            policy.record({ ts: Date.now(), amount: ask.amount, asset: ask.asset, payTo: ask.payTo, tx: `eip3009:${String(m.nonce)}` });
+            onSigned({ ...ask, tx: `eip3009:${String(m.nonce)}` });
+            return sig;
+        },
+    };
+}

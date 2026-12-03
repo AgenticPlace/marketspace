@@ -23,7 +23,7 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 | Area | State | Evidence | Next step |
 |---|---|---|---|
 | iNFT4 contracts (pre-existing) | ✅ tested, rehearsed | core 280/280, hostile 114/114 + 20/20 | 🔒 deploy on Hedera testnet (1.2) |
-| Agent runtime (x402 + HCS) | ✅ built offline | guard 5/5, signerd 11/11 | fund, then run live (2.1) |
+| Agent runtime (x402 + HCS), HBAR + Base USDC rails | ✅ built offline | agent 23/23, signerd 17/17 | fund, then run live (2.1) |
 | Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ tested, rehearsed | 39/39, fork rehearsals | 🔒 Create3d + deploy on 3 chains (3.3) |
 | hPAI (HTS on Hedera) | ✅ built against a mock 0x167 | 10/10, fork rehearsal | 🔒 deploy + `init()` on Hedera (3.3) |
 | SaucerSwap pool + swap tool | ✅ built, dry-run | agent 17 + 3 live | 🔒 create the pool, one real swap (2.6) |
@@ -40,7 +40,7 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 5. **Approvals**, one at a time, as each 🔒 step comes up.
 
 ## Next up (Claude, no approval needed)
-1. **Base rail in the seller:** HBAR + Base USDC in one `x402ResourceServer` (2.5).
+1. ~~Base rail in the seller and signer~~ done (2.5).
 2. **A2A agent card + MCP endpoint** (2.2), and the announcement text (2.3).
 3. **Bridge hostile scenarios H11–H14** (3.3).
 4. **ERC-8004 registration file** (1.3) and `markets/config.json` rows that don't depend on deploys.
@@ -125,9 +125,9 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 
 ### 2.5 Base rail for x402 (buyers pay USDC on Base)
 - [x] `@x402/evm` installed, pinned at 2.16.0 to match the stack; guard tests 5/5, tsc clean (C, OP approved)
-- [ ] The seller offers `accepts: [HBAR on hedera:testnet, USDC on eip155:84532]` with two facilitators (Blocky402 and x402.org) in one `x402ResourceServer` (C). **Proof:** a 402 response lists both rails
-- [ ] signerd's buyer side can pay on Base too, with policy caps per network and asset (C). **Proof:** guard tests extended
-- [ ] The ledger books `rail: base` earn lines (C)
+- [x] The seller offers `accepts: [HBAR on hedera:testnet, USDC on eip155:84532]` with two facilitators (Blocky402, x402.org) in one `x402ResourceServer`; both facilitators' `/supported` read live (C). **Proof:** `test/rails.test.ts`; the live 402 is checked when the agent runs (2.1)
+- [x] signerd's buyer side pays on Base too: an EIP-3009 guard that reads the terms from the typed data, separate Base caps and spend file, Permit2 refused (C, `viem` linked offline with OP's OK). **Proof:** agent tests 23/23, daemon 17/17
+- [x] The ledger books `rail` on every earn and spend line, from the network that actually settled (C)
 - [ ] Base Sepolia ETH and Circle testnet USDC for a self-test from a second account (**OP**)
 
 ### 2.6 Smartest DeFi Agent: hPAI → HBAR on SaucerSwap (same agent)

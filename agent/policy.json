@@ -7,6 +7,17 @@
   "maxPerPayment": "100000000",
   "maxPerDay": "500000000",
   "denyPayTo": [],
+  "base": {
+    "_comment": "x402 payments on Base Sepolia in USDC (6 dp: 1000000 = $1), enforced inside signerd. The guard reads chain, asset, payee and amount from the EIP-3009 typed data it signs; anything but TransferWithAuthorization is refused. Its own 24 h window and spend file (state/spend-base.jsonl).",
+    "network": "eip155:84532",
+    "assets": [
+      "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+    ],
+    "maxPerPayment": "250000",
+    "maxPerDay": "1000000",
+    "maxValiditySec": 600,
+    "denyPayTo": []
+  },
   "defi": {
     "_comment": "hPAI -> HBAR swaps on SaucerSwap V2, enforced inside signerd. tokenIn is hPAI's HTS token id, known only after HPAI.init() on Hedera: until set, signerd refuses every swap. Amounts in hPAI smallest units (6 dp: 1000000 = 1 hPAI). signerd quotes for itself and sets amountOutMinimum = quote less maxSlippageBps; the caller can't choose the floor.",
     "router": "0.0.1414040",

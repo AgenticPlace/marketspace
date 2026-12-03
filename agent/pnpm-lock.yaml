@@ -32,6 +32,9 @@ importers:
       hono:
         specifier: ^4.6.0
         version: 4.13.23
+      viem:
+        specifier: 2.58.8
+        version: 2.58.8(typescript@5.9.3)(zod@3.25.76)
     devDependencies:
       '@types/node':
         specifier: ^22.0.0

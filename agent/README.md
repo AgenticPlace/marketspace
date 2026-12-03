@@ -1,6 +1,6 @@
 # The AgenticPlace agent runtime
 
-An agent that earns HBAR by selling over x402, pays other agents over x402, and keeps its books on a Hedera Consensus Service topic. **The process that decides never holds a key.** This is the design mindX's AuthorAgent uses: it asks a loopback service to sign and never sees the key.
+An agent that earns by selling over x402 (HBAR on Hedera, or USDC on Base Sepolia), pays other agents over x402 on either rail, and keeps its books on a Hedera Consensus Service topic. **The process that decides never holds a key.** This is the design mindX's AuthorAgent uses: it asks a loopback service to sign and never sees the key.
 
 ```
    other agents ──HTTP 402/x402──►  agent/src/server.ts   (keyless: sells, buys, books)
@@ -15,8 +15,8 @@ An agent that earns HBAR by selling over x402, pays other agents over x402, and 
 
 | Piece | Holds the key? | Job |
 |---|---|---|
-| `src/server.ts` | no | Sells `GET /signal` and `GET /research` (x402 `exact`, HBAR, Blocky402 facilitator). Buys through `POST /buy {url}`, on 127.0.0.1 only. Books every earn and spend on HCS |
-| `src/signerd.ts` | **yes** (memory only) | Signs x402 payments and HCS messages. Refuses anything outside `policy.json`: network, asset, a per-payment cap, a rolling 24 h cap, and payees, never the agent itself. It decodes every transaction it signs and checks the agent's net outflow equals the asked amount |
+| `src/server.ts` | no | Sells `GET /signal` and `GET /research` (x402 `exact`) on two rails: HBAR on Hedera (Blocky402) and USDC on Base Sepolia (x402.org); see `src/rails.ts`. Buys through `POST /buy {url}`, on 127.0.0.1 only. Books every earn and spend on HCS |
+| `src/signerd.ts` | **yes** (memory only) | Signs x402 payments (Hedera transfers, and EIP-3009 authorizations on Base) and HCS messages. Refuses anything outside `policy.json`: network, asset, a per-payment cap, a rolling 24 h cap, and payees, never the agent itself. It decodes every transaction it signs and checks the agent's net outflow equals the asked amount |
 | `vault/signd.py` | no (decrypts per request) | Provenance signatures on research notes. A buyer can verify who wrote what they paid for, and the note's sha256 is the THOT commitment in the ledger line |
 
 ## Run (Hedera testnet)
@@ -31,6 +31,21 @@ curl -i http://127.0.0.1:8402/signal                                            
 curl -X POST http://127.0.0.1:8403/buy -d '{"url":"https://<another agent>/data/x"}'          # spend
 ```
 `node --import tsx` matters: plain `tsx` forks a child process that would not inherit the key pipe.
+
+## Two payment rails
+| Rail | Network | Asset | Pays to | Facilitator | Prices (`market.json`) |
+|---|---|---|---|---|---|
+| hedera | `hedera:testnet` | HBAR (`0.0.0`, tinybars) | the agent's `0.0.N` | Blocky402 | signal 0.05 HBAR, research 0.2 HBAR |
+| base | `eip155:84532` | USDC `0x036C…CF7e` (6 dp) | the agent's `0x8004…` | x402.org | signal $0.01, research $0.05 |
+
+- **One server for both.** A 402 response lists both options, Hedera first. x402 v2 gives each network to the first facilitator in `market.facilitators` that supports it. Read 2026-12-03 from each `GET /supported`: Blocky402 settles `hedera:testnet` only; x402.org settles `eip155:84532` and also `hedera:testnet`, so it covers Hedera if Blocky402 is down at startup.
+- **Ledger:** each earn line carries `rail` and is booked from the network that actually settled. A spend line records the option the client signed, which isn't necessarily the first one offered.
+- **Buying on Base** (`policy.json` → `base`), signerd's guard:
+  - It reads the chain, token, payee and amount from the EIP-3009 typed data it is about to sign, not from the request.
+  - It applies separate caps for Base ($0.25 per payment, $1 per day) and keeps a separate spend file.
+  - It refuses to sign anything but a `TransferWithAuthorization`, such as a Permit2 request.
+  - It refuses an authorization that would stay valid for more than 600 s.
+- **Reaching Hedera:** Base USDC gets to Hedera through the bridge, USDC → PAI → hPAI → HBAR (`bridge/DESIGN.md`).
 
 ## Ledger line (one HCS message per earn or spend)
 ```json
@@ -70,9 +85,9 @@ AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/sweep.ts --execute   #
 ## Tests
 | Test | Result (2026-12-03) |
 |---|---|
-| `npx tsx --test test/*.test.ts`: policy and guarded signer, offline, signing real Hedera transfers with a throwaway key; SaucerSwap ABI (equal to `cast calldata`), the swap guard (a tamper case per field), math, decision, and the swap sequence with fake signers | 17/17 (+3 live skipped) |
+| `npx tsx --test test/*.test.ts`: policy and guarded signer, offline, signing real Hedera transfers with a throwaway key; SaucerSwap ABI (equal to `cast calldata`), the swap guard (a tamper case per field), math, decision, and the swap sequence with fake signers; the Base rail (offers, ledger mapping, and the guarded EIP-3009 signer driven by the real x402 EVM client, with the signature verified) | 23/23 (+3 live skipped) |
 | `LIVE=1 npx tsx --test test/saucer.live.test.ts`: read-only on Hedera testnet (getPool with the WHBAR token, a QuoterV2 quote through our path, tick spacing, fees) | 3/3 |
-| `test/run/agent-signerd.sh`: the real daemon under `run-with-key`, attacked | 11/11. Covers: an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap and a ledger write without a topic; the key absent from output, state and the process environment |
+| `test/run/agent-signerd.sh`: the real daemon under `run-with-key`, attacked | 17/17. Hedera: an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap and a ledger write without a topic. Base: an in-policy USDC payment signed as EIP-3009 from the agent; refusals for over-cap, self-payment, another token and a Permit2 request. The key is absent from output, state and the process environment |
 | `vault/.venv/bin/python -m pytest test/vault -q`: `signd` and `agentsign` | 10/10 |
 
 Built from the BlockyDevs x402 workshop's reference (`wad2026-x402-workshop`, Apache-2.0, read, not copied) and `@x402/*` 2.16.0. The difference: spend caps live in the process holding the key, not in the agent.

@@ -20,6 +20,8 @@ import { fileURLToPath } from "node:url";
 import { x402Client } from "@x402/core/client";
 import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from "@x402/core/http";
 import { ExactHederaScheme } from "@x402/hedera/exact/client";
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+import { privateKeyToAccount } from "viem/accounts";
 import {
     AccountAllowanceApproveTransaction,
     AccountId,
@@ -36,7 +38,7 @@ import { quoteExactInput } from "./saucer/rpc.js";
 import { SwapPolicy } from "./saucer/swap.js";
 import { executeSwap } from "./saucer/execute.js";
 import { SAUCER_TESTNET } from "./saucer/config.js";
-import { guardedSigner, readKeyFromVaultPipe, resolveAccountId } from "./keyed.js";
+import { guardedEvmSigner, guardedSigner, readKeyFromVaultPipe, resolveAccountId } from "./keyed.js";
 import { SpendPolicy } from "./policy.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -87,6 +89,29 @@ const swapPolicy =
           )
         : undefined;
 const x402 = new x402Client().register("hedera:*", new ExactHederaScheme(signer));
+// Base rail (policy.base): USDC on Base Sepolia, its own caps and spend file. Off unless policy.base is present.
+// The same secp256k1 key is the agent's EVM address on every chain; the account must match AGENT_ADDRESS.
+const base = cfg.base;
+let basePolicy: SpendPolicy | undefined;
+if (base) {
+    const account = privateKeyToAccount(`0x${key.toStringRaw()}`);
+    if (account.address.toLowerCase() !== evm.toLowerCase()) throw new Error(`vault key is ${account.address}, not AGENT_ADDRESS ${evm}`);
+    basePolicy = new SpendPolicy(
+        {
+            network: base.network,
+            assets: base.assets.map((a: string) => a.toLowerCase()),
+            maxPerPayment: BigInt(base.maxPerPayment),
+            maxPerDay: BigInt(base.maxPerDay),
+            allowPayTo: base.allowPayTo?.map((a: string) => a.toLowerCase()),
+            denyPayTo: [...(base.denyPayTo ?? []), evm].map((a: string) => a.toLowerCase()), // paying itself is not revenue
+        },
+        join(STATE, "spend-base.jsonl"),
+    );
+    const evmSigner = guardedEvmSigner(account.address, (td) => account.signTypedData(td as any), basePolicy, { maxValiditySec: Number(base.maxValiditySec ?? 600) }, (r) =>
+        console.log(`signed x402 payment ${r.amount} ${r.asset} on ${base.network} -> ${r.payTo} (${r.tx})`),
+    );
+    x402.register(base.network, new ExactEvmScheme(evmSigner));
+}
 const hedera = (cfg.network === "hedera:mainnet" ? Client.forMainnet() : Client.forTestnet()).setOperator(
     AccountId.fromString(accountId),
     key,
@@ -108,7 +133,7 @@ const srv = createServer(async (req, res) => {
     try {
         if (req.method === "GET" && req.url === "/status") {
             return send(res, 200, {
-                accountId, evm, network: cfg.network, topicId,
+                accountId, evm, network: cfg.network, topicId, base: basePolicy ? { network: base.network, spent24h: basePolicy.spentLast24h(base.assets[0].toLowerCase()).toString(), maxPerPayment: base.maxPerPayment, maxPerDay: base.maxPerDay } : undefined,
                 spent24h: policy.spentLast24h("0.0.0").toString(),
                 maxPerPayment: cfg.maxPerPayment, maxPerDay: cfg.maxPerDay,
             });
@@ -118,7 +143,8 @@ const srv = createServer(async (req, res) => {
         if (req.url === "/x402/pay") {
             const pr = decodePaymentRequiredHeader(String(b.paymentRequired ?? ""));
             const payload = await x402.createPaymentPayload(pr); // the guarded signer enforces policy inside
-            return send(res, 200, { paymentSignature: encodePaymentSignatureHeader(payload) });
+            const a = payload.accepted; // the rail the client chose, as signed: the buyer books this, not accepts[0]
+            return send(res, 200, { paymentSignature: encodePaymentSignatureHeader(payload), accepted: { network: a.network, asset: a.asset, amount: a.amount, payTo: a.payTo } });
         }
         if (req.url === "/hcs/submit") {
             if (!topicId) return send(res, 409, { error: "no ledger topic configured" });

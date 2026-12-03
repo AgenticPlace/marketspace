@@ -1,0 +1,34 @@
+✔ policy: caps, network, asset, payees (4.582867ms)
+✔ policy: the daily cap survives a restart (1.951305ms)
+✔ guarded signer: signs within policy, and the signed bytes move exactly the asked amount (202.16933ms)
+✔ guarded signer: refuses before signing when policy says no (4.026985ms)
+✔ guarded signer: a reserved spend counts even if the payment never settles (55.656869ms)
+✔ offers: Hedera first, then Base USDC with the EIP-712 domain; Base off means Hedera only (2.882849ms)
+✔ offers: x402's EVM server passes our AssetAmount through unchanged (0.506669ms)
+✔ ledger: the rail is the network the facilitator settled on (0.367286ms)
+✔ guard: an in-policy Base payment is signed by the agent, recorded, and verifies as EIP-3009 (63.794579ms)
+✔ guard: refuses over the per-payment cap, past the daily cap, another asset, another chain, and paying itself (13.585024ms)
+✔ guard: refuses typed data that isn't a TransferWithAuthorization from the agent, or that lives too long (4.154286ms)
+﹣ live: getPool finds SAUCE/WHBAR with the WHBAR token, not the wrapper contract (1.558962ms) # SKIP
+﹣ live: QuoterV2 quotes 1 HBAR -> SAUCE through our path encoding (0.177165ms) # SKIP
+﹣ live: tick spacing 60, fees and the exchange rate read as documented (0.14797ms) # SKIP
+✔ abi: path, quote, exactInput, unwrap, multicall equal cast calldata (7.890501ms)
+✔ abi: pool creation, mint (negative int24 ticks), getPool, tick spacing equal cast calldata (1.088221ms)
+✔ abi: decoders read back what cast wrote (2.673272ms)
+✔ guard: accepts exactly the policy swap (1.361307ms)
+✔ guard: refuses every tampered field (2.71433ms)
+✔ math: isqrt, sqrtPriceX96, fee conversion, ticks (1.195804ms)
+✔ decide: hold at or above the floor; hold with no liquidity (0.819221ms)
+✔ decide: below the floor, swap enough to reach the target, rounded up (0.27984ms)
+✔ decide: capped by maxSwap and by the balance; dust holds (0.494376ms)
+✔ swap: own quote sets the floor; approves exactly amountIn; the signed bytes pass the guard (2.979492ms)
+✔ swap: caps refuse before any quote; a zero quote refuses before any approval (1.178982ms)
+✔ swap: the spend is reserved before execution (a lost reply still counts) (0.557005ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 2207.125445

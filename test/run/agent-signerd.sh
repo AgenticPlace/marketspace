@@ -32,6 +32,20 @@ C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pr 1000 0.0.5005 hedera
 C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pr 1000 0.0.6006 hedera:mainnet)\"}" | grep -qi "network\|no.*scheme\|not.*support" && ok PASS "mainnet terms: refused" || ok FAIL "mainnet payment"
 for i in 1 2 3 4 5; do C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pr 99000000 0.0.6006 hedera:testnet)\"}" > "$W/last.json"; done
 grep -q "daily cap" "$W/last.json" && ok PASS "daily cap (5 HBAR) stops a burst of payments" || ok FAIL "daily cap: $(cat $W/last.json)"
+# Base rail (USDC on Base Sepolia, EIP-3009), 2026-12-03
+USDC=0x036CbD53842c5426634e7929541eC2318f3dCF7e; SELLER=0x1111111111111111111111111111111111111111
+ME=$(C http://x/status | python3 -c 'import sys,json;print(json.load(sys.stdin)["evm"])')
+pb() { python3 -c 'import base64,json,sys;x={"name":"USDC","version":"2"};x.update(json.loads(sys.argv[4]) if len(sys.argv)>4 else {});print(base64.b64encode(json.dumps({"x402Version":2,"resource":{"url":"https://shop.example/data"},"accepts":[{"scheme":"exact","network":"eip155:84532","amount":sys.argv[1],"asset":sys.argv[3],"payTo":sys.argv[2],"maxTimeoutSeconds":180,"extra":x}]}).encode()).decode())' "$@"; }
+C http://x/status | grep -q '"base":{"network":"eip155:84532"' && ok PASS "status reports the Base rail and its caps" || ok FAIL "base status"
+R=$(C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 50000 $SELLER $USDC)\"}")
+python3 - "$R" "$ME" <<'PY' && ok PASS "Base: in-policy USDC payment signed as EIP-3009 from the agent" || ok FAIL "base payment: $R"
+import sys,json,base64; d=json.loads(sys.argv[1]); p=json.loads(base64.b64decode(d["paymentSignature"])); a=p["payload"]["authorization"]
+assert p["accepted"]["network"]=="eip155:84532" and a["value"]=="50000" and a["from"].lower()==sys.argv[2].lower() and d["accepted"]["network"]=="eip155:84532"
+PY
+C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 250001 $SELLER $USDC)\"}" | grep -q "per-payment" && ok PASS "Base: over the per-payment cap: refused" || ok FAIL "base over-cap"
+C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 1000 $ME $USDC)\"}" | grep -q "denied" && ok PASS "Base: paying itself: refused" || ok FAIL "base self-payment"
+C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 1000 $SELLER 0x0000000000000000000000000000000000000bad)\"}" | grep -q "not allowed" && ok PASS "Base: another token: refused" || ok FAIL "base other asset"
+C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 1000 $SELLER $USDC '{"assetTransferMethod":"permit2"}')\"}" | grep -q "refusing to sign PermitWitnessTransferFrom" && ok PASS "Base: a Permit2 signature request: refused" || ok FAIL "base permit2"
 C -X POST http://x/hcs/submit -d '{"line":{"kind":"earn"}}' | grep -q "no ledger topic" && ok PASS "ledger write without a configured topic: refused" || ok FAIL "hcs submit"
 C -X POST http://x/nope -d '{}' | grep -q "not found" && ok PASS "unknown route: 404" || ok FAIL "unknown route"
 grep -rqi -- "$K" "$W/out.txt" "$W/state" && ok FAIL "the key appears in daemon output or state" || ok PASS "the key appears nowhere in daemon output or state"

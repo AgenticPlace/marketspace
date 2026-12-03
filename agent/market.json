@@ -1,8 +1,19 @@
 {
-  "_comment": "What the agent sells. Prices in tinybars (1 HBAR = 100000000).",
+  "_comment": "What the agent sells. Hedera prices in tinybars (1 HBAR = 100000000). Base prices in USDC units (6 dp: 10000 = $0.01). Facilitators: the first that supports a network settles it.",
   "agent": "agent-8004",
   "prices": {
     "signal": "5000000",
     "research": "20000000"
-  }
+  },
+  "base": {
+    "enabled": true,
+    "prices": {
+      "signal": "10000",
+      "research": "50000"
+    }
+  },
+  "facilitators": [
+    "https://api.testnet.blocky402.com",
+    "https://x402.org/facilitator"
+  ]
 }
