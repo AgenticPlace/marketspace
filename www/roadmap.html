@@ -85,7 +85,7 @@ details>div p:first-child{margin-top:0}
     <a class="crumb" href="faq.html">← FAQ &amp; doc summary</a>
     <h1>Roadmap: TODO to submission</h1>
     <p class="sub">Generated from <a href="../docs/ROADMAP.md">docs/ROADMAP.md</a> · <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
-    <div class="stats"><div class="kpis"><div><b>58%</b><span>of roadmap items done</span></div><div><b>63</b><span>done and verified</span></div><div><b>46</b><span>open</span></div><div><b>24</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="12 of 16 done"><span style="width:75%"></span></span><span class="num">12/16</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="15 of 26 done"><span style="width:58%"></span></span><span class="num">15/26</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="23 of 48 done"><span style="width:48%"></span></span><span class="num">23/48</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 9 done"><span style="width:33%"></span></span><span class="num">3/9</span></li></ul></div>
+    <div class="stats"><div class="kpis"><div><b>59%</b><span>of roadmap items done</span></div><div><b>66</b><span>done and verified</span></div><div><b>45</b><span>open</span></div><div><b>24</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="13 of 17 done"><span style="width:76%"></span></span><span class="num">13/17</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="17 of 27 done"><span style="width:63%"></span></span><span class="num">17/27</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="23 of 48 done"><span style="width:48%"></span></span><span class="num">23/48</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 9 done"><span style="width:33%"></span></span><span class="num">3/9</span></li></ul></div>
     <div class="tools" role="toolbar" aria-label="Filter roadmap items">
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="open" aria-pressed="false">Open</button>
@@ -124,50 +124,47 @@ details>div p:first-child{margin-top:0}
 <li>An item names the proof that closes it, and is ticked only with that proof (a tx id, a test count or a URL).
 </li></ul>
 <h2 id="status-at-a-glance">Status at a glance</h2>
+<p>Updated 2026-12-03 evening. Every on-chain claim is re-checked live in <a href="../docs/TESTNET_PROOF.md">TESTNET_PROOF.md</a>. What the operator must do, step by step: <a href="../operator_todo.md">operator_todo.md</a>.</p>
 <div class="table"><table><thead><tr><th>Area</th><th>State</th><th>Evidence</th><th>Next step</th></tr></thead><tbody>
-<tr><td>iNFT4 contracts (pre-existing)</td><td>✅ tested, rehearsed</td><td>core 280/280, hostile 114/114 + 20/20</td><td><span class="lock" title="needs your explicit OK">🔒</span> deploy on Hedera testnet (1.2)</td></tr>
-<tr><td>Agent runtime (x402 + HCS), HBAR + Base USDC rails</td><td>✅ built offline</td><td>agent 23/23, signerd 17/17</td><td>fund, then run live (2.1)</td></tr>
-<tr><td>Bridge (DrawbridgeV2 + lanes + CreditWell)</td><td>✅ tested, rehearsed, attacked</td><td>56/56 incl. H11–H14, fork rehearsals</td><td><span class="lock" title="needs your explicit OK">🔒</span> Create3d + deploy on 3 chains (3.3)</td></tr>
-<tr><td>hPAI (HTS on Hedera)</td><td>✅ built against a mock 0x167</td><td>10/10, fork rehearsal</td><td><span class="lock" title="needs your explicit OK">🔒</span> deploy + <code>init()</code> on Hedera (3.3)</td></tr>
-<tr><td>SaucerSwap pool + swap tool</td><td>✅ built, dry-run</td><td>agent 17 + 3 live</td><td><span class="lock" title="needs your explicit OK">🔒</span> create the pool, one real swap (2.6)</td></tr>
-<tr><td>ENS (ENSv2 Sepolia)</td><td>🟡 tooling ready, dry-run</td><td>selftest + live check</td><td><span class="lock" title="needs your explicit OK">🔒</span> register <code>agenticplace.eth</code> (3.1)</td></tr>
-<tr><td>Uniswap v4 hook</td><td>🟡 tested, not deployed</td><td>24/24</td><td>decide the hook chain, then deploy (3.2)</td></tr>
-<tr><td><code>/markets/</code> page</td><td>🟡 built, placeholders</td><td>static, zero-dep</td><td>fill config, <span class="lock" title="needs your explicit OK">🔒</span> upload (3.4)</td></tr>
-<tr><td>Submission (README, video, form)</td><td>⬜ not started</td><td>—</td><td>Phase 4</td></tr>
+<tr><td>agent-8004 on Hedera testnet</td><td>✅ live: 0.0.11711769, 974.83 HBAR, ledger topic 0.0.11711903</td><td>TESTNET_PROOF.md</td><td>ERC-8004 register (1.3)</td></tr>
+<tr><td>iNFT4 suite + Create3d + ERC-6551</td><td>✅ <strong>deployed on 296</strong>, source-verified on Sourcify; bankon.eth holds every role</td><td><code>hedera/deployments/296.json</code></td><td><span class="lock" title="needs your explicit OK">🔒</span> OK for <code>hedera/agentmint.py mint --broadcast</code> (agent-8004 mints its own iNFT, ≈0.032 HBAR fee; dry run passes)</td></tr>
+<tr><td>Agent runtime (x402 + HCS), HBAR + Base USDC rails</td><td>✅ runs against the live chain (read-only check 8/8)</td><td><code>test/logs/2026-12-03/agent-server-live.log</code></td><td><span class="lock" title="needs your explicit OK">🔒</span> host it publicly (2.1)</td></tr>
+<tr><td>ERC-8004 registration</td><td>✅ signerd routes, CLI, <code>www/register.html</code>; refusals checked live</td><td><code>signerd-erc8004-live-refusals.log</code></td><td><span class="lock" title="needs your explicit OK">🔒</span> <code>erc8004-register.ts --send</code> (1.3)</td></tr>
+<tr><td>agent-8004's own deploy lane</td><td>✅ <code>hedera/agentdeploy.py</code>, 17/17 guards, fork broadcast</td><td><code>agentdeploy-guards.log</code></td><td>use as needed</td></tr>
+<tr><td>Bridge (DrawbridgeV2 + lanes + CreditWell)</td><td>✅ tested, rehearsed, attacked</td><td>56/56 incl. H11–H14</td><td><span class="lock" title="needs your explicit OK">🔒</span> Base Sepolia / 0G funds, then deploy (3.3)</td></tr>
+<tr><td>hPAI (HTS on Hedera)</td><td>✅ built against a mock 0x167</td><td>10/10, fork rehearsal</td><td><span class="lock" title="needs your explicit OK">🔒</span> deploy + <code>init()</code> (3.3)</td></tr>
+<tr><td>SaucerSwap pool + swap tool</td><td>✅ built, dry-run</td><td>agent tests + live quotes</td><td><span class="lock" title="needs your explicit OK">🔒</span> pool + one real swap after hPAI (2.6)</td></tr>
+<tr><td>ENS (ENSv2 Sepolia)</td><td>🟡 check + <code>parent</code>/<code>agent</code> simulate; agent file filled; EOA consent signed</td><td><code>ens-sepolia-simulate.log</code></td><td>Sepolia ETH, then <span class="lock" title="needs your explicit OK">🔒</span> register (3.1)</td></tr>
+<tr><td>Uniswap v4 hook</td><td>🟡 tested, not deployed</td><td>24/24</td><td>decide the hook chain (3.2)</td></tr>
+<tr><td><code>/markets/</code> page</td><td>🟡 contracts filled, checked in Chrome</td><td><code>markets-live-check.log</code></td><td><span class="lock" title="needs your explicit OK">🔒</span> upload (3.4)</td></tr>
+<tr><td>Submission (README, video, form)</td><td>🟡 README sections in place</td><td>README</td><td>Phase 4</td></tr>
 </tbody></table></div>
 <h2 id="blocked-on-you-op">Blocked on you (OP)</h2>
+<p>All of it, with commands and links, in <a href="../operator_todo.md">operator_todo.md</a>. In short:</p>
 <ol>
-<li><strong>Testnet HBAR</strong> at <code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code> (portal.hedera.com/faucet). It blocks everything on Hedera. Budget: see <a href="#funding">Funding</a>.
+<li>~~Testnet HBAR~~ done: 998.96 HBAR received 2026-12-03.
 </li>
-<li><strong>Base Sepolia ETH</strong> (gas) and <strong>Circle testnet USDC</strong> for the Base rail and the bridge, plus <strong>0G Galileo gas</strong> for the 0G branch.
+<li><strong>OK to send the ERC-8004 registration</strong> (agent-8004's key, ≤ 2.6 HBAR), or run the two commands yourself.
 </li>
-<li><strong>Sepolia ETH</strong> for the ENS registration.
+<li><strong>OK to mint agent-8004's iNFT</strong> with <code>hedera/agentmint.py mint --broadcast</code>. <code>Agency.createAgency</code> has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: <code>test/logs/2026-12-03/agentmint-dryrun.log</code>.
 </li>
-<li><strong>Decisions:</strong> the Uniswap hook chain (3.2); who deploys the bridge, the agent key or the operator key (3.3); <code>RoyalT.CROWN</code> before any mainnet step.
+<li><strong>Sepolia ETH</strong> for agent-8004 <code>0x8004…dc9f0</code> (the ENS operator on testnet).
 </li>
-<li class="needs-ok"><strong>Approvals</strong>, one at a time, as each <span class="lock" title="needs your explicit OK">🔒</span> step comes up.
+<li><strong>Base Sepolia ETH + Circle USDC</strong>, <strong>0G Galileo gas</strong>: the Base rail and the bridge.
+</li>
+<li><strong>Decisions:</strong> the Uniswap hook chain (3.2); who deploys the bridge (3.3); <code>RoyalT.CROWN</code> before any mainnet step.
+</li>
+<li><strong>Uploads and hosting:</strong> <code>/markets/</code> and <code>www/</code> to agenticplace.pythai.net; the agent's public host.
+</li>
+<li><strong>Submission:</strong> the video in your own voice, the Uniswap feedback form, the ETHGlobal form.
 </li></ol>
 <h2 id="next-up-claude-no-approval-needed">Next up (Claude, no approval needed)</h2>
 <ol>
-<li>~~Base rail in the seller and signer~~ done (2.5).
+<li>~~Everything in the earlier list~~ done (see the phases).
 </li>
-<li>~~A2A agent card, MCP endpoint, announcement~~ done (2.2, 2.3).
+<li>~~Keyless server against the live chain~~ done 2026-12-03 (8/8, read-only).
 </li>
-<li>~~Bridge hostile scenarios H11–H14~~ done (3.3).
-</li>
-<li>~~ERC-8004 registration file, deploy-independent config rows~~ done (1.3).
-</li>
-<li>~~README "Decision logic" and "Economic model" drafts~~ done; the live ledger table is added at 2.1.
-</li>
-<li>~~Inference cost line and adaptive price~~ done (2.4).
-</li>
-<li>~~The signerd bridge policy~~ done (3.3).
-</li>
-<li>~~The <code>/markets/</code> crossings view~~ done (3.3).
-</li>
-<li>~~The video script, <code>AI_ATTRIBUTION.md</code> per file, the test results table, the README's pool sentence and contract-line links~~ done (3.2, 4).
-</li>
-<li><strong>Waiting on you:</strong> testnet HBAR for <code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code> (about 350); Base Sepolia ETH and USDC; Sepolia ETH; the hook chain; then the deploy OKs. Everything left on the critical path needs one of these.
+<li>After each operator step: record it in <code>testnet/proof.json</code>, fill the config/ENS values it unlocks, update the docs.
 </li></ol>
 <h2 id="critical-path">Critical path</h2>
 <pre><code>fund agent (OP) ─► iNFT4 on 296 ─► ERC-8004 register + bind iNFT ─► ERC-6551 account ─────────────┐
@@ -237,9 +234,11 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> <code>IdentityRegistry.register(agentURI)</code> on 296 at <code>0x8004a818…bd9e</code>: start signerd under the vault, then <code>erc8004-register.ts --send</code> (C→OP). <strong>Proof:</strong> the <code>agentId</code> from the event, <code>hedera/deployments/296-erc8004.json</code>, shown live on <code>www/register.html</code>
 </li>
-<li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Mint the agent's iNFT_7857 token and <code>bindAgentId(tokenId, agentId)</code> (C→OP). <strong>Proof:</strong> tokenId, tx
+<li class="task done"><span class="box" aria-hidden="true">✓</span><code>hedera/agentmint.py</code> (C), 2026-12-03: agent-8004 mints its own OPEN iNFT_7857 through <code>Agency.createAgency</code> (no role check; φ fee 3,236,066 tinybar to bankon.eth), <code>releaseAgent</code>, then <code>ERC6551Registry.createAccount</code>, then <code>bindAgentId</code> once the ERC-8004 id exists. contentRoot = keccak of the ERC-8004 registration file. Live dry run: simulation returns agency #1, token #1; 810,945 gas. <strong>Proof:</strong> <code>test/logs/2026-12-03/agentmint-dryrun.log</code>
 </li>
-<li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Create the ERC-6551 account for the token through the registry (C→OP). <strong>Proof:</strong> the account address has code
+<li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> <code>agentmint.py mint --broadcast</code>, then <code>bind --broadcast</code> after ERC-8004 (C→OP, needs an explicit OK). <strong>Proof:</strong> tokenId, TBA, txs in <code>hedera/deployments/296-agent-inft.json</code> and <code>testnet/proof.json</code>
+</li>
+<li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Create the ERC-6551 account for the token through the registry (C→OP): step 3 of <code>agentmint.py mint --broadcast</code>. <strong>Proof:</strong> the account address has code
 </li>
 <li class="task open"><span class="box" aria-hidden="true"></span>Fill the <code>markets/config.json</code> agent fields: agentId, tokenId, hederaAccount, tba (C)
 </li></ul>
@@ -250,7 +249,9 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task done needs-ok op"><span class="box" aria-hidden="true">✓</span><span class="lock" title="needs your explicit OK">🔒</span> <code>POST /hcs/create-topic</code> made the ledger topic <strong>0.0.11711903</strong>: submit key = the agent's, no admin key (nobody can delete the books), auto-renew paid by the agent. It was the agent's first transaction, so it also <strong>completed the hollow account</strong> (key now ECDSA_SECP256K1). Line #1 books its own 0.408 HBAR fee (C→OP, OK given 2026-12-03). <strong>Proof:</strong> <code>test/logs/2026-12-03/agent-ledger-topic.log</code>, <code>markets/config.json</code>
 </li>
-<li class="task open"><span class="box" aria-hidden="true"></span>Start <code>agent/src/server.ts</code>; a self-test buy goes to a second test account and isn't counted as revenue (C). <strong>Proof:</strong> one settled x402 payment through Blocky402 plus one HCS line
+<li class="task done"><span class="box" aria-hidden="true">✓</span><code>agent/src/server.ts</code> against the live chain with a read-only stand-in signer (<code>test/run/agent-server-live.sh</code>, 2026-12-03): the live balance gives normal prices; the 402 pays 0.0.11711769 (0.05 HBAR) or the agent's Base address ($0.01); A2A card, ERC-8004 file, MCP <code>tools/list</code>, A2A <code>SendMessage</code> all answer; a forged payment is refused. Nothing signed or booked (C). <strong>Proof:</strong> <code>test/logs/2026-12-03/agent-server-live.log</code> 8/8
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span>Start <code>agent/src/server.ts</code>; a self-test buy goes to a second test account and isn't counted as revenue (C, needs a second testnet account: creating it needs the operator's OK). <strong>Proof:</strong> one settled x402 payment through Blocky402 plus one HCS line
 </li>
 <li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Host it publicly: A) the VPS under systemd with TLS, or B) a tunnel for the demo (C→OP). <strong>Proof:</strong> a public URL that returns <code>402</code> with <code>payment-required</code>
 </li>
@@ -262,7 +263,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>A minimal MCP endpoint (<code>POST /mcp</code>, tools <code>signal</code> and <code>research</code>, paid per the x402 MCP transport; no SDK dependency) (C). <strong>Proof:</strong> <code>test/front-doors.test.ts</code>; an MCP client listing the tools live is checked in 2.1
 </li>
-<li class="task open"><span class="box" aria-hidden="true"></span>Fill the ENS JSON endpoints, <code>mcp</code> and <code>a2a</code> (C)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Fill the ENS JSON endpoints, <code>mcp</code> and <code>a2a</code> (C), 2026-12-03: the planned host, the same as in the ERC-8004 file
 </li></ul>
 <h3 id="23-revenue-from-third-parties-required-self-payments-dont-count">2.3 Revenue from third parties (required: self-payments don't count)</h3>
 <ul>

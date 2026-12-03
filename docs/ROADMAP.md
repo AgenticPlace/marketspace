@@ -20,36 +20,38 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 ---
 
 ## Status at a glance
+Updated 2026-12-03 evening. Every on-chain claim is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md). What the operator must do, step by step: [operator_todo.md](../operator_todo.md).
+
 | Area | State | Evidence | Next step |
 |---|---|---|---|
-| iNFT4 contracts (pre-existing) | ✅ tested, rehearsed | core 280/280, hostile 114/114 + 20/20 | 🔒 deploy on Hedera testnet (1.2) |
-| Agent runtime (x402 + HCS), HBAR + Base USDC rails | ✅ built offline | agent 23/23, signerd 17/17 | fund, then run live (2.1) |
-| Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ tested, rehearsed, attacked | 56/56 incl. H11–H14, fork rehearsals | 🔒 Create3d + deploy on 3 chains (3.3) |
-| hPAI (HTS on Hedera) | ✅ built against a mock 0x167 | 10/10, fork rehearsal | 🔒 deploy + `init()` on Hedera (3.3) |
-| SaucerSwap pool + swap tool | ✅ built, dry-run | agent 17 + 3 live | 🔒 create the pool, one real swap (2.6) |
-| ENS (ENSv2 Sepolia) | 🟡 tooling ready, dry-run | selftest + live check | 🔒 register `agenticplace.eth` (3.1) |
-| Uniswap v4 hook | 🟡 tested, not deployed | 24/24 | decide the hook chain, then deploy (3.2) |
-| `/markets/` page | 🟡 built, placeholders | static, zero-dep | fill config, 🔒 upload (3.4) |
-| Submission (README, video, form) | ⬜ not started | — | Phase 4 |
+| agent-8004 on Hedera testnet | ✅ live: 0.0.11711769, 974.83 HBAR, ledger topic 0.0.11711903 | TESTNET_PROOF.md | ERC-8004 register (1.3) |
+| iNFT4 suite + Create3d + ERC-6551 | ✅ **deployed on 296**, source-verified on Sourcify; bankon.eth holds every role | `hedera/deployments/296.json` | 🔒 OK for `hedera/agentmint.py mint --broadcast` (agent-8004 mints its own iNFT, ≈0.032 HBAR fee; dry run passes) |
+| Agent runtime (x402 + HCS), HBAR + Base USDC rails | ✅ runs against the live chain (read-only check 8/8) | `test/logs/2026-12-03/agent-server-live.log` | 🔒 host it publicly (2.1) |
+| ERC-8004 registration | ✅ signerd routes, CLI, `www/register.html`; refusals checked live | `signerd-erc8004-live-refusals.log` | 🔒 `erc8004-register.ts --send` (1.3) |
+| agent-8004's own deploy lane | ✅ `hedera/agentdeploy.py`, 17/17 guards, fork broadcast | `agentdeploy-guards.log` | use as needed |
+| Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ tested, rehearsed, attacked | 56/56 incl. H11–H14 | 🔒 Base Sepolia / 0G funds, then deploy (3.3) |
+| hPAI (HTS on Hedera) | ✅ built against a mock 0x167 | 10/10, fork rehearsal | 🔒 deploy + `init()` (3.3) |
+| SaucerSwap pool + swap tool | ✅ built, dry-run | agent tests + live quotes | 🔒 pool + one real swap after hPAI (2.6) |
+| ENS (ENSv2 Sepolia) | 🟡 check + `parent`/`agent` simulate; agent file filled; EOA consent signed | `ens-sepolia-simulate.log` | Sepolia ETH, then 🔒 register (3.1) |
+| Uniswap v4 hook | 🟡 tested, not deployed | 24/24 | decide the hook chain (3.2) |
+| `/markets/` page | 🟡 contracts filled, checked in Chrome | `markets-live-check.log` | 🔒 upload (3.4) |
+| Submission (README, video, form) | 🟡 README sections in place | README | Phase 4 |
 
 ## Blocked on you (OP)
-1. **Testnet HBAR** at `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` (portal.hedera.com/faucet). It blocks everything on Hedera. Budget: see [Funding](#funding).
-2. **Base Sepolia ETH** (gas) and **Circle testnet USDC** for the Base rail and the bridge, plus **0G Galileo gas** for the 0G branch.
-3. **Sepolia ETH** for the ENS registration.
-4. **Decisions:** the Uniswap hook chain (3.2); who deploys the bridge, the agent key or the operator key (3.3); `RoyalT.CROWN` before any mainnet step.
-5. **Approvals**, one at a time, as each 🔒 step comes up.
+All of it, with commands and links, in [operator_todo.md](../operator_todo.md). In short:
+1. ~~Testnet HBAR~~ done: 998.96 HBAR received 2026-12-03.
+2. **OK to send the ERC-8004 registration** (agent-8004's key, ≤ 2.6 HBAR), or run the two commands yourself.
+3. **OK to mint agent-8004's iNFT** with `hedera/agentmint.py mint --broadcast`. `Agency.createAgency` has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: `test/logs/2026-12-03/agentmint-dryrun.log`.
+4. **Sepolia ETH** for agent-8004 `0x8004…dc9f0` (the ENS operator on testnet).
+5. **Base Sepolia ETH + Circle USDC**, **0G Galileo gas**: the Base rail and the bridge.
+6. **Decisions:** the Uniswap hook chain (3.2); who deploys the bridge (3.3); `RoyalT.CROWN` before any mainnet step.
+7. **Uploads and hosting:** `/markets/` and `www/` to agenticplace.pythai.net; the agent's public host.
+8. **Submission:** the video in your own voice, the Uniswap feedback form, the ETHGlobal form.
 
 ## Next up (Claude, no approval needed)
-1. ~~Base rail in the seller and signer~~ done (2.5).
-2. ~~A2A agent card, MCP endpoint, announcement~~ done (2.2, 2.3).
-3. ~~Bridge hostile scenarios H11–H14~~ done (3.3).
-4. ~~ERC-8004 registration file, deploy-independent config rows~~ done (1.3).
-5. ~~README "Decision logic" and "Economic model" drafts~~ done; the live ledger table is added at 2.1.
-6. ~~Inference cost line and adaptive price~~ done (2.4).
-7. ~~The signerd bridge policy~~ done (3.3).
-8. ~~The `/markets/` crossings view~~ done (3.3).
-9. ~~The video script, `AI_ATTRIBUTION.md` per file, the test results table, the README's pool sentence and contract-line links~~ done (3.2, 4).
-10. **Waiting on you:** testnet HBAR for `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` (about 350); Base Sepolia ETH and USDC; Sepolia ETH; the hook chain; then the deploy OKs. Everything left on the critical path needs one of these.
+1. ~~Everything in the earlier list~~ done (see the phases).
+2. ~~Keyless server against the live chain~~ done 2026-12-03 (8/8, read-only).
+3. After each operator step: record it in `testnet/proof.json`, fill the config/ENS values it unlocks, update the docs.
 
 ---
 
@@ -104,8 +106,9 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] ERC-8004 registration file (`registration-v1`: web, A2A, MCP, ENS, wallets; `x402Support`), generated by `agent/src/tools/registration.ts`, served at `/.well-known/agent-registration.json`, agentURI as an on-chain `data:` URI (C). **Proof:** `test/registration.test.ts`. The host is filled in at 2.1
 - [x] Registration path built (C), 2026-12-03: signerd `POST /erc8004/register` and `/erc8004/set-uri` (only a `data:` registration-v1 file naming agent-8004's wallet on 296, ≤ 8 KB; one identity; owned agentId only; gas ≤ 3M; calldata decoded back first: `agent/src/erc8004.ts`), the CLI `agent/src/tools/erc8004-register.ts` (dry run by default; `--send` registers, reads the agentId, then `setAgentURI` so the file names its own registration, and writes the proof entries), and the page **`www/register.html`**: live status from the registry, the exact file and cost, the command, and a wallet path for other teams' agents. Dry run live: 1,537-byte URI, 1.44M gas, ≤ 2.6 HBAR. **Proof:** `agent/test/www-register.test.ts` 7/7 (page = agent/src, guards refuse every forged URI and call tried), `test/logs/2026-12-03/erc8004-register-dryrun.log`
 - [ ] 🔒 `IdentityRegistry.register(agentURI)` on 296 at `0x8004a818…bd9e`: start signerd under the vault, then `erc8004-register.ts --send` (C→OP). **Proof:** the `agentId` from the event, `hedera/deployments/296-erc8004.json`, shown live on `www/register.html`
-- [ ] 🔒 Mint the agent's iNFT_7857 token and `bindAgentId(tokenId, agentId)` (C→OP). **Proof:** tokenId, tx
-- [ ] 🔒 Create the ERC-6551 account for the token through the registry (C→OP). **Proof:** the account address has code
+- [x] `hedera/agentmint.py` (C), 2026-12-03: agent-8004 mints its own OPEN iNFT_7857 through `Agency.createAgency` (no role check; φ fee 3,236,066 tinybar to bankon.eth), `releaseAgent`, then `ERC6551Registry.createAccount`, then `bindAgentId` once the ERC-8004 id exists. contentRoot = keccak of the ERC-8004 registration file. Live dry run: simulation returns agency #1, token #1; 810,945 gas. **Proof:** `test/logs/2026-12-03/agentmint-dryrun.log`
+- [ ] 🔒 `agentmint.py mint --broadcast`, then `bind --broadcast` after ERC-8004 (C→OP, needs an explicit OK). **Proof:** tokenId, TBA, txs in `hedera/deployments/296-agent-inft.json` and `testnet/proof.json`
+- [ ] 🔒 Create the ERC-6551 account for the token through the registry (C→OP): step 3 of `agentmint.py mint --broadcast`. **Proof:** the account address has code
 - [ ] Fill the `markets/config.json` agent fields: agentId, tokenId, hederaAccount, tba (C)
 
 ---
@@ -114,14 +117,15 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 ### 2.1 Run it
 - [x] `agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts`, with `AGENT_ACCOUNT_ID=0.0.11711769` (C). Done 2026-12-03
 - [x] 🔒 `POST /hcs/create-topic` made the ledger topic **0.0.11711903**: submit key = the agent's, no admin key (nobody can delete the books), auto-renew paid by the agent. It was the agent's first transaction, so it also **completed the hollow account** (key now ECDSA_SECP256K1). Line #1 books its own 0.408 HBAR fee (C→OP, OK given 2026-12-03). **Proof:** `test/logs/2026-12-03/agent-ledger-topic.log`, `markets/config.json`
-- [ ] Start `agent/src/server.ts`; a self-test buy goes to a second test account and isn't counted as revenue (C). **Proof:** one settled x402 payment through Blocky402 plus one HCS line
+- [x] `agent/src/server.ts` against the live chain with a read-only stand-in signer (`test/run/agent-server-live.sh`, 2026-12-03): the live balance gives normal prices; the 402 pays 0.0.11711769 (0.05 HBAR) or the agent's Base address ($0.01); A2A card, ERC-8004 file, MCP `tools/list`, A2A `SendMessage` all answer; a forged payment is refused. Nothing signed or booked (C). **Proof:** `test/logs/2026-12-03/agent-server-live.log` 8/8
+- [ ] Start `agent/src/server.ts`; a self-test buy goes to a second test account and isn't counted as revenue (C, needs a second testnet account: creating it needs the operator's OK). **Proof:** one settled x402 payment through Blocky402 plus one HCS line
 - [ ] 🔒 Host it publicly: A) the VPS under systemd with TLS, or B) a tunnel for the demo (C→OP). **Proof:** a public URL that returns `402` with `payment-required`
 - [ ] Move the signer socket and the vault to the host; the key never leaves the vault (C→OP)
 
 ### 2.2 Endpoints other agents can find
 - [x] An A2A v1.0 agent card at `/.well-known/agent-card.json` with the x402 extension and per-skill prices, plus `POST /a2a` (`SendMessage`, `GetTask`) paid per the x402 A2A transport (C). **Proof:** `test/front-doors.test.ts`
 - [x] A minimal MCP endpoint (`POST /mcp`, tools `signal` and `research`, paid per the x402 MCP transport; no SDK dependency) (C). **Proof:** `test/front-doors.test.ts`; an MCP client listing the tools live is checked in 2.1
-- [ ] Fill the ENS JSON endpoints, `mcp` and `a2a` (C)
+- [x] Fill the ENS JSON endpoints, `mcp` and `a2a` (C), 2026-12-03: the planned host, the same as in the ERC-8004 file
 
 ### 2.3 Revenue from third parties (required: self-payments don't count)
 - [x] Write the announcement: [docs/ANNOUNCEMENT.md](ANNOUNCEMENT.md) (prices on both rails, HTTP/MCP/A2A examples; the URL and topic are filled in once the agent is live) (C)

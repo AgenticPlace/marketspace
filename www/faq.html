@@ -88,7 +88,9 @@ details>div p:first-child{margin-top:0}
     <a class="cta alt" href="roadmap.html#blocked-on-you-op">What's blocked on me</a>
     <a class="cta alt" href="roadmap.html#funding">Funding</a>
     <a class="cta alt" href="register.html">Register in ERC-8004</a>
-    <!--STATS:BEGIN--><div class="stats"><div class="kpis"><div><b>58%</b><span>of roadmap items done</span></div><div><b>63</b><span>done and verified</span></div><div><b>46</b><span>open</span></div><div><b>24</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="12 of 16 done"><span style="width:75%"></span></span><span class="num">12/16</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="15 of 26 done"><span style="width:58%"></span></span><span class="num">15/26</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="23 of 48 done"><span style="width:48%"></span></span><span class="num">23/48</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 9 done"><span style="width:33%"></span></span><span class="num">3/9</span></li></ul></div><!--STATS:END-->
+    <a class="cta alt" href="../operator_todo.md">Operator TODO</a>
+    <a class="cta alt" href="../docs/index.md">Docs index</a>
+    <!--STATS:BEGIN--><div class="stats"><div class="kpis"><div><b>59%</b><span>of roadmap items done</span></div><div><b>66</b><span>done and verified</span></div><div><b>45</b><span>open</span></div><div><b>24</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="13 of 17 done"><span style="width:76%"></span></span><span class="num">13/17</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="17 of 27 done"><span style="width:63%"></span></span><span class="num">17/27</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="23 of 48 done"><span style="width:48%"></span></span><span class="num">23/48</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 9 done"><span style="width:33%"></span></span><span class="num">3/9</span></li></ul></div><!--STATS:END-->
     <div class="tools"><input id="q" type="search" placeholder="Filter questions and docs…" aria-label="Filter questions and docs"></div>
   </div>
 </header>
@@ -182,11 +184,13 @@ details>div p:first-child{margin-top:0}
 
 <h3 id="faq-status">Status &amp; next</h3>
 <details><summary>What is blocked on me?</summary><div>
+<p>Every step, with exact commands, costs and links, is in <a href="../operator_todo.md">operator_todo.md</a>. In order:</p>
 <ol>
-<li>Testnet HBAR at the agent address (blocks everything on Hedera).</li>
-<li>Base Sepolia ETH and Circle USDC; 0G Galileo gas; Sepolia ETH for ENS.</li>
-<li>Decisions: the Uniswap hook chain; who deploys the bridge; <code>RoyalT.CROWN</code> before mainnet.</li>
-<li>Your OK, one at a time, for each 🔒 step: every transaction, upload, VPS change and outward post.</li>
+<li><del>Testnet HBAR</del>: done, 998.96 HBAR received 2026-12-03; the iNFT4 suite is deployed and verified on 296.</li>
+<li>Your OK to register agent-8004 in ERC-8004 (≤ 2.6 HBAR) and to let it mint its own iNFT and ERC-6551 account (≈ 1.5 HBAR). The mint needs no bankon.eth signature: <code>Agency.createAgency</code> is open to anyone who pays the fee.</li>
+<li>Sepolia ETH for agent-8004 (ENS); Base Sepolia ETH and Circle USDC; 0G Galileo gas.</li>
+<li>Decisions: the Uniswap hook chain; who deploys the bridge; <code>RoyalT.CROWN</code> before mainnet; where the agent is hosted.</li>
+<li>Your OK, one at a time, for each 🔒 step: every transaction, upload, VPS change and outward post. Then the video in your own voice and the forms.</li>
 </ol>
 <p>Live list: <a href="roadmap.html#blocked-on-you-op">roadmap → Blocked on you</a>.</p>
 </div></details>
@@ -205,6 +209,8 @@ details>div p:first-child{margin-top:0}
 
 <h3 id="docs-start">Start here</h3>
 <div class="cards">
+  <div class="card"><h3><a href="../operator_todo.md">operator_todo.md</a></h3><p>Every step the operator still takes, in critical-path order: commands, costs, faucets, forms, links.</p><span class="tag ok">current</span></div>
+  <div class="card"><h3><a href="../docs/index.md">docs/index.md</a></h3><p>One line per doc in the repo, grouped by area.</p><span class="tag ok">current</span></div>
   <div class="card"><h3><a href="roadmap.html">Roadmap</a></h3><p>Every task to submission, owner, proof, phase. Status table, blocked-on-you list, funding, cut list, risks.</p><span class="tag ok">current</span></div>
   <div class="card"><h3><a href="../README.md">README</a></h3><p>The submission's front page: the pitch, links, layout. Gets before/after, economics and decision logic in Phase 4.</p><span class="tag warn">to finish</span></div>
   <div class="card"><h3><a href="../docs/plan.md">plan.md</a></h3><p>The first plan, committed verbatim as ETHGlobal requires. Partners, track, network policy, day-by-day steps.</p><span class="tag">historical</span></div>

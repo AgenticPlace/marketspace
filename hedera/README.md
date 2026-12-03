@@ -26,6 +26,7 @@
 | `agent/` | Runtime: Hedera Agent Kit, x402 server and client, HCS ledger writer (planned) |
 | [`scripts/deploy-testnet.sh`](scripts/deploy-testnet.sh) | Places Create3d if needed, then deploys iNFT_7857, THOT_v1, Agency, ERC6551Registry and iNFTAccount, signed by the agent keystore, with every role handed to bankon.eth. **Ran live 2026-12-03:** [`deployments/296.json`](deployments/296.json) |
 | [`agentdeploy.py`](agentdeploy.py) + [`agentdeploy.json`](agentdeploy.json) | **agent-8004's own deploy lane** on Hedera testnet (below) |
+| [`agentmint.py`](agentmint.py) | agent-8004 mints its own iNFT_7857 through Agency, releases it, opens its ERC-6551 account, binds the ERC-8004 agentId (below) |
 
 ## agent-8004's deploy lane: `hedera/agentdeploy.py`
 After the suite ceremony, the agent puts its own contracts on testnet (an executor, a test token, a fixture) without a ceremony each time, and leaves proof behind. Stdlib Python; it shells out to `cast`/`forge` only.
@@ -91,3 +92,18 @@ Each one is sourced in [docs/HEDERA_DEPLOY.md](../docs/HEDERA_DEPLOY.md) and [do
 
 ## Logo
 The Hedera™ logo above is the official primary logo, copied unaltered from [brand.hedera.com](https://brand.hedera.com/) (`brand/`). It is used under Hedera's brand guidelines to show that this contribution runs on Hedera. It does not imply endorsement. See [BRANDING.md](../BRANDING.md).
+
+## agent-8004 mints its own iNFT: `hedera/agentmint.py`
+```sh
+python3 -I hedera/agentmint.py status
+python3 -I hedera/agentmint.py mint               # dry run: spec, fee quote, eth_call simulation, gas, limits
+python3 -I hedera/agentmint.py mint --broadcast   # needs the operator's OK
+python3 -I hedera/agentmint.py bind --broadcast   # after the ERC-8004 agentId exists; one-shot
+```
+`Agency.createAgency` (`contracts/inft4/src/Agency.sol:166`) has no role check, and Agency holds MINTER_ROLE, so the agent mints with its own key. It pays the φ fee: 3,236,066 tinybar at today's gas price, sent to bankon.eth, with any overpayment refunded. No bankon.eth signature is needed.
+- **The token is OPEN.** Nothing is sealed, and the contract refuses a fabricated key hash.
+- **contentRoot** is the keccak of `agent/registration/agent-8004.json`, the same file the IdentityRegistry holds.
+- **Steps after the mint:** `releaseAgent` delivers the token to the agent. `ERC6551Registry.createAccount` opens the TBA. Then comes `bindAgentId`.
+- **Guards:** the limits and the 296-only check come from `agentdeploy.json` and `agentdeploy.py`. The tool refuses a second mint.
+- **Records:** the receipt goes to `hedera/deployments/296-agent-inft.json`, and each tx and the TBA go into `testnet/proof.json`.
+- **Dry run:** `test/logs/2026-12-03/agentmint-dryrun.log`.

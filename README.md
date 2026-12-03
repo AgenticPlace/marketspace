@@ -200,7 +200,7 @@ Milestones of the new work on Hedera testnet, 2026-12-03:
 | ENS names and records (Sepolia) | [`ens/`](ens/): selftest and live check pass; `parent` and `agent` simulate against Sepolia from agent-8004, which operates its own name on testnet (a resolver-salt collision found by the simulation is fixed). The agent file is filled except the agentId and the ERC-6551 account; the EOA's ENSIP-28 consent is signed ([log](test/logs/2026-12-03/ens-sepolia-simulate.log)). Sending needs Sepolia ETH and your OK |
 | Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) compiles and passes **24/24** against uniswap-hooks `b5f1057`. Deploy waits on the iNFT/THOT deploy |
 | Live page | [`markets/`](markets/): static, reads ENS, the Hedera mirror node and the bridge on each chain (crossings OPEN or CLOSED); config placeholders until deploy |
-Day-by-day plan: [docs/plan.md](docs/plan.md). Live TODO to submission: [docs/ROADMAP.md](docs/ROADMAP.md).
+Day-by-day plan: [docs/plan.md](docs/plan.md). Live TODO to submission: [docs/ROADMAP.md](docs/ROADMAP.md). Operator steps: [operator_todo.md](operator_todo.md). Every doc: [docs/index.md](docs/index.md).
 
 ## Trademarks
 Hedera, ENS and Uniswap are trademarks of their respective owners. This is an independent hackathon entry; it is not affiliated with or endorsed by them. Sponsor marks are used only as described in [BRANDING.md](BRANDING.md).

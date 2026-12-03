@@ -1,0 +1,162 @@
+# operator_todo.md: what the OVERLORD (bankon.eth, the operator) must do
+
+Updated 2026-12-03. **Deadline: Sun Dec 6 2026, 12:00 EST = 17:00 UTC** (the ROADMAP plans to submit by 16:00 UTC to keep a margin).
+Steps are listed in critical-path order. Each one says **who** acts, the **exact command** or link, what it **costs**, and what it **unlocks**.
+Claude records each result afterwards: `testnet/proof.json`, then `python3 docs/review/testnet_proof.py`, then the docs.
+
+**Rules that stay in force**
+- Claude never holds the bankon.eth key. Every bankon.eth signature is yours.
+- Each mainnet tx, upload, VPS change or outward post needs its own OK. One OK never covers a batch.
+- Never paste a key, password or mnemonic into the chat or onto a command line. The vault supplies them (`vault/agentvault.py`).
+- Two ways to run anything marked **OK**:
+  - **Ask Claude.** Your message must name the action, for example "register agent-8004 in ERC-8004". A bare "proceed" is refused.
+  - **Run it yourself.** Type it with `!` in front, so the output lands in the session.
+- Every `node --import tsx` command runs **from `agent/`**. tsx doesn't resolve from the repo root.
+
+Key addresses
+
+| What | Value | Link |
+|---|---|---|
+| agent-8004 (Hedera) | `0.0.11711769` = `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | [HashScan](https://hashscan.io/testnet/account/0.0.11711769) |
+| Ledger topic (HCS) | `0.0.11711903` | [HashScan](https://hashscan.io/testnet/topic/0.0.11711903) · [mirror](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11711903/messages) |
+| bankon.eth (OVERLORD) | `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` | holds every role on the testnet suite |
+| iNFT_7857 / Agency | `0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953` / `0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD` | [iNFT](https://hashscan.io/testnet/contract/0.0.11718625) · [Agency](https://hashscan.io/testnet/contract/0.0.11718629) |
+| ERC-8004 IdentityRegistry (296) | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | [HashScan](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
+| Everything on chain, checked live | [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) | `python3 docs/review/testnet_proof.py` |
+
+---
+
+## A. Hedera identity (today, agent-8004's own key, ≈ 4 HBAR)
+
+### A1. OK: register agent-8004 in ERC-8004 (≤ 2.6 HBAR)
+- **Who:** Claude on your explicit OK ("register agent-8004 in ERC-8004"), or you.
+- **Dry run already passes:** `test/logs/2026-12-03/erc8004-register-dryrun.log`. The file is 1,537 bytes; the transaction needs 1,435,811 gas.
+- **Commands:**
+  ```sh
+  cd agent && AGENT_ACCOUNT_ID=0.0.11711769 ../vault/.venv/bin/python ../vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts &
+  cd agent && node --import tsx src/tools/erc8004-register.ts --send
+  ```
+- **Unlocks:**
+  - the `agentId`, written to `hedera/deployments/296-erc8004.json`;
+  - `bindAgentId` (A2);
+  - the ENSIP-25 record (C3);
+  - `markets/config.json`.
+- **Web view:** [www/register.html](www/register.html), live status and file preview. It deliberately has no send button for agent-8004.
+
+### A2. OK: agent-8004 mints its own iNFT, opens its ERC-6551 account, binds the agentId (≈ 1.5 HBAR + 3 small txs)
+- **Who:** Claude on your OK ("mint agent-8004's iNFT"), or you.
+- **No bankon.eth signature is needed.** `Agency.createAgency` has no role check (`contracts/inft4/src/Agency.sol:166`). Agency holds MINTER_ROLE. The φ fee of 3,236,066 tinybar goes to bankon.eth.
+- **Dry run already passes:** it simulates agency #1 and token #1, at 810,945 gas. See `test/logs/2026-12-03/agentmint-dryrun.log`.
+- **Commands:**
+  ```sh
+  python3 -I hedera/agentmint.py status
+  python3 -I hedera/agentmint.py mint --broadcast   # createAgency → releaseAgent → ERC6551 createAccount (→ bindAgentId if A1 is done)
+  python3 -I hedera/agentmint.py bind --broadcast   # only if A1 happened after A2. One-shot: the binding can never be changed
+  ```
+- **Unlocks:**
+  - the tokenId and TBA in `markets/config.json` and `ens/agents/agent-8004.json`;
+  - the ENSIP-28 TBA consent (C4).
+
+### A3. Optional: the owner's HBAR allowance to the agent (the "owner-held budget")
+- **Who:** you, from the owner's wallet. Owner keys are never Claude's.
+- **Command:**
+  ```sh
+  hcli hbar allowance --amount 200 --spender 0.0.11711769 --owner <owner> --key-manager local_encrypted
+  ```
+- **Then:** tell Claude the owner id. Claude sets `policy.allowance.owner` and does a live draw with a `fund` ledger line.
+
+## B. Funding (faucets: you, in a browser)
+
+| # | What | To | Link | Unlocks |
+|---|---|---|---|---|
+| B1 | Sepolia ETH (≈ 0.05) | agent-8004 `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | [ethglobal.com/faucet](https://ethglobal.com/faucet) | ENS (C) |
+| B2 | Base Sepolia ETH + Circle testnet USDC | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0`, and a second test account for the self-test buy | [ethglobal.com/faucet](https://ethglobal.com/faucet) · [faucet.circle.com](https://faucet.circle.com) | Base USDC rail self-test, bridge, hook |
+| B3 | 0G Galileo gas | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | 0G testnet faucet (check the 0G docs) | bridge branch (E) |
+| B4 | More testnet HBAR if it drops below ~400 | `0.0.11711769` | [portal.hedera.com/faucet](https://portal.hedera.com/faucet) · [docs](https://docs.hedera.com/learn/getting-started/testnet-faucet) | hPAI + SaucerSwap pool (~350 HBAR planned) |
+
+- **Balance now:** 974.83 HBAR. That covers A, D and F.
+- **Second testnet account** (for the self-test buy, roadmap 2.1): creating it needs your OK, or create it yourself at [portal.hedera.com](https://portal.hedera.com/register).
+
+## C. ENS on Sepolia (needs B1)
+- **Operator on Sepolia:** agent-8004 (testnet: its own key).
+- **Cost:** registration is 8.000021 MockUSDC, which the tool mints, plus gas.
+- **Docs:** [ens/PLAN.md](ens/PLAN.md) · [ens/README.md](ens/README.md).
+- **Simulations pass:** `test/logs/2026-12-03/ens-sepolia-simulate.log`.
+
+```sh
+export RPC=https://ethereum-sepolia-rpc.publicnode.com NAME=agenticplace.eth AGENT=agent-8004
+S=0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; PW=$(mktemp); chmod 600 $PW
+vault/.venv/bin/python vault/agentvault.py password-to --agent agent-8004 --out $PW
+# C1  (OK) register agenticplace.eth: resolver, UserRegistry, commit, 60 s wait, register, setParent
+ens/scripts/agentens.sh parent --mint-mock --broadcast --keystore bankon-vault/keystore/agent-8004 --password-file $PW --sender $S
+# C2  (OK) agent-8004.agenticplace.eth: own resolver with every record, subname, delegation
+ens/scripts/agentens.sh agent --broadcast --keystore bankon-vault/keystore/agent-8004 --password-file $PW --sender $S
+shred -u $PW
+# C5  read every record back (Claude can run this, read-only)
+ens/scripts/agentens.sh verify
+```
+
+- **C3:** after A1, Claude writes the agentId into `ens/agents/agent-8004.json`. Then you OK `agentens.sh records --broadcast …` (same flags as C2).
+- **C4:** after A2, run `agentens.sh consent` for the TBA. The iNFT holder signs; that is agent-8004, so Claude can sign it on your OK. Claude then runs the ERC-1271 check on 296.
+- **Demo for the video:** spawn and prune `agent-2` (`agentens.sh agent` then `prune`), each with an OK.
+
+## D. Hosting and revenue (Hedera prize: third-party revenue is required)
+
+| # | Who | Step | Link / command |
+|---|---|---|---|
+| D1 | **you decide, then OK** | Host the agent: A) VPS `168.231.126.58` under systemd + TLS, or B) a tunnel for the demo. Public host planned: `https://agents.agenticplace.pythai.net` (already in the ERC-8004 file and ENS records) | Proof: `curl -i https://agents.agenticplace.pythai.net/signal` returns `402` with `payment-required`. Local proof today: `test/run/agent-server-live.sh` 8/8 |
+| D2 | you (DNS) | Point `agents.agenticplace.pythai.net` at the host | Hostinger DNS (hPanel) |
+| D3 | **OK** | Move signerd and the vault to the host; the key stays in the vault | roadmap 2.1 |
+| D4 | **you** | Post [docs/ANNOUNCEMENT.md](docs/ANNOUNCEMENT.md) in the ETHGlobal Discord, the partner channels and the agent directory | Claude fills in the live URL first |
+| D5 | **OK** each | Buy from ≥ 2 other teams' x402 agents: `curl -X POST 127.0.0.1:8403/buy -d '{"url":"<their endpoint>"}'` (within the caps) | spend lines on HCS |
+| D6 | Claude | Track inbound payments from accounts that aren't ours (aim 3+) | ledger topic |
+
+## E. Uniswap v4 hook (needs B2)
+1. **Decide** the hook chain. Recommended: **Base Sepolia**, which keeps the demo on chains we already use. The alternative is Unichain Sepolia. Both have a verified PoolManager.
+2. **Decide:** deploy THOT there through Create3d, or use an honestly labelled stand-in ERC-20.
+3. **OK** each of these:
+   - deploy THOT or the stand-in;
+   - mine the salt (low bits `0x1080`), then deploy `AgentHolderFeeHook` and `HolderSwapRouter` (`uniswap/hook/script/DeployAgentHolderFeeHook.s.sol`);
+   - initialise a dynamic-fee pool and add liquidity;
+   - make two swaps, one holder and one non-holder.
+4. **You:** submit [developers.uniswap.org/hackathon-feedback](https://developers.uniswap.org/hackathon-feedback) with the link to [FEEDBACK.md](FEEDBACK.md), after Claude marks it final.
+
+## F. Bridge, hPAI and the DeFi action (needs B2, B3)
+1. **Decide:** pin `RoyalT.CROWN`. It is currently the `0x…dEaD` placeholder, and it must be set before any mainnet step. Also decide who deploys the bridge.
+2. **OK:**
+   - bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both);
+   - deploy `bridge/drawbridge/script/DeployDrawbridge.s.sol` on Base Sepolia, Hedera testnet (hPAI + `init()`, 10 HBAR) and 0G;
+   - activate the lanes.
+3. **OK:** one crossing per lane, Base → Hedera (PAI → hPAI) and 0G ↔ Hedera (message only). Proof is in [LayerZero Scan](https://testnet.layerzeroscan.com).
+4. **OK** each:
+   - the hPAI/WHBAR SaucerSwap pool, `cd agent && node --import tsx src/tools/pool-setup.ts` (dry run by default; ~215 HBAR, refunded if unused, plus ~65 HBAR liquidity);
+   - one real sweep, `cd agent && node --import tsx src/tools/sweep.ts --execute`.
+- **Docs:** [bridge/DESIGN.md](bridge/DESIGN.md) · [bridge/SAUCERSWAP.md](bridge/SAUCERSWAP.md) · [docs/HEDERA_DEPLOY.md](docs/HEDERA_DEPLOY.md).
+
+## G. Web uploads (OK each, Hostinger shared hosting)
+- **Upload `/markets/`** once A1 and A2 have filled `markets/config.json`. See [markets/README.md](markets/README.md#upload-checklist-operator-approves-each-upload-nothing-here-uploads-by-itself).
+  ```sh
+  cd markets && sha256sum index.html app.js style.css config.json | tee /tmp/markets.sha256
+  cd ~/mindX/AgenticPlace && python3 live-sync/tools/hpanel.py put agenticplace.pythai.net \
+    ~/agenticplace/markets/index.html markets/index.html ~/agenticplace/markets/app.js markets/app.js \
+    ~/agenticplace/markets/style.css markets/style.css ~/agenticplace/markets/config.json markets/config.json
+  ```
+  Then check each live URL's sha256 against `/tmp/markets.sha256`.
+- **`www/`:** `faq.html`, `roadmap.html`, `register.html` and `register.js`, uploaded the same way to the site root (or `/agenticmarkets/`, your choice).
+
+## H. Mainnet bonus (only if A–F finish by Dec 5 night)
+- **OK per tx:** Hedera mainnet agent account, HCS topic, and the suite through Create3d.
+- **`<agent>.bankon.eth` on Ethereum mainnet:** you sign, since only bankon.eth can. The ENSv2 existing-name path isn't written yet (ens/PLAN.md §6). If it isn't done, Sepolia stands.
+
+## I. Submission (you)
+1. **Record the video in your own voice.** No text-to-speech. Length 2–4 min (Hedera allows ≤ 5). Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md).
+2. **Walk the checklist:** `~/.claude/skills/ethglobal/templates/submission-checklist.md`. Claude goes through it with you.
+3. **Submit on the ETHGlobal dashboard:**
+   - [ethglobal.com/events/agenticmarkets](https://ethglobal.com/events/agenticmarkets), track **Ship a Feature**;
+   - partners **Hedera, ENS, Uniswap**;
+   - repo [github.com/AgenticPlace/marketspace](https://github.com/AgenticPlace/marketspace) and the video;
+   - **by 16:00 UTC Dec 6**.
+   - Prize rules: [prizes](https://ethglobal.com/events/agenticmarkets/prizes) · [details](https://ethglobal.com/events/agenticmarkets/info/details).
+
+---
+**Where to look:** [docs/index.md](docs/index.md) (every doc) · [docs/ROADMAP.md](docs/ROADMAP.md) (status, critical path) · [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) (live proof) · [OVERLORD_HANDOFF.md](contracts/inft4/OVERLORD_HANDOFF.md) (roles on the suite).

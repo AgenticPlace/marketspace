@@ -118,7 +118,7 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
 
 <section>
   <h2>The file agent-8004 registers</h2>
-  <p class="mute">EIP-8004 <code>registration-v1</code>, built by the same rules as <a href="../agent/src/registration.ts"><code>agent/src/registration.ts</code></a>. The whole file goes on chain as a <code>data:</code> URI, so no web host can change what the registry says. <span id="file-size"></span></p>
+  <p class="mute">EIP-8004 <code>registration-v1</code>, built by the same rules as <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/registration.ts"><code>agent/src/registration.ts</code></a>. The whole file goes on chain as a <code>data:</code> URI, so no web host can change what the registry says. <span id="file-size"></span></p>
   <p><strong id="file-cost">estimating…</strong></p>
   <pre class="json"><code id="file-json"></code></pre>
 </section>
@@ -129,7 +129,7 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
   <ol class="steps">
     <li>Start the signer under the vault (the operator's machine): <code>cd agent &amp;&amp; AGENT_ACCOUNT_ID=0.0.11711769 ../vault/.venv/bin/python ../vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts</code></li>
     <li>Dry run, from <code>agent/</code>: status, the file, the calldata and a gas estimate. Nothing is sent: <code>cd agent &amp;&amp; node --import tsx src/tools/erc8004-register.ts</code></li>
-    <li>Send it. The tool asks signerd to <code>register(agentURI)</code>, reads the new agentId from the <code>Registered</code> event, then calls <code>setAgentURI</code> so the on-chain file names its own registration. Both transactions go into <a href="../docs/TESTNET_PROOF.md">the proof map</a>:
+    <li>Send it. The tool asks signerd to <code>register(agentURI)</code>, reads the new agentId from the <code>Registered</code> event, then calls <code>setAgentURI</code> so the on-chain file names its own registration. Both transactions go into <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/TESTNET_PROOF.md">the proof map</a>:
       <pre><code id="cmd">cd agent &amp;&amp; node --import tsx src/tools/erc8004-register.ts --send</code></pre>
       <button id="copy-cmd" class="tag" type="button">copy</button></li>
   </ol>
@@ -141,7 +141,7 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
       <li>a gas estimate over 3M;</li>
       <li>any calldata that does not decode back to exactly the checked call.</li>
     </ul>
-    See <a href="../agent/src/erc8004.ts"><code>agent/src/erc8004.ts</code></a>.</div>
+    See <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/erc8004.ts"><code>agent/src/erc8004.ts</code></a>.</div>
 </section>
 
 <section>
@@ -171,7 +171,7 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
   <h2>Sources</h2>
   <ul>
     <li>Registry: <code>IdentityRegistryUpgradeable.sol</code> in erc-8004/erc-8004-contracts: <code>register(string)</code> :69-77, <code>setAgentURI</code> :114-124, <code>Registered</code> :39. Its Hedera testnet address is listed in that repo's README :175-177.</li>
-    <li>The file format: <a href="../agent/src/registration.ts"><code>agent/src/registration.ts</code></a> (ERC8004SPEC.md). This page and that module are held equal by <code>agent/test/www-register.test.ts</code>.</li>
+    <li>The file format: <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/registration.ts"><code>agent/src/registration.ts</code></a> (ERC8004SPEC.md). This page and that module are held equal by <code>agent/test/www-register.test.ts</code>.</li>
     <li>Reads: Hashio JSON-RPC and the Hedera mirror node, from your browser. Nothing is sent anywhere else.</li>
   </ul>
 </section>
