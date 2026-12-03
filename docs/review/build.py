@@ -3,9 +3,9 @@
 
     python3 docs/review/build.py
 
-- docs/roadmap.html  <- generated from docs/ROADMAP.md (a small Markdown subset: headings, paragraphs, nested and
+- www/roadmap.html   <- generated from docs/ROADMAP.md (a small Markdown subset: headings, paragraphs, nested and
                         task lists, tables, fenced code, links, bold, italic, inline code, rules).
-- docs/faq.html      <- hand-written; only the block between <!--STATS:BEGIN--> and <!--STATS:END--> is refreshed
+- www/faq.html       <- hand-written; only the block between <!--STATS:BEGIN--> and <!--STATS:END--> is refreshed
                         with the roadmap's progress, so the two pages always agree.
 Run it after editing ROADMAP.md. Both pages are self-contained: no CDN, no webfonts, no build step to view them.
 """
@@ -16,8 +16,9 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent
 SRC = DOCS / "ROADMAP.md"
-OUT = DOCS / "roadmap.html"
-FAQ = DOCS / "faq.html"
+WWW = DOCS.parent / "www"
+OUT = WWW / "roadmap.html"
+FAQ = WWW / "faq.html"
 CSS = (Path(__file__).resolve().parent / "style.css").read_text()
 
 
@@ -26,6 +27,17 @@ def slug(text: str) -> str:
     t = re.sub(r"<[^>]+>", "", text).lower()
     t = re.sub(r"[^\w\- ]", "", t, flags=re.UNICODE)
     return t.strip().replace(" ", "-")
+
+
+def www_url(url: str) -> str:
+    """ROADMAP.md links are relative to docs/; the pages are served from www/ (a sibling folder)."""
+    if url.startswith(("http", "#", "mailto:")):
+        return url
+    if url.startswith("../www/"):
+        return url[len("../www/"):]
+    if url.startswith("../"):
+        return url  # docs/ and www/ are both one level deep
+    return "../docs/" + url
 
 
 def inline(text: str) -> str:
@@ -40,6 +52,7 @@ def inline(text: str) -> str:
 
     def link(m):
         label, url = m.group(1), m.group(2)
+        url = www_url(url)
         ext = ' rel="noopener" target="_blank"' if url.startswith("http") else ""
         return f'<a href="{html.escape(url, quote=True)}"{ext}>{label}</a>'
 
@@ -251,7 +264,7 @@ def build_roadmap(md: str, s: dict) -> str:
   <div class="wrap">
     <a class="crumb" href="faq.html">← FAQ &amp; doc summary</a>
     <h1>{title_html}</h1>
-    <p class="sub">Generated from <a href="ROADMAP.md">docs/ROADMAP.md</a> · <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
+    <p class="sub">Generated from <a href="../docs/ROADMAP.md">docs/ROADMAP.md</a> · <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
     {stats_html(s)}
     <div class="tools" role="toolbar" aria-label="Filter roadmap items">
       <button data-f="all" aria-pressed="true">All</button>

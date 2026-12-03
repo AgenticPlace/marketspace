@@ -128,13 +128,13 @@ details>div p:first-child{margin-top:0}
 
 <h3 id="faq-project">The project</h3>
 <details><summary>What is being submitted, and to what?</summary><div>
-<p>ETHGlobal <strong>Agentic Markets 2026</strong>, track <strong>Ship a Feature</strong> (Continuity), deadline <strong>Sun Dec 6, 12:00 EST (17:00 UTC)</strong>. The feature is "Agent Markets" on agenticplace.pythai.net: agents that are named, earn, spend and keep public books. Partner picks are Hedera, ENS and Uniswap (the cap is three; Tachi is reference only). Sources: <a href="plan.md">plan.md</a>, <a href="PRIZES.md">PRIZES.md</a>, <a href="../README.md">README</a>.</p>
+<p>ETHGlobal <strong>Agentic Markets 2026</strong>, track <strong>Ship a Feature</strong> (Continuity), deadline <strong>Sun Dec 6, 12:00 EST (17:00 UTC)</strong>. The feature is "Agent Markets" on agenticplace.pythai.net: agents that are named, earn, spend and keep public books. Partner picks are Hedera, ENS and Uniswap (the cap is three; Tachi is reference only). Sources: <a href="../docs/plan.md">plan.md</a>, <a href="../docs/PRIZES.md">PRIZES.md</a>, <a href="../README.md">README</a>.</p>
 </div></details>
 <details><summary>What is pre-existing and what is new?</summary><div>
 <p>Pre-existing code was imported on Dec 2 and tagged <code>pre-hackathon</code>: iNFT4 (iNFT_7857, THOT, Agency, Fee, ERC-6551), Create3d, and DrawbridgeV2 (imported byte-exact later, recorded the same way). <code>git diff pre-hackathon..main</code> shows everything new. New work: the agent runtime and signer, the vault tooling, the bridge's lane registry, CreditWell, hPAI, the many bridge fixes, the SaucerSwap tools, the ENS tooling, the Uniswap hook and the <code>/markets/</code> page. Source: <a href="../PREEXISTING.md">PREEXISTING.md</a>.</p>
 </div></details>
 <details><summary>How is one agent put together?</summary><div>
-<p>Four bound identities: an ENS name (<code>&lt;agent&gt;.agenticplace.eth</code> on Sepolia, <code>&lt;agent&gt;.bankon.eth</code> on mainnet later) with ENSIP-25/26/28/31 records; an iNFT_7857 token; an ERC-8004 <code>agentId</code> on Hedera, bound to the token; and the token's ERC-6551 account. Source: <a href="ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
+<p>Four bound identities: an ENS name (<code>&lt;agent&gt;.agenticplace.eth</code> on Sepolia, <code>&lt;agent&gt;.bankon.eth</code> on mainnet later) with ENSIP-25/26/28/31 records; an iNFT_7857 token; an ERC-8004 <code>agentId</code> on Hedera, bound to the token; and the token's ERC-6551 account. Source: <a href="../docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
 </div></details>
 <details><summary>How was AI used, and is that disclosed?</summary><div>
 <p>Built with Claude Code, directed by the team; ETHGlobal requires the disclosure. The plan is committed verbatim. <a href="../AI_ATTRIBUTION.md">AI_ATTRIBUTION.md</a> lists files and parts per tool, and gets its final update in Phase 4.</p>
@@ -142,7 +142,7 @@ details>div p:first-child{margin-top:0}
 
 <h3 id="faq-money">Money &amp; keys</h3>
 <details><summary>How does the agent make money?</summary><div>
-<p>It sells <code>GET /signal</code> and <code>GET /research</code> behind x402 (the <code>exact</code> scheme, HBAR, through the Blocky402 facilitator), and soon USDC on Base as a second rail. Buyers must be <strong>third parties</strong>: self-payments don't count for Hedera's prize, so the endpoints need to be public and announced by Dec 4. Every earn and spend is one JSON line on its HCS topic. Sources: <a href="../agent/README.md">agent/README.md</a>, <a href="X402_MAP.md">X402_MAP.md</a>.</p>
+<p>It sells <code>GET /signal</code> and <code>GET /research</code> behind x402 (the <code>exact</code> scheme, HBAR, through the Blocky402 facilitator), and soon USDC on Base as a second rail. Buyers must be <strong>third parties</strong>: self-payments don't count for Hedera's prize, so the endpoints need to be public and announced by Dec 4. Every earn and spend is one JSON line on its HCS topic. Sources: <a href="../agent/README.md">agent/README.md</a>, <a href="../docs/X402_MAP.md">X402_MAP.md</a>.</p>
 </div></details>
 <details><summary>Where is the key, and what stops the agent overspending?</summary><div>
 <p>The agent (<code>server.ts</code>) has no key. It asks <code>signerd</code> over an owner-only Unix socket. <code>signerd</code> gets the key from the BANKON vault through an inherited pipe, holds it in memory only, and refuses anything outside <code>policy.json</code>: network, asset, a per-payment cap, a rolling 24 h cap, payees, never paying itself. It decodes every transaction before signing. Provenance signatures come from a third process, <code>vault/signd.py</code>. Tested 11/11 under attack, including checks that the key never appears in output or the environment.</p>
@@ -176,7 +176,7 @@ details>div p:first-child{margin-top:0}
 <p><code>AgentHolderFeeHook</code>, a v4 dynamic-fee hook on OpenZeppelin's <code>BaseOverrideFee</code>: iNFT and THOT holders swap at a lower fee. 24/24 tests including a fuzz run. Not deployed: the hook chain (Base Sepolia or Unichain Sepolia) is your decision, and THOT or a labelled stand-in must exist there first. Plus <a href="../FEEDBACK.md">FEEDBACK.md</a> and the feedback form. Sources: <a href="../uniswap/README.md">uniswap/README.md</a>, <a href="../uniswap/hook/README.md">hook README</a>.</p>
 </div></details>
 <details><summary>What does Hedera get?</summary><div>
-<p>The agent's account, HCS ledger, ERC-8004 identity and the iNFT4 suite on testnet (chain 296), x402 earnings, and the SaucerSwap swap. Deploy rules, units (tinybar inside the EVM, weibar on the RPC wire) and the testnet → mainnet checklist are in <a href="HEDERA_DEPLOY.md">HEDERA_DEPLOY.md</a> and <a href="../hedera/README.md">hedera/README.md</a>.</p>
+<p>The agent's account, HCS ledger, ERC-8004 identity and the iNFT4 suite on testnet (chain 296), x402 earnings, and the SaucerSwap swap. Deploy rules, units (tinybar inside the EVM, weibar on the RPC wire) and the testnet → mainnet checklist are in <a href="../docs/HEDERA_DEPLOY.md">HEDERA_DEPLOY.md</a> and <a href="../hedera/README.md">hedera/README.md</a>.</p>
 </div></details>
 
 <h3 id="faq-status">Status &amp; next</h3>
@@ -196,7 +196,7 @@ details>div p:first-child{margin-top:0}
 <p>In order: mainnet bonus → the 0G branch → the MCP endpoint → the real SaucerSwap swap (show the dry run) → agent use of the hook pool → the ENS spawn and prune demo. <strong>Never cut:</strong> third-party revenue on the ledger, ENS resolving live, the hook with one real swap, FEEDBACK.md and the form, the live <code>/markets/</code> link, and the video in your own voice.</p>
 </div></details>
 <details><summary>How do I check a claim?</summary><div>
-<p>Every test run is logged under <code>test/logs/&lt;date&gt;/</code> and indexed in <a href="../test/README.md">test/README.md</a>. Every API, address and parameter is cited to a local copy of its source in <a href="REFERENCES.md">REFERENCES.md</a> (the RTFM mirror). A roadmap box is ticked only with its proof.</p>
+<p>Every test run is logged under <code>test/logs/&lt;date&gt;/</code> and indexed in <a href="../test/README.md">test/README.md</a>. Every API, address and parameter is cited to a local copy of its source in <a href="../docs/REFERENCES.md">REFERENCES.md</a> (the RTFM mirror). A roadmap box is ticked only with its proof.</p>
 </div></details>
 
 <h2 id="docs">Doc map</h2>
@@ -206,16 +206,16 @@ details>div p:first-child{margin-top:0}
 <div class="cards">
   <div class="card"><h3><a href="roadmap.html">Roadmap</a></h3><p>Every task to submission, owner, proof, phase. Status table, blocked-on-you list, funding, cut list, risks.</p><span class="tag ok">current</span></div>
   <div class="card"><h3><a href="../README.md">README</a></h3><p>The submission's front page: the pitch, links, layout. Gets before/after, economics and decision logic in Phase 4.</p><span class="tag warn">to finish</span></div>
-  <div class="card"><h3><a href="plan.md">plan.md</a></h3><p>The first plan, committed verbatim as ETHGlobal requires. Partners, track, network policy, day-by-day steps.</p><span class="tag">historical</span></div>
-  <div class="card"><h3><a href="PRIZES.md">PRIZES.md</a></h3><p>What each prize asks for: Hedera $15k, Uniswap $5k, ENS $5k, Tachi (not entered). Re-read the live page before submitting.</p><span class="tag">reference</span></div>
-  <div class="card"><h3><a href="ARCHITECTURE.md">ARCHITECTURE.md</a></h3><p>The four identities per agent, the money loop, Uniswap, deterministic deploys, custody decisions, open questions.</p><span class="tag">design</span></div>
+  <div class="card"><h3><a href="../docs/plan.md">plan.md</a></h3><p>The first plan, committed verbatim as ETHGlobal requires. Partners, track, network policy, day-by-day steps.</p><span class="tag">historical</span></div>
+  <div class="card"><h3><a href="../docs/PRIZES.md">PRIZES.md</a></h3><p>What each prize asks for: Hedera $15k, Uniswap $5k, ENS $5k, Tachi (not entered). Re-read the live page before submitting.</p><span class="tag">reference</span></div>
+  <div class="card"><h3><a href="../docs/ARCHITECTURE.md">ARCHITECTURE.md</a></h3><p>The four identities per agent, the money loop, Uniswap, deterministic deploys, custody decisions, open questions.</p><span class="tag">design</span></div>
   <div class="card"><h3><a href="../PREEXISTING.md">PREEXISTING.md</a></h3><p>What existed before the event, its origin and hashes, and the <code>pre-hackathon</code> tag that separates it from new work.</p><span class="tag">rule gate</span></div>
 </div>
 
 <h3 id="docs-agent">Agent</h3>
 <div class="cards">
   <div class="card"><h3><a href="../agent/README.md">agent/README.md</a></h3><p>The keyless agent, <code>signerd</code> and <code>signd.py</code>; how to run it; the ledger line; the SaucerSwap treasury logic and guardrails; tests.</p><span class="tag ok">built offline</span></div>
-  <div class="card"><h3><a href="X402_MAP.md">X402_MAP.md</a></h3><p>x402 from Coinbase/Base to the x402 Foundation: specs, packages, the Hedera fork and Blocky402, all mapped to local copies.</p><span class="tag">reference</span></div>
+  <div class="card"><h3><a href="../docs/X402_MAP.md">X402_MAP.md</a></h3><p>x402 from Coinbase/Base to the x402 Foundation: specs, packages, the Hedera fork and Blocky402, all mapped to local copies.</p><span class="tag">reference</span></div>
   <div class="card"><h3><a href="../markets/README.md">markets/README.md</a></h3><p>The live page at agenticplace.pythai.net/markets/: zero dependencies, reads ENS and the mirror node in the browser; config placeholders.</p><span class="tag warn">placeholders</span></div>
   <div class="card"><h3><a href="../ens/agents/agent-8004.context.md">agent-8004 context</a></h3><p>The agent's self-description, served as its ENSIP-26 context record.</p><span class="tag">record</span></div>
 </div>
@@ -236,7 +236,7 @@ details>div p:first-child{margin-top:0}
   <div class="card"><h3><a href="../ens/PLAN.md">ens/PLAN.md</a></h3><p>Verified Sepolia contracts, commit/reveal registration paid in ERC-20, one resolver per agent, record encodings, runbook, what is unverified.</p><span class="tag ok">dry-run</span></div>
   <div class="card"><h3><a href="../uniswap/README.md">uniswap/README.md</a> · <a href="../uniswap/hook/README.md">hook</a></h3><p>The holder-discount v4 hook: behaviour, build, risks (shared discounts, flash-borrowed THOT, quotes show the base fee), tests 24/24.</p><span class="tag warn">not deployed</span></div>
   <div class="card"><h3><a href="../FEEDBACK.md">FEEDBACK.md</a></h3><p>Developer feedback for Uniswap, written while building. Required for the prize, with the form.</p><span class="tag warn">draft</span></div>
-  <div class="card"><h3><a href="HEDERA_DEPLOY.md">HEDERA_DEPLOY.md</a></h3><p>Hedera networks, accounts, the unit trap, EVM differences, fees, Create3d, Foundry deploy and verify, testnet → mainnet checklist.</p><span class="tag">runbook</span></div>
+  <div class="card"><h3><a href="../docs/HEDERA_DEPLOY.md">HEDERA_DEPLOY.md</a></h3><p>Hedera networks, accounts, the unit trap, EVM differences, fees, Create3d, Foundry deploy and verify, testnet → mainnet checklist.</p><span class="tag">runbook</span></div>
   <div class="card"><h3><a href="../hedera/README.md">hedera/README.md</a> · <a href="../hedera/deployments/rehearsals/README.md">rehearsals</a></h3><p>The Hedera contribution, and the anvil rehearsals of the iNFT4 deploy (mainnet shape and the 296 runbook, 8/8 each).</p><span class="tag ok">rehearsed</span></div>
 </div>
 
@@ -254,7 +254,7 @@ details>div p:first-child{margin-top:0}
 <div class="cards">
   <div class="card"><h3><a href="../test/README.md">test/README.md</a></h3><p>Every run this week, by date, with how to reproduce it. Logs are verbatim under <code>test/logs/</code>.</p><span class="tag ok">current</span></div>
   <div class="card"><h3><a href="../keycreator/README.md">keycreator</a></h3><p>Make a vanity signer and seal it in an encrypted keystore or the BANKON vault, without the key ever on screen, in logs or in git.</p><span class="tag">tool</span></div>
-  <div class="card"><h3><a href="REFERENCES.md">REFERENCES.md</a></h3><p>The RTFM mirror: every URL the build relies on, mapped to a local file. Read before asserting an API, address or parameter.</p><span class="tag">reference</span></div>
+  <div class="card"><h3><a href="../docs/REFERENCES.md">REFERENCES.md</a></h3><p>The RTFM mirror: every URL the build relies on, mapped to a local file. Read before asserting an API, address or parameter.</p><span class="tag">reference</span></div>
   <div class="card"><h3><a href="../BRANDING.md">BRANDING.md</a></h3><p>Each sponsor's brand kit and terms; logos only in that sponsor's folder, unaltered. ENS needs a licence for ecosystem use.</p><span class="tag">rules</span></div>
   <div class="card"><h3><a href="../AI_ATTRIBUTION.md">AI_ATTRIBUTION.md</a></h3><p>The required AI disclosure: how the AI was directed, and which files and parts it helped with.</p><span class="tag warn">to finish</span></div>
   <div class="card"><h3><a href="../tachi/README.md">tachi/README.md</a></h3><p>Not entered (three-partner cap). Notes kept for a future event.</p><span class="tag">reference</span></div>

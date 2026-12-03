@@ -9,7 +9,7 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 - [bridge/SAUCERSWAP.md](../bridge/SAUCERSWAP.md): the Hedera swap leg.
 - [PRIZES.md](PRIZES.md): what each prize asks for.
 - [plan.md](plan.md): the first plan.
-- Browsable: [faq.html](faq.html) and [roadmap.html](roadmap.html).
+- Browsable: [www/faq.html](../www/faq.html) and [www/roadmap.html](../www/roadmap.html).
 
 **Legend**
 - `[x]` done and verified · `[ ]` open.
