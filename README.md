@@ -83,9 +83,12 @@ git log  pre-hackathon..main --stat
 | Contract sizes (`forge build --sizes`) | All deployable contracts are under EIP-170. iNFT_7857 deploys through Create3d on Hedera (§5 of the [Hedera guide](docs/HEDERA_DEPLOY.md)) |
 | Deploy rehearsals on anvil | Mainnet shape as bankon.eth (impersonated) and the testnet runbook on chain 296: both 8/8 ([receipts](hedera/deployments/rehearsals/)) |
 | Hedera testnet deploy | Ready: [`hedera/scripts/deploy-testnet.sh`](hedera/scripts/deploy-testnet.sh), waiting on faucet funding |
-| Agent runtime, x402, HCS ledger | planned |
-| ENS names and records (Sepolia) | planned |
-| Uniswap v4 hook | planned |
+| Hostile-environment tests | Solidity attack suites **114/114**; tooling and vault scenarios H1–H10 **20/20**. H1 found an impostor-factory hole, fixed by pinning the Create3d codehash ([test/](test/)) |
+| BANKON vault and agent keys | [`vault/`](vault/) seals agent keys (AES-256-GCM); signing without holding the key (`signd.py`, 10/10); [`keycreator/`](keycreator/) `--agent` |
+| Agent runtime, x402, HCS ledger | Built, tested offline: [`agent/`](agent/) (guard 5/5, signerd 11/11). The keyed signer enforces the spend caps. Live run waits on the testnet account |
+| ENS names and records (Sepolia) | Dry-run tooling ready: [`ens/`](ens/) (`agentens.sh` selftest and live on-chain check pass). Registration needs the operator's OK and Sepolia ETH |
+| Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) compiles and passes **24/24** against uniswap-hooks `b5f1057`. Deploy waits on the iNFT/THOT deploy |
+| Live page | [`markets/`](markets/): static, reads ENS and the Hedera mirror node; config placeholders until deploy |
 Day-by-day plan: [docs/plan.md](docs/plan.md).
 
 ## Trademarks

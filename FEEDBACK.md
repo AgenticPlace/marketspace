@@ -2,7 +2,7 @@
 
 Project: AgenticPlace · Repo: https://github.com/AgenticPlace/marketspace · Built: ETHGlobal Agentic Markets, December 2026
 
-> This is a draft, written while building the hook in [`hook/`](uniswap/hook/). Entries will be updated after the first `forge test` run and the first testnet swap. Nothing here has been run on chain yet.
+> This is a draft, written while building the hook in [`hook/`](uniswap/hook/). **Tested 2026-12-03:** `forge test` passes 24/24, including a 256-run fuzz test ([log](test/logs/2026-12-03/uniswap-hook-tests.log)). Nothing here has run on chain yet; entries will be updated after the first testnet swap.
 
 ## What we used
 - **Uniswap v4 hooks**: a dynamic-fee hook ([`hook/src/AgentHolderFeeHook.sol`](uniswap/hook/src/AgentHolderFeeHook.sol)) on OpenZeppelin uniswap-hooks `BaseOverrideFee` / `BaseHook` (v1.3.0, `b5f1057`).
@@ -26,6 +26,7 @@ Project: AgenticPlace · Repo: https://github.com/AgenticPlace/marketspace · Bu
 5. **The template's compiler and v4-core's pragma disagree.** `v4-template/foundry.toml` sets `solc_version = "0.8.30"`, while `v4-core/src/PoolManager.sol:2` is `pragma solidity 0.8.26` exactly. The template avoids compiling PoolManager by deploying precompiled bytecode from `hookmate` (`test/utils/Deployers.sol:15-17`), a third-party repo. That is clever, but it is invisible to newcomers. A project that switches to v4-core's own `Deployers` (as the OpenZeppelin tests and we do) must use 0.8.26.
 6. **The official template depends on a personal repo.** `hookmate` (github.com/akshatmittal/hookmate) supplies the template's router interface, address constants and PoolManager bytecode. That may be fine, but the docs should say so, because the template's on-chain addresses come from it.
 7. **Heavy builds on small machines.** v4-core's `foundry.toml` uses `via_ir = true` with `optimizer_runs = 44444444`. On our 5.8 GB build box, a second via-IR compile alongside another project risks running out of memory, so we followed OpenZeppelin's profile (legacy pipeline, 200 runs). A "low-memory profile" line in the hook guide would help.
+8. **A selector gotcha in tests.** `MockERC20.approve.selector` does not compile, because `approve` is inherited from solmate's `ERC20` and not declared on `MockERC20`. `abi.encodeWithSignature("approve(address,uint256)", …)` works. A one-line note in the hook testing guide would save a compile cycle.
 
 ## Docs gaps
 - **Who is the swapper?** Every sender-dependent hook (fee discounts, allowlists, KYC pools) needs the real swapper. We found no page comparing `sender`, `tx.origin`, signed `hookData` and router-reported `msgSender()`, and none listing which deployed routers implement `msgSender()` (Universal Router? the v4 Quoter?). `llms.txt` and `llms-full.txt` do not mention `msgSender` at all.
