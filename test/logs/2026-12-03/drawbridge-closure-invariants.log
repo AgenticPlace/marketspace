@@ -1,0 +1,29 @@
+No files changed, compilation skipped
+
+Ran 2 tests for test/DrawbridgeV2.closure.t.sol:DrawbridgeV2ClosureTest
+[FAIL: EvmError: Revert]
+	[Sequence]
+		sender=0x0000000000000000000000000000000000000214 addr=[test/DrawbridgeV2.closure.t.sol:ClosureHandler]0x886D6d1eB8D415b00052828CD6d5B321f072073d calldata=raise(uint256,uint256,uint256,uint256) args=[2524, 940139432871850834616955463345135272741319115405 [9.401e47], 3000, 16937 [1.693e4]]
+ invariant_noInflation() (runs: 48, calls: 1152, reverts: 92)
+[FAIL: EvmError: Revert]
+	[Sequence]
+		sender=0x000000000000000000000000000000000000DEAC addr=[test/DrawbridgeV2.closure.t.sol:ClosureHandler]0x886D6d1eB8D415b00052828CD6d5B321f072073d calldata=raise(uint256,uint256,uint256,uint256) args=[151664536886599935428302904 [1.516e26], 1581949555551240657176931145138708694959389465884511887201985278823358 [1.581e69], 2256776943883681185782162563373805036098997344470069147539240 [2.256e60], 318634268813563029029060512945437765326330319903675641541506097734 [3.186e65]]
+ invariant_noLoss() (runs: 48, calls: 1152, reverts: 87)
+Suite result: FAILED. 0 passed; 2 failed; 0 skipped; finished in 1.24s (2.26s CPU time)
+
+Ran 1 test suite in 1.24s (1.24s CPU time): 0 tests passed, 2 failed, 0 skipped (2 total tests)
+
+Failing tests:
+Encountered 2 failing tests in test/DrawbridgeV2.closure.t.sol:DrawbridgeV2ClosureTest
+[FAIL: EvmError: Revert]
+	[Sequence]
+		sender=0x0000000000000000000000000000000000000214 addr=[test/DrawbridgeV2.closure.t.sol:ClosureHandler]0x886D6d1eB8D415b00052828CD6d5B321f072073d calldata=raise(uint256,uint256,uint256,uint256) args=[2524, 940139432871850834616955463345135272741319115405 [9.401e47], 3000, 16937 [1.693e4]]
+ invariant_noInflation() (runs: 48, calls: 1152, reverts: 92)
+[FAIL: EvmError: Revert]
+	[Sequence]
+		sender=0x000000000000000000000000000000000000DEAC addr=[test/DrawbridgeV2.closure.t.sol:ClosureHandler]0x886D6d1eB8D415b00052828CD6d5B321f072073d calldata=raise(uint256,uint256,uint256,uint256) args=[151664536886599935428302904 [1.516e26], 1581949555551240657176931145138708694959389465884511887201985278823358 [1.581e69], 2256776943883681185782162563373805036098997344470069147539240 [2.256e60], 318634268813563029029060512945437765326330319903675641541506097734 [3.186e65]]
+ invariant_noLoss() (runs: 48, calls: 1152, reverts: 87)
+
+Encountered a total of 2 failing tests, 0 tests succeeded
+Command exited with non-zero status 1
+peak 77420 KB, 1.49 s

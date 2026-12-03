@@ -1,0 +1,26 @@
+Compiling 3 files with Solc 0.8.26
+Solc 0.8.26 finished in 130.67s
+Compiler run successful!
+
+Ran 6 tests for test/DrawbridgeV2.lz.t.sol:DrawbridgeV2LzTest
+[PASS] test_onlyPeer_canDeliver() (gas: 26157)
+[PASS] test_raise_withGasPrice_doesNotRevert() (gas: 754796)
+[PASS] test_roundTrip_mintsConfirmsAndClosesCompletely() (gas: 1537503)
+[PASS] test_slam_afterDeliveredTransit_doesNotDoublePay() (gas: 2397636)
+[PASS] test_slam_afterReclaimDelay_refundsOnce() (gas: 2371358)
+[PASS] test_staleTransit_isBounced_notMinted() (gas: 1483036)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 68.05ms (53.38ms CPU time)
+
+Ran 4 tests for test/Troll.t.sol:TrollTest
+[PASS] testFuzz_GoldenSplit(uint128) (runs: 10000, μ: 3810, ~: 3810)
+[PASS] test_CollectSplitsAndRefunds() (gas: 82349)
+[PASS] test_GoldenTollExample() (gas: 316)
+[PASS] test_OnlyBridgeCollects() (gas: 16332)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 304.80ms (304.38ms CPU time)
+
+Ran 2 tests for test/DrawbridgeV2.closure.t.sol:DrawbridgeV2ClosureTest
+[PASS] invariant_noInflation() (runs: 48, calls: 1152, reverts: 29)
+[PASS] invariant_noLoss() (runs: 48, calls: 1152, reverts: 35)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.19s (2.31s CPU time)
+
+Ran 3 test suites in 1.19s (1.56s CPU time): 12 tests passed, 0 failed, 0 skipped (12 total tests)

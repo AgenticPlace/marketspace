@@ -93,13 +93,18 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
         vm.prank(alice);
         bytes32 id = a.db.raise{value: 0.05 ether}(B, bob, 100 ether, opts);
         vm.expectRevert(bytes("DB/too-soon"));
-        a.db.slam(id);
+        a.db.slam{value: 0.05 ether}(id, opts);
         vm.warp(block.timestamp + a.db.RECLAIM_DELAY() + 1);
-        a.db.slam(id); // permissionless
+        a.db.slam{value: 0.05 ether}(id, opts); // permissionless: asks B to settle
+        assertEq(a.pai.balanceOf(alice), 900 ether, "no refund on the timer alone");
+        verifyPackets(B, address(b.db)); // the stale TRANSIT bounces, the RECLAIM cancels: B never mints
+        assertEq(b.pai.balanceOf(bob), 0);
+        assertEq(b.db.landed(id), 2, "cancelled on B");
+        verifyPackets(A, address(a.db)); // the bounces refund alice exactly once
         assertEq(a.pai.balanceOf(alice), 1_000 ether);
         assertEq(a.db.inFlight(), 0);
         vm.expectRevert(bytes("DB/not-open"));
-        a.db.slam(id); // never twice
+        a.db.slam{value: 0.05 ether}(id, opts); // never twice
     }
 
     function test_staleTransit_isBounced_notMinted() public {
@@ -125,6 +130,22 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
             ""
         );
         assertEq(b.pai.balanceOf(bob), 0);
+    }
+
+    /// FINDING (pre-existing, design), now fixed: a transit delivered in time whose CONFIRM is late used to let a timed
+    /// slam() refund alice while bob kept the mint. Now slam asks B, B answers CONFIRM (it landed), and A closes once.
+    function test_slam_afterDeliveredTransit_doesNotDoublePay() public {
+        vm.prank(alice);
+        bytes32 id = a.db.raise{value: 0.05 ether}(B, bob, 100 ether, opts);
+        verifyPackets(B, address(b.db)); // delivered in time: bob minted on B, CONFIRM queued for A
+        vm.warp(block.timestamp + a.db.RECLAIM_DELAY() + 1); // ... and the CONFIRM is late
+        a.db.slam{value: 0.05 ether}(id, opts);
+        verifyPackets(B, address(b.db)); // RECLAIM on B: it landed, so CONFIRM again
+        verifyPackets(A, address(a.db)); // the late CONFIRM closes; the duplicate is ignored
+        assertEq(a.pai.balanceOf(alice), 900 ether, "no refund: the crossing landed");
+        assertEq(b.pai.balanceOf(bob), 100 ether);
+        assertEq(a.db.inFlight(), 0);
+        assertEq(a.pai.totalSupply() + b.pai.totalSupply(), 1_000 ether, "paid out exactly once");
     }
 
     function Origin_(uint32 srcEid, bytes32 sender, uint64 nonce) internal pure returns (Origin memory o) {

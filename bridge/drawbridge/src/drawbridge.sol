@@ -3,6 +3,7 @@ pragma solidity 0.8.26;
 
 import {OApp, Origin, MessagingFee, MessagingReceipt} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
 import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 
 interface IPAImBridge {
@@ -22,9 +23,14 @@ interface ITroll {
 ///         so reclaim can never double-mint. Salt: bankon.eth/drawbridge/v2.
 /// @author Professor Codephreak — PYTHAI / BANKON
 contract DrawbridgeV2 is OApp {
+    using OptionsBuilder for bytes;
     uint8 constant MSG_TRANSIT = 1;
     uint8 constant MSG_CONFIRM = 2; // the db trigger: ACK from destination
-    uint8 constant MSG_BOUNCE = 3; // destination refused a stale transit
+    uint8 constant MSG_BOUNCE = 3; // destination refused a stale or cancelled transit
+    uint8 constant MSG_RECLAIM = 4; // source asks the destination to settle a late crossing (fix 2026-12-03)
+
+    uint8 constant LANDED_MINTED = 1;
+    uint8 constant LANDED_CANCELLED = 2;
 
     enum Gate {
         NONE,
@@ -48,6 +54,9 @@ contract DrawbridgeV2 is OApp {
     mapping(bytes32 => Crossing) public crossings; // pending only; closed = deleted
     uint256 public inFlight; // PAI burned here, not yet closed
     uint256 public nonce;
+    /// destination-side receipt per crossing id: 0 = unseen, 1 = minted, 2 = cancelled. One slot per crossing is the
+    /// price of exactly-once delivery: without it a late CONFIRM and a timed refund could both pay out.
+    mapping(bytes32 => uint8) public landed;
 
     event GateOpened(bytes32 indexed id, address from, uint32 dstEid, address to, uint256 amt);
     event GateConfirmed(bytes32 indexed id);
@@ -55,6 +64,7 @@ contract DrawbridgeV2 is OApp {
     event Slammed(bytes32 indexed id, address to, uint256 amt);
     event Bounced(bytes32 indexed id);
     event Lowered(uint32 srcEid, address indexed to, uint256 amt);
+    event ReclaimRequested(bytes32 indexed id);
 
     constructor(address _endpoint, address _pai, address _troll, address _deployer)
         OApp(_endpoint, _deployer) // deployer sets peer matrix in the deploy batch, then renounces
@@ -103,21 +113,33 @@ contract DrawbridgeV2 is OApp {
 
             // staleness gate: a transit older than RECLAIM_DELAY is refused —
             // this is what makes slam() on the source safe (no double-mint race).
-            if (block.timestamp > openedAt + RECLAIM_DELAY) {
+            if (landed[id] == LANDED_CANCELLED || block.timestamp > openedAt + RECLAIM_DELAY) {
+                landed[id] = LANDED_CANCELLED; // a stale transit can never mint later
                 _ackBack(origin.srcEid, MSG_BOUNCE, id);
                 emit Bounced(id);
                 return;
             }
+            if (landed[id] == LANDED_MINTED) return; // never twice (LZ is exactly-once per nonce; belt and braces)
+            landed[id] = LANDED_MINTED;
             pai.mint(to, amt);
             emit Lowered(origin.srcEid, to, amt);
             _ackBack(origin.srcEid, MSG_CONFIRM, id); // ← the db trigger
         } else if (kind == MSG_CONFIRM) {
             (, bytes32 id) = abi.decode(payload, (uint8, bytes32));
             Crossing storage c = crossings[id];
-            require(c.gate == Gate.OPEN, "DB/not-open");
+            if (c.gate != Gate.OPEN) return; // already closed or refunded: a duplicate CONFIRM must not jam the channel
             c.gate = Gate.CONFIRMED;
             emit GateConfirmed(id);
             _close(id); // confirm ⇒ close, same tx
+        } else if (kind == MSG_RECLAIM) {
+            (, bytes32 id) = abi.decode(payload, (uint8, bytes32));
+            if (landed[id] == LANDED_MINTED) {
+                _ackBack(origin.srcEid, MSG_CONFIRM, id); // it landed: confirm again, the source closes
+            } else {
+                landed[id] = LANDED_CANCELLED; // it never landed: cancel it, so a late transit bounces
+                _ackBack(origin.srcEid, MSG_BOUNCE, id);
+                emit Bounced(id);
+            }
         } else if (kind == MSG_BOUNCE) {
             (, bytes32 id) = abi.decode(payload, (uint8, bytes32));
             Crossing memory c = crossings[id];
@@ -143,17 +165,21 @@ contract DrawbridgeV2 is OApp {
     }
 
     // ── failsafe: no crossing may hang open forever ──────────────────────────
-    /// @notice Permissionless. After RECLAIM_DELAY with no confirmation, anyone slams
-    ///         the gate: sender refunded, record destroyed. Safe because the destination
-    ///         refuses (bounces) transits older than the same delay.
-    function slam(bytes32 id) external {
+    /// @notice Permissionless. After RECLAIM_DELAY with no confirmation, anyone may ask the destination to settle the
+    ///         crossing: if it minted, it confirms again (the source closes); if not, it cancels the id and bounces
+    ///         (the source refunds). The caller pays the RECLAIM message; the moat pays the answer.
+    /// @dev    (fix 2026-12-03) The original refunded on the timer alone. A transit delivered in time whose CONFIRM
+    ///         arrived late (executor delay, ACK gas or fees) then paid out twice: a refund here and a mint there.
+    function slam(bytes32 id, bytes calldata options) external payable {
         Crossing memory c = crossings[id];
         require(c.gate == Gate.OPEN, "DB/not-open");
         require(block.timestamp > c.openedAt + RECLAIM_DELAY, "DB/too-soon");
-        pai.mint(c.from, c.amt);
-        inFlight -= c.amt;
-        delete crossings[id];
-        emit Slammed(id, c.from, c.amt);
+        bytes memory payload = abi.encode(MSG_RECLAIM, id);
+        uint256 fee = _lzFee(c.dstEid, payload, options);
+        require(msg.value >= fee, "DB/reclaim-fee");
+        _lzSend(c.dstEid, payload, options, MessagingFee(fee, 0), payable(msg.sender));
+        if (msg.value > fee) SafeTransferLib.safeTransferETH(payable(msg.sender), msg.value - fee);
+        emit ReclaimRequested(id);
     }
 
     // ── ACK plumbing: return messages paid from the tollkeeper's moat ─────────
@@ -169,9 +195,12 @@ contract DrawbridgeV2 is OApp {
         return _quote(eid, p, o, false).nativeFee;
     }
 
+    /// @dev (fix 2026-12-03) 50_000 ran out of gas on a cold CONFIRM (deleting the crossing record), found by
+    ///      the closure invariants. 150_000 leaves headroom; calibrate per chain (Hedera prices gas differently).
+    uint128 public constant ACK_GAS = 150_000;
+
     function _defaultAckOptions() internal pure returns (bytes memory) {
-        // LayerZero V2 executor lzReceive option: 50_000 gas (0xc350). Calibrate per chain.
-        return hex"0003010011010000000000000000000000000000c350";
+        return OptionsBuilder.newOptions().addExecutorLzReceiveOption(ACK_GAS, 0);
     }
 
     /// @dev OAppSender._payNative demands msg.value == nativeFee exactly. Neither LZ send here can meet that:
