@@ -2,6 +2,7 @@
 pragma solidity 0.8.26;
 
 import {OApp, Origin, MessagingFee, MessagingReceipt} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 
 interface IPAImBridge {
@@ -57,6 +58,7 @@ contract DrawbridgeV2 is OApp {
 
     constructor(address _endpoint, address _pai, address _troll, address _deployer)
         OApp(_endpoint, _deployer) // deployer sets peer matrix in the deploy batch, then renounces
+        Ownable(_deployer) // OZ 5: Ownable's constructor argument must be passed explicitly (first compile, 2026-12-03)
     {
         pai = IPAImBridge(_pai);
         troll = ITroll(_troll);

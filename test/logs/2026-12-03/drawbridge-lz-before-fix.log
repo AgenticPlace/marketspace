@@ -1,0 +1,24 @@
+Compiling 72 files with Solc 0.8.26
+Solc 0.8.26 finished in 92.98s
+Compiler run successful!
+
+Ran 5 tests for test/DrawbridgeV2.lz.t.sol:DrawbridgeV2LzTest
+[PASS] test_onlyPeer_canDeliver() (gas: 26110)
+[FAIL: NotEnoughNative(50000000000000000 [5e16])] test_raise_withGasPrice_doesNotRevert() (gas: 251689)
+[FAIL: NotEnoughNative(50000000000000000 [5e16])] test_roundTrip_mintsConfirmsAndClosesCompletely() (gas: 251231)
+[FAIL: NotEnoughNative(50000000000000000 [5e16])] test_slam_afterReclaimDelay_refundsOnce() (gas: 250483)
+[FAIL: NotEnoughNative(50000000000000000 [5e16])] test_staleTransit_isBounced_notMinted() (gas: 250854)
+Suite result: FAILED. 1 passed; 4 failed; 0 skipped; finished in 24.23ms (7.12ms CPU time)
+
+Ran 1 test suite in 96.22ms (24.23ms CPU time): 1 tests passed, 4 failed, 0 skipped (5 total tests)
+
+Failing tests:
+Encountered 4 failing tests in test/DrawbridgeV2.lz.t.sol:DrawbridgeV2LzTest
+[FAIL: NotEnoughNative(50000000000000000 [5e16])] test_raise_withGasPrice_doesNotRevert() (gas: 251689)
+[FAIL: NotEnoughNative(50000000000000000 [5e16])] test_roundTrip_mintsConfirmsAndClosesCompletely() (gas: 251231)
+[FAIL: NotEnoughNative(50000000000000000 [5e16])] test_slam_afterReclaimDelay_refundsOnce() (gas: 250483)
+[FAIL: NotEnoughNative(50000000000000000 [5e16])] test_staleTransit_isBounced_notMinted() (gas: 250854)
+
+Encountered a total of 4 failing tests, 1 tests succeeded
+Command exited with non-zero status 1
+peak 1495456 KB, 94.36 s
