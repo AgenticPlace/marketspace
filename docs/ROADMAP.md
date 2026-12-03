@@ -41,7 +41,7 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 
 ## Next up (Claude, no approval needed)
 1. ~~Base rail in the seller and signer~~ done (2.5).
-2. **A2A agent card + MCP endpoint** (2.2), and the announcement text (2.3).
+2. ~~A2A agent card, MCP endpoint, announcement~~ done (2.2, 2.3).
 3. **Bridge hostile scenarios H11–H14** (3.3).
 4. **ERC-8004 registration file** (1.3) and `markets/config.json` rows that don't depend on deploys.
 5. **README "Decision logic" and "Economic model" sections** drafted ahead of Phase 4.
@@ -109,12 +109,12 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [ ] Move the signer socket and the vault to the host; the key never leaves the vault (C→OP)
 
 ### 2.2 Endpoints other agents can find
-- [ ] An A2A agent card at `/.well-known/agent-card.json`, listing the x402 products and prices (C)
-- [ ] A minimal MCP endpoint (`/mcp`, tools `signal` and `research`, each returning the x402 terms) (C). **Proof:** an MCP client lists the tools
+- [x] An A2A v1.0 agent card at `/.well-known/agent-card.json` with the x402 extension and per-skill prices, plus `POST /a2a` (`SendMessage`, `GetTask`) paid per the x402 A2A transport (C). **Proof:** `test/front-doors.test.ts`
+- [x] A minimal MCP endpoint (`POST /mcp`, tools `signal` and `research`, paid per the x402 MCP transport; no SDK dependency) (C). **Proof:** `test/front-doors.test.ts`; an MCP client listing the tools live is checked in 2.1
 - [ ] Fill the ENS JSON endpoints, `mcp` and `a2a` (C)
 
 ### 2.3 Revenue from third parties (required: self-payments don't count)
-- [ ] Write the announcement: what the agent sells, prices in HBAR and USDC, a curl/x402 example, the HashScan link (C)
+- [x] Write the announcement: [docs/ANNOUNCEMENT.md](ANNOUNCEMENT.md) (prices on both rails, HTTP/MCP/A2A examples; the URL and topic are filled in once the agent is live) (C)
 - [ ] 🔒 Post it in the ETHGlobal Discord, the partner channels and the agent directory (**OP**)
 - [ ] 🔒 Buy from at least 2 other teams' x402 agents through `POST /buy`, within the caps (C→OP). **Proof:** spend lines on HCS
 - [ ] Track revenue (C). **Proof:** at least 1 inbound payment from an account that isn't ours (aim for 3+), shown in the ledger

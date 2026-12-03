@@ -85,7 +85,7 @@ details>div p:first-child{margin-top:0}
     <a class="crumb" href="faq.html">← FAQ &amp; doc summary</a>
     <h1>Roadmap: TODO to submission</h1>
     <p class="sub">Generated from <a href="../docs/ROADMAP.md">docs/ROADMAP.md</a> · <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
-    <div class="stats"><div class="kpis"><div><b>31%</b><span>of roadmap items done</span></div><div><b>29</b><span>done and verified</span></div><div><b>66</b><span>open</span></div><div><b>25</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="2 of 11 done"><span style="width:18%"></span></span><span class="num">2/11</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="7 of 26 done"><span style="width:27%"></span></span><span class="num">7/26</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="10 of 39 done"><span style="width:26%"></span></span><span class="num">10/39</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="0 of 9 done"><span style="width:0%"></span></span><span class="num">0/9</span></li></ul></div>
+    <div class="stats"><div class="kpis"><div><b>34%</b><span>of roadmap items done</span></div><div><b>32</b><span>done and verified</span></div><div><b>63</b><span>open</span></div><div><b>25</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="2 of 11 done"><span style="width:18%"></span></span><span class="num">2/11</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="10 of 26 done"><span style="width:38%"></span></span><span class="num">10/26</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="10 of 39 done"><span style="width:26%"></span></span><span class="num">10/39</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="0 of 9 done"><span style="width:0%"></span></span><span class="num">0/9</span></li></ul></div>
     <div class="tools" role="toolbar" aria-label="Filter roadmap items">
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="open" aria-pressed="false">Open</button>
@@ -151,7 +151,7 @@ details>div p:first-child{margin-top:0}
 <ol>
 <li>~~Base rail in the seller and signer~~ done (2.5).
 </li>
-<li><strong>A2A agent card + MCP endpoint</strong> (2.2), and the announcement text (2.3).
+<li>~~A2A agent card, MCP endpoint, announcement~~ done (2.2, 2.3).
 </li>
 <li><strong>Bridge hostile scenarios H11–H14</strong> (3.3).
 </li>
@@ -238,15 +238,15 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li></ul>
 <h3 id="22-endpoints-other-agents-can-find">2.2 Endpoints other agents can find</h3>
 <ul>
-<li class="task open"><span class="box" aria-hidden="true"></span>An A2A agent card at <code>/.well-known/agent-card.json</code>, listing the x402 products and prices (C)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>An A2A v1.0 agent card at <code>/.well-known/agent-card.json</code> with the x402 extension and per-skill prices, plus <code>POST /a2a</code> (<code>SendMessage</code>, <code>GetTask</code>) paid per the x402 A2A transport (C). <strong>Proof:</strong> <code>test/front-doors.test.ts</code>
 </li>
-<li class="task open"><span class="box" aria-hidden="true"></span>A minimal MCP endpoint (<code>/mcp</code>, tools <code>signal</code> and <code>research</code>, each returning the x402 terms) (C). <strong>Proof:</strong> an MCP client lists the tools
+<li class="task done"><span class="box" aria-hidden="true">✓</span>A minimal MCP endpoint (<code>POST /mcp</code>, tools <code>signal</code> and <code>research</code>, paid per the x402 MCP transport; no SDK dependency) (C). <strong>Proof:</strong> <code>test/front-doors.test.ts</code>; an MCP client listing the tools live is checked in 2.1
 </li>
 <li class="task open"><span class="box" aria-hidden="true"></span>Fill the ENS JSON endpoints, <code>mcp</code> and <code>a2a</code> (C)
 </li></ul>
 <h3 id="23-revenue-from-third-parties-required-self-payments-dont-count">2.3 Revenue from third parties (required: self-payments don't count)</h3>
 <ul>
-<li class="task open"><span class="box" aria-hidden="true"></span>Write the announcement: what the agent sells, prices in HBAR and USDC, a curl/x402 example, the HashScan link (C)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Write the announcement: <a href="../docs/ANNOUNCEMENT.md">docs/ANNOUNCEMENT.md</a> (prices on both rails, HTTP/MCP/A2A examples; the URL and topic are filled in once the agent is live) (C)
 </li>
 <li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Post it in the ETHGlobal Discord, the partner channels and the agent directory (<strong>OP</strong>)
 </li>

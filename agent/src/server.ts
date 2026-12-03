@@ -22,6 +22,9 @@ import type { Network } from "@x402/core/types";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { DEFAULT_FACILITATORS, earnFromSettlement, offersFor, type Market } from "./rails.js";
+import type { SettleResponse } from "@x402/core/types";
+import { handleMcp, type Tool } from "./mcp.js";
+import { A2AEndpoint, agentCard, type Skill } from "./a2a.js";
 import { uds } from "./uds.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -35,6 +38,9 @@ const MIRROR = process.env.HEDERA_MIRROR ?? "https://testnet.mirrornode.hedera.c
 const FACILITATORS = process.env.FACILITATOR_URL ? process.env.FACILITATOR_URL.split(",") : (market.facilitators ?? DEFAULT_FACILITATORS);
 const PORT = Number(process.env.PORT ?? 8402);
 const ADMIN_PORT = Number(process.env.ADMIN_PORT ?? 8403);
+// The public base URL other agents use (the agent card and x402 resource URLs carry it).
+const PUBLIC_URL = (process.env.PUBLIC_URL ?? `http://127.0.0.1:${PORT}`).replace(/\/$/, "");
+const ENS_NAME = process.env.AGENT_ENS ?? `${AGENT}.agenticplace.eth`;
 
 const status = (await uds(SIGNERD, "GET", "/status")).json as { accountId: string; evm?: string; network: string; topicId?: string };
 const network = status.network as Network;
@@ -77,6 +83,33 @@ const routes = {
     "GET /signal": { description: `Hedera network signal (mirror-node data), pay per call in ${rails}`, accepts: offersFor("signal", market, network, status.accountId, status.evm) },
     "GET /research": { description: `A research note signed by the agent's vault key, pay per call in ${rails}`, accepts: offersFor("research", market, network, status.accountId, status.evm) },
 };
+
+await x402Server.initialize(); // reads each facilitator's /supported once; MCP and A2A settle through it directly
+
+// ── MCP and A2A front doors: the same products, the same x402 terms, booked to the same ledger ─────────────────────
+const bookSettled = (via: "mcp" | "a2a") => (product: string, s: SettleResponse, output: unknown) => {
+    const earn = earnFromSettlement(product, s.network, market, network);
+    const thot = (output as any)?.provenance?.content_sha256 as string | undefined;
+    book({ v: 1, agent: AGENT, kind: "earn", ...earn, counterparty: s.payer, tx: s.transaction, resource: `${via}:${product}`, thot, ts: Date.now() }).catch((e) => console.error(e));
+};
+const productOffers = (p: string) => offersFor(p, market, network, status.accountId, status.evm);
+const tools: Tool[] = [
+    { name: "signal", description: routes["GET /signal"].description, inputSchema: { type: "object", properties: {}, additionalProperties: false }, offers: productOffers("signal"), run: () => signal() },
+    { name: "research", description: routes["GET /research"].description, inputSchema: { type: "object", properties: { q: { type: "string", description: "the question" } }, additionalProperties: false }, offers: productOffers("research"), run: (a) => research(String(a.q ?? "state of the Hedera network")) },
+];
+const skills: Skill[] = [
+    { id: "signal", name: "Hedera network signal", description: routes["GET /signal"].description, tags: ["hedera", "market-data", "x402"], examples: ["signal"], offers: productOffers("signal"), run: () => signal() },
+    { id: "research", name: "Signed research note", description: routes["GET /research"].description, tags: ["research", "hedera", "provenance", "x402"], examples: ["research what is the HBAR supply today?"], offers: productOffers("research"), run: (i) => research(String(i.data?.q ?? i.text.replace(/^research\s*/i, "")) || "state of the Hedera network") },
+];
+const a2a = new A2AEndpoint({ server: x402Server, skills, baseUrl: PUBLIC_URL, onSettled: bookSettled("a2a") });
+const card = () => agentCard({ name: AGENT, description: `AgenticPlace market agent: sells Hedera signals and signed research over x402 (${rails}); books every earn and spend on HCS.`, baseUrl: PUBLIC_URL, version: "0.2.0", skills, ens: ENS_NAME, ledgerTopic: status.topicId });
+app.get("/.well-known/agent-card.json", (c) => c.json(card()));
+app.post("/mcp", async (c) => {
+    const msg = await c.req.json().catch(() => null);
+    const r = await handleMcp(msg, { server: x402Server, tools, info: { name: AGENT, version: "0.2.0" }, baseUrl: PUBLIC_URL, onSettled: bookSettled("mcp") });
+    return r === undefined ? c.body(null, 202) : c.json(r);
+});
+app.post("/a2a", async (c) => c.json(await a2a.handle(await c.req.json().catch(() => null))));
 
 app.get("/", (c) => c.json({ agent: AGENT, account: status.accountId, evm: status.evm, network, ledgerTopic: status.topicId, products: { hedera: market.prices, base: market.base?.enabled ? market.base.prices : undefined }, facilitators: FACILITATORS }));
 

@@ -1,0 +1,37 @@
+✔ MCP: initialize, tools/list with prices, unpaid call returns x402 terms, paid call runs and settles once (40.378623ms)
+✔ MCP: a payment tampered after signing (payee redirected) fails verification and the tool never runs (9.619777ms)
+✔ A2A: the card follows v1.0 and declares x402; SendMessage asks for payment, then completes on the same task (8.632935ms)
+✔ policy: caps, network, asset, payees (2.936904ms)
+✔ policy: the daily cap survives a restart (1.257497ms)
+✔ guarded signer: signs within policy, and the signed bytes move exactly the asked amount (126.582325ms)
+✔ guarded signer: refuses before signing when policy says no (1.939631ms)
+✔ guarded signer: a reserved spend counts even if the payment never settles (33.931537ms)
+✔ offers: Hedera first, then Base USDC with the EIP-712 domain; Base off means Hedera only (3.548745ms)
+✔ offers: x402's EVM server passes our AssetAmount through unchanged (0.618473ms)
+✔ ledger: the rail is the network the facilitator settled on (0.412202ms)
+✔ guard: an in-policy Base payment is signed by the agent, recorded, and verifies as EIP-3009 (70.818174ms)
+✔ guard: refuses over the per-payment cap, past the daily cap, another asset, another chain, and paying itself (16.473395ms)
+✔ guard: refuses typed data that isn't a TransferWithAuthorization from the agent, or that lives too long (4.389581ms)
+﹣ live: getPool finds SAUCE/WHBAR with the WHBAR token, not the wrapper contract (5.18508ms) # SKIP
+﹣ live: QuoterV2 quotes 1 HBAR -> SAUCE through our path encoding (0.288738ms) # SKIP
+﹣ live: tick spacing 60, fees and the exchange rate read as documented (0.218395ms) # SKIP
+✔ abi: path, quote, exactInput, unwrap, multicall equal cast calldata (6.012361ms)
+✔ abi: pool creation, mint (negative int24 ticks), getPool, tick spacing equal cast calldata (0.588206ms)
+✔ abi: decoders read back what cast wrote (2.79763ms)
+✔ guard: accepts exactly the policy swap (0.729445ms)
+✔ guard: refuses every tampered field (2.130724ms)
+✔ math: isqrt, sqrtPriceX96, fee conversion, ticks (1.10652ms)
+✔ decide: hold at or above the floor; hold with no liquidity (0.581623ms)
+✔ decide: below the floor, swap enough to reach the target, rounded up (0.283648ms)
+✔ decide: capped by maxSwap and by the balance; dust holds (0.454913ms)
+✔ swap: own quote sets the floor; approves exactly amountIn; the signed bytes pass the guard (2.125654ms)
+✔ swap: caps refuse before any quote; a zero quote refuses before any approval (1.052648ms)
+✔ swap: the spend is reserved before execution (a lost reply still counts) (0.467427ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 2439.309676
