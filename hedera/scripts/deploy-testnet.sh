@@ -49,6 +49,8 @@ if [[ $FCODE == 0x ]]; then
   echo "== place Create3d via Nick's proxy"
   INIT=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["bytecode"])' "$ROOT/contracts/artifacts/create3d/Create3d.json")
   cast send $NICK "$(cast keccak deltaverse.create3d.v1)${INIT#0x}" "${WALLET[@]}" --rpc-url "$RPC"
+  # The relay can lag the receipt by a few seconds (seen 2026-12-03: code present on the next read), so retry.
+  for i in $(seq 1 20); do [[ $(cast code $FACTORY --rpc-url "$RPC") != 0x ]] && break; sleep 3; done
   [[ $(cast code $FACTORY --rpc-url "$RPC") != 0x ]] || { echo "Create3d did not land at $FACTORY"; exit 1; }
 fi
 

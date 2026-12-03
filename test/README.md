@@ -154,6 +154,8 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `markets-crossings-live.log` | The `/markets/` crossings reader against the public RPCs of Base Sepolia, Hedera testnet and 0G Galileo | 200,000 blocks scanned per chain, no failed range; no code at the predicted bridge address yet (not deployed) |
 | `drawbridge-deploy-rehearsal.log`, `hpai-deploy-rehearsal.log` | The bridge and hPAI deploy scripts on forks | Addresses predicted; deploy path rehearsed |
 | `pool-setup-dryrun.log` | The v4 hook pool setup, dry run | Clean |
+| `deploy-broadcast-296.log` | `hedera/scripts/deploy-testnet.sh --broadcast` on **Hedera testnet**, signed by agent-8004 | Run 1 placed Create3d but stopped on a too-early code check (fixed: retry); run 2 deployed the suite, 8/8 stages, 22 txs `SUCCESS`, 23.72 HBAR, roles read back |
+| `testnet-proof.log` | `docs/review/testnet_proof.py` after the broadcast | 40 entries: 38 ✅, 2 ⏳, 0 ❌ |
 
 ### Failures kept on purpose (2026-12-03)
 Each one found a problem. The fix is in the commit named, and the suite now passes.

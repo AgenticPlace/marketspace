@@ -117,9 +117,10 @@ def main():
         md.append(f"| [`{e['id']}`]({l}) | {e['what']} | {d} | {mark(v)} | `{e['evidence']}` |")
     md += ["", "## Contracts", "", "| Network | Contract | Address | Ours? | Role | Chain says | Status | Evidence |", "|---|---|---|---|---|---|---|---|"]
     for e, v, d, l in rows["contracts"]:
-        md.append(f"| {e['network']} | {e['name']} | [`{e['address']}`]({l}) | {e['owner']} | {e['role']} | {d} | {mark(v)} | `{e.get('evidence', '—')}` |")
+        dep = f" · {e['hederaId']} · deploy tx `{e['deployTx']}`" if e.get("deployTx") else ""
+        md.append(f"| {e['network']} | {e['name']} | [`{e['address']}`]({l}) | {e['owner']} | {e['role']} | {d}{dep} | {mark(v)} | `{e.get('evidence', '—')}` |")
     md += ["", "## Keeping it current", "- Every new testnet action adds its entry to `testnet/proof.json` in the same commit, then this page is regenerated.",
-           "- After `hedera/scripts/deploy-testnet.sh --broadcast`: set each contract's status to `deployed` and add the deploy transactions. The checker flags any planned address that gains code (🆕).",
+           "- Hedera testnet suite deployed 2026-12-03 (receipt [`hedera/deployments/296.json`](../hedera/deployments/296.json)). Any later deploy: set its status to `deployed` and add its transactions. The checker flags any planned address that gains code (🆕).",
            "- Rehearsals are never listed as deployed. Their receipts are in [`hedera/deployments/rehearsals/`](../hedera/deployments/rehearsals/)."]
     OUT.write_text("\n".join(md) + "\n")
     print(f"{'offline render' if offline else f'{bad} failing'} -> {OUT.relative_to(ROOT)}")

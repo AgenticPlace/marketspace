@@ -1,0 +1,128 @@
+# 2026-12-03 Hedera testnet deploy broadcast (agent-8004 signs; bankon.eth key never used)
+## run 1: Create3d placed; the landing check read the relay too early (fixed: retry)
+== preflight (read-only)
+chain id      296
+signer        0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+balance       998.550727030000000000 HBAR
+oracle        0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1
+overlord      0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)
+nick proxy    present
+create3d      ABSENT (will be placed)
+== place Create3d via Nick's proxy
+
+blockHash            0xde1a8d9d55859e80198e5f4062d5adf35c4d4fe69ae7b358d7acd54272312833
+blockNumber          43892078
+contractAddress      
+cumulativeGasUsed    305124
+effectiveGasPrice    1690000000000
+from                 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+gasUsed              305124
+logs                 []
+logsBloom            0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+root                 
+status               1 (success)
+transactionHash      0xe51f5456ecd0abbb1212dcc8a094c473814592288ef0b88a7445abf23e670f86
+transactionIndex     0
+type                 2
+blobGasPrice         
+blobGasUsed          
+authorizationList    
+to                   0x4e59b44847b379578588920cA78FbF26c0B4956C
+root                 39309028074332508661983559455579427211983204215636056653337583610388178777121
+
+Create3d did not land at 0xa5A2581d564248801cc5e06DbB764c99c170320A
+exit 1
+
+## run 2: suite
+== preflight (read-only)
+chain id      296
+signer        0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+balance       998.035067470000000000 HBAR
+oracle        0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1
+overlord      0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)
+nick proxy    present
+create3d      present
+predict       agenticplace.hedera-testnet.inft7857.v1 -> 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953
+predict       agenticplace.hedera-testnet.thot.v1 -> 0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6
+predict       agenticplace.hedera-testnet.agency.v1 -> 0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD
+predict       agenticplace.hedera-testnet.erc6551registry.v1 -> 0xB326b72FCC6C241A80DB92B67DBe361E4858b788
+predict       agenticplace.hedera-testnet.inftaccount.v1 -> 0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678
+== deploy the suite
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  stage 0 PREFLIGHT  chainid: 296
+  stage 2 FUND       balance: 998035067470000000000
+  stage 1 PREDICT    create3d factory present, codehash verified: 0xa5A2581d564248801cc5e06DbB764c99c170320A
+  stage 1 PREDICT    deployer: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.inft7857.v1
+  stage 1 PREDICT    predicted: 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953
+  stage 1 PREDICT    deployer: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.thot.v1
+  stage 1 PREDICT    predicted: 0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6
+  stage 1 PREDICT    deployer: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.agency.v1
+  stage 1 PREDICT    predicted: 0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD
+  stage 1 PREDICT    deployer: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.erc6551registry.v1
+  stage 1 PREDICT    predicted: 0xB326b72FCC6C241A80DB92B67DBe361E4858b788
+  stage 1 PREDICT    deployer: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.inftaccount.v1
+  stage 1 PREDICT    predicted: 0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678
+  stage 3 DEPLOY     iNFT_7857: 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953
+  stage 3 DEPLOY     THOT_v1  : 0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6
+  stage 3 DEPLOY     Agency   : 0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD
+  stage 4 VERIFY     runtime bytes: 24076
+  0x8dfb66de2b255d136194435fa7e4a6b05ff4ec8c0475f2889147933844170c11
+  stage 4 VERIFY     runtime bytes: 5255
+  0x62c3c7cce6feb8d23a061eebc02eed9d2d7b74fc118d5fe411ffde007edc4fb3
+  stage 4 VERIFY     runtime bytes: 15155
+  0xbd1f17751318faec0e939a7b01090d62d6ff452387b963e1455eaf8cf1aec5a8
+  stage 3 DEPLOY     ERC6551Registry: 0xB326b72FCC6C241A80DB92B67DBe361E4858b788
+  stage 3 DEPLOY     iNFTAccount    : 0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678
+  stage 4 VERIFY     runtime bytes: 806
+  0x329a5b37b035e67a632a652daa9c68078024864d086745a38879e82b9feaa21e
+  stage 4 VERIFY     runtime bytes: 10237
+  0x48eb3475faa407cfb06e771a20cfe9b815c90c5b9728d0f0041263906411695e
+  stage 4 VERIFY     token-bound account of iNFT #1 (not created): 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459
+  stage 7 ASSERT     ERC6551Registry and iNFTAccount have no owner and no roles: nothing to hand off
+  stage 5 CONFIGURE  agency holds MINTER_ROLE; treasury, fee and royalty read back
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 8 LEDGER     receipt: deployments/296/hedera-testnet.json
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 296
+
+Estimated gas price: 3540.000000001 gwei
+
+Estimated total gas used for script: 18979616
+
+Estimated amount required: 67.187840640018979616 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: ~/agenticplace/contracts/inft4/broadcast/DeployINFT4.s.sol/296/run-latest.json
+
+Sensitive values saved to: ~/agenticplace/contracts/inft4/cache/DeployINFT4.s.sol/296/run-latest.json
+
+receipt: contracts/inft4/deployments/296/hedera-testnet.json (copy to hedera/deployments/296.json)
+exit 0
+
+## read-back
+bankon.eth DEFAULT_ADMIN on iNFT_7857/THOT_v1/Agency: true; deployer: false
+registry.account(iNFTAccount,0,296,iNFT_7857,1) = 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459
+balance 998.550727 -> 974.830440 HBAR (23.72 spent)

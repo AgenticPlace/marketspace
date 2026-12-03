@@ -69,31 +69,31 @@
       "id": "inft",
       "chain": "hedera",
       "name": "iNFT_7857",
-      "address": "TODO: from hedera/deployments/296.json after the testnet deploy"
+      "address": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953"
     },
     {
       "id": "thot",
       "chain": "hedera",
       "name": "THOT",
-      "address": "TODO: from hedera/deployments/296.json after the testnet deploy"
+      "address": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6"
     },
     {
       "id": "agency",
       "chain": "hedera",
       "name": "Agency",
-      "address": "TODO: from hedera/deployments/296.json after the testnet deploy"
+      "address": "0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD"
     },
     {
       "id": "tbaRegistry",
       "chain": "hedera",
       "name": "ERC6551Registry",
-      "address": "TODO: from hedera/deployments/296.json (the canonical 0x0000…6551 registry is absent on Hedera)"
+      "address": "0xB326b72FCC6C241A80DB92B67DBe361E4858b788"
     },
     {
       "id": "tbaImpl",
       "chain": "hedera",
       "name": "iNFTAccount (ERC-6551 implementation)",
-      "address": "TODO: from hedera/deployments/296.json after the testnet deploy"
+      "address": "0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678"
     },
     {
       "id": "universalResolver",
