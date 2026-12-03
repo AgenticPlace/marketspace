@@ -297,6 +297,76 @@
       "what": "agentmint: bindAgentId(#1, 222); EVM 0x0ec5606a\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296-agent-inft.json"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x1b8a2edfe5f739a7016a6ea312a0ba56cb971eeb581a0a3c3b8e311118e77125",
+      "what": "ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: deploy agenticplace.eth's PermissionedResolver (salt OwnedResolver/0x80040C8C06B886654bCc48fFf648514b7A2dC9F0/v0)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xda70306c98e97ece36f997a21368e53298572991"
+      },
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast*.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xb10766f547549ff30419f9036e6e29da48933d74ea7642891fc662bc07c86c0a",
+      "what": "ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: deploy the UserRegistry for subnames of agenticplace.eth (salt UserRegistry/namehash/v0)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xda70306c98e97ece36f997a21368e53298572991"
+      },
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast*.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x1a432d9d1b849f3ee005f6d85a2dd1038d3ccfd2a33b983261feae67170ebd47",
+      "what": "ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: mint 8000021 MockUSDC to 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (testnet mock, open mint)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0x240b0316df57887dbbe58b586508b19e633a14aa"
+      },
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast*.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xa750b647b5497317b0103c0ea8105d9c7e515818cffed6121c112ba76beab821",
+      "what": "ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: approve the ETHRegistrar for 8000021",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0x240b0316df57887dbbe58b586508b19e633a14aa"
+      },
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast*.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x5ebab7f328721acff999a21b6b8da48afe4345411dd8a5d3ba86edabeb2b7836",
+      "what": "ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: commit (registration step 1 of 2)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3"
+      },
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast*.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd",
+      "what": "ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: register agenticplace.eth to 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 31536000s, subregistry 0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3"
+      },
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast*.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x308953831c72e8e23eeacd9f4cc4242d8ac6a9ab1928eef13c0add80312fbb37",
+      "what": "ENS agenticplace.eth (ENSv2 Sepolia), signed by agent-8004 on the operator's OK: UserRegistry.setParent(.eth registry, 'agenticplace')",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2"
+      },
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast*.log"
     }
   ],
   "contracts": [
@@ -416,6 +486,24 @@
       "deployTx": "0.0.7314364@1796336070.693555192",
       "evidence": "hedera/deployments/296-agent-inft.json",
       "hederaId": "0.0.11719727"
+    },
+    {
+      "network": "sepolia",
+      "address": "0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31",
+      "name": "agenticplace.eth PermissionedResolver",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "the parent name's resolver (ENSv2 VerifiableFactory proxy)",
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast.log"
+    },
+    {
+      "network": "sepolia",
+      "address": "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2",
+      "name": "agenticplace.eth UserRegistry",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "subname registry for <agent>.agenticplace.eth; parent set to the .eth registry",
+      "evidence": "test/logs/2026-12-03/ens-parent-broadcast.log"
     }
   ]
 }

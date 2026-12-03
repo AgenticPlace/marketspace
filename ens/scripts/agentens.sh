@@ -137,7 +137,15 @@ step() { # description to calldata
     else note "simulate: reverts ($(head -c 300 <<<"$out" | tr '\n' ' ')) — expected if an earlier step is not mined yet"; fi
   fi
   if ((BROADCAST)); then
-    out=$(cast send --rpc-url "$RPC" --keystore "$KEYSTORE" --password-file "$PWFILE" --from "$SENDER" --json "$to" "$data")
+    # A load-balanced public RPC can hand out a stale nonce right after a receipt ("nonce too low", seen 2026-12-03).
+    # Every step waits for its receipt, so a nonce error means nothing was sent: wait and retry, at most 3 times.
+    local try err ef; ef=$(mktemp)
+    for try in 1 2 3; do
+      if out=$(cast send --rpc-url "$RPC" --keystore "$KEYSTORE" --password-file "$PWFILE" --from "$SENDER" --json "$to" "$data" 2>"$ef"); then rm -f "$ef"; break; fi
+      err=$(cat "$ef")
+      grep -qiE "nonce too low|replacement transaction underpriced" <<<"$err" && ((try < 3)) || { rm -f "$ef"; die "step $STEP: $err"; }
+      note "nonce not caught up on the RPC yet (try $try), retrying in 6s"; sleep 6
+    done
     local st h; st=$(jq -r .status <<<"$out"); h=$(jq -r .transactionHash <<<"$out")
     mkdir -p "$STATE"; echo "$(date -u +%FT%TZ) $CMD step$STEP $h $st $desc" >>"$STATE/txlog"
     [[ $st == 0x1 || $st == 1 ]] || die "step $STEP failed: tx $h status $st"

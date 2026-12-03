@@ -92,7 +92,8 @@ What was run, for the record:
 - **Balance now:** 974.83 HBAR. That covers A, D and F.
 - **Second testnet account** (for the self-test buy, roadmap 2.1): creating it needs your OK, or create it yourself at [portal.hedera.com](https://portal.hedera.com/register).
 
-## C. ENS on Sepolia (B1 done: agent-8004 holds 1 Sepolia ETH; steps 1–5 of `parent` simulate ok)
+## C. ENS on Sepolia
+✅ **C1 DONE 2026-12-03:** agenticplace.eth is registered to agent-8004 until 2027-12-03 (register tx [`0x9503…b4dd`](https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd); all 7 txs are verified in TESTNET_PROOF.md). C2 simulates ok: steps 1–2, with 10 records including ERC-8004 agentId 222.
 - **Operator on Sepolia:** agent-8004 (testnet: its own key).
 - **Cost:** registration is 8.000021 MockUSDC, which the tool mints, plus gas.
 - **Docs:** [ens/PLAN.md](ens/PLAN.md) · [ens/README.md](ens/README.md).

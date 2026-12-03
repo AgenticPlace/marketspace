@@ -40,6 +40,7 @@ I checked them on 2026-12-02 against `https://ethereum-sepolia-rpc.publicnode.co
 `agentens.sh check` repeats all of these checks every time it runs. The script hard-codes no protocol address: the six it needs are in `config/sepolia.json`, and it derives the rest (RootRegistry, ETHRegistry, oracle) on-chain.
 
 ## 2. Registering agenticplace.eth (ENSv2 commit/reveal, paid in ERC-20)
+**Done 2026-12-03:** owner agent-8004, expiry 2027-12-03, 7 transactions (`test/logs/2026-12-03/ens-parent-broadcast*.log`).
 
 ENSv2 keeps commit/reveal, but payment is an ERC-20 pulled with `safeTransferFrom`, not ETH:
 - `register()`: ETHRegistrar.sol:123-171.
