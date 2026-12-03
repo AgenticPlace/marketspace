@@ -40,7 +40,9 @@
 
   "agents": [
     {
-      "ens": "TODO: <agent>.agenticplace.eth on Sepolia, once registered",
+      "ens": "agent-8004.agenticplace.eth",
+      "$ens": "The intended name. The page resolves it live and shows it as unregistered until ens/ registers it (roadmap 3.1).",
+      "evm": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
       "agentId": "TODO: ERC-8004 agentId returned by register(agentURI)",
       "tokenId": "TODO: iNFT_7857 tokenId bound with bindAgentId",
       "hederaAccount": "TODO: the agent's Hedera account, 0.0.N",

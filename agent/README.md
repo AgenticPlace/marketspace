@@ -45,6 +45,14 @@ curl -X POST http://127.0.0.1:8403/buy -d '{"url":"https://<another agent>/data/
 - **No SDK:** this is the small part of MCP the agent needs, written without the MCP SDK, so no new dependency.
 - **Card version:** the A2A card follows v1.0 field names. The x402 A2A transport doc still shows 0.3 state names, which map to v1.0's `TASK_STATE_*`.
 
+## ERC-8004 registration
+`src/registration.ts` builds the registration file in the EIP-8004 `registration-v1` shape, from the same config the server uses. It is served at `/.well-known/agent-registration.json`.
+- **Services listed:** web, the A2A card, MCP, the ENS name, and the agent's wallets on Hedera and Base.
+- **`x402Support: true`.**
+- **`registrations`:** empty until `IdentityRegistry.register(agentURI)` on Hedera testnet (`0x8004A818…BD9e`) returns an agentId.
+- **Writing the file:** `PUBLIC_URL=https://<host> node --import tsx agent/src/tools/registration.ts` writes `agent/registration/agent-8004.json` and prints the agentURI as a base64 `data:` URI. That keeps the whole file on chain, so the registry entry doesn't depend on where the agent is hosted.
+- **Placeholder host:** the committed file uses one until the agent is hosted (roadmap 2.1).
+
 ## Two payment rails
 | Rail | Network | Asset | Pays to | Facilitator | Prices (`market.json`) |
 |---|---|---|---|---|---|
@@ -98,7 +106,7 @@ AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/sweep.ts --execute   #
 ## Tests
 | Test | Result (2026-12-03) |
 |---|---|
-| `npx tsx --test test/*.test.ts`: policy and guarded signer, offline, signing real Hedera transfers with a throwaway key; SaucerSwap ABI (equal to `cast calldata`), the swap guard (a tamper case per field), math, decision, and the swap sequence with fake signers; the Base rail (offers, ledger mapping, and the guarded EIP-3009 signer driven by the real x402 EVM client, with the signature verified); MCP and A2A end to end with the real `x402ResourceServer` and a fake facilitator that checks signatures (unpaid → terms, paid → output + receipt, replay refused and withheld, redirected payee refused, A2A v1.0 card fields) | 26/26 (+3 live skipped) |
+| `npx tsx --test test/*.test.ts`: policy and guarded signer, offline, signing real Hedera transfers with a throwaway key; SaucerSwap ABI (equal to `cast calldata`), the swap guard (a tamper case per field), math, decision, and the swap sequence with fake signers; the Base rail (offers, ledger mapping, and the guarded EIP-3009 signer driven by the real x402 EVM client, with the signature verified); MCP and A2A end to end with the real `x402ResourceServer` and a fake facilitator that checks signatures (unpaid → terms, paid → output + receipt, replay refused and withheld, redirected payee refused, A2A v1.0 card fields); the ERC-8004 registration file | 28/28 (+3 live skipped) |
 | `LIVE=1 npx tsx --test test/saucer.live.test.ts`: read-only on Hedera testnet (getPool with the WHBAR token, a QuoterV2 quote through our path, tick spacing, fees) | 3/3 |
 | `test/run/agent-signerd.sh`: the real daemon under `run-with-key`, attacked | 17/17. Hedera: an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap and a ledger write without a topic. Base: an in-policy USDC payment signed as EIP-3009 from the agent; refusals for over-cap, self-payment, another token and a Permit2 request. The key is absent from output, state and the process environment |
 | `vault/.venv/bin/python -m pytest test/vault -q`: `signd` and `agentsign` | 10/10 |

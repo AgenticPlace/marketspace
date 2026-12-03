@@ -25,6 +25,7 @@ import { DEFAULT_FACILITATORS, earnFromSettlement, offersFor, type Market } from
 import type { SettleResponse } from "@x402/core/types";
 import { handleMcp, type Tool } from "./mcp.js";
 import { A2AEndpoint, agentCard, type Skill } from "./a2a.js";
+import { registrationFile } from "./registration.js";
 import { uds } from "./uds.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -104,6 +105,11 @@ const skills: Skill[] = [
 const a2a = new A2AEndpoint({ server: x402Server, skills, baseUrl: PUBLIC_URL, onSettled: bookSettled("a2a") });
 const card = () => agentCard({ name: AGENT, description: `AgenticPlace market agent: sells Hedera signals and signed research over x402 (${rails}); books every earn and spend on HCS.`, baseUrl: PUBLIC_URL, version: "0.2.0", skills, ens: ENS_NAME, ledgerTopic: status.topicId });
 app.get("/.well-known/agent-card.json", (c) => c.json(card()));
+// ERC-8004 registration file; on the agent's own domain it also proves control of the endpoint domain (spec: optional
+// /.well-known/agent-registration.json with a matching registrations entry). AGENT_ID is set once registered.
+app.get("/.well-known/agent-registration.json", (c) =>
+    c.json(registrationFile({ name: AGENT, description: card().description, image: "https://agenticplace.pythai.net/favicon.ico", publicUrl: PUBLIC_URL, ens: ENS_NAME, evm: status.evm ?? "", hederaAccount: status.accountId, agentId: process.env.AGENT_ID })),
+);
 app.post("/mcp", async (c) => {
     const msg = await c.req.json().catch(() => null);
     const r = await handleMcp(msg, { server: x402Server, tools, info: { name: AGENT, version: "0.2.0" }, baseUrl: PUBLIC_URL, onSettled: bookSettled("mcp") });

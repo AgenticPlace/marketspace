@@ -1,0 +1,41 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "agent-8004",
+  "description": "AgenticPlace market agent. Sells Hedera network signals and signed research notes over x402 (HBAR on Hedera testnet or USDC on Base Sepolia) through HTTP, MCP and A2A; buys from other agents within caps its signer enforces; books every earn and spend on a Hedera Consensus Service topic.",
+  "image": "https://agenticplace.pythai.net/favicon.ico",
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "https://agents.agenticplace.pythai.net/"
+    },
+    {
+      "name": "A2A",
+      "endpoint": "https://agents.agenticplace.pythai.net/.well-known/agent-card.json",
+      "version": "1.0"
+    },
+    {
+      "name": "MCP",
+      "endpoint": "https://agents.agenticplace.pythai.net/mcp",
+      "version": "2025-06-18"
+    },
+    {
+      "name": "ENS",
+      "endpoint": "agent-8004.agenticplace.eth",
+      "version": "v1"
+    },
+    {
+      "name": "agentWallet",
+      "endpoint": "eip155:296:0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+    },
+    {
+      "name": "agentWallet",
+      "endpoint": "eip155:84532:0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+    }
+  ],
+  "x402Support": true,
+  "active": true,
+  "registrations": [],
+  "supportedTrust": [
+    "reputation"
+  ]
+}
