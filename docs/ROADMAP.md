@@ -33,7 +33,7 @@ Updated 2026-12-03 evening. Every on-chain claim is re-checked live in [TESTNET_
 | hPAI (HTS on Hedera) | ✅ built against a mock 0x167 | 10/10, fork rehearsal | 🔒 deploy + `init()` (3.3) |
 | SaucerSwap pool + swap tool | ✅ built, dry-run | agent tests + live quotes | 🔒 pool + one real swap after hPAI (2.6) |
 | ENS (ENSv2 Sepolia) | ✅ **agent-8004.agenticplace.eth live**: 10 records verified through the Universal Resolver, linked both ways with ERC-8004 agentId 222 | `ens-agent-verify.log` | spawn/prune demo (3.1) |
-| Uniswap v4 hook | 🟡 tested + Sepolia-fork rehearsed, not deployed | 24/24 · fork 12/12 | decide the hook chain (3.2): Sepolia recommended, funded |
+| Uniswap v4 hook | 🟡 tested + fork-rehearsed on Sepolia and Unichain Sepolia, not deployed | 24/24 · forks 12/12 ×2 | decide the hook chain (3.2): both funded |
 | `/markets/` page | 🟡 contracts filled, checked in Chrome | `markets-live-check.log` | 🔒 upload (3.4) |
 | Submission (README, video, form) | 🟡 README sections in place | README | Phase 4 |
 
@@ -172,7 +172,8 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 
 ### 3.2 Uniswap (Build with Uniswap)
 - [x] Full hook path rehearsed on an anvil fork of **Sepolia** against the official PoolManager, agent impersonated: deploy (CREATE2-mined, low bits `0x1080`), dynamic-fee pool, liquidity, non-holder swap charged 1618 pips, holder swap 618 pips (from the PoolManager's `Swap` event), repo untouched (C). **Proof:** `test/run/hook-fork.sh` 12/12, `test/logs/2026-12-03/hook-fork.log`; scripts `uniswap/hook/script/PoolAndSwap.s.sol`
-- [ ] **Decide the hook chain** (OP). **Sepolia** is now recommended: agent-8004 already has ~1 ETH there, so B2 is no longer needed. Unichain Sepolia and Base Sepolia also have a verified PoolManager. The hook needs THOT on that chain: deploy THOT there through Create3d, or use a stand-in ERC-20 labelled honestly. *Base Sepolia keeps the demo on chains we already use.*
+- [x] Same rehearsal on **Unichain Sepolia** (`HOOK_CHAIN=unichain-sepolia`), 12/12, `test/logs/2026-12-03/hook-fork-unichain.log`; agent-8004 funded there with 0.0666 ETH by bankon.eth, [tx 0xb640…817f](https://unichain-sepolia.blockscout.com/tx/0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f), verified in TESTNET_PROOF.md (OP)
+- [ ] **Decide the hook chain** (OP): **Unichain Sepolia** (Uniswap's own chain) or **Sepolia** (where the ENS names are). Both are funded and rehearsed, so B2 is no longer needed. The hook needs THOT on that chain: deploy THOT there through Create3d, or use a stand-in ERC-20 labelled honestly. *Base Sepolia keeps the demo on chains we already use.*
 - [ ] 🔒 Deploy THOT (or the stand-in) on the hook chain (C→OP)
 - [ ] Mine the salt and 🔒 deploy `AgentHolderFeeHook` + `HolderSwapRouter` with `script/DeployAgentHolderFeeHook.s.sol` (C→OP). **Proof:** the address's low bits = `0x1080`, verified source
 - [ ] 🔒 Initialise a dynamic-fee pool and add liquidity (C→OP)

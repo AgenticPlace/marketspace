@@ -1,0 +1,15 @@
+fork of unichain-sepolia (1301) at block 69488038, agent 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (0.066600000000000000 ETH)
+PASS  official v4 PoolManager has code on the fork
+PASS  rehearsal stand-in NFT at 0x6aEA716fD651190a80463B3EED6B58D332d2C40d (fork only)
+PASS  deploy: router 0xA39c827a67724E1995a05dBdc1C3957993795a1C, hook 0x1a5B4f51ae8d9a70815bB548D433b81E40e79080
+PASS  hook address carries exactly AFTER_INITIALIZE|BEFORE_SWAP (0x1080)
+PASS  hook.poolManager() = official PoolManager
+PASS  router is the hook's trusted router
+PASS  pool created: 0xd4b433948819c41d8464419ae253182b9cacb1097ef0ee11b8f120805d08be55 (aUSD/aPAI, dynamic fee, spacing 60)
+PASS  StateView.getLiquidity = 10000000000000000000000
+PASS  swap as non-holder: PoolManager charged 1618 pips (0.1618%), out 998282333288752650
+PASS  after mint, hook.isHolder(agent) = true
+PASS  swap as holder: PoolManager charged 618 pips (0.0618%), out 999082640327332232
+gas spent by agent-8004 on the fork (deploy + pool + 2 swaps + stand-in): 6.175629752463e-06 ETH
+PASS  repo untouched (no broadcast/ receipts, proof.json unchanged)
+12 passed, 0 failed

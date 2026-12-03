@@ -160,6 +160,8 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `erc8004-register-dryrun.log` | `agent/src/tools/erc8004-register.ts` dry run against the live registry; the page loaded in Chrome | Registry 2.0.0; agent-8004 not registered; 1,537-byte URI, 1,435,811 gas; page: no console errors |
 | `agentmint-fork.log` | `test/run/agentmint-fork.sh`: the full `agentmint.py --broadcast` on an anvil fork of 296, agent impersonated (no key): mint, release, TBA, fee to bankon.eth, ERC-8004 register, bind, guards | 15/15 |
 | `hook-fork.log` | `test/run/hook-fork.sh`: the Uniswap v4 hook on an anvil fork of **Sepolia**, against the official PoolManager, agent impersonated (no key), broadcasts to a temp dir: deploy (flags `0x1080`), pool, liquidity, non-holder swap at 1618 pips and holder swap at 618 pips (read from the PoolManager's `Swap` event), repo untouched | 12/12 |
+| `hook-fork-unichain.log` | The same runner with `HOOK_CHAIN=unichain-sepolia`, against Unichain Sepolia's official PoolManager `0x00B0…62AC` | 12/12 |
+| `testnet-proof-unichain.log` | `docs/review/testnet_proof.py` after adding the Unichain Sepolia funding tx | 0 failing |
 | `ens-parent-simulate-funded.log` | `agentens.sh parent --mint-mock --simulate` from agent-8004 after funding | steps 1–5 ok; 6 reverts until the commit is mined (designed) |
 | `agentmint-dryrun.log` | `hedera/agentmint.py status` + `mint` dry run against live 296: fee quote, simulation (agency #1, token #1), 810,945 gas | nothing signed |
 | `agent-server-live.log` | `test/run/agent-server-live.sh`: the real server against the live mirror and facilitators, read-only stand-in signer | 8/8; nothing signed or booked |

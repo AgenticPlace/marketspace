@@ -128,7 +128,10 @@ ens/scripts/agentens.sh verify
 | D6 | Claude | Track inbound payments from accounts that aren't ours (aim 3+) | ledger topic |
 
 ## E. Uniswap v4 hook (no longer needs B2)
-1. **Decide** the hook chain. Recommended since 2026-12-03: **Sepolia**. agent-8004 already holds ~1 Sepolia ETH and its ENS names live there, and the whole path is rehearsed against Sepolia's official PoolManager: `test/run/hook-fork.sh`, 12/12, log `test/logs/2026-12-03/hook-fork.log`. Base Sepolia (needs B2) and Unichain Sepolia also work.
+1. **Decide** the hook chain. Both funded options are rehearsed, 12/12 each (`test/run/hook-fork.sh`, logs `test/logs/2026-12-03/hook-fork.log` and `hook-fork-unichain.log`). The whole path cost about 0.000006 ETH of gas on the fork.
+   - **Unichain Sepolia** is Uniswap's own chain. ✅ Funded 2026-12-03: 0.0666 ETH from bankon.eth to agent-8004, [tx 0xb640…817f](https://unichain-sepolia.blockscout.com/tx/0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f), verified in TESTNET_PROOF.md.
+   - **Sepolia:** agent-8004 holds ~1 ETH there, and its ENS names live there.
+   - Base Sepolia (needs B2) also works.
 2. **Decide:** deploy THOT there through Create3d, or use an honestly labelled stand-in ERC-20.
 3. **OK** each of these:
    - deploy THOT or the stand-in;

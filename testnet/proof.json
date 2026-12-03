@@ -16,6 +16,11 @@
       "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
       "explorer": "https://sepolia.etherscan.io",
       "chainId": 11155111
+    },
+    "unichain-sepolia": {
+      "rpc": "https://sepolia.unichain.org",
+      "explorer": "https://unichain-sepolia.blockscout.com",
+      "chainId": 1301
     }
   },
   "accounts": [
@@ -407,6 +412,17 @@
         "to": "0xadfF8632E1632E985C42488881caa235DB88D9eF"
       },
       "evidence": "test/logs/2026-12-03/ens-records-broadcast.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f",
+      "what": "bankon.eth funds agent-8004 with 0.0666 Unichain Sepolia ETH (gas for the Uniswap v4 hook on Uniswap's own chain), 2026-12-03, signed by the operator",
+      "expect": {
+        "from": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+        "to": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "value": "66600000000000000"
+      },
+      "evidence": "testnet/proof.json (checked live by docs/review/testnet_proof.py)"
     }
   ],
   "contracts": [

@@ -85,6 +85,8 @@ How each was checked (no transactions):
 
 ### Rehearsed on a Sepolia fork (2026-12-03)
 
+The same run passes on Unichain Sepolia with `HOOK_CHAIN=unichain-sepolia` (12/12, `hook-fork-unichain.log`).
+
 `test/run/hook-fork.sh` runs steps 4–6 below end to end on an anvil fork of Sepolia, against the official PoolManager `0xE03A…3543`, with agent-8004 impersonated. No key is loaded, and forge's broadcast files go to a temp directory. Result: **12/12**, log `test/logs/2026-12-03/hook-fork.log`.
 
 | Step | Script | Fork result |
