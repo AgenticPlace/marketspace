@@ -24,13 +24,10 @@ out                    = "out"
 libs                   = []
 auto_detect_remappings = false
 remappings = [
-    "forge-std/=../../shambaluv/lib/forge-std/src/",
-    "@openzeppelin/contracts/=../../contracts-evm/deltaverse/lib/openzeppelin-contracts/contracts/",
+    "forge-std/=../lib/forge-std/src/",
+    "@openzeppelin/contracts/=../lib/openzeppelin-contracts/contracts/",
 ]
-allow_paths = [
-    "../../shambaluv/lib/forge-std/src",
-    "../../contracts-evm/deltaverse/lib/openzeppelin-contracts",
-]
+allow_paths = ["../lib"]
 solc           = "0.8.24"
 evm_version    = "cancun"
 optimizer      = true
