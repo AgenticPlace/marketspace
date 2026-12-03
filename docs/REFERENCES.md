@@ -123,6 +123,16 @@ A paraphrased requirements reference is kept in the hackathon repo at `/home/hac
 - **Organization:** https://github.com/tachibtc
 - **Repos:** src/tachibtc_tachi-sdk-ts. Also tachi-sdk-go (not cloned) and forks of btcd, cometbft and tendermint.
 
+### x402 (cross-cutting: Base / Coinbase origin → x402 Foundation)
+**Full URL map: [X402_MAP.md](X402_MAP.md)**, covering specs, all 25 `@x402/*` packages, CDP docs, Base docs and in-house work.
+- **Canonical repo:** https://github.com/x402-foundation/x402 → src/x402-foundation_x402
+- **Coinbase's repo:** https://github.com/coinbase/x402 is now a fork of it.
+- **Docs:**
+  - x402.org: docs/x402.org/
+  - CDP docs index: docs/docs.cdp.coinbase.com/llms.txt
+  - Base docs index: docs/docs.base.org/llms.txt
+- **In-house:** cypherpunk2048/x402 (private, Algorand-settled) · ~/cryptoAGI/x402 · ~/mindX/AgenticPlace/api/x402_avm.ts
+
 ### ETHGlobal itself
 - **GitHub organization:** https://github.com/ethglobal. Notable repos: `packs`, `nextjs-wagmi-viem-starter`. Not cloned yet.
 
@@ -133,6 +143,7 @@ A paraphrased requirements reference is kept in the hackathon repo at `/home/hac
 | Create3d | /home/hacker/agenticplace/contracts/create3d · artifact contracts/artifacts/create3d/Create3d.json |
 | bankon.eth ENS contracts | ~/mindX/openagents/bankoneth/contracts |
 | Draft v4 hooks | ~/cryptoAGI/x402/DAIO/contracts/hooks |
+| Professor Codephreak identity and estate (skill) | ~/.claude/skills/professor-codephreak/SKILL.md, profile.md (live profile wins) |
 | Hedera HTS prior art | ~/DeltaVerse/contracts-evm/bankon-pai/src/BankonPAIHedera.sol |
 
 ## 3. Mirrored repos (commit, commit date)
