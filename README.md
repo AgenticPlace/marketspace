@@ -33,6 +33,7 @@ The agent sells research over **x402** on Hedera, pays its own inputs, writes ev
 | [`uniswap/`](uniswap/) | Uniswap contribution: v4 hook on OpenZeppelin `BaseHook`, treasury sweep |
 | [`tachi/`](tachi/) | Reference notes only. Not entered this event (three-partner cap) |
 | [`keycreator/`](keycreator/) | Vanity signer creation: grinds a key and seals it into an encrypted Foundry keystore without ever printing it |
+| [`test/`](test/) | Logs of every test and rehearsal run this week, plus scripts that reproduce each one |
 | [`docs/`](docs/) | Plan, architecture, prize requirements, Hedera deploy guide, x402 map, RTFM reference index |
 
 ## Technology
@@ -77,7 +78,7 @@ git log  pre-hackathon..main --stat
 ## Status
 | Contribution | State |
 |---|---|
-| Contracts imported, pinned and tested | Create3d 7/7. iNFT4 tested one file at a time, all passing so far |
+| Contracts imported, pinned and tested | Create3d 7/7. iNFT4 core suite **280/280**, one file at a time ([test/](test/)) |
 | Contract sizes (`forge build --sizes`) | All deployable contracts are under EIP-170. iNFT_7857 deploys through Create3d on Hedera (§5 of the [Hedera guide](docs/HEDERA_DEPLOY.md)) |
 | Deploy rehearsals on anvil | Mainnet shape as bankon.eth (impersonated) and the testnet runbook on chain 296: both 8/8 ([receipts](hedera/deployments/rehearsals/)) |
 | Hedera testnet deploy | Ready: [`hedera/scripts/deploy-testnet.sh`](hedera/scripts/deploy-testnet.sh), waiting on faucet funding |
