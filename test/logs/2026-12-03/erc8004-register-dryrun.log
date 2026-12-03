@@ -1,0 +1,8 @@
+registry      0x8004A818BFB912233c491871b3d84c89A494BD9e (IdentityRegistry 2.0.0) on Hedera testnet
+agent         agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; owns 0 agentId(s)
+file          7 services; agentURI 1537 bytes (data:, the whole file on chain)
+note          PUBLIC_URL not set: endpoints use the planned host; setAgentURI updates them once hosted
+register      1435811 gas, at most 2.5988 HBAR (Hedera charges gas used)
+dry run       nothing sent. Start signerd, then re-run with --send.
+
+# www/register.html loaded in Chrome from a local static server: status 'not registered yet', registry 2.0.0, gas 1,435,811 / <= 2.5988 HBAR, no console errors. Connect wallet not pressed.

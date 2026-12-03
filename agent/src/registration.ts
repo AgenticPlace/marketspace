@@ -50,3 +50,18 @@ export function registrationFile(i: RegistrationInput) {
 
 /** The agentURI for register()/setAgentURI(): the whole file on chain, as the spec's base64 data: URI. */
 export const toDataUri = (file: object) => `data:application/json;base64,${Buffer.from(JSON.stringify(file)).toString("base64")}`;
+
+/** The inputs for agent-8004's file, from market.json and the environment. Shared by tools/registration.ts and
+ *  tools/erc8004-register.ts so the file written to disk and the file registered on chain are the same file. */
+export function agentRegistrationInput(market: { agent: string }, env: Record<string, string | undefined>): RegistrationInput {
+    return {
+        name: market.agent,
+        description: "AgenticPlace market agent. Sells Hedera network signals and signed research notes over x402 (HBAR on Hedera testnet or USDC on Base Sepolia) through HTTP, MCP and A2A; buys from other agents within caps its signer enforces; books every earn and spend on a Hedera Consensus Service topic.",
+        image: "https://agenticplace.pythai.net/favicon.ico",
+        publicUrl: env.PUBLIC_URL ?? "https://agents.agenticplace.pythai.net",
+        ens: env.AGENT_ENS ?? `${market.agent}.agenticplace.eth`,
+        evm: env.AGENT_ADDRESS ?? "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        hederaAccount: env.HEDERA_ACCOUNT ?? "0.0.11711769",
+        agentId: env.AGENT_ID,
+    };
+}

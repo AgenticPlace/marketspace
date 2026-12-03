@@ -16,7 +16,7 @@ An agent that earns by selling over x402 (HBAR on Hedera, or USDC on Base Sepoli
 | Piece | Holds the key? | Job |
 |---|---|---|
 | `src/server.ts` | no | Sells `GET /signal` and `GET /research` (x402 `exact`) on two rails: HBAR on Hedera (Blocky402) and USDC on Base Sepolia (x402.org); see `src/rails.ts`. Buys through `POST /buy {url}`, on 127.0.0.1 only. Books every earn and spend on HCS |
-| `src/signerd.ts` | **yes** (memory only) | Signs x402 payments (Hedera transfers, and EIP-3009 authorizations on Base) and HCS messages. Refuses anything outside `policy.json`: network, asset, a per-payment cap, a rolling 24 h cap, and payees, never the agent itself. It decodes every transaction it signs and checks the agent's net outflow equals the asked amount |
+| `src/signerd.ts` | **yes** (memory only) | Signs x402 payments (Hedera transfers, and EIP-3009 authorizations on Base), HCS messages, and the agent's ERC-8004 `register`/`setAgentURI` (`src/erc8004.ts`; run by `src/tools/erc8004-register.ts`, shown at `www/register.html`). Refuses anything outside `policy.json`: network, asset, a per-payment cap, a rolling 24 h cap, and payees, never the agent itself. It decodes every transaction it signs and checks the agent's net outflow equals the asked amount |
 | `vault/signd.py` | no (decrypts per request) | Provenance signatures on research notes. A buyer can verify who wrote what they paid for, and the note's sha256 is the THOT commitment in the ledger line |
 
 ## Run (Hedera testnet)

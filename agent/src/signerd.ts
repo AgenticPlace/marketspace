@@ -16,6 +16,10 @@
 //   POST /allowance/draw {amountTinybar} -> owner -> agent approved transfer (HIP-336) within policy.allowance (2026-12-03):
 //                                          the agent is spender and fee payer; caps per draw, per 24 h, float ceiling;
 //                                          the frozen bytes are inspected before sending (src/allowance.ts)
+//   POST /erc8004/register {agentURI}  -> {agentId, transactionHash} IdentityRegistry.register on Hedera testnet (2026-12-03):
+//                                          only a data: registration-v1 file naming this agent's wallet; refused once the
+//                                          agent owns an agentId; gas capped; the exact calldata decoded first (src/erc8004.ts)
+//   POST /erc8004/set-uri {agentId, agentURI} -> {transactionHash} the same checks, for an agentId this agent owns
 //   POST /defi/swap  {amountIn}         -> hPAI -> HBAR on SaucerSwap V2 within policy.defi (2026-12-03): signerd quotes
 //                                          for itself, sets the floor, checks the exact bytes, approves exactly amountIn
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -28,7 +32,7 @@ import { ExactHederaScheme } from "@x402/hedera/exact/client";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { privateKeyToAccount } from "viem/accounts";
 import { createPublicClient, createWalletClient, getAddress, http, keccak256, parseAbi, toBytes } from "viem";
-import { baseSepolia } from "viem/chains";
+import { baseSepolia, hederaTestnet } from "viem/chains";
 import { bridgePolicyFrom, buildBridgeTxs, inspectBridgeTxs } from "./bridge.js";
 import {
     AccountAllowanceApproveTransaction,
@@ -49,6 +53,7 @@ import { SAUCER_TESTNET } from "./saucer/config.js";
 import { guardedEvmSigner, guardedSigner, readKeyFromVaultPipe, resolveAccountId } from "./keyed.js";
 import { SpendPolicy } from "./policy.js";
 import { allowancePolicyFrom, buildDraw, checkDraw, inspectDraw } from "./allowance.js";
+import { agentIdFromLogs, checkAgentUri, inspectRegistryTx, REGISTRY, REGISTRY_ABI, registerData, setUriData } from "./erc8004.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const AGENT_DIR = join(HERE, "..");
@@ -259,6 +264,41 @@ const srv = createServer(async (req, res) => {
                 },
             });
             console.log(`swapped ${out.amountIn} hPAI units, floor ${out.minOut} tinybar (quoted ${out.quoted}) (${out.transactionId})`);
+            return send(res, 200, out);
+        }
+        if (req.url === "/erc8004/register" || req.url === "/erc8004/set-uri") {
+            // The agent's ERC-8004 identity on Hedera testnet, signed with the same key over the JSON-RPC relay.
+            const rpcUrl = cfg.erc8004?.rpc ?? "https://testnet.hashio.io/api";
+            const maxGas = BigInt(cfg.erc8004?.maxGas ?? 3_000_000);
+            const pub = createPublicClient({ chain: hederaTestnet, transport: http(rpcUrl) });
+            if ((await pub.getChainId()) !== 296) throw new Error("erc8004: the relay is not Hedera testnet (296)");
+            const uri = String(b.agentURI ?? "");
+            const isRegister = req.url === "/erc8004/register";
+            let agentId: bigint | undefined;
+            if (isRegister) {
+                const held = await pub.readContract({ address: REGISTRY, abi: REGISTRY_ABI, functionName: "balanceOf", args: [evm as `0x${string}`] });
+                if (held > 0n) return send(res, 409, { error: `erc8004: ${evm} already owns ${held} agentId(s); use /erc8004/set-uri` });
+            } else {
+                if (!/^[0-9]+$/.test(String(b.agentId ?? ""))) throw new Error("erc8004: agentId must be a whole number");
+                agentId = BigInt(b.agentId);
+                const owner = await pub.readContract({ address: REGISTRY, abi: REGISTRY_ABI, functionName: "ownerOf", args: [agentId] });
+                if (owner.toLowerCase() !== evm.toLowerCase()) return send(res, 403, { error: `erc8004: agentId ${agentId} is owned by ${owner}, not this agent` });
+            }
+            checkAgentUri(uri, evm, agentId); // throws with the reason: nothing is signed
+            const data = isRegister ? registerData(uri) : setUriData(agentId!, uri);
+            const call = { to: REGISTRY as `0x${string}`, data, value: 0n };
+            inspectRegistryTx(call, isRegister ? { fn: "register", uri } : { fn: "setAgentURI", uri, agentId });
+            const gas = await pub.estimateGas({ ...call, account: evm as `0x${string}` });
+            if (gas > maxGas) return send(res, 400, { error: `erc8004: gas estimate ${gas} over the cap ${maxGas}` });
+            const account = privateKeyToAccount(`0x${key.toStringRaw()}`);
+            if (account.address.toLowerCase() !== evm.toLowerCase()) throw new Error("erc8004: vault key is not AGENT_ADDRESS");
+            const wallet = createWalletClient({ account, chain: hederaTestnet, transport: http(rpcUrl) });
+            const hash = await wallet.sendTransaction({ ...call, gas: (gas * 12n) / 10n > maxGas ? maxGas : (gas * 12n) / 10n });
+            const rc = await pub.waitForTransactionReceipt({ hash, timeout: 120_000 });
+            if (rc.status !== "success") return send(res, 502, { error: `erc8004: ${hash} reverted` });
+            const out: any = { transactionHash: hash, gasUsed: rc.gasUsed.toString(), registry: REGISTRY };
+            if (isRegister) out.agentId = agentIdFromLogs(rc.logs as any, evm).toString();
+            else out.agentId = agentId!.toString();
             return send(res, 200, out);
         }
         if (req.url === "/hcs/create-topic") {

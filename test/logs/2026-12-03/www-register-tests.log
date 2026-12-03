@@ -1,0 +1,15 @@
+✔ the page and agent/src build the same file and the same data: URI (4.198426ms)
+✔ the page's hand-written ABI encoding equals viem's (10.086645ms)
+✔ both read the agentId from a Registered event owned by the agent, and ignore others (3.962397ms)
+✔ signerd's URI check: only a data: registration-v1 file about this agent (1.602988ms)
+✔ signerd's transaction guard: exactly the checked call to the registry (6.511051ms)
+✔ the page's lookup: not registered, then registered with the file on chain (fake RPC + mirror) (2.826146ms)
+✔ the 'your agent' file names the connected account and passes the same shape check (2.67543ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 801.825827
