@@ -42,6 +42,30 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
 3. Run `cast chain-id --rpc-url $HEDERA_RPC_URL`. It should print 296.
 4. Run `hedera/scripts/deploy-testnet.sh` for the preflight, then the same command with `--broadcast`.
 
+### 0.1 How we got testnet access (done 2026-12-03)
+The agent's key was made first, with no network at all: `keycreator/keycreator.sh agent-8004 --agent` ground the vanity ECDSA address `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` and sealed it in the AgenticPlace BANKON vault. The key has never been on screen, in a file or on a command line. Funding the address then created its Hedera account.
+
+| Step | What happened | Proof |
+|---|---|---|
+| 1. Portal account | The operator signed in at portal.hedera.com and created testnet account **0.0.11597507** (ED25519, 1,000 HBAR) | Mirror node: key type `ED25519` |
+| 2. Faucet tried | The portal faucet form **rejected** the agent's EVM address | (operator's report) |
+| 3. Why not ED25519 for the agent | The agent needs ECDSA (secp256k1): Hashio only relays EVM transactions from ECDSA keys, and `signerd` derives the agent's Base address (EIP-3009, bridge) from the same key. ED25519 can't do either. The portal account became a **funding source only** | Docs: "Hedera ED25519 accounts do not work over the JSON-RPC relay" (`docs.hedera.com/evm/tools/foundry/setup.md:100`); "The EVM toolchain only handles ECDSA" (`llms-full.txt:2826`) |
+| 4. A 1 HBAR test | A plain transfer to the EVM alias. The network **auto-created the agent's account 0.0.11711769** as a hollow account (`llms-full.txt:602`: "created automatically when HBAR or tokens are first sent to an EVM address"). Creation fee 1.02 HBAR, paid by the sender | tx `0.0.11597507@1796290062.599419788`: a `CRYPTOCREATEACCOUNT` + `CRYPTOTRANSFER`, both `SUCCESS` |
+| 5. Funding | 399 HBAR to 0.0.11711769 | tx `0.0.11597507@1796290100.913153422` `SUCCESS` |
+| 6. Sweep | The portal account's key had been pasted into chat, so its whole balance moved to the agent: 598.96 HBAR. A second pass with a 0.002 HBAR fee cap was refused at precheck (`INSUFFICIENT_TX_FEE`, no charge); 0.008 HBAR of dust remains | tx `0.0.11597507@1796290253.207963564` `SUCCESS` |
+| Result | **agent-8004 = 0.0.11711769, 998.96 HBAR**, hollow until its first transaction signed by the vault key (which sets its key on chain) | [HashScan](https://hashscan.io/testnet/account/0.0.11711769), [`test/logs/2026-12-03/agent-funding.log`](../test/logs/2026-12-03/agent-funding.log) |
+
+**How the funding transfers were signed.** Each was a one-off script with `@hiero-ledger/sdk` (`TransferTransaction`):
+- It read the funder's key **once from stdin**, never from argv, a file or the environment, and deleted itself afterwards.
+- It checked that the key's public half matched the account's key on the mirror node, and that the client was `Client.forTestnet()`, before signing anything.
+- It read balances from the mirror node, not `AccountBalanceQuery`: the first try hit `BUSY` from node 0.0.6 ten times and stopped before sending anything.
+
+**Lessons, for the next agent:**
+- Fund the EVM alias with a direct transfer from any funded account. It works where the faucet form refused, and it auto-creates the account.
+- Send 1 HBAR first; the auto-creation costs about 1 HBAR on top.
+- Never paste a key into chat. If it happens, move the funds out, and treat the account as burnt.
+- An auto-created account is hollow (`key: null` on the mirror node). Its first transaction, signed by its own ECDSA key, completes it. Here that will be `signerd`'s first ledger write.
+
 ## 1. Networks
 | | Testnet | Mainnet |
 |---|---|---|

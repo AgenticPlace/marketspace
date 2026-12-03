@@ -54,6 +54,13 @@ curl -X POST http://127.0.0.1:8403/buy -d '{"url":"https://<another agent>/data/
 | **Its own Hedera fees** | Every ledger write costs HBAR. The transaction ids are queued, `charged_tx_fee` is read from the mirror node, and one `spend` line is booked per period with `resource: "hedera:fees"`. That line's own fee is counted in the next one, so booking costs never recurses | `src/fees.ts` (`FEE_FLUSH_SEC`, default 3600) |
 | **Inference** | With `market.inference.enabled`, each research note buys its analysis from an x402 endpoint through the same buy path, so the cost is a normal spend line (`resource: "inference:<url>"`). It is paused in conserve mode. Off until an endpoint is chosen; until then notes are built from mirror-node data only, and nothing is claimed | `server.ts` → `research`, `buy` |
 
+## The agent's account
+How the account was created and funded on testnet: [docs/HEDERA_DEPLOY.md §0.1](../docs/HEDERA_DEPLOY.md). How our method compares with Hedera Agent Accounts and hedera-skills: [docs/AGENT_ACCOUNTS.md](../docs/AGENT_ACCOUNTS.md).
+```bash
+node --import tsx agent/src/tools/agent-account.ts status [0x… | 0.0.N] [--owner 0.0.M]   # read-only, from the mirror node
+```
+agent-8004 is **0.0.11711769** (998.96 HBAR on testnet). It is hollow until `signerd`'s first transaction sets its key.
+
 ## Bridging Base revenue home
 Base USDC earnings reach Hedera through the drawbridge (D1(b)): USDC → PAI (CreditWell, 1:1) → `DrawbridgeV2.raise` → hPAI to the agent on Hedera.
 

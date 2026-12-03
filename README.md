@@ -6,7 +6,7 @@
 
 ETHGlobal **Agentic Markets 2026** · Track **Ship a Feature** (Continuity) · Partner prizes **Hedera · ENS · Uniswap**
 
-[Production](https://agenticplace.pythai.net) · Live demo: _coming_ · Video: _coming_ · [Architecture](docs/ARCHITECTURE.md) · [Prizes](docs/PRIZES.md) · [References](docs/REFERENCES.md)
+[Production](https://agenticplace.pythai.net) · Live demo: _coming_ · Video: _coming_ · [Architecture](docs/ARCHITECTURE.md) · [Prizes](docs/PRIZES.md) · [References](docs/REFERENCES.md) · [Hedera docs map](docs/HEDERA_DOCS_MAP.md) · [Agent accounts](docs/AGENT_ACCOUNTS.md)
 
 </div>
 
@@ -167,7 +167,8 @@ git log  pre-hackathon..main --stat
 | Contracts imported, pinned and tested | Create3d 7/7. iNFT4 core suite **280/280**, one file at a time ([test/](test/)) |
 | Contract sizes (`forge build --sizes`) | All deployable contracts are under EIP-170. iNFT_7857 deploys through Create3d on Hedera (§5 of the [Hedera guide](docs/HEDERA_DEPLOY.md)) |
 | Deploy rehearsals on anvil | Mainnet shape as bankon.eth (impersonated) and the testnet runbook on chain 296: both 8/8 ([receipts](hedera/deployments/rehearsals/)) |
-| Hedera testnet deploy | Ready: [`hedera/scripts/deploy-testnet.sh`](hedera/scripts/deploy-testnet.sh), waiting on faucet funding |
+| Hedera testnet access | agent-8004 is **0.0.11711769** with 998.96 HBAR, created and funded 2026-12-03 ([how](docs/HEDERA_DEPLOY.md)) |
+| Hedera testnet deploy | Ready: [`hedera/scripts/deploy-testnet.sh`](hedera/scripts/deploy-testnet.sh); funded, waiting on the deploy OK |
 | Hostile-environment tests | Solidity attack suites **114/114**; tooling and vault scenarios H1–H10 **20/20**. H1 found an impostor-factory hole, fixed by pinning the Create3d codehash ([test/](test/)) |
 | BANKON vault and agent keys | [`vault/`](vault/) seals agent keys (AES-256-GCM); signing without holding the key (`signd.py`, 10/10); [`keycreator/`](keycreator/) `--agent` |
 | Agent runtime, x402, HCS ledger | Built, tested offline: [`agent/`](agent/), with agent tests 41/41, the real signer attacked 18/18 and the real server against fakes 7/7. It covers both rails (HBAR, Base USDC), the HTTP, MCP and A2A front doors, the ERC-8004 registration file, adaptive prices, its own fee lines and the bridge policy. The keyed signer enforces every cap. The live run waits on the testnet account |

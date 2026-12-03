@@ -194,6 +194,14 @@ Open:
 - [x] `/markets/` shows crossings as OPEN or CLOSED: DrawbridgeV2 events and `crossings(id)` on the source, `landed(id)` on the destination, for Base Sepolia, Hedera and 0G. Until the deploy it reports no code at the predicted address. The ledger now totals HBAR and Base USDC apart and counts `bridge` lines apart (C). **Proof:** `agent/test/markets-crossings.test.ts` 3/3 (logs encoded by viem), a live scan of 200,000 blocks per chain with no failed range (`test/logs/2026-12-03/markets-crossings-live.log`)
 - Later, after the event: a LockRelease adapter, a v1 payload with a `bytes32` recipient, and per-chain fee units
 
+### 2.7 Agent accounts: Hedera's work recognised (`docs/AGENT_ACCOUNTS.md`)
+- [x] Read Hedera Agent Accounts (blog, 2026-10-08) and hedera-skills `8b1fccd`; compared part by part. Kept ours where it is stronger today (keys never in argv or output, rules in a separate keyed process); adopted the owner-held budget via native HBAR allowances and `hcli` for the owner's side (C)
+- [x] `agent/src/tools/agent-account.ts status`: account, hollow or complete, key type, balance, the owner's allowance, from the mirror node (C). **Proof:** `agent/test/agent-account.test.ts` 2/2, `test/logs/2026-12-03/agent-account-status-live.log`
+- [x] Every Hedera doc mapped from URL to local file and line: 620 docs.hedera.com pages, all ranges checked (C). **File:** `docs/HEDERA_DOCS_MAP.md`
+- [ ] `signerd` spends through an owner's HBAR allowance (approved transfer), still under its own caps (C)
+- [ ] 🔒 Owner grants the budget: `hcli hbar allowance --spender 0.0.11711769` from the owner's wallet (OP)
+- [ ] Move onto Hedera Agent Accounts when public testnet opens (Q1 2027 per the blog) (C)
+
 ### 3.4 `/markets/` live (the ENS prize requires a live demo link)
 - [ ] Config filled with no TODOs left; check it locally at http://127.0.0.1:8765 (C) plus a browser check (**OP**, or Brave with the extension)
 - [ ] 🔒 Upload to agenticplace.pythai.net/markets/ via `hpanel.py` (C→OP). **Proof:** the sha256 of each live file equals the local file

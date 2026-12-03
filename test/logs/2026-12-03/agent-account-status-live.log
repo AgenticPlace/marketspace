@@ -1,0 +1,14 @@
+# agent-account status, live against the Hedera testnet mirror node (2026-12-03T09:38Z)
+{
+  "account": "0.0.11711769",
+  "evm": "0x80040c8c06b886654bcc48fff648514b7a2dc9f0",
+  "state": "hollow",
+  "keyType": null,
+  "balanceTinybar": "99896496637",
+  "maxAutoAssociations": -1,
+  "memo": "",
+  "created": "1796290070.383858103",
+  "allowance": null,
+  "balanceHbar": 998.96496637,
+  "next": "complete it: signerd's first transaction (POST /hcs/create-topic) has the account pay and sign with its ECDSA key"
+}
