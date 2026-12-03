@@ -107,8 +107,8 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 
 ## Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)
 ### 2.1 Run it
-- [ ] Start `vault/signd.py`, then `agentvault.py run-with-key --agent agent-8004 -- node --import tsx agent/src/signerd.ts` (C)
-- [ ] 🔒 `POST /hcs/create-topic` makes the ledger topic, with the agent's key as the submit key (C→OP). **Proof:** topic `0.0.N` on HashScan, written into config.json and the ENS JSON
+- [x] `agentvault.py run-with-key --agent agent-8004 -- node --import tsx agent/src/signerd.ts`, with `AGENT_ACCOUNT_ID=0.0.11711769` (C). Done 2026-12-03
+- [x] 🔒 `POST /hcs/create-topic` made the ledger topic **0.0.11711903**: submit key = the agent's, no admin key (nobody can delete the books), auto-renew paid by the agent. It was the agent's first transaction, so it also **completed the hollow account** (key now ECDSA_SECP256K1). Line #1 books its own 0.408 HBAR fee (C→OP, OK given 2026-12-03). **Proof:** `test/logs/2026-12-03/agent-ledger-topic.log`, `markets/config.json`
 - [ ] Start `agent/src/server.ts`; a self-test buy goes to a second test account and isn't counted as revenue (C). **Proof:** one settled x402 payment through Blocky402 plus one HCS line
 - [ ] 🔒 Host it publicly: A) the VPS under systemd with TLS, or B) a tunnel for the demo (C→OP). **Proof:** a public URL that returns `402` with `payment-required`
 - [ ] Move the signer socket and the vault to the host; the key never leaves the vault (C→OP)

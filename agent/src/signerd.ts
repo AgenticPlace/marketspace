@@ -229,15 +229,22 @@ const srv = createServer(async (req, res) => {
         }
         if (req.url === "/hcs/create-topic") {
             if (topicId) return send(res, 409, { error: `topic already configured: ${topicId}` });
+            // Follows hedera-skills' HCS skill (native-services-js/skills/hedera-consensus-service/SKILL.md:36-54), with one
+            // deliberate difference for a public ledger: NO adminKey. "Without an adminKey, the topic cannot be updated or
+            // deleted (only expiration can be extended)" (SKILL.md:52), so nobody, this agent included, can erase the books.
+            // The submit key is the agent's own: nobody else can write lines. Auto-renew is charged to the agent itself.
+            // As the agent's first transaction (payer = the agent, signed by its ECDSA key) it also completes a hollow
+            // account (docs.hedera.com llms-full.txt:634-640).
             const tx = await new TopicCreateTransaction()
                 .setTopicMemo(String(b.memo ?? "AgenticPlace agent ledger").slice(0, 100))
                 .setSubmitKey(key.publicKey) // only this agent can write its books
+                .setAutoRenewAccountId(AccountId.fromString(accountId))
                 .execute(hedera);
             const rc = await tx.getReceipt(hedera);
             topicId = rc.topicId!.toString();
             mkdirSync(STATE, { recursive: true });
             writeFileSync(topicFile, JSON.stringify({ topicId, createdBy: accountId, tx: tx.transactionId.toString() }) + "\n");
-            return send(res, 200, { topicId });
+            return send(res, 200, { topicId, tx: tx.transactionId.toString() });
         }
         send(res, 404, { error: "not found" });
     } catch (e) {

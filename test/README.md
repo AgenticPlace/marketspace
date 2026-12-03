@@ -101,7 +101,7 @@ Each scenario attacks the tooling on anvil and reports PASS (the defence held) o
 | Test | Result |
 |---|---|
 | `test/vault/test_signd.py`: the loopback signing service | 10/10. Owner-only socket; out-of-scope messages refused; provenance verifies and a tampered body fails; bad ids and oversized bodies refused; a key-less agent degrades; the audit holds hashes, never keys or messages |
-| `test/run/agent-signerd.sh`: the keyed x402 signer under `run-with-key` | 11/11 on the first run; 18/18 in the final run below |
+| `test/run/agent-signerd.sh`: the keyed x402 signer under `run-with-key` | 11/11 on the first run; 18/18 in the final run below; 19/19 after the SIGTERM case (2026-12-03) |
 | `agent/test/guard.test.ts`: policy + guarded signer, signing real Hedera transfers offline | 5/5; all agent files in the final run below |
 | Upstream vault suite | 46/46 |
 
@@ -142,7 +142,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `bridge.test.ts` | 4 | The bridge decision and the guard: LayerZero options, and 14 tampered fields refused |
 | `markets-crossings.test.ts` | 3 | The `/markets/` crossings reader (logs encoded by viem) and the per-asset ledger totals |
 
-### Signer daemon under attack (`agent-signerd.log`): 18/18
+### Signer daemon under attack (`agent-signerd.log`): 19/19 (case 19 added 2026-12-03: SIGTERM to the vault wrapper must stop signerd; log `agent-signerd-topic.log`)
 - **Hedera:** an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap, and a ledger write without a topic.
 - **Base:** an in-policy USDC payment signed as EIP-3009 from the agent; refusals for over-cap, self-payment, another token and a Permit2 request.
 - **Bridge:** refused while the policy is disabled.

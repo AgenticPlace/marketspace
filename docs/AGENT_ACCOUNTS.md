@@ -35,7 +35,7 @@ align with the design instead, and we will move onto it when public testnet open
 ## 3. Side by side
 | Concern | Hedera Agent Accounts (announced) | hiero-cli / Agent Kit (today) | AgenticPlace (built, tested) | Verdict |
 |---|---|---|---|---|
-| **Who holds the agent's key** | The agent holds no spending key; the contract and relayer pay | `hcli account create` **returns the private key in its output**; `account import` takes `accountId:privateKey` **on the command line** (`references/account.md`) | Ground offline by `keycreator`, sealed in the BANKON vault (AES-256-GCM). It reaches `signerd` once over an inherited pipe: never in argv, a file, the environment or stdout. Attacked 18/18, with checks that it leaks nowhere | **Keep ours** for agent keys |
+| **Who holds the agent's key** | The agent holds no spending key; the contract and relayer pay | `hcli account create` **returns the private key in its output**; `account import` takes `accountId:privateKey` **on the command line** (`references/account.md`) | Ground offline by `keycreator`, sealed in the BANKON vault (AES-256-GCM). It reaches `signerd` once over an inherited pipe: never in argv, a file, the environment or stdout. Attacked 19/19, with checks that it leaks nowhere | **Keep ours** for agent keys |
 | **Where the rules are enforced** | A smart contract, on chain | Agent Kit policies run **in the same process as the agent and its key**, and "a tool that implements the `Tool` interface directly … bypasses policies entirely" (`agent-kit-policy/SKILL.md`) | A separate keyed process (`signerd`). The deciding process has no key. Each payment is decoded after signing, and the net outflow must equal the ask | **Keep ours** today. **Align:** the on-chain total cap comes from a native allowance (§4); per-transaction and daily caps stay in `signerd` until Agent Accounts' contract is public |
 | **Where the funds sit** | With the owner until the moment of purchase | — | Today: in the agent's own account (0.0.11711769) | **Adopt the idea now** with native HBAR allowances (§4) |
 | **Off switch** | One click from the wallet | `hcli hbar allowance-revoke` | Stop `signerd`, or move the funds | **Adopt**: `allowance-revoke` from the owner's wallet |
@@ -67,7 +67,10 @@ Claude never holds the owner's key: the owner signs the grant and the revoke. Sp
    [HEDERA_DEPLOY.md §0.1](HEDERA_DEPLOY.md).
 3. **Complete:** the account's first transaction must have it as fee payer and be signed by its ECDSA key
    (`llms-full.txt:634-640`). `signerd` is the account's operator, so its first ledger write (`POST /hcs/create-topic`)
-   completes it.
+   completes it. **Done for agent-8004 on 2026-12-03:** topic 0.0.11711903, key now `ECDSA_SECP256K1`.
+   This is Hedera's own completion method, run through our vault + signer: the two work together without change.
+   The topic follows hedera-skills' HCS skill (`native-services-js/skills/hedera-consensus-service/SKILL.md:36-54`), with
+   one difference for a public ledger: no admin key, so the books can't be edited or deleted, by anyone (`SKILL.md:52`).
 4. **Budget (optional, §4):** the owner grants an HBAR allowance from their own wallet.
 5. **Name and register:** ENS records (`ens/`) and the ERC-8004 registration file (`agent/registration/`).
 

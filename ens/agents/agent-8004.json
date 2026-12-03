@@ -5,7 +5,7 @@
   "$label": "Must equal $AGENT. Plain lowercase ASCII [a-z0-9-] (already ENSIP-15 normalized).",
 
   "owner": "TODO: address that holds the subname token (the operator, or the agent's signer)",
-  "signer": "TODO: agent-8004's EVM address (vault/agentvault.py address --agent agent-8004)",
+  "signer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
   "$signer": "Gets per-key setter roles (grantSetterRoles) on this agent's own resolver, so the agent can update its own endpoints and context. Also salts the resolver address: keccak256(abi.encode(keccak256(\"OwnedResolver\"), signer, resolverSaltVersion)).",
   "tokenRoleBitmap": "0x0",
   "$tokenRoleBitmap": "Roles given to the owner on the subname token. 0 = managed: the operator keeps control through its root roles on the UserRegistry. RegistryRolesLib: ROLE_RENEW 1<<16, ROLE_SET_SUBREGISTRY 1<<20, ROLE_SET_RESOLVER 1<<24, ROLE_CAN_TRANSFER_ADMIN (1<<28)<<128.",
@@ -29,7 +29,7 @@
   ],
 
   "addresses": [
-    { "coinType": 60, "address": "TODO: agent-8004 runtime EVM address (ENSIP-9 coin type 60)" }
+    { "coinType": 60, "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0" }
   ],
 
   "accounts": [
@@ -42,7 +42,7 @@
     },
     {
       "chainId": 296,
-      "address": "TODO: the agent runtime EOA on Hedera testnet",
+      "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0", "$account": "Hedera 0.0.11711769",
       "expiresAt": "TODO: unix seconds, at most 2 years ahead",
       "signature": "TODO: EIP-712 Consent signature, made with `agentens.sh consent`"
     }

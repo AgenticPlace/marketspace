@@ -4,7 +4,8 @@
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); PY="$ROOT/vault/.venv/bin/python"
 W=$(mktemp -d /tmp/ap-XXXX); chmod 700 "$W"; PID=
-trap '[[ -n $PID ]] && kill $PID 2>/dev/null; rm -rf "$W"' EXIT
+# Stop the vault wrapper AND its daemon: killing the wrapper alone left signerd running (found 2026-12-03, six strays).
+trap '[[ -n $PID ]] && { pkill -P $PID 2>/dev/null; kill $PID 2>/dev/null; }; rm -rf "$W"' EXIT
 export BANKON_VAULT_DIR=$W/store BANKON_DATA_DIR=$W/data
 "$PY" - "$W/g.json" <<'PY'
 import json,sys; from eth_account import Account
@@ -51,3 +52,8 @@ C -X POST http://x/hcs/submit -d '{"line":{"kind":"earn"}}' | grep -q "no ledger
 C -X POST http://x/nope -d '{}' | grep -q "not found" && ok PASS "unknown route: 404" || ok FAIL "unknown route"
 grep -rqi -- "$K" "$W/out.txt" "$W/state" && ok FAIL "the key appears in daemon output or state" || ok PASS "the key appears nowhere in daemon output or state"
 tr '\0' '\n' < /proc/$(pgrep -f "agent/src/signerd.ts" | tail -1)/environ 2>/dev/null | grep -qi -- "$K" && ok FAIL "key in the daemon's environment" || ok PASS "key not in the daemon's environment"
+# Stopping the vault wrapper with a plain SIGTERM must stop the key-holding daemon too (no orphan keeps the key).
+D=$(pgrep -P "$PID" -f "agent/src/signerd.ts" | head -1)
+kill -TERM "$PID"; for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$D" 2>/dev/null || break; sleep 0.5; done
+kill -0 "$D" 2>/dev/null && { ok FAIL "SIGTERM to the vault wrapper left signerd running (orphan holding the key)"; kill "$D"; } || ok PASS "SIGTERM to the vault wrapper stops signerd too"
+PID=

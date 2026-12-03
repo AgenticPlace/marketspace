@@ -225,6 +225,13 @@ def cmd_run_with_key(a) -> None:
         p = subprocess.Popen(cmd, pass_fds=(r,), env=env)
     finally:
         os.close(r)
+    # Forward SIGTERM and SIGHUP to the child, so stopping the wrapper stops the key-holding process too. Before
+    # (found 2026-12-03), only Ctrl-C was forwarded: a plain `kill` left signerd running, orphaned, with the key.
+    import signal
+    def _forward(signum, _frame):
+        p.send_signal(signum)
+    signal.signal(signal.SIGTERM, _forward)
+    signal.signal(signal.SIGHUP, _forward)
     try:
         sys.exit(p.wait())
     except KeyboardInterrupt:

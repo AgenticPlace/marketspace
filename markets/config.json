@@ -111,7 +111,7 @@
       "agentId": "TODO: ERC-8004 agentId returned by register(agentURI)",
       "tokenId": "TODO: iNFT_7857 tokenId bound with bindAgentId",
       "hederaAccount": "0.0.11711769",
-      "ledgerTopic": "TODO: the agent's HCS ledger topic, 0.0.N",
+      "ledgerTopic": "0.0.11711903",
       "tba": "TODO: the agent's ERC-6551 account (EVM address)"
     }
   ],

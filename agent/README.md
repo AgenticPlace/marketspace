@@ -59,7 +59,7 @@ How the account was created and funded on testnet: [docs/HEDERA_DEPLOY.md §0.1]
 ```bash
 node --import tsx agent/src/tools/agent-account.ts status [0x… | 0.0.N] [--owner 0.0.M]   # read-only, from the mirror node
 ```
-agent-8004 is **0.0.11711769** (998.96 HBAR on testnet). It is hollow until `signerd`'s first transaction sets its key.
+agent-8004 is **0.0.11711769** (998.55 HBAR on testnet). Its account was completed by its first vault-signed transaction, the creation of its ledger topic **[0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903)** (2026-12-03).
 
 ## Bridging Base revenue home
 Base USDC earnings reach Hedera through the drawbridge (D1(b)): USDC → PAI (CreditWell, 1:1) → `DrawbridgeV2.raise` → hPAI to the agent on Hedera.
@@ -135,7 +135,7 @@ AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/sweep.ts --execute   #
 | `npx tsx --test test/*.test.ts`: policy and guarded signer, offline, signing real Hedera transfers with a throwaway key; SaucerSwap ABI (equal to `cast calldata`), the swap guard (a tamper case per field), math, decision, and the swap sequence with fake signers; the Base rail (offers, ledger mapping, and the guarded EIP-3009 signer driven by the real x402 EVM client, with the signature verified); MCP and A2A end to end with the real `x402ResourceServer` and a fake facilitator that checks signatures (unpaid → terms, paid → output + receipt, replay refused and withheld, redirected payee refused, A2A v1.0 card fields); the ERC-8004 registration file; adaptive prices, the balance cache, the fee meter, and an MCP call under a price change | 41/41 (+3 live skipped); includes the bridge guard (every tampered field refused) and the `/markets/` crossings reader |
 | `test/run/agent-server-smoke.sh`: the real `server.ts` against local fakes (signer socket, facilitator, mirror at 10 HBAR) | 7/7: raised mode; HTTP 402 with both rails at the raised price; A2A card; registration file; MCP terms; A2A waiting for payment; the buy path |
 | `LIVE=1 npx tsx --test test/saucer.live.test.ts`: read-only on Hedera testnet (getPool with the WHBAR token, a QuoterV2 quote through our path, tick spacing, fees) | 3/3 |
-| `test/run/agent-signerd.sh`: the real daemon under `run-with-key`, attacked | 18/18. Hedera: an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap and a ledger write without a topic. Base: an in-policy USDC payment signed as EIP-3009 from the agent; refusals for over-cap, self-payment, another token and a Permit2 request. Bridge: refused while the policy is disabled. The key is absent from output, state and the process environment |
+| `test/run/agent-signerd.sh`: the real daemon under `run-with-key`, attacked | 19/19. Stopping the vault wrapper stops the daemon (no orphan with the key). Hedera: an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap and a ledger write without a topic. Base: an in-policy USDC payment signed as EIP-3009 from the agent; refusals for over-cap, self-payment, another token and a Permit2 request. Bridge: refused while the policy is disabled. The key is absent from output, state and the process environment |
 | `vault/.venv/bin/python -m pytest test/vault -q`: `signd` and `agentsign` | 10/10 |
 
 Built from the BlockyDevs x402 workshop's reference (`wad2026-x402-workshop`, Apache-2.0, read, not copied) and `@x402/*` 2.16.0. The difference: spend caps live in the process holding the key, not in the agent.

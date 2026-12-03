@@ -1,0 +1,27 @@
+# agent-8004: ledger topic created and hollow account completed, Hedera testnet, 2026-12-03
+# signerd under vault run-with-key --agent agent-8004, AGENT_ACCOUNT_ID=0.0.11711769
+POST /hcs/create-topic -> {"topicId":"0.0.11711903","tx":"0.0.11711769@1796290998.202343812"}
+POST /hcs/submit (line #1) -> {"transactionId":"0.0.11711769@1796291043.147898227","sequence":"1"}
+
+## mirror: records of the topic transaction
+CRYPTOUPDATEACCOUNT SUCCESS nonce 1 fee 0.0 HBAR entity 0.0.11711769
+CONSENSUSCREATETOPIC SUCCESS nonce 0 fee 0.40837993 HBAR entity 0.0.11711903
+
+## mirror: topic
+{'topic_id': '0.0.11711903', 'memo': 'AgenticPlace agent-8004 ledger (earn, spend, defi, bridge)', 'admin_key': None, 'auto_renew_account': '0.0.11711769', 'auto_renew_period': 7776000, 'deleted': False} submit_key ECDSA_SECP256K1
+
+## agent-account status
+{
+  "account": "0.0.11711769",
+  "evm": "0x80040c8c06b886654bcc48fff648514b7a2dc9f0",
+  "state": "complete",
+  "keyType": "ECDSA_SECP256K1",
+  "balanceTinybar": "99855072703",
+  "maxAutoAssociations": -1,
+  "memo": "",
+  "created": "1796290070.383858103",
+  "balanceHbar": 998.55072703
+}
+
+## topic messages
+# 1 1796291047.430794104 payer 0.0.11711769 {"v":1,"agent":"agent-8004","kind":"spend","rail":"hedera","amount":"40837993","asset":"0.0.0","resource":"hedera:fees","count":1,"tx":"0.0.11711769@1796290998.202343812","note":"ledger topic created; account completed (first vault-signed transaction)","ts":1796291047000}

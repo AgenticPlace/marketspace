@@ -53,7 +53,8 @@ The agent's key was made first, with no network at all: `keycreator/keycreator.s
 | 4. A 1 HBAR test | A plain transfer to the EVM alias. The network **auto-created the agent's account 0.0.11711769** as a hollow account (`llms-full.txt:602`: "created automatically when HBAR or tokens are first sent to an EVM address"). Creation fee 1.02 HBAR, paid by the sender | tx `0.0.11597507@1796290062.599419788`: a `CRYPTOCREATEACCOUNT` + `CRYPTOTRANSFER`, both `SUCCESS` |
 | 5. Funding | 399 HBAR to 0.0.11711769 | tx `0.0.11597507@1796290100.913153422` `SUCCESS` |
 | 6. Sweep | The portal account's key had been pasted into chat, so its whole balance moved to the agent: 598.96 HBAR. A second pass with a 0.002 HBAR fee cap was refused at precheck (`INSUFFICIENT_TX_FEE`, no charge); 0.008 HBAR of dust remains | tx `0.0.11597507@1796290253.207963564` `SUCCESS` |
-| Result | **agent-8004 = 0.0.11711769, 998.96 HBAR**, hollow until its first transaction signed by the vault key (which sets its key on chain) | [HashScan](https://hashscan.io/testnet/account/0.0.11711769), [`test/logs/2026-12-03/agent-funding.log`](../test/logs/2026-12-03/agent-funding.log) |
+| Result | **agent-8004 = 0.0.11711769, 998.96 HBAR**, hollow until its first transaction signed by the vault key (which sets its key on chain) |
+| 6. Completion + ledger | `signerd` started under the vault (`run-with-key --agent agent-8004`, `AGENT_ACCOUNT_ID=0.0.11711769`) and called `POST /hcs/create-topic`. Payer = the agent, signed by its vault key, so the network ran a `CRYPTOUPDATEACCOUNT` (nonce 1, fee 0) that set the key, then created topic **0.0.11711903** (0.408 HBAR). Topic: submit key = the agent's, **no admin key** (cannot be deleted), auto-renew paid by the agent. Line #1 books that fee | tx `0.0.11711769@1796290998.202343812`; mirror shows `key: ECDSA_SECP256K1`; [`test/logs/2026-12-03/agent-ledger-topic.log`](../test/logs/2026-12-03/agent-ledger-topic.log) | [HashScan](https://hashscan.io/testnet/account/0.0.11711769), [`test/logs/2026-12-03/agent-funding.log`](../test/logs/2026-12-03/agent-funding.log) |
 
 **How the funding transfers were signed.** Each was a one-off script with `@hiero-ledger/sdk` (`TransferTransaction`):
 - It read the funder's key **once from stdin**, never from argv, a file or the environment, and deleted itself afterwards.
@@ -64,7 +65,8 @@ The agent's key was made first, with no network at all: `keycreator/keycreator.s
 - Fund the EVM alias with a direct transfer from any funded account. It works where the faucet form refused, and it auto-creates the account.
 - Send 1 HBAR first; the auto-creation costs about 1 HBAR on top.
 - Never paste a key into chat. If it happens, move the funds out, and treat the account as burnt.
-- An auto-created account is hollow (`key: null` on the mirror node). Its first transaction, signed by its own ECDSA key, completes it. Here that will be `signerd`'s first ledger write.
+- An auto-created account is hollow (`key: null` on the mirror node). Its first transaction, with it as fee payer and signed by its own ECDSA key, completes it (`llms-full.txt:634-640`). Here that was `signerd`'s topic creation: the mirror node lists the completion as a child `CRYPTOUPDATEACCOUNT` record with no fee.
+- Stopping the vault wrapper with `kill` used to leave `signerd` running with the key. The wrapper now forwards SIGTERM/SIGHUP, and `test/run/agent-signerd.sh` checks it (case 19; it fails on the old wrapper).
 
 ## 1. Networks
 | | Testnet | Mainnet |
