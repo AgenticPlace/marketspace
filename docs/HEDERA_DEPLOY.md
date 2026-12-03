@@ -1,108 +1,185 @@
-# Hedera deployments: testnet and mainnet, the definitive short guide
+# Hedera deployments: testnet and mainnet
 
-Sources:
-- docs.hedera.com, read 2026-12-02. These pages:
-  - evm/tools/foundry/setup
-  - evm/development/{deploying, gas-fees, verifying, json-rpc}
-  - evm/differences/{index, hbar-decimals}
-  - learn/core-concepts/accounts/auto-account-creation
-- On-chain checks made from this machine the same day (marked ✔).
+**Sources:**
+- docs.hedera.com, read 2026-12-02 and mirrored in `~/ethglobal-refs/docs/docs.hedera.com/`. The whole-site dump is `llms-full.txt`; line numbers below refer to it.
+- Pages:
+  - `evm/quickstart/{get-test-hbar, deploy-with-foundry}`
+  - `evm/tools/foundry/setup`
+  - `evm/development/{deploying, gas-fees, verifying, json-rpc}`
+  - `evm/differences/{index, hbar-decimals}`
+  - `learn/core-concepts/accounts/auto-account-creation`
+- **✔** marks an on-chain check made from this machine.
+- **⚒** marks a rehearsal run on a local anvil chain (§9).
+
+The docs ask for these terms, and this guide uses them: "Hedera testnet" and "Hedera mainnet" in lowercase, "HBAR" (always singular), "tinybars", and "EVM address". Don't say "EVM alias", which is a retired term.
 
 ## 1. Networks
 | | Testnet | Mainnet |
 |---|---|---|
 | Chain ID | **296** ✔ | **295** ✔ |
-| Public JSON-RPC (dev only, rate-limited) | `https://testnet.hashio.io/api` ✔ | `https://mainnet.hashio.io/api` ✔ |
-| Alt RPC | `https://296.rpc.thirdweb.com` | `https://295.rpc.thirdweb.com` |
-| Production RPC | Validation Cloud · QuickNode · Hgraph · Linkpool · self-hosted relay | same |
-| Mirror node REST | `https://testnet.mirrornode.hedera.com/api/v1` | `https://mainnet.mirrornode.hedera.com/api/v1` (50 rps/IP) |
+| Public JSON-RPC (Hashio: development only, rate-limited) | `https://testnet.hashio.io/api` ✔ | `https://mainnet.hashio.io/api` ✔ |
+| Alternative RPC | `https://296.rpc.thirdweb.com` | `https://295.rpc.thirdweb.com` |
+| Production RPC | a commercial relay, or a self-hosted [Hiero JSON-RPC relay](https://github.com/hiero-ledger/hiero-json-rpc-relay) | same |
+| Mirror node REST | `https://testnet.mirrornode.hedera.com/api/v1` | `https://mainnet.mirrornode.hedera.com/api/v1` (50 rps per IP) |
 | Explorer | `https://hashscan.io/testnet/…` | `https://hashscan.io/mainnet/…` |
-| Funding | faucet: 100 test HBAR per request at portal.hedera.com | buy HBAR; send it to the EVM address (see §2) |
+| Funding | Faucet: 100 testnet HBAR per request | Buy HBAR and send it to the account's EVM address (§2) |
 
-Previewnet is 297 and local is 298.
+- Previewnet is chain 297. A local network is 298 (`CHAINID` table, llms-full:1561).
+- **Testnet is reset from time to time** (release notes mention resets on 2023-01-26 and 2023-07-27 and call one "quarterly"; llms-full:61228, 61439, 61457). A reset wipes accounts and contracts. Keep every deploy scripted and deterministic so it can be replayed. The Portal's Personal Access Token can recreate accounts after a reset (llms-full:50791-50849).
+- **Local Hedera network:** [Solo](https://solo.hiero.org/docs/) runs a consensus node, mirror node, relay and explorer locally, with the relay at `http://localhost:37546` on chain 298 (`evm/tools/foundry/setup`). It needs Docker and Node.js 22 or later. Use Solo, not anvil, to test behaviour that is specific to Hedera (§9).
 
 ## 2. Accounts and keys
-- **Use ECDSA (secp256k1) keys.** Foundry, the relay and the Agent Kit's EVM tools all need them. Ed25519 accounts can't sign EVM transactions.
-- **Testnet:** create an account at portal.hedera.com, choosing ECDSA. Copy the *HEX-encoded* private key into `.env`, never into chat.
-- **Mainnet:** send HBAR to the key's EVM address (`0.0.<evmAddress>`). Under HIP-583 that auto-creates a **hollow account**. It becomes complete the first time it pays for a transaction signed by that ECDSA key; the first deploy does this.
-- Every account has two identities: `0.0.N` and its EVM alias `0x…`. HashScan shows both. Record both in `deployments/<chainId>.json`.
+- **Use ECDSA (secp256k1) keys.** EVM transactions need them.
+  - When you create the account, set its **EVM address from the public key**.
+  - That address is fixed: rotating the key does not change it.
+- **Testnet account, two ways** (`evm/quickstart/get-test-hbar`):
+  1. **Portal:** create an account at portal.hedera.com and pick ECDSA. You get a stable `0.0.N` and the **HEX-encoded** private key.
+  2. **Faucet:** paste an EVM address at portal.hedera.com/faucet and press *Receive 100 testnet HBAR*. This auto-creates a **hollow account** (HIP-583): it can receive HBAR and tokens, but cannot send until it is completed.
+- **Completing a hollow account:** use it as the **fee payer** of a transaction signed with the matching ECDSA key. Our first deploy does this.
+- **Mainnet:** send HBAR to the key's EVM address. This auto-creates a hollow account; complete it the same way.
+- **Two identities per account:** every account has a `0.0.N` account ID and an EVM address. HashScan shows both; record both in `deployments/<chainId>.json`.
+- **Environment variable names** (Hedera's Foundry quickstart): `HEDERA_PRIVATE_KEY` (the 0x-prefixed hex ECDSA key) and `HEDERA_RPC_URL`. Keep them in `.env` only. Never put a key on a command line or in chat.
 
-## 3. Units: the #1 bug source
-- **Inside contracts,** `msg.value`, `address.balance` and `call{value:}` are in **tinybars** (8 decimals): 1 HBAR = 1e8.
-- **On the JSON-RPC wire,** the transaction `value`, `eth_getBalance` and `eth_gasPrice` are in **weibars** (18 decimals). 1 tinybar = 1e10 weibar.
-- **Never scale by 1e10 inside a contract.** A nonzero value below 1 tinybar is rejected (−32602).
-- `tx.gasprice` is tinybars per gas.
+## 3. Units: the #1 source of bugs
+| Where | Unit | Decimals |
+|---|---|---|
+| Inside contracts: `msg.value`, `address.balance`, `call{value:}` | tinybars | 8 (1 HBAR = 10^8) |
+| `tx.gasprice` inside contracts | tinybars per gas | — |
+| On the JSON-RPC wire: transaction `value`, `eth_getBalance`, `eth_gasPrice` | weibars | 18 (1 tinybar = 10^10 weibar) |
+
+- **Never scale by 10^10 inside a contract.**
+- The relay rejects a nonzero `value` below 1 tinybar with error `-32602` (llms-full:3282). Precision finer than a tinybar is dropped.
+- Because weibars have 18 decimals, `cast balance --ether` prints HBAR.
 
 ## 4. EVM compatibility
-- **Prague (Pectra) EVM.** Cancun opcodes work (TLOAD/TSTORE/MCOPY). So `solc 0.8.24 --evm-version cancun` (our setting) is fine.
-- **Not supported:** blobs (type 3) and EIP-7702 (type 4). Type-2 (EIP-1559) transactions are accepted, but the priority fee is ignored because fees are fixed by the network.
-- **Return values that differ from Ethereum:**
-  - `block.basefee` = 0
-  - `block.difficulty` = 0
-  - COINBASE = 0.0.98
-  - There is no PREVRANDAO; use the PRNG system contract at `0x169`.
-- **Native HBAR transfers do not trigger `receive()`/`fallback()`.** Pay contracts through an explicit payable function. This matters for the ERC-6551 agent accounts.
-- **Restrictions:**
-  - System contracts (HTS `0x167`, exchange rate `0x168`, PRNG `0x169`) can't be reached through `delegatecall`.
-  - HTS tokens need association before a transfer.
-  - SELFDESTRUCT follows EIP-6780.
-- **Size and gas limits:**
-  - Contract creation is about **24 KB** (EIP-170-aligned, set by the network).
-  - Calls go up to 128 KB.
-  - Gas per transaction is around **15M**; above that, INDIVIDUAL_TX_GAS_LIMIT_EXCEEDED.
-- **Gas billing:** since HIP-1249 you pay **gas used**, with no minimum share of the limit. Running out of gas costs everything used. Hitting the ops throttle costs only intrinsic gas.
+- **EVM version.** Hedera runs the Prague (Pectra) EVM. Cancun opcodes (TLOAD, TSTORE, MCOPY) work, so our `solc 0.8.24, evm_version = cancun` is fine.
+- **Transaction types:**
+  - Types 0, 1 and 2 are accepted.
+  - On type 2, the priority fee is ignored because the network sets fees (llms-full:1521).
+  - Type 3 (blob) and type 4 (EIP-7702) are rejected (llms-full:37991).
+- **Opcodes that differ from Ethereum** (llms-full:1555-1575):
+  - `block.basefee` = 0 and `block.difficulty` = 0.
+  - `COINBASE` = `0.0.98`.
+  - `block.number` is the record-file index. Use `block.timestamp` instead.
+  - `block.gaslimit` = the transaction's gas limit.
+  - `msg.sender` and `tx.origin` at the root are the paying account.
+  - There is **no randomness opcode**. Call `getPseudorandomSeed()` on the PRNG system contract at `0x169` (HIP-351).
+  - System contracts report no code.
+  - `delegatecall` into system contracts is not allowed; use `call`.
+  - `SELFDESTRUCT` follows EIP-6780. The address is never reused, and it fails if a recipient can't take the contract's HTS tokens.
+- **When `receive()` and `fallback()` run** (llms-full:1583-1619, 2809ff):
 
-## 5. Deterministic addresses (Create3d)
-- **Nick's CREATE2 proxy `0x4e59b44847b379578588920cA78FbF26c0B4956C` is deployed on 296 and 295** ✔.
-- So Create3d can be placed at its canonical address **`0xa5A2581d564248801cc5e06DbB764c99c170320A`** on both: salt `deltaverse.create3d.v1`, and the published bytecode `contracts/artifacts/create3d/Create3d.json`. Never recompile that bytecode.
-- Not yet placed on either chain ✔ (2026-12-02).
-- Create3d salts are namespaced by the caller, so the same deployer key and the same salt give the same address on every chain.
-- **ERC-8004:** the official registries are on **testnet** at Identity `0x8004A818BFB912233c491871b3d84c89A494BD9e` ✔ and Reputation `0x8004B663056A597Dffe9eCcC1965A193B7388713`. They are **not on mainnet** ✔. For mainnet, deploy them ourselves via Create3d, or reuse the official vanity procedure (`VANITY_DEPLOYMENT_GUIDE.md` in erc-8004/erc-8004-contracts).
+  | HBAR arrives via | Runs `receive()`/`fallback()`? |
+  |---|---|
+  | EVM paths: `call{value:}`, `transfer`, an `eth_sendRawTransaction` carrying value | **Yes**, as on Ethereum |
+  | A native HAPI `CryptoTransfer` (SDK, wallet, or the x402 `exact` scheme) | **No.** The balance is credited with no EVM frame, and nothing is logged |
 
-## 6. Foundry: deploy and verify
-`foundry.toml`:
+  - **For our ERC-6551 accounts:** x402 earnings credit the balance without running code, which `iNFTAccount` doesn't need.
+  - Any logic that has to run when funds arrive must use an explicit payable function.
+- **Native tokens.** HTS tokens must be associated before transfer (the HIP-719 `associate()` on the token address).
+
+## 5. Size, gas and fees
+- **Code size:**
+  - Runtime code is limited to **24,576 bytes** (EIP-170).
+  - Initcode is validated against EIP-3860, so 49,152 bytes (llms-full:64093).
+- **Transaction payload size (HIP-1086 jumbo transactions; network-configurable, llms-full:1435, 2115):**
+  - About **24 KB for a contract-creation transaction** and **128 KB for a contract call**.
+  - Anything larger needs the File Service (`callDataFileId`).
+- **What this means for iNFT_7857** (`forge build --sizes`, 2026-12-02): runtime 24,076 B (500 B under the limit) and initcode **27,568 B**.
+  - That initcode is **larger than the creation-transaction payload**.
+  - **Deploy it through Create3d.** The initcode then travels as calldata of `deploy(bytes32,bytes)`, which is a contract call under the 128 KB cap, and the runtime still fits EIP-170.
+  - Every other contract in the suite fits comfortably (§9).
+- **Gas:**
+  - **15M gas per transaction.** Going above it fails at precheck with `INDIVIDUAL_TX_GAS_LIMIT_EXCEEDED` (llms-full:2197-2199).
+  - Network throughput is managed by operations-based throttling (HIP-1249).
+- **Billing (HIP-1249):**
+  - You pay for **gas used**; there is no minimum share of the gas limit.
+  - Intrinsic gas is 21000 + 4 per zero byte + 16 per nonzero byte of calldata, with the Pectra calldata floor (EIP-7623).
+  - Running out of gas charges everything used.
+- **Gas price is fixed by the fee schedule and the exchange rate.** A Foundry run on testnet shows an estimate of "720 gwei" and pays about 340 gwei (in weibar units) per gas (`evm/tools/foundry/setup`). Budget from `eth_gasPrice`; don't hard-code it.
+
+## 6. Deterministic addresses (Create3d)
+- Nick's CREATE2 proxy **`0x4e59b44847b379578588920cA78FbF26c0B4956C` is deployed on 296 and 295** ✔.
+- Create3d is placed by sending `keccak256("deltaverse.create3d.v1") ‖ initcode` to Nick's proxy.
+  - The initcode is the published `contracts/artifacts/create3d/Create3d.json`; never recompile it.
+  - The result is **`0xa5A2581d564248801cc5e06DbB764c99c170320A`**, ⚒ checked on anvil (305,124 gas).
+  - Not yet placed on 295 or 296 ✔ (2026-12-02).
+- **Salts are namespaced by the caller:**
+  - `addressOf(deployer, salt)` mixes in the deployer, so a second deployer with the same salt gets a different address ⚒.
+  - A repeated salt reverts ⚒.
+  - Use **the same deployer key and the same salt** on every chain to get the same address.
+- **ERC-8004 registries:**
+  - **Testnet** has them at Identity `0x8004A818BFB912233c491871b3d84c89A494BD9e` ✔ and Reputation `0x8004B663056A597Dffe9eCcC1965A193B7388713`.
+  - **Mainnet does not** ✔. Deploy them ourselves through Create3d, or use the official vanity procedure (`VANITY_DEPLOYMENT_GUIDE.md` in erc-8004/erc-8004-contracts).
+- **ERC-6551:** the canonical registry `0x000000006551c19487814612e58FE06813775758` is **absent on 295 and 296** ✔. Deploy `inft4/src/ERC6551Registry.sol` through Create3d.
+
+## 7. Foundry: deploy and verify
+**`foundry.toml`:**
 ```toml
 [rpc_endpoints]
-hedera_testnet = "https://testnet.hashio.io/api"
+hedera_testnet = "${HEDERA_RPC_URL}"            # https://testnet.hashio.io/api
 hedera_mainnet = "https://mainnet.hashio.io/api"
 ```
 
-Steps:
+**Steps:**
 ```bash
 # 0. preflight (read-only)
-cast chain-id --rpc-url hedera_testnet                                 # 296
-cast code 0x4e59b44847b379578588920cA78FbF26c0B4956C --rpc-url hedera_testnet   # non-empty
-cast balance $DEPLOYER --rpc-url hedera_testnet --ether                # weibar → shown as "HBAR"
+cast chain-id --rpc-url hedera_testnet                                          # 296
+cast code 0x4e59b44847b379578588920cA78FbF26c0B4956C --rpc-url hedera_testnet  # non-empty
+cast code 0xa5A2581d564248801cc5e06DbB764c99c170320A --rpc-url hedera_testnet  # 0x until placed
+cast balance $(cast wallet address $HEDERA_PRIVATE_KEY) --rpc-url hedera_testnet --ether   # HBAR
+forge build --sizes                                                             # §5 limits
 
-# 1. deploy (key from env; never on the command line or in chat)
-forge script script/Deploy.s.sol --rpc-url hedera_testnet --broadcast
+# 1. deploy (the script reads HEDERA_PRIVATE_KEY from .env; --slow sends one tx at a time for Hashio's limits)
+forge script script/Deploy.s.sol --rpc-url hedera_testnet --broadcast --slow
 
-# 2. verify through Sourcify (HashScan reads Sourcify status; manual HashScan verify is disabled)
-forge verify-contract <addr> src/X.sol:X --chain-id 296 \
+# 2. verify through Sourcify (HashScan reads Sourcify; manual HashScan verification is disabled)
+forge verify-contract <0x address> src/X.sol:X --chain-id 296 \
   --verifier sourcify --verifier-url https://sourcify.dev/server \
   --constructor-args $(cast abi-encode "constructor(address)" $ARG)
 ```
 
-Tips:
-- If simulation fails on HTS precompile calls (Foundry's local EVM doesn't know `0x167`), keep HTS calls out of scripts, or broadcast them from the SDK.
-- With Hashio's rate limits, add `--slow` for multi-transaction scripts.
+**Tips:**
+- Verification needs the EVM address. The `0.0.N` form can't be used (`evm/development/verifying`).
+- Deploying from the same compile artifacts gives a full (perfect) match on Sourcify.
+- Foundry simulates locally first, and its local EVM doesn't know the HTS system contract at `0x167`. Keep HTS calls out of Foundry scripts and send them from the SDK.
+- Rehearse every script on anvil first (§9), then on Solo if it touches Hedera-specific behaviour.
 
-## 7. Native services from code (`@hiero-ledger/sdk` / `@hashgraph/hedera-agent-kit`)
+## 8. Native services from code (`@hiero-ledger/sdk`, `@hashgraph/hedera-agent-kit`)
+- **SDK package:** for JavaScript, import from `@hiero-ledger/sdk` (new releases), not `@hashgraph/sdk`.
 - **HCS:**
-  - `TopicCreateTransaction` creates a topic; `TopicMessageSubmitTransaction` submits to it.
-  - Read messages at `GET /api/v1/topics/{id}/messages?order=desc&limit=25` (the payload is base64).
-- **HTS:** create, associate and transfer with the SDK. From EVM, use the HTS system contract (HIP-719 `associate()` on the token address).
-- **Account activity:** `GET /api/v1/transactions?account.id=0.0.N&type=credit|debit`. HashScan link: `https://hashscan.io/<net>/transaction/<txId>`.
-- **x402 on Hedera:**
-  - Blocky402 facilitator `https://api.testnet.blocky402.com`, network `hedera:testnet`, scheme `exact`.
-  - HBAR is asset `0.0.0`, priced in tinybars.
-  - Its mainnet availability is "coming soon" in the quickstart; re-check before the mainnet demo.
+  - Create a topic with `TopicCreateTransaction` and post with `TopicMessageSubmitTransaction`.
+  - Read messages at `GET /api/v1/topics/{id}/messages?order=desc&limit=25`; each payload is base64.
+- **HTS:** create, associate and transfer with the SDK. From the EVM, use the HTS system contract (HIP-719 `associate()` on the token address).
+- **Account activity:**
+  - `GET /api/v1/transactions?account.id=0.0.N&type=credit|debit`.
+  - HashScan link: `https://hashscan.io/<network>/transaction/<txId>`.
+- **x402:**
+  - Facilitator: Blocky402 at `https://api.testnet.blocky402.com`, network `hedera:testnet`, scheme `exact`.
+  - Asset: HBAR is `0.0.0`, priced in tinybars.
+  - Settlement is a native CryptoTransfer, so a contract `payTo` gets the balance without running any code (§4).
+  - Mainnet is "coming soon" in the quickstart. Check again before the mainnet demo.
 
-## 8. Testnet → mainnet checklist
-1. Testnet deploy, verify and smoke test pass. Record addresses in `deployments/296.json`.
-2. `forge build --sizes`: every contract under 24 KB.
-3. Mainnet ECDSA account funded, hollow account completed, balance checked.
+## 9. Local rehearsal with Foundry and anvil
+- **What anvil can and can't show.** Anvil is a plain Ethereum chain. It proves our deploy logic, addresses and access control. It does **not** model tinybars, CryptoTransfer credits, HTS, or the Hedera payload caps. Those are checked on Solo or on testnet.
+- **What has been rehearsed** (⚒, 2026-12-02):
+
+| Step | Result |
+|---|---|
+| Nick's proxy present on anvil | yes (anvil ships it) |
+| Create3d placed via Nick's proxy with the published initcode | `0xa5A2581d564248801cc5e06DbB764c99c170320A` (matches the address on 1, 10, 137, 8453 and 42161), 305,124 gas |
+| `Create3d.deploy`: prediction, deploy, call | `addressOf` = deployed address; `isDeployed` = true; the code runs |
+| Same salt again | reverts |
+| Same salt, other deployer | different address (namespaced) |
+| `forge build --sizes`, iNFT4 sources | all deployable contracts under EIP-170; iNFT_7857 initcode 27,568 B (§5) |
+
+- **Machine note.** The via-IR build of the whole iNFT4 suite (124 files) runs out of memory on 5.8 GB of RAM. Build the sources alone (`forge build --skip test --skip script`, 0.8 GB peak), and run tests in sparse mode by path: `FOUNDRY_SPARSE_MODE=true forge test --match-path 'test/*.t.sol'`.
+
+## 10. Testnet → mainnet checklist
+1. Rehearse on anvil (§9), then deploy to testnet, verify and smoke-test. Record `deployments/296.json`, with each address's EVM address, `0.0.N` ID, tx hash and HashScan link.
+2. Run `forge build --sizes`. Every deployed contract must be under EIP-170. Anything with initcode over ~24 KB goes through Create3d.
+3. Fund the mainnet ECDSA account, complete the hollow account, and check the balance.
 4. **The operator approves each mainnet transaction individually.**
-5. Use the same Create3d salts, so addresses match testnet where the deployer is the same.
-6. Verify on Sourcify (chain 295) and check HashScan shows "verified".
+5. Use the same deployer key and the same Create3d salts, so addresses match testnet.
+6. Verify on Sourcify (chain 295) and confirm that HashScan shows the contract as verified.
 7. Record `deployments/295.json` and update the README proof table.
