@@ -1,0 +1,34 @@
+{
+  "chainId": 296,
+  "agent": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "iNFT_7857": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953",
+  "Agency": "0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD",
+  "contentRoot": "0xa048855e3bd939311b9c066752d4a0bf99b2c0d39a38d997d20a60ccfa694d55",
+  "txs": [
+    {
+      "call": "createAgency",
+      "evmHash": "0x26a3055738f0e16f6b83170d652f51111be89e00324f6abf7e4b2c56e3971fc1",
+      "hederaTxId": "0.0.7314364@1796336058.947506706"
+    },
+    {
+      "call": "releaseAgent",
+      "evmHash": "0x727cd32ead4703734645a5118e0f92f225622d252ceca90f75bced87a2dcc2c9",
+      "hederaTxId": "0.0.7314364@1796336066.268098511"
+    },
+    {
+      "call": "createAccount",
+      "evmHash": "0x6cf30d905a463cc29ec0ec4696dfe895b40a75e685b7c22d0748295541d1e935",
+      "hederaTxId": "0.0.7314364@1796336070.693555192"
+    },
+    {
+      "call": "bindAgentId",
+      "evmHash": "0x0ec5606ae9f51aa422f0cc0a252a0cefa8cbf1df8169ad83037be913a7e810fb",
+      "hederaTxId": "0.0.7314364@1796336079.397498345"
+    }
+  ],
+  "agencyId": 1,
+  "tokenId": 1,
+  "tba": "0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459",
+  "at": 1796336084,
+  "boundAgentId": "222"
+}

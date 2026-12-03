@@ -1,0 +1,11 @@
+spec          OPEN agent; contentRoot 0xa048855e3bd939311b9c066752d4a0bf99b2c0d39a38d997d20a60ccfa694d55 (keccak of agent/registration/agent-8004.json); dimensions 1024; tokenURI https://agents.agenticplace.pythai.net/.well-known/agent-registration.json
+fee           quote 3,236,066 tinybar (0.032361 HBAR); sending 2x, the rest is refunded
+simulate      createAgency -> agencyId, tokenIds = 1 [1]
+estimate      createAgency 810,945 gas, at most 1.5001 HBAR incl. the value sent; then release, createAccount (and bind) ~0.1–0.5 HBAR each
+sent          createAgency: 0x26a3055738f0e16f6b83170d652f51111be89e00324f6abf7e4b2c56e3971fc1 = 0.0.7314364@1796336058.947506706; 716,534 gas
+sent          releaseAgent: 0x727cd32ead4703734645a5118e0f92f225622d252ceca90f75bced87a2dcc2c9 = 0.0.7314364@1796336066.268098511; 111,208 gas
+sent          createAccount: 0x6cf30d905a463cc29ec0ec4696dfe895b40a75e685b7c22d0748295541d1e935 = 0.0.7314364@1796336070.693555192; 95,981 gas
+minted        iNFT_7857 #1 (agency #1) owned by agent-8004; TBA 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459 (token() = 296 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953 1)
+receipt       hedera/deployments/296-agent-inft.json; testnet/proof.json updated
+bind          iNFT_7857 #1 -> ERC-8004 agentId 222 (one-shot: it can never be changed)
+sent          bindAgentId: 0x0ec5606ae9f51aa422f0cc0a252a0cefa8cbf1df8169ad83037be913a7e810fb = 0.0.7314364@1796336079.397498345; 72,415 gas

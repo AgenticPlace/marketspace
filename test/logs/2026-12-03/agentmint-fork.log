@@ -1,13 +1,13 @@
-fork of 296 at block 43894243, agent 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
-spec          OPEN agent; contentRoot 0x04a4f85cd99020607ff91f091e050f4f5289f45df4794cfe4a0450c81c050228 (keccak of agent/registration/agent-8004.json); dimensions 1024; tokenURI https://agents.agenticplace.pythai.net/.well-known/agent-registration.json
+fork of 296 at block 43895056, agent 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+spec          OPEN agent; contentRoot 0xa048855e3bd939311b9c066752d4a0bf99b2c0d39a38d997d20a60ccfa694d55 (keccak of agent/registration/agent-8004.json); dimensions 1024; tokenURI https://agents.agenticplace.pythai.net/.well-known/agent-registration.json
 fee           quote 32,360,679,774,997,896 wei (fork) (0.032361 HBAR); sending 2x, the rest is refunded
 simulate      createAgency -> agencyId, tokenIds = 1 [1]
-estimate      createAgency 692,649 gas, at most 1.1079 HBAR incl. the value sent; then release, createAccount (and bind) ~0.1–0.5 HBAR each
-sent          createAgency: 0xa57a1ebd60c22ce8c956c867f67199036da3a14c4c2169def3cd82a4be834884 = no Hedera id (fork); 719,154 gas
-sent          releaseAgent: 0x19d6ff4fbc89b6dcac6a74d5c55b02311899638761f4ff5ad3c83e952d91d711 = no Hedera id (fork); 111,208 gas
-sent          createAccount: 0x9b80e5fa4f5e74c31032000491e59eab4550e8eca9396f98b455633c20d293cf = no Hedera id (fork); 95,981 gas
+estimate      createAgency 692,649 gas, at most 1.0897 HBAR incl. the value sent; then release, createAccount (and bind) ~0.1–0.5 HBAR each
+sent          createAgency: 0x85a4432920fd6ce30aa8e4150111d60bc8d29d593039109be35e0127c3bfcac3 = no Hedera id (fork); 719,154 gas
+sent          releaseAgent: 0xd6bf8e49d628e6f3a6298b67d08841f5d4ec5be5038735b80e13897721bcbba6 = no Hedera id (fork); 111,208 gas
+sent          createAccount: 0x46b1e23799e5cb149242fa33e3237a6a1d9b5eb0e80dfd8f7633d57e5f26ba4e = no Hedera id (fork); 95,981 gas
 minted        iNFT_7857 #1 (agency #1) owned by agent-8004; TBA 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459 (token() = 296 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953 1)
-receipt       /tmp/ap-mint-i3Gg/296-agent-inft.json; /tmp/ap-mint-i3Gg/proof.json updated
+receipt       /tmp/ap-mint-m8q5/296-agent-inft.json; /tmp/ap-mint-m8q5/proof.json updated
 PASS  mint --broadcast: token #1, agency #1, TBA 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459
 PASS  iNFT #1 is owned by agent-8004 (released from Agency)
 PASS  agency parent #1 is owned by agent-8004
@@ -16,14 +16,14 @@ PASS  TBA has code
 PASS  TBA.token() = (296, iNFT_7857, #1)
 PASS  TBA.owner() = agent-8004
 PASS  bankon.eth (feeRecipient) received exactly the quoted fee (32360679774997896); the 2x overpayment was refunded
-PASS  ERC-8004 register on the fork: agentId 222
-bind          iNFT_7857 #1 -> ERC-8004 agentId 222 (one-shot: it can never be changed)
-sent          bindAgentId: 0xfcd03f7ef8fc9ca1f65caf3b9338704330c042a98a605365749e60ae54918ac1 = no Hedera id (fork); 72,415 gas
-PASS  bindAgentId: iNFT #1 -> agentId 222
+PASS  ERC-8004 register on the fork: agentId 223
+bind          iNFT_7857 #1 -> ERC-8004 agentId 223 (one-shot: it can never be changed)
+sent          bindAgentId: 0xa316623ef9e6c9e383bacf9b84b24039597cf62be3253f80d03395cb89442c9b = no Hedera id (fork); 72,415 gas
+PASS  bindAgentId: iNFT #1 -> agentId 223
 PASS  second mint refused
 PASS  second bind refused (one-shot)
 PASS  fork mode refuses a non-local RPC
 PASS  TBA entry written to the temp proof.json, not the repo's
-PASS  repo untouched (proof.json, no receipt)
-agent spent on the fork: 2.848901686882803 HBAR-equivalent (fork gas price)
+PASS  repo untouched (proof.json and the real receipt, if any, byte for byte)
+agent spent on the fork: 2.988399530596703 HBAR-equivalent (fork gas price)
 15 passed, 0 failed

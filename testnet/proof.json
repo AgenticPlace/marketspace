@@ -28,7 +28,7 @@
         "keyType": "ECDSA_SECP256K1",
         "evm": "0x80040c8c06b886654bcc48fff648514b7a2dc9f0"
       },
-      "evidence": "docs/HEDERA_DEPLOY.md §0.1"
+      "evidence": "docs/HEDERA_DEPLOY.md \u00a70.1"
     },
     {
       "network": "hedera-testnet",
@@ -94,154 +94,154 @@
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796329949.499637802",
-      "what": "Create3d placed through Nick's proxy at 0xa5A2…320A (contract 0.0.11718620), code hash 0xf037…63a7; EVM 0xe51f5456…",
+      "what": "Create3d placed through Nick's proxy at 0xa5A2\u2026320A (contract 0.0.11718620), code hash 0xf037\u202663a7; EVM 0xe51f5456\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796329990.735540007",
-      "what": "Create3d deploy: iNFT_7857 (0.0.11718625); EVM 0x43a163d2…",
+      "what": "Create3d deploy: iNFT_7857 (0.0.11718625); EVM 0x43a163d2\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796329995.000149635",
-      "what": "Create3d deploy: THOT_v1 (0.0.11718627); EVM 0x13367c95…",
+      "what": "Create3d deploy: THOT_v1 (0.0.11718627); EVM 0x13367c95\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796329998.774307561",
-      "what": "Create3d deploy: Agency (0.0.11718629); EVM 0xd0c54aad…",
+      "what": "Create3d deploy: Agency (0.0.11718629); EVM 0xd0c54aad\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330004.426822030",
-      "what": "Create3d deploy: ERC6551Registry (0.0.11718632); EVM 0x89246716…",
+      "what": "Create3d deploy: ERC6551Registry (0.0.11718632); EVM 0x89246716\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330006.036297212",
-      "what": "Create3d deploy: iNFTAccount (0.0.11718634); EVM 0x1bffbcdd…",
+      "what": "Create3d deploy: iNFTAccount (0.0.11718634); EVM 0x1bffbcdd\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330010.319426464",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0xd39ae1cc…",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0xd39ae1cc\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330017.901306210",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0xbd2bd9d4…",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0xbd2bd9d4\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330017.655926255",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x699d6eb3…",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x699d6eb3\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330022.123538843",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x64cff781…",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x64cff781\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330029.276786789",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x4b35158e…",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x4b35158e\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330031.738266718",
-      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0xa11be11a…",
+      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0xa11be11a\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330038.875881452",
-      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0x85f2841e…",
+      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0x85f2841e\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330044.034499434",
-      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0x7726eb67…",
+      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0x7726eb67\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330047.340403280",
-      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0xdb937246…",
+      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0xdb937246\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330050.117439669",
-      "what": "THOT_v1 grantRole: role to bankon.eth; EVM 0x222d5016…",
+      "what": "THOT_v1 grantRole: role to bankon.eth; EVM 0x222d5016\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330055.587906909",
-      "what": "THOT_v1 grantRole: role to bankon.eth; EVM 0x33596922…",
+      "what": "THOT_v1 grantRole: role to bankon.eth; EVM 0x33596922\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330057.757118619",
-      "what": "THOT_v1 renounceRole: role renounced by the deployer; EVM 0x0e2f8301…",
+      "what": "THOT_v1 renounceRole: role renounced by the deployer; EVM 0x0e2f8301\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330062.669045699",
-      "what": "Agency grantRole: role to bankon.eth; EVM 0x8ed8ac51…",
+      "what": "Agency grantRole: role to bankon.eth; EVM 0x8ed8ac51\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330068.976164312",
-      "what": "Agency grantRole: role to bankon.eth; EVM 0x2ee4d762…",
+      "what": "Agency grantRole: role to bankon.eth; EVM 0x2ee4d762\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330070.627910942",
-      "what": "Agency renounceRole: role renounced by the deployer; EVM 0x7daeff7c…",
+      "what": "Agency renounceRole: role renounced by the deployer; EVM 0x7daeff7c\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330076.186746515",
-      "what": "Agency renounceRole: role renounced by the deployer; EVM 0x255bc252…",
+      "what": "Agency renounceRole: role renounced by the deployer; EVM 0x255bc252\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
@@ -259,7 +259,7 @@
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796334686.228861012",
-      "what": "ERC-8004 register: agent-8004 is agentId 222 in IdentityRegistry 0x8004A818…BD9e",
+      "what": "ERC-8004 register: agent-8004 is agentId 222 in IdentityRegistry 0x8004A818\u2026BD9e",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296-erc8004.json"
     },
@@ -269,6 +269,34 @@
       "what": "ERC-8004 setAgentURI: agentId 222's file names its own registration",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296-erc8004.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796336058.947506706",
+      "what": "agentmint: createAgency (iNFT_7857 #1, agency #1); EVM 0x26a30557\u2026",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "hedera/deployments/296-agent-inft.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796336066.268098511",
+      "what": "agentmint: releaseAgent (iNFT_7857 #1, agency #1); EVM 0x727cd32e\u2026",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "hedera/deployments/296-agent-inft.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796336070.693555192",
+      "what": "agentmint: createAccount (iNFT_7857 #1, agency #1); EVM 0x6cf30d90\u2026",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "hedera/deployments/296-agent-inft.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796336079.397498345",
+      "what": "agentmint: bindAgentId(#1, 222); EVM 0x0ec5606a\u2026",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "hedera/deployments/296-agent-inft.json"
     }
   ],
   "contracts": [
@@ -294,7 +322,7 @@
       "name": "Create3d",
       "owner": "ours",
       "status": "deployed",
-      "role": "Deterministic deployer; code hash 0xf037271d…63a7 as on Ethereum and Base",
+      "role": "Deterministic deployer; code hash 0xf037271d\u202663a7 as on Ethereum and Base",
       "evidence": "hedera/deployments/296.json",
       "hederaId": "0.0.11718620",
       "deployTx": "0.0.7314364@1796329949.499637802",
@@ -377,6 +405,17 @@
       "status": "planned",
       "role": "LayerZero bridge Base -> Hedera (crossings shown at /markets/)",
       "evidence": "agent/policy.json bridge._predicted"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459",
+      "name": "agent-8004 TBA (iNFT_7857 #1)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "agent-8004's ERC-6551 token-bound account (iNFTAccount proxy); ENSIP-28 account",
+      "deployTx": "0.0.7314364@1796336070.693555192",
+      "evidence": "hedera/deployments/296-agent-inft.json",
+      "hederaId": "0.0.11719727"
     }
   ]
 }

@@ -10,7 +10,11 @@ W=$(mktemp -d /tmp/ap-mint-XXXX); AN=
 trap '[[ -n $AN ]] && kill $AN 2>/dev/null; rm -rf "$W"' EXIT
 pass=0; fail=0
 ok() { if [[ $1 == PASS ]]; then pass=$((pass+1)); else fail=$((fail+1)); fi; printf "%-5s %s\n" "$1" "$2"; }
-anvil --fork-url "${HEDERA_LIVE_RPC:-https://testnet.hashio.io/api}" --port $PORT --chain-id 296 --silent & AN=$!
+LIVE=${HEDERA_LIVE_RPC:-https://testnet.hashio.io/api}
+# The real mint (2026-12-03) used this content root, and iNFT_7857 refuses a root twice: fork from the block before it.
+MINT_TX=$(python3 -c "import json;print(json.load(open('$ROOT/hedera/deployments/296-agent-inft.json'))['txs'][0]['evmHash'])" 2>/dev/null)
+FB=(); [[ -n $MINT_TX ]] && FB=(--fork-block-number $(( $(cast receipt $MINT_TX blockNumber --rpc-url $LIVE) - 1 )))
+anvil --fork-url "$LIVE" "${FB[@]}" --port $PORT --chain-id 296 --silent & AN=$!
 for i in $(seq 1 40); do cast chain-id --rpc-url $F >/dev/null 2>&1 && break; sleep 0.5; done
 ME=$(cat "$ROOT/bankon-vault/agent-8004.address"); B=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
 N=0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953; AG=0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD; REG=0x8004A818BFB912233c491871b3d84c89A494BD9e
@@ -18,6 +22,7 @@ cast rpc anvil_impersonateAccount "$ME" --rpc-url $F >/dev/null
 export HEDERA_RPC_URL=$F AGENTDEPLOY_OUT=$W AGENTMINT_FORK=1
 M() { python3 -I "$ROOT/hedera/agentmint.py" "$@"; }
 echo "fork of 296 at block $(cast block-number --rpc-url $F), agent $ME"
+REPO_SUM=$(sha256sum "$ROOT/testnet/proof.json" "$ROOT/hedera/deployments/296-agent-inft.json" 2>/dev/null | md5sum)
 BB=$(cast balance $B --rpc-url $F); AB=$(cast balance $ME --rpc-url $F)
 M mint --broadcast 2>&1 | tee "$W/mint.out"
 T=$(python3 -c "import json;print(json.load(open('$W/296-agent-inft.json'))['tokenId'])" 2>/dev/null)
@@ -46,6 +51,6 @@ O=$(M mint 2>&1); grep -q "already minted" <<<"$O" && ok PASS "second mint refus
 O=$(M bind --broadcast 2>&1); grep -q "already bound" <<<"$O" && ok PASS "second bind refused (one-shot)" || ok FAIL "second bind"
 O=$(HEDERA_RPC_URL=https://testnet.hashio.io/api M status 2>&1); grep -q "needs HEDERA_RPC_URL on 127.0.0.1" <<<"$O" && ok PASS "fork mode refuses a non-local RPC" || ok FAIL "fork guard"
 grep -q "agent-8004 TBA" "$W/proof.json" && ok PASS "TBA entry written to the temp proof.json, not the repo's" || ok FAIL "proof"
-git -C "$ROOT" diff --quiet -- testnet/proof.json && [[ ! -e $ROOT/hedera/deployments/296-agent-inft.json ]] && ok PASS "repo untouched (proof.json, no receipt)" || ok FAIL "repo touched"
+[[ $(sha256sum "$ROOT/testnet/proof.json" "$ROOT/hedera/deployments/296-agent-inft.json" 2>/dev/null | md5sum) == "$REPO_SUM" ]] && ok PASS "repo untouched (proof.json and the real receipt, if any, byte for byte)" || ok FAIL "repo touched"
 echo "agent spent on the fork: $(python3 -c "print(($AB - $(cast balance $ME --rpc-url $F))/1e18)") HBAR-equivalent (fork gas price)"
 echo "$pass passed, $fail failed"; exit $((fail > 0))

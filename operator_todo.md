@@ -22,6 +22,7 @@ Key addresses
 | bankon.eth (OVERLORD) | `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` | holds every role on the testnet suite; `addr(bankon.eth)` on mainnet |
 | bankon.eth NameWrapper holder (mainnet) | `0x54165AdA93FA752cfec95F3f3bAE2676D3752A99` | signs every parent-side ENS step for bankon.eth ([ens/PLAN.md §6a](ens/PLAN.md)) |
 | agent-8004's ERC-8004 identity | **agentId 222** | `ownerOf(222)` = agent-8004 |
+| agent-8004's iNFT / TBA | iNFT_7857 **#1** / `0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459` | [token](https://hashscan.io/testnet/contract/0.0.11718625) · bound to agentId 222 |
 | iNFT_7857 / Agency | `0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953` / `0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD` | [iNFT](https://hashscan.io/testnet/contract/0.0.11718625) · [Agency](https://hashscan.io/testnet/contract/0.0.11718629) |
 | ERC-8004 IdentityRegistry (296) | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | [HashScan](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
 | Everything on chain, checked live | [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) | `python3 docs/review/testnet_proof.py` |
@@ -51,7 +52,12 @@ What was run, for the record:
 - **Web view:** [www/register.html](www/register.html), live status and file preview. It deliberately has no send button for agent-8004.
 - **OVERLORD view:** [OVERLORD_HANDOFF.md → Hedera testnet](contracts/inft4/OVERLORD_HANDOFF.md#hedera-testnet-296-handed-off-and-agent-8004s-registration-agenticplace-2026-12-03). bankon.eth signs nothing for A1 or A2; its part is the OK.
 
-### A2. OK: agent-8004 mints its own iNFT, opens its ERC-6551 account, binds the agentId (≈ 1.5 HBAR + 3 small txs)
+### A2. ✅ DONE 2026-12-03: iNFT_7857 **#1** owned by agent-8004, TBA `0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459`, bound to agentId 222
+- createAgency [`0x26a3…1fc1`](https://hashscan.io/testnet/transaction/1796336058.947506706), then releaseAgent, createAccount and bindAgentId.
+- Cost: 1.68 HBAR in fees, plus the φ fee of 0.0324 HBAR to bankon.eth (0.0.11711689). The other half of what was sent came back as the refund.
+- Log: `test/logs/2026-12-03/agentmint-broadcast.log`.
+
+What was run, for the record:
 - **Who:** Claude on your OK ("mint agent-8004's iNFT"), or you.
 - **No bankon.eth signature is needed.** `Agency.createAgency` has no role check (`contracts/inft4/src/Agency.sol:166`). Agency holds MINTER_ROLE. The φ fee of 3,236,066 tinybar goes to bankon.eth.
 - **Dry run already passes:** it simulates agency #1 and token #1, at 810,945 gas. See `test/logs/2026-12-03/agentmint-dryrun.log`.

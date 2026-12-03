@@ -109,10 +109,10 @@
       "$ens": "The intended name. The page resolves it live and shows it as unregistered until ens/ registers it (roadmap 3.1).",
       "evm": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
       "agentId": "222",
-      "tokenId": "TODO: iNFT_7857 tokenId bound with bindAgentId",
+      "tokenId": "1",
       "hederaAccount": "0.0.11711769",
       "ledgerTopic": "0.0.11711903",
-      "tba": "TODO: the agent's ERC-6551 account (EVM address)"
+      "tba": "0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459"
     }
   ],
   "ledger": {

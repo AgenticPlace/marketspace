@@ -1,4 +1,4 @@
-✅ verified     account     0.0.11711769  key ECDSA_SECP256K1; balance 972.21 HBAR
+✅ verified     account     0.0.11711769  key ECDSA_SECP256K1; balance 970.49 HBAR
 ✅ verified     account     0.0.11597507  key ED25519; balance 0.01 HBAR
 ✅ verified     topic       0.0.11711903  admin key none; submit key ECDSA_SECP256K1; 1 message(s)
 ✅ verified     transaction 0.0.11597507@1796290062.599419788  CRYPTOCREATEACCOUNT SUCCESS + CRYPTOTRANSFER SUCCESS; fee 1.02299175 HBAR
@@ -31,6 +31,10 @@
 ✅ verified     transaction 0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d  status 0x1, block 12265499, 1 ETH 0x10f7ee… → 0x80040c…
 ✅ verified     transaction 0.0.7314364@1796334686.228861012  ETHEREUMTRANSACTION SUCCESS; fee 2.16736684 HBAR
 ✅ verified     transaction 0.0.7314364@1796334693.272977578  ETHEREUMTRANSACTION SUCCESS; fee 0.45737036 HBAR
+✅ verified     transaction 0.0.7314364@1796336058.947506706  ETHEREUMTRANSACTION SUCCESS; fee 1.21094246 HBAR
+✅ verified     transaction 0.0.7314364@1796336066.268098511  ETHEREUMTRANSACTION SUCCESS; fee 0.18794152 HBAR
+✅ verified     transaction 0.0.7314364@1796336070.693555192  ETHEREUMTRANSACTION SUCCESS + CONTRACTCREATEINSTANCE SUCCESS; fee 0.16220789 HBAR
+✅ verified     transaction 0.0.7314364@1796336079.397498345  ETHEREUMTRANSACTION SUCCESS; fee 0.12238135 HBAR
 ✅ verified     contract    0x4e59b44847b379578588920cA78FbF26c0B4956C  69 bytes of code
 ✅ verified     contract    0x8004A818BFB912233c491871b3d84c89A494BD9e  130 bytes of code
 ✅ verified     contract    0xa5A2581d564248801cc5e06DbB764c99c170320A  1,160 bytes of code; Sourcify exact_match
@@ -41,4 +45,5 @@
 ✅ verified     contract    0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678  10,237 bytes of code; Sourcify exact_match
 ⏳ planned      contract    0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d  no code yet
 ⏳ planned      contract    0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39  no code yet
+✅ verified     contract    0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459  173 bytes of code
 0 failing -> docs/TESTNET_PROOF.md

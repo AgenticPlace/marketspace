@@ -120,6 +120,15 @@ def send(to, sig, *args, value=None, pw=None, label=""):
     return out, tid
 
 
+def mirror_contract_id(addr):
+    for _ in range(10):  # the mirror lags the relay by a few seconds
+        st, c = AD.http(f"{AD.MIRROR}/contracts/{addr}")
+        if st == 200 and c.get("contract_id"):
+            return c["contract_id"]
+        time.sleep(3)
+    return None
+
+
 def topic_val(logs, topic, idx, addr):
     for l in logs:
         if l["address"].lower() == addr.lower() and l["topics"][0].lower() == topic.lower():
@@ -177,7 +186,7 @@ def cmd_mint(a):
         if t["hederaTxId"]:
             proof["transactions"].append({"network": "hedera-testnet", "id": t["hederaTxId"], "what": f"agentmint: {t['call']} (iNFT_7857 #{token_id}, agency #{agency_id}); EVM {t['evmHash'][:10]}…", "expect": "ETHEREUMTRANSACTION", "evidence": "hedera/deployments/296-agent-inft.json"})
     proof["contracts"].append({"network": "hedera-testnet", "address": tba, "name": f"agent-8004 TBA (iNFT_7857 #{token_id})", "owner": "ours", "status": "deployed",
-                               "role": "agent-8004's ERC-6551 token-bound account (iNFTAccount proxy); ENSIP-28 account", "deployTx": rec["txs"][2]["hederaTxId"], "evidence": "hedera/deployments/296-agent-inft.json"})
+                               "role": "agent-8004's ERC-6551 token-bound account (iNFTAccount proxy); ENSIP-28 account", "deployTx": rec["txs"][2]["hederaTxId"], "hederaId": None if FORK else mirror_contract_id(tba), "evidence": "hedera/deployments/296-agent-inft.json"})
     AD.PROOF.write_text(json.dumps(proof, indent=2) + "\n")
     print(f"receipt       {AD._rel(OUT)}; {AD._rel(AD.PROOF)} updated")
     if ERC8004.exists():

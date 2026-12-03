@@ -32,10 +32,11 @@
   "accounts": [
     {
       "chainId": 296,
-      "address": "TODO: the agent's ERC-6551 token bound account on Hedera testnet (after the iNFT deploy)",
+      "address": "0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459",
       "expiresAt": "TODO: unix seconds, at most 2 years ahead",
       "signature": "TODO: EIP-712 Consent signature, made with `agentens.sh consent`",
-      "$note": "TBA: signed by the holder of the bound iNFT; checked through the TBA's ERC-1271 isValidSignature (contracts/inft4/src/iNFTAccount.sol:186)."
+      "$note": "TBA: signed by the holder of the bound iNFT; checked through the TBA's ERC-1271 isValidSignature (contracts/inft4/src/iNFTAccount.sol:186).",
+      "$address": "ERC-6551 TBA of iNFT_7857 #1 on Hedera testnet, created 2026-12-03 (0.0.7314364@1796336070.693555192); token() = (296, iNFT_7857, 1), owner() = agent-8004"
     },
     {
       "chainId": 296,

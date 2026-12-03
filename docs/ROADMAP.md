@@ -25,7 +25,7 @@ Updated 2026-12-03 evening. Every on-chain claim is re-checked live in [TESTNET_
 | Area | State | Evidence | Next step |
 |---|---|---|---|
 | agent-8004 on Hedera testnet | ✅ live: 0.0.11711769, 974.83 HBAR, ledger topic 0.0.11711903 | TESTNET_PROOF.md | ERC-8004 register (1.3) |
-| iNFT4 suite + Create3d + ERC-6551 | ✅ **deployed on 296**, source-verified on Sourcify; bankon.eth holds every role | `hedera/deployments/296.json` | 🔒 OK for `hedera/agentmint.py mint --broadcast` (agent-8004 mints its own iNFT, ≈0.032 HBAR fee; dry run passes) |
+| iNFT4 suite + Create3d + ERC-6551 | ✅ **deployed on 296**, verified; agent-8004 owns **iNFT #1**, bound to agentId 222; TBA `0x023E…1459` | `296.json`, `296-agent-inft.json` | ENSIP-28 consent for the TBA (3.1) |
 | Agent runtime (x402 + HCS), HBAR + Base USDC rails | ✅ runs against the live chain (read-only check 8/8) | `test/logs/2026-12-03/agent-server-live.log` | 🔒 host it publicly (2.1) |
 | ERC-8004 registration | ✅ **agentId 222** on Hedera testnet, file on chain names itself | `erc8004-register-send.log` | add `agent-8004.bankon.eth` with `setAgentURI` once it exists |
 | agent-8004's own deploy lane | ✅ `hedera/agentdeploy.py`, 17/17 guards, fork broadcast | `agentdeploy-guards.log` | use as needed |
@@ -41,7 +41,7 @@ Updated 2026-12-03 evening. Every on-chain claim is re-checked live in [TESTNET_
 All of it, with commands and links, in [operator_todo.md](../operator_todo.md). In short:
 1. ~~Testnet HBAR~~ done: 998.96 HBAR received 2026-12-03.
 2. ~~ERC-8004 registration~~ done: agentId 222 (2026-12-03, 2.62 HBAR).
-3. **OK to mint agent-8004's iNFT** with `hedera/agentmint.py mint --broadcast`. `Agency.createAgency` has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: `test/logs/2026-12-03/agentmint-dryrun.log`.
+3. ~~Mint agent-8004's iNFT~~ done 2026-12-03: iNFT #1, TBA `0x023E…1459`, bound to agentId 222. (Was: OK to mint with `hedera/agentmint.py mint --broadcast`.) `Agency.createAgency` has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: `test/logs/2026-12-03/agentmint-dryrun.log`.
 4. ~~Sepolia ETH~~ done: 1 ETH from bankon.eth, tx `0x0f13…db6d` (2026-12-03). **OK for the ENS steps** (`parent`, then `agent`); simulations pass with the real balance.
 5. **Base Sepolia ETH + Circle USDC**, **0G Galileo gas**: the Base rail and the bridge.
 6. **Decisions:** the Uniswap hook chain (3.2); who deploys the bridge (3.3); `RoyalT.CROWN` before any mainnet step.
@@ -107,9 +107,9 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] Registration path built (C), 2026-12-03: signerd `POST /erc8004/register` and `/erc8004/set-uri` (only a `data:` registration-v1 file naming agent-8004's wallet on 296, ≤ 8 KB; one identity; owned agentId only; gas ≤ 3M; calldata decoded back first: `agent/src/erc8004.ts`), the CLI `agent/src/tools/erc8004-register.ts` (dry run by default; `--send` registers, reads the agentId, then `setAgentURI` so the file names its own registration, and writes the proof entries), and the page **`www/register.html`**: live status from the registry, the exact file and cost, the command, and a wallet path for other teams' agents. Dry run live: 1,537-byte URI, 1.44M gas, ≤ 2.6 HBAR. **Proof:** `agent/test/www-register.test.ts` 7/7 (page = agent/src, guards refuse every forged URI and call tried), `test/logs/2026-12-03/erc8004-register-dryrun.log`
 - [x] 🔒 `IdentityRegistry.register(agentURI)` on 296 at `0x8004a818…bd9e` (C→OP, OK given 2026-12-03): **agentId 222**, register tx [`0x33a6…8b5b`](https://hashscan.io/testnet/transaction/1796334686.228861012) (2.167 HBAR), `setAgentURI` tx `0x092d…de2d` (0.457 HBAR). Checked: `ownerOf(222)` = `getAgentWallet(222)` = agent-8004; the on-chain file equals the repo's. **Proof:** `test/logs/2026-12-03/erc8004-register-send.log`, `hedera/deployments/296-erc8004.json`, TESTNET_PROOF.md
 - [x] `hedera/agentmint.py` (C), 2026-12-03: agent-8004 mints its own OPEN iNFT_7857 through `Agency.createAgency` (no role check; φ fee 3,236,066 tinybar to bankon.eth), `releaseAgent`, then `ERC6551Registry.createAccount`, then `bindAgentId` once the ERC-8004 id exists. contentRoot = keccak of the ERC-8004 registration file. Live dry run: simulation returns agency #1, token #1; 810,945 gas. Full broadcast rehearsed on a fork of 296 with the agent impersonated (no key, nothing signed): mint, release, TBA at the predicted `0x023E…1459`, exactly the quoted fee to bankon.eth, an ERC-8004 register and `bindAgentId`, guards, 15/15. **Proof:** `test/logs/2026-12-03/agentmint-dryrun.log`, `agentmint-fork.log`
-- [ ] 🔒 `agentmint.py mint --broadcast`, then `bind --broadcast` after ERC-8004 (C→OP, needs an explicit OK). **Proof:** tokenId, TBA, txs in `hedera/deployments/296-agent-inft.json` and `testnet/proof.json`
-- [ ] 🔒 Create the ERC-6551 account for the token through the registry (C→OP): step 3 of `agentmint.py mint --broadcast`. **Proof:** the account address has code
-- [ ] Fill the `markets/config.json` agent fields: agentId, tokenId, hederaAccount, tba (C)
+- [x] 🔒 `agentmint.py mint --broadcast` (C→OP, OK given 2026-12-03): **iNFT_7857 #1** (agency #1) owned by agent-8004, OPEN; createAgency [`0x26a3…1fc1`](https://hashscan.io/testnet/transaction/1796336058.947506706), releaseAgent, createAccount, `bindAgentId(1, "222")`; 1.68 HBAR in fees plus the φ fee of 3,236,066 tinybar to bankon.eth (0.0.11711689), the other half refunded (mirror actions). **Proof:** `test/logs/2026-12-03/agentmint-broadcast.log`, `hedera/deployments/296-agent-inft.json`, TESTNET_PROOF.md
+- [x] 🔒 Create the ERC-6551 account for the token through the registry (C→OP), 2026-12-03: **TBA `0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459`** (the predicted address), `token()` = (296, iNFT_7857, 1), `owner()` = agent-8004. **Proof:** 173 bytes of code, the `createAccount` tx in TESTNET_PROOF.md
+- [x] Fill the `markets/config.json` agent fields: agentId 222, tokenId 1, hederaAccount, tba (C), 2026-12-03
 
 ---
 
