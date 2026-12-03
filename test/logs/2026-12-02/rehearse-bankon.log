@@ -1,0 +1,58 @@
+Compiling 3 files with Solc 0.8.24
+Solc 0.8.24 finished in 91.54s
+Compiler run successful!
+Script ran successfully.
+
+== Logs ==
+  stage 0 PREFLIGHT  chainid: 31337
+  stage 2 FUND       balance: 100000000000000000000
+  stage 1 PREDICT    create3d factory placed (local chain): 0xa5A2581d564248801cc5e06DbB764c99c170320A
+  stage 1 PREDICT    deployer: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 1 PREDICT    salt label: deltaverse.inft7857.pisfuu8j
+  stage 1 PREDICT    predicted: 0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88
+  stage 1 PREDICT    deployer: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 1 PREDICT    salt label: deltaverse.thot.pisd1vol
+  stage 1 PREDICT    predicted: 0x88877Da0d977536504375DC79c9b36b3465ab888
+  stage 1 PREDICT    deployer: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 1 PREDICT    salt label: deltaverse.agency.inft4.nm63
+  stage 1 PREDICT    predicted: 0x77AE89c2042777Ad87917922Fb820d79f0619777
+  stage 3 DEPLOY     iNFT_7857: 0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88
+  stage 3 DEPLOY     THOT_v1  : 0x88877Da0d977536504375DC79c9b36b3465ab888
+  stage 3 DEPLOY     Agency   : 0x77AE89c2042777Ad87917922Fb820d79f0619777
+  stage 4 VERIFY     runtime bytes: 24076
+  0x969a92871ff61d0e5680749c30ceac5ebe70efea6242c59e90fcc1b1c5d4f707
+  stage 4 VERIFY     runtime bytes: 5255
+  0x62c3c7cce6feb8d23a061eebc02eed9d2d7b74fc118d5fe411ffde007edc4fb3
+  stage 4 VERIFY     runtime bytes: 15155
+  0x5987c7b2a4bfe51da825d199fb593781c8111a0bf8abbfc24af12be3fcafa36e
+  stage 5 CONFIGURE  agency holds MINTER_ROLE; treasury, fee and royalty read back
+  stage 6 HANDOFF    not needed - OVERLORD-direct custody: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 7 ASSERT     OVERLORD-direct: the OVERLORD deployed and holds every role
+  stage 7 ASSERT     OVERLORD-direct: the OVERLORD deployed and holds every role
+  stage 7 ASSERT     OVERLORD-direct: the OVERLORD deployed and holds every role
+  stage 8 LEDGER     receipt: deployments/31337/inft4.json
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated gas price: 2.000000001 gwei
+
+Estimated total gas used for script: 15515169
+
+Estimated amount required: 0.031030338015515169 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: ~/agenticplace/contracts/inft4/broadcast/DeployINFT4.s.sol/31337/run-latest.json
+
+Sensitive values saved to: ~/agenticplace/contracts/inft4/cache/DeployINFT4.s.sol/31337/run-latest.json
+
+peak 712960 KB, 92.12 s

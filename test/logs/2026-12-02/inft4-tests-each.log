@@ -1,0 +1,466 @@
+=== test/BROBOT_example.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 47.66s
+Compiler run successful!
+
+Ran 4 tests for test/BROBOT_example.t.sol:BROBOT_ExampleTest
+[PASS] test_BROBOT_CandidateCalldata_IsTheMint() (gas: 280920)
+[PASS] test_BROBOT_CannotSelfMint() (gas: 16982)
+[PASS] test_BROBOT_ContentRoot_CannotBeMintedTwice() (gas: 286602)
+[PASS] test_BROBOT_FirstCandidate_MintsOpen() (gas: 305557)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 15.18ms (2.49ms CPU time)
+
+Ran 1 test suite in 30.13ms (15.18ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+peak 530452 KB, 52.87 s
+=== test/iNFT_7857_attach.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 57.88s
+Compiler run successful!
+
+Ran 6 tests for test/iNFT_7857_attach.t.sol:iNFT_7857_AttachTest
+[PASS] test_Attach_C2_RefusesWithoutHolderConsent() (gas: 322959)
+[PASS] test_Attach_HappyPath_OpenTokenCarriesThot() (gas: 388484)
+[PASS] test_Attach_RevertsOnDoubleAttach() (gas: 386775)
+[PASS] test_Attach_RevertsWhenRegistryUnset() (gas: 313431)
+[PASS] test_Attach_RevertsWhenRootRevoked() (gas: 408157)
+[PASS] test_Attach_RevertsWhenRootUnregistered() (gas: 354288)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 10.98ms (3.68ms CPU time)
+
+Ran 1 test suite in 18.81ms (10.98ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
+peak 598344 KB, 62.91 s
+=== test/Fee.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 10.67s
+Compiler run successful!
+
+Ran 23 tests for test/Fee.t.sol:FeeTest
+[PASS] testFuzz_FeeIsUnderOneFifthOfCost(uint128) (runs: 256, μ: 3843, ~: 3182)
+[PASS] testFuzz_LeadingDigitRule_EqualsPlaceTimesPhiOverTen(uint128) (runs: 256, μ: 6403, ~: 4627)
+[PASS] testFuzz_PerSeatSumNeverExceedsTheBatchFee(uint96,uint8) (runs: 256, μ: 8106, ~: 6250)
+[PASS] testFuzz_TotalAlwaysExceedsCost(uint128) (runs: 256, μ: 6370, ~: 5451)
+[PASS] test_AgencyFee_BothFormsAgreeOnASingleSeat() (gas: 9310)
+[PASS] test_AgencyFee_RoundsOnce_AndTheGapIsBoundedAndDirectional() (gas: 5514)
+[PASS] test_AlgorandSixDecimals_FloorsAndReportsTheRemainder() (gas: 1850)
+[PASS] test_AtLeast_KeepsAFeeFromRoundingToNothing() (gas: 5647)
+[PASS] test_FeeIsNeverRoundedUp() (gas: 4755)
+[PASS] test_FibLadder_DirectionIsTheCallersChoice() (gas: 9896)
+[PASS] test_Fib_AndFibIndexBuckets() (gas: 9717)
+[PASS] test_GoldenFeeSides_ScalesPerSeat() (gas: 6970)
+[PASS] test_GoldenFee_MatchesGasServiceVector() (gas: 3078)
+[PASS] test_GoldenTotal_IsCostPlusFee() (gas: 7475)
+[PASS] test_LeadingDigitRule_OperatorExample_0_0001() (gas: 2221)
+[PASS] test_LeadingDigitRule_OperatorExample_0_0013() (gas: 7039)
+[PASS] test_LeadingDigitRule_SamePlaceSameFee_OnePlaceUpTenTimes() (gas: 16187)
+[PASS] test_LeadingDigitRule_SidesApplyThePlacePerSide() (gas: 5095)
+[PASS] test_LeadingPlace_Edges() (gas: 8701)
+[PASS] test_LegacyAndGolden_DifferByTheKnownGap() (gas: 3051)
+[PASS] test_LegacyPhiFee_IsBitExactWithTheDeployedWrapper() (gas: 286)
+[PASS] test_MultiplicativeForm_EqualsTotal_ButIsASingleNumber() (gas: 5130)
+[PASS] test_MultiplyFirstDivideLast_PreservesTheDecimals() (gas: 3222)
+Suite result: ok. 23 passed; 0 failed; 0 skipped; finished in 48.06ms (154.61ms CPU time)
+
+Ran 1 test suite in 50.41ms (48.06ms CPU time): 23 tests passed, 0 failed, 0 skipped (23 total tests)
+peak 483712 KB, 15.62 s
+=== test/iNFT_7857_open.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 51.22s
+Compiler run successful!
+
+Ran 15 tests for test/iNFT_7857_open.t.sol:iNFT_7857_OpenMintTest
+[PASS] test_CloneAgent_OnSealedToken_ReachesTheOracleCheck() (gas: 400061)
+[PASS] test_CloneAgent_RevertsOnOpenToken() (gas: 370786)
+[PASS] test_ContentRootIsOneShot_AcrossBothMintPaths() (gas: 646176)
+[PASS] test_EveryWhitelistedDimensionMintsOpen() (gas: 3547818)
+[PASS] test_OpenMint_CarriesZeroSealedKeyHashAndFlag() (gas: 364110)
+[PASS] test_OpenMint_EmitsOpenAgentMinted() (gas: 350004)
+[PASS] test_OpenMint_IsRoleGated() (gas: 20676)
+[PASS] test_OpenMint_RejectsEmptyStorageURI() (gas: 27382)
+[PASS] test_OpenMint_RejectsZeroContentRootAndBadDimensions() (gas: 39599)
+[PASS] test_OpenMint_RespectsPause() (gas: 45209)
+[PASS] test_OpenToken_CannotBeConvertedToSealed() (gas: 364047)
+[PASS] test_OpenToken_MovesByOrdinaryTransfer() (gas: 397860)
+[PASS] test_SealedMint_IsUnchanged_AndStillRejectsZeroHash() (gas: 360473)
+[PASS] test_SealedToken_PlainTransferStillReverts() (gas: 352551)
+[PASS] test_TransferWithSealedKey_RevertsOnOpenToken() (gas: 357453)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 14.06ms (9.05ms CPU time)
+
+Ran 1 test suite in 17.90ms (14.06ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+peak 555844 KB, 55.94 s
+=== test/DeployGuards.t.sol
+Compiling 3 files with Solc 0.8.24
+Solc 0.8.24 finished in 157.32s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to view
+   --> test/DeployGuards.t.sol:199:5:
+    |
+199 |     function test_PublicTestAccounts_AllTenAreKnown() public {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 6 tests for test/DeployGuards.t.sol:DeployGuardsTest
+[PASS] test_Predict_acceptsRecordedLabel() (gas: 22213)
+[PASS] test_Predict_bankonEth_landsOnRecordedVanityAddresses_offLocalChain() (gas: 36123)
+[PASS] test_Predict_localChain_vanityLabelWithOtherDeployer_warnsOnly() (gas: 31743)
+[PASS] test_Predict_refusesEmptyLabel() (gas: 10084)
+[PASS] test_PublicTestAccounts_AllTenAreKnown() (gas: 49622)
+[PASS] test_Run_refusesEmptyDuplicateAndNonVanityLabels_beforeDeploy() (gas: 16593344)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 70.55ms (101.83ms CPU time)
+
+Ran 1 test suite in 73.02ms (70.55ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
+peak 981760 KB, 162.15 s
+=== test/Agency.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 73.28s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to view
+   --> test/Agency.t.sol:202:5:
+    |
+202 |     function test_NoAdapter_MeansNoIdentityAndNoCost() public {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 15 tests for test/Agency.t.sol:AgencyTest
+[PASS] test_AFailingAdapter_DoesNotDestroyTheAgency() (gas: 1100940)
+[PASS] test_CreateAgency_ParentOwnsTheAgents() (gas: 1140446)
+[PASS] test_CreateAgency_RefundsOverpayment() (gas: 852410)
+[PASS] test_CreateAgency_RevertsOnUnderpayment() (gas: 45546)
+[PASS] test_CreateAgency_SendsTheWholeFeeToBankon() (gas: 1372547)
+[PASS] test_EmptyAgency_IsRefused() (gas: 22075)
+[PASS] test_IdentityAdapter_IsPaidAndAttached() (gas: 1374645)
+[PASS] test_NoAdapter_MeansNoIdentityAndNoCost() (gas: 10717)
+[PASS] test_OpenSpecCarryingAKeyHash_IsRefused() (gas: 65132)
+[PASS] test_OversizeAgency_IsRefused() (gas: 184952)
+[PASS] test_Quote_IsAvailableBeforeAnyStateChange() (gas: 11258)
+[PASS] test_Quote_MatchesTheFeeLibraryExactly() (gas: 13656)
+[PASS] test_ReleaseAgent_OnlyByTheAgencyOwner() (gas: 585060)
+[PASS] test_SealedSpecWithoutAKeyHash_IsRefused() (gas: 65452)
+[PASS] test_SealedSpec_MintsSealed_AndOpenSpecMintsOpen() (gas: 584335)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 14.68ms (11.57ms CPU time)
+
+Ran 1 test suite in 17.01ms (14.68ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+peak 685020 KB, 78.84 s
+=== test/iNFT_7857_bond.t.sol
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 96.34s
+Compiler run successful!
+
+Ran 1 test for test/iNFT_7857_bond.t.sol:AgencyBondTest
+[PASS] test_OneAgency_BothKinds_SoulboundLocksOnRelease() (gas: 922484)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 8.19ms (1.13ms CPU time)
+
+Ran 10 tests for test/iNFT_7857_bond.t.sol:iNFT_7857_BondTest
+[PASS] test_Bind_OnlyOwner_AndOnlyOnce() (gas: 384379)
+[PASS] test_CloneOfLocked_IsLockedToItsReceiver() (gas: 700080)
+[PASS] test_Default_IsTransferable() (gas: 402790)
+[PASS] test_HolderBind_LocksNow_AndBlocksTransfer_ButNotBurn() (gas: 346601)
+[PASS] test_Interfaces_5192_and_4906() (gas: 7217)
+[PASS] test_Locked_SealedKeyHandoff_IsRefused() (gas: 446788)
+[PASS] test_MinterHeld_BindsOnDelivery_AndLocksWhereItLands() (gas: 434232)
+[PASS] test_SealedTransferable_StillMovesByHandoff() (gas: 439566)
+[PASS] test_dNFT_HolderEvolvesTokenURI_EvenWhenSoulbound() (gas: 402333)
+[PASS] test_dNFT_StrangerAndEmptyURI_AreRefused() (gas: 359789)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 7.40ms (10.07ms CPU time)
+
+Ran 2 test suites in 13.86ms (15.59ms CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+peak 769776 KB, 100.95 s
+=== test/AgentOwnership.t.sol
+Compiling 4 files with Solc 0.8.24
+Solc 0.8.24 finished in 74.99s
+Compiler run successful!
+
+Ran 15 tests for test/AgentOwnership.t.sol:AgentOwnershipTest
+[PASS] test_a_gas_burner_cannot_stall_adoption() (gas: 210032)
+[PASS] test_a_liar_cannot_fake_a_release() (gas: 213083)
+[PASS] test_a_reentrant_owned_contract_gets_nothing() (gas: 475029)
+[PASS] test_a_return_bomb_cannot_exhaust_the_account() (gas: 2289214)
+[PASS] test_a_wildcard_module_cannot_move_ownership_of_an_owned_contract() (gas: 454741)
+[PASS] test_adopt_accepts_an_ownable2step_handoff() (gas: 340696)
+[PASS] test_adopt_an_access_control_admin() (gas: 387475)
+[PASS] test_adopt_an_ownable_and_control_it() (gas: 351999)
+[PASS] test_adopt_refusals() (gas: 632503)
+[PASS] test_deploy_a_contract_the_agent_owns() (gas: 304255)
+[PASS] test_owned_contracts_move_with_the_inft() (gas: 506004)
+[PASS] test_release_an_access_control_admin() (gas: 340935)
+[PASS] test_release_an_ownable() (gas: 262164)
+[PASS] test_release_an_ownable2step_waits_for_acceptance_then_sync_clears() (gas: 302232)
+[PASS] test_renounce_and_forget() (gas: 454290)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 8.47ms (10.92ms CPU time)
+
+Ran 1 test suite in 20.81ms (8.47ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+peak 703808 KB, 79.59 s
+=== test/THOT_v2.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 42.45s
+Compiler run successful!
+
+Ran 18 tests for test/THOT_v2.t.sol:THOTv2Test
+[PASS] test_a_listing_lapses_when_the_thot_changes_hands() (gas: 259300)
+[PASS] test_a_pillar_anchors_for_an_author_and_others_cannot() (gas: 208999)
+[PASS] test_a_rental_and_its_terms_lapse_when_the_thot_changes_hands() (gas: 332171)
+[PASS] test_a_run_must_be_a_run_manifest_and_parents_must_exist() (gas: 207466)
+[PASS] test_anchoring_is_idempotent() (gas: 196460)
+[PASS] test_anyone_anchors_their_own_thot() (gas: 205897)
+[PASS] test_bound_never_moves_tradeable_does() (gas: 385398)
+[PASS] test_bound_thot_cannot_be_listed_but_can_be_rented_and_shared() (gas: 291911)
+[PASS] test_lineage_dataset_run_checkpoint_inft() (gas: 751475)
+[PASS] test_nothing_to_withdraw() (gas: 18357)
+[PASS] test_only_owner_or_pillar_records_evidence_only_attesters_attest() (gas: 232767)
+[PASS] test_permanence_rises_with_evidence_only() (gas: 318326)
+[PASS] test_rent_on_terms() (gas: 375486)
+[PASS] test_royalty_is_the_authors_once() (gas: 255207)
+[PASS] test_sell_with_the_authors_royalty() (gas: 374563)
+[PASS] test_share_until_a_time_and_lapse_on_sale() (gas: 269051)
+[PASS] test_the_locator_cannot_break_the_metadata() (gas: 18387)
+[PASS] test_token_uri_is_derived() (gas: 409496)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 18.14ms (15.60ms CPU time)
+
+Ran 1 test suite in 24.53ms (18.14ms CPU time): 18 tests passed, 0 failed, 0 skipped (18 total tests)
+peak 531860 KB, 47.32 s
+=== test/THOT_v1.t.sol
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 22.66s
+Compiler run successful!
+
+Ran 26 tests for test/THOT_v1.t.sol:THOT_v1_Test
+[PASS] testFuzz_Commit_IdMatchesFormula(address,bytes32,bytes32) (runs: 256, μ: 208204, ~: 208214)
+[PASS] test_Commit_AdminIsNotAPillarByDefault() (gas: 21554)
+[PASS] test_Commit_IsIdempotent_NoSecondMint_NoEvent_NoOverwrite() (gas: 249429)
+[PASS] test_Commit_MintsToAuthor_StoresMemory_Emits() (gas: 219003)
+[PASS] test_Commit_RefusesUnknownParent() (gas: 23454)
+[PASS] test_Commit_RefusesZeroAuthor() (gas: 16213)
+[PASS] test_Commit_RefusesZeroChat() (gas: 18310)
+[PASS] test_Commit_RefusesZeroRoot() (gas: 18946)
+[PASS] test_Commit_RequiresPillarRole() (gas: 21399)
+[PASS] test_Commit_SameRootDifferentChat_IsANewToken_ButRootIndexKeepsTheFirst() (gas: 352612)
+[PASS] test_Commit_SameTripleDifferentAuthor_IsIndependent() (gas: 378421)
+[PASS] test_Commit_ToAContractAuthorWithReceiver_Works() (gas: 276747)
+[PASS] test_Commit_ToAContractAuthorWithoutReceiver_Reverts() (gas: 247364)
+[PASS] test_Commit_ZeroProviderIsAccepted() (gas: 186763)
+[PASS] test_Constructor_GrantsAdminOnly_NotPillar() (gas: 1174135)
+[PASS] test_Constructor_RevertsOnZeroAdmin() (gas: 83694)
+[PASS] test_Memory_IsTransferable_AndIdempotencySurvivesTransfer() (gas: 226210)
+[PASS] test_OnlyAdminGrantsPillar() (gas: 17825)
+[PASS] test_Parent_ChainOfThree() (gas: 583863)
+[PASS] test_Parent_CrossAuthorIsAllowed() (gas: 420999)
+[PASS] test_Parent_SelfRootParent_OnlyAfterTheRootExists() (gas: 384451)
+[PASS] test_PillarRole_RevokeAndRenounce_CloseTheDoor() (gas: 232086)
+[PASS] test_SupportsInterface() (gas: 10836)
+[PASS] test_TokenOfRoot_UnknownIsZero() (gas: 8097)
+[PASS] test_TokenURI_IsEmpty_NoSetterExists() (gas: 212037)
+[PASS] test_TokenURI_RevertsForNonexistent() (gas: 13829)
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 43.10ms (46.35ms CPU time)
+
+Ran 1 test suite in 45.49ms (43.10ms CPU time): 26 tests passed, 0 failed, 0 skipped (26 total tests)
+peak 457808 KB, 27.52 s
+=== test/AgentWallet.t.sol
+Compiling 9 files with Solc 0.8.24
+Solc 0.8.24 finished in 132.58s
+Compiler run successful!
+
+Ran 27 tests for test/AgentWallet.t.sol:AgentWalletTest
+[PASS] test_a_module_acts_only_within_its_grant() (gas: 223680)
+[PASS] test_a_module_cannot_call_the_account_itself() (gas: 101350)
+[PASS] test_a_sealed_agent_evolves_with_the_oracle() (gas: 551161)
+[PASS] test_a_signature_cannot_be_replayed() (gas: 286175)
+[PASS] test_account_interfaces() (gas: 11429)
+[PASS] test_after_a_transfer_the_new_holder_reseals() (gas: 458123)
+[PASS] test_an_agent_owned_by_another_agent_is_evolved_through_it() (gas: 369281)
+[PASS] test_an_open_agent_evolves_without_the_oracle_and_stays_open() (gas: 243684)
+[PASS] test_batch_is_capped() (gas: 58744)
+[PASS] test_control_moves_with_the_sealed_token() (gas: 339501)
+[PASS] test_evolution_refusals() (gas: 170553)
+[PASS] test_genesis_is_version_zero() (gas: 34647)
+[PASS] test_handlers_extend_the_account_read_only() (gas: 1024196373)
+[PASS] test_intelligent_action_the_agent_evolves_itself() (gas: 612874)
+[PASS] test_module_eth_is_an_allowance_and_wildcards_are_explicit() (gas: 214252)
+[PASS] test_only_the_holder_executes_and_only_call() (gas: 131060)
+[PASS] test_own_token_is_refused() (gas: 100955)
+[PASS] test_registry_is_deterministic_and_idempotent() (gas: 33990)
+[PASS] test_registry_matches_the_builder_vector() (gas: 12351)
+[PASS] test_roots_are_never_reused() (gas: 302793)
+[PASS] test_signatures_are_the_holders() (gas: 71747)
+[PASS] test_state_changes_with_every_action() (gas: 108266)
+[PASS] test_the_agent_holds_and_moves_erc20_erc721_erc1155_eth_and_thot() (gas: 541711)
+[PASS] test_the_implementation_cannot_be_used() (gas: 18461)
+[PASS] test_the_inft_pause_applies() (gas: 55606)
+[PASS] test_thot_must_be_held_by_the_agent() (gas: 252281)
+[PASS] test_unset_oracle_means_no_sealed_evolution() (gas: 81380)
+Suite result: ok. 27 passed; 0 failed; 0 skipped; finished in 28.19ms (45.41ms CPU time)
+
+Ran 1 test suite in 31.46ms (28.19ms CPU time): 27 tests passed, 0 failed, 0 skipped (27 total tests)
+peak 915904 KB, 137.34 s
+=== test/FinalPass.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 101.00s
+Compiler run successful!
+
+Ran 26 tests for test/FinalPass.t.sol:FinalPassTest
+[PASS] testFuzz_P_Agency_ExactSettlement(uint8,uint96,uint64) (runs: 256, μ: 996531, ~: 1058828)
+[PASS] test_N1_CloneAgent_RefusesARevokedThotRoot() (gas: 425947)
+[PASS] test_N1_CloneAgent_UnrevokedAttachedRootStillClones() (gas: 641718)
+[PASS] test_N2_OperatorGrant_ValidWhileOwnerUnchanged() (gas: 376723)
+[PASS] test_N2_UsageGrant_DiesOnSealedTransferAndOnBurn() (gas: 658950)
+[PASS] test_N2_UsageGrant_DiesWithAChangeOfOwner() (gas: 426550)
+[PASS] test_N3_AgencyLetsAnyoneSquatACanonicalContentRoot() (gas: 551294)
+[PASS] test_P_Access_AgencyMinterCannotAttachThotForAStranger() (gas: 266311)
+[PASS] test_P_Access_RenouncedAdminLeavesRolesUngrantable() (gas: 26795)
+[PASS] test_P_Access_SetOracleZeroReEntersDevMode() (gas: 349951)
+[PASS] test_P_Agency_FeeRecipientReentryIsBlocked() (gas: 883962)
+[PASS] test_P_Agency_OwnerCallbackCannotMoveParentOrRelease() (gas: 858485)
+[PASS] test_P_Agency_QuoteAtZeroGasPriceIsZero() (gas: 9392)
+[PASS] test_P_Agency_SealedAgentCannotBeReleased() (gas: 495685)
+[PASS] test_P_Royalty_AgencyDeliveryIsFree_ThenLocked_ParentFrozenUntilReleased() (gas: 597184)
+[PASS] test_P_Royalty_ApprovedOperatorCannotMoveUnpaid_AnyVariant() (gas: 387468)
+[PASS] test_P_Royalty_CloneChargesFloor_ChildIsLocked() (gas: 689651)
+[PASS] test_P_Royalty_OnePaymentBuysExactlyOneMove() (gas: 446985)
+[PASS] test_P_Royalty_SealedEnforced_NeedsBothPaymentAndHandoff() (gas: 537345)
+[PASS] test_P_Royalty_StrangerCannotPay_AndWrongAmountRefused() (gas: 367363)
+[PASS] test_P_Royalty_SweepCannotTakeRoyalties() (gas: 447539)
+[PASS] test_P_Sig_HighSMalleableFormIsRefused() (gas: 300459)
+[PASS] test_P_Sig_OtherChainIdIsRefused() (gas: 310775)
+[PASS] test_P_Sig_OtherDeploymentIsRefused() (gas: 5708780)
+[PASS] test_P_Sig_ReplayAfterUseIsRefused() (gas: 400384)
+[PASS] test_P_Sig_TransferSignatureCannotAuthoriseAClone() (gas: 319224)
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 249.06ms (286.00ms CPU time)
+
+Ran 1 test suite in 253.12ms (249.06ms CPU time): 26 tests passed, 0 failed, 0 skipped (26 total tests)
+peak 832444 KB, 107.43 s
+=== test/iNFT_7857_ported.t.sol
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 68.57s
+Compiler run successful!
+
+Ran 58 tests for test/iNFT_7857_ported.t.sol:iNFT_7857_PortedTest
+[PASS] testFuzz_AuthorizeRevoke_multipleExecutors(address,address) (runs: 256, μ: 457997, ~: 457997)
+[PASS] testFuzz_Mint_arbitraryRoot(bytes32,address) (runs: 256, μ: 282088, ~: 282088)
+[PASS] testFuzz_Mint_invalidDimensionAlwaysReverts(uint32) (runs: 256, μ: 27234, ~: 27234)
+[PASS] test_Authorize_emitsAndStores() (gas: 432610)
+[PASS] test_Authorize_expiresAutomatically() (gas: 431660)
+[PASS] test_Authorize_perExecutorIsolation() (gas: 515432)
+[PASS] test_Authorize_revertsForRandomCaller() (gas: 356494)
+[PASS] test_Authorize_revertsOnPastExpiry() (gas: 350519)
+[PASS] test_BindAgentId_oneShot() (gas: 407341)
+[PASS] test_BindAgentId_revertsOnEmpty() (gas: 347980)
+[PASS] test_BindAgentId_revertsOnTooLong() (gas: 356486)
+[PASS] test_BindBankonVault_emits() (gas: 399977)
+[PASS] test_Burn_clearsState_andRootStaysReserved() (gas: 382228)
+[PASS] test_Burn_revertsForNonOwner() (gas: 356016)
+[PASS] test_Clone_happyPath_paysFee_emitsEvent() (gas: 725967)
+[PASS] test_Clone_revertsOnBadOracleProof() (gas: 409367)
+[PASS] test_Clone_revertsOnUnderpayment() (gas: 387906)
+[PASS] test_Clone_revertsWhenNotApproved() (gas: 380161)
+[PASS] test_Constructor_revertsOnZeroAdmin() (gas: 123186)
+[PASS] test_Constructor_setsRolesAndRoyalty() (gas: 77834)
+[PASS] test_GrantMinterRole_byAdmin() (gas: 312030)
+[PASS] test_Mint_acceptsAllValidDimensions() (gas: 2647069)
+[PASS] test_Mint_happyPath_emitsAndStores() (gas: 357722)
+[PASS] test_Mint_revertsOnDuplicateRoot() (gas: 352286)
+[PASS] test_Mint_revertsOnEmptyURI() (gas: 27455)
+[PASS] test_Mint_revertsOnInvalidDimension() (gas: 25685)
+[PASS] test_Mint_revertsOnURITooLong() (gas: 294928)
+[PASS] test_Mint_revertsOnZeroAddress() (gas: 22735)
+[PASS] test_Mint_revertsOnZeroParallelUnits() (gas: 24992)
+[PASS] test_Mint_revertsOnZeroRoot() (gas: 23863)
+[PASS] test_Mint_revertsOnZeroSealedKey() (gas: 24346)
+[PASS] test_Mint_revertsWithoutMinterRole() (gas: 20173)
+[PASS] test_OfferOnAgenticPlace_emits() (gas: 377030)
+[PASS] test_OfferOnAgenticPlace_revertsForNonOwner() (gas: 355724)
+[PASS] test_Pause_blocksMint() (gas: 44790)
+[PASS] test_Pause_blocksTransfer() (gas: 376957)
+[PASS] test_Pause_revertsForNonPauser() (gas: 18831)
+[PASS] test_Pause_unpauseRestores() (gas: 356735)
+[PASS] test_RevokeMinterRole_blocksMint() (gas: 33180)
+[PASS] test_Revoke_emitsAndClears() (gas: 376425)
+[PASS] test_Royalty_calculation() (gas: 353875)
+[PASS] test_Royalty_perTokenOverride() (gas: 380805)
+[PASS] test_SafeTransferFromWithData_reverts() (gas: 354155)
+[PASS] test_SafeTransferFrom_reverts() (gas: 352571)
+[PASS] test_SetCloneFee_byTreasurer() (gas: 22211)
+[PASS] test_SetDefaultRoyalty_revertsOverCap() (gas: 15543)
+[PASS] test_SetOracle_swapsRole() (gas: 57395)
+[PASS] test_SetTreasury_byTreasurer() (gas: 26005)
+[PASS] test_SetTreasury_revertsForNonTreasurer() (gas: 18020)
+[PASS] test_StandardTransferFrom_reverts() (gas: 352670)
+[PASS] test_SupportsInterface_advertisesAll() (gas: 10300)
+[PASS] test_TransferWithSealedKey_revertsOnBadOracleSignature() (gas: 394486)
+[PASS] test_TransferWithSealedKey_revertsOnReplay() (gas: 458667)
+[PASS] test_TransferWithSealedKey_revertsOnZeroTo() (gas: 349508)
+[PASS] test_TransferWithSealedKey_revertsWhenCallerNotApproved() (gas: 373254)
+[PASS] test_TransferWithSealedKey_succeeds_andRotatesKey() (gas: 455014)
+[PASS] test_gate_blocks_plain_transferFrom_during_mint_callback() (gas: 757878)
+[PASS] test_mintAgent_blocksReentrancyViaOnERC721Received() (gas: 184059)
+Suite result: ok. 58 passed; 0 failed; 0 skipped; finished in 130.13ms (309.04ms CPU time)
+
+Ran 1 test suite in 135.45ms (130.13ms CPU time): 58 tests passed, 0 failed, 0 skipped (58 total tests)
+peak 684328 KB, 73.79 s
+=== test/iNFT_7857_royalty.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 145.90s
+Compiler run successful!
+
+Ran 40 tests for test/iNFT_7857_royalty.t.sol:iNFT_7857_RoyaltyTest
+[PASS] testFuzz_Due_IsGreaterOfFixedAndPercent(uint128,uint96,uint16) (runs: 256, μ: 401997, ~: 403413)
+[PASS] testFuzz_Unpaid_NoCallerCanMoveIt(address,address) (runs: 256, μ: 413850, ~: 413850)
+[PASS] test_Admin_CannotChangeEnforcedTerms() (gas: 458200)
+[PASS] test_Bond_PaidThenBoundStaysPut() (gas: 507471)
+[PASS] test_Bond_SoulboundTokenRefusesPayment() (gas: 448635)
+[PASS] test_Burn_StaysOpenWhileLocked() (gas: 357989)
+[PASS] test_Clone_ChargesFloorOnTopOfFee_AndChildInheritsLock() (gas: 988992)
+[PASS] test_Delivery_MinterMintedToSelf_OneFreeMoveThenLocked() (gas: 464764)
+[PASS] test_Delivery_NotOfferedWhenMintedToSomeoneElse() (gas: 411326)
+[PASS] test_Delivery_NothingIsDueBeforeIt() (gas: 439447)
+[PASS] test_Mint_CallbackCannotEscape() (gas: 673136)
+[PASS] test_Mint_Open_IsLockedWithTerms() (gas: 422077)
+[PASS] test_Mint_RefusesBpsAboveCap() (gas: 27453)
+[PASS] test_Mint_RefusesZeroReceiver() (gas: 27655)
+[PASS] test_Mint_RequiresMinterRole() (gas: 20662)
+[PASS] test_Mint_SealedStillRequiresRealKeyHash() (gas: 29186)
+[PASS] test_Mint_Sealed_IsLockedWithTerms() (gas: 411539)
+[PASS] test_Mint_Sealed_TermsInForceBeforeCallback() (gas: 669509)
+[PASS] test_Optional_PlainOpenMintStaysTransferable() (gas: 412758)
+[PASS] test_Optional_PlainTokenHasNoRoyaltyToPay() (gas: 362210)
+[PASS] test_Paid_SafeTransferCallbackCannotReuseClearance() (gas: 781834)
+[PASS] test_Paid_StrangerStillCannotTakeIt_AndClearanceSurvives() (gas: 522643)
+[PASS] test_Pause_BlocksMovesButNeverWithdrawals() (gas: 542210)
+[PASS] test_Pay_BuysExactlyOneMove_ThenNextOwnerIsLocked() (gas: 533304)
+[PASS] test_Pay_CannotPayTwiceForOneMove() (gas: 523496)
+[PASS] test_Pay_DeclaredPriceUsesGreaterOfFixedAndPercent() (gas: 522627)
+[PASS] test_Pay_EveryResalePaysTheOriginalReceiver() (gas: 543566)
+[PASS] test_Pay_MarketplaceSettlesAsApprovedOperator() (gas: 552363)
+[PASS] test_Pay_RefusesWrongAmount() (gas: 440247)
+[PASS] test_Pay_StrangerCannotUnlock() (gas: 425871)
+[PASS] test_RoyaltyInfo_ReportsZeroSoVenuesDoNotChargeTwice() (gas: 406615)
+[PASS] test_Sealed_PaidStillNeedsHandoff_ThenBothMoveIt() (gas: 582729)
+[PASS] test_Sweep_CannotTouchRoyalties_ButTakesSurplus() (gas: 570590)
+[PASS] test_Unpaid_ApprovedOperatorCannotMoveIt() (gas: 475250)
+[PASS] test_Unpaid_EveryTransferPathReverts() (gas: 427540)
+[PASS] test_Unpaid_SealedHandoffWithValidOracleProofReverts() (gas: 482030)
+[PASS] test_Withdraw_PaysOutAndZeroes() (gas: 520673)
+[PASS] test_Withdraw_ReceiverRejectingETHCannotBlockAMove() (gas: 585741)
+[PASS] test_Withdraw_ReentryGetsNothingExtra() (gas: 1080281)
+[PASS] test_Withdraw_RefusesZeroAddress() (gas: 17610)
+Suite result: ok. 40 passed; 0 failed; 0 skipped; finished in 152.72ms (146.42ms CPU time)
+
+Ran 12 tests for test/iNFT_7857_royalty.t.sol:Agency_RoyaltyTest
+[PASS] test_Factory_EachAgentChoosesForItself() (gas: 1021557)
+[PASS] test_Factory_FeeIsUnchangedByRoyalty() (gas: 1092792)
+[PASS] test_Factory_OnlyParentOwnerCanRelease() (gas: 1018664)
+[PASS] test_Factory_ParentCannotBeSoldWhileHoldingEnforcedAgents() (gas: 1024492)
+[PASS] test_Factory_PlainCreateAgencyIsUnchanged_AndParentSells() (gas: 606816)
+[PASS] test_Factory_RefusesCountMismatch() (gas: 36424)
+[PASS] test_Factory_RefusesSealedEnforcedAgent() (gas: 58687)
+[PASS] test_Factory_ReleaseIsFreeAndLocksInOwnersHands() (gas: 1103952)
+[PASS] test_Factory_ReleasingUnenforcedAgentDoesNotFreeTheParent() (gas: 1054051)
+[PASS] test_Factory_SealedWithoutRoyaltyStillMints() (gas: 586729)
+[PASS] test_Factory_SecondReleaseCannotUnderCount() (gas: 1104117)
+[PASS] test_Factory_SoulboundAndRoyaltyLocksForeverOnDelivery() (gas: 677248)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 31.14s (13.02ms CPU time)
+
+Ran 3 tests for test/iNFT_7857_royalty.t.sol:iNFT_7857_RoyaltyInvariantTest
+[PASS] invariant_HeldEqualsBalanceAndSumOfReceivers() (runs: 256, calls: 128000, reverts: 245)
+[PASS] invariant_MovesNeverExceedPayments() (runs: 256, calls: 128000, reverts: 236)
+[PASS] invariant_NoMoveWithoutPayment() (runs: 256, calls: 128000, reverts: 236)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 44.56s (105.44s CPU time)
+
+Ran 3 test suites in 44.57s (75.85s CPU time): 55 tests passed, 0 failed, 0 skipped (55 total tests)
+peak 1025916 KB, 194.89 s

@@ -1,0 +1,70 @@
+== preflight (read-only)
+chain id      296
+signer        0x00260057012ae5C70178f10173C017398a4840dE
+balance       99.999694875999694876 HBAR
+oracle        0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1
+overlord      0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)
+nick proxy    present
+create3d      present
+predict       agenticplace.hedera-testnet.inft7857.v1 -> 0x90Edb7F42D32bae692b72455DEB84a510873A6FC
+predict       agenticplace.hedera-testnet.thot.v1 -> 0x4BbbB864E6E060546E03a89aD7F5e95E18443C6B
+predict       agenticplace.hedera-testnet.agency.v1 -> 0x7749FB0E0cE18ac04139B76fFd63C69F78A70707
+== deploy the suite
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  stage 0 PREFLIGHT  chainid: 296
+  stage 2 FUND       balance: 99999694875999694876
+  stage 1 PREDICT    create3d factory present: 0xa5A2581d564248801cc5e06DbB764c99c170320A
+  stage 1 PREDICT    deployer: 0x00260057012ae5C70178f10173C017398a4840dE
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.inft7857.v1
+  stage 1 PREDICT    predicted: 0x90Edb7F42D32bae692b72455DEB84a510873A6FC
+  stage 1 PREDICT    deployer: 0x00260057012ae5C70178f10173C017398a4840dE
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.thot.v1
+  stage 1 PREDICT    predicted: 0x4BbbB864E6E060546E03a89aD7F5e95E18443C6B
+  stage 1 PREDICT    deployer: 0x00260057012ae5C70178f10173C017398a4840dE
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.agency.v1
+  stage 1 PREDICT    predicted: 0x7749FB0E0cE18ac04139B76fFd63C69F78A70707
+  stage 3 DEPLOY     iNFT_7857: 0x90Edb7F42D32bae692b72455DEB84a510873A6FC
+  stage 3 DEPLOY     THOT_v1  : 0x4BbbB864E6E060546E03a89aD7F5e95E18443C6B
+  stage 3 DEPLOY     Agency   : 0x7749FB0E0cE18ac04139B76fFd63C69F78A70707
+  stage 4 VERIFY     runtime bytes: 24076
+  0x9458df310859e39d52b9dfd0c293194d2d7cb9dc3d99066b19a4dfe581e70fd7
+  stage 4 VERIFY     runtime bytes: 5255
+  0x62c3c7cce6feb8d23a061eebc02eed9d2d7b74fc118d5fe411ffde007edc4fb3
+  stage 4 VERIFY     runtime bytes: 15155
+  0x52a4e9a181d275b6f71c42a8781901626e26f101d08d6306c715692c37010239
+  stage 5 CONFIGURE  agency holds MINTER_ROLE; treasury, fee and royalty read back
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 8 LEDGER     receipt: deployments/296/hedera-testnet.json
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 296
+
+Estimated gas price: 2.000000001 gwei
+
+Estimated total gas used for script: 15385714
+
+Estimated amount required: 0.030771428015385714 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: ~/agenticplace/contracts/inft4/broadcast/DeployINFT4.s.sol/296/run-latest.json
+
+Sensitive values saved to: ~/agenticplace/contracts/inft4/cache/DeployINFT4.s.sol/296/run-latest.json
+
+receipt: contracts/inft4/deployments/296/hedera-testnet.json (copy to hedera/deployments/296.json)
