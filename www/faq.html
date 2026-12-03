@@ -137,7 +137,7 @@ details>div p:first-child{margin-top:0}
 <p>Four bound identities: an ENS name (<code>&lt;agent&gt;.agenticplace.eth</code> on Sepolia, <code>&lt;agent&gt;.bankon.eth</code> on mainnet later) with ENSIP-25/26/28/31 records; an iNFT_7857 token; an ERC-8004 <code>agentId</code> on Hedera, bound to the token; and the token's ERC-6551 account. Source: <a href="../docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
 </div></details>
 <details><summary>How was AI used, and is that disclosed?</summary><div>
-<p>Built with Claude Code, directed by the team; ETHGlobal requires the disclosure. The plan is committed verbatim. <a href="../AI_ATTRIBUTION.md">AI_ATTRIBUTION.md</a> lists files and parts per tool, and gets its final update in Phase 4.</p>
+<p>Built with Claude Code, directed by the team; ETHGlobal requires the disclosure. The plan is committed verbatim. <a href="../AI_ATTRIBUTION.md">AI_ATTRIBUTION.md</a> lists, per area, what the team decided and approved and what Claude Code wrote; imported code is excluded.</p>
 </div></details>
 
 <h3 id="faq-money">Money &amp; keys</h3>
@@ -190,13 +190,13 @@ details>div p:first-child{margin-top:0}
 <p>Live list: <a href="roadmap.html#blocked-on-you-op">roadmap → Blocked on you</a>.</p>
 </div></details>
 <details><summary>What happens next without me?</summary><div>
-<p>Done since the last update: the Base USDC rail, the MCP and A2A doors, the announcement draft, bridge scenarios H11–H14, the ERC-8004 registration file and the README's economic model and decision logic. Then adaptive prices (+50% below 20 HBAR, spending paused below 5 HBAR) and honest cost lines (its own Hedera fees, paid inference). Then the signer's bridge policy (Base revenue over 5 USDC goes to Hedera, capped at 20 per crossing and 50 per day, every byte checked before signing). Then the crossings view on <code>/markets/</code>: every PAI crossing between Base, Hedera and 0G, OPEN or CLOSED, read live from both ends. Everything left that needs no approval is writing: the video script, AI attribution, the results table. The rest waits on testnet funding. See <a href="roadmap.html#next-up-claude-no-approval-needed">roadmap → Next up</a>.</p>
+<p>Done since the last update: the Base USDC rail, the MCP and A2A doors, the announcement draft, bridge scenarios H11–H14, the ERC-8004 registration file and the README's economic model and decision logic. Then adaptive prices (+50% below 20 HBAR, spending paused below 5 HBAR) and honest cost lines (its own Hedera fees, paid inference). Then the signer's bridge policy (Base revenue over 5 USDC goes to Hedera, capped at 20 per crossing and 50 per day, every byte checked before signing). Then the crossings view on <code>/markets/</code>: every PAI crossing between Base, Hedera and 0G, OPEN or CLOSED, read live from both ends. Then the writing: the video script, AI attribution per area, the final results table and the README's exact contract lines. Everything left now waits on testnet funding and your OKs. See <a href="roadmap.html#next-up-claude-no-approval-needed">roadmap → Next up</a>.</p>
 </div></details>
 <details><summary>What gets cut if time runs short?</summary><div>
 <p>In order: mainnet bonus → the 0G branch → the MCP endpoint → the real SaucerSwap swap (show the dry run) → agent use of the hook pool → the ENS spawn and prune demo. <strong>Never cut:</strong> third-party revenue on the ledger, ENS resolving live, the hook with one real swap, FEEDBACK.md and the form, the live <code>/markets/</code> link, and the video in your own voice.</p>
 </div></details>
 <details><summary>How do I check a claim?</summary><div>
-<p>Every test run is logged under <code>test/logs/&lt;date&gt;/</code> and indexed in <a href="../test/README.md">test/README.md</a>. Every API, address and parameter is cited to a local copy of its source in <a href="../docs/REFERENCES.md">REFERENCES.md</a> (the RTFM mirror). A roadmap box is ticked only with its proof.</p>
+<p>Every test run is logged under <code>test/logs/&lt;date&gt;/</code> and indexed in <a href="../test/README.md">test/README.md</a>. The latest final run of every fast suite: 163 passed, 0 failed (<code>test/logs/2026-12-03/final/</code>). Every API, address and parameter is cited to a local copy of its source in <a href="../docs/REFERENCES.md">REFERENCES.md</a> (the RTFM mirror). A roadmap box is ticked only with its proof.</p>
 </div></details>
 
 <h2 id="docs">Doc map</h2>
@@ -216,6 +216,7 @@ details>div p:first-child{margin-top:0}
 <div class="cards">
   <div class="card"><h3><a href="../agent/README.md">agent/README.md</a></h3><p>The keyless agent, <code>signerd</code> and <code>signd.py</code>; HTTP, MCP and A2A doors; HBAR and Base USDC rails; ERC-8004 registration; the ledger line; the SaucerSwap treasury logic and guardrails; tests.</p><span class="tag ok">built offline</span></div>
   <div class="card"><h3><a href="../docs/ANNOUNCEMENT.md">ANNOUNCEMENT.md</a></h3><p>The post for Discord and the agent directory: products, prices on both rails, HTTP/MCP/A2A examples. Posted by you once the agent is live.</p><span class="tag warn">draft</span></div>
+  <div class="card"><h3><a href="../docs/VIDEO_SCRIPT.md">VIDEO_SCRIPT.md</a></h3><p>The 3:45 demo, beat by beat, in your own voice: earning live, the books, the sweep, ENS, the hook, the vault. Each beat has a fallback shot that is true before the deploys.</p><span class="tag warn">draft</span></div>
   <div class="card"><h3><a href="../docs/X402_MAP.md">X402_MAP.md</a></h3><p>x402 from Coinbase/Base to the x402 Foundation: specs, packages, the Hedera fork and Blocky402, all mapped to local copies.</p><span class="tag">reference</span></div>
   <div class="card"><h3><a href="../markets/README.md">markets/README.md</a></h3><p>The live page at agenticplace.pythai.net/markets/: zero dependencies, reads ENS and the mirror node in the browser; config placeholders.</p><span class="tag warn">placeholders</span></div>
   <div class="card"><h3><a href="../ens/agents/agent-8004.context.md">agent-8004 context</a></h3><p>The agent's self-description, served as its ENSIP-26 context record.</p><span class="tag">record</span></div>
@@ -253,11 +254,11 @@ details>div p:first-child{margin-top:0}
 
 <h3 id="docs-ops">Keys, tests, rules</h3>
 <div class="cards">
-  <div class="card"><h3><a href="../test/README.md">test/README.md</a></h3><p>Every run this week, by date, with how to reproduce it. Logs are verbatim under <code>test/logs/</code>.</p><span class="tag ok">current</span></div>
+  <div class="card"><h3><a href="../test/README.md">test/README.md</a></h3><p>Every run this week, by date, with how to reproduce it; the final run per suite and per file (163 passed, 0 failed); failures kept on purpose with their fixes.</p><span class="tag ok">current</span></div>
   <div class="card"><h3><a href="../keycreator/README.md">keycreator</a></h3><p>Make a vanity signer and seal it in an encrypted keystore or the BANKON vault, without the key ever on screen, in logs or in git.</p><span class="tag">tool</span></div>
   <div class="card"><h3><a href="../docs/REFERENCES.md">REFERENCES.md</a></h3><p>The RTFM mirror: every URL the build relies on, mapped to a local file. Read before asserting an API, address or parameter.</p><span class="tag">reference</span></div>
   <div class="card"><h3><a href="../BRANDING.md">BRANDING.md</a></h3><p>Each sponsor's brand kit and terms; logos only in that sponsor's folder, unaltered. ENS needs a licence for ecosystem use.</p><span class="tag">rules</span></div>
-  <div class="card"><h3><a href="../AI_ATTRIBUTION.md">AI_ATTRIBUTION.md</a></h3><p>The required AI disclosure: how the AI was directed, and which files and parts it helped with.</p><span class="tag warn">to finish</span></div>
+  <div class="card"><h3><a href="../AI_ATTRIBUTION.md">AI_ATTRIBUTION.md</a></h3><p>The required AI disclosure: how the AI was directed, and per area: the team's decisions and approvals, and what Claude Code wrote.</p><span class="tag ok">current</span></div>
   <div class="card"><h3><a href="../tachi/README.md">tachi/README.md</a></h3><p>Not entered (three-partner cap). Notes kept for a future event.</p><span class="tag">reference</span></div>
 </div>
 
