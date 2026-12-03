@@ -127,8 +127,9 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [x] **D1 = (b)** (OP): a burn/mint credit token, then a SaucerSwap swap to HBAR. That swap is also the Smartest DeFi Agent action
 - [x] DrawbridgeV2 imported byte-exact (`38cb090`), recorded in PREEXISTING.md. Findings: the invariant suite is a scaffold (closure untested); the deploy scripts read a raw env key; LZ devtools are absent (C)
 - [x] Troll test bug fixed (`9b21ebd`): Troll 4/4 (C)
-- [ ] 🔒 Install LayerZero devtools (oapp-evm) pinned, so DrawbridgeV2 compiles (C→OP: a download)
-- [ ] Replace the scaffold handler with a real one: two or three DrawbridgeV2 instances on mock endpoints, a message queue, reordering, warps (C)
+- [x] LayerZero devtools installed, pinned, scripts off (npm: oapp-evm 0.4.1, lz-evm-*-v2 3.0.168, test-devtools 8.0.1, OZ 5.6.1). DrawbridgeV2 compiled for the first time (C, OP approved)
+- [x] Real tests on LZ mock endpoints: LZ suite 6/6, closure invariants 2/2 (48×24 with a drain-and-close check). They found and fixed: every raise reverting (`_payNative`), Troll keeping refunds, **a double payout on a late CONFIRM** (reclaim now asks the destination), and ACK gas too low. See `bridge/drawbridge/FINDINGS.md` (C)
+- [ ] Pin `RoyalT.CROWN` (currently the `0x…dEaD` placeholder) before any deploy (C→OP)
 - [ ] Rewrite the deploy scripts to keystore/sender (C)
 - [ ] Extend it in new commits (C):
   - an append-only lane registry (`proposeLane`/`activateLane`, LANE_DELAY);
