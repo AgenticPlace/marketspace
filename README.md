@@ -89,7 +89,7 @@ git log  pre-hackathon..main --stat
 | ENS names and records (Sepolia) | Dry-run tooling ready: [`ens/`](ens/) (`agentens.sh` selftest and live on-chain check pass). Registration needs the operator's OK and Sepolia ETH |
 | Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) compiles and passes **24/24** against uniswap-hooks `b5f1057`. Deploy waits on the iNFT/THOT deploy |
 | Live page | [`markets/`](markets/): static, reads ENS and the Hedera mirror node; config placeholders until deploy |
-Day-by-day plan: [docs/plan.md](docs/plan.md).
+Day-by-day plan: [docs/plan.md](docs/plan.md). Live TODO to submission: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Trademarks
 Hedera, ENS and Uniswap are trademarks of their respective owners. This is an independent hackathon entry; it is not affiliated with or endorsed by them. Sponsor marks are used only as described in [BRANDING.md](BRANDING.md).
