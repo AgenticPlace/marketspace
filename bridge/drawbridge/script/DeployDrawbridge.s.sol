@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+// DeployDrawbridge: the AgenticPlace bridge stack on one chain, at the same addresses on every chain (new work, 2026-12-03).
+// Replaces the imported DeployDrawbridgeV2.s.sol / DeployTroll.s.sol, which read a raw key from the environment and
+// pinned the Troll to a bridge address predicted with placeholder arguments. With CREATE2 that cycle cannot be solved:
+// the bridge's initcode contains the Troll's address and the Troll's initcode contains the bridge's. Create3d addresses
+// depend only on (deployer, salt), so all four are predicted first and then deployed.
+//
+//   dry run:  forge script script/DeployDrawbridge.s.sol --rpc-url <rpc> --sender <ADDR>
+//   deploy:   keycreator/with-password.sh agent-8004 -- forge script script/DeployDrawbridge.s.sol --rpc-url <rpc> \
+//               --broadcast --slow --keystore ../../bankon-vault/keystore/agent-8004 --password-file {PW} --sender <ADDR>
+//   activate: forge script script/DeployDrawbridge.s.sol --sig "activate()" ... (anyone, after laneDelay)
+//
+// No key ever sits in the environment: the wallet comes from the command line (--keystore, --ledger, --account).
+import {Script, console2} from "forge-std/Script.sol";
+import {DrawbridgeV2} from "../src/drawbridge.sol";
+import {Troll} from "../src/troll.sol";
+import {RoyalT} from "../src/royalt.sol";
+import {PAIm} from "../src/pai_multichain.sol";
+
+interface ICreate3d {
+    function deploy(bytes32 salt, bytes calldata creationCode) external payable returns (address deployed);
+    function addressOf(address deployer, bytes32 salt) external view returns (address);
+}
+
+interface IEndpointEid {
+    function eid() external view returns (uint32);
+}
+
+contract DeployDrawbridge is Script {
+    address internal constant NICK_CREATE2 = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
+    address internal constant CREATE3D = 0xa5A2581d564248801cc5e06DbB764c99c170320A;
+    bytes32 internal constant CREATE3D_FACTORY_SALT = keccak256("deltaverse.create3d.v1");
+    /// Same pin as contracts/inft4/script/DeployOps.sol (hostile-env H1): code at the address is not identity.
+    bytes32 internal constant CREATE3D_RUNTIME_HASH = 0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7;
+    string internal constant CREATE3D_ARTIFACT = "../../contracts/artifacts/create3d/Create3d.json";
+    address internal constant FOUNDRY_DEFAULT_SENDER = 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38;
+    address internal constant CROWN_PLACEHOLDER = 0x000000000000000000000000000000000000dEaD;
+
+    bytes32 public constant SALT_ROYALT = keccak256("agenticplace/drawbridge/royalt/v1");
+    bytes32 public constant SALT_TROLL = keccak256("agenticplace/drawbridge/troll/v1");
+    bytes32 public constant SALT_PAI = keccak256("agenticplace/drawbridge/paim/v1");
+    bytes32 public constant SALT_BRIDGE = keccak256("agenticplace/drawbridge/v2-lanes");
+
+    struct Stack {
+        address royalt;
+        address troll;
+        address pai;
+        address bridge;
+    }
+
+    function _config() internal view returns (string memory) {
+        return vm.readFile(vm.envOr("BRIDGE_CONFIG", string("config/testnet.json")));
+    }
+
+    function _key(uint256 chainId, string memory field) internal pure returns (string memory) {
+        return string.concat(".chains.", vm.toString(chainId), ".", field);
+    }
+
+    function _local() internal view returns (bool) {
+        return block.chainid == 31337 || block.chainid == 1337;
+    }
+
+    function predict(address deployer) public view returns (Stack memory s) {
+        ICreate3d c = ICreate3d(CREATE3D);
+        s.royalt = c.addressOf(deployer, SALT_ROYALT);
+        s.troll = c.addressOf(deployer, SALT_TROLL);
+        s.pai = c.addressOf(deployer, SALT_PAI);
+        s.bridge = c.addressOf(deployer, SALT_BRIDGE);
+    }
+
+    function _factory() internal {
+        if (CREATE3D.code.length != 0) {
+            require(CREATE3D.codehash == CREATE3D_RUNTIME_HASH, "DeployDrawbridge: code at the Create3d address is not the canonical runtime");
+            return;
+        }
+        require(_local(), "DeployDrawbridge: Create3d is absent on this chain. Bootstrap it deliberately first; a bridge deploy never does that for you.");
+        require(NICK_CREATE2.code.length != 0, "DeployDrawbridge: Nick's CREATE2 proxy absent");
+        bytes memory init = vm.parseJsonBytes(vm.readFile(CREATE3D_ARTIFACT), ".bytecode");
+        (bool ok,) = NICK_CREATE2.call(abi.encodePacked(CREATE3D_FACTORY_SALT, init));
+        require(ok && CREATE3D.codehash == CREATE3D_RUNTIME_HASH, "DeployDrawbridge: local Create3d bootstrap failed");
+    }
+
+    function run() external returns (Stack memory s) {
+        string memory cfg = _config();
+        require(vm.keyExistsJson(cfg, _key(block.chainid, "eid")), "DeployDrawbridge: this chain is not in the bridge config");
+        uint32 eid = uint32(vm.parseJsonUint(cfg, _key(block.chainid, "eid")));
+        address endpoint = vm.parseJsonAddress(cfg, _key(block.chainid, "endpoint"));
+        uint64 laneDelay = uint64(vm.parseJsonUint(cfg, ".laneDelay"));
+
+        // the endpoint must exist and must be the eid the config claims (0G: 40428, not the stale 40419)
+        require(endpoint.code.length != 0, "DeployDrawbridge: no LayerZero endpoint at the configured address");
+        require(IEndpointEid(endpoint).eid() == eid, "DeployDrawbridge: endpoint eid() differs from the config");
+
+        bool mainnet = keccak256(bytes(vm.parseJsonString(cfg, ".network"))) == keccak256("mainnet");
+        if (mainnet) {
+            require(vm.envOr("ALLOW_MAINNET", uint256(0)) == 1, "DeployDrawbridge: mainnet needs ALLOW_MAINNET=1 (and the operator's OK)");
+            require(new RoyalT().CROWN() != CROWN_PLACEHOLDER, "DeployDrawbridge: pin RoyalT.CROWN before mainnet"); // local, not broadcast
+        }
+
+        vm.startBroadcast(); // the wallet from the command line; never a key in the environment
+        (, address me,) = vm.readCallers();
+        require(_local() || me != FOUNDRY_DEFAULT_SENDER, "DeployDrawbridge: no wallet given (--keystore/--ledger + --sender)");
+        _factory();
+        s = predict(me);
+        ICreate3d c = ICreate3d(CREATE3D);
+
+        if (s.royalt.code.length == 0) c.deploy(SALT_ROYALT, type(RoyalT).creationCode);
+        if (s.troll.code.length == 0) {
+            c.deploy(SALT_TROLL, abi.encodePacked(type(Troll).creationCode, abi.encode(s.bridge, payable(s.royalt))));
+        }
+        if (s.pai.code.length == 0) {
+            c.deploy(SALT_PAI, abi.encodePacked(type(PAIm).creationCode, abi.encode(s.troll, s.bridge)));
+        }
+        if (s.bridge.code.length == 0) {
+            c.deploy(
+                SALT_BRIDGE,
+                abi.encodePacked(type(DrawbridgeV2).creationCode, abi.encode(endpoint, s.pai, s.troll, me, laneDelay))
+            );
+        }
+
+        // every immutable points where the prediction said: the cycle closed
+        DrawbridgeV2 db = DrawbridgeV2(payable(s.bridge));
+        require(Troll(payable(s.troll)).drawbridge() == s.bridge, "troll.drawbridge");
+        require(address(Troll(payable(s.troll)).royalT()) == s.royalt, "troll.royalT");
+        require(PAIm(s.pai).drawbridge() == s.bridge && PAIm(s.pai).gate() == s.troll, "pai minters");
+        require(address(db.pai()) == s.pai && address(db.troll()) == s.troll, "bridge wiring");
+        require(address(db.endpoint()) == endpoint && db.owner() == me, "bridge endpoint/owner");
+
+        // propose a lane to every other chain in the config: the peer is this same address there (same deployer + salt)
+        uint256[] memory order = vm.parseJsonUintArray(cfg, ".order");
+        for (uint256 i; i < order.length; i++) {
+            if (order[i] == block.chainid) continue;
+            uint32 peerEid = uint32(vm.parseJsonUint(cfg, _key(order[i], "eid")));
+            (, uint64 activatesAt,,) = db.lanes(peerEid);
+            if (activatesAt == 0) db.proposeLane(peerEid, bytes32(uint256(uint160(s.bridge))));
+        }
+        vm.stopBroadcast();
+
+        console2.log("chain     ", block.chainid);
+        console2.log("eid       ", eid);
+        console2.log("deployer  ", me);
+        console2.log("RoyalT    ", s.royalt);
+        console2.log("Troll     ", s.troll);
+        console2.log("PAIm      ", s.pai);
+        console2.log("Drawbridge", s.bridge);
+        console2.log("lanes     ", db.laneCount());
+    }
+
+    /// Anyone, after laneDelay: switch on every proposed lane on this chain.
+    function activate() external {
+        (, address me,) = vm.readCallers();
+        DrawbridgeV2 db = DrawbridgeV2(payable(predict(vm.envOr("BRIDGE_DEPLOYER", me)).bridge));
+        uint256 n = db.laneCount();
+        vm.startBroadcast();
+        for (uint256 i; i < n; i++) {
+            uint32 e = db.laneEids(i);
+            (, uint64 activatesAt, bool active,) = db.lanes(e);
+            if (!active && block.timestamp >= activatesAt) db.activateLane(e);
+        }
+        vm.stopBroadcast();
+    }
+}

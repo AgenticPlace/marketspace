@@ -1,0 +1,39 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+== Return ==
+s: struct DeployDrawbridge.Stack Stack({ royalt: 0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8, troll: 0x469c763A709082c775f0505F750b1A7591DC0d75, pai: 0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3, bridge: 0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39 })
+
+== Logs ==
+  chain      31337
+  eid        40245
+  deployer   0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  RoyalT     0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8
+  Troll      0x469c763A709082c775f0505F750b1A7591DC0d75
+  PAIm       0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3
+  Drawbridge 0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39
+  lanes      2
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated gas price: 0.011 gwei
+
+Estimated total gas used for script: 6102759
+
+Estimated amount required: 0.000067130349 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: ~/agenticplace/bridge/drawbridge/broadcast/DeployDrawbridge.s.sol/31337/run-latest.json
+
+Sensitive values saved to: ~/agenticplace/bridge/drawbridge/cache/DeployDrawbridge.s.sol/31337/run-latest.json
+

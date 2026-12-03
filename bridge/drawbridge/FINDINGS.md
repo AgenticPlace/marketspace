@@ -27,3 +27,34 @@ Found by driving the imported contracts with LayerZero's own mock endpoints (`te
 Log: `test/logs/2026-12-03/drawbridge-after-reclaim-fix.log`. Before the fixes: 1/5 (`drawbridge-lz-before-fix.log`).
 
 **Changed semantics, for the record:** `slam` is now `slam(bytes32 id, bytes options) payable`, and the refund arrives with the BOUNCE, not in the same transaction.
+
+## Deploy scripts (2026-12-03)
+| # | Finding (pre-existing) | Fix |
+|---|---|---|
+| 10 | `DeployDrawbridgeV2.s.sol` pinned the Troll to a bridge address predicted with **placeholder** constructor arguments (`pai = 0, troll = 0`). With CREATE2 the cycle can't be solved: the bridge's initcode contains the Troll's address and vice versa | `script/DeployDrawbridge.s.sol` uses Create3d: addresses depend only on (deployer, salt), so all are predicted first. It checks every immutable after deploying |
+| 11 | Both scripts read a raw key (`vm.envUint("DEPLOYER_PK")`) | `vm.startBroadcast()` with the wallet from the command line; it refuses Foundry's default sender |
+| 12 | "Renounce → zero privileged surface" left the endpoint delegate with the deployer (finding in the lane-registry commit) | the delegate follows the owner |
+
+The new script also:
+- refuses an endpoint whose `eid()` differs from the config (the 0G 40419 trap);
+- refuses to bootstrap Create3d on a live chain, and pins its codehash;
+- refuses mainnet without `ALLOW_MAINNET=1` and a pinned `CROWN`;
+- is idempotent;
+- proposes lanes to every other chain in `config/testnet.json`.
+
+**Rehearsal:** anvil forked from Base Sepolia (block 66,786,000), using the real EndpointV2 (eid 40245), deploying as the agent address `0x80040C8C…C9F0`, impersonated.
+- 7 transactions, all successful.
+- The owner and the endpoint delegate are both the agent. The lanes to 40285 (Hedera) and 40428 (0G) are proposed.
+
+Log: `test/logs/2026-12-03/drawbridge-deploy-rehearsal.log`.
+
+Predicted addresses for a real deploy from that key, on every chain once Create3d is placed:
+
+| Contract | Address |
+|---|---|
+| RoyalT | `0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8` |
+| Troll | `0x469c763A709082c775f0505F750b1A7591DC0d75` |
+| PAIm | `0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3` |
+| DrawbridgeV2 | `0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39` |
+
+These will change once the CreditWell is added, because PAIm's constructor arguments change.
