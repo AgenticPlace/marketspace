@@ -161,6 +161,8 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `agentmint-fork.log` | `test/run/agentmint-fork.sh`: the full `agentmint.py --broadcast` on an anvil fork of 296, agent impersonated (no key): mint, release, TBA, fee to bankon.eth, ERC-8004 register, bind, guards | 15/15 |
 | `hook-fork.log` | `test/run/hook-fork.sh`: the Uniswap v4 hook on an anvil fork of **Sepolia**, against the official PoolManager, agent impersonated (no key), broadcasts to a temp dir: deploy (flags `0x1080`), pool, liquidity, non-holder swap at 1618 pips and holder swap at 618 pips (read from the PoolManager's `Swap` event), repo untouched | 12/12 |
 | `hook-fork-unichain.log` | The same runner with `HOOK_CHAIN=unichain-sepolia`, against Unichain Sepolia's official PoolManager `0x00B0…62AC` | 12/12 |
+| `agent-tests-books.log` | All agent tests after the builder-payment rule (`src/books.ts`, `test/books.test.ts`): an x402 payer on `builderAccounts` is booked as `test`; `/markets/` reclassifies builder payers, shows `test` and `decision` lines, and keeps both out of revenue | 58 pass, 3 skipped (live), 0 fail; `tsc` clean |
+| `agent-server-smoke-books.log` | `test/run/agent-server-smoke.sh` after the same change | all PASS |
 | `testnet-proof-unichain.log` | `docs/review/testnet_proof.py` after adding the Unichain Sepolia funding tx | 0 failing |
 | `ens-parent-simulate-funded.log` | `agentens.sh parent --mint-mock --simulate` from agent-8004 after funding | steps 1–5 ok; 6 reverts until the commit is mined (designed) |
 | `agentmint-dryrun.log` | `hedera/agentmint.py status` + `mint` dry run against live 296: fee quote, simulation (agency #1, token #1), 810,945 gas | nothing signed |

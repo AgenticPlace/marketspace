@@ -11,6 +11,7 @@
 // Provenance: each research note is signed by the agent's vault key through vault/signd.py (AuthorAgent's method),
 //       so a buyer can prove who wrote what they paid for. Its sha256 is the THOT commitment written to the ledger.
 import { readFileSync } from "node:fs";
+import { earnKind } from "./books.js";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
@@ -51,7 +52,7 @@ const status = (await uds(SIGNERD, "GET", "/status")).json as { accountId: strin
 const network = status.network as Network;
 
 // ── the books ────────────────────────────────────────────────────────────────────────────────────────────────
-export type LedgerLine = { v: 1; agent: string; kind: "earn" | "spend" | "fund"; rail?: "hedera" | "base"; amount: string; asset: string; counterparty?: string; tx?: string; resource: string; thot?: string; mode?: Mode; count?: number; ts: number };
+export type LedgerLine = { v: 1; agent: string; kind: "earn" | "test" | "spend" | "fund"; rail?: "hedera" | "base"; amount: string; asset: string; counterparty?: string; tx?: string; resource: string; thot?: string; mode?: Mode; count?: number; ts: number };
 const fees = new FeeMeter(MIRROR);
 async function book(line: LedgerLine): Promise<void> {
     const r = await uds(SIGNERD, "POST", "/hcs/submit", { line });
@@ -152,7 +153,7 @@ await x402Server.initialize(); // reads each facilitator's /supported once; MCP 
 const bookSettled = (via: "mcp" | "a2a") => (product: string, s: SettleResponse, output: unknown, accepted: { network: string; asset: string; amount: string }) => {
     const earn = earnFromAccepted(accepted, network); // the amount the buyer signed, right under adaptive prices
     const thot = (output as any)?.provenance?.content_sha256 as string | undefined;
-    book({ v: 1, agent: AGENT, kind: "earn", ...earn, counterparty: s.payer, tx: s.transaction, resource: `${via}:${product}`, thot, ts: Date.now() }).catch((e) => console.error(e));
+    book({ v: 1, agent: AGENT, kind: earnKind(s.payer, market.builderAccounts), ...earn, counterparty: s.payer, tx: s.transaction, resource: `${via}:${product}`, thot, ts: Date.now() }).catch((e) => console.error(e));
 };
 const productOffers = liveOffers;
 const tools: Tool[] = [
@@ -192,7 +193,7 @@ app.use("*", async (c, next) => {
     const sig = c.req.header("payment-signature");
     if (!sig) return;
     const earn = earnFromAccepted(decodePaymentSignatureHeader(sig).accepted, network); // what the buyer signed
-    book({ v: 1, agent: AGENT, kind: "earn", ...earn, mode: await currentMode(), counterparty: settled.payer, tx: settled.transaction, resource, thot, ts: Date.now() }).catch((e) => console.error(e));
+    book({ v: 1, agent: AGENT, kind: earnKind(settled.payer, market.builderAccounts), ...earn, mode: await currentMode(), counterparty: settled.payer, tx: settled.transaction, resource, thot, ts: Date.now() }).catch((e) => console.error(e));
 });
 app.use("*", paymentMiddleware(routes as any, x402Server));
 app.get("/signal", async (c) => c.json(await signal()));

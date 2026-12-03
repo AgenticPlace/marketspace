@@ -170,6 +170,8 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [ ] Spawn and prune demo: `agent-2`, then `prune`, recorded for the video (C)
 - [x] ERC-1271 check of the ERC-6551 consent on 296 via Hashio (C), 2026-12-03: `isValidSignature` returns `0x1626ba7e` for the consent and `0xffffffff` for a wrong signature; `agentens.sh verify` reports both accounts valid (TBA by ERC-1271, EOA by ecrecover). **Proof:** `test/logs/2026-12-03/ens-agent-verify.log`
 
+- [x] Builder payments are tests, not revenue (C, 2026-12-03). An x402 payer listed in `agent/market.json` `builderAccounts` (0.0.11597507, bankon.eth's 0.0.11711689 / 0x10f7…D169, and 0x5416…2A99) is booked as kind `test`. `/markets/` applies the same rule from `markets/config.json`, and also shows `test` and `decision` lines (including sweep's `defi.decision`) without counting them. **Proof:** `agent/test/books.test.ts`, `test/logs/2026-12-03/agent-tests-books.log`
+
 ### 3.2 Uniswap (Build with Uniswap)
 - [x] Full hook path rehearsed on an anvil fork of **Sepolia** against the official PoolManager, agent impersonated: deploy (CREATE2-mined, low bits `0x1080`), dynamic-fee pool, liquidity, non-holder swap charged 1618 pips, holder swap 618 pips (from the PoolManager's `Swap` event), repo untouched (C). **Proof:** `test/run/hook-fork.sh` 12/12, `test/logs/2026-12-03/hook-fork.log`; scripts `uniswap/hook/script/PoolAndSwap.s.sol`
 - [x] Same rehearsal on **Unichain Sepolia** (`HOOK_CHAIN=unichain-sepolia`), 12/12, `test/logs/2026-12-03/hook-fork-unichain.log`; agent-8004 funded there with 0.0666 ETH by bankon.eth, [tx 0xb640…817f](https://unichain-sepolia.blockscout.com/tx/0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f), verified in TESTNET_PROOF.md (OP)

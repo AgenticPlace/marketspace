@@ -18,6 +18,7 @@ export type Market = {
     prices: Record<string, string>; // tinybars on Hedera
     base?: { enabled: boolean; prices: Record<string, string> }; // USDC units (6 dp) on Base Sepolia
     facilitators?: string[];
+    builderAccounts?: string[]; // the builder's own accounts: their payments are booked as "test", not "earn" (src/books.ts)
 };
 
 export type Rail = "hedera" | "base";

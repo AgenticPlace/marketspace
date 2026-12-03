@@ -27,5 +27,12 @@
     "_comment": "Paid inference for research notes, bought over x402 through the same buy path (so its cost is a ledger spend line). Off until an x402 inference endpoint is chosen.",
     "enabled": false,
     "url": ""
-  }
+  },
+  "builderAccounts": [
+    "0.0.11597507",
+    "0.0.11711689",
+    "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+    "0x54165AdA93FA752cfec95F3f3bAE2676D3752A99"
+  ],
+  "_builderAccounts": "The builder's own accounts (operator testnet 0.0.11597507, bankon.eth 0.0.11711689 / 0x10f7…D169, the bankon.eth mainnet holder 0x5416…2A99). A payment from any of them is booked as kind \"test\", never \"earn\": revenue must come from other counterparties. Add a self-test buyer account here before using it."
 }

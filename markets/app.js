@@ -227,7 +227,10 @@
     var j = null; try { j = text != null ? JSON.parse(text) : null; } catch (e) { j = null; }
     if (!j || typeof j !== 'object') { line.bad = text == null ? 'not UTF-8' : 'not JSON'; return line; }
     var kind = j.kind, amt = j.amount;
-    if (kind !== 'earn' && kind !== 'spend' && kind !== 'bridge' && kind !== 'fund') { line.bad = 'no kind earn|spend|bridge|fund'; return line; }
+    // A decision line (the agent's DeFi or payment verdict, allow or block) carries no money: shown, never totalled.
+    if (kind === 'decision' || kind === 'defi.decision') { line.kind = 'decision'; line.amount = 0n; line.asset = '0.0.0'; line.unit = 'hbar'; line.rail = 'hedera';
+      line.resource = [j.verdict, j.action, j.rule, j.resource].filter(function (x) { return x != null; }).join(' · ') || null; line.tx = j.tx != null ? String(j.tx) : null; line.counterparty = null; line.thot = null; return line; }
+    if (kind !== 'earn' && kind !== 'test' && kind !== 'spend' && kind !== 'bridge' && kind !== 'fund') { line.bad = 'no kind earn|test|spend|bridge|fund|decision'; return line; }
     if (!(typeof amt === 'string' && /^\d+$/.test(amt)) && !(typeof amt === 'number' && Number.isSafeInteger(amt) && amt >= 0)) { line.bad = 'amount is not a whole number of smallest units'; return line; }
     line.kind = kind; line.amount = BigInt(amt);
     // The asset decides the unit: HBAR (asset "0.0.0" or absent) is tinybars; Base Sepolia USDC is 6-decimal units.
@@ -239,7 +242,14 @@
     line.counterparty = j.counterparty != null ? String(j.counterparty) : null;
     line.tx = j.tx != null ? String(j.tx) : j.txId != null ? String(j.txId) : null;
     line.thot = j.thot != null ? String(j.thot) : j.thotCommitment != null ? String(j.thotCommitment) : null;
+    // Revenue must come from other counterparties: a payment from one of the builder's own accounts (config.json
+    // builderAccounts) is a test, whatever kind the line claims. The agent books it that way too (agent/src/books.ts).
+    if (line.kind === 'earn' && line.counterparty && isBuilder(line.counterparty)) { line.kind = 'test'; line.reclassified = true; }
     return line;
+  }
+  function isBuilder(a) {
+    var n = function (x) { x = String(x).trim(); return /^0x[0-9a-fA-F]{40}$/.test(x) ? x.toLowerCase() : x; };
+    return ((CFG && CFG.builderAccounts) || []).some(function (b) { return n(b) === n(a); });
   }
   var USDC_BASE_SEPOLIA = 'eip155:84532/0x036cbd53842c5426634e7929541ec2318f3dcf7e';
   function fixed(v, dp, sym) {                       // BigInt smallest units -> "1,234.5 SYM"
@@ -252,9 +262,11 @@
   // Totals per unit: earn and spend only. A bridge line moves the agent's own money between chains, and a fund line is
   // the owner topping the agent up from its allowance (src/allowance.ts): neither is revenue or cost.
   function ledgerTotals(lines) {
-    var t = { hbar: { earned: 0n, spent: 0n }, usdc: { earned: 0n, spent: 0n }, bridged: 0, funded: 0n, raw: 0 };
+    var t = { hbar: { earned: 0n, spent: 0n }, usdc: { earned: 0n, spent: 0n }, bridged: 0, funded: 0n, raw: 0, tests: 0, decisions: 0 };
     lines.forEach(function (l) {
       if (l.bad) return;
+      if (l.kind === 'decision') { t.decisions++; return; }
+      if (l.kind === 'test') { t.tests++; return; }
       if (l.kind === 'bridge') { t.bridged++; return; }
       if (l.kind === 'fund') { if (l.unit === 'hbar') t.funded += l.amount; else t.raw++; return; }
       if (l.unit === 'raw') { t.raw++; return; }
@@ -507,6 +519,8 @@
         var u = tot.usdc;
         if (u.earned || u.spent) { row(sum, 'earned (Base USDC)', fixed(u.earned, 6, 'USDC'), 'ok'); row(sum, 'spent (Base USDC)', fixed(u.spent, 6, 'USDC')); row(sum, 'net (Base USDC)', fixed(u.earned - u.spent, 6, 'USDC'), u.earned >= u.spent ? 'ok' : 'warn'); }
         if (tot.funded) row(sum, 'funded by the owner', hbar(tot.funded) + ' drawn from the owner\'s allowance (not revenue)');
+        if (tot.tests) row(sum, 'test payments', tot.tests + ' from the builder\'s own accounts (not revenue)');
+        if (tot.decisions) row(sum, 'decisions', tot.decisions + ' allow/block verdicts logged (no money moved by the line itself)');
         if (tot.bridged) row(sum, 'bridge lines', tot.bridged + ' (own money moved between chains: not revenue, not cost)');
         if (tot.raw) row(sum, 'other assets', tot.raw + ' line' + (tot.raw === 1 ? '' : 's') + ' in an asset this page does not total', 'warn');
         box.appendChild(sum);
@@ -733,7 +747,7 @@
   global.Markets = { keccak256: keccak256, hex: hex, namehash: namehash, dnsEncode: dnsEncode, erc7930: erc7930, readEns: readEns,
                      readAccount: readAccount, readTopic: readTopic, ledgerLine: ledgerLine, codeCheck: codeCheck, readRegistry: readRegistry,
                      txPath: txPath, hbar: hbar, abiStringArg: abiStringArg, SEL: SEL,
-                     fixed: fixed, ledgerTotals: ledgerTotals, EV: EV, CSEL: CSEL, decodeCrossingLogs: decodeCrossingLogs, crossingState: crossingState,
+                     fixed: fixed, ledgerTotals: ledgerTotals, isBuilder: isBuilder, setConfigForTest: function (c) { CFG = c; }, EV: EV, CSEL: CSEL, decodeCrossingLogs: decodeCrossingLogs, crossingState: crossingState,
                      readCrossings: readCrossings, readLanded: readLanded };
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot(); }
 })(typeof window !== 'undefined' ? window : globalThis);

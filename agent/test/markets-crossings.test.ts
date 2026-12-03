@@ -103,7 +103,7 @@ test("ledger: HBAR and Base USDC totalled apart; bridge and fund lines are neith
         msg({ kind: "mint", amount: "1" }, 7),
         msg({ kind: "fund", amount: "6000000000", asset: "0.0.0", resource: "allowance:draw" }, 8),
     ].map((m) => M.ledgerLine(m)) as any[];
-    assert.deepEqual(lines.map((l: any) => l.unit ?? l.bad), ["hbar", "usdc", "hbar", "usdc", "raw", "hbar", "no kind earn|spend|bridge|fund", "hbar"]);
+    assert.deepEqual(lines.map((l: any) => l.unit ?? l.bad), ["hbar", "usdc", "hbar", "usdc", "raw", "hbar", "no kind earn|test|spend|bridge|fund|decision", "hbar"]);
     assert.equal(lines[1].rail, "base");
     const t = M.ledgerTotals(lines);
     assert.deepEqual([t.hbar.earned, t.hbar.spent, t.usdc.earned, t.usdc.spent, t.bridged, t.raw], [107500000n, 2975862n, 15000n, 0n, 1, 1]);
