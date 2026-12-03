@@ -44,7 +44,8 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 2. ~~A2A agent card, MCP endpoint, announcement~~ done (2.2, 2.3).
 3. ~~Bridge hostile scenarios H11–H14~~ done (3.3).
 4. ~~ERC-8004 registration file, deploy-independent config rows~~ done (1.3).
-5. **README "Decision logic" and "Economic model" sections** drafted ahead of Phase 4.
+5. ~~README "Decision logic" and "Economic model" drafts~~ done; the live ledger table is added at 2.1.
+6. **Next without approval:** the inference cost line and adaptive price (2.4), the signerd bridge policy (3.3), the `/markets/` crossings view (3.3).
 
 ---
 
@@ -137,7 +138,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [ ] 🔒 Create and seed the hPAI/WHBAR pool on testnet, after hPAI is deployed (3.3) and the agent is funded (C→OP). **Proof:** the pool address from `getPool` plus the mint tx
 - [ ] Set `policy.json` `defi.tokenIn` to hPAI's token id (C)
 - [ ] 🔒 One real sweep: `sweep.ts --execute` (C→OP). **Proof:** the swap tx plus the HCS `defi.swap` line carrying the reason, quote and floor
-- [ ] README "Decision logic" (from `agent/README.md`) linked from the root README (C)
+- [x] README "Decision logic" and "Economic model", linked to `agent/README.md` (C)
 - **Cut rule:** if the pool isn't live by **Dec 5 18:00 UTC**, show the dry run and the tests, and keep Most Profitable Agent as the Hedera headline
 
 ---
