@@ -88,3 +88,18 @@ Addresses for a real deploy from that key, the same on every chain once Create3d
 - `test/HPAI.t.sol` 10/10, all suites 39/39.
 - Script HTS path rehearsed: `test/logs/2026-12-03/hpai-deploy-rehearsal.log`.
 - The first broadcast ran out of funds, because `htsInitValue` (10 HBAR = 10e18 in wire units) equalled the fork balance. After a top-up, the idempotent re-run completed.
+
+## Hostile scenarios H11–H14 (2026-12-03)
+`test/DrawbridgeV2.hostile.t.sol`: **17/17**. All suites **56/56** (`test/logs/2026-12-03/drawbridge-all-with-hostile.log`). No contract change was needed.
+
+| # | Attack | Result |
+|---|---|---|
+| H11 | Spoofed peer. Covers a TRANSIT from a stranger, the real peer's address claimed from an eid with no lane, a direct `lzReceive` that skips the endpoint, and a forged CONFIRM or BOUNCE against an open crossing | All rejected by OApp's (eid, address) peer check and endpoint check. The crossing stays OPEN, nothing is minted or refunded |
+| H12 | Replays. Covers a CONFIRM after close, a CONFIRM for an unknown id, a TRANSIT under a new nonce, a BOUNCE after refund, and a CONFIRM after refund | Exactly once holds: one mint, one refund, no second close, no `inFlight` underflow. Replays return without reverting, so a duplicate can't jam the LZ channel |
+| H13 | The stale 0G eid 40419 | All three configs carry 40428. A raise to 40419 reverts `DB/lane-closed` with nothing burned. A packet claiming srcEid 40419 is rejected. The deploy script's `endpoint.eid()` check is modelled on the mock |
+| H14 | Fee units (tinybar vs weibar) | The fee sent at 1/1e10 scale reverts and the burn rolls back. With `msg.value = 0`, the bridge's own balance (ACK funds) can't pay a user's fee. Overpaying returns everything above the LZ fee |
+
+**Mutation check:**
+- **Caught:** removing `if (landed[id] == LANDED_MINTED) return;` makes `test_H12_replayedTransit_mintsOnce` fail (200 PAI minted instead of 100).
+- **Equivalent mutant:** removing the duplicate-CONFIRM guard (`if (c.gate != Gate.OPEN) return;`) breaks no test. A replayed CONFIRM finds a deleted record (amount 0), so `_close` subtracts 0 and deletes nothing new.
+  - The guard is a backstop, not load-bearing. It stays in, because it documents intent and protects any future state where a CONFIRMED record outlives its transaction.

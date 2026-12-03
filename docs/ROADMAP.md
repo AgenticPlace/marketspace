@@ -24,7 +24,7 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 |---|---|---|---|
 | iNFT4 contracts (pre-existing) | ✅ tested, rehearsed | core 280/280, hostile 114/114 + 20/20 | 🔒 deploy on Hedera testnet (1.2) |
 | Agent runtime (x402 + HCS), HBAR + Base USDC rails | ✅ built offline | agent 23/23, signerd 17/17 | fund, then run live (2.1) |
-| Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ tested, rehearsed | 39/39, fork rehearsals | 🔒 Create3d + deploy on 3 chains (3.3) |
+| Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ tested, rehearsed, attacked | 56/56 incl. H11–H14, fork rehearsals | 🔒 Create3d + deploy on 3 chains (3.3) |
 | hPAI (HTS on Hedera) | ✅ built against a mock 0x167 | 10/10, fork rehearsal | 🔒 deploy + `init()` on Hedera (3.3) |
 | SaucerSwap pool + swap tool | ✅ built, dry-run | agent 17 + 3 live | 🔒 create the pool, one real swap (2.6) |
 | ENS (ENSv2 Sepolia) | 🟡 tooling ready, dry-run | selftest + live check | 🔒 register `agenticplace.eth` (3.1) |
@@ -42,7 +42,7 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 ## Next up (Claude, no approval needed)
 1. ~~Base rail in the seller and signer~~ done (2.5).
 2. ~~A2A agent card, MCP endpoint, announcement~~ done (2.2, 2.3).
-3. **Bridge hostile scenarios H11–H14** (3.3).
+3. ~~Bridge hostile scenarios H11–H14~~ done (3.3).
 4. **ERC-8004 registration file** (1.3) and `markets/config.json` rows that don't depend on deploys.
 5. **README "Decision logic" and "Economic model" sections** drafted ahead of Phase 4.
 
@@ -180,7 +180,7 @@ Done:
 
 Open:
 - [ ] 🔒 Pin `RoyalT.CROWN` (currently the `0x…dEaD` placeholder) before any mainnet step (OP decides, C pins)
-- [ ] Hostile scenarios H11–H14: a spoofed peer, a replayed CONFIRM, a wrong eid (40419), a fee-unit mismatch (C)
+- [x] Hostile scenarios H11–H14: a spoofed peer, replays, the wrong eid (40419), a fee-unit mismatch: 17/17, all bridge suites 56/56, no contract change needed; one mutant killed, one equivalent (FINDINGS.md) (C)
 - [ ] 🔒 Bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both; Create3d is on neither) (C→OP)
 - [ ] 🔒 Deploy on Base Sepolia, Hedera testnet (hPAI + `init()`) and 0G Galileo; activate the lanes (C→OP). **Proof:** `cast code` at the predicted addresses, `lanes` = 2 per chain
 - [ ] 🔒 One crossing per lane: Base → Hedera with value (PAI → hPAI), and 0G ↔ Hedera message only (a THOT commitment) (C→OP). **Proof:** LayerZero Scan links plus HCS `bridge` lines
