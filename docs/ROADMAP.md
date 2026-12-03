@@ -130,7 +130,11 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [x] LayerZero devtools installed, pinned, scripts off (npm: oapp-evm 0.4.1, lz-evm-*-v2 3.0.168, test-devtools 8.0.1, OZ 5.6.1). DrawbridgeV2 compiled for the first time (C, OP approved)
 - [x] Real tests on LZ mock endpoints: LZ suite 6/6, closure invariants 2/2 (48×24 with a drain-and-close check). They found and fixed: every raise reverting (`_payNative`), Troll keeping refunds, **a double payout on a late CONFIRM** (reclaim now asks the destination), and ACK gas too low. See `bridge/drawbridge/FINDINGS.md` (C)
 - [ ] Pin `RoyalT.CROWN` (currently the `0x…dEaD` placeholder) before any deploy (C→OP)
-- [ ] Rewrite the deploy scripts to keystore/sender (C)
+- [x] Deploy script rewritten (`42ec8c9`): Create3d (it resolves the address cycle the old script couldn't), keystore-only, eid checked against the endpoint, idempotent, lanes proposed. Rehearsed on a Base Sepolia fork against the real EndpointV2, as the agent address (C)
+- [x] Lane registry (`3eb71fb`): propose, then activate after a delay; an active lane is never repointed; freezing is one-way; the endpoint delegate follows the owner. Lanes suite 9/9, including a third chain joining live (C)
+- [x] Credit token (`45a0ec1`): PAIm with a CreditWell gate (USDC→PAI 1:1, no owner). 7/7 tests; deposit and redeem with real Base Sepolia USDC on the fork. All bridge suites 28/28 (C)
+- [ ] Hedera leg of D1(b): read the SaucerSwap testnet docs (router, pool creation, ERC-20 vs HTS support) before planning the PAI→HBAR swap. PAI is an ERC-20 on Hedera EVM, not an HTS token (C)
+- [ ] 🔒 Bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both; Create3d is on neither), then deploy the bridge on all three and activate the lanes (C→OP)
 - [ ] Extend it in new commits (C):
   - an append-only lane registry (`proposeLane`/`activateLane`, LANE_DELAY);
   - the v1 payload with a `bytes32` recipient;
