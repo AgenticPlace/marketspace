@@ -8,6 +8,8 @@ import {iNFT_7857} from "../src/iNFT_7857.sol";
 import {THOT_v1} from "../src/THOT_v1.sol";
 import {Agency} from "../src/Agency.sol";
 import {ITHOTCommitmentRegistry} from "../src/interfaces/ITHOTCommitmentRegistry.sol";
+import {ERC6551Registry} from "../src/ERC6551Registry.sol";
+import {iNFTAccount} from "../src/iNFTAccount.sol";
 
 /// @title  DeployINFT4 — the whole suite, through eight stages, ending in the OVERLORD's hands
 /// @notice Deploys iNFT_7857, THOT_v1 and Agency, wires them together, then moves every privileged
@@ -137,6 +139,9 @@ contract DeployINFT4 is DeployOps {
             nftAt != thotAt && nftAt != agencyAt && thotAt != agencyAt,
             "DeployINFT4: duplicate salt labels - INFT_SALT, THOT_SALT and AGENCY_SALT must differ"
         );
+        // ERC-6551 (2026-12-03): opt-in, so runs without it keep their receipts byte for byte. Predicted here,
+        // with the suite, so every address is still printed before anything is signed.
+        _predictTbaFromEnv(deployer, nftAt, thotAt, agencyAt);
         // Reaching here with this true means stage1Predict's vanity guard was opened by ALLOW_NONVANITY=1.
         // Written to the receipt only in that case, so local rehearsal receipts keep their exact bytes.
         bool nonVanityAccepted = !localChain && deployer != VANITY_DEPLOYER
@@ -185,6 +190,7 @@ contract DeployINFT4 is DeployOps {
         bytes32 nftHash = stage4Verify(address(nft), "iNFT_7857.sol:iNFT_7857");
         stage4Verify(address(thot), "THOT_v1.sol:THOT_v1");
         stage4Verify(address(agency), "Agency.sol:Agency");
+        if (_tbaOn) _deployTba(pk, deployer, address(nft));
 
         // 5 CONFIGURE — and read every setting back.
         //
@@ -262,6 +268,74 @@ contract DeployINFT4 is DeployOps {
         // 8 LEDGER — the suite receipt. `deployer_holds_none` is the field a reader checks.
         _writeSuiteReceipt(stage, deployer, overlord, address(nft), address(thot), address(agency),
                            nftHash, handoffDone, overlordDirect, labels, nonVanityAccepted);
+    }
+
+    // ── ERC-6551 stage (2026-12-03) ─────────────────────────────────────────────────────────────────────────────
+    // The canonical registry 0x000000006551c19487814612e58FE06813775758 is absent on Hedera (295, 296), so the suite
+    // brings its own (docs/ARCHITECTURE.md:61): src/ERC6551Registry.sol (clean-room, CC0) and the account
+    // implementation src/iNFTAccount.sol, both through create3d. Neither has an owner or a role: nothing to hand
+    // off, and nothing a deployer could keep. Set by _predictTba / _deployTba; read by the receipt.
+    bool internal _tbaOn;
+    string internal _tbaRegistryLabel;
+    string internal _tbaImplLabel;
+    bytes32 internal _tbaRegistrySalt;
+    bytes32 internal _tbaImplSalt;
+    address internal _tbaRegistryAt;
+    address internal _tbaImplAt;
+
+    /// @dev Reads the two labels here, not in run(), whose stack is already full.
+    function _predictTbaFromEnv(address deployer, address nftAt, address thotAt, address agencyAt) internal {
+        _predictTba(deployer, _envOr("ERC6551_REGISTRY_SALT", ""), _envOr("INFT_ACCOUNT_SALT", ""), [nftAt, thotAt, agencyAt]);
+    }
+
+    /// @notice Stage 1 for the ERC-6551 pair. Both labels or neither: one alone is refused, because an account
+    ///         implementation without its registry (or the reverse) is half a feature that looks whole.
+    function _predictTba(address deployer, string memory regLabel, string memory implLabel, address[3] memory suite) internal {
+        bool reg = bytes(regLabel).length != 0;
+        bool impl = bytes(implLabel).length != 0;
+        if (!reg && !impl) return;
+        require(reg && impl, "DeployINFT4: set both ERC6551_REGISTRY_SALT and INFT_ACCOUNT_SALT, or neither");
+        (_tbaRegistrySalt, _tbaRegistryAt) = stage1Predict(deployer, regLabel);
+        (_tbaImplSalt, _tbaImplAt) = stage1Predict(deployer, implLabel);
+        for (uint256 i = 0; i < 3; i++) {
+            require(_tbaRegistryAt != suite[i] && _tbaImplAt != suite[i],
+                "DeployINFT4: duplicate salt labels - the ERC-6551 labels must differ from INFT_SALT, THOT_SALT and AGENCY_SALT");
+        }
+        require(_tbaRegistryAt != _tbaImplAt, "DeployINFT4: duplicate salt labels - ERC6551_REGISTRY_SALT and INFT_ACCOUNT_SALT must differ");
+        _tbaOn = true;
+        _tbaRegistryLabel = regLabel;
+        _tbaImplLabel = implLabel;
+    }
+
+    /// @notice Stages 3, 4 and 7 for the ERC-6551 pair: deploy, confirm the predictions, verify the code, then
+    ///         read back from the live registry the account address of the suite's iNFT token 1, which must be
+    ///         a fresh address (nothing deployed there yet).
+    function _deployTba(uint256 pk, address deployer, address nft) internal {
+        _startBroadcastAs(pk, deployer);
+        address registry = stage3Create3d(_tbaRegistrySalt, type(ERC6551Registry).creationCode);
+        address impl = stage3Create3d(_tbaImplSalt, type(iNFTAccount).creationCode);
+        vm.stopBroadcast();
+        console2.log("stage 3 DEPLOY     ERC6551Registry:", registry);
+        console2.log("stage 3 DEPLOY     iNFTAccount    :", impl);
+        stage1Confirm(_tbaRegistryAt, registry);
+        stage1Confirm(_tbaImplAt, impl);
+        stage4Verify(registry, "ERC6551Registry.sol:ERC6551Registry");
+        stage4Verify(impl, "iNFTAccount.sol:iNFTAccount");
+        address tba1 = ERC6551Registry(registry).account(impl, bytes32(0), block.chainid, nft, 1);
+        require(tba1 != address(0) && tba1.code.length == 0, "DeployINFT4: ERC-6551 registry read-back failed");
+        console2.log("stage 4 VERIFY     token-bound account of iNFT #1 (not created):", tba1);
+        console2.log("stage 7 ASSERT     ERC6551Registry and iNFTAccount have no owner and no roles: nothing to hand off");
+        // Into the suite receipt's JSON object ("inft4"): serialize* accumulates under the key, so stage 8's
+        // last call returns these fields too. Done here, not in _writeSuiteReceipt, whose stack is full.
+        _serializeTba("inft4");
+    }
+
+    /// @dev The ERC-6551 receipt fields.
+    function _serializeTba(string memory key) internal {
+        vm.serializeAddress(key, "ERC6551Registry", _tbaRegistryAt);
+        vm.serializeAddress(key, "iNFTAccount", _tbaImplAt);
+        vm.serializeString(key, "salt_ERC6551Registry", _tbaRegistryLabel);
+        vm.serializeString(key, "salt_iNFTAccount", _tbaImplLabel);
     }
 
     /// Set by _refuseStandIns when ALLOW_PUBLIC_TEST_KEYS=1 let a published key through; read by the receipt.

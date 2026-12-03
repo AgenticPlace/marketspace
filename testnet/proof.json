@@ -1,31 +1,178 @@
 {
   "$what": "Proof of testnet: every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to. docs/review/testnet_proof.py checks each entry live (Hedera mirror node, chain RPC) and writes docs/TESTNET_PROOF.md. Add an entry for every new testnet action, in the same commit. status 'planned' = expected not to exist yet (predicted or rehearsed); the checker flips it to on-chain when code appears.",
   "networks": {
-    "hedera-testnet": { "mirror": "https://testnet.mirrornode.hedera.com/api/v1", "rpc": "https://testnet.hashio.io/api", "explorer": "https://hashscan.io/testnet" },
-    "base-sepolia": { "rpc": "https://base-sepolia-rpc.publicnode.com", "explorer": "https://sepolia.basescan.org" }
+    "hedera-testnet": {
+      "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+      "rpc": "https://testnet.hashio.io/api",
+      "explorer": "https://hashscan.io/testnet"
+    },
+    "base-sepolia": {
+      "rpc": "https://base-sepolia-rpc.publicnode.com",
+      "explorer": "https://sepolia.basescan.org"
+    }
   },
   "accounts": [
-    { "network": "hedera-testnet", "id": "0.0.11711769", "name": "agent-8004", "role": "The agent's own account: earns, pays, signs (key only in the BANKON vault)", "expect": { "keyType": "ECDSA_SECP256K1", "evm": "0x80040c8c06b886654bcc48fff648514b7a2dc9f0" }, "evidence": "docs/HEDERA_DEPLOY.md §0.1" },
-    { "network": "hedera-testnet", "id": "0.0.11597507", "name": "portal funder", "role": "Operator's portal account (ED25519). Funded the agent, then swept to dust because its key was exposed. No project role", "expect": { "keyType": "ED25519" }, "evidence": "test/logs/2026-12-03/agent-funding.log" }
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11711769",
+      "name": "agent-8004",
+      "role": "The agent's own account: earns, pays, signs (key only in the BANKON vault)",
+      "expect": {
+        "keyType": "ECDSA_SECP256K1",
+        "evm": "0x80040c8c06b886654bcc48fff648514b7a2dc9f0"
+      },
+      "evidence": "docs/HEDERA_DEPLOY.md §0.1"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11597507",
+      "name": "portal funder",
+      "role": "Operator's portal account (ED25519). Funded the agent, then swept to dust because its key was exposed. No project role",
+      "expect": {
+        "keyType": "ED25519"
+      },
+      "evidence": "test/logs/2026-12-03/agent-funding.log"
+    }
   ],
   "topics": [
-    { "network": "hedera-testnet", "id": "0.0.11711903", "name": "agent-8004 ledger", "role": "HCS books: one JSON line per earn, spend, fund, defi, bridge. Read live at /markets/", "expect": { "adminKey": null, "submitKeyType": "ECDSA_SECP256K1", "autoRenewAccount": "0.0.11711769" }, "evidence": "test/logs/2026-12-03/agent-ledger-topic.log" }
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11711903",
+      "name": "agent-8004 ledger",
+      "role": "HCS books: one JSON line per earn, spend, fund, defi, bridge. Read live at /markets/",
+      "expect": {
+        "adminKey": null,
+        "submitKeyType": "ECDSA_SECP256K1",
+        "autoRenewAccount": "0.0.11711769"
+      },
+      "evidence": "test/logs/2026-12-03/agent-ledger-topic.log"
+    }
   ],
   "transactions": [
-    { "network": "hedera-testnet", "id": "0.0.11597507@1796290062.599419788", "what": "1 HBAR to agent-8004's EVM alias: auto-created account 0.0.11711769 (hollow)", "expect": "CRYPTOTRANSFER", "evidence": "test/logs/2026-12-03/agent-funding.log" },
-    { "network": "hedera-testnet", "id": "0.0.11597507@1796290100.913153422", "what": "399 HBAR funding", "expect": "CRYPTOTRANSFER", "evidence": "test/logs/2026-12-03/agent-funding.log" },
-    { "network": "hedera-testnet", "id": "0.0.11597507@1796290253.207963564", "what": "Sweep of the exposed funder: 598.96 HBAR to the agent", "expect": "CRYPTOTRANSFER", "evidence": "test/logs/2026-12-03/agent-funding.log" },
-    { "network": "hedera-testnet", "id": "0.0.11711769@1796290998.202343812", "what": "Agent's first vault-signed tx: ledger topic created; hollow account completed (child CRYPTOUPDATEACCOUNT)", "expect": "CONSENSUSCREATETOPIC", "evidence": "test/logs/2026-12-03/agent-ledger-topic.log" },
-    { "network": "hedera-testnet", "id": "0.0.11711769@1796291043.147898227", "what": "Ledger line #1: the agent books its own topic-creation fee", "expect": "CONSENSUSSUBMITMESSAGE", "evidence": "test/logs/2026-12-03/agent-ledger-topic.log" }
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11597507@1796290062.599419788",
+      "what": "1 HBAR to agent-8004's EVM alias: auto-created account 0.0.11711769 (hollow)",
+      "expect": "CRYPTOTRANSFER",
+      "evidence": "test/logs/2026-12-03/agent-funding.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11597507@1796290100.913153422",
+      "what": "399 HBAR funding",
+      "expect": "CRYPTOTRANSFER",
+      "evidence": "test/logs/2026-12-03/agent-funding.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11597507@1796290253.207963564",
+      "what": "Sweep of the exposed funder: 598.96 HBAR to the agent",
+      "expect": "CRYPTOTRANSFER",
+      "evidence": "test/logs/2026-12-03/agent-funding.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11711769@1796290998.202343812",
+      "what": "Agent's first vault-signed tx: ledger topic created; hollow account completed (child CRYPTOUPDATEACCOUNT)",
+      "expect": "CONSENSUSCREATETOPIC",
+      "evidence": "test/logs/2026-12-03/agent-ledger-topic.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11711769@1796291043.147898227",
+      "what": "Ledger line #1: the agent books its own topic-creation fee",
+      "expect": "CONSENSUSSUBMITMESSAGE",
+      "evidence": "test/logs/2026-12-03/agent-ledger-topic.log"
+    }
   ],
   "contracts": [
-    { "network": "hedera-testnet", "address": "0x4e59b44847b379578588920cA78FbF26c0B4956C", "name": "Nick's CREATE2 proxy", "owner": "third party", "status": "used", "role": "Places Create3d at the same address as on Ethereum and Base" },
-    { "network": "hedera-testnet", "address": "0x8004A818BFB912233c491871b3d84c89A494BD9e", "name": "ERC-8004 IdentityRegistry", "owner": "third party", "status": "used", "role": "Agent identity registry; agent-8004 registers here (ENSIP-25 link)" },
-    { "network": "hedera-testnet", "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A", "name": "Create3d", "owner": "ours", "status": "planned", "role": "Deterministic deployer; code hash 0xf037271d…63a7 as on Ethereum and Base", "evidence": "hedera/deployments/rehearsals/296-fork-agent8004-impersonated.json" },
-    { "network": "hedera-testnet", "address": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953", "name": "iNFT_7857", "owner": "ours", "status": "planned", "role": "Agent iNFTs (ERC-7857); roles to bankon.eth", "evidence": "hedera/deployments/rehearsals/296-fork-agent8004-impersonated.json" },
-    { "network": "hedera-testnet", "address": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6", "name": "THOT_v1", "owner": "ours", "status": "planned", "role": "Memory commitments", "evidence": "hedera/deployments/rehearsals/296-fork-agent8004-impersonated.json" },
-    { "network": "hedera-testnet", "address": "0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD", "name": "Agency", "owner": "ours", "status": "planned", "role": "Minting agency (holds MINTER_ROLE)", "evidence": "hedera/deployments/rehearsals/296-fork-agent8004-impersonated.json" },
-    { "network": "base-sepolia", "address": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d", "name": "CreditWell", "owner": "ours", "status": "planned", "role": "Base USDC -> PAI for the bridge home", "evidence": "agent/policy.json bridge._predicted" },
-    { "network": "base-sepolia", "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39", "name": "DrawbridgeV2", "owner": "ours", "status": "planned", "role": "LayerZero bridge Base -> Hedera (crossings shown at /markets/)", "evidence": "agent/policy.json bridge._predicted" }
+    {
+      "network": "hedera-testnet",
+      "address": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "name": "Nick's CREATE2 proxy",
+      "owner": "third party",
+      "status": "used",
+      "role": "Places Create3d at the same address as on Ethereum and Base"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "name": "ERC-8004 IdentityRegistry",
+      "owner": "third party",
+      "status": "used",
+      "role": "Agent identity registry; agent-8004 registers here (ENSIP-25 link)"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+      "name": "Create3d",
+      "owner": "ours",
+      "status": "planned",
+      "role": "Deterministic deployer; code hash 0xf037271d…63a7 as on Ethereum and Base",
+      "evidence": "hedera/deployments/rehearsals/296-fork-agent-8004-impersonated.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953",
+      "name": "iNFT_7857",
+      "owner": "ours",
+      "status": "planned",
+      "role": "Agent iNFTs (ERC-7857); roles to bankon.eth",
+      "evidence": "hedera/deployments/rehearsals/296-fork-agent-8004-impersonated.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6",
+      "name": "THOT_v1",
+      "owner": "ours",
+      "status": "planned",
+      "role": "Memory commitments",
+      "evidence": "hedera/deployments/rehearsals/296-fork-agent-8004-impersonated.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD",
+      "name": "Agency",
+      "owner": "ours",
+      "status": "planned",
+      "role": "Minting agency (holds MINTER_ROLE)",
+      "evidence": "hedera/deployments/rehearsals/296-fork-agent-8004-impersonated.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0xB326b72FCC6C241A80DB92B67DBe361E4858b788",
+      "name": "ERC6551Registry",
+      "owner": "ours",
+      "status": "planned",
+      "role": "Token-bound account registry (the canonical one is absent on Hedera); no owner, no roles",
+      "evidence": "hedera/deployments/rehearsals/296-fork-agent-8004-impersonated.json"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678",
+      "name": "iNFTAccount",
+      "owner": "ours",
+      "status": "planned",
+      "role": "ERC-6551 account implementation: each agent iNFT's own wallet",
+      "evidence": "hedera/deployments/rehearsals/296-fork-agent-8004-impersonated.json"
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
+      "name": "CreditWell",
+      "owner": "ours",
+      "status": "planned",
+      "role": "Base USDC -> PAI for the bridge home",
+      "evidence": "agent/policy.json bridge._predicted"
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "name": "DrawbridgeV2",
+      "owner": "ours",
+      "status": "planned",
+      "role": "LayerZero bridge Base -> Hedera (crossings shown at /markets/)",
+      "evidence": "agent/policy.json bridge._predicted"
+    }
   ]
 }
