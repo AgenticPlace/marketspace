@@ -89,7 +89,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 ### 1.1 Agent key
 - [x] Key chosen: `0x8004` is enough (OP). The best of 64 candidates by pattern score: **`0x80040C8C06B886654bCc48fFf648514b7A2dC9F0`**. The other 63 were shredded (C)
 - [x] Sealed in the BANKON vault (`keycreator.sh agent-8004 --agent`; `agentvault.py verify` OK). The same key is the agent's EVM address on Hedera, Base and 0G (C)
-- [x] Fund it with testnet HBAR (**OP**): 400 HBAR from the operator's testnet account 0.0.11597507, sent 2026-12-03 as a 1 HBAR test (which auto-created the account) and then 399. The agent is **0.0.11711769** (`0x8004…dc9f0`), hollow until its first vault-signed transaction. **Proof:** mirror node balance 400 HBAR, `test/logs/2026-12-03/agent-funding.log`
+- [x] Fund it with testnet HBAR (**OP**): 400 HBAR from the operator's testnet account 0.0.11597507, sent 2026-12-03 as a 1 HBAR test (which auto-created the account) and then 399; then that account's whole balance (598.96 HBAR), since its key was exposed. Balance: **998.96 HBAR**. The agent is **0.0.11711769** (`0x8004…dc9f0`), hollow until its first vault-signed transaction. **Proof:** mirror node balance 998.96 HBAR, `test/logs/2026-12-03/agent-funding.log`
 
 ### 1.2 Contracts on Hedera testnet (296)
 - [ ] 🔒 `hedera/scripts/deploy-testnet.sh` dry run, then `--broadcast` (C→OP). It places Create3d if absent (codehash pinned), then iNFT_7857, THOT, Agency, ERC6551Registry and iNFTAccount. **Proof:** `hedera/deployments/296.json` plus `cast code` at every address

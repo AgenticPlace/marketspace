@@ -5,3 +5,9 @@
 agent  0.0.11711769  400.0 HBAR
 funder 0.0.11597507  598.97496637 HBAR
 https://hashscan.io/testnet/account/0.0.11711769
+
+# Sweep: the funder's key was exposed in chat, so its balance moved to the agent (operator's instruction).
+598.96496637 HBAR  tx 0.0.11597507@1796290253.207963564  SUCCESS  (max fee 0.01 HBAR)
+second pass (max fee 0.002 HBAR) refused at precheck: INSUFFICIENT_TX_FEE (no charge); remainder left as dust
+agent  0.0.11711769  998.96496637 HBAR
+funder 0.0.11597507  0.00795812 HBAR (dust)
