@@ -10,7 +10,7 @@ import { ExactEvmScheme as EvmClient } from "@x402/evm/exact/client";
 import { ExactEvmScheme as EvmServer } from "@x402/evm/exact/server";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { verifyTypedData } from "viem";
-import { BASE_SEPOLIA, BASE_SEPOLIA_USDC, earnFromSettlement, offersFor, type Market } from "../src/rails.js";
+import { BASE_SEPOLIA, BASE_SEPOLIA_USDC, earnFromAccepted, offersFor, type Market } from "../src/rails.js";
 import { guardedEvmSigner, type TypedData } from "../src/keyed.js";
 import { SpendPolicy } from "../src/policy.js";
 
@@ -36,11 +36,10 @@ test("offers: x402's EVM server passes our AssetAmount through unchanged", async
     assert.deepEqual(parsed, { amount: "10000", asset: BASE_SEPOLIA_USDC.address, extra: { name: "USDC", version: "2" } });
 });
 
-test("ledger: the rail is the network the facilitator settled on", () => {
-    assert.deepEqual(earnFromSettlement("signal", HEDERA, market, HEDERA), { rail: "hedera", amount: "5000000", asset: "0.0.0" });
-    assert.deepEqual(earnFromSettlement("signal", BASE_SEPOLIA, market, HEDERA), { rail: "base", amount: "10000", asset: `${BASE_SEPOLIA}/${BASE_SEPOLIA_USDC.address}` });
-    assert.throws(() => earnFromSettlement("signal", "eip155:1", market, HEDERA), /unknown network/);
-    assert.throws(() => earnFromSettlement("signal", BASE_SEPOLIA, { ...market, base: undefined }, HEDERA), /not sold there/);
+test("ledger: earnings are booked from what the buyer signed (right under adaptive prices)", () => {
+    assert.deepEqual(earnFromAccepted({ network: HEDERA, asset: "0.0.0", amount: "7500000" }, HEDERA), { rail: "hedera", amount: "7500000", asset: "0.0.0" });
+    assert.deepEqual(earnFromAccepted({ network: BASE_SEPOLIA, asset: BASE_SEPOLIA_USDC.address, amount: "15000" }, HEDERA), { rail: "base", amount: "15000", asset: `${BASE_SEPOLIA}/${BASE_SEPOLIA_USDC.address}` });
+    assert.throws(() => earnFromAccepted({ network: "eip155:1", asset: "0x", amount: "1" }, HEDERA), /unknown network/);
 });
 
 function setup(caps = { per: 250_000n, day: 1_000_000n }) {

@@ -46,7 +46,8 @@ Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   - Other agents' x402 products, bought within caps.
   - Hedera fees: HCS messages and transactions.
   - The bridge's LayerZero fees.
-  - Inference, logged as a `spend` line (roadmap 2.4).
+  - The agent's own Hedera fees, read from the mirror node and booked as batched spend lines.
+  - Paid inference, bought over x402 like any input (off until an inference endpoint is chosen).
 - **Treasury:**
   - HBAR is the working balance.
   - Base USDC is credit until it is bridged.
@@ -62,7 +63,7 @@ The process that decides holds no key. Every rule that moves money is enforced a
 | **Buy** | `POST /buy {url}` pays another agent's 402 terms | Allowed network and asset; per-payment and rolling 24 h caps for each rail; never paying itself. On Hedera the transaction is decoded, and the net outflow must equal the ask. On Base the terms are read from the EIP-3009 typed data, and anything else (e.g. Permit2) is refused |
 | **Swap (sweep)** | `src/defi.ts`: hold while HBAR ≥ floor. Below it, swap enough hPAI to reach the target, sized from a live quote and capped by balance. No quote means hold. Every decision, holds included, goes to HCS | signerd quotes for itself and sets the floor 1% under its quote. It applies caps per swap and per 24 h, decodes the exact swap bytes, and approves exactly the swap amount |
 | **Bridge** | Base revenue above a threshold is bridged to Hedera (roadmap 3.3, not built yet) | A daily bridge cap (planned). The bridge itself refunds failed or stale crossings |
-| **Price** | Fixed prices today. Planned: raise them below a balance floor, pause below the minimum (roadmap 2.4) | — |
+| **Price** | `src/pricing.ts`: list prices at or above 20 HBAR; +50% below it on every rail; below 5 HBAR, discretionary buys and paid inference pause too. Selling never stops. Earnings are booked as the buyer signed them | The signer's caps apply in every mode |
 
 Details: [agent/README.md](agent/README.md) and [bridge/DESIGN.md](bridge/DESIGN.md).
 

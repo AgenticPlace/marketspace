@@ -15,5 +15,17 @@
   "facilitators": [
     "https://api.testnet.blocky402.com",
     "https://x402.org/facilitator"
-  ]
+  ],
+  "pricing": {
+    "_comment": "Adaptive prices from the agent's HBAR balance (src/pricing.ts). Below floor: prices x (1 + raiseBps/10000) on every rail. Below min: raised prices and discretionary spending (buys, paid inference) pauses. Selling never stops.",
+    "floorTinybar": "2000000000",
+    "minTinybar": "500000000",
+    "raiseBps": 5000,
+    "refreshSec": 60
+  },
+  "inference": {
+    "_comment": "Paid inference for research notes, bought over x402 through the same buy path (so its cost is a ledger spend line). Off until an x402 inference endpoint is chosen.",
+    "enabled": false,
+    "url": ""
+  }
 }

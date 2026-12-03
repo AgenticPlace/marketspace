@@ -5,8 +5,7 @@
 //   paid call     -> params._meta["x402/payment"] = PaymentPayload
 //   settled       -> result._meta["x402/payment-response"] = SettleResponse
 import type { PaymentPayload, SettleResponse } from "@x402/core/types";
-import { paidCall, type ResourceServerLike } from "./paid.js";
-import type { Offer } from "./rails.js";
+import { paidCall, resolveOffers, type OfferSource, type ResourceServerLike } from "./paid.js";
 
 export const MCP_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"]; // newest first; we answer with the client's if listed
 
@@ -14,7 +13,7 @@ export type Tool = {
     name: string;
     description: string;
     inputSchema: Record<string, unknown>;
-    offers: Offer[];
+    offers: OfferSource;
     run: (args: Record<string, unknown>) => Promise<unknown>;
 };
 
@@ -25,7 +24,7 @@ const err = (id: Rpc["id"], code: number, message: string) => ({ jsonrpc: "2.0",
 /** Returns the JSON-RPC response, or undefined for a notification (the HTTP layer answers 202). */
 export async function handleMcp(
     msg: Rpc,
-    ctx: { server: ResourceServerLike; tools: Tool[]; info: { name: string; version: string }; baseUrl: string; onSettled?: (tool: string, s: SettleResponse, output: unknown) => void },
+    ctx: { server: ResourceServerLike; tools: Tool[]; info: { name: string; version: string }; baseUrl: string; onSettled?: (tool: string, s: SettleResponse, output: unknown, accepted: { network: string; asset: string; amount: string }) => void },
 ): Promise<object | undefined> {
     if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return err(msg?.id, -32600, "invalid request");
     const notification = msg.id === undefined;
@@ -46,12 +45,12 @@ export async function handleMcp(
             return ok(msg.id, {});
         case "tools/list":
             return ok(msg.id, {
-                tools: ctx.tools.map((t) => ({
+                tools: await Promise.all(ctx.tools.map(async (t) => ({
                     name: t.name,
                     description: t.description,
                     inputSchema: t.inputSchema,
-                    _meta: { "x402/accepts": t.offers.map((o) => ({ network: o.network, asset: o.price.asset, amount: o.price.amount })) },
-                })),
+                    _meta: { "x402/accepts": (await resolveOffers(t.offers)).map((o) => ({ network: o.network, asset: o.price.asset, amount: o.price.amount })) },
+                }))),
             });
         case "tools/call": {
             const tool = ctx.tools.find((t) => t.name === msg.params?.name);
@@ -63,7 +62,7 @@ export async function handleMcp(
             if (out.kind === "payment-required") {
                 return ok(msg.id, { isError: true, structuredContent: out.paymentRequired, content: [{ type: "text", text: JSON.stringify(out.paymentRequired) }] });
             }
-            ctx.onSettled?.(tool.name, out.settlement, out.output);
+            ctx.onSettled?.(tool.name, out.settlement, out.output, out.requirements);
             return ok(msg.id, {
                 content: [{ type: "text", text: JSON.stringify(out.output) }],
                 structuredContent: out.output,

@@ -5,6 +5,10 @@
 import type { PaymentPayload, PaymentRequired, PaymentRequirements, SettleResponse } from "@x402/core/types";
 import type { Offer } from "./rails.js";
 
+/** Fixed offers, or a function returning the current ones (adaptive prices, src/pricing.ts). */
+export type OfferSource = Offer[] | (() => Promise<Offer[]>);
+export const resolveOffers = (o: OfferSource) => (typeof o === "function" ? o() : Promise.resolve(o));
+
 export type ResourceServerLike = {
     buildPaymentRequirements(c: { scheme: string; payTo: string; price: any; network: any; maxTimeoutSeconds?: number }): Promise<PaymentRequirements[]>;
     createPaymentRequiredResponse(req: PaymentRequirements[], resource: { url: string; description?: string; mimeType?: string }, error?: string): Promise<PaymentRequired>;
@@ -19,12 +23,12 @@ export type PaidOutcome<T> =
 
 export async function paidCall<T>(
     server: ResourceServerLike,
-    offers: Offer[],
+    offers: OfferSource,
     resource: { url: string; description: string; mimeType: string },
     payload: PaymentPayload | undefined,
     run: () => Promise<T>,
 ): Promise<PaidOutcome<T>> {
-    const accepts = (await Promise.all(offers.map((o) => server.buildPaymentRequirements(o)))).flat();
+    const accepts = (await Promise.all((await resolveOffers(offers)).map((o) => server.buildPaymentRequirements(o)))).flat();
     const required = (error: string) => server.createPaymentRequiredResponse(accepts, resource, error).then((paymentRequired) => ({ kind: "payment-required" as const, paymentRequired }));
     if (!payload) return required("Payment required to access this resource");
     if (!payload.accepted || typeof payload.accepted !== "object") return required("Malformed payment payload");

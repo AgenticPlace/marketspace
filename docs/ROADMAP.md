@@ -45,7 +45,8 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 3. ~~Bridge hostile scenarios H11–H14~~ done (3.3).
 4. ~~ERC-8004 registration file, deploy-independent config rows~~ done (1.3).
 5. ~~README "Decision logic" and "Economic model" drafts~~ done; the live ledger table is added at 2.1.
-6. **Next without approval:** the inference cost line and adaptive price (2.4), the signerd bridge policy (3.3), the `/markets/` crossings view (3.3).
+6. ~~Inference cost line and adaptive price~~ done (2.4).
+7. **Next without approval:** the signerd bridge policy (3.3), the `/markets/` crossings view (3.3).
 
 ---
 
@@ -121,8 +122,8 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [ ] Track revenue (C). **Proof:** at least 1 inbound payment from an account that isn't ours (aim for 3+), shown in the ledger
 
 ### 2.4 Paying for its own inputs
-- [ ] Inference cost line: log the LLM/API cost per research note as a `spend` line (pre-paid credits, recorded honestly) (C)
-- [ ] Adaptive price: raise prices below a balance floor, pause below the minimum; the rule goes in the README (C). **Proof:** a unit test plus a log line
+- [x] Cost lines: the agent's own Hedera fees, read from the mirror node and booked as batched `hedera:fees` spend lines. Paid inference goes through the buy path (a spend line per note), off until an x402 inference endpoint is chosen (C). **Proof:** `test/pricing.test.ts`
+- [x] Adaptive price: +50% below 20 HBAR on every rail and door; below 5 HBAR, discretionary spending pauses too (selling never stops); earnings are booked as signed (C). **Proof:** agent tests 34/34, server smoke 7/7
 
 ### 2.5 Base rail for x402 (buyers pay USDC on Base)
 - [x] `@x402/evm` installed, pinned at 2.16.0 to match the stack; guard tests 5/5, tsc clean (C, OP approved)

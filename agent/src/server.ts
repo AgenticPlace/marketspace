@@ -17,11 +17,14 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { paymentMiddleware } from "@x402/hono";
 import { HTTPFacilitatorClient, x402ResourceServer } from "@x402/core/server";
-import { decodePaymentResponseHeader } from "@x402/core/http";
+import { decodePaymentResponseHeader, decodePaymentSignatureHeader } from "@x402/core/http";
 import type { Network } from "@x402/core/types";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
-import { DEFAULT_FACILITATORS, earnFromSettlement, offersFor, type Market } from "./rails.js";
+import { DEFAULT_FACILITATORS, earnFromAccepted, offersFor, type Market, type Offer } from "./rails.js";
+import { BalanceWatch, modeFor, priceFor, type Mode } from "./pricing.js";
+import { FeeMeter } from "./fees.js";
+import { accountInfo } from "./saucer/rpc.js";
 import type { SettleResponse } from "@x402/core/types";
 import { handleMcp, type Tool } from "./mcp.js";
 import { A2AEndpoint, agentCard, type Skill } from "./a2a.js";
@@ -47,12 +50,28 @@ const status = (await uds(SIGNERD, "GET", "/status")).json as { accountId: strin
 const network = status.network as Network;
 
 // ── the books ────────────────────────────────────────────────────────────────────────────────────────────────
-export type LedgerLine = { v: 1; agent: string; kind: "earn" | "spend"; rail?: "hedera" | "base"; amount: string; asset: string; counterparty?: string; tx?: string; resource: string; thot?: string; ts: number };
+export type LedgerLine = { v: 1; agent: string; kind: "earn" | "spend"; rail?: "hedera" | "base"; amount: string; asset: string; counterparty?: string; tx?: string; resource: string; thot?: string; mode?: Mode; count?: number; ts: number };
+const fees = new FeeMeter(MIRROR);
 async function book(line: LedgerLine): Promise<void> {
     const r = await uds(SIGNERD, "POST", "/hcs/submit", { line });
-    if (r.status !== 200) console.error(`ledger: ${r.json.error ?? r.status}`);
-    else console.log(`ledger #${r.json.sequence}: ${line.kind} ${line.amount} ${line.asset} ${line.resource}`);
+    if (r.status !== 200) return void console.error(`ledger: ${r.json.error ?? r.status}`);
+    fees.track(r.json.transactionId); // every ledger write costs HBAR: counted in the next fee line
+    console.log(`ledger #${r.json.sequence}: ${line.kind} ${line.amount} ${line.asset} ${line.resource}`);
 }
+// The agent's own Hedera fees, booked as one spend line per period (2.4). The line's own fee lands in the next one.
+const FEE_FLUSH_SEC = Number(process.env.FEE_FLUSH_SEC ?? 3600);
+setInterval(async () => {
+    const f = await fees.flush().catch(() => undefined);
+    if (f) await book({ v: 1, agent: AGENT, kind: "spend", rail: "hedera", amount: f.amount, asset: "0.0.0", resource: "hedera:fees", count: f.count, tx: f.txs[0], ts: Date.now() });
+}, FEE_FLUSH_SEC * 1000).unref();
+
+// ── adaptive prices (src/pricing.ts): from the agent's own HBAR balance on the mirror node ───────────────────────
+const balance = new BalanceWatch(async () => (await accountInfo(MIRROR, status.accountId))!.balance, market.pricing?.refreshSec ?? 60);
+const currentMode = async (): Promise<Mode> => modeFor(await balance.balance(), market.pricing);
+const liveOffers = (p: string) => async (): Promise<Offer[]> => {
+    const mode = await currentMode();
+    return offersFor(p, market, network, status.accountId, status.evm, (list) => priceFor(list, mode, market.pricing));
+};
 
 // ── the products ─────────────────────────────────────────────────────────────────────────────────────────────
 async function signal(): Promise<object> {
@@ -65,13 +84,24 @@ async function signal(): Promise<object> {
     return { source: "hedera mirror node", asOf: new Date().toISOString(), usdPerHbar, released: supply.released_supply, total: supply.total_supply, rateExpires: cur.expiration_time };
 }
 
-async function research(q: string): Promise<{ note: string; provenance: any }> {
+async function research(q: string): Promise<{ note: string; provenance: any; inference?: string }> {
     const s = (await signal()) as any;
+    // Paid inference (2.4): when market.inference is enabled, the analysis is bought from an x402 endpoint through the
+    // same buy path as any purchase, so its cost is a spend line on the ledger. Paused in conserve mode.
+    let analysis = "", inference: string | undefined;
+    if (market.inference?.enabled) {
+        if ((await currentMode()) === "conserve") inference = "paused: low balance (conserve mode)";
+        else {
+            const r = await buy(`${market.inference.url}${market.inference.url.includes("?") ? "&" : "?"}q=${encodeURIComponent(q)}`, "inference");
+            if (r.settled?.success) { analysis = `analysis: ${String(r.body).slice(0, 2000)}\n`; inference = market.inference.url; }
+            else inference = `unavailable: ${r.refused ?? r.error ?? r.status}`;
+        }
+    }
     const note = `AgenticPlace research note\nquestion: ${q}\nHBAR at ${s.usdPerHbar.toFixed(5)} USD (mirror node exchange rate, ${s.asOf}).\n` +
-        `Released supply ${s.released} of ${s.total} tinybars.\n`;
+        `Released supply ${s.released} of ${s.total} tinybars.\n` + analysis;
     const slug = `research-${Date.now()}`;
     const r = await uds(SIGND, "POST", "/provenance", { agent: AGENT, kind: "research", slug, body: note }).catch(() => null);
-    return { note, provenance: r?.status === 200 ? r.json : { error: "signd unavailable: note is unsigned" } };
+    return { note, provenance: r?.status === 200 ? r.json : { error: "signd unavailable: note is unsigned" }, inference };
 }
 
 // ── the shop (x402 seller) ───────────────────────────────────────────────────────────────────────────────────
@@ -80,20 +110,27 @@ const x402Server = new x402ResourceServer(FACILITATORS.map((url) => new HTTPFaci
     .register("hedera:*", new ExactHederaScheme())
     .register("eip155:*", new ExactEvmScheme());
 const rails = market.base?.enabled ? "HBAR or Base USDC" : "HBAR";
+// x402 route accepts with a dynamic price per option: each request is quoted at the current mode's price.
+function httpAccepts(p: string) {
+    return offersFor(p, market, network, status.accountId, status.evm).map((o, i) => ({
+        ...o,
+        price: async () => (await liveOffers(p)())[i].price,
+    }));
+}
 const routes = {
-    "GET /signal": { description: `Hedera network signal (mirror-node data), pay per call in ${rails}`, accepts: offersFor("signal", market, network, status.accountId, status.evm) },
-    "GET /research": { description: `A research note signed by the agent's vault key, pay per call in ${rails}`, accepts: offersFor("research", market, network, status.accountId, status.evm) },
+    "GET /signal": { description: `Hedera network signal (mirror-node data), pay per call in ${rails}`, accepts: httpAccepts("signal") },
+    "GET /research": { description: `A research note signed by the agent's vault key, pay per call in ${rails}`, accepts: httpAccepts("research") },
 };
 
 await x402Server.initialize(); // reads each facilitator's /supported once; MCP and A2A settle through it directly
 
 // ── MCP and A2A front doors: the same products, the same x402 terms, booked to the same ledger ─────────────────────
-const bookSettled = (via: "mcp" | "a2a") => (product: string, s: SettleResponse, output: unknown) => {
-    const earn = earnFromSettlement(product, s.network, market, network);
+const bookSettled = (via: "mcp" | "a2a") => (product: string, s: SettleResponse, output: unknown, accepted: { network: string; asset: string; amount: string }) => {
+    const earn = earnFromAccepted(accepted, network); // the amount the buyer signed, right under adaptive prices
     const thot = (output as any)?.provenance?.content_sha256 as string | undefined;
     book({ v: 1, agent: AGENT, kind: "earn", ...earn, counterparty: s.payer, tx: s.transaction, resource: `${via}:${product}`, thot, ts: Date.now() }).catch((e) => console.error(e));
 };
-const productOffers = (p: string) => offersFor(p, market, network, status.accountId, status.evm);
+const productOffers = liveOffers;
 const tools: Tool[] = [
     { name: "signal", description: routes["GET /signal"].description, inputSchema: { type: "object", properties: {}, additionalProperties: false }, offers: productOffers("signal"), run: () => signal() },
     { name: "research", description: routes["GET /research"].description, inputSchema: { type: "object", properties: { q: { type: "string", description: "the question" } }, additionalProperties: false }, offers: productOffers("research"), run: (a) => research(String(a.q ?? "state of the Hedera network")) },
@@ -103,12 +140,12 @@ const skills: Skill[] = [
     { id: "research", name: "Signed research note", description: routes["GET /research"].description, tags: ["research", "hedera", "provenance", "x402"], examples: ["research what is the HBAR supply today?"], offers: productOffers("research"), run: (i) => research(String(i.data?.q ?? i.text.replace(/^research\s*/i, "")) || "state of the Hedera network") },
 ];
 const a2a = new A2AEndpoint({ server: x402Server, skills, baseUrl: PUBLIC_URL, onSettled: bookSettled("a2a") });
-const card = () => agentCard({ name: AGENT, description: `AgenticPlace market agent: sells Hedera signals and signed research over x402 (${rails}); books every earn and spend on HCS.`, baseUrl: PUBLIC_URL, version: "0.2.0", skills, ens: ENS_NAME, ledgerTopic: status.topicId });
-app.get("/.well-known/agent-card.json", (c) => c.json(card()));
+const card = async () => agentCard({ name: AGENT, description: `AgenticPlace market agent: sells Hedera signals and signed research over x402 (${rails}); books every earn and spend on HCS.`, baseUrl: PUBLIC_URL, version: "0.2.0", skills, ens: ENS_NAME, ledgerTopic: status.topicId });
+app.get("/.well-known/agent-card.json", async (c) => c.json(await card()));
 // ERC-8004 registration file; on the agent's own domain it also proves control of the endpoint domain (spec: optional
 // /.well-known/agent-registration.json with a matching registrations entry). AGENT_ID is set once registered.
-app.get("/.well-known/agent-registration.json", (c) =>
-    c.json(registrationFile({ name: AGENT, description: card().description, image: "https://agenticplace.pythai.net/favicon.ico", publicUrl: PUBLIC_URL, ens: ENS_NAME, evm: status.evm ?? "", hederaAccount: status.accountId, agentId: process.env.AGENT_ID })),
+app.get("/.well-known/agent-registration.json", async (c) =>
+    c.json(registrationFile({ name: AGENT, description: (await card()).description, image: "https://agenticplace.pythai.net/favicon.ico", publicUrl: PUBLIC_URL, ens: ENS_NAME, evm: status.evm ?? "", hederaAccount: status.accountId, agentId: process.env.AGENT_ID })),
 );
 app.post("/mcp", async (c) => {
     const msg = await c.req.json().catch(() => null);
@@ -117,7 +154,7 @@ app.post("/mcp", async (c) => {
 });
 app.post("/a2a", async (c) => c.json(await a2a.handle(await c.req.json().catch(() => null))));
 
-app.get("/", (c) => c.json({ agent: AGENT, account: status.accountId, evm: status.evm, network, ledgerTopic: status.topicId, products: { hedera: market.prices, base: market.base?.enabled ? market.base.prices : undefined }, facilitators: FACILITATORS }));
+app.get("/", async (c) => c.json({ mode: await currentMode(), prices: { signal: (await liveOffers("signal")()).map((o) => o.price.amount), research: (await liveOffers("research")()).map((o) => o.price.amount) }, agent: AGENT, account: status.accountId, evm: status.evm, network, ledgerTopic: status.topicId, products: { hedera: market.prices, base: market.base?.enabled ? market.base.prices : undefined }, facilitators: FACILITATORS }));
 
 // Book revenue after the payment middleware has settled (it sets PAYMENT-RESPONSE on the way out).
 app.use("*", async (c, next) => {
@@ -128,8 +165,10 @@ app.use("*", async (c, next) => {
     if (!settled.success) return;
     const resource = new URL(c.req.url).pathname;
     const thot = c.res.headers.get("x-thot-commitment") ?? undefined;
-    const earn = earnFromSettlement(resource.slice(1), settled.network, market, network);
-    book({ v: 1, agent: AGENT, kind: "earn", ...earn, counterparty: settled.payer, tx: settled.transaction, resource, thot, ts: Date.now() }).catch((e) => console.error(e));
+    const sig = c.req.header("payment-signature");
+    if (!sig) return;
+    const earn = earnFromAccepted(decodePaymentSignatureHeader(sig).accepted, network); // what the buyer signed
+    book({ v: 1, agent: AGENT, kind: "earn", ...earn, mode: await currentMode(), counterparty: settled.payer, tx: settled.transaction, resource, thot, ts: Date.now() }).catch((e) => console.error(e));
 });
 app.use("*", paymentMiddleware(routes as any, x402Server));
 app.get("/signal", async (c) => c.json(await signal()));
@@ -141,14 +180,17 @@ app.get("/research", async (c) => {
 
 // ── the wallet (x402 buyer, admin port on loopback only) ─────────────────────────────────────────────────────
 const admin = new Hono();
-admin.post("/buy", async (c) => {
-    const { url } = await c.req.json<{ url: string }>();
+// One buy path for everything the agent pays for (other agents' data, paid inference). Discretionary buys pause in
+// conserve mode; the signer's caps apply regardless.
+type BuyResult = { status?: number; settled?: { success: boolean; transaction: string }; body?: string; refused?: string; error?: string };
+async function buy(url: string, purpose: "data" | "inference"): Promise<BuyResult> {
+    if ((await currentMode()) === "conserve") return { refused: "conserve mode: balance under pricing.minTinybar, discretionary spending paused" };
     const first = await fetch(url);
-    if (first.status !== 402) return c.json({ status: first.status, body: await first.text() });
+    if (first.status !== 402) return { status: first.status, body: await first.text() };
     const terms = first.headers.get("payment-required");
-    if (!terms) return c.json({ error: "402 without a payment-required header" }, 502);
+    if (!terms) return { error: "402 without a payment-required header" };
     const signed = await uds(SIGNERD, "POST", "/x402/pay", { paymentRequired: terms });
-    if (signed.status !== 200) return c.json({ refused: signed.json.error }, 403); // the policy said no
+    if (signed.status !== 200) return { refused: signed.json.error }; // the policy said no
     const paid = await fetch(url, { headers: { "payment-signature": signed.json.paymentSignature } });
     const pr = paid.headers.get("payment-response");
     const settled = pr ? decodePaymentResponseHeader(pr) : undefined;
@@ -156,9 +198,14 @@ admin.post("/buy", async (c) => {
         const req = signed.json.accepted as { network: string; asset: string; amount: string; payTo: string };
         const rail = req.network.startsWith("eip155:") ? "base" : "hedera";
         const asset = rail === "base" ? `${req.network}/${req.asset}` : req.asset;
-        await book({ v: 1, agent: AGENT, kind: "spend", rail, amount: req.amount, asset, counterparty: req.payTo, tx: settled.transaction, resource: url, ts: Date.now() });
+        await book({ v: 1, agent: AGENT, kind: "spend", rail, amount: req.amount, asset, counterparty: req.payTo, tx: settled.transaction, resource: `${purpose}:${url}`, ts: Date.now() });
     }
-    return c.json({ status: paid.status, settled, body: await paid.text() });
+    return { status: paid.status, settled, body: await paid.text() };
+}
+admin.post("/buy", async (c) => {
+    const { url } = await c.req.json<{ url: string }>();
+    const r = await buy(url, "data");
+    return c.json(r, r.refused ? 403 : r.error ? 502 : 200);
 });
 admin.get("/status", async (c) => c.json((await uds(SIGNERD, "GET", "/status")).json));
 

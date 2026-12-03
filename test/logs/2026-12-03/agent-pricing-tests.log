@@ -1,0 +1,45 @@
+✔ MCP: initialize, tools/list with prices, unpaid call returns x402 terms, paid call runs and settles once (37.838216ms)
+✔ MCP: a payment tampered after signing (payee redirected) fails verification and the tool never runs (13.350846ms)
+✔ A2A: the card follows v1.0 and declares x402; SendMessage asks for payment, then completes on the same task (16.359159ms)
+✔ MCP with adaptive prices: the 402 quotes the raised price and the ledger gets exactly what was signed (20.177873ms)
+✔ policy: caps, network, asset, payees (3.096901ms)
+✔ policy: the daily cap survives a restart (3.39623ms)
+✔ guarded signer: signs within policy, and the signed bytes move exactly the asked amount (146.697088ms)
+✔ guarded signer: refuses before signing when policy says no (2.240191ms)
+✔ guarded signer: a reserved spend counts even if the payment never settles (29.63432ms)
+✔ mode: normal at or above the floor, raised below it, conserve below the minimum; unknown balance = normal (2.609143ms)
+✔ price: +50% when raised or conserving, rounded up; list price when normal (0.571076ms)
+✔ offers: every rail is raised together (2.005836ms)
+✔ balance watch: caches for refreshSec and keeps the last value when the mirror fails (0.589471ms)
+✔ fees: ledger tx ids become one batched spend line from charged_tx_fee; unindexed ids wait (57.663808ms)
+✔ offers: Hedera first, then Base USDC with the EIP-712 domain; Base off means Hedera only (4.395571ms)
+✔ offers: x402's EVM server passes our AssetAmount through unchanged (0.646881ms)
+✔ ledger: earnings are booked from what the buyer signed (right under adaptive prices) (0.509429ms)
+✔ guard: an in-policy Base payment is signed by the agent, recorded, and verifies as EIP-3009 (100.969284ms)
+✔ guard: refuses over the per-payment cap, past the daily cap, another asset, another chain, and paying itself (22.972358ms)
+✔ guard: refuses typed data that isn't a TransferWithAuthorization from the agent, or that lives too long (6.514261ms)
+✔ registration-v1: required fields; services point at the A2A card, MCP, ENS and wallets (3.228571ms)
+✔ registration-v1: after register(), one entry with agentRegistry = eip155:296:<IdentityRegistry> (1.980768ms)
+﹣ live: getPool finds SAUCE/WHBAR with the WHBAR token, not the wrapper contract (2.079296ms) # SKIP
+﹣ live: QuoterV2 quotes 1 HBAR -> SAUCE through our path encoding (0.2154ms) # SKIP
+﹣ live: tick spacing 60, fees and the exchange rate read as documented (0.216752ms) # SKIP
+✔ abi: path, quote, exactInput, unwrap, multicall equal cast calldata (2.847005ms)
+✔ abi: pool creation, mint (negative int24 ticks), getPool, tick spacing equal cast calldata (0.642763ms)
+✔ abi: decoders read back what cast wrote (2.168464ms)
+✔ guard: accepts exactly the policy swap (0.540608ms)
+✔ guard: refuses every tampered field (1.698982ms)
+✔ math: isqrt, sqrtPriceX96, fee conversion, ticks (0.864444ms)
+✔ decide: hold at or above the floor; hold with no liquidity (0.563181ms)
+✔ decide: below the floor, swap enough to reach the target, rounded up (0.174522ms)
+✔ decide: capped by maxSwap and by the balance; dust holds (0.31023ms)
+✔ swap: own quote sets the floor; approves exactly amountIn; the signed bytes pass the guard (2.830965ms)
+✔ swap: caps refuse before any quote; a zero quote refuses before any approval (0.978171ms)
+✔ swap: the spend is reserved before execution (a lost reply still counts) (0.36753ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 2593.992407

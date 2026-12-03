@@ -13,6 +13,8 @@ export const BASE_SEPOLIA_USDC = { address: "0x036CbD53842c5426634e7929541eC2318
 
 export type Market = {
     agent: string;
+    pricing?: { floorTinybar: string; minTinybar: string; raiseBps: number; refreshSec?: number };
+    inference?: { enabled: boolean; url: string; note?: string };
     prices: Record<string, string>; // tinybars on Hedera
     base?: { enabled: boolean; prices: Record<string, string> }; // USDC units (6 dp) on Base Sepolia
     facilitators?: string[];
@@ -35,18 +37,18 @@ const units = (s: string, what: string) => {
 };
 
 /** Every rail on which a product is sold, in preference order (Hedera first: it is the agent's home). */
-export function offersFor(product: string, m: Market, hederaNetwork: string, hederaAccount: string, evm?: string): Offer[] {
+export function offersFor(product: string, m: Market, hederaNetwork: string, hederaAccount: string, evm?: string, price: (list: string) => string = (x) => x): Offer[] {
     const out: Offer[] = [];
     const hbar = m.prices[product];
     if (hbar === undefined) throw new Error(`no Hedera price for ${product}`);
-    out.push({ scheme: "exact", network: hederaNetwork, payTo: hederaAccount, price: { amount: units(hbar, product), asset: "0.0.0" }, maxTimeoutSeconds: 180 });
+    out.push({ scheme: "exact", network: hederaNetwork, payTo: hederaAccount, price: { amount: price(units(hbar, product)), asset: "0.0.0" }, maxTimeoutSeconds: 180 });
     if (m.base?.enabled) {
         if (!evm || !/^0x[0-9a-fA-F]{40}$/.test(evm)) throw new Error("base rail enabled, but the signer reports no EVM address");
         const usdc = m.base.prices[product];
         if (usdc !== undefined) {
             out.push({
                 scheme: "exact", network: BASE_SEPOLIA, payTo: evm,
-                price: { amount: units(usdc, `${product} (base)`), asset: BASE_SEPOLIA_USDC.address, extra: { name: BASE_SEPOLIA_USDC.name, version: BASE_SEPOLIA_USDC.version } },
+                price: { amount: price(units(usdc, `${product} (base)`)), asset: BASE_SEPOLIA_USDC.address, extra: { name: BASE_SEPOLIA_USDC.name, version: BASE_SEPOLIA_USDC.version } },
                 maxTimeoutSeconds: 180,
             });
         }
@@ -54,13 +56,9 @@ export function offersFor(product: string, m: Market, hederaNetwork: string, hed
     return out;
 }
 
-/** What to write in the ledger for a settled payment: the rail is the network the facilitator settled on. */
-export function earnFromSettlement(product: string, settledNetwork: string | undefined, m: Market, hederaNetwork: string): { rail: Rail; amount: string; asset: string } {
-    if (settledNetwork === BASE_SEPOLIA) {
-        const amount = m.base?.prices[product];
-        if (!m.base?.enabled || amount === undefined) throw new Error(`settled on ${BASE_SEPOLIA}, but ${product} is not sold there`);
-        return { rail: "base", amount, asset: `${BASE_SEPOLIA}/${BASE_SEPOLIA_USDC.address}` };
-    }
-    if (settledNetwork !== undefined && settledNetwork !== hederaNetwork) throw new Error(`settled on an unknown network ${settledNetwork}`);
-    return { rail: "hedera", amount: m.prices[product], asset: "0.0.0" };
+/** The ledger's earn fields from what the buyer actually signed (x402 `accepted`): correct under adaptive prices. */
+export function earnFromAccepted(accepted: { network: string; asset: string; amount: string }, hederaNetwork: string): { rail: Rail; amount: string; asset: string } {
+    if (accepted.network === BASE_SEPOLIA) return { rail: "base", amount: accepted.amount, asset: `${BASE_SEPOLIA}/${accepted.asset}` };
+    if (accepted.network !== hederaNetwork) throw new Error(`settled on an unknown network ${accepted.network}`);
+    return { rail: "hedera", amount: accepted.amount, asset: accepted.asset };
 }

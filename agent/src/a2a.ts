@@ -8,8 +8,7 @@
 //   That transport doc still shows A2A 0.3 names ("input-required"); here they map to TASK_STATE_INPUT_REQUIRED etc.
 import { randomUUID } from "node:crypto";
 import type { PaymentPayload, SettleResponse } from "@x402/core/types";
-import { paidCall, type ResourceServerLike } from "./paid.js";
-import type { Offer } from "./rails.js";
+import { paidCall, resolveOffers, type OfferSource, type ResourceServerLike } from "./paid.js";
 
 export const X402_A2A_EXTENSION = "https://github.com/google-a2a/a2a-x402/v0.1";
 
@@ -19,11 +18,11 @@ export type Skill = {
     description: string;
     tags: string[];
     examples: string[];
-    offers: Offer[];
+    offers: OfferSource;
     run: (input: { text: string; data?: Record<string, unknown> }) => Promise<unknown>;
 };
 
-export function agentCard(o: { name: string; description: string; baseUrl: string; version: string; skills: Skill[]; ens?: string; ledgerTopic?: string }) {
+export async function agentCard(o: { name: string; description: string; baseUrl: string; version: string; skills: Skill[]; ens?: string; ledgerTopic?: string }) {
     return {
         name: o.name,
         description: o.description,
@@ -38,11 +37,11 @@ export function agentCard(o: { name: string; description: string; baseUrl: strin
         },
         defaultInputModes: ["text/plain", "application/json"],
         defaultOutputModes: ["application/json"],
-        skills: o.skills.map((s) => ({
+        skills: await Promise.all(o.skills.map(async (s) => ({
             id: s.id, name: s.name, description: s.description, tags: s.tags, examples: s.examples,
-            // not part of the A2A schema: what each skill costs, for agents that read it before asking
-            "x402/accepts": s.offers.map((x) => ({ network: x.network, asset: x.price.asset, amount: x.price.amount, payTo: x.payTo })),
-        })),
+            // not part of the A2A schema: what each skill costs now, for agents that read it before asking
+            "x402/accepts": (await resolveOffers(s.offers)).map((x) => ({ network: x.network, asset: x.price.asset, amount: x.price.amount, payTo: x.payTo })),
+        }))),
         // also not schema: where the agent's books and name live
         "agenticplace/ledger": o.ledgerTopic ? `hedera:testnet/topic/${o.ledgerTopic}` : undefined,
         "agenticplace/ens": o.ens,
@@ -57,7 +56,7 @@ const agentMsg = (task: Task, text: string, metadata: Record<string, unknown>) =
 
 export class A2AEndpoint {
     private tasks = new Map<string, Task>();
-    constructor(private ctx: { server: ResourceServerLike; skills: Skill[]; baseUrl: string; onSettled?: (skill: string, s: SettleResponse, output: unknown) => void; maxTasks?: number }) {}
+    constructor(private ctx: { server: ResourceServerLike; skills: Skill[]; baseUrl: string; onSettled?: (skill: string, s: SettleResponse, output: unknown, accepted: { network: string; asset: string; amount: string }) => void; maxTasks?: number }) {}
 
     private pickSkill(text: string, data?: Record<string, unknown>): Skill | undefined {
         const asked = typeof data?.skill === "string" ? data.skill : text.trim().split(/\s+/)[0]?.toLowerCase();
@@ -112,7 +111,7 @@ export class A2AEndpoint {
                 timestamp: now,
                 message: agentMsg(task, "Payment settled.", { "x402.payment.status": "payment-completed", "x402.payment.receipts": [out.settlement] }),
             };
-            this.ctx.onSettled?.(skill.id, out.settlement, out.output);
+            this.ctx.onSettled?.(skill.id, out.settlement, out.output, out.requirements);
         }
         this.remember(task);
         return ok(msg.id, { task: this.view(task) });

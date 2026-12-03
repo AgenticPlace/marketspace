@@ -116,7 +116,7 @@ test("A2A: the card follows v1.0 and declares x402; SendMessage asks for payment
         { id: "signal", name: "Signal", description: "s", tags: ["x"], examples: ["signal"], offers: offers("signal"), run: async () => ({ hbar: 0.05 }) },
         { id: "research", name: "Research", description: "r", tags: ["x"], examples: ["research q"], offers: offers("research"), run: async (i) => ({ q: i.text }) },
     ];
-    const card: any = agentCard({ name: "agent-test", description: "d", baseUrl: "https://agent.example", version: "0.2.0", skills, ens: "agent-test.agenticplace.eth" });
+    const card: any = await agentCard({ name: "agent-test", description: "d", baseUrl: "https://agent.example", version: "0.2.0", skills, ens: "agent-test.agenticplace.eth" });
     for (const k of ["name", "description", "supportedInterfaces", "version", "capabilities", "defaultInputModes", "defaultOutputModes", "skills"]) assert.ok(card[k] !== undefined, `card.${k}`);
     assert.deepEqual(card.supportedInterfaces[0], { url: "https://agent.example/a2a", protocolBinding: "JSONRPC", protocolVersion: "1.0" });
     assert.equal(card.capabilities.extensions[0].uri, X402_A2A_EXTENSION);
@@ -146,4 +146,28 @@ test("A2A: the card follows v1.0 and declares x402; SendMessage asks for payment
     assert.equal(booked.length, 1);
     const unknown: any = await a2a.handle({ jsonrpc: "2.0", id: 5, method: "SendMessage", params: { message: { messageId: "m4", role: "ROLE_USER", parts: [{ data: { skill: "nope" } }] } } });
     assert.equal(unknown.error.code, -32602);
+});
+
+test("MCP with adaptive prices: the 402 quotes the raised price and the ledger gets exactly what was signed", async () => {
+    const { server, client } = await setup();
+    let raised = false;
+    const live = async () => offers("signal").map((o) => ({ ...o, price: { ...o.price, amount: raised ? "15000" : o.price.amount } }));
+    const got: string[] = [];
+    const tools: Tool[] = [{ name: "signal", description: "s", inputSchema: { type: "object" }, offers: live, run: async () => ({ ok: 1 }) }];
+    const ctx = { server, tools, info: { name: "a", version: "0" }, baseUrl: "https://a", onSettled: (_p: string, _s: any, _o: unknown, acc: { amount: string }) => got.push(acc.amount) };
+    raised = true;
+    const unpaid: any = await handleMcp({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "signal" } }, ctx);
+    assert.equal(unpaid.result.structuredContent.accepts[0].amount, "15000");
+    const list: any = await handleMcp({ jsonrpc: "2.0", id: 2, method: "tools/list" }, ctx);
+    assert.equal(list.result.tools[0]._meta["x402/accepts"][0].amount, "15000");
+    const paid: any = await handleMcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "signal", _meta: { "x402/payment": await client.createPaymentPayload(unpaid.result.structuredContent) } } }, ctx);
+    assert.equal(paid.result._meta["x402/payment-response"].success, true);
+    assert.deepEqual(got, ["15000"]);
+    // the price falls back while a buyer holds old terms: the stale payment no longer matches and gets fresh terms
+    const stale = await client.createPaymentPayload(unpaid.result.structuredContent);
+    raised = false;
+    const r: any = await handleMcp({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "signal", _meta: { "x402/payment": stale } } }, ctx);
+    assert.equal(r.result.isError, true);
+    assert.equal(r.result.structuredContent.accepts[0].amount, "10000");
+    assert.deepEqual(got, ["15000"]);
 });
