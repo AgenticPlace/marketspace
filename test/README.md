@@ -163,6 +163,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `hook-fork-unichain.log` | The same runner with `HOOK_CHAIN=unichain-sepolia`, against Unichain Sepolia's official PoolManager `0x00B0…62AC` | 12/12 |
 | `agent-tests-books.log` | All agent tests after the builder-payment rule (`src/books.ts`, `test/books.test.ts`): an x402 payer on `builderAccounts` is booked as `test`; `/markets/` reclassifies builder payers, shows `test` and `decision` lines, and keeps both out of revenue | 58 pass, 3 skipped (live), 0 fail; `tsc` clean |
 | `agent-server-smoke-books.log` | `test/run/agent-server-smoke.sh` after the same change | all PASS |
+| `agent-tests-bazaar.log`, `agent-server-smoke-bazaar.log` | x402 Bazaar discovery (`src/bazaar.ts`, `test/bazaar.test.ts`): the 402 for `/signal` and `/research` carries `extensions.bazaar` (info + schema), `serviceName` and 5 tags, sanitized per the spec's validation rules; checked on the real server | 61 pass, 3 skipped (live), 0 fail; smoke all PASS |
 | `testnet-proof-unichain.log` | `docs/review/testnet_proof.py` after adding the Unichain Sepolia funding tx | 0 failing |
 | `ens-parent-simulate-funded.log` | `agentens.sh parent --mint-mock --simulate` from agent-8004 after funding | steps 1–5 ok; 6 reverts until the commit is mined (designed) |
 | `agentmint-dryrun.log` | `hedera/agentmint.py status` + `mint` dry run against live 296: fee quote, simulation (agency #1, token #1), 810,945 gas | nothing signed |

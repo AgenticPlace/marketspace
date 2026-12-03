@@ -13,6 +13,11 @@ J() { python3 -c "import sys,json;d=json.load(sys.stdin);print($1)"; }
 [[ $(curl -s http://127.0.0.1:8492/ | J 'd["mode"]') == raised ]] && ok PASS "balance under the floor: raised mode" || ok FAIL "mode"
 P=$(curl -s -D - -o /dev/null http://127.0.0.1:8492/signal | grep -i '^payment-required' | cut -d' ' -f2 | tr -d '\r' | base64 -d | J '[a["amount"] for a in d["accepts"]]')
 [[ $P == "['7500000', '15000']" ]] && ok PASS "HTTP 402 lists both rails at the raised price" || ok FAIL "http 402: $P"
+# x402 Bazaar (specs/extensions/bazaar.md): the 402 carries discovery info a cataloguing facilitator can list.
+for R in signal research; do
+  BZ=$(curl -s -D - -o /dev/null "http://127.0.0.1:8492/$R" | grep -i '^payment-required' | cut -d' ' -f2 | tr -d '\r' | base64 -d | J '[d["extensions"]["bazaar"]["info"]["input"]["method"], d["resource"].get("serviceName"), len(d["resource"].get("tags",[])), sorted(d["extensions"]["bazaar"]["info"]["input"].get("queryParams",{}).keys())]')
+  [[ $R == signal && $BZ == "['GET', 'AgenticPlace agent-8004', 5, []]" || $R == research && $BZ == "['GET', 'AgenticPlace agent-8004', 5, ['q']]" ]] && ok PASS "402 for /$R carries extensions.bazaar, serviceName and 5 tags" || ok FAIL "bazaar /$R: $BZ"
+done
 C=$(curl -s http://127.0.0.1:8492/.well-known/agent-card.json | J 'd["supportedInterfaces"][0]["url"]+" "+d["capabilities"]["extensions"][0]["uri"]')
 [[ $C == "https://agent.example/a2a https://github.com/google-a2a/a2a-x402/v0.1" ]] && ok PASS "A2A card: interface and x402 extension" || ok FAIL "card: $C"
 R=$(curl -s http://127.0.0.1:8492/.well-known/agent-registration.json | J 'd["type"]')

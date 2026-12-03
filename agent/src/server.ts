@@ -12,6 +12,7 @@
 //       so a buyer can prove who wrote what they paid for. Its sha256 is the THOT commitment written to the ledger.
 import { readFileSync } from "node:fs";
 import { earnKind } from "./books.js";
+import { routeDiscovery } from "./bazaar.js";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
@@ -143,8 +144,8 @@ function httpAccepts(p: string) {
     }));
 }
 const routes = {
-    "GET /signal": { description: `Hedera network signal (mirror-node data), pay per call in ${rails}`, accepts: httpAccepts("signal") },
-    "GET /research": { description: `A research note signed by the agent's vault key, pay per call in ${rails}`, accepts: httpAccepts("research") },
+    "GET /signal": { description: `Hedera network signal (mirror-node data), pay per call in ${rails}`, accepts: httpAccepts("signal"), ...routeDiscovery("signal") },
+    "GET /research": { description: `A research note signed by the agent's vault key, pay per call in ${rails}`, accepts: httpAccepts("research"), ...routeDiscovery("research") },
 };
 
 await x402Server.initialize(); // reads each facilitator's /supported once; MCP and A2A settle through it directly
