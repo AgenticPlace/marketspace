@@ -80,6 +80,56 @@ on 0G, and chronos stamps each signature. Rehearsed end to end on anvil 2026-10-
 
 **Devolution** to a DAIO later is the grant-then-renounce below, signed by bankon.eth. It is also one-way.
 
+## Hedera testnet (296): handed off, and agent-8004's registration (AgenticPlace, 2026-12-03)
+
+This section is new work for ETHGlobal Agentic Markets. The rest of this file is pre-existing.
+
+**The deploy.** On testnet the deployer is **agent-8004**, `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` = Hedera `0.0.11711769`, signing with its own vault key. The OVERLORD is **bankon.eth**, `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`.
+- The deploy ran the handed-off form, the grant-then-renounce above: it is not OVERLORD-direct.
+- The receipt `hedera/deployments/296.json` reads `custody: "handed-off"` and `deployer_holds_none: true`.
+- Read live on 2026-12-03 through Hashio:
+
+| check | bankon.eth | agent-8004 (deployer) |
+|---|---|---|
+| `DEFAULT_ADMIN_ROLE` on iNFT_7857 / THOT_v1 / Agency | true / true / true | false / false / false |
+| `MINTER_ROLE` on iNFT_7857 | true (and Agency: true) | false |
+| Agency `feeRecipient()` | bankon.eth | |
+
+**The registration of agent-8004 in ERC-8004 is the agent's own act, not the OVERLORD's.**
+- **The registry:** `IdentityRegistry` `0x8004A818BFB912233c491871b3d84c89A494BD9e` on 296 (v2.0.0).
+- **What `register(agentURI)` does:** it mints the identity token to `msg.sender` and sets `agentWallet` to the sender. So the agent registers itself, with its own key.
+- **bankon.eth signs nothing here and receives nothing.** The OVERLORD's part is the operator's OK to send it, and nothing more.
+- **Live before sending (2026-12-03):** `balanceOf(agent-8004) = 0` and `balanceOf(bankon.eth) = 0`.
+
+| step | signer | command (run from the repo root; tsx resolves only from `agent/`) | cost |
+|---|---|---|---|
+| 1. start the signer under the vault | agent-8004 | `cd agent && AGENT_ACCOUNT_ID=0.0.11711769 ../vault/.venv/bin/python ../vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts &` | none |
+| 2. register, then `setAgentURI` with its own `registrations` entry | agent-8004 | `cd agent && node --import tsx src/tools/erc8004-register.ts --send` | ≤ 2.6 HBAR (1,435,811 gas dry-run) |
+| 3. mint its iNFT through Agency, release, open the ERC-6551 account, `bindAgentId` | agent-8004 | `python3 -I hedera/agentmint.py mint --broadcast` | ≈ 1.5 HBAR; the φ fee (3,236,066 tinybar) goes to bankon.eth as `feeRecipient` |
+
+**Guards in signerd (`agent/src/signerd.ts`):**
+- It accepts only a `data:` registration-v1 file that names agent-8004's wallet on 296, at most 8 KB.
+- It allows one identity per account: `register` refuses with 409 if `balanceOf > 0`.
+- `set-uri` refuses with 403 unless `ownerOf(agentId)` is the agent.
+- The exact calldata is decoded before signing, and the gas is capped.
+- These refusals were checked live: `test/logs/2026-12-03/signerd-erc8004-live-refusals.log`.
+
+**Why the mint needs no OVERLORD signature.** `Agency.createAgency` (`src/Agency.sol:166`) has no role check, and Agency holds `MINTER_ROLE`, which bankon.eth granted it at stage 5.
+- The token is OPEN: no sealed key.
+- Its contentRoot is the keccak of the same registration file the registry holds.
+- `bindAgentId` is one-shot: a door that only opens once.
+
+**What stays with bankon.eth.** Every admin, pauser and treasurer role on the suite, and the Agency's fees. It can pause minting at any time (`PAUSER_ROLE`), and that would stop step 3.
+
+**Verify independently after sending:**
+- `cast call 0x8004A818BFB912233c491871b3d84c89A494BD9e 'ownerOf(uint256)(address)' <agentId> --rpc-url https://testnet.hashio.io/api` returns agent-8004.
+- `getAgentWallet(<agentId>)` returns the same address.
+- `tokenURI(<agentId>)` decodes to `agent/registration/agent-8004.json`.
+- `iNFT_7857.ownerOf(<tokenId>)` returns agent-8004.
+- The receipts are `hedera/deployments/296-erc8004.json` and `296-agent-inft.json`; every tx is re-checked in `docs/TESTNET_PROOF.md`.
+
+The full operator list is in `operator_todo.md` at the repo root.
+
 ## What moves, and in what order
 
 | contract | roles handed over |

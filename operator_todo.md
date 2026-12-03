@@ -42,6 +42,7 @@ Key addresses
   - the ENSIP-25 record (C3);
   - `markets/config.json`.
 - **Web view:** [www/register.html](www/register.html), live status and file preview. It deliberately has no send button for agent-8004.
+- **OVERLORD view:** [OVERLORD_HANDOFF.md → Hedera testnet](contracts/inft4/OVERLORD_HANDOFF.md#hedera-testnet-296-handed-off-and-agent-8004s-registration-agenticplace-2026-12-03). bankon.eth signs nothing for A1 or A2; its part is the OK.
 
 ### A2. OK: agent-8004 mints its own iNFT, opens its ERC-6551 account, binds the agentId (≈ 1.5 HBAR + 3 small txs)
 - **Who:** Claude on your OK ("mint agent-8004's iNFT"), or you.
