@@ -1,5 +1,3 @@
-> Copy of the build's RTFM index. Local paths are relative to the operator's mirror `~/ethglobal-refs/`; every row also carries the upstream URL and pinned commit.
-
 # ethglobal-refs: local manual (RTFM mirror) for ETHGlobal Agentic Markets 2026
 
 This mirror maps each URL to its local file, for every doc and source repo the build uses. Operator policy:
@@ -172,3 +170,11 @@ A paraphrased requirements reference is kept in the hackathon repo at `/home/hac
 | x402-foundation_x402 | c0b465d | 2026-12-02 |
 
 These are untrusted third-party code: read them, and never run scripts from inside them.
+
+## Sponsor brand kits (read 2026-12-02)
+| URL | Local | Note |
+|---|---|---|
+| https://brand.hedera.com/ | `docs/brand.hedera.com/index.{html,txt}` | Logo rules at txt:29-65, palette :86-153. Logo library zip returns 403 to curl |
+| https://ens.domains/brand | `docs/ens.domains/brand.{html,txt}` | Trademark licence required before use; assets under `/assets/brand/` |
+| https://github.com/Uniswap/brand-assets | `src/Uniswap_brand-assets` @ 1d82991 | `Uniswap Brand Assets/Uniswap_Brand_Guidelines.pdf` p.8 lists the restrictions |
+| https://uniswap.org/trademark | — | Redirects to support.uniswap.org, which returns 403 to curl |
