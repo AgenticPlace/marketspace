@@ -23,6 +23,7 @@ import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { DEFAULT_FACILITATORS, earnFromAccepted, offersFor, type Market, type Offer } from "./rails.js";
 import { BalanceWatch, modeFor, priceFor, type Mode } from "./pricing.js";
+import { allowancePolicyFrom, decideDraw } from "./allowance.js";
 import { FeeMeter } from "./fees.js";
 import { accountInfo } from "./saucer/rpc.js";
 import type { SettleResponse } from "@x402/core/types";
@@ -46,11 +47,11 @@ const ADMIN_PORT = Number(process.env.ADMIN_PORT ?? 8403);
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? `http://127.0.0.1:${PORT}`).replace(/\/$/, "");
 const ENS_NAME = process.env.AGENT_ENS ?? `${AGENT}.agenticplace.eth`;
 
-const status = (await uds(SIGNERD, "GET", "/status")).json as { accountId: string; evm?: string; network: string; topicId?: string };
+const status = (await uds(SIGNERD, "GET", "/status")).json as { accountId: string; evm?: string; network: string; topicId?: string; allowance?: Record<string, string> };
 const network = status.network as Network;
 
 // ── the books ────────────────────────────────────────────────────────────────────────────────────────────────
-export type LedgerLine = { v: 1; agent: string; kind: "earn" | "spend"; rail?: "hedera" | "base"; amount: string; asset: string; counterparty?: string; tx?: string; resource: string; thot?: string; mode?: Mode; count?: number; ts: number };
+export type LedgerLine = { v: 1; agent: string; kind: "earn" | "spend" | "fund"; rail?: "hedera" | "base"; amount: string; asset: string; counterparty?: string; tx?: string; resource: string; thot?: string; mode?: Mode; count?: number; ts: number };
 const fees = new FeeMeter(MIRROR);
 async function book(line: LedgerLine): Promise<void> {
     const r = await uds(SIGNERD, "POST", "/hcs/submit", { line });
@@ -68,6 +69,29 @@ setInterval(async () => {
 // ── adaptive prices (src/pricing.ts): from the agent's own HBAR balance on the mirror node ───────────────────────
 const balance = new BalanceWatch(async () => (await accountInfo(MIRROR, status.accountId))!.balance, market.pricing?.refreshSec ?? 60);
 const currentMode = async (): Promise<Mode> => modeFor(await balance.balance(), market.pricing);
+// ── the owner's budget (src/allowance.ts): top the float up from the owner's HBAR allowance when it runs low ─────
+// The decision is made here, without a key; signerd checks every cap again and signs. A draw is the owner's money
+// moving to the agent: booked as kind "fund", never as earnings.
+const drawPolicy = status.allowance
+    ? allowancePolicyFrom({ owner: status.allowance.owner, maxPerDrawTinybar: status.allowance.maxPerDrawTinybar, maxPerDayTinybar: status.allowance.maxPerDayTinybar, floatCeilingTinybar: status.allowance.floatCeilingTinybar, drawBelowTinybar: status.allowance.drawBelowTinybar, drawToTinybar: status.allowance.drawToTinybar })
+    : undefined;
+if (drawPolicy) {
+    // The mirror node trails consensus by seconds: after a draw, wait two balance refreshes before deciding again,
+    // so a stale balance can't trigger a second draw. One draw at a time.
+    const refreshMs = (market.pricing?.refreshSec ?? 60) * 1000;
+    let busy = false, quietUntil = 0;
+    setInterval(async () => {
+        if (busy || Date.now() < quietUntil) return;
+        const d = decideDraw(await balance.balance(), drawPolicy);
+        if (d.action !== "draw") return;
+        busy = true;
+        const r = await uds(SIGNERD, "POST", "/allowance/draw", { amountTinybar: d.amount.toString() }).finally(() => { busy = false; });
+        quietUntil = Date.now() + 2 * refreshMs;
+        if (r.status !== 200) return void console.error(`allowance draw refused: ${r.json.error ?? r.status}`);
+        console.log(`allowance: ${d.reason} (${r.json.transactionId})`);
+        await book({ v: 1, agent: AGENT, kind: "fund", rail: "hedera", amount: r.json.amountTinybar, asset: "0.0.0", counterparty: drawPolicy.owner, resource: "allowance:draw", tx: r.json.transactionId, ts: Date.now() });
+    }, refreshMs).unref();
+}
 const liveOffers = (p: string) => async (): Promise<Offer[]> => {
     const mode = await currentMode();
     return offersFor(p, market, network, status.accountId, status.evm, (list) => priceFor(list, mode, market.pricing));

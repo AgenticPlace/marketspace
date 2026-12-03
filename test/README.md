@@ -142,7 +142,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `bridge.test.ts` | 4 | The bridge decision and the guard: LayerZero options, and 14 tampered fields refused |
 | `markets-crossings.test.ts` | 3 | The `/markets/` crossings reader (logs encoded by viem) and the per-asset ledger totals |
 
-### Signer daemon under attack (`agent-signerd.log`): 19/19 (case 19 added 2026-12-03: SIGTERM to the vault wrapper must stop signerd; log `agent-signerd-topic.log`)
+### Signer daemon under attack (`agent-signerd.log`): 24/24 with allowance draws (`agent-signerd-allowance.log`); 19/19 (case 19 added 2026-12-03: SIGTERM to the vault wrapper must stop signerd; log `agent-signerd-topic.log`)
 - **Hedera:** an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap, and a ledger write without a topic.
 - **Base:** an in-policy USDC payment signed as EIP-3009 from the agent; refusals for over-cap, self-payment, another token and a Permit2 request.
 - **Bridge:** refused while the policy is disabled.

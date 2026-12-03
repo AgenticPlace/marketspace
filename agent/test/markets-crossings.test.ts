@@ -91,7 +91,7 @@ test("crossings: an unreachable node is not a verdict; the destination's landed(
     assert.deepEqual(await M.readLanded({ rpc: "http://fake" }, BRIDGE, [id(1), id(2), id(3)]), [1, 2, 0]);
 });
 
-test("ledger: HBAR and Base USDC totalled apart; bridge lines are neither revenue nor cost; unknown assets not totalled", () => {
+test("ledger: HBAR and Base USDC totalled apart; bridge and fund lines are neither revenue nor cost; unknown assets not totalled", () => {
     const msg = (o: object, n: number) => ({ sequence_number: n, consensus_timestamp: "1800000000.0", message: Buffer.from(JSON.stringify(o)).toString("base64") });
     const lines = [
         msg({ kind: "earn", amount: "7500000", asset: "0.0.0" }, 1),
@@ -101,11 +101,13 @@ test("ledger: HBAR and Base USDC totalled apart; bridge lines are neither revenu
         msg({ kind: "earn", amount: "5", asset: "0.0.999" }, 5),
         msg({ kind: "earn", amount: "100000000" }, 6), // no asset: HBAR, as before
         msg({ kind: "mint", amount: "1" }, 7),
+        msg({ kind: "fund", amount: "6000000000", asset: "0.0.0", resource: "allowance:draw" }, 8),
     ].map((m) => M.ledgerLine(m)) as any[];
-    assert.deepEqual(lines.map((l: any) => l.unit ?? l.bad), ["hbar", "usdc", "hbar", "usdc", "raw", "hbar", "no kind earn|spend|bridge"]);
+    assert.deepEqual(lines.map((l: any) => l.unit ?? l.bad), ["hbar", "usdc", "hbar", "usdc", "raw", "hbar", "no kind earn|spend|bridge|fund", "hbar"]);
     assert.equal(lines[1].rail, "base");
     const t = M.ledgerTotals(lines);
     assert.deepEqual([t.hbar.earned, t.hbar.spent, t.usdc.earned, t.usdc.spent, t.bridged, t.raw], [107500000n, 2975862n, 15000n, 0n, 1, 1]);
+    assert.equal(t.funded, 6000000000n, "an owner top-up is counted apart: never earned");
     assert.equal(M.fixed(15000n, 6, "USDC"), "0.015 USDC");
     assert.equal(M.fixed(7n * 10n ** 18n, 18, "PAI"), "7 PAI");
     assert.equal(M.fixed(-1234567890n, 6, "USDC"), "−1,234.56789 USDC");

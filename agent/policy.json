@@ -51,5 +51,14 @@
     "maxPerDayUsdc": "50000000",
     "maxNativeWei": "20000000000000000",
     "lzReceiveGas": "1000000"
+  },
+  "allowance": {
+    "_comment": "Draws from the owner's HBAR allowance (HIP-336), enforced inside signerd (src/allowance.ts). Off until the owner grants one (hcli hbar allowance --spender <agent> --owner <owner>, from the owner's wallet) and owner is set here. The agent is spender and fee payer: it moves HBAR owner -> itself, at most maxPerDraw at a time and maxPerDay per 24 h, never past floatCeiling. The keyless server asks for a draw when the balance is under drawBelow, enough to reach drawTo. drawBelow sits above pricing's raise threshold (20 HBAR), so prices stay normal while the owner's budget lasts. Tinybars.",
+    "owner": "",
+    "maxPerDrawTinybar": "5000000000",
+    "maxPerDayTinybar": "20000000000",
+    "floatCeilingTinybar": "10000000000",
+    "drawBelowTinybar": "2500000000",
+    "drawToTinybar": "6000000000"
   }
 }

@@ -198,8 +198,9 @@ Open:
 - [x] Read Hedera Agent Accounts (blog, 2026-10-08) and hedera-skills `8b1fccd`; compared part by part. Kept ours where it is stronger today (keys never in argv or output, rules in a separate keyed process); adopted the owner-held budget via native HBAR allowances and `hcli` for the owner's side (C)
 - [x] `agent/src/tools/agent-account.ts status`: account, hollow or complete, key type, balance, the owner's allowance, from the mirror node (C). **Proof:** `agent/test/agent-account.test.ts` 2/2, `test/logs/2026-12-03/agent-account-status-live.log`
 - [x] Every Hedera doc mapped from URL to local file and line: 620 docs.hedera.com pages, all ranges checked (C). **File:** `docs/HEDERA_DOCS_MAP.md`
-- [ ] `signerd` spends through an owner's HBAR allowance (approved transfer), still under its own caps (C)
-- [ ] 🔒 Owner grants the budget: `hcli hbar allowance --spender 0.0.11711769` from the owner's wallet (OP)
+- [x] `signerd` draws from an owner's HBAR allowance: approved transfer owner → agent, the agent as spender and fee payer (`llms-full.txt:30881`), caps per draw, per 24 h and a float ceiling, frozen bytes inspected before sending; the keyless server decides when; booked as `fund`, never revenue (C). **Proof:** `agent/test/allowance.test.ts` 5/5, `agent-signerd.sh` 24/24. x402 can't spend an allowance directly (its facilitator pays the fee): that waits for `transferExecutor` or Agent Accounts
+- [ ] 🔒 Owner grants the budget: `hcli hbar allowance --amount 200 --spender 0.0.11711769 --owner <owner>` from the owner's wallet, then `policy.allowance.owner` (OP)
+- [ ] Live draw on testnet once granted, with its `fund` line on the ledger (C)
 - [ ] Move onto Hedera Agent Accounts when public testnet opens (Q1 2027 per the blog) (C)
 
 ### 3.4 `/markets/` live (the ENS prize requires a live demo link)

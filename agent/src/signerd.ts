@@ -13,6 +13,9 @@
 //   POST /hcs/create-topic {memo}       -> {topicId}  only if no topic is configured yet; written to agent/state/topic.json
 //   POST /bridge/raise {amountUsdc}   -> Base USDC -> PAI -> DrawbridgeV2.raise to the agent on Hedera, within policy.bridge
 //                                          (2026-12-03): approve exactly, deposit, raise; all three decoded first
+//   POST /allowance/draw {amountTinybar} -> owner -> agent approved transfer (HIP-336) within policy.allowance (2026-12-03):
+//                                          the agent is spender and fee payer; caps per draw, per 24 h, float ceiling;
+//                                          the frozen bytes are inspected before sending (src/allowance.ts)
 //   POST /defi/swap  {amountIn}         -> hPAI -> HBAR on SaucerSwap V2 within policy.defi (2026-12-03): signerd quotes
 //                                          for itself, sets the floor, checks the exact bytes, approves exactly amountIn
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -45,6 +48,7 @@ import { executeSwap } from "./saucer/execute.js";
 import { SAUCER_TESTNET } from "./saucer/config.js";
 import { guardedEvmSigner, guardedSigner, readKeyFromVaultPipe, resolveAccountId } from "./keyed.js";
 import { SpendPolicy } from "./policy.js";
+import { allowancePolicyFrom, buildDraw, checkDraw, inspectDraw } from "./allowance.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const AGENT_DIR = join(HERE, "..");
@@ -127,6 +131,16 @@ const bridgeSpend = bridgeOn
           join(STATE, "bridge.jsonl"),
       )
     : undefined;
+// Allowance draws (policy.allowance): off until the owner has granted an allowance and policy.allowance.owner is set.
+const allowance = allowancePolicyFrom(cfg.allowance);
+const drawLog = allowance
+    ? new SpendPolicy({ network: cfg.network, assets: ["0.0.0"], maxPerPayment: allowance.maxPerDraw, maxPerDay: allowance.maxPerDay }, join(STATE, "allowance.jsonl"))
+    : undefined;
+const mirrorJson = async (path: string): Promise<any> => {
+    const r = await fetch(`${MIRROR}/api/v1${path}`);
+    if (!r.ok) throw new Error(`mirror node HTTP ${r.status} for ${path}`);
+    return r.json();
+};
 const LANES_ABI = parseAbi(["function lanes(uint32) view returns (bytes32 peer, uint64 activatesAt, bool active, bool frozen)"]);
 const GATE_OPENED = keccak256(toBytes("GateOpened(bytes32,address,uint32,address,uint256)"));
 const hedera = (cfg.network === "hedera:mainnet" ? Client.forMainnet() : Client.forTestnet()).setOperator(
@@ -151,6 +165,7 @@ const srv = createServer(async (req, res) => {
         if (req.method === "GET" && req.url === "/status") {
             return send(res, 200, {
                 accountId, evm, network: cfg.network, topicId, bridge: bridgeSpend ? { dstEid: bridgePolicy!.dstEid, bridged24h: bridgeSpend.spentLast24h(bcfg.usdc.toLowerCase()).toString(), maxPerCrossingUsdc: bcfg.maxPerCrossingUsdc, maxPerDayUsdc: bcfg.maxPerDayUsdc } : undefined, base: basePolicy ? { network: base.network, spent24h: basePolicy.spentLast24h(base.assets[0].toLowerCase()).toString(), maxPerPayment: base.maxPerPayment, maxPerDay: base.maxPerDay } : undefined,
+                allowance: allowance && drawLog ? { owner: allowance.owner, drawn24h: drawLog.spentLast24h("0.0.0").toString(), maxPerDrawTinybar: allowance.maxPerDraw.toString(), maxPerDayTinybar: allowance.maxPerDay.toString(), floatCeilingTinybar: allowance.floatCeiling.toString(), drawBelowTinybar: allowance.drawBelow.toString(), drawToTinybar: allowance.drawTo.toString() } : undefined,
                 spent24h: policy.spentLast24h("0.0.0").toString(),
                 maxPerPayment: cfg.maxPerPayment, maxPerDay: cfg.maxPerDay,
             });
@@ -198,6 +213,25 @@ const srv = createServer(async (req, res) => {
             const tx = await new TopicMessageSubmitTransaction().setTopicId(TopicId.fromString(topicId)).setMessage(line).execute(hedera);
             const rc = await tx.getReceipt(hedera);
             return send(res, 200, { transactionId: tx.transactionId.toString(), sequence: rc.topicSequenceNumber?.toString() });
+        }
+        if (req.url === "/allowance/draw") {
+            if (!allowance || !drawLog) return send(res, 409, { error: "allowance disabled: set policy.allowance.owner once the owner has granted an HBAR allowance to this agent" });
+            if (!/^[0-9]+$/.test(String(b.amountTinybar ?? ""))) return send(res, 400, { error: "amountTinybar must be a whole number of tinybars" });
+            const amount = BigInt(b.amountTinybar);
+            const drawn = drawLog.spentLast24h("0.0.0");
+            checkDraw(allowance, amount, drawn, 0n, null); // the caps first: no network call for a request that can't pass
+            const acct = await mirrorJson(`/accounts/${accountId}?transactions=false`);
+            const grant = (await mirrorJson(`/accounts/${allowance.owner}/allowances/crypto?spender.id=${accountId}`)).allowances?.[0];
+            const left = grant ? BigInt(grant.amount) : 0n;
+            checkDraw(allowance, amount, drawn, BigInt(acct.balance?.balance ?? 0), left);
+            const tx = buildDraw(allowance.owner, accountId, amount).freezeWith(hedera); // payer = the agent (operator)
+            inspectDraw(tx.toBytes(), allowance.owner, accountId, amount); // throws: nothing is signed or sent
+            drawLog.record({ ts: Date.now(), amount: amount.toString(), asset: "0.0.0", payTo: accountId, url: `allowance:${allowance.owner}` }); // reserve before sending
+            const resp = await tx.execute(hedera);
+            const rc = await resp.getReceipt(hedera);
+            if (rc.status !== Status.Success) throw new Error(`allowance draw: ${rc.status}`);
+            console.log(`drew ${amount} tinybar from ${allowance.owner}'s allowance (${resp.transactionId})`);
+            return send(res, 200, { amountTinybar: amount.toString(), owner: allowance.owner, transactionId: resp.transactionId.toString(), allowanceLeftBefore: left.toString() });
         }
         if (req.url === "/defi/swap") {
             if (!swapPolicy) return send(res, 409, { error: "defi disabled: set policy.defi.tokenIn (hPAI's HTS token id) after HPAI.init()" });

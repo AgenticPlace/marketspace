@@ -1,0 +1,59 @@
+✔ status: a hollow account (key null) is reported as hollow, with its balance (64.977173ms)
+✔ status: complete once a key is set; the owner's allowance to the agent is read; a missing account says how to create it (8.958959ms)
+✔ policy: off without an owner; whole tinybars only; drawTo between drawBelow and the ceiling (3.155402ms)
+✔ decideDraw (keyless): hold above the trigger or when unknown; else draw toward drawTo, capped per draw (1.451922ms)
+✔ checkDraw (signerd): per-draw, 24 h, float ceiling, and what is left on the allowance (1.699764ms)
+✔ inspectDraw: the built draw passes; owner entry is approved, the agent pays (39.927563ms)
+✔ inspectDraw refuses: a different amount, a third payee, an unapproved debit, a token leg, the owner as payer (46.753861ms)
+✔ options: LayerZero type-3 executor lzReceive, equal to OptionsBuilder's known encoding (2.31083ms)
+✔ decide: hold under the threshold; bridge balance - keep, capped per crossing and by the daily cap left (1.407055ms)
+✔ guard: the built three-step bridge passes, with amounts linked by SCALE (8.045896ms)
+✔ guard: refuses each tampered field, and the caps (8.248081ms)
+✔ MCP: initialize, tools/list with prices, unpaid call returns x402 terms, paid call runs and settles once (64.715451ms)
+✔ MCP: a payment tampered after signing (payee redirected) fails verification and the tool never runs (16.380483ms)
+✔ A2A: the card follows v1.0 and declares x402; SendMessage asks for payment, then completes on the same task (14.942598ms)
+✔ MCP with adaptive prices: the 402 quotes the raised price and the ledger gets exactly what was signed (20.160106ms)
+✔ policy: caps, network, asset, payees (3.273207ms)
+✔ policy: the daily cap survives a restart (1.464956ms)
+✔ guarded signer: signs within policy, and the signed bytes move exactly the asked amount (165.979155ms)
+✔ guarded signer: refuses before signing when policy says no (2.65152ms)
+✔ guarded signer: a reserved spend counts even if the payment never settles (67.982647ms)
+✔ crossings: every outcome reads as OPEN or CLOSED, from the events plus the crossings(id) record (56.058048ms)
+✔ crossings: an unreachable node is not a verdict; the destination's landed(id) is read (1.172167ms)
+✔ ledger: HBAR and Base USDC totalled apart; bridge and fund lines are neither revenue nor cost; unknown assets not totalled (38.022216ms)
+✔ mode: normal at or above the floor, raised below it, conserve below the minimum; unknown balance = normal (2.936134ms)
+✔ price: +50% when raised or conserving, rounded up; list price when normal (0.488773ms)
+✔ offers: every rail is raised together (2.125036ms)
+✔ balance watch: caches for refreshSec and keeps the last value when the mirror fails (0.714514ms)
+✔ fees: ledger tx ids become one batched spend line from charged_tx_fee; unindexed ids wait (49.460957ms)
+✔ offers: Hedera first, then Base USDC with the EIP-712 domain; Base off means Hedera only (3.366996ms)
+✔ offers: x402's EVM server passes our AssetAmount through unchanged (0.533809ms)
+✔ ledger: earnings are booked from what the buyer signed (right under adaptive prices) (0.342513ms)
+✔ guard: an in-policy Base payment is signed by the agent, recorded, and verifies as EIP-3009 (73.629151ms)
+✔ guard: refuses over the per-payment cap, past the daily cap, another asset, another chain, and paying itself (17.528142ms)
+✔ guard: refuses typed data that isn't a TransferWithAuthorization from the agent, or that lives too long (4.109303ms)
+✔ registration-v1: required fields; services point at the A2A card, MCP, ENS and wallets (4.657119ms)
+✔ registration-v1: after register(), one entry with agentRegistry = eip155:296:<IdentityRegistry> (3.225736ms)
+﹣ live: getPool finds SAUCE/WHBAR with the WHBAR token, not the wrapper contract (1.648596ms) # SKIP
+﹣ live: QuoterV2 quotes 1 HBAR -> SAUCE through our path encoding (0.313829ms) # SKIP
+﹣ live: tick spacing 60, fees and the exchange rate read as documented (0.202827ms) # SKIP
+✔ abi: path, quote, exactInput, unwrap, multicall equal cast calldata (2.25345ms)
+✔ abi: pool creation, mint (negative int24 ticks), getPool, tick spacing equal cast calldata (0.494964ms)
+✔ abi: decoders read back what cast wrote (1.834151ms)
+✔ guard: accepts exactly the policy swap (0.688213ms)
+✔ guard: refuses every tampered field (2.335166ms)
+✔ math: isqrt, sqrtPriceX96, fee conversion, ticks (1.133193ms)
+✔ decide: hold at or above the floor; hold with no liquidity (0.729202ms)
+✔ decide: below the floor, swap enough to reach the target, rounded up (0.341311ms)
+✔ decide: capped by maxSwap and by the balance; dust holds (0.563836ms)
+✔ swap: own quote sets the floor; approves exactly amountIn; the signed bytes pass the guard (1.921818ms)
+✔ swap: caps refuse before any quote; a zero quote refuses before any approval (1.1633ms)
+✔ swap: the spend is reserved before execution (a lost reply still counts) (0.753087ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 5238.700893

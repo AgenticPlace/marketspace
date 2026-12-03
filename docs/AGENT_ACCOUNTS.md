@@ -37,28 +37,66 @@ align with the design instead, and we will move onto it when public testnet open
 |---|---|---|---|---|
 | **Who holds the agent's key** | The agent holds no spending key; the contract and relayer pay | `hcli account create` **returns the private key in its output**; `account import` takes `accountId:privateKey` **on the command line** (`references/account.md`) | Ground offline by `keycreator`, sealed in the BANKON vault (AES-256-GCM). It reaches `signerd` once over an inherited pipe: never in argv, a file, the environment or stdout. Attacked 19/19, with checks that it leaks nowhere | **Keep ours** for agent keys |
 | **Where the rules are enforced** | A smart contract, on chain | Agent Kit policies run **in the same process as the agent and its key**, and "a tool that implements the `Tool` interface directly … bypasses policies entirely" (`agent-kit-policy/SKILL.md`) | A separate keyed process (`signerd`). The deciding process has no key. Each payment is decoded after signing, and the net outflow must equal the ask | **Keep ours** today. **Align:** the on-chain total cap comes from a native allowance (§4); per-transaction and daily caps stay in `signerd` until Agent Accounts' contract is public |
-| **Where the funds sit** | With the owner until the moment of purchase | — | Today: in the agent's own account (0.0.11711769) | **Adopt the idea now** with native HBAR allowances (§4) |
-| **Off switch** | One click from the wallet | `hcli hbar allowance-revoke` | Stop `signerd`, or move the funds | **Adopt**: `allowance-revoke` from the owner's wallet |
+| **Where the funds sit** | With the owner until the moment of purchase | — | The owner's budget stays with the owner, behind a native allowance. The agent draws a capped float when it runs low (§4) | **Adopted, built** (§4) |
+| **Off switch** | One click from the wallet | `hcli hbar allowance-revoke` | `hcli hbar allowance-revoke` from the owner's wallet, or stop `signerd` | **Adopted** |
 | **Audit trail** | HCS | HCS skill | Every earn, spend, swap and bridge line on the agent's HCS topic, readable at `/markets/` | Same idea: **keep** |
 | **Payments** | HBAR, USDC, other Hedera tokens; x402 | x402 skill | x402 on Hedera (HBAR) and Base (USDC); MCP and A2A doors | **Keep**; compatible |
 | **One account per agent** | Yes | — | Yes: one vault entry, one account, one policy per agent id | Same |
 | **Key type** | — | ECDSA by default | ECDSA, because one key also signs on Base (EIP-3009) and through the JSON-RPC relay | Same choice |
 
-## 4. What we take now: the owner's budget as a native HBAR allowance
+## 4. What we take now: the owner's budget as a native HBAR allowance (built 2026-12-03)
 Hedera's design keeps the money with the owner and lets the agent spend within on-chain limits. Hedera already
-enforces one such limit, the **crypto allowance**: the owner approves a spender up to an amount, and consensus nodes
-refuse anything beyond it. With this, the agent's account holds only its fee float. Its budget stays in the owner's
-account until it is spent, and the owner can cut it to zero at any time.
+enforces one such limit today, the **crypto allowance** (HIP-336): the owner approves a spender up to an amount,
+consensus nodes refuse anything beyond it, and the owner can set it to zero at any time.
 
-| Step | Who | How |
+### Why the agent draws, rather than paying x402 straight from the allowance
+- **The spender pays the fee.** "The allowance spender must pay the fee for the transaction" (`llms-full.txt:30881`).
+- **x402 can't spend it directly.** In x402's default Hedera method the **facilitator** pays the fee
+  (`scheme_exact_hedera.md:19`, `:61`). That would make the facilitator the spender, and the network would refuse.
+- **x402's other route needs a contract.** Its `transferExecutor` method is the route for "accounts that have delegated
+  spending to a contract through a HIP-336 allowance" (`:214-222`). It needs an executor contract the facilitator
+  admits. We plan for it (below), but there is none to use yet.
+
+So **`signerd` is the spender and the fee payer**. When the float runs low, it moves a capped amount of HBAR from the
+owner to the agent itself, as an approved transfer. The agent then pays x402 from its float, as before, still under
+the per-payment and daily caps.
+
+### How it works
+| Layer | Who | What it limits |
 |---|---|---|
-| Grant the budget | Owner (their own key, in their wallet or `hcli` with `local_encrypted`) | `hcli hbar allowance --amount 200 --spender 0.0.11711769 --owner <owner>` |
-| Spend within it | Agent (`signerd`, vault key) | An approved transfer from the owner's account, still checked against `signerd`'s per-payment and daily caps |
-| Check | Anyone | Mirror node `GET /api/v1/accounts/<owner>/allowances/crypto?spender.id=0.0.11711769` |
-| Revoke | Owner | `hcli hbar allowance-revoke --spender 0.0.11711769 --owner <owner>` |
+| Network | Hedera consensus nodes | The allowance itself: never more than the owner granted, and zero after a revoke |
+| `signerd` (vault key) | `POST /allowance/draw` | Per draw (`maxPerDrawTinybar`, 50 HBAR) · per 24 h (`maxPerDayTinybar`, 200 HBAR) · float ceiling after a draw (`floatCeilingTinybar`, 100 HBAR) · never more than the mirror node says is left on the allowance |
+| `signerd`, after building | `inspectDraw` on the frozen bytes | Exactly two HBAR entries: the owner −amount (**approved**), the agent +amount. No tokens or NFTs. The agent is the payer. Anything else is refused and never sent |
+| Keyless server | `decideDraw` | Asks only when the balance is under `drawBelowTinybar` (25 HBAR, above pricing's 20 HBAR raise threshold), and asks for enough to reach `drawToTinybar` (60 HBAR). It then waits two balance refreshes, because the mirror node lags |
+| The books | HCS ledger | Each draw is one line of `kind: "fund"`, `counterparty` = the owner. `/markets/` shows it apart as "funded by the owner": **never counted as revenue** |
 
-Claude never holds the owner's key: the owner signs the grant and the revoke. Spending through the allowance in
-`signerd` is the next build step (roadmap 2.4). Until then the agent spends from its own account as now.
+Code: [`agent/src/allowance.ts`](../agent/src/allowance.ts) (policy, decision, checks, build, inspect) ·
+[`agent/src/signerd.ts`](../agent/src/signerd.ts) `/allowance/draw` · [`agent/src/server.ts`](../agent/src/server.ts) (the draw loop) ·
+`policy.json` → `allowance`. Tests: `agent/test/allowance.test.ts` (5, including six forged transactions that are
+refused) · `test/run/agent-signerd.sh` (draw refusals against the real daemon, 24/24).
+
+### The owner's side: Hedera's official CLI, the owner's own key
+Claude never holds the owner's key. The owner runs these with `hiero-cli` (`references/hbar.md:34-74`), keeping their
+key in `local_encrypted` storage:
+```bash
+hcli hbar allowance --amount 200 --spender 0.0.11711769 --owner <owner> --key-manager local_encrypted   # grant 200 HBAR
+hcli hbar allowance-revoke --spender 0.0.11711769 --owner <owner>                                       # cut it to zero
+```
+Then set `policy.json` → `allowance.owner` to the owner's `0.0.N` and restart `signerd`. Check what is left from
+the agent's side at any time:
+```bash
+node --import tsx agent/src/tools/agent-account.ts status --owner 0.0.N     # allowance granted and left, from the mirror node
+```
+
+### When the float still sits with the agent
+A draw tops the agent up; it doesn't empty it. agent-8004 holds 998 HBAR today, far above the 100 HBAR ceiling, so
+no draw happens until it falls below 25 HBAR. To put the budget fully in the owner's hands, the agent would send its
+float back to the owner. That needs the owner's account id and your OK.
+
+### Next: x402 straight from the allowance
+When a facilitator advertises `transferExecutor` (`extra.executors`), a small `ITransferExecutor` contract holding
+the allowance would let x402 payments come straight out of the owner's account. Hedera Agent Accounts' contract is
+the same idea, so we will use theirs once it is public instead of writing our own.
 
 ## 5. Creating an agent account, our method
 1. **Key:** `keycreator/keycreator.sh <agent> --agent --starts-with …`. A vanity ECDSA key, sealed in the vault, never shown.
@@ -71,7 +109,7 @@ Claude never holds the owner's key: the owner signs the grant and the revoke. Sp
    This is Hedera's own completion method, run through our vault + signer: the two work together without change.
    The topic follows hedera-skills' HCS skill (`native-services-js/skills/hedera-consensus-service/SKILL.md:36-54`), with
    one difference for a public ledger: no admin key, so the books can't be edited or deleted, by anyone (`SKILL.md:52`).
-4. **Budget (optional, §4):** the owner grants an HBAR allowance from their own wallet.
+4. **Budget (optional, §4):** the owner grants an HBAR allowance from their own wallet, sets `policy.allowance.owner`, and `signerd` draws within its caps.
 5. **Name and register:** ENS records (`ens/`) and the ERC-8004 registration file (`agent/registration/`).
 
 `agent/src/tools/agent-account.ts status` reads all of this back from the mirror node: account id, hollow or

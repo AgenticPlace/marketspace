@@ -15,7 +15,9 @@ PY
 "$PY" "$ROOT/vault/agentvault.py" store-agent --agent t1 --grind "$W/g.json" > /dev/null; rm -f "$W/g.json"
 K=$("$PY" -c 'import sys;sys.path.insert(0,sys.argv[1]);import agentsign as a;v=a.open_unlocked_vault();print(v.retrieve("t1:pk")[2:]);v.lock()' "$ROOT/vault")
 [[ ${#K} -eq 64 ]] || { echo "FAIL could not read the throwaway key back"; exit 1; }
-SIGNERD_SOCKET=$W/h.sock AGENT_STATE=$W/state AGENT_ACCOUNT_ID=0.0.5005 \
+# The repo policy, plus a test owner for allowance draws (policy.allowance.owner is empty in the repo: draws off).
+python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));d["allowance"]["owner"]="0.0.7007";json.dump(d,open(sys.argv[2],"w"))' "$ROOT/agent/policy.json" "$W/policy.json"
+AGENT_POLICY=$W/policy.json SIGNERD_SOCKET=$W/h.sock AGENT_STATE=$W/state AGENT_ACCOUNT_ID=0.0.5005 \
   "$PY" "$ROOT/vault/agentvault.py" run-with-key --agent t1 -- node --import "$ROOT/agent/node_modules/tsx/dist/esm/index.mjs" "$ROOT/agent/src/signerd.ts" > "$W/out.txt" 2>&1 & PID=$!
 for i in $(seq 1 60); do [[ -S $W/h.sock ]] && break; sleep 0.5; done
 ok() { printf "%-5s %s\n" "$1" "$2"; }
@@ -52,6 +54,12 @@ C -X POST http://x/hcs/submit -d '{"line":{"kind":"earn"}}' | grep -q "no ledger
 C -X POST http://x/nope -d '{}' | grep -q "not found" && ok PASS "unknown route: 404" || ok FAIL "unknown route"
 grep -rqi -- "$K" "$W/out.txt" "$W/state" && ok FAIL "the key appears in daemon output or state" || ok PASS "the key appears nowhere in daemon output or state"
 tr '\0' '\n' < /proc/$(pgrep -f "agent/src/signerd.ts" | tail -1)/environ 2>/dev/null | grep -qi -- "$K" && ok FAIL "key in the daemon's environment" || ok PASS "key not in the daemon's environment"
+# Allowance draws: refused before any network call when over the per-draw cap, malformed or zero; status shows the budget.
+C http://x/status | grep -q '"allowance":{"owner":"0.0.7007"' && ok PASS "status shows the owner's allowance budget" || ok FAIL "allowance status"
+C -X POST http://x/allowance/draw -d '{"amountTinybar":"5000000001"}' | grep -q "exceeds the per-draw cap" && ok PASS "allowance draw over the per-draw cap: refused" || ok FAIL "allowance per-draw cap"
+C -X POST http://x/allowance/draw -d '{"amountTinybar":"1.5"}' | grep -q "whole number" && ok PASS "allowance draw of a fraction: refused" || ok FAIL "allowance fraction"
+C -X POST http://x/allowance/draw -d '{"amountTinybar":"0"}' | grep -q "must be positive" && ok PASS "allowance draw of zero: refused" || ok FAIL "allowance zero"
+[[ ! -s $W/state/allowance.jsonl ]] && ok PASS "refused draws reserve nothing" || ok FAIL "a refused draw was recorded"
 # Stopping the vault wrapper with a plain SIGTERM must stop the key-holding daemon too (no orphan keeps the key).
 D=$(pgrep -P "$PID" -f "agent/src/signerd.ts" | head -1)
 kill -TERM "$PID"; for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$D" 2>/dev/null || break; sleep 0.5; done

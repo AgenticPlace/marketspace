@@ -227,7 +227,7 @@
     var j = null; try { j = text != null ? JSON.parse(text) : null; } catch (e) { j = null; }
     if (!j || typeof j !== 'object') { line.bad = text == null ? 'not UTF-8' : 'not JSON'; return line; }
     var kind = j.kind, amt = j.amount;
-    if (kind !== 'earn' && kind !== 'spend' && kind !== 'bridge') { line.bad = 'no kind earn|spend|bridge'; return line; }
+    if (kind !== 'earn' && kind !== 'spend' && kind !== 'bridge' && kind !== 'fund') { line.bad = 'no kind earn|spend|bridge|fund'; return line; }
     if (!(typeof amt === 'string' && /^\d+$/.test(amt)) && !(typeof amt === 'number' && Number.isSafeInteger(amt) && amt >= 0)) { line.bad = 'amount is not a whole number of smallest units'; return line; }
     line.kind = kind; line.amount = BigInt(amt);
     // The asset decides the unit: HBAR (asset "0.0.0" or absent) is tinybars; Base Sepolia USDC is 6-decimal units.
@@ -249,12 +249,14 @@
     return (neg ? '−' : '') + BigInt(whole).toLocaleString('en-US') + (frac ? '.' + frac : '') + ' ' + sym;
   }
   function amountOf(l) { return l.unit === 'hbar' ? hbar(l.amount) : l.unit === 'usdc' ? fixed(l.amount, 6, 'USDC') : l.amount.toString() + ' (' + short(l.asset) + ')'; }
-  // Totals per unit: earn and spend only. A bridge line moves the agent's own money between chains, so it is neither.
+  // Totals per unit: earn and spend only. A bridge line moves the agent's own money between chains, and a fund line is
+  // the owner topping the agent up from its allowance (src/allowance.ts): neither is revenue or cost.
   function ledgerTotals(lines) {
-    var t = { hbar: { earned: 0n, spent: 0n }, usdc: { earned: 0n, spent: 0n }, bridged: 0, raw: 0 };
+    var t = { hbar: { earned: 0n, spent: 0n }, usdc: { earned: 0n, spent: 0n }, bridged: 0, funded: 0n, raw: 0 };
     lines.forEach(function (l) {
       if (l.bad) return;
       if (l.kind === 'bridge') { t.bridged++; return; }
+      if (l.kind === 'fund') { if (l.unit === 'hbar') t.funded += l.amount; else t.raw++; return; }
       if (l.unit === 'raw') { t.raw++; return; }
       t[l.unit][l.kind === 'earn' ? 'earned' : 'spent'] += l.amount;
     });
@@ -504,6 +506,7 @@
       row(sum, 'earned', hbar(earned), 'ok'); row(sum, 'spent', hbar(spent)); row(sum, 'net', hbar(earned - spent), earned >= spent ? 'ok' : 'warn');
         var u = tot.usdc;
         if (u.earned || u.spent) { row(sum, 'earned (Base USDC)', fixed(u.earned, 6, 'USDC'), 'ok'); row(sum, 'spent (Base USDC)', fixed(u.spent, 6, 'USDC')); row(sum, 'net (Base USDC)', fixed(u.earned - u.spent, 6, 'USDC'), u.earned >= u.spent ? 'ok' : 'warn'); }
+        if (tot.funded) row(sum, 'funded by the owner', hbar(tot.funded) + ' drawn from the owner\'s allowance (not revenue)');
         if (tot.bridged) row(sum, 'bridge lines', tot.bridged + ' (own money moved between chains: not revenue, not cost)');
         if (tot.raw) row(sum, 'other assets', tot.raw + ' line' + (tot.raw === 1 ? '' : 's') + ' in an asset this page does not total', 'warn');
         box.appendChild(sum);
@@ -526,8 +529,8 @@
           if (l.raw) { td.appendChild(document.createElement('br')); td.appendChild(el('span', 'mono small dim', l.raw.length > 140 ? l.raw.slice(0, 140) + '…' : l.raw)); }
           tr.appendChild(td);
         } else {
-          tr.appendChild(el('td', l.kind === 'earn' ? 'ok' : null, l.kind + (l.rail === 'base' ? ' · Base' : '') + (l.resource === 'hedera:fees' ? ' · fees' : '')));
-          tr.appendChild(el('td', 'mono num', (l.kind === 'spend' ? '−' : l.kind === 'bridge' ? '⇄ ' : '+') + amountOf(l)));
+          tr.appendChild(el('td', l.kind === 'earn' ? 'ok' : null, l.kind + (l.rail === 'base' ? ' · Base' : '') + (l.resource === 'hedera:fees' ? ' · fees' : '') + (l.kind === 'fund' ? ' · owner allowance' : '')));
+          tr.appendChild(el('td', 'mono num', (l.kind === 'spend' ? '−' : l.kind === 'bridge' ? '⇄ ' : l.kind === 'fund' ? '⇢ ' : '+') + amountOf(l)));
           var cp = el('td', 'mono'); if (l.counterparty == null) cp.textContent = '—'; else if (isHederaId(l.counterparty) || isAddr(l.counterparty)) cp.appendChild(link(H.hashscan + '/account/' + l.counterparty, short(l.counterparty))); else cp.textContent = short(l.counterparty);
           tr.appendChild(cp);
           var tx = el('td', 'mono small'), tp = txPath(l.tx), B = net('base');
