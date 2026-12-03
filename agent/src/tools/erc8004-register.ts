@@ -1,12 +1,12 @@
 // erc8004-register.ts (tool): register agent-8004 in the ERC-8004 IdentityRegistry on Hedera testnet. New work, 2026-12-03.
 //
-//   node --import tsx agent/src/tools/erc8004-register.ts            # dry run: status, the file, the calldata, a gas estimate
-//   node --import tsx agent/src/tools/erc8004-register.ts --send     # through signerd (the only holder of the key):
+//   node --import tsx src/tools/erc8004-register.ts            # dry run: status, the file, the calldata, a gas estimate
+//   node --import tsx src/tools/erc8004-register.ts --send     # through signerd (the only holder of the key):
 //        1. POST /erc8004/register {agentURI}  -> agentId    (file without registrations: the id does not exist yet)
 //        2. POST /erc8004/set-uri  {agentId, agentURI}       (the same file, now naming its own registration)
 //      then writes agent/registration/agent-8004.json and hedera/deployments/296-erc8004.json, and adds both transactions to
 //      testnet/proof.json. Already registered: step 2 only, to bring the on-chain file up to date.
-// signerd must be running: vault/.venv/bin/python vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx agent/src/signerd.ts
+// signerd must be running: cd agent && ../vault/.venv/bin/python ../vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts
 // The same status and file are shown in the browser at www/register.html.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

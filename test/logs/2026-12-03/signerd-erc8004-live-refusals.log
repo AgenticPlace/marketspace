@@ -1,0 +1,6 @@
+# 2026-12-03 signerd ERC-8004 routes, live against Hedera testnet (signer started under the vault from agent/, then stopped)
+status: accountId 0.0.11711769, evm 0x8004…dc9f0, topic 0.0.11711903
+POST /erc8004/register {"agentURI":"https://evil.example/agent.json"} -> {"error":"erc8004: agentURI must be a data:application/json;base64 URI (the file on chain)"}
+POST /erc8004/set-uri {"agentId":"0",...} -> {"error":"erc8004: agentId 0 is owned by 0x350427992DC5cE57fAbAe5B12251e2354f64e976, not this agent"}
+register --send: not run (held for an explicit OK); nothing sent
+found: 'node --import tsx agent/src/...' fails from the repo root (ERR_MODULE_NOT_FOUND tsx); every command now runs from agent/

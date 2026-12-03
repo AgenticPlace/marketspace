@@ -1,7 +1,7 @@
 // sweep.ts: run the treasury decision once (keyless). New work, 2026-12-03.
 //
-//   AGENT_ADDRESS=0x8004... node --import tsx agent/src/tools/sweep.ts            decide and print (no signing)
-//   AGENT_ADDRESS=0x8004... node --import tsx agent/src/tools/sweep.ts --execute  ask signerd to swap, then log to HCS
+//   AGENT_ADDRESS=0x8004... node --import tsx src/tools/sweep.ts            decide and print (no signing)
+//   AGENT_ADDRESS=0x8004... node --import tsx src/tools/sweep.ts --execute  ask signerd to swap, then log to HCS
 //
 // Reads balances from the mirror node and a quote from QuoterV2; thresholds come from agent/sweep.json.
 import { readFileSync } from "node:fs";

@@ -1,6 +1,6 @@
 // bridge.ts (tool): decide whether to bridge Base USDC revenue to Hedera; keyless. New work, 2026-12-03.
-//   AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/bridge.ts             # decide and print, nothing signed
-//   AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/bridge.ts --execute   # ask signerd, then log to HCS
+//   AGENT_ADDRESS=0x8004… node --import tsx src/tools/bridge.ts             # decide and print, nothing signed
+//   AGENT_ADDRESS=0x8004… node --import tsx src/tools/bridge.ts --execute   # ask signerd, then log to HCS
 // signerd re-checks everything (src/bridge.ts inspectBridgeTxs + caps) before it signs.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

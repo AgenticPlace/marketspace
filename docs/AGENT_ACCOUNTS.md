@@ -85,7 +85,7 @@ hcli hbar allowance-revoke --spender 0.0.11711769 --owner <owner>               
 Then set `policy.json` → `allowance.owner` to the owner's `0.0.N` and restart `signerd`. Check what is left from
 the agent's side at any time:
 ```bash
-node --import tsx agent/src/tools/agent-account.ts status --owner 0.0.N     # allowance granted and left, from the mirror node
+cd agent && node --import tsx src/tools/agent-account.ts status --owner 0.0.N     # allowance granted and left, from the mirror node
 ```
 
 ### When the float still sits with the agent

@@ -20,11 +20,12 @@ An agent that earns by selling over x402 (HBAR on Hedera, or USDC on Base Sepoli
 | `vault/signd.py` | no (decrypts per request) | Provenance signatures on research notes. A buyer can verify who wrote what they paid for, and the note's sha256 is the THOT commitment in the ledger line |
 
 ## Run (Hedera testnet)
+Every `node --import tsx src/…` command in this file runs from `agent/`: `tsx` is installed in `agent/node_modules` and does not resolve from the repo root (found 2026-12-03).
 ```bash
 cd agent && pnpm install && cd ..
 vault/.venv/bin/python vault/signd.py &                                                     # provenance
-vault/.venv/bin/python vault/agentvault.py run-with-key --agent agent-8004 -- \
-  node --import tsx agent/src/signerd.ts &                                                  # keyed signer
+(cd agent && AGENT_ACCOUNT_ID=0.0.11711769 ../vault/.venv/bin/python ../vault/agentvault.py run-with-key --agent agent-8004 -- \
+  node --import tsx src/signerd.ts) &                                                 # keyed signer (tsx resolves only from agent/)
 curl --unix-socket bankon-vault/run/hedera-signerd.sock -X POST http://x/hcs/create-topic -d '{"memo":"agent-8004 books"}'   # once
 (cd agent && npx tsx src/server.ts)                                                          # the agent
 curl -i http://127.0.0.1:8402/signal                                                         # → 402 with terms
@@ -57,7 +58,7 @@ curl -X POST http://127.0.0.1:8403/buy -d '{"url":"https://<another agent>/data/
 ## The agent's account
 How the account was created and funded on testnet: [docs/HEDERA_DEPLOY.md §0.1](../docs/HEDERA_DEPLOY.md). How our method compares with Hedera Agent Accounts and hedera-skills: [docs/AGENT_ACCOUNTS.md](../docs/AGENT_ACCOUNTS.md).
 ```bash
-node --import tsx agent/src/tools/agent-account.ts status [0x… | 0.0.N] [--owner 0.0.M]   # read-only, from the mirror node
+node --import tsx src/tools/agent-account.ts status [0x… | 0.0.N] [--owner 0.0.M]   # read-only, from the mirror node
 ```
 agent-8004 is **0.0.11711769** (998.55 HBAR on testnet). Its account was completed by its first vault-signed transaction, the creation of its ledger topic **[0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903)** (2026-12-03).
 
@@ -84,7 +85,7 @@ Base USDC earnings reach Hedera through the drawbridge (D1(b)): USDC → PAI (Cr
 - **Services listed:** web, the A2A card, MCP, the ENS name, and the agent's wallets on Hedera and Base.
 - **`x402Support: true`.**
 - **`registrations`:** empty until `IdentityRegistry.register(agentURI)` on Hedera testnet (`0x8004A818…BD9e`) returns an agentId.
-- **Writing the file:** `PUBLIC_URL=https://<host> node --import tsx agent/src/tools/registration.ts` writes `agent/registration/agent-8004.json` and prints the agentURI as a base64 `data:` URI. That keeps the whole file on chain, so the registry entry doesn't depend on where the agent is hosted.
+- **Writing the file:** `PUBLIC_URL=https://<host> node --import tsx src/tools/registration.ts` writes `agent/registration/agent-8004.json` and prints the agentURI as a base64 `data:` URI. That keeps the whole file on chain, so the registry entry doesn't depend on where the agent is hosted.
 - **Placeholder host:** the committed file uses one until the agent is hosted (roadmap 2.1).
 
 ## Two payment rails
@@ -127,8 +128,8 @@ The agent earns USDC on Base (x402), turns it into PAI in the CreditWell, and br
 | Disabled until `defi.tokenIn` (hPAI's token id) is set | No swaps before hPAI exists |
 
 ```bash
-AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/sweep.ts             # decide and print, no signing
-AGENT_ADDRESS=0x8004… node --import tsx agent/src/tools/sweep.ts --execute   # ask signerd, then log to HCS
+AGENT_ADDRESS=0x8004… node --import tsx src/tools/sweep.ts             # decide and print, no signing
+AGENT_ADDRESS=0x8004… node --import tsx src/tools/sweep.ts --execute   # ask signerd, then log to HCS
 ```
 
 ### The pool (one time, operator: `src/tools/pool-setup.ts`)

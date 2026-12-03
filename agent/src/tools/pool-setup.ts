@@ -1,8 +1,8 @@
 // pool-setup.ts: create and seed the hPAI/WHBAR pool on SaucerSwap V2 testnet (operator, one time). New work, 2026-12-03.
 //
-//   dry run (default, no key):  node --import tsx agent/src/tools/pool-setup.ts --token 0.0.<hPAI> --hpai 5000000 [--simulate-from 0x..]
+//   dry run (default, no key):  node --import tsx src/tools/pool-setup.ts --token 0.0.<hPAI> --hpai 5000000 [--simulate-from 0x..]
 //   execute (signs, testnet):   vault/.venv/bin/python vault/agentvault.py run-with-key --agent agent-8004 -- \
-//                                 node --import tsx agent/src/tools/pool-setup.ts --token 0.0.<hPAI> --hpai 5000000 --execute
+//                                 node --import tsx src/tools/pool-setup.ts --token 0.0.<hPAI> --hpai 5000000 --execute
 //
 // What it does, each step skipped when already done:
 //   1. create: positionManager.multicall([createAndInitializePoolIfNecessary(token0, token1, 3000, seed), refundETH()])

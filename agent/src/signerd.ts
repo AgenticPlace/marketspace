@@ -1,6 +1,6 @@
 // signerd.ts: the agent's keyed Hedera signer. The ONLY process that holds the agent key.
 //
-//   vault/.venv/bin/python vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx agent/src/signerd.ts   (one process: plain `tsx` forks a child that would not inherit the key pipe)
+//   cd agent && ../vault/.venv/bin/python ../vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts   (one process: plain `tsx` forks a child that would not inherit the key pipe)
 //
 // The design is mindX AuthorAgent's: the agent that decides (agent/src/server.ts, or an LLM) never holds a key.
 // It asks this daemon over a Unix socket that only the owner can open (bankon-vault/run/hedera-signerd.sock, 0600).

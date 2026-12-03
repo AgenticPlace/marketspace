@@ -1,5 +1,5 @@
 // registration.ts (tool): write the agent's ERC-8004 registration file and print its agentURI. No key, nothing sent.
-//   PUBLIC_URL=https://<host> [AGENT_ID=<n>] [HEDERA_ACCOUNT=0.0.N] node --import tsx agent/src/tools/registration.ts
+//   PUBLIC_URL=https://<host> [AGENT_ID=<n>] [HEDERA_ACCOUNT=0.0.N] node --import tsx src/tools/registration.ts
 // Then (operator, 🔒): IdentityRegistry.register(agentURI) on Hedera testnet; re-run with AGENT_ID to add the
 // registration entry, and setAgentURI(agentId, <new uri>).
 import { readFileSync, writeFileSync } from "node:fs";

@@ -127,10 +127,10 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
   <h2>Register agent-8004</h2>
   <p class="why"><strong>Why there is no button here.</strong> agent-8004 owns its identity, so its own key has to sign. That key lives only in <code>signerd</code>, under the BANKON vault, on the operator's machine. A web page must never ask for it, so this page shows the command instead.</p>
   <ol class="steps">
-    <li>Start the signer under the vault (the operator's machine): <code>vault/.venv/bin/python vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx agent/src/signerd.ts</code></li>
-    <li>Dry run: status, the file, the calldata and a gas estimate. Nothing is sent: <code>node --import tsx agent/src/tools/erc8004-register.ts</code></li>
+    <li>Start the signer under the vault (the operator's machine): <code>cd agent &amp;&amp; AGENT_ACCOUNT_ID=0.0.11711769 ../vault/.venv/bin/python ../vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts</code></li>
+    <li>Dry run, from <code>agent/</code>: status, the file, the calldata and a gas estimate. Nothing is sent: <code>cd agent &amp;&amp; node --import tsx src/tools/erc8004-register.ts</code></li>
     <li>Send it. The tool asks signerd to <code>register(agentURI)</code>, reads the new agentId from the <code>Registered</code> event, then calls <code>setAgentURI</code> so the on-chain file names its own registration. Both transactions go into <a href="../docs/TESTNET_PROOF.md">the proof map</a>:
-      <pre><code id="cmd">node --import tsx agent/src/tools/erc8004-register.ts --send</code></pre>
+      <pre><code id="cmd">cd agent &amp;&amp; node --import tsx src/tools/erc8004-register.ts --send</code></pre>
       <button id="copy-cmd" class="tag" type="button">copy</button></li>
   </ol>
   <div class="mute">signerd refuses, before anything is signed:

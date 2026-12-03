@@ -1,5 +1,5 @@
 // agent-account.ts: read an agent's Hedera account back from the mirror node. Keyless, read-only. New work, 2026-12-03.
-//   node --import tsx agent/src/tools/agent-account.ts status [0x… | 0.0.N] [--owner 0.0.M]
+//   node --import tsx src/tools/agent-account.ts status [0x… | 0.0.N] [--owner 0.0.M]
 // Reports: account id, hollow or complete (docs: a hollow account has no key until its first transaction paid by it
 // and signed with its ECDSA key, llms-full.txt:602 and :634-640), key type, balance, EVM alias, token associations,
 // and, given --owner, the HBAR allowance that owner grants the agent (docs/AGENT_ACCOUNTS.md §4).
