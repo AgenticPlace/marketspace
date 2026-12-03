@@ -1,0 +1,18 @@
+PASS  socket is owner-only (0600)
+PASS  status reports the agent account
+PASS  in-policy payment signed (0.25 HBAR to 0.0.6006)
+PASS  over the per-payment cap: refused
+PASS  paying itself: refused
+PASS  mainnet terms: refused
+PASS  daily cap (5 HBAR) stops a burst of payments
+PASS  status reports the Base rail and its caps
+PASS  Base: in-policy USDC payment signed as EIP-3009 from the agent
+PASS  Base: over the per-payment cap: refused
+PASS  Base: paying itself: refused
+PASS  Base: another token: refused
+PASS  Base: a Permit2 signature request: refused
+PASS  bridge: refused while policy.bridge is disabled (no deployed addresses)
+PASS  ledger write without a configured topic: refused
+PASS  unknown route: 404
+PASS  the key appears nowhere in daemon output or state
+PASS  key not in the daemon's environment

@@ -30,5 +30,26 @@
     "maxInPerDay": "20000000",
     "maxSlippageBps": 100,
     "maxDeadlineSec": 300
+  },
+  "bridge": {
+    "_comment": "Base USDC revenue -> PAI (CreditWell) -> DrawbridgeV2.raise -> hPAI to the agent on Hedera, enforced inside signerd (src/bridge.ts). Off until enabled AND the deployed well/drawbridge addresses are filled in (the predicted Create3d addresses are below; confirm with cast code after the Base deploy). USDC units (6 dp). maxNativeWei caps the LayerZero fee + toll sent; raise() refunds the excess. lzReceiveGas: destination mint + ACK, calibrate on Hedera.",
+    "enabled": false,
+    "chainId": 84532,
+    "rpc": "https://sepolia.base.org",
+    "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "well": "",
+    "drawbridge": "",
+    "_predicted": {
+      "well": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
+      "drawbridge": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39"
+    },
+    "dstEid": 40285,
+    "thresholdUsdc": "5000000",
+    "keepUsdc": "0",
+    "minCrossingUsdc": "1000000",
+    "maxPerCrossingUsdc": "20000000",
+    "maxPerDayUsdc": "50000000",
+    "maxNativeWei": "20000000000000000",
+    "lzReceiveGas": "1000000"
   }
 }

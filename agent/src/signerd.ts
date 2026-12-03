@@ -11,6 +11,8 @@
 //   POST /x402/pay   {paymentRequired}  -> {paymentSignature}   (base64 header values, x402 v2)
 //   POST /hcs/submit {line}             -> {transactionId, sequence} on the configured ledger topic (JSON line <= 1 KB)
 //   POST /hcs/create-topic {memo}       -> {topicId}  only if no topic is configured yet; written to agent/state/topic.json
+//   POST /bridge/raise {amountUsdc}   -> Base USDC -> PAI -> DrawbridgeV2.raise to the agent on Hedera, within policy.bridge
+//                                          (2026-12-03): approve exactly, deposit, raise; all three decoded first
 //   POST /defi/swap  {amountIn}         -> hPAI -> HBAR on SaucerSwap V2 within policy.defi (2026-12-03): signerd quotes
 //                                          for itself, sets the floor, checks the exact bytes, approves exactly amountIn
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -22,6 +24,9 @@ import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from "@x402
 import { ExactHederaScheme } from "@x402/hedera/exact/client";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { privateKeyToAccount } from "viem/accounts";
+import { createPublicClient, createWalletClient, getAddress, http, keccak256, parseAbi, toBytes } from "viem";
+import { baseSepolia } from "viem/chains";
+import { bridgePolicyFrom, buildBridgeTxs, inspectBridgeTxs } from "./bridge.js";
 import {
     AccountAllowanceApproveTransaction,
     AccountId,
@@ -112,6 +117,18 @@ if (base) {
     );
     x402.register(base.network, new ExactEvmScheme(evmSigner));
 }
+// Bridge (policy.bridge): off unless enabled and the deployed addresses are filled in (after the Base deploy).
+const bcfg = cfg.bridge;
+const bridgeOn = !!(bcfg?.enabled && bcfg.well && bcfg.drawbridge);
+const bridgePolicy = bridgeOn ? bridgePolicyFrom(bcfg) : undefined;
+const bridgeSpend = bridgeOn
+    ? new SpendPolicy(
+          { network: `eip155:${bcfg.chainId}`, assets: [bcfg.usdc.toLowerCase()], maxPerPayment: BigInt(bcfg.maxPerCrossingUsdc), maxPerDay: BigInt(bcfg.maxPerDayUsdc) },
+          join(STATE, "bridge.jsonl"),
+      )
+    : undefined;
+const LANES_ABI = parseAbi(["function lanes(uint32) view returns (bytes32 peer, uint64 activatesAt, bool active, bool frozen)"]);
+const GATE_OPENED = keccak256(toBytes("GateOpened(bytes32,address,uint32,address,uint256)"));
 const hedera = (cfg.network === "hedera:mainnet" ? Client.forMainnet() : Client.forTestnet()).setOperator(
     AccountId.fromString(accountId),
     key,
@@ -133,7 +150,7 @@ const srv = createServer(async (req, res) => {
     try {
         if (req.method === "GET" && req.url === "/status") {
             return send(res, 200, {
-                accountId, evm, network: cfg.network, topicId, base: basePolicy ? { network: base.network, spent24h: basePolicy.spentLast24h(base.assets[0].toLowerCase()).toString(), maxPerPayment: base.maxPerPayment, maxPerDay: base.maxPerDay } : undefined,
+                accountId, evm, network: cfg.network, topicId, bridge: bridgeSpend ? { dstEid: bridgePolicy!.dstEid, bridged24h: bridgeSpend.spentLast24h(bcfg.usdc.toLowerCase()).toString(), maxPerCrossingUsdc: bcfg.maxPerCrossingUsdc, maxPerDayUsdc: bcfg.maxPerDayUsdc } : undefined, base: basePolicy ? { network: base.network, spent24h: basePolicy.spentLast24h(base.assets[0].toLowerCase()).toString(), maxPerPayment: base.maxPerPayment, maxPerDay: base.maxPerDay } : undefined,
                 spent24h: policy.spentLast24h("0.0.0").toString(),
                 maxPerPayment: cfg.maxPerPayment, maxPerDay: cfg.maxPerDay,
             });
@@ -145,6 +162,33 @@ const srv = createServer(async (req, res) => {
             const payload = await x402.createPaymentPayload(pr); // the guarded signer enforces policy inside
             const a = payload.accepted; // the rail the client chose, as signed: the buyer books this, not accepts[0]
             return send(res, 200, { paymentSignature: encodePaymentSignatureHeader(payload), accepted: { network: a.network, asset: a.asset, amount: a.amount, payTo: a.payTo } });
+        }
+        if (req.url === "/bridge/raise") {
+            if (!bridgePolicy || !bridgeSpend) return send(res, 409, { error: "bridge disabled: set policy.bridge.enabled and the deployed well/drawbridge addresses" });
+            if (Number(bcfg.chainId) !== baseSepolia.id) return send(res, 409, { error: `bridge: only Base Sepolia (${baseSepolia.id}) is wired` });
+            const amount = BigInt(String(b.amountUsdc ?? "0"));
+            const asset = bcfg.usdc.toLowerCase();
+            const spent = bridgeSpend.spentLast24h(asset);
+            const txs = buildBridgeTxs(bridgePolicy, evm, amount);
+            inspectBridgeTxs(txs, bridgePolicy, evm, amount, spent); // throws with the reason: nothing is signed
+            bridgeSpend.check({ network: `eip155:${bcfg.chainId}`, asset, amount: amount.toString(), payTo: bridgePolicy.drawbridge.toLowerCase() });
+            const account = privateKeyToAccount(`0x${key.toStringRaw()}`);
+            const pub = createPublicClient({ chain: baseSepolia, transport: http(bcfg.rpc) });
+            const lane = await pub.readContract({ address: getAddress(bridgePolicy.drawbridge), abi: LANES_ABI, functionName: "lanes", args: [bridgePolicy.dstEid] });
+            if (!lane[2] || lane[3]) return send(res, 409, { error: `bridge: lane to ${bridgePolicy.dstEid} is not active (or frozen)` });
+            const wallet = createWalletClient({ account, chain: baseSepolia, transport: http(bcfg.rpc) });
+            bridgeSpend.record({ ts: Date.now(), amount: amount.toString(), asset, payTo: bridgePolicy.drawbridge.toLowerCase(), url: "bridge" }); // reserve before sending
+            const hashes: string[] = [];
+            let crossingId: string | undefined;
+            for (const tx of txs) {
+                const h = await wallet.sendTransaction({ to: tx.to, data: tx.data, value: tx.value });
+                const rc = await pub.waitForTransactionReceipt({ hash: h });
+                if (rc.status !== "success") return send(res, 502, { error: `bridge step ${hashes.length + 1} reverted`, hashes: [...hashes, h], note: "PAI deposited but not raised stays with the agent and is redeemable at the CreditWell" });
+                hashes.push(h);
+                crossingId = rc.logs.find((l) => l.address.toLowerCase() === bridgePolicy.drawbridge.toLowerCase() && l.topics[0] === GATE_OPENED)?.topics[1] ?? crossingId;
+            }
+            console.log(`bridged ${amount} USDC units -> ${bridgePolicy.dstEid} (${crossingId})`);
+            return send(res, 200, { amountUsdc: amount.toString(), dstEid: bridgePolicy.dstEid, crossingId, hashes });
         }
         if (req.url === "/hcs/submit") {
             if (!topicId) return send(res, 409, { error: "no ledger topic configured" });

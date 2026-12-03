@@ -46,7 +46,8 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 4. ~~ERC-8004 registration file, deploy-independent config rows~~ done (1.3).
 5. ~~README "Decision logic" and "Economic model" drafts~~ done; the live ledger table is added at 2.1.
 6. ~~Inference cost line and adaptive price~~ done (2.4).
-7. **Next without approval:** the signerd bridge policy (3.3), the `/markets/` crossings view (3.3).
+7. ~~The signerd bridge policy~~ done (3.3).
+8. **Next without approval:** the `/markets/` crossings view (3.3).
 
 ---
 
@@ -187,7 +188,7 @@ Open:
 - [ ] 🔒 Deploy on Base Sepolia, Hedera testnet (hPAI + `init()`) and 0G Galileo; activate the lanes (C→OP). **Proof:** `cast code` at the predicted addresses, `lanes` = 2 per chain
 - [ ] 🔒 One crossing per lane: Base → Hedera with value (PAI → hPAI), and 0G ↔ Hedera message only (a THOT commitment) (C→OP). **Proof:** LayerZero Scan links plus HCS `bridge` lines
 - [ ] Prove on Hedera itself what the mock can't: the HTS creation fee, whether excess HBAR is refunded, and the code for minting past int64.max (C, from the deploy receipts)
-- [ ] The treasury policy in signerd bridges Base revenue above a threshold, under a daily bridge cap (C)
+- [x] The treasury policy in signerd bridges Base revenue above a threshold (5 USDC), at most 20 USDC per crossing and 50 per day. signerd decodes all three transactions before it signs: an exact approve to the CreditWell, a deposit to the agent, and `raise` to eid 40285 paying the agent itself, with value ≤ maxNativeWei. Off until the Base deploy fills in the addresses (C). **Proof:** `agent/test/bridge.test.ts` (14 tampered fields refused), calldata byte-equal to `cast calldata` and to the compiled selectors, signerd 18/18
 - [ ] `/markets/` shows crossings as OPEN or CLOSED (C)
 - Later, after the event: a LockRelease adapter, a v1 payload with a `bytes32` recipient, and per-chain fee units
 

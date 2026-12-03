@@ -46,6 +46,7 @@ C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 250001 $SELLER $USDC
 C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 1000 $ME $USDC)\"}" | grep -q "denied" && ok PASS "Base: paying itself: refused" || ok FAIL "base self-payment"
 C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 1000 $SELLER 0x0000000000000000000000000000000000000bad)\"}" | grep -q "not allowed" && ok PASS "Base: another token: refused" || ok FAIL "base other asset"
 C -X POST http://x/x402/pay -d "{\"paymentRequired\":\"$(pb 1000 $SELLER $USDC '{"assetTransferMethod":"permit2"}')\"}" | grep -q "refusing to sign PermitWitnessTransferFrom" && ok PASS "Base: a Permit2 signature request: refused" || ok FAIL "base permit2"
+C -X POST http://x/bridge/raise -d '{"amountUsdc":"1000000"}' | grep -q "bridge disabled" && ok PASS "bridge: refused while policy.bridge is disabled (no deployed addresses)" || ok FAIL "bridge disabled"
 C -X POST http://x/hcs/submit -d '{"line":{"kind":"earn"}}' | grep -q "no ledger topic" && ok PASS "ledger write without a configured topic: refused" || ok FAIL "hcs submit"
 C -X POST http://x/nope -d '{}' | grep -q "not found" && ok PASS "unknown route: 404" || ok FAIL "unknown route"
 grep -rqi -- "$K" "$W/out.txt" "$W/state" && ok FAIL "the key appears in daemon output or state" || ok PASS "the key appears nowhere in daemon output or state"
