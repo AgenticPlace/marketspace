@@ -107,3 +107,4 @@ python3 -I hedera/agentmint.py bind --broadcast   # after the ERC-8004 agentId e
 - **Guards:** the limits and the 296-only check come from `agentdeploy.json` and `agentdeploy.py`. The tool refuses a second mint.
 - **Records:** the receipt goes to `hedera/deployments/296-agent-inft.json`, and each tx and the TBA go into `testnet/proof.json`.
 - **Dry run:** `test/logs/2026-12-03/agentmint-dryrun.log`.
+- **Fork rehearsal:** `test/run/agentmint-fork.sh` runs with `AGENTMINT_FORK=1`, against a local RPC only. The agent is impersonated, so no key is loaded and no chain-296 transaction is signed. Anvil has no tinybar conversion, so fees are in wei there. Result 15/15, in `agentmint-fork.log`.

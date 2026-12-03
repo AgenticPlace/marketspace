@@ -158,6 +158,8 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `testnet-proof.log` | `docs/review/testnet_proof.py` after the broadcast, now also checking Sourcify status | 40 entries: 38 ✅, 2 ⏳, 0 ❌; 6 contracts verified on Sourcify |
 | `www-register-tests.log` | `agent/test/www-register.test.ts`: `www/register.js` against `agent/src` (file, calldata, agentId, lookup) and the signerd ERC-8004 guards | 7/7 |
 | `erc8004-register-dryrun.log` | `agent/src/tools/erc8004-register.ts` dry run against the live registry; the page loaded in Chrome | Registry 2.0.0; agent-8004 not registered; 1,537-byte URI, 1,435,811 gas; page: no console errors |
+| `agentmint-fork.log` | `test/run/agentmint-fork.sh`: the full `agentmint.py --broadcast` on an anvil fork of 296, agent impersonated (no key): mint, release, TBA, fee to bankon.eth, ERC-8004 register, bind, guards | 15/15 |
+| `ens-parent-simulate-funded.log` | `agentens.sh parent --mint-mock --simulate` from agent-8004 after funding | steps 1–5 ok; 6 reverts until the commit is mined (designed) |
 | `agentmint-dryrun.log` | `hedera/agentmint.py status` + `mint` dry run against live 296: fee quote, simulation (agency #1, token #1), 810,945 gas | nothing signed |
 | `agent-server-live.log` | `test/run/agent-server-live.sh`: the real server against the live mirror and facilitators, read-only stand-in signer | 8/8; nothing signed or booked |
 | `signerd-erc8004-live-refusals.log` | signerd's ERC-8004 routes, live under the vault: a forged URI and someone else's agentId | Both refused before signing; the real register held for an explicit OK |

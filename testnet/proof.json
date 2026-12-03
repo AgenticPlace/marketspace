@@ -11,6 +11,11 @@
     "base-sepolia": {
       "rpc": "https://base-sepolia-rpc.publicnode.com",
       "explorer": "https://sepolia.basescan.org"
+    },
+    "sepolia": {
+      "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+      "explorer": "https://sepolia.etherscan.io",
+      "chainId": 11155111
     }
   },
   "accounts": [
@@ -239,6 +244,17 @@
       "what": "Agency renounceRole: role renounced by the deployer; EVM 0x255bc252\u2026",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d",
+      "what": "bankon.eth funds agent-8004 with 1 Sepolia ETH (the ENS operator on testnet), 2026-12-03, signed by the operator",
+      "expect": {
+        "from": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+        "to": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "value": "1000000000000000000"
+      },
+      "evidence": "test/logs/2026-12-03/ens-parent-simulate-funded.log"
     }
   ],
   "contracts": [

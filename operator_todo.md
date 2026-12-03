@@ -48,6 +48,7 @@ Key addresses
 - **Who:** Claude on your OK ("mint agent-8004's iNFT"), or you.
 - **No bankon.eth signature is needed.** `Agency.createAgency` has no role check (`contracts/inft4/src/Agency.sol:166`). Agency holds MINTER_ROLE. The φ fee of 3,236,066 tinybar goes to bankon.eth.
 - **Dry run already passes:** it simulates agency #1 and token #1, at 810,945 gas. See `test/logs/2026-12-03/agentmint-dryrun.log`.
+- **Fork rehearsal passes 15/15:** the whole broadcast ran on a fork of 296 with the agent impersonated. The TBA lands at `0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459`. See `test/logs/2026-12-03/agentmint-fork.log`.
 - **Commands:**
   ```sh
   python3 -I hedera/agentmint.py status
@@ -70,7 +71,7 @@ Key addresses
 
 | # | What | To | Link | Unlocks |
 |---|---|---|---|---|
-| B1 | Sepolia ETH (≈ 0.05) | agent-8004 `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | [ethglobal.com/faucet](https://ethglobal.com/faucet) | ENS (C) |
+| B1 | ✅ **done**: 1 ETH from bankon.eth, [tx 0x0f13…db6d](https://sepolia.etherscan.io/tx/0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d) · Sepolia ETH (≈ 0.05) | agent-8004 `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | [ethglobal.com/faucet](https://ethglobal.com/faucet) | ENS (C) |
 | B2 | Base Sepolia ETH + Circle testnet USDC | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0`, and a second test account for the self-test buy | [ethglobal.com/faucet](https://ethglobal.com/faucet) · [faucet.circle.com](https://faucet.circle.com) | Base USDC rail self-test, bridge, hook |
 | B3 | 0G Galileo gas | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | 0G testnet faucet (check the 0G docs) | bridge branch (E) |
 | B4 | More testnet HBAR if it drops below ~400 | `0.0.11711769` | [portal.hedera.com/faucet](https://portal.hedera.com/faucet) · [docs](https://docs.hedera.com/learn/getting-started/testnet-faucet) | hPAI + SaucerSwap pool (~350 HBAR planned) |
@@ -78,7 +79,7 @@ Key addresses
 - **Balance now:** 974.83 HBAR. That covers A, D and F.
 - **Second testnet account** (for the self-test buy, roadmap 2.1): creating it needs your OK, or create it yourself at [portal.hedera.com](https://portal.hedera.com/register).
 
-## C. ENS on Sepolia (needs B1)
+## C. ENS on Sepolia (B1 done: agent-8004 holds 1 Sepolia ETH; steps 1–5 of `parent` simulate ok)
 - **Operator on Sepolia:** agent-8004 (testnet: its own key).
 - **Cost:** registration is 8.000021 MockUSDC, which the tool mints, plus gas.
 - **Docs:** [ens/PLAN.md](ens/PLAN.md) · [ens/README.md](ens/README.md).

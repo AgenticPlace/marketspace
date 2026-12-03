@@ -10,4 +10,3 @@ fee           quote 3,236,066 tinybar (0.032361 HBAR); sending 2x, the rest is r
 simulate      createAgency -> agencyId, tokenIds = 1 [1]
 estimate      createAgency 810,945 gas, at most 1.5325 HBAR incl. the value sent; then release, createAccount (and bind) ~0.1–0.5 HBAR each
 dry run       nothing signed. Add --broadcast to mint, release, open the account (and bind if registered).
-predicted TBA of iNFT #1 (registry read-back at deploy): 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459

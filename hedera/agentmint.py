@@ -23,7 +23,7 @@ metadataRoot are keccak256 of the agent's ERC-8004 registration file, so the tok
 IdentityRegistry holds. Limits come from hedera/agentdeploy.json (per-step HBAR, balance floor); Hedera testnet only.
 Receipt: hedera/deployments/296-agent-inft.json; every transaction and the account go into testnet/proof.json.
 """
-import json, sys, time
+import contextlib, json, os, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -37,6 +37,19 @@ ERC8004 = ROOT / "hedera" / "deployments" / "296-erc8004.json"
 OUT = ROOT / "hedera" / "deployments" / "296-agent-inft.json"
 HOST = "https://agents.agenticplace.pythai.net"
 TINYBAR_WEI = 10**10  # msg.value: weibar on the RPC wire, tinybar inside the EVM (docs/HEDERA_DEPLOY.md, the unit trap)
+FEE_PER_HBAR = 10**8  # Agency.quote() answers in tinybar on Hedera
+
+# Fork rehearsal (test/run/agentmint-fork.sh): AGENTMINT_FORK=1 against a LOCAL anvil fork of 296 only. The agent is
+# impersonated (cast send --unlocked): no key is loaded and no chain-296 transaction is ever signed. Anvil is plain EVM,
+# so there is no weibar/tinybar conversion: quote() answers in wei and msg.value is sent as is. Receipts go to
+# AGENTDEPLOY_OUT (agentdeploy redirects proof.json there too), never into the repo.
+FORK = os.environ.get("AGENTMINT_FORK") == "1"
+if FORK:
+    if not AD.RPC.startswith(("http://127.0.0.1:", "http://localhost:")) or not os.environ.get("AGENTDEPLOY_OUT"):
+        AD.die("AGENTMINT_FORK=1 needs HEDERA_RPC_URL on 127.0.0.1 and AGENTDEPLOY_OUT")
+    TINYBAR_WEI, FEE_PER_HBAR = 1, 10**18
+    _o = Path(os.environ["AGENTDEPLOY_OUT"])
+    OUT, ERC8004 = _o / "296-agent-inft.json", Path(os.environ.get("AGENTMINT_ERC8004", _o / "296-erc8004.json"))
 
 PARAMS_T = "(address,address,address,string)"
 SPEC_T = "(bytes32,string,bytes32,uint256,uint8,string,bool,bytes32,bytes,bool)"
@@ -56,7 +69,7 @@ def cast_call(to, sig, *args, frm=None, value=None):
 
 def spec(me):
     if not REG_FILE.exists():
-        AD.die(f"missing {REG_FILE.relative_to(ROOT)}: run `cd agent && node --import tsx src/tools/registration.ts` first")
+        AD.die(f"missing {AD._rel(REG_FILE)}: run `cd agent && node --import tsx src/tools/registration.ts` first")
     raw = REG_FILE.read_bytes()
     root = AD.keccak_hex("0x" + raw.hex())
     meta = AD.keccak_hex("0x" + (b"agent-8004/metadata/" + raw).hex())
@@ -69,7 +82,7 @@ def spec(me):
 def quote_tinybar():
     gp = int(AD.rpc("eth_gasPrice", []), 16)
     out = AD.sh(["cast", "call", AGENCY, "quote(uint256,address)(uint256,uint256,uint256,uint256)", "1", "0x" + "0" * 40,
-                 "--gas-price", str(gp), "--rpc-url", AD.RPC]).split("\n")
+                 "--gas-price", str(gp), "--from", AD.agent_address(), "--rpc-url", AD.RPC]).split("\n")
     return int(out[3].split()[0])
 
 
@@ -92,15 +105,18 @@ def cmd_status(_a):
 
 
 def send(to, sig, *args, value=None, pw=None, label=""):
-    ks = AD.VAULT / "keystore" / AD.SIGNER
-    cmd = ["cast", "send", to, sig, *args, "--keystore", str(ks), "--password-file", pw, "--rpc-url", AD.RPC, "--json"]
+    if FORK:
+        cmd = ["cast", "send", to, sig, *args, "--unlocked", "--from", AD.agent_address(), "--rpc-url", AD.RPC, "--json"]
+    else:
+        ks = AD.VAULT / "keystore" / AD.SIGNER
+        cmd = ["cast", "send", to, sig, *args, "--keystore", str(ks), "--password-file", pw, "--rpc-url", AD.RPC, "--json"]
     if value:
         cmd += ["--value", str(value)]
     out = json.loads(AD.sh(cmd))
     if out.get("status") not in ("0x1", 1, "1"):
         AD.die(f"{label}: {out.get('transactionHash')} reverted")
-    tid, _ = AD.mirror_tx_id(out["transactionHash"])
-    print(f"sent          {label}: {out['transactionHash']} = {tid}; {int(out['gasUsed'], 16):,} gas")
+    tid = None if FORK else AD.mirror_tx_id(out["transactionHash"])[0]  # a fork tx never reaches the mirror
+    print(f"sent          {label}: {out['transactionHash']} = {tid or 'no Hedera id (fork)'}; {int(out['gasUsed'], 16):,} gas")
     return out, tid
 
 
@@ -116,19 +132,19 @@ def cmd_mint(a):
     AD.guard_chain()
     me = AD.agent_address()
     if OUT.exists():
-        AD.die(f"already minted: {OUT.relative_to(ROOT)} (one agent token for agent-8004)")
+        AD.die(f"already minted: {AD._rel(OUT)} (one agent token for agent-8004)")
     params, agents, root = spec(me)
     if cast_call(INFT, "paused()(bool)") != "false" or cast_call(AGENCY, "paused()(bool)") != "false":
         AD.die("iNFT_7857 or Agency is paused")
     q = quote_tinybar()
     value = 2 * q * TINYBAR_WEI
     print(f"spec          OPEN agent; contentRoot {root} (keccak of agent/registration/agent-8004.json); dimensions 1024; tokenURI {HOST}/.well-known/agent-registration.json")
-    print(f"fee           quote {q:,} tinybar ({q / 1e8:.6f} HBAR); sending 2x, the rest is refunded")
+    print(f"fee           quote {q:,} {'wei (fork)' if FORK else 'tinybar'} ({q / FEE_PER_HBAR:.6f} HBAR); sending 2x, the rest is refunded")
     sim = cast_call(AGENCY, f"{CREATE_SIG}(uint256,uint256[])", params, agents, frm=me, value=value)
     print(f"simulate      createAgency -> agencyId, tokenIds = {sim.replace(chr(10), ' ')}")
     gas = int(AD.sh(["cast", "estimate", AGENCY, CREATE_SIG, params, agents, "--from", me, "--value", str(value), "--rpc-url", AD.RPC]))
     price = int(AD.rpc("eth_gasPrice", []), 16)
-    cost = gas * price / AD.WEIBAR_PER_HBAR + 2 * q / 1e8
+    cost = gas * price / AD.WEIBAR_PER_HBAR + 2 * q / FEE_PER_HBAR
     bal = AD.balance_weibar(me) / AD.WEIBAR_PER_HBAR
     print(f"estimate      createAgency {gas:,} gas, at most {cost:.4f} HBAR incl. the value sent; then release, createAccount (and bind) ~0.1–0.5 HBAR each")
     if gas > min(L["maxGasPerDeploy"], AD.HEDERA_GAS_CAP) or cost > L["maxHbarPerDeploy"] or bal - cost - 2 < L["balanceFloorHbar"]:
@@ -138,7 +154,7 @@ def cmd_mint(a):
         return
     rec = {"chainId": 296, "agent": me, "iNFT_7857": INFT, "Agency": AGENCY, "contentRoot": root, "txs": []}
     proof = json.loads(AD.PROOF.read_text())
-    with AD.VaultPassword() as pw:
+    with (contextlib.nullcontext(None) if FORK else AD.VaultPassword()) as pw:
         out, tid = send(AGENCY, CREATE_SIG, params, agents, value=value, pw=pw, label="createAgency")
         agency_id = topic_val(out["logs"], TOPIC_AGENCY, 1, AGENCY)
         token_id = topic_val(out["logs"], TOPIC_OPEN, 1, INFT)
@@ -163,7 +179,7 @@ def cmd_mint(a):
     proof["contracts"].append({"network": "hedera-testnet", "address": tba, "name": f"agent-8004 TBA (iNFT_7857 #{token_id})", "owner": "ours", "status": "deployed",
                                "role": "agent-8004's ERC-6551 token-bound account (iNFTAccount proxy); ENSIP-28 account", "deployTx": rec["txs"][2]["hederaTxId"], "evidence": "hedera/deployments/296-agent-inft.json"})
     AD.PROOF.write_text(json.dumps(proof, indent=2) + "\n")
-    print(f"receipt       {OUT.relative_to(ROOT)}; testnet/proof.json updated")
+    print(f"receipt       {AD._rel(OUT)}; {AD._rel(AD.PROOF)} updated")
     if ERC8004.exists():
         cmd_bind(a)
 
@@ -180,7 +196,7 @@ def cmd_bind(a):
     if not a.broadcast:
         print("dry run       nothing signed. Add --broadcast.")
         return
-    with AD.VaultPassword() as pw:
+    with (contextlib.nullcontext(None) if FORK else AD.VaultPassword()) as pw:
         out, tid = send(INFT, "bindAgentId(uint256,string)", str(rec["tokenId"]), agent_id, pw=pw, label="bindAgentId")
     rec["boundAgentId"] = agent_id
     rec["txs"].append({"call": "bindAgentId", "evmHash": out["transactionHash"], "hederaTxId": tid})

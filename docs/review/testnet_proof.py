@@ -57,7 +57,19 @@ def check_topic(e, net):
     return ok, f"admin key {'none' if t.get('admin_key') is None else 'SET'}; submit key {sk}; {n} message(s)", f"{net['explorer']}/topic/{e['id']}"
 
 
+def check_evm_tx(e, net):  # an EVM chain with no mirror node: the receipt, and from/to/value from the tx itself
+    r = rpc(net["rpc"], "eth_getTransactionReceipt", [e["id"]])
+    t = rpc(net["rpc"], "eth_getTransactionByHash", [e["id"]])
+    x = e["expect"]
+    ok = bool(r) and r["status"] == "0x1" and all(str(t[k]).lower() == str(x[k]).lower() for k in ("from", "to") if k in x) \
+        and ("value" not in x or int(t["value"], 16) == int(x["value"]))
+    detail = f"status {r['status'] if r else 'none'}, block {int(r['blockNumber'], 16) if r else '?'}, {int(t['value'], 16) / 1e18:g} ETH {t['from'][:8]}… → {t['to'][:8]}…" if t else "not found"
+    return ok, detail, f"{net['explorer']}/tx/{e['id']}"
+
+
 def check_tx(e, net):
+    if "mirror" not in net:
+        return check_evm_tx(e, net)
     txs = get(f"{net['mirror']}/transactions/{mirror_tx_id(e['id'])}")["transactions"]
     main = [t for t in txs if t["name"] == e["expect"]]
     ok = bool(main) and all(t["result"] == "SUCCESS" for t in txs)

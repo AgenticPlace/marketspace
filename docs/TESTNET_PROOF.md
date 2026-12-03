@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).
-Last checked: **2026-12-03 20:53 UTC**. All entries agree with the chain.
+Last checked: **2026-12-03 21:48 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -50,6 +50,7 @@ Last checked: **2026-12-03 20:53 UTC**. All entries agree with the chain.
 | [`0.0.7314364@1796330068.976164312`](https://hashscan.io/testnet/transaction/1796330072.372741104) | Agency grantRole: role to bankon.eth; EVM 0x2ee4d762… | ETHEREUMTRANSACTION SUCCESS; fee 0.08611733 HBAR | ✅ verified | `hedera/deployments/296.json` |
 | [`0.0.7314364@1796330070.627910942`](https://hashscan.io/testnet/transaction/1796330076.910163104) | Agency renounceRole: role renounced by the deployer; EVM 0x7daeff7c… | ETHEREUMTRANSACTION SUCCESS; fee 0.04231253 HBAR | ✅ verified | `hedera/deployments/296.json` |
 | [`0.0.7314364@1796330076.186746515`](https://hashscan.io/testnet/transaction/1796330081.305909104) | Agency renounceRole: role renounced by the deployer; EVM 0x255bc252… | ETHEREUMTRANSACTION SUCCESS; fee 0.04168385 HBAR | ✅ verified | `hedera/deployments/296.json` |
+| [`0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d`](https://sepolia.etherscan.io/tx/0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d) | bankon.eth funds agent-8004 with 1 Sepolia ETH (the ENS operator on testnet), 2026-12-03, signed by the operator | status 0x1, block 12265499, 1 ETH 0x10f7ee… → 0x80040c… | ✅ verified | `test/logs/2026-12-03/ens-parent-simulate-funded.log` |
 
 ## Contracts
 
