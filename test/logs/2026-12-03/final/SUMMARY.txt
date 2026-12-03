@@ -1,0 +1,8 @@
+create3d rc=0 0s
+drawbridge rc=0 96s
+uniswap-hook rc=0 1s
+agent-unit rc=0 10s
+agent-signerd rc=0 9s
+agent-server-smoke rc=0 3s
+vault-signd rc=0 4s
+run finished 2026-12-03T08:45Z

@@ -12,9 +12,12 @@ test/run/inft4-each.sh 'test/hostile/*.t.sol'              # iNFT4 adversarial s
 test/run/rehearse-bankon.sh                                # mainnet-shape deploy as bankon.eth (impersonated, no key)
 test/run/rehearse-testnet-296.sh                           # Hedera testnet runbook on anvil --chain-id 296
 test/run/hostile-env.sh                                    # attack the deploy tooling and the vault (H1-H10)
-test/run/agent-signerd.sh                                  # attack the keyed x402 signer daemon
+test/run/agent-signerd.sh                                  # attack the keyed x402 signer daemon (Hedera, Base, bridge)
+test/run/agent-server-smoke.sh                             # the real agent server against local fakes, every door
 vault/.venv/bin/python -m pytest test/vault -q             # vault signing service (signd, agentsign)
-(cd agent && npx tsx --test test/*.test.ts)                # agent spend policy + guarded signer
+(cd agent && npx tsx --test test/*.test.ts)                # agent: policy, rails, doors, prices, bridge, /markets/ reader
+(cd bridge/drawbridge && forge test)                       # DrawbridgeV2, Troll, CreditWell, hPAI, hostile H11-H14
+(cd uniswap/hook && forge test)                            # v4 agent-holder fee hook
 ```
 Requirements: Foundry (tested with forge 0.3.0), python3, openssl. iNFT4 builds with via-IR. **Running the whole suite in one solc process needs more than 6 GB of RAM**, so the runner compiles and tests one file at a time in sparse mode (peak 0.45–1.0 GB per file).
 
@@ -98,6 +101,67 @@ Each scenario attacks the tooling on anvil and reports PASS (the defence held) o
 | Test | Result |
 |---|---|
 | `test/vault/test_signd.py`: the loopback signing service | 10/10. Owner-only socket; out-of-scope messages refused; provenance verifies and a tampered body fails; bad ids and oversized bodies refused; a key-less agent degrades; the audit holds hashes, never keys or messages |
-| `test/run/agent-signerd.sh`: the keyed x402 signer under `run-with-key` | 11/11 |
-| `agent/test/guard.test.ts`: policy + guarded signer, signing real Hedera transfers offline | 5/5 |
+| `test/run/agent-signerd.sh`: the keyed x402 signer under `run-with-key` | 11/11 on the first run; 18/18 in the final run below |
+| `agent/test/guard.test.ts`: policy + guarded signer, signing real Hedera transfers offline | 5/5; all agent files in the final run below |
 | Upstream vault suite | 46/46 |
+
+## Final run, 2026-12-03T08:45Z (`logs/2026-12-03/final/`)
+Every fast suite run again in one pass, one after another (never two forge compiles at once): **163 passed, 0 failed, 3 skipped** (the 3 skipped tests read SaucerSwap live and are opt-in). `final/SUMMARY.txt` lists the exit codes and times. The iNFT4 suites above (280 core + 114 hostile) were not re-run: they take about 2 hours one file at a time, and their code has not changed since.
+
+| Suite | Log | Passed | Failed |
+|---|---|---:|---:|
+| Create3d | `create3d.log` | 7 | 0 |
+| Bridge: DrawbridgeV2, Troll, CreditWell, hPAI (7 suites) | `drawbridge.log` | 56 | 0 |
+| Uniswap v4 agent-holder fee hook | `uniswap-hook.log` | 24 | 0 |
+| Agent (9 files) | `agent-unit.log` | 41 (+3 skipped) | 0 |
+| Signer daemon under attack | `agent-signerd.log` | 18 | 0 |
+| Agent server against local fakes | `agent-server-smoke.log` | 7 | 0 |
+| Vault signing service | `vault-signd.log` | 10 | 0 |
+
+### Bridge suites (`drawbridge.log`)
+| Suite | Passed | What it proves |
+|---|---:|---|
+| `DrawbridgeV2.lanes.t.sol` | 9 | Lanes are proposed, wait out the delay, then activate; a frozen lane refuses |
+| `DrawbridgeV2.hostile.t.sol` | 17 | H11–H14: a spoofed peer, replays, the wrong eid (40419), a fee-unit mismatch |
+| `DrawbridgeV2.lz.t.sol` | 6 | Round trips on LayerZero mock endpoints: mint, confirm, close; stale transits bounce; slam after the delay refunds once |
+| `DrawbridgeV2.closure.t.sol` | 2 | Fuzzed invariants (48 runs × 24 calls): no inflation, no loss, and every crossing closes |
+| `Troll.t.sol` | 4 | The toll: split by φ, excess refunded, the moat only pays ACKs |
+| `CreditWell.t.sol` | 8 | USDC in, PAI out 1:1; redeem in exact multiples; the backing holds across a bridge round trip |
+| `HPAI.t.sol` | 10 | The Hedera HTS adapter: one-shot init, int64 bounds, a failed mint bounces |
+
+### Agent files (`agent-unit.log`)
+| File | Passed | What it proves |
+|---|---:|---|
+| `guard.test.ts` | 5 | The spend policy and guarded signer, signing real Hedera transfers offline |
+| `saucer.test.ts` | 12 | The SaucerSwap swap: path encoding, slippage floor, the policy on every swap |
+| `saucer.live.test.ts` | 0 (3 skipped) | Live reads of SaucerSwap on testnet; opt-in |
+| `rails.test.ts` | 6 | Offers on both rails (HBAR, Base USDC); earnings booked from what the buyer signed |
+| `front-doors.test.ts` | 4 | MCP and A2A sell on the same x402 terms; a redirected payee is refused; a price change gives fresh terms |
+| `registration.test.ts` | 2 | The ERC-8004 registration file and its data: URI |
+| `pricing.test.ts` | 5 | Adaptive prices (normal, raised, conserve), the balance cache, the Hedera fee meter |
+| `bridge.test.ts` | 4 | The bridge decision and the guard: LayerZero options, and 14 tampered fields refused |
+| `markets-crossings.test.ts` | 3 | The `/markets/` crossings reader (logs encoded by viem) and the per-asset ledger totals |
+
+### Signer daemon under attack (`agent-signerd.log`): 18/18
+- **Hedera:** an owner-only socket; an in-policy payment signed; refusals for over-cap, self-payment, mainnet terms, a burst past the daily cap, and a ledger write without a topic.
+- **Base:** an in-policy USDC payment signed as EIP-3009 from the agent; refusals for over-cap, self-payment, another token and a Permit2 request.
+- **Bridge:** refused while the policy is disabled.
+- **Key handling:** the key is absent from output, state and the process environment.
+
+### Live checks, 2026-12-03
+| Log | What | Result |
+|---|---|---|
+| `markets-crossings-live.log` | The `/markets/` crossings reader against the public RPCs of Base Sepolia, Hedera testnet and 0G Galileo | 200,000 blocks scanned per chain, no failed range; no code at the predicted bridge address yet (not deployed) |
+| `drawbridge-deploy-rehearsal.log`, `hpai-deploy-rehearsal.log` | The bridge and hPAI deploy scripts on forks | Addresses predicted; deploy path rehearsed |
+| `pool-setup-dryrun.log` | The v4 hook pool setup, dry run | Clean |
+
+### Failures kept on purpose (2026-12-03)
+Each one found a problem. The fix is in the commit named, and the suite now passes.
+
+| Log | What failed | What it led to |
+|---|---|---|
+| `drawbridge-import-tests.log` | The imported invariant suite: "No contracts to fuzz". It was a scaffold (constant `true`, and the handler inherited `Test`, so Foundry skipped it) | Replaced by real closure invariants (`466bad5`) |
+| `drawbridge-lz-before-fix.log` | Every LayerZero round trip: `NotEnoughNative` (found in `7c2ff57`). `_payNative` demanded `msg.value == fee` exactly, but `raise` sends fee + toll and the ACK is sent with no value. Separately, the Troll kept the excess toll it reported as refunded | `_payNative` pays from the bridge's balance, bounded; the Troll returns the excess (`2d2fd5c`, FINDINGS #2 and #3); `drawbridge-lz-after-fix.log` |
+| `drawbridge-closure-invariants.log` | The new invariants reverted. `slam()` refunded on a timer alone, so a late CONFIRM paid out twice | `slam()` now asks the destination (RECLAIM); ACK gas raised (`466bad5`); `drawbridge-after-reclaim-fix.log` |
+| `inft4-test-DeployGuards-…-C-DepsAndChain-t-sol.log` | `DeployGuards`: the deploy did not refuse impostor code at the Create3d address (H1) | The Create3d runtime codehash is pinned; `inft4-DeployGuards-after-H1-fix.log` 6/6 |
+

@@ -1,0 +1,13 @@
+No files changed, compilation skipped
+
+Ran 7 tests for test/Create3d.t.sol:Create3dTest
+[PASS] test_address_independent_of_bytecode() (gas: 135147)
+[PASS] test_address_independent_of_ctor_args() (gas: 169219)
+[PASS] test_forwards_value() (gas: 128740)
+[PASS] test_isDeployed() (gas: 168288)
+[PASS] test_namespaced_by_deployer() (gas: 12602)
+[PASS] test_prediction_is_chain_independent() (gas: 13475)
+[PASS] test_redeploy_reverts() (gas: 173010)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 2.55ms (2.03ms CPU time)
+
+Ran 1 test suite in 7.20ms (2.55ms CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
