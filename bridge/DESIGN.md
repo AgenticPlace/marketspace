@@ -81,7 +81,14 @@ OPEN → CONFIRMED → CLOSED, the deletion on close, the bounce, `slam()`, the 
 4. LZ delivers. Hedera credits HBAR (LockRelease) or the credit token (BurnMint, swapped on SaucerSwap). Hedera sends CONFIRM, and Base closes the crossing.
 5. HCS records the `bridge` line, and `/markets/` shows the crossing CLOSED.
 
-## 5. Decisions needed
+## 5. Decisions
+**Taken 2026-12-03 (operator):**
+- **D1 = (b):** BurnMint credit token, then a SaucerSwap swap to HBAR.
+- **D2:** `@x402/evm` installed, pinned at **2.16.0** to match the stack. 2.33.0 would pull a second `@x402/core`.
+- **D4:** DrawbridgeV2 imported byte-exact (`38cb090`), with its findings in `drawbridge/IMPORT.md`.
+- **D3** stays as proposed.
+
+The original options, for the record:
 - **D1, the asset on the Base → Hedera lane:**
   - **(a) LockRelease, USDC → HBAR.** This is literally "Base → HBAR". It needs an HBAR vault we fund on Hedera, plus a rate oracle (Pyth's HBAR/USD and USDC/USD on Hedera; verify the feed ids first).
   - **(b) BurnMint credit token, then a SaucerSwap swap to HBAR.** No vault and no oracle in the bridge. It also produces the Smartest DeFi Agent action. It needs a credit/HBAR pool on SaucerSwap testnet.

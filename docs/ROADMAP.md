@@ -85,7 +85,7 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [ ] Adaptive price: raise prices if the balance falls under a floor, and pause if it falls under the minimum. The rule goes in README (C). **Proof:** a unit test plus a log line
 
 ### 2.5 Base rail for x402 (buyers pay USDC on Base)
-- [ ] 🔒 Install `@x402/evm` 2.33.0 (D2 in the bridge design) (C→OP)
+- [x] `@x402/evm` installed, pinned at 2.16.0 to match the stack; guard tests 5/5, tsc clean (C, OP approved)
 - [ ] The seller offers `accepts: [HBAR on hedera:testnet, USDC on eip155:84532]`, with two facilitators (Blocky402 and x402.org) in one `x402ResourceServer` (C). **Proof:** a 402 response lists both rails
 - [ ] The signerd buyer side can pay on Base too, with policy caps per network and asset (C). **Proof:** guard tests extended
 - [ ] The ledger books `rail: base` earn lines (C)
@@ -124,8 +124,12 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 
 ### 3.3 Bridge: Base → Hedera, plus the 0G branch (design: bridge/DESIGN.md)
 - [x] LayerZero V2 endpoints checked on chain: Base Sepolia eid 40245, Hedera testnet 40285, **0G Galileo 40428 (chain 16602; not 40419)** (C)
-- [ ] **Decision D1** (OP): the asset on the Base→Hedera lane. (b) is recommended: a burn/mint credit token, then a SaucerSwap swap to HBAR. (a) is the alternative: lock USDC, release HBAR from a vault
-- [ ] Import DrawbridgeV2 and its tests as pre-existing work (DeltaVerse `a26e000`) and record it in PREEXISTING.md (C)
+- [x] **D1 = (b)** (OP): a burn/mint credit token, then a SaucerSwap swap to HBAR. That swap is also the Smartest DeFi Agent action
+- [x] DrawbridgeV2 imported byte-exact (`38cb090`), recorded in PREEXISTING.md. Findings: the invariant suite is a scaffold (closure untested); the deploy scripts read a raw env key; LZ devtools are absent (C)
+- [x] Troll test bug fixed (`9b21ebd`): Troll 4/4 (C)
+- [ ] 🔒 Install LayerZero devtools (oapp-evm) pinned, so DrawbridgeV2 compiles (C→OP: a download)
+- [ ] Replace the scaffold handler with a real one: two or three DrawbridgeV2 instances on mock endpoints, a message queue, reordering, warps (C)
+- [ ] Rewrite the deploy scripts to keystore/sender (C)
 - [ ] Extend it in new commits (C):
   - an append-only lane registry (`proposeLane`/`activateLane`, LANE_DELAY);
   - the v1 payload with a `bytes32` recipient;
