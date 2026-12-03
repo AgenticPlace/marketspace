@@ -57,6 +57,7 @@ contract TrollTest is Test {
 
     /// Only the drawbridge may collect.
     function test_OnlyBridgeCollects() public {
+        vm.deal(address(0xBAD), 1 ether); // fund the caller, so the call reaches onlyBridge (unfunded, it failed before the guard)
         vm.prank(address(0xBAD));
         vm.expectRevert(Troll.NotDrawbridge.selector);
         troll.collect{value: 1 ether}(address(0xBAD), 0.001 ether);
