@@ -1,0 +1,18 @@
+No files changed, compilation skipped
+
+Ran 5 tests for test/DrawbridgeV2.lz.t.sol:DrawbridgeV2LzTest
+[PASS] test_onlyPeer_canDeliver() (gas: 26110)
+[PASS] test_raise_withGasPrice_doesNotRevert() (gas: 753730)
+[PASS] test_roundTrip_mintsConfirmsAndClosesCompletely() (gas: 1510694)
+[PASS] test_slam_afterReclaimDelay_refundsOnce() (gas: 652824)
+[PASS] test_staleTransit_isBounced_notMinted() (gas: 1457019)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 33.76ms (30.05ms CPU time)
+
+Ran 4 tests for test/Troll.t.sol:TrollTest
+[PASS] testFuzz_GoldenSplit(uint128) (runs: 10000, μ: 3810, ~: 3810)
+[PASS] test_CollectSplitsAndRefunds() (gas: 82349)
+[PASS] test_GoldenTollExample() (gas: 316)
+[PASS] test_OnlyBridgeCollects() (gas: 16332)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 963.51ms (963.35ms CPU time)
+
+Ran 2 test suites in 968.38ms (997.27ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)

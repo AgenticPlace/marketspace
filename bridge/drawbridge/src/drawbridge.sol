@@ -174,5 +174,15 @@ contract DrawbridgeV2 is OApp {
         return hex"0003010011010000000000000000000000000000c350";
     }
 
+    /// @dev OAppSender._payNative demands msg.value == nativeFee exactly. Neither LZ send here can meet that:
+    ///      raise() carries lzFee + toll in msg.value, and _ackBack runs inside lzReceive (msg.value 0), funded by
+    ///      the moat's fundAck transfer. So pay from this contract's balance, which includes msg.value. raise()
+    ///      cannot dip into ACK funds: when msg.value < lzFee, `msg.value - lzFee` underflows and reverts.
+    ///      (fix 2026-12-03, found by test/DrawbridgeV2.lz.t.sol)
+    function _payNative(uint256 _nativeFee) internal view override returns (uint256 nativeFee) {
+        if (address(this).balance < _nativeFee) revert NotEnoughNative(address(this).balance);
+        return _nativeFee;
+    }
+
     receive() external payable {} // LZ refunds + moat ACK funding land here
 }

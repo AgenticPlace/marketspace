@@ -50,7 +50,7 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
         b = _deploySide(B);
         a.db.setPeer(B, bytes32(uint256(uint160(address(b.db)))));
         b.db.setPeer(A, bytes32(uint256(uint160(address(a.db)))));
-        opts = OptionsBuilder.newOptions().addExecutorLzReceiveOption(300_000, 0);
+        opts = OptionsBuilder.newOptions().addExecutorLzReceiveOption(1_000_000, 0); // TRANSIT delivery = mint + a full LZ send (the ACK)
         vm.prank(address(a.troll));
         a.pai.mint(alice, 1_000 ether); // the gate mints alice's starting balance
         vm.deal(alice, 10 ether);

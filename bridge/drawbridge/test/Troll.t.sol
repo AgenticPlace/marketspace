@@ -53,6 +53,8 @@ contract TrollTest is Test {
         assertEq(address(royalt).balance, surcharge - toMoat);
         // value conservation: everything sent is accounted (moat + royalty + refund)
         assertEq(troll.moat() + address(royalt).balance + refund, sent);
+        // the refund is really returned: the Troll holds exactly its moat, nothing unaccounted
+        assertEq(address(troll).balance, troll.moat());
     }
 
     /// Only the drawbridge may collect.

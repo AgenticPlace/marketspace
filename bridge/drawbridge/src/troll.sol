@@ -48,6 +48,10 @@ contract Troll {
         moat += callFee + toMoat;
         SafeTransferLib.safeTransferETH(royalT, toRoyal);
         refund = msg.value - toll;
+        // Return the excess to the caller (the drawbridge), which forwards it to the payer. Before this, the excess stayed
+        // here, outside the moat's accounting, and DrawbridgeV2.raise() reverted paying a refund it never received.
+        // (fix 2026-12-03, found by test/DrawbridgeV2.lz.t.sol)
+        if (refund > 0) SafeTransferLib.safeTransferETH(payable(msg.sender), refund);
         emit TollTaken(payer, callFee, toll, callFee + toMoat, toRoyal);
     }
 
