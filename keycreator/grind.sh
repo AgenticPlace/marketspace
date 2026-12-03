@@ -12,4 +12,4 @@ mkdir -p "$VAULT"; chmod 700 "$VAULT"; umask 077
 [[ -e "$VAULT/grind.json" ]] && { echo "$VAULT/grind.json exists: seal or remove it first" >&2; exit 1; }
 nice -n 15 cast wallet vanity "$@" --save-path "$VAULT/grind.json" > /dev/null 2>&1
 chmod 600 "$VAULT/grind.json"
-python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));e=d[-1] if isinstance(d,list) else d;print("ground", e["address"])' "$VAULT/grind.json"
+python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d=d.get("wallets",d) if isinstance(d,dict) else d;e=d[-1] if isinstance(d,list) else d;print("ground", e["address"])' "$VAULT/grind.json"

@@ -16,9 +16,9 @@ KS="$VAULT/keystore"; mkdir -p "$KS"; chmod 700 "$VAULT" "$KS"
 [[ -e "$KS/$NAME" ]] && { echo "refusing to overwrite $KS/$NAME" >&2; exit 1; }
 umask 077
 openssl rand -hex 32 > "$VAULT/$NAME.password"
-WANT=$(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));e=d[-1] if isinstance(d,list) else d;print(e["address"])' "$GRIND")
+WANT=$(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d=d.get("wallets",d) if isinstance(d,dict) else d;e=d[-1] if isinstance(d,list) else d;print(e["address"])' "$GRIND")
 cast wallet import "$NAME" --keystore-dir "$KS" --unsafe-password "$(cat "$VAULT/$NAME.password")" \
-  --private-key "$(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));e=d[-1] if isinstance(d,list) else d;print(e.get("private_key") or e.get("privateKey"))' "$GRIND")" > /dev/null
+  --private-key "$(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d=d.get("wallets",d) if isinstance(d,dict) else d;e=d[-1] if isinstance(d,list) else d;print(e.get("private_key") or e.get("privateKey"))' "$GRIND")" > /dev/null
 GOT=$(cast wallet address --keystore "$KS/$NAME" --password-file "$VAULT/$NAME.password")
 [[ "${GOT,,}" == "${WANT,,}" ]] || { echo "keystore address $GOT != ground $WANT; grind file kept" >&2; exit 1; }
 chmod 600 "$KS/$NAME" "$VAULT/$NAME.password"

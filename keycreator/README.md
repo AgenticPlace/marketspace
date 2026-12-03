@@ -42,3 +42,11 @@ Expected tries = 16^n for n hex characters in the pattern. This 4-core machine m
 
 ## Requirements
 [Foundry](https://getfoundry.sh) (`cast`), `python3`, `openssl` and `shred` (coreutils).
+
+## Tested
+2026-12-02, on anvil, the full pipeline ran on a throwaway key:
+1. It ground and sealed the key, then shredded `grind.json`.
+2. The vault came out mode 700, and the keystore and password files mode 600.
+3. `cast send --keystore … --password-file …` signed a transfer (status 1).
+
+`cast wallet vanity --save-path` writes `{"wallets":[{"address","private_key"}]}`.
