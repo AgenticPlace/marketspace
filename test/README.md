@@ -158,6 +158,8 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `testnet-proof.log` | `docs/review/testnet_proof.py` after the broadcast, now also checking Sourcify status | 40 entries: 38 ✅, 2 ⏳, 0 ❌; 6 contracts verified on Sourcify |
 | `www-register-tests.log` | `agent/test/www-register.test.ts`: `www/register.js` against `agent/src` (file, calldata, agentId, lookup) and the signerd ERC-8004 guards | 7/7 |
 | `erc8004-register-dryrun.log` | `agent/src/tools/erc8004-register.ts` dry run against the live registry; the page loaded in Chrome | Registry 2.0.0; agent-8004 not registered; 1,537-byte URI, 1,435,811 gas; page: no console errors |
+| `ens-sepolia-simulate.log` | `agentens.sh check`, `parent --mint-mock --simulate`, `agent --simulate` on Sepolia from agent-8004; the EOA's ENSIP-28 consent | Contracts verified; parent 1–5 ok (6–7 wait on earlier steps, expected); agent resolver ok after the salt fix; consent recovers to the agent |
+| `markets-live-check.log` | `/markets/` in Chrome against the live chains | 5 Hedera contracts "code present", balance and ledger live, no console errors |
 | `agentdeploy-guards.log` | `test/run/agentdeploy.sh`: the guards of `hedera/agentdeploy.py` against live testnet, nothing signed | 17/17; balance unchanged, nothing written |
 | `agentdeploy-fork-and-verify.log` | A signed `agentdeploy.py --broadcast` on an anvil fork of Hedera testnet; Sourcify status of the live suite | Deployed at the predicted address, runtime matches; duplicate refused; 5 exact + 1 partial match |
 

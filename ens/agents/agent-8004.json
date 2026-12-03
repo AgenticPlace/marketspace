@@ -1,24 +1,19 @@
 {
   "$what": "Everything agentens.sh writes for one agent name, <label>.<NAME>. The script hard-codes no record value: it reads them all from here. Any value that starts with \"TODO\" is skipped with a warning, and is written later with `agentens.sh records` once it is known.",
-
   "label": "agent-8004",
   "$label": "Must equal $AGENT. Plain lowercase ASCII [a-z0-9-] (already ENSIP-15 normalized).",
-
-  "owner": "TODO: address that holds the subname token (the operator, or the agent's signer)",
+  "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
   "signer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
-  "$signer": "Gets per-key setter roles (grantSetterRoles) on this agent's own resolver, so the agent can update its own endpoints and context. Also salts the resolver address: keccak256(abi.encode(keccak256(\"OwnedResolver\"), signer, resolverSaltVersion)).",
+  "$signer": "Gets per-key setter roles (grantSetterRoles) on this agent's own resolver, so the agent can update its own endpoints and context. Also salts the resolver address: keccak256(abi.encode(keccak256(\"AgentResolver\"), signer, resolverSaltVersion)) (a separate domain from the parent's \"OwnedResolver\", 2026-12-03).",
   "tokenRoleBitmap": "0x0",
   "$tokenRoleBitmap": "Roles given to the owner on the subname token. 0 = managed: the operator keeps control through its root roles on the UserRegistry. RegistryRolesLib: ROLE_RENEW 1<<16, ROLE_SET_SUBREGISTRY 1<<20, ROLE_SET_RESOLVER 1<<24, ROLE_CAN_TRANSFER_ADMIN (1<<28)<<128.",
-
   "contextFile": "agent-8004.context.md",
   "$contextFile": "ENSIP-26 agent-context. Path relative to this JSON file. Keep it short: every 32 bytes stored costs ~20k gas.",
-
   "endpoints": {
     "web": "https://agenticplace.pythai.net/markets/",
-    "mcp": "TODO: MCP endpoint URL of agent-8004",
-    "a2a": "TODO: A2A agent card URL of agent-8004"
+    "mcp": "https://agents.agenticplace.pythai.net/mcp",
+    "a2a": "https://agents.agenticplace.pythai.net/.well-known/agent-card.json"
   },
-
   "registrations": [
     {
       "chainId": 296,
@@ -27,11 +22,12 @@
       "$registry": "Official ERC-8004 IdentityRegistry on Hedera testnet (code checked 2026-12-02, docs/REFERENCES.md). Written as ENSIP-25 agent-registration[<ERC-7930 of (296, registry)>][<agentId>] = \"1\"."
     }
   ],
-
   "addresses": [
-    { "coinType": 60, "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0" }
+    {
+      "coinType": 60,
+      "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+    }
   ],
-
   "accounts": [
     {
       "chainId": 296,
@@ -42,22 +38,33 @@
     },
     {
       "chainId": 296,
-      "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0", "$account": "Hedera 0.0.11711769",
-      "expiresAt": "TODO: unix seconds, at most 2 years ahead",
-      "signature": "TODO: EIP-712 Consent signature, made with `agentens.sh consent`"
+      "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+      "$account": "Hedera 0.0.11711769",
+      "expiresAt": 1827868106,
+      "signature": "0xf6283ac118bac7d38983afb23ec74c16e1c16c4362fbdf7af6b0c502dcdf1d7e50ba7f823264df134ec87d38c683b3c1e88c1cd07b273fc913cdf6b9c1fcabc61b",
+      "$signature": "ENSIP-28 Consent (domain 'ENS Name Owned Accounts' v1, Sepolia 11155111; node namehash(agent-8004.agenticplace.eth)), signed 2026-12-03 by the agent's vault key; ecrecover returns 0x8004\u2026dc9f0"
     }
   ],
   "publishAccountChains": true,
   "$publishAccountChains": "Also write ENSIP-28 accounts-chains = abi.encode(uint256 chainId, ...).",
-
   "paymentPreference": [
-    { "chainId": 296, "token": null, "$note": "native HBAR on Hedera testnet (ERC-7930 chain identifier, zero-length address)" }
+    {
+      "chainId": 296,
+      "token": null,
+      "$note": "native HBAR on Hedera testnet (ERC-7930 chain identifier, zero-length address)"
+    }
   ],
   "$paymentPreference": "ENSIP-31, in order of preference per asset. token = null for the chain's native asset, or the token contract's EVM address.",
-
   "delegate": {
-    "text": ["agent-context", "agent-endpoint[mcp]", "agent-endpoint[a2a]", "agent-endpoint[web]"],
+    "text": [
+      "agent-context",
+      "agent-endpoint[mcp]",
+      "agent-endpoint[a2a]",
+      "agent-endpoint[web]"
+    ],
     "data": []
   },
-  "$delegate": "Keys the agent's signer may set itself (PermissionedResolver.grantSetterRoles). The role covers the key on every name this resolver serves; the resolver serves only this agent, so the grant is scoped to it."
+  "$delegate": "Keys the agent's signer may set itself (PermissionedResolver.grantSetterRoles). The role covers the key on every name this resolver serves; the resolver serves only this agent, so the grant is scoped to it.",
+  "$owner": "agent-8004 holds its own subname on Sepolia (testnet: the agent's own key, 2026-12-03). Mainnet <agent>.bankon.eth stays with bankon.eth.",
+  "$endpoints": "mcp/a2a: the same planned host as the ERC-8004 registration file (agent/src/registration.ts agentRegistrationInput). Not live until roadmap 2.1 hosts the agent; then both are rewritten together (records + setAgentURI)."
 }

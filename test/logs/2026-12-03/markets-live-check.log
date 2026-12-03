@@ -1,0 +1,5 @@
+# 2026-12-03 /markets/ loaded in Chrome from a local static server against the live chains (no wallet).
+agent card: ENS agent-8004.agenticplace.eth 'not registered (no resolver found)' (Sepolia block 12,265,349); agentId/tokenId/TBA shown as 'not yet deployed'
+treasury: 0.0.11711769 · 974.83043966 HBAR (mirror); ledger topic 0.0.11711903: 1 message, spent 0.40837993 HBAR
+contracts (Hedera testnet, block 43,893,191): iNFT_7857 24,076 B · THOT 5,255 B · Agency 15,155 B · ERC6551Registry 806 B · iNFTAccount 10,237 B: all 'code present'; ENS Universal Resolver (Sepolia) 2,491 B
+console errors: none

@@ -114,6 +114,10 @@ predict_proxy() { # factory proxyLogic deployer salt
   cast to-check-sum-address "0x${h:26}"
 }
 resolver_salt() { cast keccak "$(cast abi-encode 'f(bytes32,address,uint256)' "$(cast keccak OwnedResolver)" "$1" "$2")"; }
+# Agent resolvers get their own salt domain. With "OwnedResolver" for both, an operator that is also the agent's signer
+# (agent-8004 on Sepolia, 2026-12-03) predicted the SAME address for the parent's and the agent's resolver, and the
+# second deployProxy would have failed. "AgentResolver" can never meet a parent's "OwnedResolver" salt.
+agent_resolver_salt() { cast keccak "$(cast abi-encode 'f(bytes32,address,uint256)' "$(cast keccak AgentResolver)" "$1" "$2")"; }
 registry_salt() { cast keccak "$(cast abi-encode 'f(bytes32,bytes32,uint256)' "$(cast keccak UserRegistry)" "$1" "$2")"; }
 has_code() { local c; c=$(cast code --rpc-url "$RPC" "$1"); [[ $c != 0x && -n $c ]]; }
 
@@ -287,7 +291,9 @@ agent_resolver() {
   if [[ $onchain != "$ZERO" ]]; then ARES=$onchain; return; fi
   is_todo "$SIGNER" && die "$RECORDS .signer is TODO: the agent resolver address is salted by the signer"
   [[ -n $SENDER ]] || die "--sender is needed (even in dry-run): CREATE2 addresses depend on the deployer"
-  ARES=$(predict_proxy "$FACTORY" "$PROXY_LOGIC" "$SENDER" "$(resolver_salt "$SIGNER" "$RES_V")")
+  ARES=$(predict_proxy "$FACTORY" "$PROXY_LOGIC" "$SENDER" "$(agent_resolver_salt "$SIGNER" "$RES_V")")
+  [[ $(lower "$ARES") != $(lower "$(predict_proxy "$FACTORY" "$PROXY_LOGIC" "$SENDER" "$(resolver_salt "$SENDER" "$RES_V")")") ]] \
+    || die "the agent resolver would land on the parent resolver's address $ARES: change resolverSaltVersion"
 }
 collect() { # fn -> fills array CALLS; aborts if fn failed
   local out; out=$("$1") || exit 1
@@ -401,12 +407,12 @@ subname_expiry() {
 cmd_agent() {
   discover; parent_addresses; parent_registry; load_agent; agent_resolver
   is_todo "$OWNER" && die "$RECORDS .owner is TODO"
-  echo "# create $FULL: resolver $ARES (deployer $SENDER, salt OwnedResolver/$SIGNER/v$RES_V), registry $PREG"
+  echo "# create $FULL: resolver $ARES (deployer $SENDER, salt AgentResolver/$SIGNER/v$RES_V), registry $PREG"
   collect build_record_calls; local calls=("${CALLS[@]}")
   note "${#calls[@]} record setters go into the resolver's initialize() (no role checks while initializing)"
   if has_code "$ARES"; then note "agent resolver already deployed; use 'records' to update it"; else
     step "deploy $FULL's PermissionedResolver with its records" "$FACTORY" \
-      "$(cast calldata 'deployProxy(address,uint256,bytes)' "$RES_IMPL" "$(resolver_salt "$SIGNER" "$RES_V")" \
+      "$(cast calldata 'deployProxy(address,uint256,bytes)' "$RES_IMPL" "$(agent_resolver_salt "$SIGNER" "$RES_V")" \
         "$(cast calldata 'initialize((address,uint256)[],bytes[])' "[($SENDER,$OP_ROLES)]" "$(as_array "${calls[@]}")")")"
   fi
   local cur=""; has_code "$PREG" && cur=$(call "$PREG" 'findOwner(string)(address)' "$AGENT" 2>/dev/null || true)

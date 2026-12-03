@@ -154,12 +154,14 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 
 ## Phase 3: ENS, Uniswap, the bridge and the live page
 ### 3.1 ENS (AI Agents with ENSv2) on Sepolia
-- [ ] Sepolia ETH for the operator account (**OP**, faucet)
-- [ ] `agentens.sh check` and `parent --simulate` (C)
+- [ ] Sepolia ETH for the operator account (**OP**, faucet). The operator on Sepolia is agent-8004 `0x8004…dc9f0` (testnet: its own key); balance 0 on 2026-12-03
+- [x] `agentens.sh check` and `parent --simulate` (C), 2026-12-03: ENSv2 contracts discovered and verified, `agenticplace.eth` available at 8.000021 MockUSDC/yr; parent steps 1–5 simulate ok, step 6 reverts only for the unmined commitment (expected), 7 waits on step 2's contract. `selftest` ok. **Proof:** `test/logs/2026-12-03/ens-sepolia-simulate.log`
 - [ ] 🔒 `parent --mint-mock --broadcast` registers `agenticplace.eth`: resolver, UserRegistry, commit, a 60 s wait, register, setParent (C→OP). **Proof:** txs in `ens/state/txlog`
-- [ ] Fill `ens/agents/agent-8004.json` (13 TODOs): owner, signer, endpoints, agentId, coin-60 address, accounts (C)
-- [ ] ENSIP-28 consent signatures through `agentens.sh consent`, signed locally: the runtime EOA by its vault key, the ERC-6551 account by the iNFT holder (C, with OP if the holder's key isn't the agent's)
-- [ ] 🔒 `agent --simulate`, then `--broadcast`: the subname plus all records in one resolver deployment, then delegation (C→OP)
+- [x] Fill `ens/agents/agent-8004.json` (C), 2026-12-03: owner and signer = agent-8004, `mcp`/`a2a` = the same planned host as the ERC-8004 file, coin-60, the EOA account's expiry and consent. Left, waiting on chain events: the ERC-8004 agentId (after `erc8004-register.ts --send`) and the ERC-6551 account (after the iNFT mint). **Proof:** `test/logs/2026-12-03/ens-sepolia-simulate.log`
+- [x] ENSIP-28 consent for the runtime EOA, signed locally by its vault key through `agentens.sh consent` (password via a shredded temp file); ecrecover returns `0x8004…dc9f0` (C)
+- [ ] ENSIP-28 consent for the ERC-6551 account, signed by the iNFT holder, after the mint (C, with OP if the holder's key isn't the agent's)
+- [x] `agent --simulate` (C), 2026-12-03: the resolver deployment with 9 record setters simulates ok. **Found and fixed:** with one key as operator and signer, the agent's resolver salt (`OwnedResolver`) predicted the parent resolver's address `0xd8b7…bE31`; agent resolvers now use their own `AgentResolver` salt domain (`0xadfF…D9eF`) and the script refuses a match
+- [ ] 🔒 `agent --broadcast`: the subname plus all records in one resolver deployment, then delegation (C→OP)
 - [ ] `agentens.sh verify` reads every record back through the Universal Resolver (C). **Proof:** verify output in `test/logs/`
 - [ ] Spawn and prune demo: `agent-2`, then `prune`, recorded for the video (C)
 - [ ] ERC-1271 check of the ERC-6551 consent on 296 via Hashio (C). **Proof:** `isValidSignature` returns the magic value
@@ -209,7 +211,7 @@ Open:
 - [ ] Move onto Hedera Agent Accounts when public testnet opens (Q1 2027 per the blog) (C)
 
 ### 3.4 `/markets/` live (the ENS prize requires a live demo link)
-- [ ] Config filled with no TODOs left; check it locally at http://127.0.0.1:8765 (C) plus a browser check (**OP**, or Brave with the extension)
+- [ ] Config filled with no TODOs left (C): contracts filled 2026-12-03; agentId, tokenId and TBA wait on their chain events. Browser check done in Chrome 2026-12-03: all five Hedera contracts "code present", balance and ledger line read live, no console errors (`test/logs/2026-12-03/markets-live-check.log`)
 - [ ] 🔒 Upload to agenticplace.pythai.net/markets/ via `hpanel.py` (C→OP). **Proof:** the sha256 of each live file equals the local file
 - [ ] The page shows the ENS name and records, the HCS ledger lines (earn, spend, defi, bridge), the HashScan balance, the contract links and the hook pool (C)
 
