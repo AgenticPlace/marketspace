@@ -13,6 +13,35 @@
 
 The docs ask for these terms, and this guide uses them: "Hedera testnet" and "Hedera mainnet" in lowercase, "HBAR" (always singular), "tinybars", and "EVM address". Don't say "EVM alias", which is a retired term.
 
+## 0. Where to access Hedera testnet
+Each entry links to its source in the docs. ✔ means it answered from this machine on 2026-12-02. 🌐 means it needs a browser, because it refuses scripted requests.
+
+| What | Where | Notes |
+|---|---|---|
+| **Account and keys** | 🌐 [portal.hedera.com](https://portal.hedera.com/register) | Hedera Developer Portal. Create an **ECDSA** testnet account and copy the HEX private key into `.env` as `HEDERA_PRIVATE_KEY` |
+| **Test HBAR** | 🌐 [portal.hedera.com/faucet](https://portal.hedera.com/faucet) | Paste an EVM address and press *Receive 100 testnet HBAR*. A new address becomes a hollow account (§2). Guide: [Get test HBAR](https://docs.hedera.com/evm/quickstart/get-test-hbar) ✔ |
+| **JSON-RPC (Hashio)** | `https://testnet.hashio.io/api` ✔ | `eth_chainId` returns `0x128` (296). Development only and rate-limited. A plain GET returns 405; use POST |
+| **JSON-RPC (alternative)** | `https://296.rpc.thirdweb.com` ✔ | Also returns `0x128` |
+| **Mirror node REST** | `https://testnet.mirrornode.hedera.com/api/v1` ✔ | Accounts, transactions, topics (HCS), tokens and contract results |
+| **Explorer** | [hashscan.io](https://hashscan.io/) ✔ → choose *Testnet* | Links take the form `https://hashscan.io/testnet/{account,contract,transaction,topic,token}/<id>` |
+| **Contract verification** | [sourcify.dev](https://sourcify.dev) ✔ | HashScan shows Sourcify's verified status (§7) |
+| **Network status and resets** | [status.hedera.com](https://status.hedera.com/) ✔ | Subscribe for reset notices |
+| **Testnet reference** | [docs.hedera.com/networks/testnet](https://docs.hedera.com/networks/testnet) ✔ | Resets, throttles, service availability |
+| **x402 facilitator** | `https://api.testnet.blocky402.com` (`/supported` ✔) | Network `hedera:testnet`, scheme `exact` (§8) |
+| **Local network (no resets or throttles)** | [Solo](https://solo.hiero.org/docs/) ✔ | Relay at `http://localhost:37546`, chain 298 |
+| **Help** | 🌐 [hedera.com/discord](https://hedera.com/discord) | |
+
+**Testnet throttles** (`networks/testnet`): above them the network answers `BUSY`.
+- `ContractCreateTransaction` and `ContractExecuteTransaction`: 350 tps each.
+- `AccountCreateTransaction`: 2 tps. `TopicCreateTransaction`: 5 tps.
+- `TokenAssociateTransaction`: 100 tps. NFT mint: 50 tps.
+
+**Shortest path from zero to a deploy:**
+1. Create an ECDSA account on the Portal, or fund an EVM address at the faucet.
+2. Put the key in `.env` as `HEDERA_PRIVATE_KEY`, and set `HEDERA_RPC_URL=https://testnet.hashio.io/api`.
+3. Run `cast chain-id --rpc-url $HEDERA_RPC_URL`. It should print 296.
+4. Run the preflight in §7, then deploy.
+
 ## 1. Networks
 | | Testnet | Mainnet |
 |---|---|---|
@@ -25,7 +54,11 @@ The docs ask for these terms, and this guide uses them: "Hedera testnet" and "He
 | Funding | Faucet: 100 testnet HBAR per request | Buy HBAR and send it to the account's EVM address (§2) |
 
 - Previewnet is chain 297. A local network is 298 (`CHAINID` table, llms-full:1561).
-- **Testnet is reset from time to time** (release notes mention resets on 2023-01-26 and 2023-07-27 and call one "quarterly"; llms-full:61228, 61439, 61457). A reset wipes accounts and contracts. Keep every deploy scripted and deterministic so it can be replayed. The Portal's Personal Access Token can recreate accounts after a reset (llms-full:50791-50849).
+- **Testnet is reset periodically** (`networks/testnet`, mirrored at `docs/docs.hedera.com/networks/testnet.md`).
+  - **Announcement:** resets are announced 2–4 weeks ahead on [status.hedera.com](https://status.hedera.com/), so subscribe there.
+  - **What a reset wipes:** balances, history, contracts and their state, topics and tokens. Key pairs survive, but account IDs change; get new ones from the Portal.
+  - **History:** the last completed reset was 2024-02-01. The resets planned for Apr, Jul and Oct 2024 were skipped.
+  - **Why it matters:** keep every deploy scripted and deterministic so it can be replayed. The Portal's Personal Access Token can recreate accounts (llms-full:50791-50849).
 - **Local Hedera network:** [Solo](https://solo.hiero.org/docs/) runs a consensus node, mirror node, relay and explorer locally, with the relay at `http://localhost:37546` on chain 298 (`evm/tools/foundry/setup`). It needs Docker and Node.js 22 or later. Use Solo, not anvil, to test behaviour that is specific to Hedera (§9).
 
 ## 2. Accounts and keys
@@ -108,6 +141,16 @@ The docs ask for these terms, and this guide uses them: "Hedera testnet" and "He
   - `addressOf(deployer, salt)` mixes in the deployer, so a second deployer with the same salt gets a different address ⚒.
   - A repeated salt reverts ⚒.
   - Use **the same deployer key and the same salt** on every chain to get the same address.
+- **Deployer of record: bankon.eth** `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` (operator decision, 2026-12-02).
+  - The recorded vanity salts give these addresses on every chain (⚒ `addressOf` on anvil). All three are free on 295 and 296 ✔:
+
+    | Contract | Salt label | Address |
+    |---|---|---|
+    | iNFT_7857 | `deltaverse.inft7857.pisfuu8j` | `0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88` |
+    | THOT_v1 | `deltaverse.thot.pisd1vol` | `0x88877Da0d977536504375DC79c9b36b3465ab888` |
+    | Agency | `deltaverse.agency.inft4.nm63` | `0x77AE89c2042777Ad87917922Fb820d79f0619777` |
+
+  - bankon.eth has **no Hedera testnet account yet** ✔ (mirror node: not found). Fund its EVM address at the faucet, which auto-creates the account; the first deploy then completes it.
 - **ERC-8004 registries:**
   - **Testnet** has them at Identity `0x8004A818BFB912233c491871b3d84c89A494BD9e` ✔ and Reputation `0x8004B663056A597Dffe9eCcC1965A193B7388713`.
   - **Mainnet does not** ✔. Deploy them ourselves through Create3d, or use the official vanity procedure (`VANITY_DEPLOYMENT_GUIDE.md` in erc-8004/erc-8004-contracts).
