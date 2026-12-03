@@ -1,0 +1,13 @@
+server: agent agent-8004 (0.0.11711769) selling on :8482, admin on 127.0.0.1:8483, ledger topic 0.0.11711903 
+GET /  {"mode":"normal","prices":{"signal":["5000000","10000"],"research":["20000000","50000"]},"agent":"agent-8004","account":"0.0.11711769","evm":"0x80040C8C06B886654bCc48fFf648514b7A2dC9F0","network":"hedera:testnet","ledgerTopic":"0.0.11711903","products":{"hedera":{"signal":"5000000","research"
+PASS  live balance (mirror) above the floor: normal prices
+402 terms: [('hedera:testnet', '5000000', '0.0.11711769'), ('eip155:84532', '10000', '0x80040C8C06B886654bCc48fFf648514b7A2dC9F0')]
+PASS  HTTP 402: HBAR rail pays agent-8004's account 0.0.11711769
+PASS  HTTP 402: signal at 0.05 HBAR (market.json)
+PASS  A2A card on the planned host
+PASS  ERC-8004 file served, MCP endpoint matches the on-chain file
+PASS  MCP tools/list: signal, research
+PASS  A2A SendMessage waits for payment
+PASS  a forged payment header is not served the product (HTTP 402)
+server log errors: Failed to decode PAYMENT-SIGNATURE header: SyntaxError: Unexpected token 'o', "not-a-payment" is not valid JSON
+8 passed, 0 failed

@@ -1,0 +1,13 @@
+# 2026-12-03 hedera/agentmint.py against live Hedera testnet: status + dry run (eth_call simulation). Nothing signed.
+agent         0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; balance 974.8304 HBAR
+suite         iNFT_7857 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953 · Agency 0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD · ERC6551Registry 0xB326b72FCC6C241A80DB92B67DBe361E4858b788 · iNFTAccount 0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678
+paused        Agency false · iNFT false
+iNFTs held    0 (agent tokens; agency parents are Agency ERC-721s)
+fee quote     3,236,066 tinybar for one agent (refund of any overpayment)
+ERC-8004 id   not registered yet (bind waits)
+spec          OPEN agent; contentRoot 0x04a4f85cd99020607ff91f091e050f4f5289f45df4794cfe4a0450c81c050228 (keccak of agent/registration/agent-8004.json); dimensions 1024; tokenURI https://agents.agenticplace.pythai.net/.well-known/agent-registration.json
+fee           quote 3,236,066 tinybar (0.032361 HBAR); sending 2x, the rest is refunded
+simulate      createAgency -> agencyId, tokenIds = 1 [1]
+estimate      createAgency 810,945 gas, at most 1.5325 HBAR incl. the value sent; then release, createAccount (and bind) ~0.1–0.5 HBAR each
+dry run       nothing signed. Add --broadcast to mint, release, open the account (and bind if registered).
+predicted TBA of iNFT #1 (registry read-back at deploy): 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459

@@ -1,6 +1,6 @@
 // server.ts: the AgenticPlace agent. It decides, sells and buys, and it holds NO key.
 //
-//   npx tsx agent/src/server.ts            (start hedera-signerd and vault/signd.py first)
+//   cd agent && npx tsx src/server.ts      (start hedera-signerd and vault/signd.py first; tsx resolves only from agent/)
 //
 // Earn: GET /signal and GET /research?q=... are x402-gated (exact scheme) on two rails: HBAR on Hedera testnet
 //       (Blocky402) to the agent's Hedera account, and, when market.json enables it, USDC on Base Sepolia
