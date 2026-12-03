@@ -1,0 +1,13 @@
+# bankon_vault_py — standalone BANKON credential vault.
+# Same set as mindX's openagents/bankoneth/bankon-vault/bankon_vault/requirements-vault.txt,
+# plus the server and test runner.
+fastapi>=0.110
+pydantic>=2.0
+cryptography>=42.0
+eth-account>=0.11
+web3>=6.15
+pyjwt>=2.8
+uvicorn>=0.29
+httpx>=0.27
+pytest>=8.0
+pytest-asyncio>=0.23   # added in the AgenticPlace copy: tests/test_reunlock_endpoint.py is async

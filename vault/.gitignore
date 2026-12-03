@@ -1,0 +1,30 @@
+# Key material and live data — never committed, never copied between machines.
+vault_bankon/
+vault_encrypted/
+wallet_keys/
+data/
+.master.key
+.salt
+entries.json
+entries.json.candidate
+.rotation.*
+.overseer_proof.json
+.human_overseer_active
+shadow_nonces.json
+handoff_challenge.txt
+__pycache__/
+.pytest_cache/
+.venv/
+# AgenticPlace: the in-house vault code stays private (its source of truth is a private repo).
+# Only the AgenticPlace layer is published: AGENTICPLACE.md, agentvault.py, requirements.txt, PROVENANCE.sha256, .gitignore.
+bankon_vault/
+tests/
+docs/
+app.py
+manage_credentials.py
+manage_custody.py
+README.md
+DUPLICATING.md
+technical.md
+usage.md
+test.md

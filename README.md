@@ -32,7 +32,8 @@ The agent sells research over **x402** on Hedera, pays its own inputs, writes ev
 | [`ens/`](ens/) | ENS contribution: ENSv2 names and ENSIP-25/26/28/31 records on Sepolia |
 | [`uniswap/`](uniswap/) | Uniswap contribution: v4 hook on OpenZeppelin `BaseHook`, treasury sweep |
 | [`tachi/`](tachi/) | Reference notes only. Not entered this event (three-partner cap) |
-| [`keycreator/`](keycreator/) | Vanity signer creation: grinds a key and seals it into an encrypted Foundry keystore without ever printing it |
+| [`keycreator/`](keycreator/) | Vanity signer creation: grinds a key and seals it into an encrypted Foundry keystore without ever printing it. `--agent` also stores it in the vault below |
+| [`vault/`](vault/) | AgenticPlace's own instance of the in-house BANKON credential vault (AES-256-GCM, a key per entry, custody that can move to the operator's wallet) for agent signers. [How it works](vault/AGENTICPLACE.md) |
 | [`test/`](test/) | Logs of every test and rehearsal run this week, plus scripts that reproduce each one |
 | [`docs/`](docs/) | Plan, architecture, prize requirements, Hedera deploy guide, x402 map, RTFM reference index |
 

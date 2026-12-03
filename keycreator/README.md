@@ -3,8 +3,16 @@
 Make a vanity EOA signer and lock it in an encrypted keystore, without the private key ever appearing on screen, in logs or in git.
 
 ```bash
-keycreator/keycreator.sh agent-8004 --starts-with 8004 --ends-with 777
+keycreator/keycreator.sh agent-8004 --starts-with 8004 --ends-with 777            # keystore + password file
+keycreator/keycreator.sh agent-8004 --agent --starts-with 8004 --ends-with 777    # keystore + BANKON vault (recommended)
+keycreator/keycreator.sh agent-8004 --agent --from bankon-vault/grind.json        # seal a key ground earlier
 ```
+
+| Option | Effect |
+|---|---|
+| `--agent` | Also stores `<name>:pk`, `<name>:address` and `<name>:keystore_password` in AgenticPlace's BANKON vault (AES-256-GCM, [`../vault/AGENTICPLACE.md`](../vault/AGENTICPLACE.md)). Then it shreds the password file, so no plaintext secret is left on disk. It refuses before grinding if the vault already holds `<name>` |
+| `--from FILE` | Skips grinding and seals an existing grind file |
+| anything else | Passed to `cast wallet vanity` (`--starts-with`, `--ends-with`, …) |
 
 | Step | Script | What it does |
 |---|---|---|
@@ -15,10 +23,16 @@ keycreator/keycreator.sh agent-8004 --starts-with 8004 --ends-with 777
 | File | Secret? |
 |---|---|
 | `keystore/<name>` | encrypted |
-| `<name>.password` | **yes** (mode 600) |
+| `<name>.password` | **yes** (mode 600). Absent with `--agent`, which keeps it encrypted in `store/` instead |
+| `store/` (with `--agent`) | the BANKON vault: `.master.key` 0400, `.salt` and `entries.json` 0600 |
 | `<name>.address` | no |
 
 ## Signing
+With `--agent`, the password lives in the vault. `with-password.sh` hands it to one command as a 0600 temp file (`{PW}`) and shreds it afterwards:
+```bash
+keycreator/with-password.sh <name> -- cast send <to> "f()" --keystore bankon-vault/keystore/<name> --password-file {PW} --rpc-url $HEDERA_RPC_URL
+```
+Without `--agent`:
 ```bash
 cast send <to> "f()" --keystore bankon-vault/keystore/<name> --password-file bankon-vault/<name>.password --rpc-url $HEDERA_RPC_URL
 forge script script/X.s.sol --keystore bankon-vault/keystore/<name> --password-file bankon-vault/<name>.password --broadcast
@@ -36,7 +50,7 @@ Expected tries = 16^n for n hex characters in the pattern. This 4-core machine m
 
 ## Security notes
 - **Exposure window:** during sealing, the key passes through `cast wallet import --private-key` inside a command substitution. So it is briefly in that process's argument list, which only processes on this machine can read. It is never echoed.
-- **The password file is the weak point.** Anyone who can read both files can sign. Keep the vault mode 700 on a single-user machine. For mainnet funds, use a hardware wallet or the operator's own key instead.
+- **The password file is the weak point.** Anyone who can read both files can sign. `--agent` removes the plaintext file, but while the vault's custody is its machine key file, the same user can still decrypt it. See `vault/AGENTICPLACE.md`, "What it does not protect against". Keep the vault mode 700 on a single-user machine. For mainnet funds, use a hardware wallet or the operator's own key instead.
 - **Vanity patterns:** grinding only picks among random keys, so a vanity key is exactly as strong as any other key from the same generator. Foundry's generator is a CSPRNG.
 - **No key reuse:** never use a key for a vanity address that an online grinding service produced.
 
@@ -50,3 +64,12 @@ Expected tries = 16^n for n hex characters in the pattern. This 4-core machine m
 3. `cast send --keystore … --password-file …` signed a transfer (status 1).
 
 `cast wallet vanity --save-path` writes `{"wallets":[{"address","private_key"}]}`.
+
+2026-12-03, `--agent` on a throwaway vault:
+1. The key was ground, stored in the vault, sealed and verified. The password file was shredded.
+2. Only the keystore (0600), the address and `store/` were left.
+3. A re-run was refused before grinding.
+4. `with-password.sh … cast wallet sign` produced a signature that `cast wallet verify` accepted.
+5. No 64-hex string appeared in the output.
+
+The test harness `test/run/hostile-env.sh` (H8) checks that the key never reaches stdout or stderr and that nothing is overwritten.

@@ -75,7 +75,7 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
 
   | Network | Signer | How it signs |
   |---|---|---|
-  | **Testnet** | Claude's own key `agent-8004` (`0x8004…777`) | Encrypted keystore in the gitignored `bankon-vault/`, made by `keycreator/`: `--keystore bankon-vault/keystore/agent-8004 --password-file bankon-vault/agent-8004.password --sender <addr>` |
+  | **Testnet** | Claude's own key `agent-8004` (`0x8004…777`) | Encrypted keystore in the gitignored `bankon-vault/`, made by `keycreator/ --agent`. Its key and keystore password are also held in AgenticPlace's BANKON vault ([`vault/AGENTICPLACE.md`](../vault/AGENTICPLACE.md)), so no plaintext password file is left. The deploy script fetches the password into a temp file that is shredded on exit |
   | **Mainnet** | **bankon.eth** `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` | **The operator signs**, for example with `--ledger --sender 0x10f7…D169`. Claude never holds this key |
   | **Oracle** | `0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1` | A separate keystore. The deploy script refuses an oracle that is the deployer or the OVERLORD |
 
@@ -185,6 +185,8 @@ cast balance $(cat bankon-vault/agent-8004.address) --rpc-url hedera_testnet --e
 forge build --sizes                                                             # §5 limits
 
 # 1. deploy from an encrypted keystore (--sender is required with --keystore in Foundry 0.3.0; --slow sends one tx at a time)
+#    With keycreator --agent the password is in the BANKON vault: wrap the command in
+#    keycreator/with-password.sh agent-8004 -- … --password-file {PW} …   (hedera/scripts/deploy-testnet.sh does this itself)
 forge script script/DeployINFT4.s.sol --rpc-url hedera_testnet --broadcast --slow \
   --keystore bankon-vault/keystore/agent-8004 --password-file bankon-vault/agent-8004.password --sender $(cat bankon-vault/agent-8004.address)
 

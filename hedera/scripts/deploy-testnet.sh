@@ -17,9 +17,16 @@ RPC=${HEDERA_RPC_URL:-https://testnet.hashio.io/api}
 NICK=0x4e59b44847b379578588920cA78FbF26c0B4956C
 FACTORY=0xa5A2581d564248801cc5e06DbB764c99c170320A
 BANKON=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+[[ -f "$KS" ]] || { echo "missing keystore $KS (run keycreator)"; exit 1; }
+if [[ ! -f "$PW" ]]; then
+  # keycreator --agent: the password lives only in the BANKON vault. Hand it to this run in a 0600 temp file, shredded on exit.
+  export BANKON_VAULT_DIR=${BANKON_VAULT_DIR:-$VAULT/store} BANKON_DATA_DIR=${BANKON_DATA_DIR:-$VAULT/data}
+  PWD_TMP=$(mktemp -d); chmod 700 "$PWD_TMP"; trap 'shred -u "$PWD_TMP/pw" 2>/dev/null; rmdir "$PWD_TMP"' EXIT
+  "$ROOT/vault/.venv/bin/python" "$ROOT/vault/agentvault.py" password-to --agent "$SIGNER" --out "$PWD_TMP/pw" \
+    || { echo "no password file $PW and no vault entry $SIGNER:keystore_password"; exit 1; }
+  PW="$PWD_TMP/pw"; echo "signer password: from the BANKON vault (temp file, shredded on exit)"
+fi
 WALLET=(--keystore "$KS" --password-file "$PW")
-
-[[ -f "$KS" && -f "$PW" ]] || { echo "missing keystore $KS (run keycreator)"; exit 1; }
 ME=$(cast wallet address "${WALLET[@]}")
 ORACLE=$(cat "$VAULT/oracle-0ac1e.address")
 
