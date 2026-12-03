@@ -35,8 +35,11 @@ One HCS message per line of the books, UTF-8 JSON:
 ```json
 {"kind":"earn","amount":"250000000","counterparty":"0.0.12345","tx":"0.0.12345@1765000000.123456789","thot":"0x…32-byte commitment…"}
 ```
-- **`kind`:** `earn` or `spend`.
-- **`amount`:** whole **tinybars**, as a decimal string (or a safe integer). 1 ℏ is 10⁸ tinybars.
+- **`kind`:** `earn`, `spend` or `bridge`. A `bridge` line moves the agent's own money between chains (Base USDC → hPAI on Hedera), so it is counted apart, as neither revenue nor cost.
+- **`asset`:** `0.0.0` (HBAR, the default when absent) or `eip155:84532/0x036C…CF7e` (Base Sepolia USDC). Lines in any other asset are listed but never totalled.
+- **`amount`:** whole smallest units, as a decimal string (or a safe integer). For HBAR that is tinybars (1 ℏ is 10⁸ tinybars); for USDC it is 6-decimal units. HBAR and USDC are totalled separately.
+- **`rail`:** `hedera` or `base`. Base payment hashes are linked to the Base Sepolia explorer.
+- **`resource`:** what was sold or bought. `hedera:fees` marks the agent's own batched Hedera fees.
 - **`counterparty`:** a `0.0.N` id or a `0x` address.
 - **`tx`:** the payment's transaction id, in `@` or `-` form. It is linked as `hashscan.io/testnet/transaction/0.0.N-sss-nnn`.
 - **`thot`:** the THOT memory commitment.
@@ -45,6 +48,21 @@ One HCS message per line of the books, UTF-8 JSON:
 Anything else is listed as "not a ledger line" and not counted. Totals are shown only when there is at least one valid line.
 
 **Create the topic with a submit key** (the agent's key). The page warns when a topic has none, because anyone could then write lines to it.
+
+## Crossings
+`config.json` → `bridges` lists DrawbridgeV2 on each chain (Base Sepolia 40245, Hedera testnet 40285, 0G Galileo 40428). For each one, the page:
+- Checks there is code at the address. Until the deploy there is none, and it says so.
+- Reads `GateOpened`, `GateClosed`, `Slammed` and `ReclaimRequested` from `fromBlock` (or the newest 200,000 blocks), in ranges of 20,000. Each range is its own request: Hashio refuses `eth_getLogs` inside a batch.
+- Reads `crossings(id)` for each crossing with no closing event, and the destination's `landed(id)`.
+
+| State | Meaning |
+|---|---|
+| **OPEN** · in flight | Burnt on the source, not yet confirmed |
+| **OPEN** · late | Past `RECLAIM_DELAY` (30 days): anyone may call `slam()`, and the destination's answer closes it |
+| **CLOSED** · landed | Minted on the destination and confirmed back (`GateClosed`) |
+| **CLOSED** · refunded | The destination refused or cancelled it; refunded at the source (`Slammed`) |
+
+Base Sepolia is read through PublicNode, because `sepolia.base.org` limits `eth_getLogs` to 200 blocks. Tests: `agent/test/markets-crossings.test.ts`, with logs encoded by viem the way the contract emits them.
 
 ## Test locally
 ```sh

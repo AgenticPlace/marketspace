@@ -1,0 +1,4 @@
+# markets/app.js readCrossings against the live public RPCs (2026-12-03). No code at the predicted address yet: the scan must succeed with no failed ranges.
+Base Sepolia     code=empty ok=true blocks 66621504-66821503 (200000) missed=0 crossings=0 delay=2592000
+Hedera testnet   code=empty ok=true blocks 43670723-43870722 (200000) missed=0 crossings=0 delay=2592000
+0G Galileo       code=empty ok=true blocks 68704148-68904147 (200000) missed=0 crossings=0 delay=2592000

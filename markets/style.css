@@ -82,6 +82,10 @@ tbody th{color:var(--bright);font-weight:600}
 td.num{text-align:right;white-space:nowrap}
 tr.earn td.num{color:var(--ok)}
 .contracts-t td.mono{word-break:break-all;min-width:16ch}
+.crossings{display:flex;flex-direction:column;gap:16px}
+.crossings-t td.mono{word-break:break-all}
+tr.open td:nth-child(2) strong{color:var(--warn)} tr.closed td:nth-child(2).ok strong{color:var(--ok)}
+tr.bridge td.num{color:var(--dim)}
 
 .lookup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;margin:10px 0 14px}
 .field{display:flex;flex-direction:column;gap:4px}

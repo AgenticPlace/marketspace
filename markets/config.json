@@ -1,7 +1,6 @@
 {
   "$what": "The whole configuration of agenticplace.pythai.net/markets/. The page reads every fact live, in the visitor's browser, from the endpoints below. Only names, ids and addresses live here; no balances, records or ledger lines.",
   "$todo": "Any value that begins with \"TODO\" is a placeholder for something not yet deployed or registered. The page shows it as \"not yet deployed\" and never guesses. Replace it with the real value from hedera/deployments/296.json or the ENS scripts once that step has happened.",
-
   "networks": {
     "sepolia": {
       "chainId": 11155111,
@@ -16,28 +15,94 @@
       "name": "Hedera testnet",
       "rpc": "https://testnet.hashio.io/api",
       "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
-      "hashscan": "https://hashscan.io/testnet"
+      "hashscan": "https://hashscan.io/testnet",
+      "explorer": "https://hashscan.io/testnet"
+    },
+    "base": {
+      "chainId": 84532,
+      "name": "Base Sepolia",
+      "rpc": "https://base-sepolia-rpc.publicnode.com",
+      "explorer": "https://base-sepolia.blockscout.com",
+      "$rpc": "PublicNode: eth_getLogs over 50,000 blocks and CORS *, checked 2026-12-03. sepolia.base.org limits eth_getLogs to 200 blocks, too few to find crossings."
+    },
+    "zg": {
+      "chainId": 16602,
+      "name": "0G Galileo",
+      "rpc": "https://evmrpc-testnet.0g.ai",
+      "explorer": "https://chainscan-galileo.0g.ai",
+      "$rpc": "chain id 16602, LayerZero eid 40428 (not 40419), checked 2026-12-03."
     }
   },
-
   "ens": {
     "namespace": "agenticplace.eth",
     "$namespace": "Sepolia parent name for <agent>.agenticplace.eth. Not registered yet: the page resolves it live and says so.",
-    "textKeys": ["agent-context", "agent-endpoint[mcp]", "agent-endpoint[a2a]", "agent-endpoint[web]"]
+    "textKeys": [
+      "agent-context",
+      "agent-endpoint[mcp]",
+      "agent-endpoint[a2a]",
+      "agent-endpoint[web]"
+    ]
   },
-
   "contracts": [
-    { "id": "create3d",         "chain": "hedera",  "name": "Create3d",                        "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A", "note": "Canonical deterministic deployer address. Placed on Hedera testnet only when the testnet deploy runs; the code check shows whether it is there." },
-    { "id": "identityRegistry", "chain": "hedera",  "name": "ERC-8004 IdentityRegistry",       "address": "0x8004A818BFB912233c491871b3d84c89A494BD9e", "note": "Official ERC-8004 registry on Hedera testnet (docs/HEDERA_DEPLOY.md)." },
-    { "id": "reputationRegistry","chain": "hedera", "name": "ERC-8004 ReputationRegistry",     "address": "0x8004B663056A597Dffe9eCcC1965A193B7388713", "note": "Official ERC-8004 registry on Hedera testnet." },
-    { "id": "inft",             "chain": "hedera",  "name": "iNFT_7857",                       "address": "TODO: from hedera/deployments/296.json after the testnet deploy" },
-    { "id": "thot",             "chain": "hedera",  "name": "THOT",                            "address": "TODO: from hedera/deployments/296.json after the testnet deploy" },
-    { "id": "agency",           "chain": "hedera",  "name": "Agency",                          "address": "TODO: from hedera/deployments/296.json after the testnet deploy" },
-    { "id": "tbaRegistry",      "chain": "hedera",  "name": "ERC6551Registry",                 "address": "TODO: from hedera/deployments/296.json (the canonical 0x0000…6551 registry is absent on Hedera)" },
-    { "id": "tbaImpl",          "chain": "hedera",  "name": "iNFTAccount (ERC-6551 implementation)", "address": "TODO: from hedera/deployments/296.json after the testnet deploy" },
-    { "id": "universalResolver","chain": "sepolia", "name": "ENS Universal Resolver (proxy)",  "address": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe", "note": "Read-only: every ENS record on this page is resolved through it." }
+    {
+      "id": "create3d",
+      "chain": "hedera",
+      "name": "Create3d",
+      "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+      "note": "Canonical deterministic deployer address. Placed on Hedera testnet only when the testnet deploy runs; the code check shows whether it is there."
+    },
+    {
+      "id": "identityRegistry",
+      "chain": "hedera",
+      "name": "ERC-8004 IdentityRegistry",
+      "address": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "note": "Official ERC-8004 registry on Hedera testnet (docs/HEDERA_DEPLOY.md)."
+    },
+    {
+      "id": "reputationRegistry",
+      "chain": "hedera",
+      "name": "ERC-8004 ReputationRegistry",
+      "address": "0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "note": "Official ERC-8004 registry on Hedera testnet."
+    },
+    {
+      "id": "inft",
+      "chain": "hedera",
+      "name": "iNFT_7857",
+      "address": "TODO: from hedera/deployments/296.json after the testnet deploy"
+    },
+    {
+      "id": "thot",
+      "chain": "hedera",
+      "name": "THOT",
+      "address": "TODO: from hedera/deployments/296.json after the testnet deploy"
+    },
+    {
+      "id": "agency",
+      "chain": "hedera",
+      "name": "Agency",
+      "address": "TODO: from hedera/deployments/296.json after the testnet deploy"
+    },
+    {
+      "id": "tbaRegistry",
+      "chain": "hedera",
+      "name": "ERC6551Registry",
+      "address": "TODO: from hedera/deployments/296.json (the canonical 0x0000…6551 registry is absent on Hedera)"
+    },
+    {
+      "id": "tbaImpl",
+      "chain": "hedera",
+      "name": "iNFTAccount (ERC-6551 implementation)",
+      "address": "TODO: from hedera/deployments/296.json after the testnet deploy"
+    },
+    {
+      "id": "universalResolver",
+      "chain": "sepolia",
+      "name": "ENS Universal Resolver (proxy)",
+      "address": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+      "note": "Read-only: every ENS record on this page is resolved through it."
+    }
   ],
-
   "agents": [
     {
       "ens": "agent-8004.agenticplace.eth",
@@ -50,9 +115,35 @@
       "tba": "TODO: the agent's ERC-6551 account (EVM address)"
     }
   ],
-
   "ledger": {
     "maxMessages": 200,
-    "$schema": "One HCS message per line of the books, UTF-8 JSON: {\"kind\":\"earn\"|\"spend\",\"amount\":\"<tinybars, decimal string>\",\"counterparty\":\"0.0.N or 0x…\",\"tx\":\"<Hedera transaction id>\",\"thot\":\"0x<32-byte THOT commitment>\"}. See markets/README.md."
-  }
+    "$schema": "One HCS message per line of the books, UTF-8 JSON: {\"kind\":\"earn\"|\"spend\"|\"bridge\",\"amount\":\"<smallest units, decimal string>\",\"asset\":\"0.0.0 (HBAR, default) | eip155:84532/0x036C…CF7e (Base USDC)\",\"rail\":\"hedera\"|\"base\",\"counterparty\":\"0.0.N or 0x…\",\"tx\":\"<Hedera transaction id or Base tx hash>\",\"thot\":\"0x<32-byte THOT commitment>\"}. See markets/README.md."
+  },
+  "bridges": [
+    {
+      "chain": "base",
+      "name": "DrawbridgeV2",
+      "eid": 40245,
+      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "fromBlock": "TODO: the deploy block on Base Sepolia",
+      "note": "predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
+    },
+    {
+      "chain": "hedera",
+      "name": "DrawbridgeV2",
+      "eid": 40285,
+      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "fromBlock": "TODO: the deploy block on Hedera testnet",
+      "note": "predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
+    },
+    {
+      "chain": "zg",
+      "name": "DrawbridgeV2",
+      "eid": 40428,
+      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "fromBlock": "TODO: the deploy block on 0G Galileo",
+      "note": "predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
+    }
+  ],
+  "$bridges": "Crossings view: each bridge is scanned from fromBlock (or the newest logChunk x maxChunks blocks, default 20,000 x 10, when fromBlock is TODO or older). Until the deploy, the page finds no code at the address and says so."
 }

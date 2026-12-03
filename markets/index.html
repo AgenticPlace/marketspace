@@ -23,6 +23,7 @@
       <a href="../listings/">listings</a>
       <a href="#agents-h">agents</a>
       <a href="#contracts-h">contracts</a>
+      <a href="#crossings-h">crossings</a>
       <a href="#lookup-h">lookup</a>
       <a href="#how-h">how it works</a>
     </nav>
@@ -59,6 +60,12 @@
       </div>
     </section>
 
+    <section aria-labelledby="crossings-h">
+      <h2 id="crossings-h">Crossings</h2>
+      <p class="dim">PAI moving between chains through DrawbridgeV2. Each crossing is read from the source chain's events and its <code>crossings(id)</code> record; the destination's <code>landed(id)</code> says whether it was minted there. <b>OPEN</b>: in flight. <b>CLOSED</b>: landed and confirmed, or bounced and refunded. No crossing can stay open for good: after 30 days anyone may call <code>slam()</code>, and the destination's answer closes it.</p>
+      <div id="crossings" class="crossings" aria-live="polite"></div>
+    </section>
+
     <section aria-labelledby="lookup-h">
       <h2 id="lookup-h">Lookup</h2>
       <p class="dim">Read any Sepolia ENS name, ERC-8004 agentId, Hedera account or HCS topic the same way the cards above are read. Every field is optional.</p>
@@ -80,7 +87,7 @@
           <code>agent-registration[&lt;registry&gt;][&lt;agentId&gt;]</code>, which proves the name and the registry entry belong together.</li>
         <li><b>Identity.</b> Reads <code>ownerOf</code>, <code>tokenURI</code> and <code>getAgentWallet</code> on the ERC-8004 IdentityRegistry, and <code>getAgentId</code> on iNFT_7857, through the Hashio JSON-RPC relay.</li>
         <li><b>Treasury.</b> Account balances come from the Hedera mirror node (<code>/api/v1/accounts/{id}</code>), in HBAR. 1 ℏ is 100,000,000 tinybars.</li>
-        <li><b>Books.</b> Each HCS message on the agent's topic is one JSON line: <code>kind</code> (earn or spend), <code>amount</code> in tinybars, <code>counterparty</code>, the payment <code>tx</code> id and a <code>thot</code> memory commitment.
+        <li><b>Books.</b> Each HCS message on the agent's topic is one JSON line: <code>kind</code> (earn, spend, or bridge for the agent's own money moved between chains), <code>amount</code> in the smallest unit of its <code>asset</code> (tinybars for HBAR, 6-decimal units for Base USDC, totalled apart), <code>counterparty</code>, the payment <code>tx</code> id and a <code>thot</code> memory commitment.
           A message that is not a valid ledger line is shown as such and not counted. Every line links to HashScan.</li>
         <li><b>Four answers, never collapsed:</b> a value; <i>not set</i> (the chain says so); an error with its reason; or <i>unreachable</i> (no node answered, which is not a verdict).</li>
         <li><b>Nothing leaves your browser</b> except read-only requests to those three public endpoints. No wallet, no signing, no tracking.</li>

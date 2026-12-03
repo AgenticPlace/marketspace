@@ -1,0 +1,52 @@
+✔ options: LayerZero type-3 executor lzReceive, equal to OptionsBuilder's known encoding (1.959956ms)
+✔ decide: hold under the threshold; bridge balance - keep, capped per crossing and by the daily cap left (1.319325ms)
+✔ guard: the built three-step bridge passes, with amounts linked by SCALE (9.54727ms)
+✔ guard: refuses each tampered field, and the caps (7.437869ms)
+✔ MCP: initialize, tools/list with prices, unpaid call returns x402 terms, paid call runs and settles once (56.381287ms)
+✔ MCP: a payment tampered after signing (payee redirected) fails verification and the tool never runs (15.348048ms)
+✔ A2A: the card follows v1.0 and declares x402; SendMessage asks for payment, then completes on the same task (14.977972ms)
+✔ MCP with adaptive prices: the 402 quotes the raised price and the ledger gets exactly what was signed (17.903939ms)
+✔ policy: caps, network, asset, payees (2.785981ms)
+✔ policy: the daily cap survives a restart (1.304627ms)
+✔ guarded signer: signs within policy, and the signed bytes move exactly the asked amount (174.447612ms)
+✔ guarded signer: refuses before signing when policy says no (2.352795ms)
+✔ guarded signer: a reserved spend counts even if the payment never settles (41.383338ms)
+✔ crossings: every outcome reads as OPEN or CLOSED, from the events plus the crossings(id) record (63.619414ms)
+✔ crossings: an unreachable node is not a verdict; the destination's landed(id) is read (1.281773ms)
+✔ ledger: HBAR and Base USDC totalled apart; bridge lines are neither revenue nor cost; unknown assets not totalled (22.379551ms)
+✔ mode: normal at or above the floor, raised below it, conserve below the minimum; unknown balance = normal (1.832153ms)
+✔ price: +50% when raised or conserving, rounded up; list price when normal (0.480726ms)
+✔ offers: every rail is raised together (1.686445ms)
+✔ balance watch: caches for refreshSec and keeps the last value when the mirror fails (0.413829ms)
+✔ fees: ledger tx ids become one batched spend line from charged_tx_fee; unindexed ids wait (38.795965ms)
+✔ offers: Hedera first, then Base USDC with the EIP-712 domain; Base off means Hedera only (2.580389ms)
+✔ offers: x402's EVM server passes our AssetAmount through unchanged (0.389863ms)
+✔ ledger: earnings are booked from what the buyer signed (right under adaptive prices) (0.343475ms)
+✔ guard: an in-policy Base payment is signed by the agent, recorded, and verifies as EIP-3009 (63.3129ms)
+✔ guard: refuses over the per-payment cap, past the daily cap, another asset, another chain, and paying itself (13.476219ms)
+✔ guard: refuses typed data that isn't a TransferWithAuthorization from the agent, or that lives too long (4.357977ms)
+✔ registration-v1: required fields; services point at the A2A card, MCP, ENS and wallets (3.00618ms)
+✔ registration-v1: after register(), one entry with agentRegistry = eip155:296:<IdentityRegistry> (1.906475ms)
+﹣ live: getPool finds SAUCE/WHBAR with the WHBAR token, not the wrapper contract (1.795893ms) # SKIP
+﹣ live: QuoterV2 quotes 1 HBAR -> SAUCE through our path encoding (0.227984ms) # SKIP
+﹣ live: tick spacing 60, fees and the exchange rate read as documented (0.161087ms) # SKIP
+✔ abi: path, quote, exactInput, unwrap, multicall equal cast calldata (2.200324ms)
+✔ abi: pool creation, mint (negative int24 ticks), getPool, tick spacing equal cast calldata (0.444949ms)
+✔ abi: decoders read back what cast wrote (1.740347ms)
+✔ guard: accepts exactly the policy swap (0.446712ms)
+✔ guard: refuses every tampered field (1.427782ms)
+✔ math: isqrt, sqrtPriceX96, fee conversion, ticks (0.742174ms)
+✔ decide: hold at or above the floor; hold with no liquidity (0.381738ms)
+✔ decide: below the floor, swap enough to reach the target, rounded up (0.170675ms)
+✔ decide: capped by maxSwap and by the balance; dust holds (0.332504ms)
+✔ swap: own quote sets the floor; approves exactly amountIn; the signed bytes pass the guard (2.605407ms)
+✔ swap: caps refuse before any quote; a zero quote refuses before any approval (1.339323ms)
+✔ swap: the spend is reserved before execution (a lost reply still counts) (1.004475ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 3712.241409

@@ -129,7 +129,9 @@
   // ── JSON-RPC: one batched POST; every answer is kept separately (value, revert data, or unreachable) ────────────────
   function rpc(url, calls) {
     var body = calls.map(function (c, i) { return { jsonrpc: '2.0', id: i, method: c[0], params: c[1] }; });
-    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    // A lone call goes as a plain request, not a batch of one: some relays refuse methods inside batches
+    // (Hashio: "eth_getLogs is not permitted as part of batch requests", checked 2026-12-03).
+    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body.length === 1 ? body[0] : body) })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (rs) {
         var out = calls.map(function () { return { down: true }; });
@@ -225,13 +227,38 @@
     var j = null; try { j = text != null ? JSON.parse(text) : null; } catch (e) { j = null; }
     if (!j || typeof j !== 'object') { line.bad = text == null ? 'not UTF-8' : 'not JSON'; return line; }
     var kind = j.kind, amt = j.amount;
-    if (kind !== 'earn' && kind !== 'spend') { line.bad = 'no kind earn|spend'; return line; }
-    if (!(typeof amt === 'string' && /^\d+$/.test(amt)) && !(typeof amt === 'number' && Number.isSafeInteger(amt) && amt >= 0)) { line.bad = 'amount is not whole tinybars'; return line; }
+    if (kind !== 'earn' && kind !== 'spend' && kind !== 'bridge') { line.bad = 'no kind earn|spend|bridge'; return line; }
+    if (!(typeof amt === 'string' && /^\d+$/.test(amt)) && !(typeof amt === 'number' && Number.isSafeInteger(amt) && amt >= 0)) { line.bad = 'amount is not a whole number of smallest units'; return line; }
     line.kind = kind; line.amount = BigInt(amt);
+    // The asset decides the unit: HBAR (asset "0.0.0" or absent) is tinybars; Base Sepolia USDC is 6-decimal units.
+    // Anything else is shown raw with its asset and never added to a total.
+    line.asset = j.asset != null ? String(j.asset) : '0.0.0';
+    line.unit = line.asset === '0.0.0' ? 'hbar' : line.asset.toLowerCase() === USDC_BASE_SEPOLIA ? 'usdc' : 'raw';
+    line.rail = j.rail === 'base' || /^eip155:/.test(line.asset) ? 'base' : 'hedera';
+    line.resource = j.resource != null ? String(j.resource) : null;
     line.counterparty = j.counterparty != null ? String(j.counterparty) : null;
     line.tx = j.tx != null ? String(j.tx) : j.txId != null ? String(j.txId) : null;
     line.thot = j.thot != null ? String(j.thot) : j.thotCommitment != null ? String(j.thotCommitment) : null;
     return line;
+  }
+  var USDC_BASE_SEPOLIA = 'eip155:84532/0x036cbd53842c5426634e7929541ec2318f3dcf7e';
+  function fixed(v, dp, sym) {                       // BigInt smallest units -> "1,234.5 SYM"
+    if (v == null) return '—';
+    var neg = v < 0n, a = neg ? -v : v, s = a.toString().padStart(dp + 1, '0');
+    var whole = s.slice(0, -dp), frac = s.slice(-dp).replace(/0+$/, '');
+    return (neg ? '−' : '') + BigInt(whole).toLocaleString('en-US') + (frac ? '.' + frac : '') + ' ' + sym;
+  }
+  function amountOf(l) { return l.unit === 'hbar' ? hbar(l.amount) : l.unit === 'usdc' ? fixed(l.amount, 6, 'USDC') : l.amount.toString() + ' (' + short(l.asset) + ')'; }
+  // Totals per unit: earn and spend only. A bridge line moves the agent's own money between chains, so it is neither.
+  function ledgerTotals(lines) {
+    var t = { hbar: { earned: 0n, spent: 0n }, usdc: { earned: 0n, spent: 0n }, bridged: 0, raw: 0 };
+    lines.forEach(function (l) {
+      if (l.bad) return;
+      if (l.kind === 'bridge') { t.bridged++; return; }
+      if (l.unit === 'raw') { t.raw++; return; }
+      t[l.unit][l.kind === 'earn' ? 'earned' : 'spent'] += l.amount;
+    });
+    return t;
   }
   // "0.0.5@1700000000.123456789" -> "0.0.5-1700000000-123456789" (the form HashScan and the mirror node use)
   function txPath(id) {
@@ -464,7 +491,7 @@
       if (r.notFound) { box.appendChild(el('p', 'warn', 'no such topic on ' + H.name)); return; }
       if (!r.ok) { box.appendChild(el('p', 'warn', 'mirror node unreachable (not a verdict)')); return; }
       var lines = r.messages.map(ledgerLine), good = lines.filter(function (l) { return !l.bad; }), bad = lines.length - good.length;
-      var earned = 0n, spent = 0n; good.forEach(function (l) { if (l.kind === 'earn') earned += l.amount; else spent += l.amount; });
+      var tot = ledgerTotals(lines), earned = tot.hbar.earned, spent = tot.hbar.spent;
       p.lastChild.textContent = ' · ' + lines.length + ' message' + (lines.length === 1 ? '' : 's') + (r.more ? ' (newest ' + max + ' shown)' : '') + (r.partial ? ' (a later page did not load)' : '');
       if (r.memo) p.appendChild(el('span', 'dim', ' · memo "' + r.memo + '"'));
       if (r.deleted) p.appendChild(el('span', 'warn', ' · topic deleted'));
@@ -475,12 +502,16 @@
       else {
         var sum = el('dl', 'totals');
       row(sum, 'earned', hbar(earned), 'ok'); row(sum, 'spent', hbar(spent)); row(sum, 'net', hbar(earned - spent), earned >= spent ? 'ok' : 'warn');
+        var u = tot.usdc;
+        if (u.earned || u.spent) { row(sum, 'earned (Base USDC)', fixed(u.earned, 6, 'USDC'), 'ok'); row(sum, 'spent (Base USDC)', fixed(u.spent, 6, 'USDC')); row(sum, 'net (Base USDC)', fixed(u.earned - u.spent, 6, 'USDC'), u.earned >= u.spent ? 'ok' : 'warn'); }
+        if (tot.bridged) row(sum, 'bridge lines', tot.bridged + ' (own money moved between chains: not revenue, not cost)');
+        if (tot.raw) row(sum, 'other assets', tot.raw + ' line' + (tot.raw === 1 ? '' : 's') + ' in an asset this page does not total', 'warn');
         box.appendChild(sum);
       }
       if (bad) box.appendChild(el('p', 'warn', bad + ' message' + (bad === 1 ? ' is' : 's are') + ' not ledger lines; shown as such, not counted.'));
 
       var wrap = el('div', 'tablewrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'ledger lines for topic ' + topic);
-      var t = el('table', 'ledger-t'), cap = el('caption', null, 'Revenue and cost lines on HCS topic ' + topic + ', newest first. Amounts in HBAR (1 ℏ = 100,000,000 tinybars).');
+      var t = el('table', 'ledger-t'), cap = el('caption', null, 'Revenue, cost and bridge lines on HCS topic ' + topic + ', newest first. HBAR amounts in ℏ (1 ℏ = 100,000,000 tinybars); Base amounts in USDC (6 decimals).');
       t.appendChild(cap);
       var thead = el('thead'), hr = el('tr');
       ['#', 'consensus time', 'kind', 'amount', 'counterparty', 'payment tx', 'THOT commitment', 'HCS message'].forEach(function (c) { var th = el('th', null, c); th.scope = 'col'; hr.appendChild(th); });
@@ -495,11 +526,14 @@
           if (l.raw) { td.appendChild(document.createElement('br')); td.appendChild(el('span', 'mono small dim', l.raw.length > 140 ? l.raw.slice(0, 140) + '…' : l.raw)); }
           tr.appendChild(td);
         } else {
-          tr.appendChild(el('td', l.kind === 'earn' ? 'ok' : null, l.kind));
-          tr.appendChild(el('td', 'mono num', (l.kind === 'spend' ? '−' : '+') + hbar(l.amount)));
+          tr.appendChild(el('td', l.kind === 'earn' ? 'ok' : null, l.kind + (l.rail === 'base' ? ' · Base' : '') + (l.resource === 'hedera:fees' ? ' · fees' : '')));
+          tr.appendChild(el('td', 'mono num', (l.kind === 'spend' ? '−' : l.kind === 'bridge' ? '⇄ ' : '+') + amountOf(l)));
           var cp = el('td', 'mono'); if (l.counterparty == null) cp.textContent = '—'; else if (isHederaId(l.counterparty) || isAddr(l.counterparty)) cp.appendChild(link(H.hashscan + '/account/' + l.counterparty, short(l.counterparty))); else cp.textContent = short(l.counterparty);
           tr.appendChild(cp);
-          var tx = el('td', 'mono small'), tp = txPath(l.tx); if (tp) tx.appendChild(link(H.hashscan + '/transaction/' + tp, short(tp))); else tx.textContent = l.tx ? short(l.tx) + ' (unrecognised id)' : '—';
+          var tx = el('td', 'mono small'), tp = txPath(l.tx), B = net('base');
+          if (tp) tx.appendChild(link(H.hashscan + '/transaction/' + tp, short(tp)));
+          else if (l.rail === 'base' && /^0x[0-9a-fA-F]{64}$/.test(l.tx || '') && B) tx.appendChild(link(B.explorer + '/tx/' + l.tx, short(l.tx)));
+          else tx.textContent = l.tx ? short(l.tx) + ' (unrecognised id)' : '—';
           tr.appendChild(tx);
           var th = el('td', 'mono small', l.thot ? short(l.thot) : '—'); if (l.thot) th.title = l.thot; tr.appendChild(th);
         }
@@ -508,6 +542,138 @@
         tb.appendChild(tr);
       });
       t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+    });
+  }
+
+  // ── crossings: DrawbridgeV2 on each configured chain, read live ──────────────────────────────────────────────────────
+  // The source chain is the record of a crossing (bridge/drawbridge/src/drawbridge.sol):
+  //   GateOpened(id)        crossings(id).gate = OPEN, the PAI is burnt and in flight
+  //   GateClosed(id)        CLOSED: minted on the destination, confirmed back, the record deleted
+  //   Slammed(id)           CLOSED: the destination refused or cancelled it (Bounced there), refunded at the source
+  //   ReclaimRequested(id)  someone called slam() on a late crossing; the destination's answer closes it either way
+  // The destination's landed(id) says 1 = minted, 2 = cancelled.
+  var EV = {}, CSEL = {};
+  function crossingAbi() {
+    ['GateOpened(bytes32,address,uint32,address,uint256)', 'GateClosed(bytes32,uint256)', 'Slammed(bytes32,address,uint256)', 'ReclaimRequested(bytes32)']
+      .forEach(function (sig) { EV[sig.split('(')[0]] = '0x' + hex(keccak256(enc.encode(sig))); });
+    ['crossings(bytes32)', 'landed(bytes32)', 'RECLAIM_DELAY()'].forEach(function (sig) { CSEL[sig.split('(')[0]] = hex(keccak256(enc.encode(sig))).slice(0, 8); });
+  }
+  function num(h) { return h && h !== '0x' ? BigInt('0x' + strip(h)) : 0n; }
+  function decodeCrossingLogs(logs) {               // eth_getLogs results -> crossings, newest first
+    var by = {}, order = [];
+    function get(id) { id = id.toLowerCase(); if (!by[id]) { by[id] = { id: id }; order.push(id); } return by[id]; }
+    logs.slice().sort(function (a, b) { return Number(num(a.blockNumber) - num(b.blockNumber)) || Number(num(a.logIndex) - num(b.logIndex)); })
+      .forEach(function (l) {
+        var t = (l.topics || []).map(function (x) { return String(x).toLowerCase(); }), d = strip(l.data), c;
+        if (t.length < 2) return;
+        if (t[0] === EV.GateOpened) {
+          c = get(t[1]); c.from = addrOf(word(d, 0)); c.dstEid = Number(num(word(d, 1))); c.to = addrOf(word(d, 2)); c.amt = num(word(d, 3));
+          c.openBlock = Number(num(l.blockNumber)); c.openTx = l.transactionHash;
+        } else if (t[0] === EV.GateClosed) { c = get(t[1]); c.end = 'landed'; c.endTx = l.transactionHash; }
+        else if (t[0] === EV.Slammed) { c = get(t[1]); c.end = 'refunded'; c.endTx = l.transactionHash; }
+        else if (t[0] === EV.ReclaimRequested) { c = get(t[1]); c.reclaimTx = l.transactionHash; }
+      });
+    return order.map(function (id) { return by[id]; }).reverse();
+  }
+  // OPEN or CLOSED, from the events and the source's crossings(id) record. oc: {gate, openedAt} | {down:true}
+  function crossingState(c, oc, nowSec, delaySec) {
+    if (c.end === 'landed') return { state: 'CLOSED', cls: 'ok', detail: 'minted on the destination and confirmed back' };
+    if (c.end === 'refunded') return { state: 'CLOSED', cls: 'warn', detail: 'bounced: refunded to the sender on the source' };
+    if (!oc || oc.down) return { state: '?', cls: 'dim', detail: 'the crossings(id) view did not answer (not a verdict)' };
+    if (oc.gate === 1) {
+      var due = oc.openedAt + delaySec, late = nowSec > due;
+      return { state: 'OPEN', cls: late ? 'warn' : null, due: due,
+               detail: c.reclaimTx ? 'reclaim requested: waiting for the destination to confirm or cancel' : late ? 'late: anyone may call slam() to settle it' : 'in flight' };
+    }
+    if (oc.gate === 2) return { state: 'CLOSED', cls: 'ok', detail: 'confirmed' };
+    return { state: 'CLOSED', cls: 'dim', detail: 'no open record on chain; its closing event is before the scanned blocks' };
+  }
+  function readCrossings(n, b) {
+    var chunk = Number(b.logChunk) || 20000, maxChunks = Number(b.maxChunks) || 10;
+    return rpc(n.rpc, [['eth_blockNumber', []], ethCall(b.address, CSEL.RECLAIM_DELAY)]).then(function (r) {
+      if (!r[0].ok) return { down: true, why: r[0].why || errText(r[0]) };
+      var head = Number(num(r[0].ok)), floor = Math.max(0, head - chunk * maxChunks + 1);
+      var from = isTodo(b.fromBlock) ? floor : Math.max(Number(b.fromBlock), floor);
+      var delay = r[1].ok && r[1].ok !== '0x' ? Number(num(r[1].ok)) : 30 * 86400;
+      var ranges = []; for (var s = from; s <= head; s += chunk) ranges.push([s, Math.min(head, s + chunk - 1)]);
+      var topics = [[EV.GateOpened, EV.GateClosed, EV.Slammed, EV.ReclaimRequested]];
+      // one request per range, never batched (Hashio refuses eth_getLogs in a batch)
+      return Promise.all(ranges.map(function (g) {
+        return rpc(n.rpc, [['eth_getLogs', [{ address: b.address, fromBlock: '0x' + g[0].toString(16), toBlock: '0x' + g[1].toString(16), topics: topics }]]]).then(function (x) { return x[0]; });
+      }))
+        .then(function (lr) {
+          var logs = [], missed = 0;
+          lr.forEach(function (x) { if (Array.isArray(x.ok)) logs = logs.concat(x.ok); else missed++; });
+          var list = decodeCrossingLogs(logs), need = list.filter(function (c) { return !c.end; });
+          var q = need.length ? rpc(n.rpc, need.map(function (c) { return ethCall(b.address, CSEL.crossings + strip(c.id)); })) : Promise.resolve([]);
+          return q.then(function (cr) {
+            need.forEach(function (c, i) {
+              var x = cr[i]; c.onchain = x && x.ok && strip(x.ok).length >= 384 ? { gate: Number(num(word(x.ok, 5))), openedAt: Number(num(word(x.ok, 4))) } : { down: true };
+            });
+            return { ok: true, head: head, from: from, delay: delay, missed: missed, crossings: list };
+          });
+        });
+    });
+  }
+  function readLanded(n, address, ids) {           // destination: 1 minted, 2 cancelled, 0 not (yet)
+    if (!ids.length) return Promise.resolve([]);
+    return rpc(n.rpc, ids.map(function (id) { return ethCall(address, CSEL.landed + strip(id)); })).then(function (r) {
+      return r.map(function (x) { return x.ok ? Number(num(x.ok)) : null; });
+    });
+  }
+  function renderCrossings() {
+    var box = document.getElementById('crossings'); if (!box) return; box.replaceChildren();
+    var bridges = CFG.bridges || [], byEid = {};
+    if (!bridges.length) { box.appendChild(el('p', 'dim', 'No bridges in config.json yet.')); return; }
+    bridges.forEach(function (b) { byEid[b.eid] = b; });
+    bridges.forEach(function (b) {
+      var n = net(b.chain), card = el('article', 'card crossings-card'), h = el('h3', null, b.name + ' · ' + n.name + ' (eid ' + b.eid + ')');
+      card.appendChild(h); box.appendChild(card);
+      var meta = el('p', 'dim'); card.appendChild(meta);
+      if (isTodo(b.address)) { meta.appendChild(todoNode(b.address)); return; }
+      meta.appendChild(link(n.explorer + '/address/' + b.address, short(b.address))); meta.appendChild(document.createTextNode(' · checking code…'));
+      codeCheck(n, [b.address]).then(function (cc) {
+        var st = cc[0];
+        if (st.state === 'down') { meta.lastChild.textContent = ' · node unreachable (not a verdict)'; return; }
+        if (st.state !== 'code') { meta.lastChild.textContent = ''; meta.appendChild(el('span', 'todo', ' · not deployed yet: no code at this address' + (b.note ? ' (' + b.note + ')' : ''))); return; }
+        meta.lastChild.textContent = ' · reading crossings…';
+        readCrossings(n, b).then(function (r) {
+          if (!r.ok) { meta.lastChild.textContent = ' · ' + (r.why || 'unreachable'); return; }
+          var open = r.crossings.map(function (c) { c.st = crossingState(c, c.onchain, Date.now() / 1000, r.delay); return c; });
+          var nOpen = open.filter(function (c) { return c.st.state === 'OPEN'; }).length;
+          meta.lastChild.textContent = ' · blocks ' + r.from.toLocaleString('en-US') + '–' + r.head.toLocaleString('en-US') + ' scanned · ' + open.length + ' crossing' + (open.length === 1 ? '' : 's') + ' · ' + nOpen + ' open' + (r.missed ? ' · ' + r.missed + ' block range' + (r.missed === 1 ? '' : 's') + ' did not load' : '');
+          if (!open.length) { card.appendChild(el('p', 'dim', 'no crossings from this chain in the scanned blocks')); return; }
+          var wrap = el('div', 'tablewrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'crossings from ' + n.name);
+          var t = el('table', 'crossings-t'); t.appendChild(el('caption', null, 'Crossings opened on ' + n.name + ', newest first. OPEN means the PAI is in flight; CLOSED means it landed or was refunded.'));
+          var hr = el('tr'); ['crossing', 'state', 'amount', 'to', 'destination', 'opened', 'closed'].forEach(function (c) { var th = el('th', null, c); th.scope = 'col'; hr.appendChild(th); });
+          var thead = el('thead'); thead.appendChild(hr); t.appendChild(thead);
+          var tb = el('tbody'), destCells = {};
+          open.forEach(function (c) {
+            var tr = el('tr', c.st.state === 'OPEN' ? 'open' : 'closed');
+            var idc = el('td', 'mono small', short(c.id)); idc.title = c.id; tr.appendChild(idc);
+            var sc = el('td', c.st.cls); sc.appendChild(el('strong', null, c.st.state)); sc.appendChild(el('span', 'small', ' · ' + c.st.detail));
+            if (c.st.due) sc.title = 'slam() allowed after ' + when(c.st.due);
+            tr.appendChild(sc);
+            tr.appendChild(el('td', 'mono num', c.amt != null ? fixed(c.amt, 18, 'PAI') : '—'));
+            tr.appendChild(el('td', 'mono small', c.to ? short(c.to) : '—'));
+            var dc = el('td', 'small', c.dstEid != null ? 'eid ' + c.dstEid : '—'); tr.appendChild(dc);
+            if (c.dstEid != null) (destCells[c.dstEid] = destCells[c.dstEid] || []).push({ c: c, td: dc });
+            var oc = el('td', 'mono small'); if (c.openTx) oc.appendChild(link(n.explorer + '/tx/' + c.openTx, short(c.openTx))); else oc.textContent = 'before the scanned blocks'; tr.appendChild(oc);
+            var ec = el('td', 'mono small'); if (c.endTx) ec.appendChild(link(n.explorer + '/tx/' + c.endTx, short(c.endTx))); else ec.textContent = '—'; tr.appendChild(ec);
+            tb.appendChild(tr);
+          });
+          t.appendChild(tb); wrap.appendChild(t); card.appendChild(wrap);
+          Object.keys(destCells).forEach(function (eid) {             // the other side: did it land?
+            var d = byEid[eid], cells = destCells[eid]; if (!d || isTodo(d.address)) return;
+            readLanded(net(d.chain), d.address, cells.map(function (x) { return x.c.id; })).then(function (res) {
+              cells.forEach(function (x, i) {
+                var v = res[i], label = v === 1 ? 'minted' : v === 2 ? 'cancelled' : v === 0 ? 'not landed' : 'no answer';
+                x.td.replaceChildren(document.createTextNode(net(d.chain).name + ' · '), el('span', v === 1 ? 'ok' : v === 2 ? 'warn' : 'dim', label));
+              });
+            });
+          });
+        });
+      });
     });
   }
 
@@ -529,6 +695,7 @@
     document.getElementById('cfg-state').replaceChildren(el('span', 'dim', 'config.json loaded · ' + cfg.agents.length + ' agent' + (cfg.agents.length === 1 ? '' : 's') + ' · ' + cfg.contracts.filter(function (c) { return isTodo(c.address); }).length + ' contract addresses still TODO'));
     renderContracts();
     renderNamespace();
+    renderCrossings();
     var list = document.getElementById('agents'); list.replaceChildren();
     if (!cfg.agents.length) list.appendChild(el('p', 'dim', 'No agents in config.json yet.'));
     cfg.agents.forEach(function (a) { list.appendChild(agentCard(a)); });
@@ -558,9 +725,12 @@
 
   // getAgentId(uint256) selector, computed rather than typed
   SEL.getAgentId = hex(keccak256(enc.encode('getAgentId(uint256)'))).slice(0, 8);
+  crossingAbi();
 
   global.Markets = { keccak256: keccak256, hex: hex, namehash: namehash, dnsEncode: dnsEncode, erc7930: erc7930, readEns: readEns,
                      readAccount: readAccount, readTopic: readTopic, ledgerLine: ledgerLine, codeCheck: codeCheck, readRegistry: readRegistry,
-                     txPath: txPath, hbar: hbar, abiStringArg: abiStringArg, SEL: SEL };
+                     txPath: txPath, hbar: hbar, abiStringArg: abiStringArg, SEL: SEL,
+                     fixed: fixed, ledgerTotals: ledgerTotals, EV: EV, CSEL: CSEL, decodeCrossingLogs: decodeCrossingLogs, crossingState: crossingState,
+                     readCrossings: readCrossings, readLanded: readLanded };
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot(); }
 })(typeof window !== 'undefined' ? window : globalThis);

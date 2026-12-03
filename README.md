@@ -80,7 +80,7 @@ Details: [agent/README.md](agent/README.md) and [bridge/DESIGN.md](bridge/DESIGN
 | [`keycreator/`](keycreator/) | Vanity signer creation: grinds a key and seals it into an encrypted Foundry keystore without ever printing it. `--agent` also stores it in the vault below |
 | [`vault/`](vault/) | AgenticPlace's own instance of the in-house BANKON credential vault (AES-256-GCM, a key per entry, custody that can move to the operator's wallet) for agent signers. [How it works](vault/AGENTICPLACE.md) |
 | [`test/`](test/) | Logs of every test and rehearsal run this week, plus scripts that reproduce each one |
-| [`markets/`](markets/) | The live page at agenticplace.pythai.net/markets/ (static, reads ENS and the mirror node) |
+| [`markets/`](markets/) | The live page at agenticplace.pythai.net/markets/ (static, reads ENS, the mirror node and each chain's bridge: crossings OPEN or CLOSED) |
 | [`www/`](www/) | Review pages: [FAQ and doc summary](www/faq.html), [roadmap](www/roadmap.html) |
 | [`docs/`](docs/) | Plan, roadmap, architecture, prize requirements, Hedera deploy guide, x402 map, RTFM reference index |
 

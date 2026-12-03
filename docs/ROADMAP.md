@@ -47,7 +47,8 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 5. ~~README "Decision logic" and "Economic model" drafts~~ done; the live ledger table is added at 2.1.
 6. ~~Inference cost line and adaptive price~~ done (2.4).
 7. ~~The signerd bridge policy~~ done (3.3).
-8. **Next without approval:** the `/markets/` crossings view (3.3).
+8. ~~The `/markets/` crossings view~~ done (3.3).
+9. **Next without approval:** the video script (4), `AI_ATTRIBUTION.md` per file (4), the test README's results table (4), and the README's treasury-pool sentence and contract-line links (3.2). Everything else on the critical path waits on funding or an OK.
 
 ---
 
@@ -189,7 +190,7 @@ Open:
 - [ ] 🔒 One crossing per lane: Base → Hedera with value (PAI → hPAI), and 0G ↔ Hedera message only (a THOT commitment) (C→OP). **Proof:** LayerZero Scan links plus HCS `bridge` lines
 - [ ] Prove on Hedera itself what the mock can't: the HTS creation fee, whether excess HBAR is refunded, and the code for minting past int64.max (C, from the deploy receipts)
 - [x] The treasury policy in signerd bridges Base revenue above a threshold (5 USDC), at most 20 USDC per crossing and 50 per day. signerd decodes all three transactions before it signs: an exact approve to the CreditWell, a deposit to the agent, and `raise` to eid 40285 paying the agent itself, with value ≤ maxNativeWei. Off until the Base deploy fills in the addresses (C). **Proof:** `agent/test/bridge.test.ts` (14 tampered fields refused), calldata byte-equal to `cast calldata` and to the compiled selectors, signerd 18/18
-- [ ] `/markets/` shows crossings as OPEN or CLOSED (C)
+- [x] `/markets/` shows crossings as OPEN or CLOSED: DrawbridgeV2 events and `crossings(id)` on the source, `landed(id)` on the destination, for Base Sepolia, Hedera and 0G. Until the deploy it reports no code at the predicted address. The ledger now totals HBAR and Base USDC apart and counts `bridge` lines apart (C). **Proof:** `agent/test/markets-crossings.test.ts` 3/3 (logs encoded by viem), a live scan of 200,000 blocks per chain with no failed range (`test/logs/2026-12-03/markets-crossings-live.log`)
 - Later, after the event: a LockRelease adapter, a v1 payload with a `bytes32` recipient, and per-chain fee units
 
 ### 3.4 `/markets/` live (the ENS prize requires a live demo link)
