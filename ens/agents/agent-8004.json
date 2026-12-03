@@ -1,0 +1,63 @@
+{
+  "$what": "Everything agentens.sh writes for one agent name, <label>.<NAME>. The script hard-codes no record value: it reads them all from here. Any value that starts with \"TODO\" is skipped with a warning, and is written later with `agentens.sh records` once it is known.",
+
+  "label": "agent-8004",
+  "$label": "Must equal $AGENT. Plain lowercase ASCII [a-z0-9-] (already ENSIP-15 normalized).",
+
+  "owner": "TODO: address that holds the subname token (the operator, or the agent's signer)",
+  "signer": "TODO: agent-8004's EVM address (vault/agentvault.py address --agent agent-8004)",
+  "$signer": "Gets per-key setter roles (grantSetterRoles) on this agent's own resolver, so the agent can update its own endpoints and context. Also salts the resolver address: keccak256(abi.encode(keccak256(\"OwnedResolver\"), signer, resolverSaltVersion)).",
+  "tokenRoleBitmap": "0x0",
+  "$tokenRoleBitmap": "Roles given to the owner on the subname token. 0 = managed: the operator keeps control through its root roles on the UserRegistry. RegistryRolesLib: ROLE_RENEW 1<<16, ROLE_SET_SUBREGISTRY 1<<20, ROLE_SET_RESOLVER 1<<24, ROLE_CAN_TRANSFER_ADMIN (1<<28)<<128.",
+
+  "contextFile": "agent-8004.context.md",
+  "$contextFile": "ENSIP-26 agent-context. Path relative to this JSON file. Keep it short: every 32 bytes stored costs ~20k gas.",
+
+  "endpoints": {
+    "web": "https://agenticplace.pythai.net/markets/",
+    "mcp": "TODO: MCP endpoint URL of agent-8004",
+    "a2a": "TODO: A2A agent card URL of agent-8004"
+  },
+
+  "registrations": [
+    {
+      "chainId": 296,
+      "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "agentId": "TODO: ERC-8004 agentId returned by IdentityRegistry.register(agentURI) on Hedera testnet",
+      "$registry": "Official ERC-8004 IdentityRegistry on Hedera testnet (code checked 2026-12-02, docs/REFERENCES.md). Written as ENSIP-25 agent-registration[<ERC-7930 of (296, registry)>][<agentId>] = \"1\"."
+    }
+  ],
+
+  "addresses": [
+    { "coinType": 60, "address": "TODO: agent-8004 runtime EVM address (ENSIP-9 coin type 60)" }
+  ],
+
+  "accounts": [
+    {
+      "chainId": 296,
+      "address": "TODO: the agent's ERC-6551 token bound account on Hedera testnet (after the iNFT deploy)",
+      "expiresAt": "TODO: unix seconds, at most 2 years ahead",
+      "signature": "TODO: EIP-712 Consent signature, made with `agentens.sh consent`",
+      "$note": "TBA: signed by the holder of the bound iNFT; checked through the TBA's ERC-1271 isValidSignature (contracts/inft4/src/iNFTAccount.sol:186)."
+    },
+    {
+      "chainId": 296,
+      "address": "TODO: the agent runtime EOA on Hedera testnet",
+      "expiresAt": "TODO: unix seconds, at most 2 years ahead",
+      "signature": "TODO: EIP-712 Consent signature, made with `agentens.sh consent`"
+    }
+  ],
+  "publishAccountChains": true,
+  "$publishAccountChains": "Also write ENSIP-28 accounts-chains = abi.encode(uint256 chainId, ...).",
+
+  "paymentPreference": [
+    { "chainId": 296, "token": null, "$note": "native HBAR on Hedera testnet (ERC-7930 chain identifier, zero-length address)" }
+  ],
+  "$paymentPreference": "ENSIP-31, in order of preference per asset. token = null for the chain's native asset, or the token contract's EVM address.",
+
+  "delegate": {
+    "text": ["agent-context", "agent-endpoint[mcp]", "agent-endpoint[a2a]", "agent-endpoint[web]"],
+    "data": []
+  },
+  "$delegate": "Keys the agent's signer may set itself (PermissionedResolver.grantSetterRoles). The role covers the key on every name this resolver serves; the resolver serves only this agent, so the grant is scoped to it."
+}

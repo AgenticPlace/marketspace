@@ -1,0 +1,31 @@
+{
+  "$what": "ENSv2 on Ethereum Sepolia: the protocol addresses scripts/agentens.sh uses. Every address here is re-checked on-chain by `agentens.sh check` before anything is sent. The ETHRegistry, the RootRegistry and the rent price oracle are NOT listed: they are discovered on-chain (Universal Resolver -> ROOT_REGISTRY -> getSubregistry(\"eth\"), and ETHRegistrar.rentPriceOracle()).",
+  "$source": "docs.ens.domains/learn/deployments (Sepolia ENSv2 table), mirrored at ~/ethglobal-refs/docs/docs.ens.domains/learn/deployments.html, identical to ensdomains/contracts-v2@deploy/mainnet-v2-20261002 contracts/deployments/sepolia/addresses.md (deployed 2026-10-01). Runtime bytecode of every contract below matched that branch's deployment artifacts byte for byte, except immutable slots (checked 2026-12-02, see ens/PLAN.md section 1).",
+
+  "chainId": 11155111,
+  "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+  "$universalResolver": "UpgradableUniversalResolverProxy. Same address on mainnet and Sepolia. The docs say not to pin an implementation address; resolution always goes through this proxy.",
+  "ethRegistrar": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3",
+  "verifiableFactory": "0xda70306c98e97ece36f997a21368e53298572991",
+  "permissionedResolverImpl": "0x115eb53f0c60696633855f90b138178fb40b2b2c",
+  "userRegistryImpl": "0x9bd8a88719068d09ecee662f36c0e3856708366a",
+
+  "paymentToken": "0x240b0316df57887dbbe58b586508b19e633a14aa",
+  "$paymentToken": "MockUSDC (6 decimals) from the ENSv2 Sepolia deployment. Its mint(address,uint256) is open to anyone (contracts-v2 test/mocks/MockERC20.sol:26), so the operator mints the registration price to itself with --mint-mock. The registrar accepts it: oracle.isPaymentToken() is true. Mainnet would use real USDC/DAI.",
+
+  "registration": {
+    "durationSeconds": 31536000,
+    "$durationSeconds": "1 year. Must be >= ETHRegistrar.MIN_REGISTER_DURATION (read on-chain: 2419200 s = 28 days).",
+    "referrer": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+
+  "operatorRoleBitmap": "0x1111111111111111111111111111111111111111111111111111111111111111",
+  "$operatorRoleBitmap": "ALL_ROLES as in the ENS Verifiable Factory docs example: every role and its admin. Granted to the operator on the ROOT_RESOURCE of the parent UserRegistry and of each resolver the operator deploys.",
+  "resolverSaltVersion": 0,
+  "registrySaltVersion": 0,
+
+  "accountRpcs": {
+    "296": "https://testnet.hashio.io/api"
+  },
+  "$accountRpcs": "Where ENSIP-28 contract-account proofs are checked (ERC-1271 isValidSignature on the chain named in accounts[<chain-id>])."
+}

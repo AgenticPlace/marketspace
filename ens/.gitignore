@@ -1,0 +1,3 @@
+# Commit/reveal secrets and run receipts written by scripts/agentens.sh. Not keys, but a leaked
+# secret before reveal lets anyone front-run the registration, so they are never committed.
+state/

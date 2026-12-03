@@ -12,20 +12,24 @@
 3. **Developer feedback.** [FEEDBACK.md](../FEEDBACK.md) is written as we build, and linked from the [Uniswap hackathon feedback form](https://developers.uniswap.org/hackathon-feedback).
 
 ## Where to verify the integration
-Exact contracts and line numbers will be listed here once the hook lands, as the prize rules ask.
+As the prize rules ask, here are the exact contracts and lines (the hook is written and type-checked but not yet compiled or tested; see [hook/README.md](hook/README.md)).
 
 | What | File and lines |
 |---|---|
-| Hook permissions | _pending_ |
-| Fee override logic | _pending_ |
-| Pool deployment and swap test | _pending_ |
+| Hook contract on OpenZeppelin `BaseOverrideFee` → `BaseHook` | [`hook/src/AgentHolderFeeHook.sol:53`](hook/src/AgentHolderFeeHook.sol#L53) |
+| Hook permissions | [`hook/src/AgentHolderFeeHook.sol:129-146`](hook/src/AgentHolderFeeHook.sol#L129-L146) |
+| Fee override logic | [`hook/src/AgentHolderFeeHook.sol:152-159`](hook/src/AgentHolderFeeHook.sol#L152-L159), with swapper resolution and the holder check at [`:169-256`](hook/src/AgentHolderFeeHook.sol#L169-L256) |
+| Router that reports the real swapper | [`hook/src/HolderSwapRouter.sol:40-99`](hook/src/HolderSwapRouter.sol#L40-L99) |
+| Pool deployment and swap test | [`hook/test/AgentHolderFeeHook.t.sol`](hook/test/AgentHolderFeeHook.t.sol) |
+| Flag mining and deployment | [`hook/script/DeployAgentHolderFeeHook.s.sol`](hook/script/DeployAgentHolderFeeHook.s.sol) |
 
 ## Layout (filled in as it is built)
 | Path | Contents |
 |---|---|
-| `src/` | The hook |
-| `test/` | Foundry tests against v4-core's PoolManager |
-| `script/` | Hook address mining (CREATE2 flag bits) and deployment |
+| `hook/src/` | The hook and its reporting router |
+| `hook/test/` | Foundry tests against v4-core's PoolManager |
+| `hook/script/` | Hook address mining (CREATE2 flag bits) and deployment |
+| [`../FEEDBACK.md`](../FEEDBACK.md) | Draft developer feedback from building the hook (repo root, as the form expects) |
 
 ## Technology
 [Uniswap v4](https://docs.uniswap.org/contracts/v4/overview) · [v4-core](https://github.com/Uniswap/v4-core) · [v4-periphery](https://github.com/Uniswap/v4-periphery) · [OpenZeppelin uniswap-hooks](https://github.com/OpenZeppelin/uniswap-hooks) · [Solidity](https://soliditylang.org) · [Foundry](https://getfoundry.sh)
