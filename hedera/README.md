@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/hedera-logo-white.svg">
+    <img src="brand/hedera-logo-black.svg" alt="Hedera" width="240">
+  </picture>
+</p>
+
 # Hedera contribution
 
 > Prize pool: [ethglobal.com/events/agenticmarkets/prizes#hedera](https://ethglobal.com/events/agenticmarkets/prizes#hedera) · Tracks entered: **Most Profitable Agent**, **Smartest DeFi Agent**, **Built on Hedera** (Continuity)
@@ -38,3 +45,6 @@ Each one is sourced in [docs/HEDERA_DEPLOY.md](../docs/HEDERA_DEPLOY.md) and [do
 - [ ] Revenue and cost ledger for the demo period, on HashScan and HCS
 - [ ] AI decides and executes at least one DeFi action, with decision logic in this README
 - [ ] Video of 5 minutes or less showing earn, spend and the DeFi decision
+
+## Logo
+The Hedera™ logo above is the official primary logo, copied unaltered from [brand.hedera.com](https://brand.hedera.com/) (`brand/`). It is used under Hedera's brand guidelines to show that this contribution runs on Hedera. It does not imply endorsement. See [BRANDING.md](../BRANDING.md).
