@@ -79,6 +79,10 @@ abstract contract DeployOps is Script {
     address internal constant NICK_CREATE2 = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
     address internal constant CREATE3D_FACTORY = 0xa5A2581d564248801cc5e06DbB764c99c170320A;
     bytes32 internal constant CREATE3D_FACTORY_SALT = keccak256("deltaverse.create3d.v1");
+    /// @dev keccak256 of the canonical Create3d runtime. Read on Ethereum mainnet and on a locally placed factory
+    ///      (2026-12-03): the same on both. Code length alone is not identity: hostile-env H1 planted an impostor
+    ///      at this address and the suite deployed through it.
+    bytes32 internal constant CREATE3D_RUNTIME_HASH = 0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7;
     bytes32 internal constant CREATE3D_PROXY_INITCODE_HASH = keccak256(hex"67363d3d37363d34f03d5260086018f3");
     string internal constant CREATE3D_ARTIFACT = "../artifacts/create3d/Create3d.json";
 
@@ -101,7 +105,11 @@ abstract contract DeployOps is Script {
 
     function stage1Factory(uint256 pk, address who) internal {
         if (CREATE3D_FACTORY.code.length != 0) {
-            console2.log("stage 1 PREDICT    create3d factory present:", CREATE3D_FACTORY);
+            require(
+                CREATE3D_FACTORY.codehash == CREATE3D_RUNTIME_HASH,
+                "DeployOps: code at the create3d address is not the canonical Create3d runtime (codehash mismatch)"
+            );
+            console2.log("stage 1 PREDICT    create3d factory present, codehash verified:", CREATE3D_FACTORY);
             return;
         }
         require(
@@ -117,7 +125,7 @@ abstract contract DeployOps is Script {
         require(lands == CREATE3D_FACTORY, "DeployOps: Create3d artifact drift - it would not land at the canonical address");
         _broadcastAs(pk, who);
         (bool ok,) = NICK_CREATE2.call(abi.encodePacked(CREATE3D_FACTORY_SALT, init));
-        require(ok && CREATE3D_FACTORY.code.length != 0, "DeployOps: local create3d factory bootstrap failed");
+        require(ok && CREATE3D_FACTORY.codehash == CREATE3D_RUNTIME_HASH, "DeployOps: local create3d factory bootstrap failed");
         console2.log("stage 1 PREDICT    create3d factory placed (local chain):", CREATE3D_FACTORY);
     }
 

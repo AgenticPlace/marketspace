@@ -1,0 +1,40 @@
+== hostile-env 2026-12-03T03:53:27Z  forge 0.3.0
+H1   FINDING  impostor at the Create3d address is refused
+     | 
+     | Estimated total gas used for script: 15386057
+     | 
+     | Estimated amount required: 0.030772114015386057 ETH
+     | 
+     | ==========================
+     | 
+     | 
+     | ==========================
+     | 
+     | ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+     | 
+     | Transactions saved to: /home/hacker/agenticplace/contracts/inft4/broadcast/DeployINFT4.s.sol/296/run-latest.json
+     | 
+     | Sensitive values saved to: /home/hacker/agenticplace/contracts/inft4/cache/DeployINFT4.s.sol/296/run-latest.json
+== hostile-env 2026-12-03T04:03:12Z  forge 0.3.0
+H2   PASS     runbook refuses a non-296 chain
+== hostile-env 2026-12-03T04:08:32Z  forge 0.3.0
+H10a PASS     agentvault output never carries the key
+H10b PASS     no plaintext key in the store files
+H10c PASS     stolen ciphertext without .master.key: unlock refused, no new key minted
+H10d PASS     stolen ciphertext + a different key file decrypts nothing
+H10e SKIP     entries.json layout not recognised
+H10g PASS     path-like agent id refused
+== hostile-env 2026-12-03T04:09:15Z  forge 0.3.0
+H10a PASS     agentvault output never carries the key
+H10b PASS     no plaintext key in the store files
+H10c PASS     stolen ciphertext without .master.key: unlock refused, no new key minted
+H10d PASS     stolen ciphertext + a different key file decrypts nothing
+H10e PASS     ciphertext swapped between entries fails authentication (AAD = id)
+H10f PASS     a tampered ciphertext byte is rejected
+H10g PASS     path-like agent id refused
+== hostile-env 2026-12-03T04:47:23Z  forge 0.3.0
+H1   PASS     impostor at the Create3d address is refused
+== hostile-env 2026-12-03T04:50:18Z  forge 0.3.0
+H1   PASS     impostor at the Create3d address is refused
+H2   PASS     runbook refuses a non-296 chain
+H3   PASS     published test key refused as deployer

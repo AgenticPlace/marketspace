@@ -1,0 +1,72 @@
+=== test/DeployGuards.t.sol
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 121.56s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to view
+   --> test/DeployGuards.t.sol:215:5:
+    |
+215 |     function test_PublicTestAccounts_AllTenAreKnown() public {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 6 tests for test/DeployGuards.t.sol:DeployGuardsTest
+[PASS] test_Predict_acceptsRecordedLabel() (gas: 22317)
+[PASS] test_Predict_bankonEth_landsOnRecordedVanityAddresses_offLocalChain() (gas: 36486)
+[PASS] test_Predict_localChain_vanityLabelWithOtherDeployer_warnsOnly() (gas: 32037)
+[PASS] test_Predict_refusesEmptyLabel() (gas: 10325)
+[PASS] test_PublicTestAccounts_AllTenAreKnown() (gas: 52748)
+[FAIL: next call did not revert as expected] test_Run_refusesEmptyDuplicateAndNonVanityLabels_beforeDeploy() (gas: 27534893)
+Suite result: FAILED. 5 passed; 1 failed; 0 skipped; finished in 53.64ms (76.09ms CPU time)
+
+Ran 1 test suite in 56.80ms (53.64ms CPU time): 5 tests passed, 1 failed, 0 skipped (6 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/DeployGuards.t.sol:DeployGuardsTest
+[FAIL: next call did not revert as expected] test_Run_refusesEmptyDuplicateAndNonVanityLabels_beforeDeploy() (gas: 27534893)
+
+Encountered a total of 1 failing tests, 5 tests succeeded
+Command exited with non-zero status 1
+peak 980572 KB, 124.88 s
+=== test/hostile/C_DeployCeremony.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 65.08s
+Compiler run successful!
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  revertTo(uint256): replaced by `revertToState`
+  snapshot(): replaced by `snapshotState`
+Ran 10 tests for test/hostile/C_DeployCeremony.t.sol:C_DeployCeremonyTest
+[PASS] test_C12_HandoffToAnAddressThatCannotSign_PassesStage7AndLocksTheSuite() (gas: 15715757)
+[PASS] test_C13_DeployerKeepsOracleTreasuryAndFee_ButStage7SaysItHoldsNothing() (gas: 8517343)
+[PASS] test_C14_StandInGuard_MissesPublishedKeys() (gas: 171979)
+[PASS] test_C15_StolenDeployerKey_SquatsVanityAddressesWithAnyCodeOnEveryUndeployedChain() (gas: 1939914)
+[PASS] test_C16_PreflightAcceptsAnyChainByDefault() (gas: 16085)
+[PASS] test_C17_HalfFinishedRun_IsRefusedOnRerun_AndDeployerKeepsEverything() (gas: 5722116)
+[PASS] test_C_probe_FrontRunningTheSaltLandsElsewhere() (gas: 438624)
+[PASS] test_C_probe_HostileFactoryBootstrapIsHarmless() (gas: 601708)
+[PASS] test_C_probe_LeftoverProxyCannotOverwriteTheTarget() (gas: 527569)
+[PASS] test_C_probe_NoUninitialisedSlotForAFirstCaller() (gas: 10353807)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 178.46ms (209.94ms CPU time)
+
+Ran 1 test suite in 180.47ms (178.46ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+peak 762624 KB, 68.54 s
+=== test/hostile/C_DepsAndChain.t.sol
+No files changed, compilation skipped
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  revertTo(uint256): replaced by `revertToState`
+  snapshot(): replaced by `snapshotState`
+Ran 9 tests for test/hostile/C_DepsAndChain.t.sol:C_DepsAndChainTest
+[PASS] test_C18_StolenRegistryCensura_FreezesEveryAttachedSealedToken() (gas: 700386)
+[PASS] test_C19_RoyaltyReceiverThatCannotPull_LocksRoyaltiesForever() (gas: 520433)
+[PASS] test_C20_RoyaltyPolicyChangesBeneathExistingAgencies() (gas: 862287)
+[PASS] test_C21_7702DelegatedOverlord_AnyoneExercisesItsRoles() (gas: 450276)
+[PASS] test_C22_GasConstants_FeeIgnoresCallerControlledGas_AndTracksCallerChosenPrice() (gas: 4218933)
+[PASS] test_C_probe_CrossChainAndForkReplayOfOracleProofsRefused() (gas: 11908551)
+[PASS] test_C_probe_HostileIdentityAdapterOnlyHurtsItsOwnCaller() (gas: 1127378)
+[PASS] test_C_probe_RegistryAbsent_AttachRefused_GateInert() (gas: 5474834)
+[PASS] test_C_probe_TimestampSkewMovesOnlyAdvisoryState() (gas: 488785)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 23.14ms (24.42ms CPU time)
+
+Ran 1 test suite in 30.17ms (23.14ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)
+peak 322948 KB, 3.28 s

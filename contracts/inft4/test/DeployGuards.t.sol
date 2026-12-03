@@ -50,6 +50,17 @@ contract DeployGuardsTest is Test {
         ops = new DeployOpsHarness();
     }
 
+    /// @dev Put the genuine Create3d runtime at the canonical address: create it from the pinned artifact
+    ///      and copy its code. Its hash must be the one DeployOps pins.
+    function _placeRealFactory() internal {
+        bytes memory init = vm.parseJsonBytes(vm.readFile("../artifacts/create3d/Create3d.json"), ".bytecode");
+        address tmp;
+        assembly { tmp := create(0, add(init, 32), mload(init)) }
+        require(tmp != address(0), "create3d init failed");
+        vm.etch(CREATE3D_FACTORY, tmp.code);
+        assertEq(CREATE3D_FACTORY.codehash, 0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7);
+    }
+
     function test_Predict_refusesEmptyLabel() public {
         vm.expectRevert(bytes(EMPTY));
         ops.predict(vm.addr(ANVIL_PK), "");
@@ -157,6 +168,11 @@ contract DeployGuardsTest is Test {
         // The deployer here is anvil account[0], which the N-4 stand-in guard (stage 0) now refuses first.
         // Open that guard deliberately so this scenario still reaches the stage-1 vanity guard it tests.
         vm.setEnv("ALLOW_PUBLIC_TEST_KEYS", "1");
+        // hostile-env H1 (2026-12-03): code at the factory address that is not the canonical Create3d runtime
+        // (here the 1-byte stand-in etched above) is refused before anything is predicted or signed.
+        vm.expectRevert(bytes("DeployOps: code at the create3d address is not the canonical Create3d runtime (codehash mismatch)"));
+        script.run();
+        _placeRealFactory();
         vm.expectRevert(bytes(VANITY));
         script.run();
         vm.setEnv("ALLOW_PUBLIC_TEST_KEYS", "0");
@@ -182,12 +198,14 @@ contract DeployGuardsTest is Test {
         vm.expectRevert(bytes(STANDIN));
         script.run();
         // ALLOW_PUBLIC_TEST_KEYS is read raw: only "1" opens it. With it open the run proceeds past the guard
-        // and fails later at the etched (fake) factory, which proves the guard was the thing that stopped it.
+        // and fails later (at the factory identity check), which proves the guard was the thing that stopped it.
         vm.setEnv("ALLOW_PUBLIC_TEST_KEYS", "true");
         vm.expectRevert(bytes(STANDIN));
         script.run();
         vm.setEnv("ALLOW_PUBLIC_TEST_KEYS", "1");
-        vm.expectRevert();
+        // Past the guard, the next stop is the factory identity check: put the impostor back for this one run.
+        vm.etch(CREATE3D_FACTORY, hex"00");
+        vm.expectRevert(bytes("DeployOps: code at the create3d address is not the canonical Create3d runtime (codehash mismatch)"));
         script.run();
 
         vm.setEnv("ALLOW_PUBLIC_TEST_KEYS", "0");

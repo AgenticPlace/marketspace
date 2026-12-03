@@ -1,0 +1,12 @@
+No files changed, compilation skipped
+
+Ran 6 tests for test/DeployGuards.t.sol:DeployGuardsTest
+[PASS] test_Predict_acceptsRecordedLabel() (gas: 22317)
+[PASS] test_Predict_bankonEth_landsOnRecordedVanityAddresses_offLocalChain() (gas: 36486)
+[PASS] test_Predict_localChain_vanityLabelWithOtherDeployer_warnsOnly() (gas: 32037)
+[PASS] test_Predict_refusesEmptyLabel() (gas: 10325)
+[PASS] test_PublicTestAccounts_AllTenAreKnown() (gas: 52748)
+[PASS] test_Run_refusesEmptyDuplicateAndNonVanityLabels_beforeDeploy() (gas: 16941687)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 50.97ms (67.38ms CPU time)
+
+Ran 1 test suite in 53.97ms (50.97ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)

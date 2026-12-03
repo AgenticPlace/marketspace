@@ -1,1 +1,260 @@
 === test/hostile/A_7702.t.sol
+Compiling 3 files with Solc 0.8.24
+Solc 0.8.24 finished in 145.55s
+Compiler run successful with warnings:
+Warning (5159): "selfdestruct" has been deprecated. Note that, starting from the Cancun hard fork, the underlying opcode no longer deletes the code and data associated with an account and only transfers its Ether to the beneficiary, unless executed in the same transaction in which the contract was created (see EIP-6780). Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account. Future changes to the EVM might further reduce the functionality of the opcode.
+   --> test/hostile/A_Probes.t.sol:112:9:
+    |
+112 |         selfdestruct(to);
+    |         ^^^^^^^^^^^^
+
+
+Ran 2 tests for test/hostile/A_7702.t.sol:A_7702Test
+[PASS] test_A_probe_7702DelegatedOracleStillVerifiesByKeyOnly() (gas: 773814)
+[PASS] test_A_probe_7702DelegatedRecipientCannotMoveACloneInItsCallback() (gas: 1017674)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 10.97ms (5.97ms CPU time)
+
+Ran 1 test suite in 18.68ms (10.97ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+peak 1038512 KB, 150.03 s
+=== test/hostile/A_Base.t.sol
+No tests match the provided pattern:
+	match-path: `test/hostile/A_Base.t.sol`
+Error: No tests to run
+Command exited with non-zero status 1
+peak 385860 KB, 4.09 s
+=== test/hostile/C_Base.t.sol
+No tests match the provided pattern:
+	match-path: `test/hostile/C_Base.t.sol`
+Error: No tests to run
+Command exited with non-zero status 1
+peak 386232 KB, 4.12 s
+=== test/hostile/B_FeeFuzz.t.sol
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 72.22s
+Compiler run successful!
+
+Ran 10 tests for test/hostile/B_FeeFuzz.t.sol:B_FeeFuzzTest
+[PASS] testFuzz_B_AtLeast(uint256,uint256) (runs: 256, μ: 506, ~: 501)
+[PASS] testFuzz_B_FibLadderBounds(uint256,uint8) (runs: 256, μ: 19739, ~: 11505)
+[PASS] testFuzz_B_FloorAndRemainderReconstruct(uint256) (runs: 256, μ: 14500, ~: 6867)
+[PASS] testFuzz_B_GoldenFeeMonotone(uint256,uint256) (runs: 256, μ: 13082, ~: 13179)
+[PASS] testFuzz_B_GoldenFeeOverflowBoundaryIsExact(uint256) (runs: 256, μ: 9575, ~: 7277)
+[PASS] testFuzz_B_PerSeatGapBoundFullDomain(uint256,uint256) (runs: 256, μ: 13004, ~: 9732)
+[PASS] testFuzz_B_QuoteMonotoneAndZeroOnlyAtZero(uint256,uint256,uint8,uint8) (runs: 256, μ: 40174, ~: 35681)
+[PASS] testFuzz_B_QuoteRevertsOnlyAboveTheOverflowThreshold(uint256) (runs: 256, μ: 16075, ~: 14908)
+[PASS] testFuzz_B_RoyaltyDueAndInfo(uint96,uint16,uint256) (runs: 256, μ: 5575291, ~: 5576554)
+[PASS] test_B_GoldenFeeOverflowBoundaryPoints() (gas: 25433)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 327.06ms (952.45ms CPU time)
+
+Ran 1 test suite in 328.98ms (327.06ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+peak 665604 KB, 76.64 s
+=== test/hostile/B_Gas.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 76.82s
+Compiler run successful!
+
+Ran 4 tests for test/hostile/B_Gas.t.sol:B_GasTest
+[PASS] test_B_Gas_AgencyArraysAndUncappedLabel() (gas: 13477471)
+[PASS] test_B_Gas_ManyGrantsDoNotGrowAnyPath() (gas: 38312706)
+[PASS] test_B_Gas_MaxUriSealedPathsAndDeepCloneFanout() (gas: 515000658)
+[PASS] test_B_Gas_ThotDeepChainIsConstant() (gas: 33401141)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 686.18ms (816.72ms CPU time)
+
+Ran 1 test suite in 688.75ms (686.18ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+peak 716676 KB, 81.43 s
+=== test/DeployGuards.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 159.56s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to view
+   --> test/DeployGuards.t.sol:199:5:
+    |
+199 |     function test_PublicTestAccounts_AllTenAreKnown() public {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 6 tests for test/DeployGuards.t.sol:DeployGuardsTest
+[PASS] test_Predict_acceptsRecordedLabel() (gas: 22213)
+[PASS] test_Predict_bankonEth_landsOnRecordedVanityAddresses_offLocalChain() (gas: 36123)
+[PASS] test_Predict_localChain_vanityLabelWithOtherDeployer_warnsOnly() (gas: 31743)
+[PASS] test_Predict_refusesEmptyLabel() (gas: 10084)
+[PASS] test_PublicTestAccounts_AllTenAreKnown() (gas: 49622)
+[PASS] test_Run_refusesEmptyDuplicateAndNonVanityLabels_beforeDeploy() (gas: 16585918)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 46.96ms (61.11ms CPU time)
+
+Ran 1 test suite in 53.01ms (46.96ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
+peak 981956 KB, 164.04 s
+=== test/hostile/C_DeployCeremony.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 81.73s
+Compiler run successful!
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshot(): replaced by `snapshotState`
+  revertTo(uint256): replaced by `revertToState`
+Ran 10 tests for test/hostile/C_DeployCeremony.t.sol:C_DeployCeremonyTest
+[PASS] test_C12_HandoffToAnAddressThatCannotSign_PassesStage7AndLocksTheSuite() (gas: 15715757)
+[PASS] test_C13_DeployerKeepsOracleTreasuryAndFee_ButStage7SaysItHoldsNothing() (gas: 8517343)
+[PASS] test_C14_StandInGuard_MissesPublishedKeys() (gas: 171979)
+[PASS] test_C15_StolenDeployerKey_SquatsVanityAddressesWithAnyCodeOnEveryUndeployedChain() (gas: 1939914)
+[PASS] test_C16_PreflightAcceptsAnyChainByDefault() (gas: 16085)
+[PASS] test_C17_HalfFinishedRun_IsRefusedOnRerun_AndDeployerKeepsEverything() (gas: 5722116)
+[PASS] test_C_probe_FrontRunningTheSaltLandsElsewhere() (gas: 438624)
+[PASS] test_C_probe_HostileFactoryBootstrapIsHarmless() (gas: 601708)
+[PASS] test_C_probe_LeftoverProxyCannotOverwriteTheTarget() (gas: 527569)
+[PASS] test_C_probe_NoUninitialisedSlotForAFirstCaller() (gas: 10353807)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 153.90ms (185.75ms CPU time)
+
+Ran 1 test suite in 158.89ms (153.90ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+peak 762188 KB, 85.75 s
+=== test/hostile/B_Findings.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 121.33s
+Compiler run successful with warnings:
+Warning (5159): "selfdestruct" has been deprecated. Note that, starting from the Cancun hard fork, the underlying opcode no longer deletes the code and data associated with an account and only transfers its Ether to the beneficiary, unless executed in the same transaction in which the contract was created (see EIP-6780). Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account. Future changes to the EVM might further reduce the functionality of the opcode.
+  --> test/hostile/handlers/B_SuiteHandler.sol:17:9:
+   |
+17 |         selfdestruct(target);
+   |         ^^^^^^^^^^^^
+
+
+Ran 11 tests for test/hostile/B_Findings.t.sol:B_FindingsTest
+[PASS] test_B1_EscrowListAndCancelRevivesEveryGrant() (gas: 497109)
+[PASS] test_B1_OperatorGrantRevivesAfterItsApprovalWasCleared() (gas: 434058)
+[PASS] test_B1_SealedRoundTripRevivesAcrossTwoKeyRotations() (gas: 522472)
+[PASS] test_B1_UsageGrantRevivesAfterOwnerRoundTrip() (gas: 428295)
+[PASS] test_B2_ForceFedEthIsStrandedInAgency_AndChangesNoSettlement() (gas: 1102624)
+[PASS] test_B3_CloneOverpaymentGoesToTreasury() (gas: 351162)
+[PASS] test_B3_FeeCutBetweenQuoteAndInclusionIsPocketed() (gas: 634030)
+[PASS] test_B4_FatSeatPaysTheThinSeatsFee() (gas: 4370306)
+[PASS] test_B5_FiftyFatSeatsExceedAnL1Block() (gas: 232091279)
+[PASS] test_B6_OneSeatSquatRevertsAFiftySeatBatch() (gas: 11942088)
+[PASS] test_B7_ZeroGasPriceMintsFiftyAgentsForNothing() (gas: 12532659)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 639.32ms (746.77ms CPU time)
+
+Ran 1 test suite in 642.68ms (639.32ms CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+peak 884700 KB, 125.92 s
+=== test/hostile/A_Findings.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 90.72s
+Compiler run successful!
+
+Ran 10 tests for test/hostile/A_Findings.t.sol:A_FindingsTest
+[PASS] test_A1_AgencyParentSoldEmpty_SellerFrontRunsTheFill() (gas: 1625381)
+[PASS] test_A2_OperatorGrant_RevivesOnSealedRoundTrip() (gas: 480171)
+[PASS] test_A2_UsageGrant_RevivesAfterTransferAwayAndBack() (gas: 434740)
+[PASS] test_A3_PreRevocationClone_EscapesTheRevokeGateForever() (gas: 741741)
+[PASS] test_A4_AgentId_SellerPoisonsTheBuyerPermanently() (gas: 364670)
+[PASS] test_A4_AgentId_SquattedByAnOutsiderThroughTheAgency() (gas: 863440)
+[PASS] test_A5_SoulboundIntelligenceSoldByCloneThenBurn() (gas: 314627)
+[PASS] test_A6_OwnerSpendsTheClearanceAMarketplacePaidFor() (gas: 439604)
+[PASS] test_A7_VaultAndListingPointersSurviveTheSale() (gas: 377596)
+[PASS] test_A8_CreatorChosenPolicyNamesItselfAsThePlatform() (gas: 733434)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 22.05ms (30.16ms CPU time)
+
+Ran 1 test suite in 24.03ms (22.05ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+peak 783604 KB, 95.34 s
+=== test/hostile/B_Invariants.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 126.79s
+Compiler run successful with warnings:
+Warning (5159): "selfdestruct" has been deprecated. Note that, starting from the Cancun hard fork, the underlying opcode no longer deletes the code and data associated with an account and only transfers its Ether to the beneficiary, unless executed in the same transaction in which the contract was created (see EIP-6780). Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account. Future changes to the EVM might further reduce the functionality of the opcode.
+  --> test/hostile/handlers/B_SuiteHandler.sol:17:9:
+   |
+17 |         selfdestruct(target);
+   |         ^^^^^^^^^^^^
+
+
+Ran 11 tests for test/hostile/B_Invariants.t.sol:B_InvariantsTest
+[PASS] invariant_B_agencyFeeConservation() (runs: 256, calls: 128000, reverts: 84)
+[PASS] invariant_B_agencyHoldsItsAgents() (runs: 256, calls: 128000, reverts: 92)
+[PASS] invariant_B_grantOnlyUnderItsOwner() (runs: 256, calls: 128000, reverts: 79)
+[PASS] invariant_B_nftEthAccounting() (runs: 256, calls: 128000, reverts: 104)
+[PASS] invariant_B_noOrphanNoReuse() (runs: 256, calls: 128000, reverts: 68)
+[PASS] invariant_B_royaltyInfoBounded() (runs: 256, calls: 128000, reverts: 93)
+[PASS] invariant_B_sealedOpenExclusive() (runs: 256, calls: 128000, reverts: 79)
+[PASS] invariant_B_strict_noGrantAcrossOwnerChange() (runs: 256, calls: 128000, reverts: 85)
+[PASS] invariant_B_supplyEqualsSumOfBalances() (runs: 256, calls: 128000, reverts: 107)
+[PASS] invariant_B_thotAnchorsImmutable() (runs: 256, calls: 128000, reverts: 84)
+[PASS] test_B_handlerReachesEveryPath() (gas: 240548647)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 1183.05s (3477.49s CPU time)
+
+Ran 1 test suite in 1183.07s (1183.05s CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+peak 1031028 KB, 1314.38 s
+=== test/hostile/C_DepsAndChain.t.sol
+Compiling 3 files with Solc 0.8.24
+Solc 0.8.24 finished in 85.37s
+Compiler run successful!
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  revertTo(uint256): replaced by `revertToState`
+  snapshot(): replaced by `snapshotState`
+Ran 9 tests for test/hostile/C_DepsAndChain.t.sol:C_DepsAndChainTest
+[PASS] test_C18_StolenRegistryCensura_FreezesEveryAttachedSealedToken() (gas: 700386)
+[PASS] test_C19_RoyaltyReceiverThatCannotPull_LocksRoyaltiesForever() (gas: 520433)
+[PASS] test_C20_RoyaltyPolicyChangesBeneathExistingAgencies() (gas: 862287)
+[PASS] test_C21_7702DelegatedOverlord_AnyoneExercisesItsRoles() (gas: 450276)
+[PASS] test_C22_GasConstants_FeeIgnoresCallerControlledGas_AndTracksCallerChosenPrice() (gas: 4218933)
+[PASS] test_C_probe_CrossChainAndForkReplayOfOracleProofsRefused() (gas: 11908551)
+[PASS] test_C_probe_HostileIdentityAdapterOnlyHurtsItsOwnCaller() (gas: 1127378)
+[PASS] test_C_probe_RegistryAbsent_AttachRefused_GateInert() (gas: 5474834)
+[PASS] test_C_probe_TimestampSkewMovesOnlyAdvisoryState() (gas: 488785)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 30.19ms (27.46ms CPU time)
+
+Ran 1 test suite in 34.87ms (30.19ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)
+peak 849944 KB, 88.84 s
+=== test/hostile/A_Probes.t.sol
+No files changed, compilation skipped
+
+Ran 15 tests for test/hostile/A_Probes.t.sol:A_ProbesTest
+[PASS] test_A_probe_AgencyCapHolds() (gas: 97640)
+[PASS] test_A_probe_AgencyCrossOwnerAndGiftedTokens() (gas: 1474473)
+[PASS] test_A_probe_BpsOnlyTermsAreOptionalAtDeclaredZero() (gas: 378443)
+[PASS] test_A_probe_BurnedRootCannotBeRemintedViaAgency() (gas: 295415)
+[PASS] test_A_probe_CloneCallbackCannotMoveTheChild() (gas: 1131936)
+[PASS] test_A_probe_CloneSignatureDiesWithASale() (gas: 395158)
+[PASS] test_A_probe_ForcedEthCannotBreakRoyaltyAccounting() (gas: 483706)
+[PASS] test_A_probe_HandoffSignatureCannotBeRedirectedOrReused() (gas: 693900)
+[PASS] test_A_probe_HostileIdentityAdapterCannotBreakTheAgency() (gas: 2637763)
+[PASS] test_A_probe_HostileRoyaltyReceiverCannotBlockOrDoubleWithdraw() (gas: 593570)
+[PASS] test_A_probe_MalformedProofsAreRefused() (gas: 417941)
+[PASS] test_A_probe_OpenMintCallbackSeesFlagUnsetButCannotMove() (gas: 741251)
+[PASS] test_A_probe_ReturnedRoyaltyAgentCannotDoubleDecrement() (gas: 959566)
+[PASS] test_A_probe_StrangerCannotTouchAnyTokenScopedFunction() (gas: 725724)
+[PASS] test_A_probe_THOTCommitIsPillarOnly() (gas: 1374975)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 16.27ms (27.35ms CPU time)
+
+Ran 1 test suite in 24.06ms (16.27ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+peak 352980 KB, 4.74 s
+=== test/hostile/C_BlastRadius.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 94.57s
+Compiler run successful!
+
+Ran 22 tests for test/hostile/C_BlastRadius.t.sol:C_BlastRadiusTest
+[PASS] test_C10_OracleRoleGatesNothing_RoleEventsMisleadWatchers() (gas: 449818)
+[PASS] test_C11b_Admin_RewritesErc2981RoyaltyOfAnyTokenSilently() (gas: 307621)
+[PASS] test_C1_StolenAdmin_PauseThenRenounce_FreezesEveryTokenForever() (gas: 893630)
+[PASS] test_C2_StolenAdmin_EvilRegistry_CensorsChosenSealedTokensForever() (gas: 549546)
+[PASS] test_C2b_StolenAdmin_RegistrySwapFreezesHonestlyAttachedTokens() (gas: 591356)
+[PASS] test_C3_StolenAdmin_ReplacesOracle_FreezesOrUnverifiesEverySealedHandoff() (gas: 448346)
+[PASS] test_C4_StolenOraclePlusApprovedOperator_TakesAndClonesSealedTokens() (gas: 674303)
+[PASS] test_C5_StolenTreasurer_RedirectsCloneFeesAndKeepsAnyOverpayment() (gas: 582281)
+[PASS] test_C5b_StolenTreasurer_CensorsEveryClone() (gas: 613052)
+[PASS] test_C6_StolenMinter_AttachesThotRootToAnyTokenWithoutConsent() (gas: 335182)
+[PASS] test_C6b_StolenMinter_ForgesProvenanceAndSquatsCanonicalRoots() (gas: 292525)
+[PASS] test_C7_StolenAgencyAdmin_TakesFeesOrBricksCreation() (gas: 985607)
+[PASS] test_C8_StolenPillar_ForgesMemoriesAndPoisonsRootIndexFirst() (gas: 357201)
+[PASS] test_C9_LostAdminThenLostOracle_SealedTokensFrozenForever() (gas: 295907)
+[PASS] test_C9b_LostAgencyAdmin_RevertingFeeRecipientBricksAgencyForever() (gas: 1043861)
+[PASS] test_C_probe_AdminRotationIsOneStepAndUnconfirmed() (gas: 49752)
+[PASS] test_C_probe_MinterSpamWithRoyaltyLockIsBurnableByVictim() (gas: 270685)
+[PASS] test_C_probe_NoRoleEscalatesWithoutAdmin() (gas: 158615)
+[PASS] test_C_probe_OverlordCannotTakeBurnOrRewriteAHolderToken() (gas: 726129)
+[PASS] test_C_probe_StolenAgencyAdminCannotTouchHeldAgentsOrEscalate() (gas: 557928)
+[PASS] test_C_probe_StolenOracleAloneCannotMoveAnyToken() (gas: 320796)
+[PASS] test_C_probe_StolenTreasurerCannotSweepRoyaltiesOrUserTokens() (gas: 428251)
+Suite result: ok. 22 passed; 0 failed; 0 skipped; finished in 29.17ms (52.64ms CPU time)
+
+Ran 1 test suite in 31.57ms (29.17ms CPU time): 22 tests passed, 0 failed, 0 skipped (22 total tests)
+peak 917056 KB, 99.25 s
