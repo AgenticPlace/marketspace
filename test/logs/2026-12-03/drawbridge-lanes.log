@@ -1,0 +1,38 @@
+Compiling 4 files with Solc 0.8.26
+Solc 0.8.26 finished in 170.43s
+Compiler run successful!
+
+Ran 9 tests for test/DrawbridgeV2.lanes.t.sol:DrawbridgeV2LanesTest
+[PASS] test_activeLane_canNeverBeRepointed() (gas: 260857)
+[PASS] test_delegateFollowsOwner() (gas: 34542)
+[PASS] test_frozenLane_refusesNewWork_butSettlesInFlight() (gas: 1743017)
+[PASS] test_lane_waitsForTheDelay_thenAnyoneActivates() (gas: 135845)
+[PASS] test_newChainJoins_withoutTouchingExistingLanes() (gas: 3310753)
+[PASS] test_onlyOwnerProposes() (gas: 16107)
+[PASS] test_pendingProposal_canBeReplaced_andRestartsTheDelay() (gas: 142792)
+[PASS] test_raise_needsAnActiveLane() (gas: 26701)
+[PASS] test_setPeer_isClosed_useTheRegistry() (gas: 12178)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 47.79ms (21.77ms CPU time)
+
+Ran 4 tests for test/Troll.t.sol:TrollTest
+[PASS] testFuzz_GoldenSplit(uint128) (runs: 10000, μ: 3810, ~: 3810)
+[PASS] test_CollectSplitsAndRefunds() (gas: 82349)
+[PASS] test_GoldenTollExample() (gas: 316)
+[PASS] test_OnlyBridgeCollects() (gas: 16332)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 304.88ms (304.56ms CPU time)
+
+Ran 6 tests for test/DrawbridgeV2.lz.t.sol:DrawbridgeV2LzTest
+[PASS] test_onlyPeer_canDeliver() (gas: 26157)
+[PASS] test_raise_withGasPrice_doesNotRevert() (gas: 757354)
+[PASS] test_roundTrip_mintsConfirmsAndClosesCompletely() (gas: 1543017)
+[PASS] test_slam_afterDeliveredTransit_doesNotDoublePay() (gas: 2403018)
+[PASS] test_slam_afterReclaimDelay_refundsOnce() (gas: 2377202)
+[PASS] test_staleTransit_isBounced_notMinted() (gas: 1488264)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 1.21s (60.07ms CPU time)
+
+Ran 2 tests for test/DrawbridgeV2.closure.t.sol:DrawbridgeV2ClosureTest
+[PASS] invariant_noInflation() (runs: 48, calls: 1152, reverts: 40)
+[PASS] invariant_noLoss() (runs: 48, calls: 1152, reverts: 28)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.21s (2.26s CPU time)
+
+Ran 4 test suites in 1.21s (2.77s CPU time): 21 tests passed, 0 failed, 0 skipped (21 total tests)

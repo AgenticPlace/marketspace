@@ -58,6 +58,21 @@ contract DrawbridgeV2 is OApp {
     /// price of exactly-once delivery: without it a late CONFIRM and a timed refund could both pay out.
     mapping(bytes32 => uint8) public landed;
 
+    // ── lanes: an append-only peer registry (new work, 2026-12-03) ─────────────────────────────────────────────────
+    /// A lane is a peer on another chain. The owner proposes; anyone activates after LANE_DELAY; an active lane can
+    /// never be changed or removed, only frozen (one way). Adding a chain never touches existing crossings. This
+    /// replaces "set the peer matrix once, then renounce", which froze the bridge at its first set of chains.
+    struct Lane {
+        bytes32 peer;
+        uint64 activatesAt; // 0 = never proposed
+        bool active;
+        bool frozen;
+    }
+
+    mapping(uint32 => Lane) public lanes;
+    uint32[] public laneEids;
+    uint64 public immutable LANE_DELAY;
+
     event GateOpened(bytes32 indexed id, address from, uint32 dstEid, address to, uint256 amt);
     event GateConfirmed(bytes32 indexed id);
     event GateClosed(bytes32 indexed id, uint256 inFlightAfter); // closes COMPLETELY
@@ -65,13 +80,69 @@ contract DrawbridgeV2 is OApp {
     event Bounced(bytes32 indexed id);
     event Lowered(uint32 srcEid, address indexed to, uint256 amt);
     event ReclaimRequested(bytes32 indexed id);
+    event LaneProposed(uint32 indexed eid, bytes32 peer, uint64 activatesAt);
+    event LaneActivated(uint32 indexed eid, bytes32 peer);
+    event LaneFrozen(uint32 indexed eid);
 
-    constructor(address _endpoint, address _pai, address _troll, address _deployer)
-        OApp(_endpoint, _deployer) // deployer sets peer matrix in the deploy batch, then renounces
+    constructor(address _endpoint, address _pai, address _troll, address _deployer, uint64 _laneDelay)
+        OApp(_endpoint, _deployer) // the deployer is owner and endpoint delegate; lanes are proposed through the registry
         Ownable(_deployer) // OZ 5: Ownable's constructor argument must be passed explicitly (first compile, 2026-12-03)
     {
         pai = IPAImBridge(_pai);
         troll = ITroll(_troll);
+        LANE_DELAY = _laneDelay;
+    }
+
+    // ── lane registry ────────────────────────────────────────────────────────────────────────────────────────────
+    /// @notice Propose a peer for a chain. Replaces a pending proposal; refused once the lane is active.
+    function proposeLane(uint32 eid, bytes32 peer) external onlyOwner {
+        require(peer != bytes32(0), "DB/zero-peer");
+        Lane storage l = lanes[eid];
+        require(!l.active, "DB/lane-active"); // append-only: an active lane is never repointed
+        if (l.activatesAt == 0) laneEids.push(eid);
+        l.peer = peer;
+        l.activatesAt = uint64(block.timestamp) + LANE_DELAY;
+        emit LaneProposed(eid, peer, l.activatesAt);
+    }
+
+    /// @notice Permissionless once the delay has passed: anyone can switch on a proposed lane.
+    function activateLane(uint32 eid) external {
+        Lane storage l = lanes[eid];
+        require(l.activatesAt != 0 && !l.active, "DB/not-pending");
+        require(block.timestamp >= l.activatesAt, "DB/lane-delay");
+        l.active = true;
+        _setPeer(eid, l.peer);
+        emit LaneActivated(eid, l.peer);
+    }
+
+    /// @notice One way. A frozen lane takes no new crossings and mints nothing; crossings already in flight still
+    ///         settle (CONFIRM, BOUNCE and RECLAIM keep working), so no one is stranded.
+    function freezeLane(uint32 eid) external onlyOwner {
+        require(lanes[eid].active, "DB/not-active");
+        lanes[eid].frozen = true;
+        emit LaneFrozen(eid);
+    }
+
+    function laneCount() external view returns (uint256) {
+        return laneEids.length;
+    }
+
+    /// @dev Peers change only through the lane registry.
+    function setPeer(uint32, bytes32) public pure override {
+        revert("DB/use-lanes");
+    }
+
+    /// @dev (fix 2026-12-03) OAppCore makes the deployer the endpoint delegate, and the endpoint lets the delegate change
+    ///      this OApp's verifier and library config (EndpointV2._assertAuthorized). Renouncing ownership left that power
+    ///      with the old owner. Keep delegate == owner on every ownership change.
+    function transferOwnership(address newOwner) public override onlyOwner {
+        endpoint.setDelegate(newOwner);
+        super.transferOwnership(newOwner);
+    }
+
+    function renounceOwnership() public override onlyOwner {
+        endpoint.setDelegate(address(0));
+        super.renounceOwnership();
     }
 
     // ── OPEN ────────────────────────────────────────────────────────────────
@@ -82,6 +153,7 @@ contract DrawbridgeV2 is OApp {
     {
         uint256 g0 = gasleft();
         require(amt > 0, "DB/zero");
+        require(lanes[dstEid].active && !lanes[dstEid].frozen, "DB/lane-closed");
         id = keccak256(abi.encode(block.chainid, address(this), ++nonce, msg.sender, to, amt));
 
         pai.burn(msg.sender, amt); // effect first
@@ -113,7 +185,7 @@ contract DrawbridgeV2 is OApp {
 
             // staleness gate: a transit older than RECLAIM_DELAY is refused —
             // this is what makes slam() on the source safe (no double-mint race).
-            if (landed[id] == LANDED_CANCELLED || block.timestamp > openedAt + RECLAIM_DELAY) {
+            if (landed[id] == LANDED_CANCELLED || lanes[origin.srcEid].frozen || block.timestamp > openedAt + RECLAIM_DELAY) {
                 landed[id] = LANDED_CANCELLED; // a stale transit can never mint later
                 _ackBack(origin.srcEid, MSG_BOUNCE, id);
                 emit Bounced(id);

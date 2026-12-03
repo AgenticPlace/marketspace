@@ -94,7 +94,7 @@ contract DrawbridgeV2ClosureTest is TestHelperOz5, IDeliver {
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
         p = new PAIm(trollAddr, dbAddr);
         Troll t = new Troll(dbAddr, payable(address(royal)));
-        d = new DrawbridgeV2(endpoints[e], address(p), address(t), address(this));
+        d = new DrawbridgeV2(endpoints[e], address(p), address(t), address(this), 0);
         (bool ok,) = payable(address(t)).call{value: 100 ether}(""); // the moat funds every ACK in the run
         require(ok);
     }
@@ -104,8 +104,10 @@ contract DrawbridgeV2ClosureTest is TestHelperOz5, IDeliver {
         setUpEndpoints(2, LibraryType.UltraLightNode);
         (db[0], pai[0]) = _side(1);
         (db[1], pai[1]) = _side(2);
-        db[0].setPeer(2, bytes32(uint256(uint160(address(db[1])))));
-        db[1].setPeer(1, bytes32(uint256(uint160(address(db[0])))));
+        db[0].proposeLane(2, bytes32(uint256(uint160(address(db[1])))));
+        db[1].proposeLane(1, bytes32(uint256(uint160(address(db[0])))));
+        db[0].activateLane(2);
+        db[1].activateLane(1);
         // the gate (Troll) mints the starting supply: 1000 per user, all on side 0
         address gate = PAIm(address(pai[0])).gate();
         vm.startPrank(gate);

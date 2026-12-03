@@ -37,7 +37,7 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
         s.pai = new PAIm(trollAddr, dbAddr); // gate = the Troll, minter = the drawbridge
         s.troll = new Troll(dbAddr, payable(address(royal)));
-        s.db = new DrawbridgeV2(endpoints[eid], address(s.pai), address(s.troll), address(this));
+        s.db = new DrawbridgeV2(endpoints[eid], address(s.pai), address(s.troll), address(this), 0); // LANE_DELAY 0 in tests
         assertEq(address(s.pai), paiAddr);
         assertEq(address(s.troll), trollAddr);
         assertEq(address(s.db), dbAddr);
@@ -48,8 +48,10 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
         setUpEndpoints(2, LibraryType.UltraLightNode);
         a = _deploySide(A);
         b = _deploySide(B);
-        a.db.setPeer(B, bytes32(uint256(uint160(address(b.db)))));
-        b.db.setPeer(A, bytes32(uint256(uint160(address(a.db)))));
+        a.db.proposeLane(B, bytes32(uint256(uint160(address(b.db)))));
+        b.db.proposeLane(A, bytes32(uint256(uint160(address(a.db)))));
+        a.db.activateLane(B);
+        b.db.activateLane(A);
         opts = OptionsBuilder.newOptions().addExecutorLzReceiveOption(1_000_000, 0); // TRANSIT delivery = mint + a full LZ send (the ACK)
         vm.prank(address(a.troll));
         a.pai.mint(alice, 1_000 ether); // the gate mints alice's starting balance
