@@ -1,0 +1,23 @@
+{
+  "_note": "REHEARSAL. 'broadcast: true' means broadcast to a LOCAL anvil fork of Hedera testnet (block 43,873,659), not to Hedera. None of these addresses exist on Hedera testnet until deploy-testnet.sh --broadcast runs.",
+  "Agency": "0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD",
+  "THOT_v1": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6",
+  "addressing": "create3d",
+  "broadcast": true,
+  "chainId": 296,
+  "create3dFactory": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+  "custody": "handed-off",
+  "deployer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "deployer_holds_none": true,
+  "feeRecipient": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+  "handoff_done": true,
+  "iNFT_7857": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953",
+  "iNFT_runtimeHash": "0x8dfb66de2b255d136194435fa7e4a6b05ff4ec8c0475f2889147933844170c11",
+  "oracle": "0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1",
+  "overlord": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+  "salt_Agency": "agenticplace.hedera-testnet.agency.v1",
+  "salt_THOT_v1": "agenticplace.hedera-testnet.thot.v1",
+  "salt_iNFT_7857": "agenticplace.hedera-testnet.inft7857.v1",
+  "simulatedAtBlock": 43873660,
+  "treasury": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169"
+}

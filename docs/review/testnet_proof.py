@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Proof of testnet: check every entry of testnet/proof.json live, then write docs/TESTNET_PROOF.md. Stdlib only.
+
+  python3 docs/review/testnet_proof.py            # check + render (exit 1 if any entry fails)
+  python3 docs/review/testnet_proof.py --offline  # render from the file alone, marked unchecked
+
+Each entry is read back from the network itself: the Hedera mirror node for accounts, topics and transactions; the
+chain's JSON-RPC (eth_getCode) for contracts. Status words:
+  ✅ verified   the chain says what the entry says
+  ⏳ planned    a contract we expect not to exist yet (predicted or rehearsed) and that indeed has no code
+  🆕 on chain   a 'planned' contract that now has code: change its status to 'deployed' and add the deploy tx
+  ❌ mismatch   the chain disagrees, or the entry could not be read
+"""
+import json, sys, time, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "testnet" / "proof.json"
+OUT = ROOT / "docs" / "TESTNET_PROOF.md"
+UA = {"User-Agent": "agenticplace-testnet-proof", "Content-Type": "application/json"}
+
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        return json.load(r)
+
+
+def rpc(url, method, params):
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=UA), timeout=30) as r:
+        j = json.load(r)
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j["result"]
+
+
+def mirror_tx_id(tid):  # 0.0.X@S.N -> 0.0.X-S-N
+    acct, ts = tid.split("@")
+    s, n = ts.split(".")
+    return f"{acct}-{s}-{n}"
+
+
+def check_account(e, net):
+    a = get(f"{net['mirror']}/accounts/{e['id']}?transactions=false")
+    kt = (a.get("key") or {}).get("_type")
+    ok = kt == e["expect"].get("keyType") and (not e["expect"].get("evm") or a.get("evm_address") == e["expect"]["evm"])
+    return ok, f"key {kt}; balance {a['balance']['balance'] / 1e8:,.2f} HBAR", f"{net['explorer']}/account/{e['id']}"
+
+
+def check_topic(e, net):
+    t = get(f"{net['mirror']}/topics/{e['id']}")
+    x = e["expect"]
+    sk = (t.get("submit_key") or {}).get("_type")
+    ok = t.get("admin_key") == x["adminKey"] and sk == x["submitKeyType"] and t.get("auto_renew_account") == x["autoRenewAccount"] and not t.get("deleted")
+    msgs = get(f"{net['mirror']}/topics/{e['id']}/messages?order=desc&limit=1").get("messages", [])
+    n = msgs[0]["sequence_number"] if msgs else 0
+    return ok, f"admin key {'none' if t.get('admin_key') is None else 'SET'}; submit key {sk}; {n} message(s)", f"{net['explorer']}/topic/{e['id']}"
+
+
+def check_tx(e, net):
+    txs = get(f"{net['mirror']}/transactions/{mirror_tx_id(e['id'])}")["transactions"]
+    main = [t for t in txs if t["name"] == e["expect"]]
+    ok = bool(main) and all(t["result"] == "SUCCESS" for t in txs)
+    ts = main[0]["consensus_timestamp"] if main else (txs[0]["consensus_timestamp"] if txs else "")
+    fee = sum(t["charged_tx_fee"] for t in txs) / 1e8
+    detail = " + ".join(f"{t['name']} {t['result']}" for t in txs) + f"; fee {fee:.8f} HBAR"
+    return ok, detail, f"{net['explorer']}/transaction/{ts}"
+
+
+def check_contract(e, net):
+    code = rpc(net["rpc"], "eth_getCode", [e["address"], "latest"])
+    has = code not in ("0x", "0x0", None)
+    link = f"{net['explorer']}/{'contract' if 'hashscan' in net['explorer'] else 'address'}/{e['address']}"
+    if e["status"] == "planned":
+        return ("onchain" if has else "planned"), f"{'code present' if has else 'no code yet'}", link
+    return has, f"{(len(code) - 2) // 2:,} bytes of code" if has else "NO CODE", link
+
+
+def mark(v):
+    return {True: "✅ verified", False: "❌ mismatch", "planned": "⏳ planned", "onchain": "🆕 on chain", None: "· unchecked"}[v]
+
+
+def main():
+    offline = "--offline" in sys.argv
+    p = json.loads(SRC.read_text())
+    nets = p["networks"]
+    rows, bad = {}, 0
+    for kind, fn, key in (("accounts", check_account, "id"), ("topics", check_topic, "id"), ("transactions", check_tx, "id"), ("contracts", check_contract, "address")):
+        rows[kind] = []
+        for e in p[kind]:
+            net = nets[e["network"]]
+            if offline:
+                v, detail, link = None, "", ""
+            else:
+                try:
+                    v, detail, link = fn(e, net)
+                except Exception as ex:  # unreadable is a failure, never a pass
+                    v, detail, link = False, f"could not read: {ex}", ""
+            bad += v is False
+            rows[kind].append((e, v, detail, link))
+            print(f"{mark(v):14} {kind[:-1]:11} {e[key]}  {detail}")
+
+    when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+    md = ["# Proof of testnet", "",
+          "Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**",
+          f"(Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).",
+          f"Last checked: **{when}**{' (offline: not checked)' if offline else ''}. {'All entries agree with the chain.' if not bad and not offline else f'{bad} entr' + ('y' if bad == 1 else 'ies') + ' disagree.' if bad else ''}",
+          "", "✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees", ""]
+    md += ["## Hedera accounts", "", "| Account | Name | Role | Chain says | Status | Evidence |", "|---|---|---|---|---|---|"]
+    for e, v, d, l in rows["accounts"]:
+        md.append(f"| [{e['id']}]({l}) | {e['name']} | {e['role']} | {d} | {mark(v)} | `{e['evidence']}` |")
+    md += ["", "## HCS topics", "", "| Topic | Name | Role | Chain says | Status | Evidence |", "|---|---|---|---|---|---|"]
+    for e, v, d, l in rows["topics"]:
+        md.append(f"| [{e['id']}]({l}) | {e['name']} | {e['role']} | {d} | {mark(v)} | `{e['evidence']}` |")
+    md += ["", "## Transactions", "", "| Transaction | What | Chain says | Status | Evidence |", "|---|---|---|---|---|"]
+    for e, v, d, l in rows["transactions"]:
+        md.append(f"| [`{e['id']}`]({l}) | {e['what']} | {d} | {mark(v)} | `{e['evidence']}` |")
+    md += ["", "## Contracts", "", "| Network | Contract | Address | Ours? | Role | Chain says | Status | Evidence |", "|---|---|---|---|---|---|---|---|"]
+    for e, v, d, l in rows["contracts"]:
+        md.append(f"| {e['network']} | {e['name']} | [`{e['address']}`]({l}) | {e['owner']} | {e['role']} | {d} | {mark(v)} | `{e.get('evidence', '—')}` |")
+    md += ["", "## Keeping it current", "- Every new testnet action adds its entry to `testnet/proof.json` in the same commit, then this page is regenerated.",
+           "- After `hedera/scripts/deploy-testnet.sh --broadcast`: set each contract's status to `deployed` and add the deploy transactions. The checker flags any planned address that gains code (🆕).",
+           "- Rehearsals are never listed as deployed. Their receipts are in [`hedera/deployments/rehearsals/`](../hedera/deployments/rehearsals/)."]
+    OUT.write_text("\n".join(md) + "\n")
+    print(f"{'offline render' if offline else f'{bad} failing'} -> {OUT.relative_to(ROOT)}")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,83 @@
+# Hedera testnet deploy dry run, 2026-12-03
+
+## 1. preflight: hedera/scripts/deploy-testnet.sh (read-only, against Hashio)
+signer password: from the BANKON vault (temp file, shredded on exit)
+== preflight (read-only)
+chain id      296
+signer        0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+balance       998.550727030000000000 HBAR
+oracle        0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1
+overlord      0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)
+nick proxy    present
+create3d      ABSENT (will be placed)
+preflight done; re-run with --broadcast to deploy
+
+## 2. Create3d prediction from contracts/artifacts/create3d/Create3d.json
+Nick CREATE2 + keccak('deltaverse.create3d.v1') -> 0xa5A2581d564248801cc5e06DbB764c99c170320A
+live code keccak on Ethereum and Base: 0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7
+
+## 3. rehearsal on an anvil fork of Hedera testnet (port 8551, chain 296, block 43873659), agent-8004 impersonated, no key
+Create3d via Nick: status 0x1, gasUsed 305124, code keccak 0xf037271d…63a7 (same as Ethereum/Base)
+
+## 4. forge script script/DeployINFT4.s.sol against the fork (same env as deploy-testnet.sh; RECEIPT_STAGE=hedera-testnet-forkrehearsal)
+== Logs ==
+  stage 0 PREFLIGHT  chainid: 296
+  stage 2 FUND       balance: 998099524914999694876
+  stage 1 PREDICT    create3d factory present, codehash verified: 0xa5A2581d564248801cc5e06DbB764c99c170320A
+  stage 1 PREDICT    deployer: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.inft7857.v1
+  stage 1 PREDICT    predicted: 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953
+  stage 1 PREDICT    deployer: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.thot.v1
+  stage 1 PREDICT    predicted: 0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6
+  stage 1 PREDICT    deployer: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  stage 1 PREDICT    salt label: agenticplace.hedera-testnet.agency.v1
+  stage 1 PREDICT    predicted: 0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD
+  stage 3 DEPLOY     iNFT_7857: 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953
+  stage 3 DEPLOY     THOT_v1  : 0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6
+  stage 3 DEPLOY     Agency   : 0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD
+  stage 4 VERIFY     runtime bytes: 24076
+  0x8dfb66de2b255d136194435fa7e4a6b05ff4ec8c0475f2889147933844170c11
+  stage 4 VERIFY     runtime bytes: 5255
+  0x62c3c7cce6feb8d23a061eebc02eed9d2d7b74fc118d5fe411ffde007edc4fb3
+  stage 4 VERIFY     runtime bytes: 15155
+  0xbd1f17751318faec0e939a7b01090d62d6ff452387b963e1455eaf8cf1aec5a8
+  stage 5 CONFIGURE  agency holds MINTER_ROLE; treasury, fee and royalty read back
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 6 HANDOFF    roles moved to: 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 7 ASSERT     deployer holds nothing; OVERLORD holds every role
+  stage 8 LEDGER     receipt: deployments/296/hedera-testnet-forkrehearsal.json
+## Setting up 1 EVM.
+==========================
+Chain 296
+Estimated gas price: 2957.500000001 gwei
+Estimated total gas used for script: 15386057
+Estimated amount required: 45.504263577515386057 ETH
+==========================
+==========================
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+## 5. per-transaction gas (Hedera cap 15M per tx, llms-full.txt:2197-2199; charged on gas used, :2193)
+Create3d.deploy  deploy(bytes32,bytes) limit 7,783,947 used 5,635,438 status 0x1
+Create3d.deploy  deploy(bytes32,bytes) limit 1,825,863 used 1,321,892 status 0x1
+Create3d.deploy  deploy(bytes32,bytes) limit 4,884,336 used 3,536,172 status 0x1
+iNFT_7857        grantRole(bytes32,address) limit 71,016 used 51,415 status 0x1
+iNFT_7857        grantRole(bytes32,address) limit 71,016 used 51,415 status 0x1
+iNFT_7857        grantRole(bytes32,address) limit 71,016 used 51,415 status 0x1
+iNFT_7857        grantRole(bytes32,address) limit 71,016 used 51,415 status 0x1
+iNFT_7857        grantRole(bytes32,address) limit 70,486 used 51,031 status 0x1
+iNFT_7857        renounceRole(bytes32,address) limit 36,777 used 25,147 status 0x1
+iNFT_7857        renounceRole(bytes32,address) limit 36,777 used 25,147 status 0x1
+iNFT_7857        renounceRole(bytes32,address) limit 36,777 used 25,147 status 0x1
+iNFT_7857        renounceRole(bytes32,address) limit 36,215 used 24,763 status 0x1
+THOT_v1          grantRole(bytes32,address) limit 70,692 used 51,181 status 0x1
+THOT_v1          grantRole(bytes32,address) limit 70,162 used 50,797 status 0x1
+THOT_v1          renounceRole(bytes32,address) limit 33,857 used 24,512 status 0x1
+Agency           grantRole(bytes32,address) limit 75,068 used 51,329 status 0x1
+Agency           grantRole(bytes32,address) limit 70,383 used 50,957 status 0x1
+Agency           renounceRole(bytes32,address) limit 34,581 used 25,037 status 0x1
+Agency           renounceRole(bytes32,address) limit 36,072 used 24,665 status 0x1
+total gas used 11,433,999 (19 txs + Create3d placement); Hashio quotes 1770000000000 weibar/gas -> 20.24 HBAR upper estimate (HEDERA_DEPLOY.md notes the quote runs about 2x what is paid)

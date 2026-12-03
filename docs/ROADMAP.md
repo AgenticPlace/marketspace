@@ -92,7 +92,10 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] Fund it with testnet HBAR (**OP**): 400 HBAR from the operator's testnet account 0.0.11597507, sent 2026-12-03 as a 1 HBAR test (which auto-created the account) and then 399; then that account's whole balance (598.96 HBAR), since its key was exposed. Balance: **998.96 HBAR**. The agent is **0.0.11711769** (`0x8004…dc9f0`), hollow until its first vault-signed transaction. **Proof:** mirror node balance 998.96 HBAR, `test/logs/2026-12-03/agent-funding.log`
 
 ### 1.2 Contracts on Hedera testnet (296)
-- [ ] 🔒 `hedera/scripts/deploy-testnet.sh` dry run, then `--broadcast` (C→OP). It places Create3d if absent (codehash pinned), then iNFT_7857, THOT, Agency, ERC6551Registry and iNFTAccount. **Proof:** `hedera/deployments/296.json` plus `cast code` at every address
+- [x] `hedera/scripts/deploy-testnet.sh` dry run (C), 2026-12-03: preflight against Hashio, then the full deploy rehearsed on an anvil **fork of Hedera testnet** as agent-8004 (impersonated, no key). Create3d lands at `0xa5A2…320A` with the Ethereum/Base code hash; iNFT_7857 `0xb2fb…A953`, THOT_v1 `0xD29e…9Aa6`, Agency `0x7Da6…f4DD`; all 8 stages pass, bankon.eth holds every role. 20 transactions, 11.43M gas, largest 7.78M (cap 15M), about 10–20 HBAR. **Proof:** `test/logs/2026-12-03/deploy-dryrun-296.log`, `hedera/deployments/rehearsals/296-fork-agent8004-impersonated.json`
+- [ ] 🔒 `deploy-testnet.sh --broadcast` (C→OP), then mark the contracts `deployed` in `testnet/proof.json`. **Proof:** `hedera/deployments/296.json`, `docs/TESTNET_PROOF.md` all ✅
+- [ ] **Gap found in the dry run:** the script deploys iNFT_7857, THOT and Agency only. ERC6551Registry and iNFTAccount are not in it, though ARCHITECTURE.md:61 decided to place them through Create3d (the canonical registry is absent on 296). The ENS record file needs the agent's token-bound account. Add the stage, rehearse again (C)
+- [x] Proof of testnet: `testnet/proof.json` + `docs/review/testnet_proof.py` check every account, topic, transaction and contract live, and write `docs/TESTNET_PROOF.md` (16 entries: 10 ✅, 6 ⏳ planned; five forged entries all rejected) (C)
 - [ ] Verify the contracts on HashScan (Sourcify) (C). **Proof:** a "verified" badge per contract
 - [ ] Fill the `markets/config.json` contract rows (5 TODOs) (C)
 
