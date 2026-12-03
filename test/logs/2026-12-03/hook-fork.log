@@ -1,0 +1,14 @@
+fork of Sepolia at block 12265939, agent 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (0.999990433871334222 ETH)
+PASS  official v4 PoolManager has code on the fork
+PASS  rehearsal stand-in NFT at 0x2Fc383310FF6F29e29A37FcaB5EE4A5B01d5D61c (fork only)
+PASS  deploy: router 0xe2660d955B100616c0623349D012e1CE7a055651, hook 0xe717B3F979c3EF434014427A50E585C47C935080
+PASS  hook address carries exactly AFTER_INITIALIZE|BEFORE_SWAP (0x1080)
+PASS  hook.poolManager() = official PoolManager
+PASS  router is the hook's trusted router
+PASS  pool created: 0x6bcfae412c8e94ce7822186f2d13c1b0b9181f3d5033c6724efc5a4cb8eb497c (aUSD/aPAI, dynamic fee, spacing 60)
+PASS  StateView.getLiquidity = 10000000000000000000000
+PASS  swap as non-holder: PoolManager charged 1618 pips (0.1618%), out 998282333288752650
+PASS  after mint, hook.isHolder(agent) = true
+PASS  swap as holder: PoolManager charged 618 pips (0.0618%), out 999082640327332232
+PASS  repo untouched (no broadcast/ receipts, proof.json unchanged)
+12 passed, 0 failed

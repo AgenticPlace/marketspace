@@ -83,6 +83,19 @@ How each was checked (no transactions):
 - `PositionManager.poolManager()` and `PoolSwapTest.manager()` each return that chain's PoolManager. PoolModifyLiquidityTest (6,050 bytes) and StateView (3,531 bytes) have code.
 - Permit2 `0x000000000022D473030F116dDEE9F6B43aC78BA3` and the CREATE2 proxy `0x4e59…956C` have code on all three chains.
 
+### Rehearsed on a Sepolia fork (2026-12-03)
+
+`test/run/hook-fork.sh` runs steps 4–6 below end to end on an anvil fork of Sepolia, against the official PoolManager `0xE03A…3543`, with agent-8004 impersonated. No key is loaded, and forge's broadcast files go to a temp directory. Result: **12/12**, log `test/logs/2026-12-03/hook-fork.log`.
+
+| Step | Script | Fork result |
+|---|---|---|
+| Deploy | `script/DeployAgentHolderFeeHook.s.sol` | router + hook; hook address low bits `0x1080` (AFTER_INITIALIZE \| BEFORE_SWAP) |
+| Pool | `script/PoolAndSwap.s.sol:CreatePool` | aUSD/aPAI test tokens, `fee = DYNAMIC_FEE_FLAG`, spacing 60, liquidity through PoolModifyLiquidityTest |
+| Swap as non-holder | `script/PoolAndSwap.s.sol:Swap` | PoolManager `Swap` event fee = **1618** pips (0.1618%) |
+| Swap as holder | same, after the NFT is minted to the agent | fee = **618** pips (0.0618%) |
+
+On the fork, the "iNFT" is `script/rehearsal/RehearsalNFT.sol`, a stand-in that exists only there, because iNFT_7857 isn't on Sepolia. The real deploy needs a real holder token on the chain (step 2).
+
 ### Order of operations (per chain, operator-run)
 
 1. **Choose the chain.** Unichain Sepolia is Uniswap's own chain. Base Sepolia or Sepolia are also fine; the hook's code is the same everywhere.

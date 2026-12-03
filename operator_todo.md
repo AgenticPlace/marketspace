@@ -127,14 +127,15 @@ ens/scripts/agentens.sh verify
 | D5 | **OK** each | Buy from ≥ 2 other teams' x402 agents: `curl -X POST 127.0.0.1:8403/buy -d '{"url":"<their endpoint>"}'` (within the caps) | spend lines on HCS |
 | D6 | Claude | Track inbound payments from accounts that aren't ours (aim 3+) | ledger topic |
 
-## E. Uniswap v4 hook (needs B2)
-1. **Decide** the hook chain. Recommended: **Base Sepolia**, which keeps the demo on chains we already use. The alternative is Unichain Sepolia. Both have a verified PoolManager.
+## E. Uniswap v4 hook (no longer needs B2)
+1. **Decide** the hook chain. Recommended since 2026-12-03: **Sepolia**. agent-8004 already holds ~1 Sepolia ETH and its ENS names live there, and the whole path is rehearsed against Sepolia's official PoolManager: `test/run/hook-fork.sh`, 12/12, log `test/logs/2026-12-03/hook-fork.log`. Base Sepolia (needs B2) and Unichain Sepolia also work.
 2. **Decide:** deploy THOT there through Create3d, or use an honestly labelled stand-in ERC-20.
 3. **OK** each of these:
    - deploy THOT or the stand-in;
    - mine the salt (low bits `0x1080`), then deploy `AgentHolderFeeHook` and `HolderSwapRouter` (`uniswap/hook/script/DeployAgentHolderFeeHook.s.sol`);
    - initialise a dynamic-fee pool and add liquidity;
    - make two swaps, one holder and one non-holder.
+   - Commands: `uniswap/hook/script/PoolAndSwap.s.sol` (`CreatePool`, then `Swap` twice). On the fork, the fee charged was 1618 pips for the non-holder and 618 for the holder, read from the PoolManager's `Swap` event.
 4. **You:** submit [developers.uniswap.org/hackathon-feedback](https://developers.uniswap.org/hackathon-feedback) with the link to [FEEDBACK.md](FEEDBACK.md), after Claude marks it final.
 
 ## F. Bridge, hPAI and the DeFi action (needs B2, B3)
