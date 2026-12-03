@@ -172,6 +172,15 @@ ens/scripts/agentens.sh verify
   7. **The service:** `BankonDomainHosting.enroll(...)` for each external owner's Locked name. The owner gets `ownerShareBps` of each sale.
 - **ENSv2:** the prize is judged on ENSv2, and bankon.eth on mainnet is a NameWrapper (v1) name. The ENSv2 existing-name path isn't written yet (ens/PLAN.md §6). The Sepolia name stays the ENSv2 demo.
 
+## H2. New since 2026-12-03: pick the third partner (Uniswap or ParticleCS)
+- **The re-read:** the prize page now lists **six** sections: Finalist, Hedera, Uniswap, ENS, Tachi, and **ParticleCS (Bloxchain Protocol), new**. The 3-partner cap is unchanged. Full analysis: [docs/PRIZES.md](docs/PRIZES.md#the-3-partner-decision-operator).
+- **Hedera and ENS are in.** Pick **Uniswap** (up to $3k open + $2k Continuity; the hook is built but not deployed, and Base Sepolia ETH is needed) or **ParticleCS** ($1,750; nothing built yet, but Sepolia ETH is already there and it fits the custody story).
+- **For ParticleCS:**
+  - OK the install of `@bloxchain/sdk` 2.0.2;
+  - then OK each transaction: the account mint, the policy, the allowed action and the rejected action;
+  - then you submit the [Bloxchain Builder Feedback Form](https://forms.gle/DKkTisEkeEeh7nay7).
+- **Tachi:** skip. Gas is paid in sats from a TAURUS vault, there's a 1M gas cap per tx, and no ERC-8004 registry or CREATE2 factory is stated.
+
 ## I. Submission (you)
 1. **Record the video in your own voice.** No text-to-speech. Length 2–4 min (Hedera allows ≤ 5). Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md).
 2. **Walk the checklist:** `~/.claude/skills/ethglobal/templates/submission-checklist.md`. Claude goes through it with you.

@@ -3,7 +3,7 @@
 This is a reference for the build. It paraphrases the ETHGlobal prize page as read on 2026-12-02 (https://ethglobal.com/events/agenticmarkets/prizes). The live page is the authority. Re-read it before submitting.
 
 **Event deadline:** Sun 2026-12-06 12:00 pm EST.
-**Partner limit:** up to 3 partner prizes per project. A partner's multiple tracks count once.
+**Partner limit:** up to 3 partner prizes per project. A partner's multiple tracks count once. Re-read live 2026-12-03: the event page still says `sponsor_sdks: up to three`. **Submissions due Sun Dec 6, 10:00 America/Creston = 17:00 UTC = 12:00 EST.**
 **Our picks:** Hedera, ENS, Uniswap Foundation.
 
 | Sponsor | Pool | Link | Targeted |
@@ -12,13 +12,15 @@ This is a reference for the build. It paraphrases the ETHGlobal prize page as re
 | Hedera | $15,000 | [#hedera](https://ethglobal.com/events/agenticmarkets/prizes#hedera) | ✅ |
 | Uniswap Foundation | $5,000 | [#uniswap-foundation](https://ethglobal.com/events/agenticmarkets/prizes#uniswap-foundation) | ✅ |
 | ENS | $5,000 | [#ens](https://ethglobal.com/events/agenticmarkets/prizes#ens) | ✅ |
-| Tachi | $1,750 | [#tachi](https://ethglobal.com/events/agenticmarkets/prizes#tachi) | — (3-partner cap) |
+| Tachi | $1,750 | [#tachi](https://ethglobal.com/events/agenticmarkets/prizes#tachi) | — (poor fit, see below) |
+| **ParticleCS** (Bloxchain Protocol), *new since 2026-12-02* | $1,750 | [#particlecs](https://ethglobal.com/events/agenticmarkets/prizes#particlecs) | ❓ candidate: strong fit, but only 3 partners can be picked (see the decision below) |
 
 Sponsor GitHub organizations:
 - Hedera: [hashgraph](https://github.com/hashgraph) · [hedera-dev](https://github.com/hedera-dev) · [hiero-ledger](https://github.com/hiero-ledger)
 - Uniswap: [Uniswap](https://github.com/Uniswap), plus [OpenZeppelin/uniswap-hooks](https://github.com/OpenZeppelin/uniswap-hooks) for `BaseHook`
 - ENS: [ensdomains](https://github.com/ensdomains)
 - Tachi: [tachibtc](https://github.com/tachibtc)
+- ParticleCS: [PracticalParticle/Bloxchain-Protocol](https://github.com/PracticalParticle/Bloxchain-Protocol) (MPL-2.0; `@bloxchain/sdk` 2.0.2, `@bloxchain/contracts` 2.0.0 on npm)
 - Cross-cutting: [erc-8004](https://github.com/erc-8004) · [x402-foundation](https://github.com/x402-foundation) · [blockydevs](https://github.com/blockydevs) (Blocky402)
 
 The full URL → source map is in [REFERENCES.md](REFERENCES.md).
@@ -239,3 +241,87 @@ Submissions without these are reviewed and audited before winners are finalized.
 - **A2A payments with x402:** an agent requests a BTC risk signal, gets HTTP 402, pays with a test ERC-20 and receives the data. Stretch goals: spending limits, receipts, usage billing.
 - **Discover and hire agents via ERC-8004:** register two agents, discover one by capability, invoke it and record feedback. Stretch goal: ERC-8183-style escrow with an evaluator.
 - **Guarded agentic DeFi:** the agent proposes or executes within user limits, and the contract rejects out-of-policy actions. Show one allowed action and one rejected one. Stretch goal: verifiable model evidence (zkML optional).
+
+---
+
+## Re-read 2026-12-03: six prize sections, and what changed
+Read live in Chrome, from https://ethglobal.com/events/agenticmarkets and /prizes. The six sections are Finalist, Hedera, Uniswap Foundation, ENS, Tachi and ParticleCS. The total pool is $50,000.
+- **Finalist, Hedera, Uniswap, ENS:** unchanged from 2026-12-02.
+  - Hedera's Most Profitable bonus reads "Discoverable by other agents through **UCP** or a directory".
+  - The Uniswap Continuity track ($2,000) is 1k / 1k.
+- **Tachi:** unchanged.
+- **ParticleCS:** new.
+- **Workshops:** Uniswap (Dec 3), ENSv2 (Dec 4), ParticleCS "Don't Hand Agents the Master Key - Governed Accounts with Bloxchain".
+- **Judging:** round 1 async (Dec 6, after submissions); round 2 live (Dec 7).
+
+## ParticleCS: $1,750, 🛡️ Best Governed Agentic App with Bloxchain Protocol (1k / 500 / 250)
+**What it is:** programmable governed accounts with on-chain guardrails: who may act, which contracts and actions are allowed, and what must wait for review before settlement. Built from `@bloxchain/contracts` and `@bloxchain/sdk` (viem-based).
+
+**Directions they list:**
+- **Multi-actor accounts:** split authority across agents, automated checks and humans, so no single key holds unchecked control.
+- **Coordinated account fleets:** many accounts working together across treasuries, markets or services.
+- **Review-before-settle:** routine operations run under pre-approved rules; sensitive ones wait for review, approval or cancellation.
+- **Composable stacks:** combine with DeFi, agent identity and payment rails.
+
+Extending the Account contract is optional.
+
+**Requirements:**
+- Use the latest public `@bloxchain/contracts` and `@bloxchain/sdk`, with the official deployment addresses.
+- Deploy on an officially supported network, with at least one governed account.
+- Provide a public repo (setup, architecture, explorer/tx links).
+- Provide a 2–4 minute video showing **one allowed and one rejected action enforced on-chain**.
+- Put a root-level `FEEDBACK.md` in the repo. Complete the [Bloxchain Builder Feedback Form](https://forms.gle/DKkTisEkeEeh7nay7) with the repo URL and the file link, and say so in the write-up.
+
+**Resources:**
+- [docs](https://docs.bloxchain.app/developers)
+- [GitHub](https://github.com/PracticalParticle/Bloxchain-Protocol)
+- [official addresses](https://github.com/PracticalParticle/Bloxchain-Protocol/blob/main/official-deployed-addresses.json)
+- [app](https://bloxchain.app)
+
+**What we checked (2026-12-03):**
+- **Official networks** include Sepolia, Base Sepolia, OP Sepolia, Arbitrum Sepolia, Arc and Robinhood testnets, and 10 mainnets. **Hedera isn't on the list**, although CreateX does exist on Hedera testnet.
+- **Catalog addresses** are the same on every network:
+  - `BasicFactory` `0xd0b7fb73518a6f02a06213c909ecb9f410c48da8`
+  - `BasicAccount` `0xcd82b509a099b69e612ebc8c20bbe9f900b17402`
+  - `EngineBlox` `0x3500b5a7…08a3`
+
+  Code was read live on Sepolia and Base Sepolia: factory 1,919 bytes, account 21,053 bytes.
+- **The official mint** is `BasicFactory.cloneBlox`, which makes an EIP-1167 clone of `BasicAccount`.
+  - Its roles are **owner** (which must be `msg.sender`), **broadcaster** and **recovery**.
+  - It has RuntimeRBAC function permissions and GuardController target whitelists.
+  - Its timelock runs from 1 day to 90 days.
+  - On Sepolia the mint was observed at ~76.7M gas (Glamsterdam limits), and the SDK sets the gas limit per network.
+- **Funds:** agent-8004 holds ~1 Sepolia ETH and 0 on Base Sepolia.
+
+**Fit:** high. Our signer already enforces caps and targets off-chain. Bloxchain would put the same rules **on chain**, for the part of the treasury that lives on an EVM chain:
+- agent-8004 as **broadcaster**;
+- the operator as **owner** and **recovery**;
+- routine payments to whitelisted targets allowed, anything else rejected on chain;
+- large moves held behind the timelock for review.
+
+That is exactly their "allowed vs rejected" demo.
+
+## Tachi re-check 2026-12-03 (docs.tachibtc.com/evm, /rpc-reference, /api-reference)
+- Chain ID `0x54434849` ("TCHI"); RPC `https://rpc-signet.tachibtc.com`; explorer `signet.tachibtcscan.com`.
+- **Gas is paid in sats from VTXOs** (TAURUS vault), not an ERC-20.
+- **Max 1,000,000 gas per transaction.** Failed transactions still spend gas and the nonce.
+- Cancun rules: compile with `evm_version = "cancun"`. Init code limit 49,152 bytes.
+- Not stated in the docs: an x402 facilitator, test ERC-20s, an ERC-8004 registry, CREATE2 factories.
+
+**Fit:** low for this repo. Our iNFT4 deploy needs more than 1M gas per tx. There is no CREATE2 factory, so no Create3d, and no ERC-8004 registry. It would be a separate small app on a Bitcoin vault funding path.
+
+## The 3-partner decision (operator)
+Only three partners can be picked at submission.
+- **Hedera ($15k) and ENS ($5k) are clearly in.** Both are built and live, with the strongest proof.
+- **The third slot is Uniswap or ParticleCS:**
+
+| | Uniswap Foundation | ParticleCS (Bloxchain) |
+|---|---|---|
+| Pool reachable | $3,000 open (1.5k/1k/500) **+ $2,000 Continuity-only (1k/1k)** | $1,750 (1k/500/250) |
+| State today | hook built and tested 24/24; **not deployed**; chain undecided; FEEDBACK.md drafted | nothing built; SDK not installed |
+| Work left | deploy THOT or a stand-in, deploy the hook and router, a pool, 2 swaps, the feedback form | install `@bloxchain/sdk`, mint one governed account on Sepolia, policy, one allowed and one rejected action, FEEDBACK.md section, form |
+| Funds | needs Base Sepolia ETH (0 today) or Unichain Sepolia | Sepolia ETH already there (~1) |
+| Story fit | treasury swaps, a holder discount | **strong:** "no single key holds unchecked control" is the agent's custody story |
+
+Both can be built. The rule only limits which ones are *selected*.
+

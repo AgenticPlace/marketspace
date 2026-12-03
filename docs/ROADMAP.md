@@ -221,6 +221,21 @@ Open:
 
 ---
 
+### 3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))
+- [x] Read the prize section, the official addresses and the integrator docs (C), 2026-12-03. Official networks include Sepolia and Base Sepolia; the catalog's code was read live on both; Hedera isn't official. **Proof:** PRIZES.md
+- [ ] **Decide the third partner: Uniswap or ParticleCS** (OP). Only 3 can be picked; Hedera and ENS are in
+- [ ] 🔒 Install `@bloxchain/sdk` 2.0.2 (npm, MPL-2.0) into `agent/` (C→OP: installs need approval)
+- [ ] Mint one `BasicAccount` on Sepolia through the official `BasicFactory` (C→OP). Roles:
+  - owner, which must be the minter;
+  - broadcaster = agent-8004;
+  - recovery = the operator.
+- [ ] Policy (C→OP):
+  - a target whitelist (a payee and the agent's ENS resolver);
+  - RuntimeRBAC so the agent may only call whitelisted functions;
+  - a timelock for anything above the cap.
+- [ ] Demo (C→OP): **one allowed action** (a payment to a whitelisted payee) and **one rejected on chain** (any other target). Then one request held behind the timelock. **Proof:** 3 tx links in README
+- [ ] FEEDBACK.md gains a Bloxchain section; 🔒 the [Builder Feedback Form](https://forms.gle/DKkTisEkeEeh7nay7) (**OP**)
+
 ## Phase 4: Dec 6 morning, mainnet bonus and submission
 ### 4.1 Mainnet (bonus only; each tx asked for separately)
 - [ ] 🔒 Hedera mainnet: agent account, HCS topic, a Create3d deploy of the suite (C→OP)
