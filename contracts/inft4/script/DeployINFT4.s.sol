@@ -13,8 +13,11 @@ import {ITHOTCommitmentRegistry} from "../src/interfaces/ITHOTCommitmentRegistry
 /// @notice Deploys iNFT_7857, THOT_v1 and Agency, wires them together, then moves every privileged
 ///         role to the OVERLORD and PROVES the deployer kept nothing.
 ///
-/// Required env:
-///   DEPLOYER_PRIVATE_KEY   operator EOA for this run. With the default INFT/THOT labels the deployer of
+/// Signer (one of):
+///   DEPLOYER_PRIVATE_KEY   raw key, for local rehearsal; or leave it unset and pass a wallet to forge
+///                          (--ledger, --trezor, --account, --keystore + --password-file, --interactive):
+///                          the deployer is then msg.sender. A live key never needs to be in the environment.
+///                          The operator EOA for this run. With the default INFT/THOT labels the deployer of
 ///                          record is bankon.eth (0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169): the recorded
 ///                          vanity addresses hold for that deployer only, and off 31337/1337 any other
 ///                          deployer is refused at stage 1 (see ALLOW_NONVANITY)
@@ -60,8 +63,13 @@ contract DeployINFT4 is DeployOps {
     }
 
     function run() external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address deployer = vm.addr(pk);
+        // Signer: DEPLOYER_PRIVATE_KEY (local rehearsal), or none: then the wallet given to forge on the command
+        // line (--ledger / --trezor / --account / --keystore + --password-file / --interactive) signs, and the
+        // deployer is msg.sender. Foundry's default sender means no wallet was given: refuse.
+        uint256 pk = _envUintOr("DEPLOYER_PRIVATE_KEY", 0);
+        address deployer = pk != 0 ? vm.addr(pk) : msg.sender;
+        require(pk != 0 || deployer != 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38,
+            "DeployINFT4: no signer - set DEPLOYER_PRIVATE_KEY (local only) or pass a wallet: --ledger, --account, or --keystore with --password-file");
         address overlord = _envAddrOr("OVERLORD", address(0));
         address feeRecipient = _envAddrOr("FEE_RECIPIENT", overlord == address(0) ? deployer : overlord);
         string memory stage = _envOr("RECEIPT_STAGE", "inft4");
@@ -114,7 +122,7 @@ contract DeployINFT4 is DeployOps {
         // 1 PREDICT — every address is printed before anything is signed, and none depends on a nonce.
         // All three defaults are recorded salts (deploy/inft7857-salt.json, deploy/thot-salt.json,
         // deploy/agency-salt.json); their vanity addresses hold only for deployer bankon.eth.
-        stage1Factory(pk);
+        stage1Factory(pk, deployer);
         SaltLabels memory labels = SaltLabels({
             nft: _envOr("INFT_SALT", "deltaverse.inft7857.pisfuu8j"),
             thot: _envOr("THOT_SALT", "deltaverse.thot.pisd1vol"),
@@ -151,7 +159,7 @@ contract DeployINFT4 is DeployOps {
 
         // 3 DEPLOY — through create3d. Admin is passed explicitly (the constructor's msg.sender is the
         // factory's proxy); the deployer takes admin on every contract, and gives it up at stage 6.
-        vm.startBroadcast(pk);
+        _startBroadcastAs(pk, deployer);
         // payable(): iNFT_7857 has a payable fallback, and Solidity only converts an `address payable` to
         // such a contract. Applied to all three so the lines stay uniform; it changes no behaviour.
         iNFT_7857 nft = iNFT_7857(payable(stage3Create3d(
@@ -183,7 +191,7 @@ contract DeployINFT4 is DeployOps {
         // The Agency MUST receive MINTER_ROLE here, while the deployer still holds admin. After
         // stage 6 renounces it, nobody but the OVERLORD can grant it, and an Agency that cannot
         // mint is an Agency that cannot do the one thing it exists for.
-        vm.startBroadcast(pk);
+        _startBroadcastAs(pk, deployer);
         nft.grantRole(nft.MINTER_ROLE(), address(agency));
         address registry = _envAddrOr("COMMITMENT_REGISTRY", address(0));
         if (registry != address(0)) {
@@ -224,7 +232,7 @@ contract DeployINFT4 is DeployOps {
 
             if (overlordDirect) {
                 console2.log("stage 6 HANDOFF    not needed - OVERLORD-direct custody:", overlord);
-                vm.startBroadcast(pk);
+                _startBroadcastAs(pk, deployer);
                 stage6Complete(address(nft), overlord, nftRoles);
                 stage6Complete(address(thot), overlord, thotRoles);
                 stage6Complete(address(agency), overlord, agencyRoles);
@@ -233,7 +241,7 @@ contract DeployINFT4 is DeployOps {
                 stage7AssertCustody(address(thot), overlord, thotRoles);
                 stage7AssertCustody(address(agency), overlord, agencyRoles);
             } else {
-                vm.startBroadcast(pk);
+                _startBroadcastAs(pk, deployer);
                 stage6Handoff(address(nft), overlord, nftRoles, deployer);
                 stage6Handoff(address(thot), overlord, thotRoles, deployer);
                 stage6Handoff(address(agency), overlord, agencyRoles, deployer);

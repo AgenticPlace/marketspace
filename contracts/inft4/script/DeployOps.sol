@@ -86,7 +86,20 @@ abstract contract DeployOps is Script {
     ///         there from the published artifact; anywhere else, REFUSE. Bootstrapping the factory on
     ///         a new chain is its own irreversible act (OVERLORD_HANDOFF.md, one-way door 4) and belongs
     ///         to `scripts/deploy-create3d.mjs bootstrap`, never to a side effect of a suite deploy.
-    function stage1Factory(uint256 pk) internal {
+    /// @notice Broadcast as the deployer. pk != 0: the raw-key path (local rehearsal only). pk == 0: the wallet
+    ///         Foundry was given on the command line (--ledger, --trezor, --account, --keystore, --interactive),
+    ///         so a live key never has to sit in an environment variable.
+    function _startBroadcastAs(uint256 pk, address who) internal {
+        if (pk != 0) vm.startBroadcast(pk);
+        else vm.startBroadcast(who);
+    }
+
+    function _broadcastAs(uint256 pk, address who) internal {
+        if (pk != 0) vm.broadcast(pk);
+        else vm.broadcast(who);
+    }
+
+    function stage1Factory(uint256 pk, address who) internal {
         if (CREATE3D_FACTORY.code.length != 0) {
             console2.log("stage 1 PREDICT    create3d factory present:", CREATE3D_FACTORY);
             return;
@@ -102,7 +115,7 @@ abstract contract DeployOps is Script {
             abi.encodePacked(bytes1(0xff), NICK_CREATE2, CREATE3D_FACTORY_SALT, keccak256(init))
         ))));
         require(lands == CREATE3D_FACTORY, "DeployOps: Create3d artifact drift - it would not land at the canonical address");
-        vm.broadcast(pk);
+        _broadcastAs(pk, who);
         (bool ok,) = NICK_CREATE2.call(abi.encodePacked(CREATE3D_FACTORY_SALT, init));
         require(ok && CREATE3D_FACTORY.code.length != 0, "DeployOps: local create3d factory bootstrap failed");
         console2.log("stage 1 PREDICT    create3d factory placed (local chain):", CREATE3D_FACTORY);

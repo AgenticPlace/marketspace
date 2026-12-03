@@ -49,6 +49,28 @@ An unset `OVERLORD` is not an error — it is a **recorded state**. The script l
 still holds every role and the receipt carries `handoff_done: false`, because an un-handed-off
 deployment is one the deployer still controls and that fact must be written down, not omitted.
 
+## Signing without a key in the environment (added 2026-12-02)
+
+Leave `DEPLOYER_PRIVATE_KEY` unset and give forge a wallet. The deployer is then `msg.sender`:
+
+```bash
+# hardware wallet (bankon.eth, mainnet; the operator signs)
+forge script script/DeployINFT4.s.sol --rpc-url hedera_mainnet --broadcast --slow --ledger --sender 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+# encrypted keystore (agent signer, testnet)
+forge script script/DeployINFT4.s.sol --rpc-url hedera_testnet --broadcast --slow \
+  --keystore ../../bankon-vault/keystore/agent-8004 --password-file ../../bankon-vault/agent-8004.password
+# anvil rehearsal as bankon.eth, no key (anvil --auto-impersonate)
+forge script script/DeployINFT4.s.sol --rpc-url http://127.0.0.1:8547 --broadcast --unlocked --sender 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+```
+
+If no wallet is given, forge's default sender is refused with "no signer".
+
+**Rehearsed 2026-12-02** on anvil, impersonating bankon.eth with no key, using the default vanity salts and OVERLORD-direct custody:
+- All eight stages passed.
+- iNFT_7857 landed at `0x7857…5d88`, THOT_v1 at `0x8887…b888` and Agency at `0x77AE…9777`.
+- Gas per transaction: factory 305,124 · iNFT_7857 5,635,426 · THOT_v1 1,321,892 · Agency 3,536,172 · 2 × grantRole about 51k. That is 10.9M in total; the largest is under Hedera's 15M-per-transaction cap.
+- Receipt: `hedera/deployments/rehearsals/31337-bankon-impersonated.json`.
+
 ## Stage 5 is where the suite becomes a suite
 
 The Agency is granted `MINTER_ROLE` on the iNFT **while the deployer still holds admin**. After
