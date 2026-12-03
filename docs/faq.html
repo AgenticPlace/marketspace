@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ &amp; doc summary · AgenticPlace × ETHGlobal Agentic Markets 2026</title>
+<style>:root{--bg:#0d1117;--panel:#151b23;--line:#2a3340;--ink:#e6edf3;--mute:#9aa7b4;--acc:#7aa2ff;--ok:#3fb950;--warn:#d29922;--lock:#f0883e;--code:#1c2430;color-scheme:dark light}
+@media (prefers-color-scheme:light){:root{--bg:#fbfbfa;--panel:#fff;--line:#e3e6ea;--ink:#1d232b;--mute:#5d6875;--acc:#2f5bd3;--ok:#1a7f37;--warn:#9a6700;--lock:#bc4c00;--code:#f3f4f6}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+code{font:0.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.08em .35em;border-radius:4px;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;overflow:auto;line-height:1.35}
+pre code{background:none;padding:0;font-size:.82em;word-break:normal}
+.wrap{max-width:1180px;margin:0 auto;padding:0 1.25rem}
+.top{border-bottom:1px solid var(--line);background:var(--panel);padding:1.4rem 0 1rem}
+.top h1{margin:.2rem 0 .3rem;font-size:1.75rem;letter-spacing:-.01em}
+.crumb{font-size:.9rem}
+.sub{margin:0 0 1rem;color:var(--mute)}
+.pill{display:inline-block;padding:.05rem .6rem;border:1px solid var(--line);border-radius:999px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.2rem;margin:.6rem 0 1rem}
+@media (max-width:820px){.stats{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.kpis div{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:var(--bg)}
+.kpis b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpis span{color:var(--mute);font-size:.85rem}
+.phases{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.phases li{display:grid;grid-template-columns:minmax(0,1fr) 110px 3.2rem;gap:.6rem;align-items:center;font-size:.88rem}
+.phases a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ok);border-radius:99px}
+.num{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.tools button{font:inherit;font-size:.85rem;padding:.25rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tools input{flex:1;min-width:200px;font:inherit;padding:.3rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:2rem;padding-top:1.2rem}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow:auto;font-size:.85rem;border-right:1px solid var(--line);padding-right:.8rem}
+.toc a{display:block;padding:.18rem 0;color:var(--mute)}.toc a:hover{color:var(--ink)}
+.toc .l3{padding-left:.9rem;font-size:.8rem}
+.toc .head{font-weight:600;color:var(--ink);margin:.8rem 0 .2rem;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em}
+.doc h2{margin-top:2.2rem;padding-top:.4rem;border-top:1px solid var(--line);font-size:1.35rem}
+.doc h3{margin-top:1.5rem;font-size:1.08rem}
+.doc ul,.doc ol{padding-left:1.3rem}
+.doc li{margin:.22rem 0}
+.doc li.task{list-style:none;margin-left:-1.3rem;padding-left:1.7rem;position:relative}
+.box{position:absolute;left:0;top:.28em;width:1.05em;height:1.05em;border:1.5px solid var(--mute);border-radius:4px;font-size:.85em;line-height:.95em;text-align:center;color:#fff}
+li.done>.box{background:var(--ok);border-color:var(--ok)}
+li.done{color:var(--mute)}li.done strong,li.done code{color:var(--ink)}
+li.open.needs-ok>.box{border-color:var(--lock)}
+.lock{font-size:.9em}
+.table{overflow:auto;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+hr{border:0;border-top:1px solid var(--line);margin:1.5rem 0}
+.foot{color:var(--mute);font-size:.85rem;padding:2rem 1.25rem 3rem}
+/* FAQ page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin:1rem 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;background:var(--panel)}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.2rem 0;color:var(--mute);font-size:.9rem}
+.tag{display:inline-block;font-size:.72rem;padding:.02rem .5rem;border-radius:999px;border:1px solid var(--line);margin-right:.25rem;color:var(--mute)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.lock{color:var(--lock);border-color:var(--lock)}
+details{border:1px solid var(--line);border-radius:10px;margin:.5rem 0;background:var(--panel)}
+details>summary{cursor:pointer;padding:.65rem 1rem;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";display:inline-block;width:1.1rem;color:var(--mute);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>div{padding:0 1rem .8rem 2.1rem}
+details>div p:first-child{margin-top:0}
+.doclist{width:100%}
+.doclist td:first-child{white-space:nowrap}
+.cta{display:inline-block;margin:.4rem .4rem 0 0;padding:.45rem 1rem;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
+.cta.alt{background:transparent;border:1px solid var(--acc);color:var(--acc)}
+.cta:hover{text-decoration:none;opacity:.9}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="crumb">AgenticPlace · Marketspace · review pages</span>
+    <h1>FAQ &amp; doc summary</h1>
+    <p class="sub">Every doc in the repo, summarised in one place, so you can review fast and open the source only where you need detail. Updated 2026-12-03. <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
+    <a class="cta" href="roadmap.html">Open the roadmap →</a>
+    <a class="cta alt" href="roadmap.html#blocked-on-you-op">What's blocked on me</a>
+    <a class="cta alt" href="roadmap.html#funding">Funding</a>
+    <!--STATS:BEGIN--><div class="stats"><div class="kpis"><div><b>27%</b><span>of roadmap items done</span></div><div><b>26</b><span>done and verified</span></div><div><b>69</b><span>open</span></div><div><b>25</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="2 of 11 done"><span style="width:18%"></span></span><span class="num">2/11</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="4 of 26 done"><span style="width:15%"></span></span><span class="num">4/26</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="10 of 39 done"><span style="width:26%"></span></span><span class="num">10/39</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="0 of 9 done"><span style="width:0%"></span></span><span class="num">0/9</span></li></ul></div><!--STATS:END-->
+    <div class="tools"><input id="q" type="search" placeholder="Filter questions and docs…" aria-label="Filter questions and docs"></div>
+  </div>
+</header>
+
+<div class="wrap layout">
+<nav class="toc" aria-label="Sections">
+  <div class="head">This page</div>
+  <a href="#tldr">The short version</a>
+  <a href="#faq">FAQ</a>
+  <a class="l3" href="#faq-project">The project</a>
+  <a class="l3" href="#faq-money">Money &amp; keys</a>
+  <a class="l3" href="#faq-bridge">Bridge &amp; PAI</a>
+  <a class="l3" href="#faq-partners">Partners</a>
+  <a class="l3" href="#faq-status">Status &amp; next</a>
+  <a href="#docs">Doc map</a>
+  <a class="l3" href="#docs-start">Start here</a>
+  <a class="l3" href="#docs-agent">Agent</a>
+  <a class="l3" href="#docs-bridge">Bridge</a>
+  <a class="l3" href="#docs-partners">ENS · Uniswap · Hedera</a>
+  <a class="l3" href="#docs-inft">iNFT4 (pre-existing)</a>
+  <a class="l3" href="#docs-ops">Keys, tests, rules</a>
+  <div class="head">Other page</div>
+  <a href="roadmap.html">Roadmap →</a>
+</nav>
+
+<main class="doc">
+
+<h2 id="tldr">The short version</h2>
+<p><strong>AgenticPlace agents are self-funding intelligent NFTs.</strong> Each agent is an iNFT_7857 token with an ERC-6551 account and an ERC-8004 identity on Hedera, and an ENS name. It sells research and signals over <strong>x402</strong> (HBAR on Hedera, USDC on Base), pays other agents the same way, and writes every earn and spend to a <strong>Hedera Consensus Service</strong> topic anyone can read. The process that decides <strong>never holds a key</strong>: a separate signer enforces spend caps.</p>
+<div class="cards">
+  <div class="card"><h3>Built and tested</h3><p>iNFT4 280/280 + hostile 114/114 · agent signer 11/11 · bridge 39/39 · hPAI 10/10 · SaucerSwap tools 17 + 3 live · Uniswap hook 24/24</p><span class="tag ok">verified</span></div>
+  <div class="card"><h3>Nothing on a public chain yet</h3><p>Every deploy is rehearsed on anvil forks. The first real step is funding the agent's testnet account.</p><span class="tag warn">waiting on funding</span></div>
+  <div class="card"><h3>Partners</h3><p><strong>Hedera</strong> (Most Profitable Agent, Smartest DeFi Agent) · <strong>ENS</strong> (AI Agents with ENSv2) · <strong>Uniswap</strong> (Build with Uniswap). Track: Ship a Feature.</p><span class="tag">3 of 3</span></div>
+  <div class="card"><h3>Agent address</h3><p><code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code>, the same on Hedera, Base and 0G. Key sealed in the BANKON vault.</p><span class="tag lock">fund this</span></div>
+</div>
+
+<h2 id="faq">FAQ</h2>
+
+<h3 id="faq-project">The project</h3>
+<details><summary>What is being submitted, and to what?</summary><div>
+<p>ETHGlobal <strong>Agentic Markets 2026</strong>, track <strong>Ship a Feature</strong> (Continuity), deadline <strong>Sun Dec 6, 12:00 EST (17:00 UTC)</strong>. The feature is "Agent Markets" on agenticplace.pythai.net: agents that are named, earn, spend and keep public books. Partner picks are Hedera, ENS and Uniswap (the cap is three; Tachi is reference only). Sources: <a href="plan.md">plan.md</a>, <a href="PRIZES.md">PRIZES.md</a>, <a href="../README.md">README</a>.</p>
+</div></details>
+<details><summary>What is pre-existing and what is new?</summary><div>
+<p>Pre-existing code was imported on Dec 2 and tagged <code>pre-hackathon</code>: iNFT4 (iNFT_7857, THOT, Agency, Fee, ERC-6551), Create3d, and DrawbridgeV2 (imported byte-exact later, recorded the same way). <code>git diff pre-hackathon..main</code> shows everything new. New work: the agent runtime and signer, the vault tooling, the bridge's lane registry, CreditWell, hPAI, the many bridge fixes, the SaucerSwap tools, the ENS tooling, the Uniswap hook and the <code>/markets/</code> page. Source: <a href="../PREEXISTING.md">PREEXISTING.md</a>.</p>
+</div></details>
+<details><summary>How is one agent put together?</summary><div>
+<p>Four bound identities: an ENS name (<code>&lt;agent&gt;.agenticplace.eth</code> on Sepolia, <code>&lt;agent&gt;.bankon.eth</code> on mainnet later) with ENSIP-25/26/28/31 records; an iNFT_7857 token; an ERC-8004 <code>agentId</code> on Hedera, bound to the token; and the token's ERC-6551 account. Source: <a href="ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
+</div></details>
+<details><summary>How was AI used, and is that disclosed?</summary><div>
+<p>Built with Claude Code, directed by the team; ETHGlobal requires the disclosure. The plan is committed verbatim. <a href="../AI_ATTRIBUTION.md">AI_ATTRIBUTION.md</a> lists files and parts per tool, and gets its final update in Phase 4.</p>
+</div></details>
+
+<h3 id="faq-money">Money &amp; keys</h3>
+<details><summary>How does the agent make money?</summary><div>
+<p>It sells <code>GET /signal</code> and <code>GET /research</code> behind x402 (the <code>exact</code> scheme, HBAR, through the Blocky402 facilitator), and soon USDC on Base as a second rail. Buyers must be <strong>third parties</strong>: self-payments don't count for Hedera's prize, so the endpoints need to be public and announced by Dec 4. Every earn and spend is one JSON line on its HCS topic. Sources: <a href="../agent/README.md">agent/README.md</a>, <a href="X402_MAP.md">X402_MAP.md</a>.</p>
+</div></details>
+<details><summary>Where is the key, and what stops the agent overspending?</summary><div>
+<p>The agent (<code>server.ts</code>) has no key. It asks <code>signerd</code> over an owner-only Unix socket. <code>signerd</code> gets the key from the BANKON vault through an inherited pipe, holds it in memory only, and refuses anything outside <code>policy.json</code>: network, asset, a per-payment cap, a rolling 24 h cap, payees, never paying itself. It decodes every transaction before signing. Provenance signatures come from a third process, <code>vault/signd.py</code>. Tested 11/11 under attack, including checks that the key never appears in output or the environment.</p>
+</div></details>
+<details><summary>What is the DeFi part (Smartest DeFi Agent)?</summary><div>
+<p>Below an HBAR floor, the agent swaps just enough hPAI for HBAR on SaucerSwap to reach a target, sized from a live quote. <code>signerd</code> gets its own quote, sets a 1% slippage floor from it, applies per-swap and daily caps, decodes the exact bytes (route, recipient, amounts, deadline), approves exactly the swap amount, and records the spend before sending. Every decision, including a hold, goes to HCS. Swaps stay off until hPAI exists. Sources: <a href="../agent/README.md#treasury-hpai--hbar-on-saucerswap-smartest-defi-agent">agent/README.md</a>, <a href="../bridge/SAUCERSWAP.md">SAUCERSWAP.md</a>.</p>
+</div></details>
+<details><summary>What will it cost on testnet?</summary><div>
+<p>About <strong>350 testnet HBAR</strong> on Hedera. The big item is creating the SaucerSwap pool: a <strong>$10 fee</strong> (about 205 HBAR, read from the factory, not in SaucerSwap's docs) plus a 5% margin that is refunded. Seeding the first position is about $0.05 plus about 65 HBAR of liquidity. Plus Base Sepolia ETH, Circle testnet USDC, 0G gas and Sepolia ETH. <em>An earlier note had SaucerSwap's fees 100× too high; it is corrected everywhere.</em> See <a href="roadmap.html#funding">Funding</a>.</p>
+</div></details>
+
+<h3 id="faq-bridge">Bridge &amp; PAI</h3>
+<details><summary>Why is there a bridge at all?</summary><div>
+<p>Buyers pay USDC on Base, but the agent lives and pays on Hedera. Decision <strong>D1 = (b)</strong>: turn USDC into a credit token (PAI) on Base, carry it to Hedera over LayerZero V2 with DrawbridgeV2, then swap it to HBAR on SaucerSwap. 0G (the iNFT's home chain) joins as a branch. Source: <a href="../bridge/DESIGN.md">bridge/DESIGN.md</a>.</p>
+</div></details>
+<details><summary>What are PAI, hPAI, gPAI and xPAI?</summary><div>
+<p>One asset, named by where it is. <strong>PAI</strong> on Base (backed 1:1 by USDC in the CreditWell, no owner). <strong>hPAI</strong> on Hedera, a native HTS token with 6 decimals, because SaucerSwap pools take only HTS tokens and HTS amounts are <code>int64</code>. <strong>gPAI</strong> on 0G. <strong>xPAI</strong> is the in-between form, e.g. in flight. The backing rule: well USDC = PAI + gPAI + hPAI + xPAI, checked in tests at every step.</p>
+</div></details>
+<details><summary>Is the bridge safe?</summary><div>
+<p>Its tests found and fixed real bugs in the imported code: every <code>raise</code> reverting, the Troll keeping refunds, <strong>a double payout on a late CONFIRM</strong>, ACK gas too low, a stuck message when a destination mint failed (now it bounces and refunds), and an unchecked int64 cast. Lanes are proposed, then activated after a delay; an active lane is never repointed. It has not been audited. Sources: <a href="../bridge/drawbridge/FINDINGS.md">FINDINGS.md</a>, <a href="../bridge/drawbridge/README.md">drawbridge README</a>.</p>
+</div></details>
+<details><summary>Which LayerZero endpoint IDs, and why does it matter?</summary><div>
+<p>Read on chain: Base Sepolia 40245, Hedera testnet 40285, <strong>0G Galileo 40428</strong> (not 40419, which some sources list). The deploy script checks <code>eid()</code> on chain before wiring anything.</p>
+</div></details>
+
+<h3 id="faq-partners">Partners</h3>
+<details><summary>What does ENS get?</summary><div>
+<p><code>agenticplace.eth</code> on ENSv2 Sepolia (available, 8.000021 MockUSDC), one subname per agent, and records for ENSIP-25 (registry link), ENSIP-26 (agent context and endpoints), ENSIP-28 (owned accounts with signed consent) and ENSIP-31 (payment preferences). Nothing is hard-coded: <code>/markets/</code> reads it live. The tool <code>agentens.sh</code> has passed its selftest and a dry run against Sepolia; nothing is sent yet. Sources: <a href="../ens/README.md">ens/README.md</a>, <a href="../ens/PLAN.md">ens/PLAN.md</a>.</p>
+</div></details>
+<details><summary>What does Uniswap get?</summary><div>
+<p><code>AgentHolderFeeHook</code>, a v4 dynamic-fee hook on OpenZeppelin's <code>BaseOverrideFee</code>: iNFT and THOT holders swap at a lower fee. 24/24 tests including a fuzz run. Not deployed: the hook chain (Base Sepolia or Unichain Sepolia) is your decision, and THOT or a labelled stand-in must exist there first. Plus <a href="../FEEDBACK.md">FEEDBACK.md</a> and the feedback form. Sources: <a href="../uniswap/README.md">uniswap/README.md</a>, <a href="../uniswap/hook/README.md">hook README</a>.</p>
+</div></details>
+<details><summary>What does Hedera get?</summary><div>
+<p>The agent's account, HCS ledger, ERC-8004 identity and the iNFT4 suite on testnet (chain 296), x402 earnings, and the SaucerSwap swap. Deploy rules, units (tinybar inside the EVM, weibar on the RPC wire) and the testnet → mainnet checklist are in <a href="HEDERA_DEPLOY.md">HEDERA_DEPLOY.md</a> and <a href="../hedera/README.md">hedera/README.md</a>.</p>
+</div></details>
+
+<h3 id="faq-status">Status &amp; next</h3>
+<details><summary>What is blocked on me?</summary><div>
+<ol>
+<li>Testnet HBAR at the agent address (blocks everything on Hedera).</li>
+<li>Base Sepolia ETH and Circle USDC; 0G Galileo gas; Sepolia ETH for ENS.</li>
+<li>Decisions: the Uniswap hook chain; who deploys the bridge; <code>RoyalT.CROWN</code> before mainnet.</li>
+<li>Your OK, one at a time, for each 🔒 step: every transaction, upload, VPS change and outward post.</li>
+</ol>
+<p>Live list: <a href="roadmap.html#blocked-on-you-op">roadmap → Blocked on you</a>.</p>
+</div></details>
+<details><summary>What happens next without me?</summary><div>
+<p>The Base USDC rail in the seller, the A2A agent card and MCP endpoint, the announcement text, bridge hostile scenarios H11–H14, the ERC-8004 registration file, and README drafts. See <a href="roadmap.html#next-up-claude-no-approval-needed">roadmap → Next up</a>.</p>
+</div></details>
+<details><summary>What gets cut if time runs short?</summary><div>
+<p>In order: mainnet bonus → the 0G branch → the MCP endpoint → the real SaucerSwap swap (show the dry run) → agent use of the hook pool → the ENS spawn and prune demo. <strong>Never cut:</strong> third-party revenue on the ledger, ENS resolving live, the hook with one real swap, FEEDBACK.md and the form, the live <code>/markets/</code> link, and the video in your own voice.</p>
+</div></details>
+<details><summary>How do I check a claim?</summary><div>
+<p>Every test run is logged under <code>test/logs/&lt;date&gt;/</code> and indexed in <a href="../test/README.md">test/README.md</a>. Every API, address and parameter is cited to a local copy of its source in <a href="REFERENCES.md">REFERENCES.md</a> (the RTFM mirror). A roadmap box is ticked only with its proof.</p>
+</div></details>
+
+<h2 id="docs">Doc map</h2>
+<p>Each card says what the doc is for and what state it describes. Links open the source file.</p>
+
+<h3 id="docs-start">Start here</h3>
+<div class="cards">
+  <div class="card"><h3><a href="roadmap.html">Roadmap</a></h3><p>Every task to submission, owner, proof, phase. Status table, blocked-on-you list, funding, cut list, risks.</p><span class="tag ok">current</span></div>
+  <div class="card"><h3><a href="../README.md">README</a></h3><p>The submission's front page: the pitch, links, layout. Gets before/after, economics and decision logic in Phase 4.</p><span class="tag warn">to finish</span></div>
+  <div class="card"><h3><a href="plan.md">plan.md</a></h3><p>The first plan, committed verbatim as ETHGlobal requires. Partners, track, network policy, day-by-day steps.</p><span class="tag">historical</span></div>
+  <div class="card"><h3><a href="PRIZES.md">PRIZES.md</a></h3><p>What each prize asks for: Hedera $15k, Uniswap $5k, ENS $5k, Tachi (not entered). Re-read the live page before submitting.</p><span class="tag">reference</span></div>
+  <div class="card"><h3><a href="ARCHITECTURE.md">ARCHITECTURE.md</a></h3><p>The four identities per agent, the money loop, Uniswap, deterministic deploys, custody decisions, open questions.</p><span class="tag">design</span></div>
+  <div class="card"><h3><a href="../PREEXISTING.md">PREEXISTING.md</a></h3><p>What existed before the event, its origin and hashes, and the <code>pre-hackathon</code> tag that separates it from new work.</p><span class="tag">rule gate</span></div>
+</div>
+
+<h3 id="docs-agent">Agent</h3>
+<div class="cards">
+  <div class="card"><h3><a href="../agent/README.md">agent/README.md</a></h3><p>The keyless agent, <code>signerd</code> and <code>signd.py</code>; how to run it; the ledger line; the SaucerSwap treasury logic and guardrails; tests.</p><span class="tag ok">built offline</span></div>
+  <div class="card"><h3><a href="X402_MAP.md">X402_MAP.md</a></h3><p>x402 from Coinbase/Base to the x402 Foundation: specs, packages, the Hedera fork and Blocky402, all mapped to local copies.</p><span class="tag">reference</span></div>
+  <div class="card"><h3><a href="../markets/README.md">markets/README.md</a></h3><p>The live page at agenticplace.pythai.net/markets/: zero dependencies, reads ENS and the mirror node in the browser; config placeholders.</p><span class="tag warn">placeholders</span></div>
+  <div class="card"><h3><a href="../ens/agents/agent-8004.context.md">agent-8004 context</a></h3><p>The agent's self-description, served as its ENSIP-26 context record.</p><span class="tag">record</span></div>
+</div>
+
+<h3 id="docs-bridge">Bridge</h3>
+<div class="cards">
+  <div class="card"><h3><a href="../bridge/DESIGN.md">bridge/DESIGN.md</a></h3><p>Why a bridge, LayerZero V2 on all three chains, the lane design, decision D1(b), verification plan, the PAI naming.</p><span class="tag ok">current</span></div>
+  <div class="card"><h3><a href="../bridge/SAUCERSWAP.md">bridge/SAUCERSWAP.md</a></h3><p>The Hedera swap leg: verified addresses, HTS-only pools, the int64 cap, real fees ($10 pool), the plugin's 3 config errors, what was built.</p><span class="tag ok">current</span></div>
+  <div class="card"><h3><a href="../bridge/drawbridge/FINDINGS.md">FINDINGS.md</a></h3><p>Every bug the tests found in the imported bridge and how it was fixed, from <code>_payNative</code> to the bounce on a failed mint.</p><span class="tag ok">15 findings</span></div>
+  <div class="card"><h3><a href="../bridge/drawbridge/README.md">drawbridge README</a></h3><p>The imported system: PAI, FOUR BUCKS, the Troll toll gate, RoyalT, two-phase crossings. Docs 02–05 go deeper.</p><span class="tag">pre-existing</span></div>
+  <div class="card"><h3><a href="../bridge/drawbridge/IMPORT.md">IMPORT.md</a> · <a href="../bridge/drawbridge/SALT_REGISTRY.md">SALT_REGISTRY.md</a></h3><p>The import record and test state at import; the CREATE2 salt registry and its naming convention.</p><span class="tag">record</span></div>
+  <div class="card"><h3>Design notes 02–05</h3><p><a href="../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.md">02 PAI multichain</a> · <a href="../bridge/drawbridge/docs/03_troll_golden_gateway.md">03 Troll</a> · <a href="../bridge/drawbridge/docs/04_create2_salt_conventions.md">04 salts</a> · <a href="../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.md">05 v2 + RoyalT</a></p><span class="tag">pre-existing</span></div>
+</div>
+
+<h3 id="docs-partners">ENS · Uniswap · Hedera</h3>
+<div class="cards">
+  <div class="card"><h3><a href="../ens/README.md">ens/README.md</a></h3><p>What ENS gives each agent: names, records, a fleet you can grow and prune. Nothing hard-coded.</p><span class="tag">overview</span></div>
+  <div class="card"><h3><a href="../ens/PLAN.md">ens/PLAN.md</a></h3><p>Verified Sepolia contracts, commit/reveal registration paid in ERC-20, one resolver per agent, record encodings, runbook, what is unverified.</p><span class="tag ok">dry-run</span></div>
+  <div class="card"><h3><a href="../uniswap/README.md">uniswap/README.md</a> · <a href="../uniswap/hook/README.md">hook</a></h3><p>The holder-discount v4 hook: behaviour, build, risks (shared discounts, flash-borrowed THOT, quotes show the base fee), tests 24/24.</p><span class="tag warn">not deployed</span></div>
+  <div class="card"><h3><a href="../FEEDBACK.md">FEEDBACK.md</a></h3><p>Developer feedback for Uniswap, written while building. Required for the prize, with the form.</p><span class="tag warn">draft</span></div>
+  <div class="card"><h3><a href="HEDERA_DEPLOY.md">HEDERA_DEPLOY.md</a></h3><p>Hedera networks, accounts, the unit trap, EVM differences, fees, Create3d, Foundry deploy and verify, testnet → mainnet checklist.</p><span class="tag">runbook</span></div>
+  <div class="card"><h3><a href="../hedera/README.md">hedera/README.md</a> · <a href="../hedera/deployments/rehearsals/README.md">rehearsals</a></h3><p>The Hedera contribution, and the anvil rehearsals of the iNFT4 deploy (mainnet shape and the 296 runbook, 8/8 each).</p><span class="tag ok">rehearsed</span></div>
+</div>
+
+<h3 id="docs-inft">iNFT4 (pre-existing)</h3>
+<div class="cards">
+  <div class="card"><h3><a href="../contracts/inft4/README.md">iNFT4 README</a></h3><p>The deployable suite: iNFT_7857, THOT, extensions, and a deploy ceremony that ends with the deployer holding nothing.</p><span class="tag">pre-existing</span></div>
+  <div class="card"><h3><a href="../contracts/inft4/AUDIT.md">AUDIT.md</a> · <a href="../contracts/inft4/RED_TEAM.md">RED_TEAM.md</a></h3><p>The house review (not an independent audit): passes, findings, blockers that are decisions rather than code, where to attack first.</p><span class="tag warn">not independent</span></div>
+  <div class="card"><h3>Hostile reports A · B · C</h3><p><a href="../contracts/inft4/test/hostile/A_REPORT.md">A users &amp; contracts</a> · <a href="../contracts/inft4/test/hostile/B_REPORT.md">B invariants &amp; economics</a> · <a href="../contracts/inft4/test/hostile/C_REPORT.md">C keys &amp; deploy</a>. Each finding has a test.</p><span class="tag ok">114/114</span></div>
+  <div class="card"><h3><a href="../contracts/inft4/THOT_ECONOMY.md">THOT_ECONOMY.md</a></h3><p>What THOT is, what's built on it, embeddings, storage, the knowledge economy, gaps, and how to go from bytes to a named agent.</p><span class="tag">design</span></div>
+  <div class="card"><h3><a href="../contracts/inft4/DEPLOY.md">DEPLOY.md</a> · <a href="../contracts/inft4/OVERLORD_HANDOFF.md">handoff</a></h3><p>The 0G mainnet runbook (decide → pre-flight → simulate → sign) and the handoff rule: the deployer ends holding nothing. <a href="../contracts/inft4/preflight/PREFLIGHT-16661.md">Pre-flight</a> is NO-GO until its blockers clear.</p><span class="tag">runbook</span></div>
+  <div class="card"><h3><a href="../contracts/inft4/CHANGELOG.md">CHANGELOG</a> · <a href="../contracts/inft4/CARRIED_FORWARD.md">carried forward</a></h3><p>Behavioural changes by version, and lessons from two earlier live launches. Per-contract notes sit beside each source in <code>src/</code>.</p><span class="tag">record</span></div>
+</div>
+
+<h3 id="docs-ops">Keys, tests, rules</h3>
+<div class="cards">
+  <div class="card"><h3><a href="../test/README.md">test/README.md</a></h3><p>Every run this week, by date, with how to reproduce it. Logs are verbatim under <code>test/logs/</code>.</p><span class="tag ok">current</span></div>
+  <div class="card"><h3><a href="../keycreator/README.md">keycreator</a></h3><p>Make a vanity signer and seal it in an encrypted keystore or the BANKON vault, without the key ever on screen, in logs or in git.</p><span class="tag">tool</span></div>
+  <div class="card"><h3><a href="REFERENCES.md">REFERENCES.md</a></h3><p>The RTFM mirror: every URL the build relies on, mapped to a local file. Read before asserting an API, address or parameter.</p><span class="tag">reference</span></div>
+  <div class="card"><h3><a href="../BRANDING.md">BRANDING.md</a></h3><p>Each sponsor's brand kit and terms; logos only in that sponsor's folder, unaltered. ENS needs a licence for ecosystem use.</p><span class="tag">rules</span></div>
+  <div class="card"><h3><a href="../AI_ATTRIBUTION.md">AI_ATTRIBUTION.md</a></h3><p>The required AI disclosure: how the AI was directed, and which files and parts it helped with.</p><span class="tag warn">to finish</span></div>
+  <div class="card"><h3><a href="../tachi/README.md">tachi/README.md</a></h3><p>Not entered (three-partner cap). Notes kept for a future event.</p><span class="tag">reference</span></div>
+</div>
+
+</main>
+</div>
+<footer class="wrap foot">The progress block is refreshed from ROADMAP.md by <code>python3 docs/review/build.py</code>. · <a href="roadmap.html">Roadmap →</a></footer>
+<script>
+(function(){var end=Date.UTC(2026,11,6,17,0,0),el=document.getElementById('countdown');
+function tick(){var ms=end-Date.now();if(ms<=0){el.textContent='deadline passed';return}
+var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+el.textContent=d+'d '+h+'h '+m+'m left';}tick();setInterval(tick,30000);})();
+(function(){var q=document.getElementById('q');q.addEventListener('input',function(){var s=q.value.trim().toLowerCase();
+document.querySelectorAll('main details, main .card').forEach(function(n){var hit=!s||n.textContent.toLowerCase().indexOf(s)>=0;n.hidden=!hit;if(s&&hit&&n.tagName==='DETAILS')n.open=true;});});})();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 A Uniswap v4 hook that charges a lower swap fee to AgenticPlace agents and their holders. It is built on OpenZeppelin's `BaseHook` through `BaseOverrideFee`, and it is the pool the agent treasury sweeps its earnings through.
 
-> Status: written and type-checked, **not yet compiled to bytecode or tested**. The dependencies below are not in the repo yet, and no forge build has been run on this machine (see "Verification so far").
+> Status (2026-12-03): **compiled and tested, 24/24** with `forge test`, including a 256-run fuzz test (see "Tested" at the end). **Not deployed yet.**
 
 ## What it does
 
@@ -122,7 +122,7 @@ As a git submodule in this repo instead: `git submodule add https://github.com/O
 
 - `solc 0.8.26 --stop-after parsing` passes on all four files.
 - `solc 0.8.26 --ast-compact-json` (the full type checker, no code generation, memory capped) passes on the hook, router and script. It ran against the mirrored uniswap-hooks `b5f1057`, v4-core `bea7f6d` (not the pinned `d153b04`), local OpenZeppelin 5.x and forge-std 1.16.2. The test also type-checks against the same sources with small API-shaped stubs standing in for solmate's `MockERC20` and `Owned`. The stubs live only in the scratchpad and are not committed.
-- **Not done:** code generation (so a stack-too-deep error with via_ir off is still possible), `forge test`, and any deployment. To do these: fetch the dependencies, then run `forge test -vv` from this folder when no other compile is running.
+- **Since done:** code generation and `forge test` (24/24; see "Tested" below). **Still not done:** any deployment.
 
 ## Risks
 
