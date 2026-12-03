@@ -85,7 +85,7 @@ details>div p:first-child{margin-top:0}
     <a class="crumb" href="faq.html">← FAQ &amp; doc summary</a>
     <h1>Roadmap: TODO to submission</h1>
     <p class="sub">Generated from <a href="../docs/ROADMAP.md">docs/ROADMAP.md</a> · <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
-    <div class="stats"><div class="kpis"><div><b>66%</b><span>of roadmap items done</span></div><div><b>82</b><span>done and verified</span></div><div><b>42</b><span>open</span></div><div><b>22</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="17 of 17 done"><span style="width:100%"></span></span><span class="num">17/17</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="17 of 27 done"><span style="width:63%"></span></span><span class="num">17/27</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="35 of 60 done"><span style="width:58%"></span></span><span class="num">35/60</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 10 done"><span style="width:30%"></span></span><span class="num">3/10</span></li></ul></div>
+    <div class="stats"><div class="kpis"><div><b>67%</b><span>of roadmap items done</span></div><div><b>84</b><span>done and verified</span></div><div><b>41</b><span>open</span></div><div><b>22</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="17 of 17 done"><span style="width:100%"></span></span><span class="num">17/17</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="17 of 27 done"><span style="width:63%"></span></span><span class="num">17/27</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="37 of 61 done"><span style="width:61%"></span></span><span class="num">37/61</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 10 done"><span style="width:30%"></span></span><span class="num">3/10</span></li></ul></div>
     <div class="tools" role="toolbar" aria-label="Filter roadmap items">
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="open" aria-pressed="false">Open</button>
@@ -443,27 +443,22 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task open op"><span class="box" aria-hidden="true"></span><strong>Decide the third partner: Uniswap or ParticleCS</strong> (OP). Only 3 can be picked; Hedera and ENS are in
 </li>
-<li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Install <code>@bloxchain/sdk</code> 2.0.2 (npm, MPL-2.0) into <code>agent/</code> (C→OP: installs need approval)
+<li class="task done needs-ok"><span class="box" aria-hidden="true">✓</span><span class="lock" title="needs your explicit OK">🔒</span> Install <code>@bloxchain/sdk</code> 2.0.2 + <code>@bloxchain/contracts</code> 2.0.0 (OK given 2026-12-03), pinned, <code>--ignore-scripts</code>, in their own <code>bloxchain/</code> folder because npm can't modify <code>agent/</code>'s pnpm tree (<code>70c2f43</code>)
 </li>
-<li class="task open op"><span class="box" aria-hidden="true"></span>Mint one <code>BasicAccount</code> on Sepolia through the official <code>BasicFactory</code> (C→OP). Roles:
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Design, read from the SDK and contract source, then checked by two adversarial verifiers (C), 2026-12-03. <strong>File:</strong> <a href="../bloxchain/DESIGN.md">bloxchain/DESIGN.md</a>.
 <ul>
-<li>owner, which must be the minter;
+<li>Roles: agent-8004 mints as owner (the self-owner rule); relayer K is broadcaster; bankon.eth is recovery and becomes owner by an immediate meta-approved handover.
 </li>
-<li>broadcaster = agent-8004;
+<li>Policy: AGENT_ROLE may write one ENS text record on its resolver (whitelisted target) and may only <em>request</em> ETH transfers.
 </li>
-<li>recovery = the operator.
+<li>Corrections folded in from review: the guard can't see the payee (a human reviews payees on the timelock); the handover goes first, or the agent could approve its own transfers; each rejection is built after the previous tx is mined (nonce trap); publicnode caps eth_call gas, so the mint skips the SDK pre-flight
 </li></ul>
 </li>
-<li class="task open op"><span class="box" aria-hidden="true"></span>Policy (C→OP):
-<ul>
-<li>a target whitelist (a payee and the agent's ENS resolver);
+<li class="task open"><span class="box" aria-hidden="true"></span>Rehearse on an anvil fork of Sepolia: mint, guard and role batches, handover, demos 1/2/2b/3 with decoded errors (C)
 </li>
-<li>RuntimeRBAC so the agent may only call whitelisted functions;
+<li class="task open op"><span class="box" aria-hidden="true"></span>Operator decisions (OP): create relayer key K (a new identity); confirm bankon.eth <code>0x10f7…</code> can sign plain Sepolia txs; the resolver key name (<code>agent-status</code>?)
 </li>
-<li>a timelock for anything above the cap.
-</li></ul>
-</li>
-<li class="task open op"><span class="box" aria-hidden="true"></span>Demo (C→OP): <strong>one allowed action</strong> (a payment to a whitelisted payee) and <strong>one rejected on chain</strong> (any other target). Then one request held behind the timelock. <strong>Proof:</strong> 3 tx links in README
+<li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Real run on Sepolia, each tx on its own OK (C→OP). <strong>Proof:</strong> links for allowed <code>setText</code>, <code>TargetNotWhitelisted</code> revert, <code>SignerNotAuthorized</code> revert, CANCELLED and COMPLETED held transfers
 </li>
 <li class="task open needs-ok op"><span class="box" aria-hidden="true"></span>FEEDBACK.md gains a Bloxchain section; <span class="lock" title="needs your explicit OK">🔒</span> the <a href="https://forms.gle/DKkTisEkeEeh7nay7" rel="noopener" target="_blank">Builder Feedback Form</a> (<strong>OP</strong>)
 </li></ul>

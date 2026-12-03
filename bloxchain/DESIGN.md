@@ -1,0 +1,88 @@
+# agent-8004's governed account on Bloxchain (Sepolia)
+
+Written 2026-12-03, for ParticleCS "Best Governed Agentic App". This is a design only. **Nothing is deployed, and every real transaction needs the operator's OK, one at a time.**
+
+**How it was made:** five readers went over `@bloxchain/sdk` 2.0.2, `@bloxchain/contracts` 2.0.0 and the upstream docs and source. Then came one design, and two adversarial verifiers. Their corrections are folded in below; the original notes are in the session scratchpad.
+
+## The idea in one paragraph
+agent-8004 gets a non-custodial smart account on Sepolia, where rules are enforced on chain:
+- The **agent** may update one ENS text record on its own resolver, and may only *request* ETH transfers.
+- A **relayer** key submits its signed intents.
+- The **operator** (bankon.eth) owns the account and is its recovery address. It is the human who approves or vetoes every held transfer.
+
+After the handover the agent cannot change the rules. Anything outside the whitelist reverts on chain.
+
+## Actors and roles
+| Actor | Address | Protected role | Can |
+|---|---|---|---|
+| Operator | bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` (EOA on Sepolia, 4.5 ETH) | RECOVERY from the mint; OWNER after the handover | approve or cancel held transfers; change policy; take the account back |
+| Agent | agent-8004 `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | OWNER until the handover, then only `AGENT_ROLE` | sign `setText` on its resolver (instant), request ETH transfers (time-locked) |
+| Relayer K | **a new testnet key** (operator decision) | BROADCASTER | submit signed meta-transactions; it cannot authorise anything itself |
+| BasicFactory | `0xd0b7fb73518a6f02a06213c909ecb9f410c48da8` | event forwarder | — |
+
+**The self-owner rule:** the minter must be the owner (`BasicFactory.cloneBlox` throws unless `from == initialOwner`). So agent-8004 mints, configures, and then hands ownership to bankon.eth.
+
+## Facts the design rests on (each read from source)
+- **The guard sees only (target, selector), never the payee.** Native ETH is never whitelist-gated (EngineBlox.sol:1483-1485). So "pay only this payee" can't be a whitelist rule; it is the human review on the timelock. BasicAccount exposes no hooks (BaseStateMachine.sol:302-304), so that route is out.
+- **The agent's resolver** `0xadfF…D9eF` is an ENSv2 PermissionedResolver. Its `setText` is `setText(bytes,string,string)` = `0xc7279f88`, gated by setter roles granted through `grantSetterRoles`, and agent-8004 is admin.
+- **Errors:** TargetNotWhitelisted `0x1fe7e0ac`, SignerNotAuthorized `0x3b94fe24`, BeforeReleaseTime `0xee142cd7`, NoPermission `0xf37a3442`.
+- **A policy rejection is a mined status-0 transaction**, linkable on Etherscan. The protocol keeps no record of it. A **cancel by the owner is recorded** (status CANCELLED).
+- **Predicted account** (deterministic, index 0, salt 0): `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`. `isClone` is false today.
+- **Gas:**
+  - The mint uses about 76.74M gas on Sepolia (SDK `sendWithGasLimit` 100M). The base fee was 22 wei on Dec 3, so the cost is negligible.
+  - publicnode caps `eth_call` gas at 2²⁴. So the SDK's strict mint pre-flight fails there even though a real send succeeds: send the mint with `simulationMode: 'skip'`.
+  - Fork gas is about 4.6× low for the mint; use the fork for logic only.
+
+## Transactions, in order (each one needs an OK)
+1. **agent-8004 → K:** 0.05 ETH for gas.
+2. **agent-8004 → BasicFactory:**
+   - `cloneBloxDeterministic(owner=agent-8004, broadcaster=K, recovery=bankon.eth, timelock=86400, index=0, salt=0)`, gas limit 100M, `simulationMode: 'skip'`.
+   - Check `isClone(predicted)` first.
+   - After it lands, the receipt's clone must equal `0x2B18…cBa2`, and `assertOwnedAccount` must pass.
+3. **agent-8004 → account:** 0.01 ETH, with normal gas. The `receive()` is a cold delegatecall, so not `transfer`.
+4. **Guard batch** (agent-8004 signs as owner, K submits):
+   - `REGISTER_FUNCTION("setText(bytes,string,string)", "AGENT_ENS_TEXT", [sign, execute meta request-and-approve])`.
+   - `ADD_TARGET_TO_WHITELIST(0xc7279f88, 0xadfF…D9eF)`.
+5. **Role batch** (same signers):
+   - `CREATE_ROLE("AGENT_ROLE")`, then `ADD_WALLET(agent-8004)`.
+   - AGENT_ROLE gets:
+     - sign-meta-request-and-approve on `0xde0df793` and on `0xc7279f88`;
+     - execute-time-delay-request on `0xe85b3c5e` and on native `0xd8cb519d`.
+   - BROADCASTER gets:
+     - execute-meta on `0xc7279f88` (bit 6);
+     - bits 6 and 7 on native. Bit 7 is needed for the meta-approve in demo 3.
+   - OWNER gets approve, cancel and sign-meta-approve on native (bits 1, 2, 4).
+6. **agent-8004 → resolver:** `grantSetterRoles(<setText(name, "agent-status", "")>, account)`. The key name `agent-status` is an operator decision.
+7. **bankon.eth → account:** `transferOwnershipRequest()`. **The operator signs this one.**
+8. **Handover, immediately:** agent-8004 signs SIGN_META_APPROVE over the request, and K submits `transferOwnershipApprovalWithMetaTx`.
+   - bankon.eth is owner at once, and stays recovery.
+   - Doing it immediately closes the window where the agent could cancel the handover (verifier E2), and removes the 24-hour deadline risk.
+
+## Demos (all after step 8: bankon.eth owns, agent-8004 holds only AGENT_ROLE)
+| # | What | Expected on chain |
+|---|---|---|
+| 1 ✅ allowed | Agent signs `setText(agent-8004.agenticplace.eth, "agent-status", …)` on its resolver; K submits `requestAndApproveExecution` | Record COMPLETED; the resolver emits `TextUpdated` |
+| 2 ❌ policy | The same intent aimed at the parent resolver `0xd8b7…bE31` | Mined revert **TargetNotWhitelisted(0xd8b7…, 0xc7279f88)** |
+| 2b ❌ permission | Agent signs an *instant* native transfer | Mined revert **SignerNotAuthorized(agent-8004)**: the agent may only request through the timelock |
+| 3 ⏳ review before settle | Agent requests two 0.001 ETH transfers to bankon.eth (`executeWithTimeLock`, S1 and S2) | S1: bankon.eth cancels → **CANCELLED**. S2: an early approve fails with **BeforeReleaseTime**; after 24h bankon.eth approves → **COMPLETED** (or bankon.eth signs a meta-approve and K submits it at once) |
+
+**Rules for the demos:**
+- Build each rejection only after the previous transaction is mined. The signer's nonce is checked first, so a stale nonce would revert as InvalidNonce instead (verifier E4).
+- `eth_call` each rejection first and confirm the decoded error.
+- Send the rejections with `simulationMode: 'skip'` and an explicit gas value.
+- Prove each one with `cast run <hash>`. The clone is unverified, so Etherscan may not decode the error.
+
+**Signing:** EIP-712 typed data (domain "Bloxchain", version 1.1.0, verifyingContract = the account) through `signMetaTransactionWithWallet`. Or, from a keystore: `buildMetaTxTypedData`, then `cast wallet sign --data`, then `createSignedMetaTransactionWithSignature`. Never `signMessage`, whose EIP-191 prefix gives InvalidSignature.
+
+## Rehearsal (next, no OK needed)
+- **Fork:** an anvil fork of Sepolia with `--gas-limit 200000000`.
+- **EIP-712 signers** for the owner and agent are anvil test keys standing in for agent-8004. Anvil can't sign for an impersonated address.
+- **Plain transactions** from the real bankon.eth and agent-8004 addresses are impersonated: the handover request, cancel, approve, and `grantSetterRoles` on the real resolver.
+- **Time:** `evm_increaseTime 86401` for the BeforeReleaseTime → approve path.
+- **Pass criteria:** each demo's inner status and decoded error as in the table, and the repo untouched.
+
+## Operator decisions before the real run
+1. **Relayer key K:** create a new testnet key in the vault. That is creating an identity, so it needs your yes.
+2. **Confirm you can sign plain transactions from bankon.eth `0x10f7…`** on Sepolia: step 7, and the cancel and approve in demo 3.
+3. **The resolver key name** the agent may write (suggested: `agent-status`).
+4. **Which partner gets the third slot** (Uniswap or ParticleCS) is still your call at submission. This work keeps ParticleCS open.

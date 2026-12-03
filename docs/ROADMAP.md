@@ -232,16 +232,14 @@ Open:
 ### 3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))
 - [x] Read the prize section, the official addresses and the integrator docs (C), 2026-12-03. Official networks include Sepolia and Base Sepolia; the catalog's code was read live on both; Hedera isn't official. **Proof:** PRIZES.md
 - [ ] **Decide the third partner: Uniswap or ParticleCS** (OP). Only 3 can be picked; Hedera and ENS are in
-- [ ] 🔒 Install `@bloxchain/sdk` 2.0.2 (npm, MPL-2.0) into `agent/` (C→OP: installs need approval)
-- [ ] Mint one `BasicAccount` on Sepolia through the official `BasicFactory` (C→OP). Roles:
-  - owner, which must be the minter;
-  - broadcaster = agent-8004;
-  - recovery = the operator.
-- [ ] Policy (C→OP):
-  - a target whitelist (a payee and the agent's ENS resolver);
-  - RuntimeRBAC so the agent may only call whitelisted functions;
-  - a timelock for anything above the cap.
-- [ ] Demo (C→OP): **one allowed action** (a payment to a whitelisted payee) and **one rejected on chain** (any other target). Then one request held behind the timelock. **Proof:** 3 tx links in README
+- [x] 🔒 Install `@bloxchain/sdk` 2.0.2 + `@bloxchain/contracts` 2.0.0 (OK given 2026-12-03), pinned, `--ignore-scripts`, in their own `bloxchain/` folder because npm can't modify `agent/`'s pnpm tree (`70c2f43`)
+- [x] Design, read from the SDK and contract source, then checked by two adversarial verifiers (C), 2026-12-03. **File:** [bloxchain/DESIGN.md](../bloxchain/DESIGN.md).
+  - Roles: agent-8004 mints as owner (the self-owner rule); relayer K is broadcaster; bankon.eth is recovery and becomes owner by an immediate meta-approved handover.
+  - Policy: AGENT_ROLE may write one ENS text record on its resolver (whitelisted target) and may only *request* ETH transfers.
+  - Corrections folded in from review: the guard can't see the payee (a human reviews payees on the timelock); the handover goes first, or the agent could approve its own transfers; each rejection is built after the previous tx is mined (nonce trap); publicnode caps eth_call gas, so the mint skips the SDK pre-flight
+- [ ] Rehearse on an anvil fork of Sepolia: mint, guard and role batches, handover, demos 1/2/2b/3 with decoded errors (C)
+- [ ] Operator decisions (OP): create relayer key K (a new identity); confirm bankon.eth `0x10f7…` can sign plain Sepolia txs; the resolver key name (`agent-status`?)
+- [ ] 🔒 Real run on Sepolia, each tx on its own OK (C→OP). **Proof:** links for allowed `setText`, `TargetNotWhitelisted` revert, `SignerNotAuthorized` revert, CANCELLED and COMPLETED held transfers
 - [ ] FEEDBACK.md gains a Bloxchain section; 🔒 the [Builder Feedback Form](https://forms.gle/DKkTisEkeEeh7nay7) (**OP**)
 
 ## Phase 4: Dec 6 morning, mainnet bonus and submission
