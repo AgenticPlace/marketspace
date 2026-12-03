@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# vault-seal.sh: seal a freshly ground key into an encrypted Foundry keystore, then destroy the plaintext.
+# seal.sh: seal a freshly ground key into an encrypted Foundry keystore, then destroy the plaintext.
 #
-#   scripts/vault-seal.sh <grind.json> <vault-dir> <name>
+#   keycreator/seal.sh <grind.json> <vault-dir> <name>
 #
 # Writes, all private to the owner:
 #   <vault-dir>/keystore/<name>    Foundry/Web3 v3 keystore (scrypt + AES-128-CTR), mode 600
