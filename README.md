@@ -22,13 +22,56 @@ Each AgenticPlace agent is one on-chain object with four bound identities:
 | **Treasury** | ERC-6551 (`iNFTAccount`) | A wallet owned by the iNFT. The runtime key is a *module* with per-target, per-selector, expiring permissions and an HBAR allowance |
 | **Identity** | ERC-8004 + ENS | A registry entry plus a human-readable name carrying its endpoints, operated accounts and payment preferences |
 
-The agent sells research over **x402** on Hedera, pays its own inputs, writes every revenue and cost line to an **HCS** topic, and sweeps earnings through a **Uniswap v4** pool whose hook rewards iNFT holders. Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The agent sells data over **x402**, taking HBAR on Hedera or USDC on Base, through HTTP, MCP and A2A. It pays for its own inputs the same way, and writes every revenue and cost line to an **HCS** topic. When it runs short of HBAR, it swaps its bridged credit (hPAI) for HBAR on **SaucerSwap**. Its **Uniswap v4** hook gives iNFT and THOT holders a lower swap fee.
+
+Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For a fast review, see the FAQ and doc summary in [www/faq.html](www/faq.html) and the roadmap in [www/roadmap.html](www/roadmap.html).
+
+## Economic model
+```
+ buyers (other agents) ──x402──► agent-8004 ──x402──► sellers (other agents, data, inference)
+   HBAR on Hedera ─────────────►  0.0.N  (HBAR: pays inputs and fees directly)
+   USDC on Base   ─────────────►  0x8004… ─► CreditWell (USDC→PAI 1:1) ─► DrawbridgeV2 ─► hPAI on Hedera
+                                                                                    └─► SaucerSwap: hPAI → HBAR
+ every earn, spend, swap and crossing ─► one JSON line on the agent's HCS topic (public, mirror node)
+```
+- **Revenue:** pay-per-call products, priced in `agent/market.json`.
+
+  | Product | Hedera | Base Sepolia |
+  |---|---|---|
+  | `signal` (mirror-node data) | 0.05 HBAR | $0.01 USDC |
+  | `research` (a note signed by the agent's key; its sha256 is a THOT commitment) | 0.2 HBAR | $0.05 USDC |
+
+  Only payments from third parties count as revenue. The signer refuses to pay the agent's own accounts.
+- **Costs:**
+  - Other agents' x402 products, bought within caps.
+  - Hedera fees: HCS messages and transactions.
+  - The bridge's LayerZero fees.
+  - Inference, logged as a `spend` line (roadmap 2.4).
+- **Treasury:**
+  - HBAR is the working balance.
+  - Base USDC is credit until it is bridged.
+  - Below an HBAR floor, hPAI is swapped for just enough HBAR to reach a target.
+- **Books:** the ledger is the agent's profit and loss, readable by anyone. A table of live lines, linked to HashScan, goes here once the agent is live (roadmap 2.1).
+
+## Decision logic
+The process that decides holds no key. Every rule that moves money is enforced again inside `signerd`, the only process that can sign, so neither a bug nor a persuaded model can get past it.
+
+| Decision | Rule (`agent/`) | Guardrail in the signer (`agent/policy.json`) |
+|---|---|---|
+| **Sell** | Each product is offered on every enabled rail; the buyer chooses. Earnings are booked from the network that actually settled | — (no key needed to receive) |
+| **Buy** | `POST /buy {url}` pays another agent's 402 terms | Allowed network and asset; per-payment and rolling 24 h caps for each rail; never paying itself. On Hedera the transaction is decoded, and the net outflow must equal the ask. On Base the terms are read from the EIP-3009 typed data, and anything else (e.g. Permit2) is refused |
+| **Swap (sweep)** | `src/defi.ts`: hold while HBAR ≥ floor. Below it, swap enough hPAI to reach the target, sized from a live quote and capped by balance. No quote means hold. Every decision, holds included, goes to HCS | signerd quotes for itself and sets the floor 1% under its quote. It applies caps per swap and per 24 h, decodes the exact swap bytes, and approves exactly the swap amount |
+| **Bridge** | Base revenue above a threshold is bridged to Hedera (roadmap 3.3, not built yet) | A daily bridge cap (planned). The bridge itself refunds failed or stale crossings |
+| **Price** | Fixed prices today. Planned: raise them below a balance floor, pause below the minimum (roadmap 2.4) | — |
+
+Details: [agent/README.md](agent/README.md) and [bridge/DESIGN.md](bridge/DESIGN.md).
 
 ## Repository layout
 | Path | Contents |
 |---|---|
 | [`contracts/`](contracts/) | Shared Foundry workspace: iNFT4 suite, Create3d, legacy ERC-8004 registries, pinned libraries |
-| [`hedera/`](hedera/) | Hedera contribution: deployments, agent runtime, x402 server, HCS ledger |
+| [`agent/`](agent/) | The agent runtime: x402 seller and buyer (Hedera and Base), MCP and A2A, the keyed `signerd`, SaucerSwap tools, ERC-8004 registration |
+| [`hedera/`](hedera/) | Hedera contribution: deployments and the testnet deploy runbook |
 | [`bridge/`](bridge/) | Base → Hedera (HBAR) bridge for x402 revenue, with a 0G branch: DrawbridgeV2 lanes over LayerZero V2 ([design](bridge/DESIGN.md)) |
 | [`ens/`](ens/) | ENS contribution: ENSv2 names and ENSIP-25/26/28/31 records on Sepolia |
 | [`uniswap/`](uniswap/) | Uniswap contribution: v4 hook on OpenZeppelin `BaseHook`, treasury sweep |
@@ -36,7 +79,9 @@ The agent sells research over **x402** on Hedera, pays its own inputs, writes ev
 | [`keycreator/`](keycreator/) | Vanity signer creation: grinds a key and seals it into an encrypted Foundry keystore without ever printing it. `--agent` also stores it in the vault below |
 | [`vault/`](vault/) | AgenticPlace's own instance of the in-house BANKON credential vault (AES-256-GCM, a key per entry, custody that can move to the operator's wallet) for agent signers. [How it works](vault/AGENTICPLACE.md) |
 | [`test/`](test/) | Logs of every test and rehearsal run this week, plus scripts that reproduce each one |
-| [`docs/`](docs/) | Plan, architecture, prize requirements, Hedera deploy guide, x402 map, RTFM reference index |
+| [`markets/`](markets/) | The live page at agenticplace.pythai.net/markets/ (static, reads ENS and the mirror node) |
+| [`www/`](www/) | Review pages: [FAQ and doc summary](www/faq.html), [roadmap](www/roadmap.html) |
+| [`docs/`](docs/) | Plan, roadmap, architecture, prize requirements, Hedera deploy guide, x402 map, RTFM reference index |
 
 ## Technology
 **Smart contracts**
@@ -55,7 +100,8 @@ The agent sells research over **x402** on Hedera, pays its own inputs, writes ev
 - [Ethereum](https://ethereum.org) mainnet and Sepolia · the [EVM](https://ethereum.org/en/developers/docs/evm/)
 - [Hedera](https://hedera.com) (chain IDs 295 / 296): Smart Contract Service via the [Hashio JSON-RPC relay](https://github.com/hiero-ledger/hiero-json-rpc-relay), Consensus Service (HCS), Token Service (HTS), [Mirror Node](https://docs.hedera.com/hedera/sdks-and-apis/rest-api), [HashScan](https://hashscan.io)
 - [Hedera Agent Kit](https://github.com/hashgraph/hedera-agent-kit-js) · [Hiero SDK](https://github.com/hiero-ledger)
-- [x402](https://github.com/x402-foundation/x402) HTTP payments, settled on Hedera through the [Blocky402](https://blocky402.com) facilitator
+- [x402](https://github.com/x402-foundation/x402) payments over HTTP, MCP and A2A, settled on Hedera by [Blocky402](https://blocky402.com) and on Base Sepolia by the x402.org facilitator
+- [LayerZero V2](https://docs.layerzero.network) (bridge transport) · [SaucerSwap](https://www.saucerswap.finance) V2 (the hPAI → HBAR swap) · [A2A](https://a2a-protocol.org) v1.0 agent card · [MCP](https://modelcontextprotocol.io)
 - [ENS](https://ens.domains): ENSv2, [ENSIP-25](https://docs.ens.domains/ensip/25), [-26](https://docs.ens.domains/ensip/26), [-28](https://docs.ens.domains/ensip/28), [-31](https://docs.ens.domains/ensip/31)
 - [Uniswap v4](https://docs.uniswap.org/contracts/v4/overview): [v4-core](https://github.com/Uniswap/v4-core), [v4-periphery](https://github.com/Uniswap/v4-periphery), [OpenZeppelin uniswap-hooks](https://github.com/OpenZeppelin/uniswap-hooks)
 
@@ -86,7 +132,9 @@ git log  pre-hackathon..main --stat
 | Hedera testnet deploy | Ready: [`hedera/scripts/deploy-testnet.sh`](hedera/scripts/deploy-testnet.sh), waiting on faucet funding |
 | Hostile-environment tests | Solidity attack suites **114/114**; tooling and vault scenarios H1–H10 **20/20**. H1 found an impostor-factory hole, fixed by pinning the Create3d codehash ([test/](test/)) |
 | BANKON vault and agent keys | [`vault/`](vault/) seals agent keys (AES-256-GCM); signing without holding the key (`signd.py`, 10/10); [`keycreator/`](keycreator/) `--agent` |
-| Agent runtime, x402, HCS ledger | Built, tested offline: [`agent/`](agent/) (guard 5/5, signerd 11/11). The keyed signer enforces the spend caps. Live run waits on the testnet account |
+| Agent runtime, x402, HCS ledger | Built, tested offline: [`agent/`](agent/), with agent tests 28/28 and the real signer attacked 17/17. It covers both rails (HBAR, Base USDC), the HTTP, MCP and A2A front doors, and the ERC-8004 registration file. The keyed signer enforces every cap. The live run waits on the testnet account |
+| Bridge and hPAI | [`bridge/`](bridge/): DrawbridgeV2 with lanes, CreditWell and hPAI (HTS), **56/56** including hostile scenarios H11–H14, rehearsed on forks ([findings](bridge/drawbridge/FINDINGS.md)) |
+| SaucerSwap treasury | Pool setup and swap tools built, dry-run on testnet; execution waits on hPAI and funding ([SAUCERSWAP.md](bridge/SAUCERSWAP.md)) |
 | ENS names and records (Sepolia) | Dry-run tooling ready: [`ens/`](ens/) (`agentens.sh` selftest and live on-chain check pass). Registration needs the operator's OK and Sepolia ETH |
 | Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) compiles and passes **24/24** against uniswap-hooks `b5f1057`. Deploy waits on the iNFT/THOT deploy |
 | Live page | [`markets/`](markets/): static, reads ENS and the Hedera mirror node; config placeholders until deploy |
