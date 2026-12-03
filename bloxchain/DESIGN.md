@@ -17,7 +17,7 @@ After the handover the agent cannot change the rules. Anything outside the white
 |---|---|---|---|
 | Operator | bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` (EOA on Sepolia, 4.5 ETH) | RECOVERY from the mint; OWNER after the handover | approve or cancel held transfers; change policy; take the account back |
 | Agent | agent-8004 `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | OWNER until the handover, then only `AGENT_ROLE` | sign `setText` on its resolver (instant), request ETH transfers (time-locked) |
-| Relayer K | **a new testnet key** (operator decision) | BROADCASTER | submit signed meta-transactions; it cannot authorise anything itself |
+| Relayer K | `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80` (created 2026-12-03 on the operator's OK; keystore in the vault, password sealed, 0 ETH) | BROADCASTER | submit signed meta-transactions; it cannot authorise anything itself |
 | BasicFactory | `0xd0b7fb73518a6f02a06213c909ecb9f410c48da8` | event forwarder | — |
 
 **The self-owner rule:** the minter must be the owner (`BasicFactory.cloneBlox` throws unless `from == initialOwner`). So agent-8004 mints, configures, and then hands ownership to bankon.eth.
@@ -52,7 +52,7 @@ After the handover the agent cannot change the rules. Anything outside the white
      - execute-meta on `0xc7279f88` (bit 6);
      - bits 6 and 7 on native. Bit 7 is needed for the meta-approve in demo 3.
    - OWNER gets approve, cancel and sign-meta-approve on native (bits 1, 2, 4).
-6. **agent-8004 → resolver:** `grantSetterRoles(<setText(name, "agent-status", "")>, account)`. The key name `agent-status` is an operator decision.
+6. **agent-8004 → resolver:** `grantSetterRoles(<setText(name, "agent-status", "")>, account)`. Key name `agent-status`, confirmed by the operator 2026-12-03.
 7. **bankon.eth → account:** `transferOwnershipRequest()`. **The operator signs this one.**
 8. **Handover, immediately:** agent-8004 signs SIGN_META_APPROVE over the request, and K submits `transferOwnershipApprovalWithMetaTx`.
    - bankon.eth is owner at once, and stays recovery.
@@ -82,7 +82,7 @@ After the handover the agent cannot change the rules. Anything outside the white
 - **Pass criteria:** each demo's inner status and decoded error as in the table, and the repo untouched.
 
 ## Operator decisions before the real run
-1. **Relayer key K:** create a new testnet key in the vault. That is creating an identity, so it needs your yes.
+1. ~~Relayer key K~~ **done 2026-12-03:** `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, made with `keycreator.sh --agent`. The key was never shown; the password is sealed in the vault, with no plaintext file.
 2. **Confirm you can sign plain transactions from bankon.eth `0x10f7…`** on Sepolia: step 7, and the cancel and approve in demo 3.
-3. **The resolver key name** the agent may write (suggested: `agent-status`).
+3. ~~The resolver key name~~ **done:** `agent-status`.
 4. **Which partner gets the third slot** (Uniswap or ParticleCS) is still your call at submission. This work keeps ParticleCS open.

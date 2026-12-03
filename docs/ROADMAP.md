@@ -238,7 +238,8 @@ Open:
   - Policy: AGENT_ROLE may write one ENS text record on its resolver (whitelisted target) and may only *request* ETH transfers.
   - Corrections folded in from review: the guard can't see the payee (a human reviews payees on the timelock); the handover goes first, or the agent could approve its own transfers; each rejection is built after the previous tx is mined (nonce trap); publicnode caps eth_call gas, so the mint skips the SDK pre-flight
 - [ ] Rehearse on an anvil fork of Sepolia: mint, guard and role batches, handover, demos 1/2/2b/3 with decoded errors (C)
-- [ ] Operator decisions (OP): create relayer key K (a new identity); confirm bankon.eth `0x10f7…` can sign plain Sepolia txs; the resolver key name (`agent-status`?)
+- [x] Relayer key K created on the operator's OK (C, 2026-12-03): `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, through `keycreator.sh --agent` (keystore, password sealed in the vault, no plaintext left). Resolver key name `agent-status` (OP)
+- [ ] Operator: confirm bankon.eth `0x10f7…` can sign plain Sepolia txs (step 7, and the demo-3 cancel/approve) (OP)
 - [ ] 🔒 Real run on Sepolia, each tx on its own OK (C→OP). **Proof:** links for allowed `setText`, `TargetNotWhitelisted` revert, `SignerNotAuthorized` revert, CANCELLED and COMPLETED held transfers
 - [ ] FEEDBACK.md gains a Bloxchain section; 🔒 the [Builder Feedback Form](https://forms.gle/DKkTisEkeEeh7nay7) (**OP**)
 
