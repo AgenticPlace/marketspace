@@ -134,9 +134,10 @@ Uniswap: hook deploy (needs THOT on the hook chain) ─► pool ─► agent swe
 - [x] Lane registry (`3eb71fb`): propose, then activate after a delay; an active lane is never repointed; freezing is one-way; the endpoint delegate follows the owner. Lanes suite 9/9, including a third chain joining live (C)
 - [x] Credit token (`45a0ec1`): PAIm with a CreditWell gate (USDC→PAI 1:1, no owner). 7/7 tests; deposit and redeem with real Base Sepolia USDC on the fork. All bridge suites 28/28 (C)
 - [x] Hedera leg of D1(b), research: pools take **HTS only** (factory bytecode: HTS associate/transfer, no ERC-20 transfer). HTS amounts are `int64`, so 18 decimals caps supply at about 9.22 PAI. Auto-association is unlimited for EVM-alias accounts. Testnet V2 `mintFee` is $5; V1 pair creation is $200 (C)
-- [ ] 🔒 Decide how to test HTS: `hashgraph/hedera-forking` (needs `ffi = true`, an install) **or** a mock 0x167 of our own, plus a rehearsal on Hedera testnet (OP)
-- [ ] hPAI: an HTS adapter behind `IPAImBridge` (6 decimals, `init()` creates the token, hPAI is the treasury with the supply and wipe keys, bounded int64 casts, every non-22 response reverts). Add the multiple-of-1e12 guard to `raise`, and a third term in the CreditWell backing invariant (C)
-- [ ] Scripts: deploy and `init()` hPAI on Hedera; create the PAI/WHBAR V2 pool (fee tier 3000) and seed the first position (associate the LP NFT 0.0.1310436 first) (C→OP)
+- [x] Test HTS with our own mock 0x167 (`test/mocks/MockHTS.sol`); then rehearse on Hedera testnet itself (OP, 2026-12-03)
+- [x] hPAI built (`src/hpai_hedera.sol`): 6 decimals, one-shot `init()`, hPAI is the treasury with the supply and wipe keys, bounded int64 casts, every non-22 response reverts. `raise` refuses dust (1e12). A failed destination mint now bounces (it used to stick). Backing check PAI + hPAI + xPAI. Tests 10/10, all suites 39/39 (C)
+- [x] Script: deploy and `init()` hPAI on Hedera (`paiKind: "hts"`; rehearsed with the mock on a fork) (C)
+- [ ] Script: create the hPAI/WHBAR V2 pool (fee tier 3000) and seed the first position (associate the LP NFT 0.0.1310436 first) (C→OP)
 - [ ] Agent swap tool: QuoterV2 quote → guardrails (per-epoch cap, slippage from the quote) → HTS allowance → `multicall[exactInput, unwrapWHBAR]` → HCS record (C)
 - [ ] 🔒 Bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both; Create3d is on neither), then deploy the bridge on all three and activate the lanes (C→OP)
 - [ ] Extend it in new commits (C):

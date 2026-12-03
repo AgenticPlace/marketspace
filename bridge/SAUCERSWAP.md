@@ -87,7 +87,7 @@ The bridge is not the problem: DrawbridgeV2 already talks to PAI only through `I
   - Wipe is what keeps `raise` the same shape as on the EVM chains, where the bridge burns from `msg.sender`.
   - The bridge only ever calls burn with `from = msg.sender` (drawbridge.sol:159), so the wipe key can't be used against anyone else.
 - **Every HTS response code other than SUCCESS (22) reverts.**
-  - The bridge already handles a destination revert on TRANSIT: the crossing bounces and the source refunds. This is tested in the lanes suite as the frozen-lane bounce.
+  - **Correction (2026-12-03):** this note first claimed the bridge already bounced a failed destination mint. It didn't: the frozen-lane bounce is a check made before minting, and a mint that reverted rolled back the whole LayerZero delivery, leaving the message stuck. The bridge now wraps the mint in `try/catch` and bounces (`drawbridge.sol`, TRANSIT). A mutation test proves it: with the old bare mint, the unassociated-recipient test fails with HTS code 184.
 - **Bridge change:** `raise` refuses amounts that aren't multiples of 1e12 on every lane. That's a one-line guard, and the CreditWell already works in those units.
   - Then no TRANSIT ever reaches Hedera with dust, and the 0G / Base lanes behave the same.
 
@@ -95,13 +95,21 @@ The bridge is not the problem: DrawbridgeV2 already talks to PAI only through `I
 - Well USDC × 1e12 = PAI supply (Base) + gPAI supply (0G) + hPAI supply × 1e12 (Hedera) + xPAI (in flight).
 - The CreditWell invariant test gets a third term.
 
-**Testing:**
-- anvil has no HTS precompile, so hPAI needs `hashgraph/hedera-forking` (the HTS emulation scaffold-hbar uses, via `htsSetup()`).
-- That library needs **`ffi = true`**, meaning forge shells out to the mirror node.
-- Options:
-  - Enable `ffi` only in a separate `hedera` profile, with the library pinned by commit; or
-  - Test hPAI against a mock 0x167 written by us (`vm.etch`), then rehearse it on Hedera testnet itself.
-- 🔒 **The install and the `ffi` choice are the operator's decision.**
+**Testing (decided: the mock precompile, 2026-12-03):**
+- anvil has no HTS precompile. The operator chose **our own mock at 0x167** (`test/mocks/MockHTS.sol`, set with `vm.etch`) over `hashgraph/hedera-forking`, which needs `ffi = true`. No install.
+- **What the mock models:**
+  - contract-key authority: the key's contract must be the caller;
+  - response codes instead of reverts;
+  - the int64 supply cap;
+  - no wiping the treasury;
+  - auto-association for EOAs, and an explicit `associate()` for contracts.
+- **What it does not model:** fees beyond creation, custom fees, freeze/KYC/pause, allowances, expiry.
+- **Its codes come from** `HederaResponseCodes.sol` in hiero-json-rpc-relay. One exception: the code real HTS returns for minting past int64.max isn't verified (the mock uses 182).
+- **Selectors match the network's:**
+  - `createFungibleToken` is `0x0fb65bf3`, the relay's `CREATE_FUNGIBLE_TOKEN_FUNCTION_SELECTOR_V3`.
+  - `mintToken` (`0xe0f4059a`) and `wipeTokenAccount` (`0xefef57f9`) appear in the relay's test contracts calling 0x167.
+  - `transferToken` (`0xeca36917`) appears in SaucerSwap's own bytecode.
+- **What still has to be proven on Hedera testnet itself:** the real creation fee, whether excess HBAR is refunded, and the real code for minting past the cap.
 
 ## The agent's swap, end to end (testnet)
 1. **Base:** USDC from x402 goes into `CreditWell.deposit` and comes out as PAI. Then `DrawbridgeV2.raise(40285, agent, amt)`.
@@ -116,10 +124,10 @@ The bridge is not the problem: DrawbridgeV2 already talks to PAI only through `I
    - **The seed sets the price.** On testnet the price is ours, and the README must say so.
 
 ## Open items
-- 🔒 **Approve** `hashgraph/hedera-forking` and `ffi` in a separate profile, or the mock-precompile route.
+- [x] Test route decided: the mock precompile (operator, 2026-12-03).
 - 🔒 **Fund** the agent's Hedera account. That is also what turns on auto-association.
-- **Build** hPAI with its tests, plus the 1e12 guard in `raise` and the CreditWell invariant's third term.
-- **Write** the deploy step for hPAI on Hedera. It needs an HBAR value for `createFungibleToken` (Hedera charges the HTS creation fee; read the current fee before sending).
+- [x] **Built** `src/hpai_hedera.sol` + `src/hedera/IHTS.sol`. `test/HPAI.t.sol` passes 10/10, including the full Base ↔ Hedera path with the backing check PAI + hPAI + xPAI at every step, the bounce, and 10k fuzz runs. The 1e12 guard is in `raise`. All suites 39/39.
+- [x] **Deploy step:** `paiKind: "hts"` in the config deploys HPAI at the PAIm salt and calls `init{value: htsInitValue}`, where `htsInitValue` is in weibars. There is no well on Hedera. Rehearsed on the Base Sepolia fork with the mock at 0x167 (`config/rehearsal-hts.json`, `test/logs/2026-12-03/hpai-deploy-rehearsal.log`): hPAI is at `0x6198…25a3`, the same address as PAIm elsewhere, the token has 6 decimals and symbol hPAI, and a second `init` reverts.
 - **Write** the pool setup script (V2 `createPool` + `mint` through the NonfungiblePositionManager; LP NFT 0.0.1310436 must be associated first).
 - **Record** the plugin's zero-router finding for whichever feedback channel applies (BlockyDevs repo issue: outward, needs the operator's OK).
 

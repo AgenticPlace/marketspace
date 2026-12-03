@@ -19,6 +19,7 @@ import {Troll} from "../src/troll.sol";
 import {RoyalT} from "../src/royalt.sol";
 import {PAIm} from "../src/pai_multichain.sol";
 import {CreditWell} from "../src/credit_well.sol";
+import {HPAI} from "../src/hpai_hedera.sol";
 
 interface ICreate3d {
     function deploy(bytes32 salt, bytes calldata creationCode) external payable returns (address deployed);
@@ -96,6 +97,12 @@ contract DeployDrawbridge is Script {
         require(usdc == address(0) || usdc.code.length != 0, "DeployDrawbridge: no code at the configured USDC");
         string memory paiName = vm.parseJsonString(cfg, _key(block.chainid, "paiName"));
         string memory paiSymbol = vm.parseJsonString(cfg, _key(block.chainid, "paiSymbol"));
+        // "hts" (Hedera): PAI is hPAI, an HTS token behind the HPAI adapter, and there is no well. Default "erc20".
+        bool hts = vm.keyExistsJson(cfg, _key(block.chainid, "paiKind"))
+            && keccak256(bytes(vm.parseJsonString(cfg, _key(block.chainid, "paiKind")))) == keccak256("hts");
+        // HBAR for HTS token creation, in WEIBARS (wire units: 1 HBAR = 1e18); the network hands the EVM tinybars.
+        uint256 htsInitValue = hts ? vm.parseJsonUint(cfg, _key(block.chainid, "htsInitValue")) : 0;
+        require(!hts || usdc == address(0), "DeployDrawbridge: an HTS chain has no well");
 
         // the endpoint must exist and must be the eid the config claims (0G: 40428, not the stale 40419)
         require(endpoint.code.length != 0, "DeployDrawbridge: no LayerZero endpoint at the configured address");
@@ -118,11 +125,19 @@ contract DeployDrawbridge is Script {
         if (s.troll.code.length == 0) {
             c.deploy(SALT_TROLL, abi.encodePacked(type(Troll).creationCode, abi.encode(s.bridge, payable(s.royalt))));
         }
-        if (s.well.code.length == 0) {
-            c.deploy(SALT_WELL, abi.encodePacked(type(CreditWell).creationCode, abi.encode(usdc, s.pai)));
-        }
-        if (s.pai.code.length == 0) { // gate = the CreditWell (USDC in, PAI out); the Troll has no deposit path
-            c.deploy(SALT_PAI, abi.encodePacked(type(PAIm).creationCode, abi.encode(s.well, s.bridge, paiName, paiSymbol)));
+        if (hts) {
+            // hPAI: the adapter at the same Create3d address PAIm has elsewhere; init() creates the HTS token (payable)
+            if (s.pai.code.length == 0) {
+                c.deploy(SALT_PAI, abi.encodePacked(type(HPAI).creationCode, abi.encode(s.bridge, paiName, paiSymbol)));
+            }
+            if (HPAI(payable(s.pai)).token() == address(0)) HPAI(payable(s.pai)).init{value: htsInitValue}();
+        } else {
+            if (s.well.code.length == 0) {
+                c.deploy(SALT_WELL, abi.encodePacked(type(CreditWell).creationCode, abi.encode(usdc, s.pai)));
+            }
+            if (s.pai.code.length == 0) { // gate = the CreditWell (USDC in, PAI out); the Troll has no deposit path
+                c.deploy(SALT_PAI, abi.encodePacked(type(PAIm).creationCode, abi.encode(s.well, s.bridge, paiName, paiSymbol)));
+            }
         }
         if (s.bridge.code.length == 0) {
             c.deploy(
@@ -135,9 +150,15 @@ contract DeployDrawbridge is Script {
         DrawbridgeV2 db = DrawbridgeV2(payable(s.bridge));
         require(Troll(payable(s.troll)).drawbridge() == s.bridge, "troll.drawbridge");
         require(address(Troll(payable(s.troll)).royalT()) == s.royalt, "troll.royalT");
-        require(PAIm(s.pai).drawbridge() == s.bridge && PAIm(s.pai).gate() == s.well, "pai minters");
-        require(keccak256(bytes(PAIm(s.pai).symbol())) == keccak256(bytes(paiSymbol)), "pai symbol");
-        require(address(CreditWell(s.well).pai()) == s.pai && address(CreditWell(s.well).usdc()) == usdc, "well wiring");
+        if (hts) {
+            HPAI h = HPAI(payable(s.pai));
+            require(h.drawbridge() == s.bridge && h.token() != address(0), "hpai wiring");
+            require(keccak256(bytes(h.symbol())) == keccak256(bytes(paiSymbol)), "pai symbol");
+        } else {
+            require(PAIm(s.pai).drawbridge() == s.bridge && PAIm(s.pai).gate() == s.well, "pai minters");
+            require(keccak256(bytes(PAIm(s.pai).symbol())) == keccak256(bytes(paiSymbol)), "pai symbol");
+            require(address(CreditWell(s.well).pai()) == s.pai && address(CreditWell(s.well).usdc()) == usdc, "well wiring");
+        }
         require(address(db.pai()) == s.pai && address(db.troll()) == s.troll, "bridge wiring");
         require(address(db.endpoint()) == endpoint && db.owner() == me, "bridge endpoint/owner");
 
@@ -159,7 +180,8 @@ contract DeployDrawbridge is Script {
         console2.log("PAIm      ", s.pai);
         console2.log("symbol    ", paiSymbol);
         console2.log("Drawbridge", s.bridge);
-        console2.log("CreditWell", s.well);
+        if (hts) console2.log("hPAI token", HPAI(payable(s.pai)).token());
+        else console2.log("CreditWell", s.well);
         console2.log("lanes     ", db.laneCount());
     }
 

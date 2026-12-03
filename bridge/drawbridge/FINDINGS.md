@@ -71,3 +71,20 @@ Addresses for a real deploy from that key, the same on every chain once Create3d
 - **Symbols per chain:** `PAI` on Base, `gPAI` on 0G, `hPAI` on Hedera; xPAI is the intermediary (in-flight) form. See bridge/DESIGN.md, Naming.
 - **Deploy check:** the script reads `paiSymbol` from the config and checks it.
 - **Results:** all suites 29/29, including `test_symbols_prefixPerChain`. Re-rehearsed on the Base Sepolia fork: the symbol is `PAI`, and the addresses are unchanged.
+
+## hPAI and two bridge fixes (2026-12-03)
+| # | Finding | Fix |
+|---|---|---|
+| 13 | A destination `pai.mint` that reverted rolled back the whole `lzReceive`: the LayerZero message stayed stuck (retryable) and the crossing waited until the sender called `slam`. Harmless for PAIm, whose mint can't revert, but HTS mints can (code 184, recipient not associated) | `try pai.mint` → on failure, mark the crossing cancelled and send BOUNCE; the source refunds. Mutation-tested: the old code fails `test_unassociatedContractRecipient_bounces_thenWorksOnceAssociated` with `HTSFailed(transferToken, 184)` |
+| 14 | `raise` accepted any amount. hPAI has 6 decimals, so an amount below 1e12 units couldn't land on Hedera | `require(amt % DUST_UNIT == 0, "DB/dust")` on every lane. The closure handler now picks whole multiples |
+| 15 | scaffold-hbar's `int64(uint64(x))` cast pattern truncates silently | hPAI's `_units` checks `amt % 1e12 == 0` and `amt / 1e12 ≤ int64.max`, and reverts otherwise (`TooLarge`, tested at max+1) |
+
+**hPAI** (`src/hpai_hedera.sol`):
+- An HTS adapter behind the unchanged `IPAImBridge`, with no owner or admin key; only the bridge can call it. Its `init()` is one-shot and creates the token.
+- hPAI is the token's treasury and holds both the supply and wipe keys. `burn` wipes, and the bridge only burns from `msg.sender`.
+- Tested against `test/mocks/MockHTS.sol`, which is etched at 0x167.
+
+**Results:**
+- `test/HPAI.t.sol` 10/10, all suites 39/39.
+- Script HTS path rehearsed: `test/logs/2026-12-03/hpai-deploy-rehearsal.log`.
+- The first broadcast ran out of funds, because `htsInitValue` (10 HBAR = 10e18 in wire units) equalled the fork balance. After a top-up, the idempotent re-run completed.

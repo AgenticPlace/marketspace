@@ -1,0 +1,18 @@
+Compiling 5 files with Solc 0.8.26
+Solc 0.8.26 finished in 98.47s
+Compiler run successful!
+
+Ran 10 tests for test/HPAI.t.sol:HPAITest
+[PASS] testFuzz_roundTrip_backed(uint32,uint32) (runs: 10000, μ: 2690932, ~: 2694666)
+[PASS] test_baseToHederaAndBack_staysFullyBacked() (gas: 2690868)
+[PASS] test_burn_wipesOnlyWhatIsHeld() (gas: 97080)
+[PASS] test_init_createsHtsToken_6dp_hPAIisTreasuryAndOnlyKey() (gas: 29167)
+[PASS] test_init_isOneShot() (gas: 11172)
+[PASS] test_init_refusesWhenHtsRefuses() (gas: 901612)
+[PASS] test_mintBurn_bridgeOnly_andNeedInit() (gas: 858104)
+[PASS] test_raise_refusesDust() (gas: 116463)
+[PASS] test_unassociatedContractRecipient_bounces_thenWorksOnceAssociated() (gas: 2830372)
+[PASS] test_units_refuseDust_andTheInt64Bound() (gas: 104966)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 91.93s (91.96s CPU time)
+
+Ran 1 test suite in 91.93s (91.93s CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)

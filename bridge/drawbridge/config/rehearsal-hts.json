@@ -1,0 +1,44 @@
+{
+  "_what": "Rehearsal: anvil forked from Base Sepolia with --chain-id 31337, so the real EndpointV2 (eid 40245) is used and Create3d is placed locally. Lanes to Hedera and 0G are proposed but never used.",
+  "network": "testnet",
+  "laneDelay": 0,
+  "order": [
+    31337,
+    296,
+    16602
+  ],
+  "chains": {
+    "31337": {
+      "name": "base-sepolia-fork-as-hts",
+      "eid": 40245,
+      "endpoint": "0x6EDCE65403992e310A62460808c4b910D972f10f",
+      "usdc": "0x0000000000000000000000000000000000000000",
+      "paiName": "PYTHAI hPAI (Hedera)",
+      "paiSymbol": "hPAI",
+      "paiKind": "hts",
+      "htsInitValue": "10000000000000000000"
+    },
+    "296": {
+      "name": "hedera-testnet",
+      "eid": 40285,
+      "endpoint": "0xbD672D1562Dd32C23B563C989d8140122483631d",
+      "usdc": "0x0000000000000000000000000000000000000000",
+      "paiName": "PYTHAI hPAI (Hedera)",
+      "paiSymbol": "hPAI",
+      "paiKind": "hts",
+      "htsInitValue": "10000000000000000000"
+    },
+    "16602": {
+      "name": "0g-galileo-testnet",
+      "eid": 40428,
+      "endpoint": "0x3aCAAf60502791D199a5a5F0B173D78229eBFe32",
+      "usdc": "0x0000000000000000000000000000000000000000",
+      "paiName": "PYTHAI gPAI (0G)",
+      "paiSymbol": "gPAI"
+    }
+  },
+  "_usdc": "usdc: the CreditWell's asset. Base Sepolia USDC (code 1798 bytes, decimals 6, symbol USDC, read 2026-12-03; @x402/evm defaultAssets). Zero = no well on that chain: PAI arrives only by bridge.",
+  "_naming": "PAI on Base (the well chain); a small-letter prefix where needed: hPAI Hedera, gPAI 0G; xPAI = intermediary (in flight / a wrapper). bridge/DESIGN.md, Naming.",
+  "_hts": "296 paiKind hts: PAI is hPAI (HTS, 6 dp) behind src/hpai_hedera.sol; no well. htsInitValue is in weibars (1 HBAR = 1e18 on the wire; the EVM sees tinybars). 10 HBAR covers token creation; whether HTS refunds the excess is unverified, and any HBAR left in the adapter funds its auto-renewal (no withdrawal).",
+  "_rehearsal_hts": "Rehearses the script's HTS path: the Base Sepolia fork (real EndpointV2, eid 40245) with test/mocks/MockHTS runtime set at 0x167. Not Hedera: only the script logic is exercised."
+}

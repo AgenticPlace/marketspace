@@ -1,49 +1,62 @@
-Compiling 5 files with Solc 0.8.26
-Solc 0.8.26 finished in 212.01s
+Compiling 6 files with Solc 0.8.26
+Solc 0.8.26 finished in 254.41s
 Compiler run successful!
-
-Ran 9 tests for test/DrawbridgeV2.lanes.t.sol:DrawbridgeV2LanesTest
-[PASS] test_activeLane_canNeverBeRepointed() (gas: 260857)
-[PASS] test_delegateFollowsOwner() (gas: 34545)
-[PASS] test_frozenLane_refusesNewWork_butSettlesInFlight() (gas: 1743017)
-[PASS] test_lane_waitsForTheDelay_thenAnyoneActivates() (gas: 135845)
-[PASS] test_newChainJoins_withoutTouchingExistingLanes() (gas: 3310753)
-[PASS] test_onlyOwnerProposes() (gas: 16107)
-[PASS] test_pendingProposal_canBeReplaced_andRestartsTheDelay() (gas: 142792)
-[PASS] test_raise_needsAnActiveLane() (gas: 26701)
-[PASS] test_setPeer_isClosed_useTheRegistry() (gas: 12178)
-Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 38.92ms (21.62ms CPU time)
 
 Ran 6 tests for test/DrawbridgeV2.lz.t.sol:DrawbridgeV2LzTest
 [PASS] test_onlyPeer_canDeliver() (gas: 26157)
-[PASS] test_raise_withGasPrice_doesNotRevert() (gas: 757354)
-[PASS] test_roundTrip_mintsConfirmsAndClosesCompletely() (gas: 1543017)
-[PASS] test_slam_afterDeliveredTransit_doesNotDoublePay() (gas: 2403018)
-[PASS] test_slam_afterReclaimDelay_refundsOnce() (gas: 2377202)
-[PASS] test_staleTransit_isBounced_notMinted() (gas: 1488264)
-Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 54.13ms (42.27ms CPU time)
+[PASS] test_raise_withGasPrice_doesNotRevert() (gas: 757408)
+[PASS] test_roundTrip_mintsConfirmsAndClosesCompletely() (gas: 1543166)
+[PASS] test_slam_afterDeliveredTransit_doesNotDoublePay() (gas: 2403145)
+[PASS] test_slam_afterReclaimDelay_refundsOnce() (gas: 2377385)
+[PASS] test_staleTransit_isBounced_notMinted() (gas: 1488359)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 47.16ms (37.20ms CPU time)
 
 Ran 4 tests for test/Troll.t.sol:TrollTest
 [PASS] testFuzz_GoldenSplit(uint128) (runs: 10000, μ: 3810, ~: 3810)
 [PASS] test_CollectSplitsAndRefunds() (gas: 82349)
 [PASS] test_GoldenTollExample() (gas: 316)
 [PASS] test_OnlyBridgeCollects() (gas: 16332)
-Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 326.51ms (326.28ms CPU time)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 318.83ms (318.59ms CPU time)
+
+Ran 9 tests for test/DrawbridgeV2.lanes.t.sol:DrawbridgeV2LanesTest
+[PASS] test_activeLane_canNeverBeRepointed() (gas: 260879)
+[PASS] test_delegateFollowsOwner() (gas: 34589)
+[PASS] test_frozenLane_refusesNewWork_butSettlesInFlight() (gas: 1743232)
+[PASS] test_lane_waitsForTheDelay_thenAnyoneActivates() (gas: 135867)
+[PASS] test_newChainJoins_withoutTouchingExistingLanes() (gas: 3311007)
+[PASS] test_onlyOwnerProposes() (gas: 16107)
+[PASS] test_pendingProposal_canBeReplaced_andRestartsTheDelay() (gas: 142814)
+[PASS] test_raise_needsAnActiveLane() (gas: 26755)
+[PASS] test_setPeer_isClosed_useTheRegistry() (gas: 12178)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 38.46ms (22.56ms CPU time)
 
 Ran 2 tests for test/DrawbridgeV2.closure.t.sol:DrawbridgeV2ClosureTest
-[PASS] invariant_noInflation() (runs: 48, calls: 1152, reverts: 39)
-[PASS] invariant_noLoss() (runs: 48, calls: 1152, reverts: 46)
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.51s (2.46s CPU time)
+[PASS] invariant_noInflation() (runs: 48, calls: 1152, reverts: 41)
+[PASS] invariant_noLoss() (runs: 48, calls: 1152, reverts: 22)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.76s (2.80s CPU time)
 
 Ran 8 tests for test/CreditWell.t.sol:CreditWellTest
-[PASS] testFuzz_depositRedeem_neverBreaksBacking(uint64,uint64) (runs: 10000, μ: 143933, ~: 145796)
+[PASS] testFuzz_depositRedeem_neverBreaksBacking(uint64,uint64) (runs: 10000, μ: 143961, ~: 145796)
 [PASS] test_cannotRedeemOthersCredit() (gas: 105416)
-[PASS] test_depositBridgeOutBridgeBackRedeem_staysFullyBacked() (gas: 2646870)
+[PASS] test_depositBridgeOutBridgeBackRedeem_staysFullyBacked() (gas: 2647036)
 [PASS] test_deposit_mintsOneToOne_redeem_returnsExactly() (gas: 147610)
 [PASS] test_noWellChain_refusesDepositAndRedeem() (gas: 13688)
 [PASS] test_onlyWellAndBridgeMint() (gas: 11327)
 [PASS] test_redeem_refusesDust() (gas: 102329)
 [PASS] test_symbols_prefixPerChain() (gas: 21696)
-Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 2.10s (2.10s CPU time)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 2.65s (2.64s CPU time)
 
-Ran 5 test suites in 2.10s (4.02s CPU time): 29 tests passed, 0 failed, 0 skipped (29 total tests)
+Ran 10 tests for test/HPAI.t.sol:HPAITest
+[PASS] testFuzz_roundTrip_backed(uint32,uint32) (runs: 10000, μ: 2690874, ~: 2694666)
+[PASS] test_baseToHederaAndBack_staysFullyBacked() (gas: 2690868)
+[PASS] test_burn_wipesOnlyWhatIsHeld() (gas: 97080)
+[PASS] test_init_createsHtsToken_6dp_hPAIisTreasuryAndOnlyKey() (gas: 29167)
+[PASS] test_init_isOneShot() (gas: 11172)
+[PASS] test_init_refusesWhenHtsRefuses() (gas: 901612)
+[PASS] test_mintBurn_bridgeOnly_andNeedInit() (gas: 858104)
+[PASS] test_raise_refusesDust() (gas: 116463)
+[PASS] test_unassociatedContractRecipient_bounces_thenWorksOnceAssociated() (gas: 2830372)
+[PASS] test_units_refuseDust_andTheInt64Bound() (gas: 104966)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 94.51s (94.52s CPU time)
+
+Ran 6 test suites in 94.51s (99.32s CPU time): 39 tests passed, 0 failed, 0 skipped (39 total tests)

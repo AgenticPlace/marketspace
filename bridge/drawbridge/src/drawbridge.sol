@@ -47,6 +47,7 @@ contract DrawbridgeV2 is OApp {
         Gate gate;
     }
 
+    uint256 public constant DUST_UNIT = 1e12; // 18-decimal PAI units per hPAI unit
     IPAImBridge public immutable pai;
     ITroll public immutable troll;
     uint256 public constant RECLAIM_DELAY = 30 days;
@@ -153,6 +154,9 @@ contract DrawbridgeV2 is OApp {
     {
         uint256 g0 = gasleft();
         require(amt > 0, "DB/zero");
+        // whole multiples of 1e12 only: hPAI on Hedera has 6 decimals (HTS int64), so no lane ever carries dust
+        // (new work, 2026-12-03; bridge/DESIGN.md, Naming)
+        require(amt % DUST_UNIT == 0, "DB/dust");
         require(lanes[dstEid].active && !lanes[dstEid].frozen, "DB/lane-closed");
         id = keccak256(abi.encode(block.chainid, address(this), ++nonce, msg.sender, to, amt));
 
@@ -192,10 +196,17 @@ contract DrawbridgeV2 is OApp {
                 return;
             }
             if (landed[id] == LANDED_MINTED) return; // never twice (LZ is exactly-once per nonce; belt and braces)
-            landed[id] = LANDED_MINTED;
-            pai.mint(to, amt);
-            emit Lowered(origin.srcEid, to, amt);
-            _ackBack(origin.srcEid, MSG_CONFIRM, id); // ← the db trigger
+            // A mint that fails here (hPAI: an HTS rule refused it, e.g. a contract recipient not associated) bounces
+            // the crossing back to the source, which refunds. Before (2026-12-03) the revert left the LZ message stuck.
+            try pai.mint(to, amt) {
+                landed[id] = LANDED_MINTED;
+                emit Lowered(origin.srcEid, to, amt);
+                _ackBack(origin.srcEid, MSG_CONFIRM, id); // ← the db trigger
+            } catch {
+                landed[id] = LANDED_CANCELLED;
+                _ackBack(origin.srcEid, MSG_BOUNCE, id);
+                emit Bounced(id);
+            }
         } else if (kind == MSG_CONFIRM) {
             (, bytes32 id) = abi.decode(payload, (uint8, bytes32));
             Crossing storage c = crossings[id];

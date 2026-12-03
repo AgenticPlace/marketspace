@@ -39,8 +39,8 @@ contract ClosureHandler {
         side %= 2;
         address u = users[who % 3];
         uint256 bal = pai[side].balanceOf(u);
-        if (bal == 0) return;
-        amt = 1 + (amt % bal);
+        if (bal < 1e12) return;
+        amt = (1 + (amt % (bal / 1e12))) * 1e12; // whole multiples of 1e12 (DB/dust)
         vm.deal(u, 1 ether);
         vm.prank(u);
         ids.push(db[side].raise{value: 0.05 ether}(eid[1 - side], users[to % 3], uint128(amt), opts));
