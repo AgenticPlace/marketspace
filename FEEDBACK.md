@@ -2,10 +2,10 @@
 
 Project: AgenticPlace · Repo: https://github.com/AgenticPlace/marketspace · Built: ETHGlobal Agentic Markets, December 2026
 
-> This is a draft, written while building the hook in [`hook/`](hook/). Entries will be updated after the first `forge test` run and the first testnet swap. Nothing here has been run on chain yet.
+> This is a draft, written while building the hook in [`hook/`](uniswap/hook/). Entries will be updated after the first `forge test` run and the first testnet swap. Nothing here has been run on chain yet.
 
 ## What we used
-- **Uniswap v4 hooks**: a dynamic-fee hook ([`hook/src/AgentHolderFeeHook.sol`](hook/src/AgentHolderFeeHook.sol)) on OpenZeppelin uniswap-hooks `BaseOverrideFee` / `BaseHook` (v1.3.0, `b5f1057`).
+- **Uniswap v4 hooks**: a dynamic-fee hook ([`hook/src/AgentHolderFeeHook.sol`](uniswap/hook/src/AgentHolderFeeHook.sol)) on OpenZeppelin uniswap-hooks `BaseOverrideFee` / `BaseHook` (v1.3.0, `b5f1057`).
 - **v4-core** `PoolManager`, `Hooks`, `LPFeeLibrary`, the `Deployers` test harness, `PoolSwapTest` (uniswap-hooks pins `d153b04`; our mirror is at `bea7f6d`).
 - **v4-periphery**: the `IMsgSender` convention, `HookMiner`'s algorithm, and the deployment broadcast logs (`c6e4754`).
 - **v4-template** (`1fbf955`) as the reference project layout.
