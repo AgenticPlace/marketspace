@@ -1,0 +1,17 @@
+{
+  "$comment": "Limits for hedera/agentdeploy.py: agent-8004's own deploys on Hedera testnet. Raise them by editing this file in a reviewed commit, never by a flag.",
+  "signer": "agent-8004",
+  "rpc": "https://testnet.hashio.io/api",
+  "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+  "sourcify": "https://sourcify.dev/server",
+  "create3d": {
+    "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+    "codehash": "0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7"
+  },
+  "limits": {
+    "maxGasPerDeploy": 8000000,
+    "maxHbarPerDeploy": 15,
+    "maxHbarPer24h": 50,
+    "balanceFloorHbar": 100
+  }
+}

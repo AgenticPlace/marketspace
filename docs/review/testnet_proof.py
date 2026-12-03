@@ -73,7 +73,12 @@ def check_contract(e, net):
     link = f"{net['explorer']}/{'contract' if 'hashscan' in net['explorer'] else 'address'}/{e['address']}"
     if e["status"] == "planned":
         return ("onchain" if has else "planned"), f"{'code present' if has else 'no code yet'}", link
-    return has, f"{(len(code) - 2) // 2:,} bytes of code" if has else "NO CODE", link
+    detail = f"{(len(code) - 2) // 2:,} bytes of code" if has else "NO CODE"
+    if e.get("sourcify") and net.get("sourcify"):  # source verified on Sourcify, which HashScan reads
+        m = get(f"{net['sourcify']}/v2/contract/{net['chainId']}/{e['address']}").get("match")
+        detail += f"; Sourcify {m or 'NOT verified'}"
+        has = has and m == e["sourcify"]
+    return has, detail, link
 
 
 def mark(v):

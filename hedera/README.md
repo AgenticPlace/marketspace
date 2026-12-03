@@ -24,7 +24,34 @@
 |---|---|
 | [`deployments/`](deployments/) | Addresses and tx hashes per chain, with HashScan links. [`rehearsals/`](deployments/rehearsals/) holds the anvil receipts |
 | `agent/` | Runtime: Hedera Agent Kit, x402 server and client, HCS ledger writer (planned) |
-| [`scripts/deploy-testnet.sh`](scripts/deploy-testnet.sh) | Places Create3d if needed, then deploys iNFT_7857, THOT_v1 and Agency, signed by the agent keystore, with every role handed to bankon.eth |
+| [`scripts/deploy-testnet.sh`](scripts/deploy-testnet.sh) | Places Create3d if needed, then deploys iNFT_7857, THOT_v1, Agency, ERC6551Registry and iNFTAccount, signed by the agent keystore, with every role handed to bankon.eth. **Ran live 2026-12-03:** [`deployments/296.json`](deployments/296.json) |
+| [`agentdeploy.py`](agentdeploy.py) + [`agentdeploy.json`](agentdeploy.json) | **agent-8004's own deploy lane** on Hedera testnet (below) |
+
+## agent-8004's deploy lane: `hedera/agentdeploy.py`
+After the suite ceremony, the agent puts its own contracts on testnet (an executor, a test token, a fixture) without a ceremony each time, and leaves proof behind. Stdlib Python; it shells out to `cast`/`forge` only.
+
+```bash
+python3 -I hedera/agentdeploy.py status                                   # balance, limits, 24 h spend
+python3 -I hedera/agentdeploy.py predict --label agenticplace.hedera-testnet.<name>.v1
+python3 -I hedera/agentdeploy.py deploy --project contracts/inft4 --contract src/X.sol:X \
+        --label agenticplace.hedera-testnet.x.v1 [--sig 'constructor(address)' --arg 0x..]   # dry run
+python3 -I hedera/agentdeploy.py deploy ... --broadcast                   # sign, deploy, receipt, proof, Sourcify
+python3 -I hedera/agentdeploy.py verify --project P --contract src/X.sol:X --address 0x.. [--args 0x..] [--tx 0x..]
+python3 -I hedera/agentdeploy.py verify-receipt deployments/296.json      # every contract of a forge-script receipt
+```
+
+| Guard | What it does |
+|---|---|
+| Network | `eth_chainId` must be 296. There is no flag for another chain; mainnet stays a ceremony with the operator's OK |
+| Signer | agent-8004's keystore. Its password goes vault → 0600 temp file → `cast`, then is shredded; never printed or in argv. Keystore address must equal `bankon-vault/agent-8004.address` |
+| Addresses | Create3d only (code hash checked), salt label must start with `agenticplace.hedera-testnet.`; the address is printed before signing; occupied or already-listed addresses are refused |
+| Limits | `agentdeploy.json`: 8M gas per deploy (Hedera's cap is 15M), 15 HBAR per deploy, 50 HBAR per rolling 24 h (from this lane's receipts), 100 HBAR balance floor. Checked against a fresh estimate. A test override (`AGENTDEPLOY_CONFIG`) can only tighten them |
+| Dry run | The default. Nothing is signed without `--broadcast` |
+| Proof | After a broadcast: waits for the code (Hashio lags receipts), compares runtime bytes with the artifact, writes `deployments/296-agent/<label>.json`, adds the contract and its Hedera tx id to `testnet/proof.json`, verifies on Sourcify |
+
+**Verification** uses Sourcify's v2 API (`llms-full.txt:75330`), which HashScan reads (`:2864`). The local forge 0.3.0 still calls the retired v1 `/verify` (404), so the lane builds forge's standard JSON input and submits it itself. The live suite is verified: Create3d, THOT_v1, Agency, ERC6551Registry, iNFTAccount **exact match**; iNFT_7857 **match** (runtime and creation bytecode match; Sourcify's recompile did not reproduce the metadata hash although every source hashes as the build recorded).
+
+**Tested:** `test/run/agentdeploy.sh` 17/17 guards against live testnet with no signing and no balance change; a signed `--broadcast` rehearsed on an anvil fork of Hedera testnet (`AGENTDEPLOY_OUT` keeps its receipt out of the repo): `test/logs/2026-12-03/agentdeploy-fork-and-verify.log`.
 
 ## Who signs
 | Network | Signer |
@@ -39,6 +66,8 @@
 | Mainnet-shape deploy as bankon.eth (anvil, impersonated) | 8/8 stages. Largest transaction 5.64M gas, under Hedera's 15M cap |
 | Testnet runbook on anvil `--chain-id 296` | 8/8. Roles handed to bankon.eth; deployer holds nothing |
 | iNFT4 unit tests, one file at a time | All passing so far |
+| **Live suite on Hedera testnet** (2026-12-03) | 6 contracts, 22 txs `SUCCESS`, 23.72 HBAR; all 6 source-verified on Sourcify ([`docs/TESTNET_PROOF.md`](../docs/TESTNET_PROOF.md)) |
+| `agentdeploy.py` guards / fork broadcast | 17/17; signed deploy on a fork, runtime matches the artifact |
 
 ## Technology
 [Hedera Smart Contract Service](https://docs.hedera.com/hedera/core-concepts/smart-contracts) · [Consensus Service](https://docs.hedera.com/hedera/sdks-and-apis/sdks/consensus-service) · [Mirror Node REST](https://docs.hedera.com/hedera/sdks-and-apis/rest-api) · [Hashio JSON-RPC relay](https://github.com/hiero-ledger/hiero-json-rpc-relay) · [HashScan](https://hashscan.io) · [Hedera Agent Kit](https://github.com/hashgraph/hedera-agent-kit-js) · [Hiero SDK](https://github.com/hiero-ledger) · [x402](https://github.com/x402-foundation/x402) (`@x402/hedera`) · [Blocky402](https://blocky402.com) · [SaucerSwap plugin](https://github.com/blockydevs/hedera-agent-kit-saucer-swap-plugin) · [Foundry](https://getfoundry.sh) · [Sourcify](https://sourcify.dev)

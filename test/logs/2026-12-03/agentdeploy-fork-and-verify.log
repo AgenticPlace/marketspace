@@ -1,0 +1,16 @@
+# 2026-12-03 agentdeploy --broadcast rehearsed on a local anvil fork of Hedera testnet (port 8551, chain 296). Signed by agent-8004's vault key on the FORK only; receipts to a temp dir (AGENTDEPLOY_OUT).
+deploy  src/ERC6551Registry.sol:ERC6551Registry -> 0x56c6fc9Fc2Ea2c9b3a90c82DC4A4AA5954771ceA (label agenticplace.hedera-testnet.agentdeploy-fork.v1)
+estimate 272,289 gas = 0.4029 HBAR at most; used 268,764 gas, 0.39743477 HBAR
+runtime 806 bytes; matches the artifact
+receipt + proof entry written to the temp dir; mirror id None (a fork tx never reaches the mirror; the tool now warns)
+second attempt, same label: refused (already has code)
+24 h budget after: 0.3974 of 50 HBAR
+vault temp password dir: none left behind
+
+## Sourcify verification of the live suite (Sourcify v2 API)
+0xa5A2581d564248801cc5e06DbB764c99c170320A exact_match runtime exact_match creation exact_match
+0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953 match runtime match creation match
+0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6 exact_match runtime exact_match creation exact_match
+0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD exact_match runtime exact_match creation exact_match
+0xB326b72FCC6C241A80DB92B67DBe361E4858b788 exact_match runtime exact_match creation exact_match
+0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678 exact_match runtime exact_match creation exact_match

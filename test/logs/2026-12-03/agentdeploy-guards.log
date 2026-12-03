@@ -1,0 +1,18 @@
+ok   status names the signer and the limits
+ok   a label outside the testnet prefix is refused
+ok   an occupied label is reported
+ok   a free label is reported
+ok   deploy is a dry run by default
+ok   deploy to an occupied address is refused
+ok   --arg without --sig is refused
+ok   a missing artifact is refused
+ok   another chain is refused (Base Sepolia RPC)
+ok   a gas estimate over the limit is refused, even with --broadcast
+ok   a cost over the per-deploy HBAR limit is refused
+ok   a deploy that would cross the balance floor is refused
+ok   an override cannot raise a limit or lower the floor
+ok     ... and the floor stays
+ok   verify finds the suite already verified on Sourcify
+ok   the agent's balance did not move (974.8304 HBAR)
+ok   no receipt or proof entry written by a dry run or refusal
+17 passed, 0 failed

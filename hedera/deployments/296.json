@@ -188,5 +188,56 @@
     }
   ],
   "hbarSpent": "23.72 (998.55 -> 974.83 HBAR, agent-8004)",
-  "log": "test/logs/2026-12-03/deploy-broadcast-296.log"
+  "log": "test/logs/2026-12-03/deploy-broadcast-296.log",
+  "verify": [
+    {
+      "project": "~/DeltaVerse/contracts-evm/create3d (built from a copy; same creation code as contracts/artifacts/create3d/Create3d.json)",
+      "contract": "src/Create3d.sol:Create3d",
+      "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+      "constructorArgs": "0x",
+      "evmHash": "0xe51f5456ecd0abbb1212dcc8a094c473814592288ef0b88a7445abf23e670f86",
+      "sourcify": "exact_match"
+    },
+    {
+      "project": "contracts/inft4",
+      "contract": "src/iNFT_7857.sol:iNFT_7857",
+      "address": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953",
+      "constructorArgs": "0x0000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000014000000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f000000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d16900000000000000000000000000000000000000000000000000000000000001f40000000000000000000000000ac1e4f98c1b61b5fd42ad5636975582164e3cf100000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d1690000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f6d696e645820694e46542d37383537000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000054d494e4654000000000000000000000000000000000000000000000000000000",
+      "evmHash": "0x43a163d2e1ef8253cb119949680b428464d1148773beec424b2608c27ca8d858",
+      "sourcify": "match"
+    },
+    {
+      "project": "contracts/inft4",
+      "contract": "src/THOT_v1.sol:THOT_v1",
+      "address": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6",
+      "constructorArgs": "0x000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f0000000000000000000000000000000000000000000000000000000000000000454484f5400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000454484f5400000000000000000000000000000000000000000000000000000000",
+      "evmHash": "0x13367c95c100a3912721cad95d6ed2b6cebc695da4d6ce6ca0f3ce9be62ff797",
+      "sourcify": "exact_match"
+    },
+    {
+      "project": "contracts/inft4",
+      "contract": "src/Agency.sol:Agency",
+      "address": "0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD",
+      "constructorArgs": "0x000000000000000000000000b2fb2f2bfa5b69df50eb267c815506dbf189a95300000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f000000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d169",
+      "evmHash": "0xd0c54aad6104f010ec164a1d37fdc2e3e9b4686b4c35dfe7937a871b8cbdeefd",
+      "sourcify": "exact_match"
+    },
+    {
+      "project": "contracts/inft4",
+      "contract": "src/ERC6551Registry.sol:ERC6551Registry",
+      "address": "0xB326b72FCC6C241A80DB92B67DBe361E4858b788",
+      "constructorArgs": "0x",
+      "evmHash": "0x892467167e2f3d32ee0ea9622484337662a1bb08497ec469d9a8bfc3093cdd32",
+      "sourcify": "exact_match"
+    },
+    {
+      "project": "contracts/inft4",
+      "contract": "src/iNFTAccount.sol:iNFTAccount",
+      "address": "0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678",
+      "constructorArgs": "0x",
+      "evmHash": "0x1bffbcddb70cd5b2667b74370f9fffdad819e34e1d7628c4cd7460c9d1410002",
+      "sourcify": "exact_match"
+    }
+  ],
+  "verifyNote": "Sourcify v2 via hedera/agentdeploy.py, 2026-12-03. iNFT_7857 is a partial 'match' (runtime and creation bytecode match; sources hash-identical to the build metadata, CBOR identical) \u2014 Sourcify's recompile did not reproduce the metadata hash, via standard JSON or metadata.json. The other five are exact."
 }

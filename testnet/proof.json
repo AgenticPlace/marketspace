@@ -4,7 +4,9 @@
     "hedera-testnet": {
       "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
       "rpc": "https://testnet.hashio.io/api",
-      "explorer": "https://hashscan.io/testnet"
+      "explorer": "https://hashscan.io/testnet",
+      "sourcify": "https://sourcify.dev/server",
+      "chainId": 296
     },
     "base-sepolia": {
       "rpc": "https://base-sepolia-rpc.publicnode.com",
@@ -265,7 +267,8 @@
       "role": "Deterministic deployer; code hash 0xf037271d\u202663a7 as on Ethereum and Base",
       "evidence": "hedera/deployments/296.json",
       "hederaId": "0.0.11718620",
-      "deployTx": "0.0.7314364@1796329949.499637802"
+      "deployTx": "0.0.7314364@1796329949.499637802",
+      "sourcify": "exact_match"
     },
     {
       "network": "hedera-testnet",
@@ -276,7 +279,8 @@
       "role": "Agent iNFTs (ERC-7857); roles to bankon.eth",
       "evidence": "hedera/deployments/296.json",
       "hederaId": "0.0.11718625",
-      "deployTx": "0.0.7314364@1796329990.735540007"
+      "deployTx": "0.0.7314364@1796329990.735540007",
+      "sourcify": "match"
     },
     {
       "network": "hedera-testnet",
@@ -287,7 +291,8 @@
       "role": "Memory commitments",
       "evidence": "hedera/deployments/296.json",
       "hederaId": "0.0.11718627",
-      "deployTx": "0.0.7314364@1796329995.000149635"
+      "deployTx": "0.0.7314364@1796329995.000149635",
+      "sourcify": "exact_match"
     },
     {
       "network": "hedera-testnet",
@@ -298,7 +303,8 @@
       "role": "Minting agency (holds MINTER_ROLE)",
       "evidence": "hedera/deployments/296.json",
       "hederaId": "0.0.11718629",
-      "deployTx": "0.0.7314364@1796329998.774307561"
+      "deployTx": "0.0.7314364@1796329998.774307561",
+      "sourcify": "exact_match"
     },
     {
       "network": "hedera-testnet",
@@ -309,7 +315,8 @@
       "role": "Token-bound account registry (the canonical one is absent on Hedera); no owner, no roles",
       "evidence": "hedera/deployments/296.json",
       "hederaId": "0.0.11718632",
-      "deployTx": "0.0.7314364@1796330004.426822030"
+      "deployTx": "0.0.7314364@1796330004.426822030",
+      "sourcify": "exact_match"
     },
     {
       "network": "hedera-testnet",
@@ -320,7 +327,8 @@
       "role": "ERC-6551 account implementation: each agent iNFT's own wallet",
       "evidence": "hedera/deployments/296.json",
       "hederaId": "0.0.11718634",
-      "deployTx": "0.0.7314364@1796330006.036297212"
+      "deployTx": "0.0.7314364@1796330006.036297212",
+      "sourcify": "exact_match"
     },
     {
       "network": "base-sepolia",
