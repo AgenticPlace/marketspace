@@ -456,6 +456,39 @@
         "value": "10000000000000000"
       },
       "evidence": "test/logs/2026-12-03/bloxchain-fund-account.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x776adad530f1c365401837cc551d138cd345d9fabe7c375cb228bb9de89da62e",
+      "what": "Unichain canonical bridge test, deposit: agent-8004 sends 0.001 ETH from Ethereum Sepolia to itself on Unichain Sepolia via L1StandardBridge.depositETH(200000, 0x), 2026-12-03, on the operator's request to test the bridge",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xea58fcA6849d79EAd1f26608855c2D6407d54Ce2",
+        "value": "1000000000000000"
+      },
+      "evidence": "test/logs/2026-12-03/unichain-bridge.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0xf4ed664b297f587f4cc5f34eeb33d5d21e37c3a63babb8a40b2b3666979d5480",
+      "what": "The deposit landing on Unichain Sepolia (type 0x7e deposit tx, derived with viem getL2TransactionHashes from the L1 receipt): from the aliased L1CrossDomainMessenger (0x448A\u2026a381 + 0x1111\u20261111) to the L2CrossDomainMessenger, which credits agent-8004 0.001 ETH",
+      "expect": {
+        "from": "0x559b37330a60494e666f6dd60ad48d930aebb492",
+        "to": "0x4200000000000000000000000000000000000007",
+        "value": "1000000000000000"
+      },
+      "evidence": "test/logs/2026-12-03/unichain-bridge.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0x5a345e5706ba5c467353a57e2833e67ee9c9a950a3e96ae50c32fc1fbfcf098a",
+      "what": "Unichain canonical bridge test, withdrawal started: agent-8004 sends 0.001 ETH from Unichain Sepolia back to itself on Ethereum Sepolia via L2ToL1MessagePasser.initiateWithdrawal(agent, 100000, 0x); prove after a dispute game covers it, finalize after the 7-day proof maturity",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0x4200000000000000000000000000000000000016",
+        "value": "1000000000000000"
+      },
+      "evidence": "test/logs/2026-12-03/unichain-bridge.log"
     }
   ],
   "contracts": [

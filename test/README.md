@@ -169,6 +169,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `bloxchain-fund-k.log` | Step 1 for real: agent-8004 → relayer K, 0.05 Sepolia ETH, on the operator's OK | tx `0xe529…7253` status 1 |
 | `govern-ui.log` | `www/govern.html` in Chrome: live Sepolia (not minted yet) and a fork with a minted account (live card, held transfer with block-time countdown, lookup), and the page's simulate-then-decode path (`BeforeReleaseTime`, `NoPermission`, owner cancel OK) | all PASS |
 | `ui-login333.log` | login333 sign-in + holdings recognition (unit, live reads, HTTP) and the marketspace pages in Chrome (registry, bridge, governed account against the minted account, shared sign-in widget); three bugs found and fixed, including a safety gate on the handover | all PASS |
+| `unichain-bridge.log` | Ethereum Sepolia ↔ Unichain Sepolia canonical bridge: contracts checked, a deposit that landed, a withdrawal started (waiting to prove), status via viem/op-stack, the review page in Chrome | deposit landed; withdrawal in progress |
 | `testnet-proof-unichain.log` | `docs/review/testnet_proof.py` after adding the Unichain Sepolia funding tx | 0 failing |
 | `ens-parent-simulate-funded.log` | `agentens.sh parent --mint-mock --simulate` from agent-8004 after funding | steps 1–5 ok; 6 reverts until the commit is mined (designed) |
 | `agentmint-dryrun.log` | `hedera/agentmint.py status` + `mint` dry run against live 296: fee quote, simulation (agency #1, token #1), 810,945 gas | nothing signed |

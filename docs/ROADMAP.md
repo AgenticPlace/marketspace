@@ -256,6 +256,11 @@ Open:
   - `registry.html`: ERC-8004, iNFT payload, TBA, THOT;
   - `bridge.html`: lanes, live contract state, caps, crossings;
   - `govern.html`, switched to the shared `ap-login.js` widget. The handover is offered only after the rules exist.
+- [x] Unichain ↔ Ethereum canonical bridge tested on testnet (C, 2026-12-03, on the operator's request):
+  - **Deposit:** 0.001 ETH from Sepolia **landed** on Unichain Sepolia (L1 [`0x776a…a62e`](https://sepolia.etherscan.io/tx/0x776adad530f1c365401837cc551d138cd345d9fabe7c375cb228bb9de89da62e), L2 deposit tx `0xf4ed…5480`).
+  - **Withdrawal:** 0.001 ETH started on Unichain (`0x5a34…098a`); it is waiting for a dispute game.
+  - Review UI `www/unichain.html`, CLI `agent/src/tools/unichain-status.ts`; all three transactions verified live in TESTNET_PROOF.md
+- [ ] Prove the Unichain withdrawal once a dispute game covers it (about 2026-12-04 01:45 UTC); finalize after the 7-day proof maturity (about 2026-12-11, after the deadline) (C→OP, each an on-chain send)
 - [ ] 🔒 Deploy the marketspace to `agenticplace.pythai.net/marketspace/`, a subfolder, because the live `/register` is a different page. Host login333 on the agent's public host (OP: hosting decision; each upload needs an OK)
 - [ ] Operator: a Reown (WalletConnect) project ID for the console, in `www/govern.config.json` (`walletConnectProjectId`). It is public, not a secret; browser wallets work without it (OP)
 - [x] Relayer key K created on the operator's OK (C, 2026-12-03): `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, through `keycreator.sh --agent` (keystore, password sealed in the vault, no plaintext left). Resolver key name `agent-status` (OP)

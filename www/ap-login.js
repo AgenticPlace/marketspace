@@ -102,7 +102,11 @@
     status('loading WalletConnect…');
     import(WC_MODULE).then(function (m) {
       var EP = m.EthereumProvider || m.default;
-      return EP.init({ projectId: pid, optionalChains: [1, 11155111, 296], showQrModal: true, metadata: { name: 'AgenticPlace', description: 'Sign in to AgenticPlace', url: location.origin, icons: [] } });
+      // telemetryEnabled false: the 2.26.1 core defaults it on (posts to pulse.walletconnect.org); rpcMap keeps reads off
+      // Reown's RPC, which may not serve Hedera 296. See drafts/reown.md.
+      return EP.init({ projectId: pid, optionalChains: [1, 11155111, 296, 1301], showQrModal: true, telemetryEnabled: false,
+        rpcMap: { 1: 'https://ethereum-rpc.publicnode.com', 11155111: 'https://ethereum-sepolia-rpc.publicnode.com', 296: 'https://testnet.hashio.io/api', 1301: 'https://sepolia.unichain.org' },
+        metadata: { name: 'AgenticPlace', description: 'Sign in to AgenticPlace', url: location.origin, icons: [location.origin + '/favicon.ico'] } });
     }).then(function (p) { status('scan the QR code with your wallet'); return p.connect().then(function () { return signIn(p, 'WalletConnect'); }); })
       .catch(function (e) { status('WalletConnect: ' + (e && e.message || e), true); });
   }

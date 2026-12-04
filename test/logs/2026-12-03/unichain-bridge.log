@@ -1,0 +1,33 @@
+2026-12-03 Unichain Sepolia <-> Ethereum Sepolia canonical bridge test (operator request: 'test the bridge between unichain and eth on the testnet')
+contracts (viem unichainSepolia, checked on chain): portal 0x0d83dab629f0e0F9d36c0Cbc89B69a489f0751bD v6.1.0 (code), L1StandardBridge 0xea58fcA6849d79EAd1f26608855c2D6407d54Ce2 (code; OTHER_BRIDGE = 0x4200…0010), DisputeGameFactory 0xeff73e5aa3B9AEC32c659Aa3E00444d20a84394b (= portal.disputeGameFactory()); proofMaturityDelaySeconds 604800 (7 d), disputeGameFinalityDelaySeconds 302400 (3.5 d); Unichain RPC chain id 1301
+
+deposit L1 -> L2: cast send L1StandardBridge depositETH(200000, 0x) --value 0.001ether (agent-8004 keystore via with-password.sh)
+  L1 tx 0x776adad530f1c365401837cc551d138cd345d9fabe7c375cb228bb9de89da62e status 0x1 block 12266389 gasUsed 635260
+withdrawal L2 -> L1: cast send 0x4200…0016 initiateWithdrawal(agent, 100000, 0x) --value 0.001ether on Unichain Sepolia (estimate 60004)
+  L2 tx 0x5a345e5706ba5c467353a57e2833e67ee9c9a950a3e96ae50c32fc1fbfcf098a status 0x1 block 69493575 gasUsed 59186
+
+status (agent/src/tools/unichain-status.ts, viem/op-stack):
+{
+ "l1Hash": "0x776adad530f1c365401837cc551d138cd345d9fabe7c375cb228bb9de89da62e",
+ "l1Block": 12266389,
+ "l1Status": "success",
+ "l2Hash": "0xf4ed664b297f587f4cc5f34eeb33d5d21e37c3a63babb8a40b2b3666979d5480",
+ "landed": true,
+ "l2Status": "success",
+ "l2Block": 69493629
+}
+agent-8004 balances: Sepolia 0.938990129621444467 ETH, Unichain Sepolia 0.066599851536194082 ETH
+{
+ "l2Hash": "0x5a345e5706ba5c467353a57e2833e67ee9c9a950a3e96ae50c32fc1fbfcf098a",
+ "l2Block": 69493575,
+ "status": "waiting-to-prove",
+ "timeToProve": {
+  "seconds": 2417,
+  "at": "2026-12-04T01:43:24.549Z"
+ }
+}
+agent-8004 balances: Sepolia 0.938990129621444467 ETH, Unichain Sepolia 0.066599851536194082 ETH
+
+L2 deposit tx: type 0x7e, from 0x559b…b492 (aliased L1CrossDomainMessenger 0x448A…a381), to L2CrossDomainMessenger 0x4200…0007, value 0.001 ETH
+www/unichain.html in Chrome: contracts live with delays; deposit 'landed in block 69493629'; withdrawal 'waiting for a dispute game, about 41m'; no console errors
+NEXT: prove (after the game, ~2026-12-04 01:45 UTC) and finalize (7 days after proving, ~2026-12-11: after the submission deadline)
