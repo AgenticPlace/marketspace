@@ -26,6 +26,7 @@ import {
 } from 'https://esm.sh/viem@2.58.8';
 import { baseSepolia, hederaTestnet } from 'https://esm.sh/viem@2.58.8/chains';
 import { fetchCost, senderTotal, expectedToll, tierTip } from './gascost.js'; // gas and cost of every hop, from receipts (2026-12-04)
+import { adaptiveExtraGas } from './gasstation.js';
 
 // ---------------------------------------------------------------- config (bridge/drawbridge/config/testnet.json, agent/policy.json)
 // The Drawbridge sits at the same address on every chain (Create3d, same deployer and salt; Create3d is on Hedera testnet).
@@ -218,7 +219,9 @@ async function quote(dest, to, amtPai) {
   const peer = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'peers', args: [dest.eid] });
   const message = encodeAbiParameters([{ type: 'uint8' }, { type: 'bytes32' }, { type: 'address' }, { type: 'uint128' }, { type: 'uint64' }],
     [1, keccak256(toHex('quote')), to, amtPai, BigInt(Math.floor(Date.now() / 1000))]); // MSG_TRANSIT, same length as raise's
-  let options = extraOptions(speed().extraGas), drop = null;
+  // gas.station (gasstation.js): if recent deliveries outgrew the enforced minimum, add what covers them × 1.25, under every speed
+  const adaptive = adaptiveExtraGas(SRC.key, dest.eid), sx = speed().extraGas;
+  let options = extraOptions(adaptive > sx ? adaptive : sx), drop = null;
   const far = farOf(dest.eid);
   if (PREPAY_RETURN[SRC.key] && far) { // the far moat's fare for answering us, in the far chain's own unit (wei on Base)
     const fare = await pubs[far.key].readContract({ address: far.draw, abi: ABI, functionName: 'ackFee', args: [SRC_EID[SRC.key]] }).catch(() => 0n);

@@ -1,0 +1,24 @@
+Base → Hedera, TRANSIT (raise)
+  tx 0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97 (base)
+  send library 0xc1868e054425d378095a003ecba3823a5d0135c9; PacketSent yes
+  executor 0x8a3d588d9f6ac041476b094f97ff94ec30169d3d: 0.00018639 ETH
+  DVN 0xe1a12515f9ab2764b887bf60b923ca494ebbb2d6: 0.0000090493 ETH
+  LayerZero total 0.00019544 ETH
+Base → Hedera, CONFIRM back (sent inside the Hedera delivery)
+  tx 0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830 (hedera)
+  send library 0x1707575f7cecdc0ad53fde9ba9bda3ed5d4440f4; PacketSent yes
+  executor 0xe514d331c54d7339108045bf4794f8d71cad110e: 2.0389 HBAR
+  DVN 0xec7ee1f9e9060e08df969dc08ee72674afd5e14d: 0.10713 HBAR
+  LayerZero total 2.1460 HBAR; paid from the moat (AckFunded) 2.1460 HBAR
+Hedera → Base, TRANSIT (raise)
+  tx 0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494 (hedera)
+  send library 0x1707575f7cecdc0ad53fde9ba9bda3ed5d4440f4; PacketSent yes
+  executor 0xe514d331c54d7339108045bf4794f8d71cad110e: 2.1320 HBAR
+  DVN 0xec7ee1f9e9060e08df969dc08ee72674afd5e14d: 0.10713 HBAR
+  LayerZero total 2.2392 HBAR
+Hedera → Base, CONFIRM back (sent inside the Base delivery)
+  tx 0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0 (base)
+  send library 0xc1868e054425d378095a003ecba3823a5d0135c9; PacketSent yes
+  executor 0x8a3d588d9f6ac041476b094f97ff94ec30169d3d: 0.00010469 ETH
+  DVN 0xe1a12515f9ab2764b887bf60b923ca494ebbb2d6: 0.0000090493 ETH
+  LayerZero total 0.00011374 ETH; paid from the moat (AckFunded) 0.00011374 ETH

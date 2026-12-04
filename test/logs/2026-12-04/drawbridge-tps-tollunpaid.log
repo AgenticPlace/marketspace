@@ -1,0 +1,26 @@
+2026-12-04T10:58:15Z DrawbridgeV2 TPS hammer, N=10000; anvil anvil 0.3.0 (70cd140 2025-01-09T00:22:40.852979953Z)
+== 1. warm a fork of Base Sepolia
+anvil fork chain 84532 at block 67300135, mode automine, n 10000, senders 100
+setup: 100 senders × 25 PAI; lane limit 1000 PAI / window, used 8.64e-14
+warm: raise 0x1, slam 0x1; dump this anvil's state now (anvil_dumpState)
+dumped state: 240194 hex chars; fork block 67300140
+== 2. plain anvil with the warmed state, mode automine
+anvil fork chain 84532 at block 67300140, mode automine, n 10000, senders 100
+setup: 100 senders × 25 PAI; lane limit 1000 PAI / window, used 8.64e-14
+raise    n=10000 ok=10000 reverted=0 rejected=0 blocks=820 gas(med)=408214 wall=79.614s tps(ok)=125.6 nudges=1
+limit    n=150 ok=49 reverted=101 rejected=0 blocks=6 gas(med)=408226 wall=5.705s tps(ok)=8.6
+slam     n=10000 ok=10000 reverted=0 rejected=0 blocks=164 gas(med)=270948 wall=150.31s tps(ok)=66.5 nudges=1
+books: burned 990.05 PAI; inFlight +990.05; supply −990.05; GateOpened 10049; ReclaimRequested 10000
+checks: inFlightRoseByBurned=PASS supplyFellByBurned=PASS gateOpenedEqualsOkRaises=PASS reclaimRequestedEqualsOkSlams=PASS limiterHeld=PASS
+== 2. plain anvil with the warmed state, mode blocks
+anvil fork chain 84532 at block 67300140, mode blocks, n 10000, senders 100
+setup: 100 senders × 25 PAI; lane limit 1000 PAI / window, used 8.64e-14
+raise    n=10000 ok=2637 reverted=3564 rejected=0 blocks=20 gas(med)=408214 wall=275.53s tps(ok)=9.6 | 20 blocks, ≤324/block (median 324), max block gas 119,505,620 of 120,000,000 → 1620 tx/s at 200 ms blocks
+Terminated
+checks FAILED in mode blocks
+
+== analysis (added by hand)
+Killed during the blocks-mode limit phase. Raise blocks 67300144-152 held 293 ok each; from block 67300153 every tx reverted.
+First revert 0xb177b3fd70bb0ad0691e9d9db6a8c8ea18af8e11640f52244139478659a114f1 (cast run): Troll.collect{value: 831037078642650}(payer, callFee 731013708188838) -> TollUnpaid() (0x026df100).
+Cause: full blocks raised the base fee 12.5% a block, so tx.gasprice and the toll (callFee x 1.1618) outgrew the fixed 0.001 ETH value.
+Fix in the hammer: value = LZ pad + (gas + 42,000) x maxFee x 1.2, as the page budgets it; fee cap 100 gwei. FINDINGS #32.

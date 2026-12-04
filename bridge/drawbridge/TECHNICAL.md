@@ -320,3 +320,49 @@ The Bridge card has three speeds. What they change, and what they can't:
 - **The Troll fee follows the gas price**, so a higher tip raises it too; the estimate shows both.
 - **Bug found and fixed on a fork:** the first version multiplied the node's suggested tip (`eth_maxPriorityFeePerGas`). On a quiet chain that suggestion echoes your own last tip, so ×4 compounded: approve 4 gwei, deposit 16, raise 64, and a 0.0002 ETH crossing cost 0.059 ETH. The tiers now come from fee-history percentiles across 10 blocks with a floor and ceiling; re-run on a fresh fork, every step paid 0.001 gwei.
 
+<a id="gas-station"></a>
+### gas.station: adapting to live gas (operator, 2026-12-04)
+The gas a crossing needs changes on the live chains, so the page watches it and adapts. `www/drawbridge/gasstation.js`, the **gas.station** panel on the Drawbridge page, reads every 15 s:
+- **Per chain:** Base's next base fee, traffic (`eth_feeHistory` gasUsedRatio) and Blockscout's own slow / average / fast (`/api/v2/stats`, the numbers on its [gas tracker](https://base-sepolia.blockscout.com/gas-tracker)); Hedera's fixed gas price and the network's HBAR rate (mirror node `/network/exchangerate`). Block time measured from the chain; USD from DeFiLlama for ETH.
+- **Per lane:** the delivery gas the bridge enforces (`enforcedOptions`), what recent deliveries on the destination actually used (`Lowered` events, their receipts), confirmations' gas against `ACK_GAS` (150,000, a contract constant), the LayerZero fee for a crossing now, the return fare and the moat's fares left (`ackFee`, `ackCapacity`), and a crossing's all-in cost now in native and USD.
+- **Adapting:** recommended delivery gas = the largest recent delivery × 1.25, rounded up to 10,000. If that exceeds the enforced minimum, the Bridge card adds the difference to every crossing (`adaptiveExtraGas`, a floor under each speed's headroom) and the panel tells the owner the minimum to set (`setEnforcedOptions`, a governed change). On 2026-12-04 both lanes were covered: 1,099,793 × 1.25 < 1,400,000 into Hedera; 372,276 × 1.25 < 700,000 into Base.
+- **The scan pages:** each chain card links to its explorer's view, Blockscout's gas tracker for Base and the Drawbridge on HashScan for Hedera. The Hedera mirror refuses a topic filter without a timestamp range, so the page reads the newest 100 logs and filters them itself.
+- **A storm raises the toll:** in the 10,000-transaction hammer ([docs/TPS.md](../../docs/TPS.md)), back-to-back full blocks raised Base's base fee 12.5 % a block, and raises sent with a fixed value began reverting `TollUnpaid`. The page and the agent are safe: the page budgets the toll at maxFeePerGas (2 × base fee + tip), the agent sends its 0.02 ETH cap; both are refunded the rest in the same transaction.
+
+
+## 15. How LayerZero is used, and what it costs (evidence from testnet)
+**What LayerZero does here.** The Drawbridge is a LayerZero V2 **OApp** (`DrawbridgeV2` inherits `OApp` + `OAppOptionsType3`). LayerZero carries messages only; it never holds PAI and never decides whether to mint. The bridge burns on the source, and the destination mints only on a message that LayerZero's verifier has signed for, from the registered peer.
+
+| Piece | What it is on these lanes | Where |
+|---|---|---|
+| **EndpointV2** | Base Sepolia `0x6EDCE654…f10f` (eid 40245), Hedera testnet `0xbD672D15…631d` (eid 40285), read with `eid()` | §2; `_lzSend`, `_lzReceive` |
+| **Peers** | each chain's DrawbridgeV2 is the other's only peer, set through a time-locked lane proposal (`proposeLane` → `LaneActivated`) | §6 |
+| **Send library** (ULN302) | Base `0xC1868e05…35C9`, Hedera `0x1707575f…40F4`; it charges the fee and emits `PacketSent`, `ExecutorFeePaid`, `DVNFeePaid` | receipts below |
+| **DVN** (verifier) | one required DVN each way, **LayerZero Labs**: Base `0xe1a12515…b2d6`, Hedera `0xEc7Ee1f9…E14D`; 2 block confirmations (read from the endpoint config, FINDINGS 27; `test/logs/2026-12-04/drawbridge-hardening.log`) | the DVN signs the packet hash on the destination |
+| **Executor** | Base `0x8a3d588d…9d3d`, Hedera `0xe514d331…110e`; it calls `lzReceive` on the destination with the gas the options ask for | the bulk of the fee: it prepays destination gas |
+| **Delegate** | follows the owner (`transferOwnership` calls `endpoint.setDelegate`), so verifier and library config change only through governance | §13 |
+
+**The four message kinds** (`MSG_TRANSIT`, `MSG_CONFIRM`, `MSG_BOUNCE`, `MSG_RECLAIM`, §3): a crossing is one TRANSIT out and one CONFIRM (or BOUNCE) back, so **every crossing is two LayerZero messages**. A reclaim after 30 days (`slam`) sends a RECLAIM.
+
+**Options (how much gas the destination gets).** Type-3 options. The owner sets an **enforced minimum** per lane (`setEnforcedOptions`): Base → Hedera **1,400,000** lzReceive gas (tx `0xdceb…8354`), Hedera → Base **700,000**. The caller can add more; `raise` pays for `combineOptions(eid, TRANSIT, callerOptions)` = enforced + caller's, so nobody can underfund a delivery. The return message's gas is a contract constant, `ACK_GAS` = 150,000. Options may also carry a **native drop** to the far Troll (prepaying the return fare, §14); the Hedera-side executor caps drops into Hedera at 0.01 HBAR, so this works Hedera → Base only.
+
+**Who pays which message.** The sender pays the TRANSIT's fee in `raise` (`msg.value`; the excess is refunded in the same transaction). The destination's **moat** pays the CONFIRM's fee inside the delivery (`Troll.fundAck`, event `AckFunded`), which the sender's toll refills on the source side (§4, §5). If a moat is dry, the delivery reverts and LayerZero keeps the message for retry: delayed, never lost.
+
+**Ordering and speed.** LayerZero has no fee market for priority: after the source block and its 2 confirmations, the DVN verifies (about 6 s on these pathways) and the executor delivers in nonce order. Paying more buys **gas headroom**, not position (§14, gas settings).
+
+### The cost, message by message (live testnet, 2026-12-04)
+Read from the receipts by `node bridge/drawbridge/script/lz-evidence.mjs` (log `test/logs/2026-12-04/drawbridge-layerzero-evidence.log`). Every total equals the value the bridge forwarded to the endpoint, and each CONFIRM equals the moat's `AckFunded` to the unit.
+
+| Message | Sent on | Transaction | Executor | DVN (LayerZero Labs) | LayerZero total | Paid by |
+|---|---|---|---|---|---|---|
+| Base → Hedera **TRANSIT** | Base | [`0x211c…ed97`](https://base-sepolia.blockscout.com/tx/0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97) · [LayerZero Scan](https://testnet.layerzeroscan.com/tx/0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97) | 0.00018639 ETH | 0.0000090493 ETH | **0.00019544 ETH** | sender (`raise`) |
+| ↳ **CONFIRM** back | Hedera (in the delivery) | [`0x0f0c…9830`](https://hashscan.io/testnet/transaction/0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830) | 2.0389 HBAR | 0.10713 HBAR | **2.1460 HBAR** | Hedera moat (`AckFunded`) |
+| Hedera → Base **TRANSIT** | Hedera | [`0xf7f3…c494`](https://hashscan.io/testnet/transaction/0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494) · [LayerZero Scan](https://testnet.layerzeroscan.com/tx/0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494) | 2.1320 HBAR | 0.10713 HBAR | **2.2392 HBAR** | sender (`raise`) |
+| ↳ **CONFIRM** back | Base (in the delivery) | [`0x4d86…65d0`](https://base-sepolia.blockscout.com/tx/0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0) | 0.00010469 ETH | 0.0000090493 ETH | **0.00011374 ETH** | Base moat (`AckFunded`) |
+
+**What it means.**
+- **LayerZero is most of a crossing's cost.** Base → Hedera: the sender paid 0.00020264 ETH in all, of which LayerZero 0.00019544 (96 %), gas 0.0000041765, Troll fee 0.0000030220. Hedera → Base: 3.9001 HBAR, of which LayerZero 2.2392 (57 %), gas 0.81040, Troll fee 0.85056 (§12, §14).
+- **The executor is about 95 % of each LayerZero fee**, because it prepays the destination's gas: 1,400,000 gas on Hedera for a TRANSIT into Hedera, 700,000 on Base for one into Base, 150,000 for each CONFIRM. The DVN's fee is flat per message (0.0000090493 ETH from Base, 0.10713 HBAR from Hedera).
+- **So the enforced gas is the lever on cost.** Delivery into Hedera used 1,099,793 gas; into Base 372,276. The gas.station (§14) compares recent deliveries with the enforced minimum and recommends the value; raising it costs every crossing more executor fee, lowering it risks a delivery running out of gas (a manual retry). The CONFIRM's 150,000 is comfortably above the 72,015–85,687 used.
+- **In dollars** (2026-12-04 rates: HBAR $0.0488 from Hedera's mirror node; testnet ETH has no value, so mainnet ETH $1,564.72 is shown for scale): Base → Hedera ≈ $0.32 to the sender, of which LayerZero ≈ $0.31; Hedera → Base ≈ $0.19, of which LayerZero ≈ $0.11. The gas.station panel shows the same figures live.
+- **One crossing's full LayerZero bill is both messages:** Base → Hedera = 0.00019544 ETH (sender) + 2.1460 HBAR (Hedera's moat); Hedera → Base = 2.2392 HBAR (sender) + 0.00011374 ETH (Base's moat). The toll is sized to refill the source moat; the imbalance between moats, and the prepaid return fare that fixes it where the executor allows, are in §14.

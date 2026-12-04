@@ -1,0 +1,95 @@
+{
+ "when": "2026-12-04T11:12:18.112Z",
+ "rpc": "anvil fork of Base Sepolia (local)",
+ "mode": "automine",
+ "n": 10000,
+ "senders": 100,
+ "phases": [
+  {
+   "label": "raise",
+   "n": 10000,
+   "accepted": 10000,
+   "rejected": 0,
+   "rejectWhy": {},
+   "ok": 10000,
+   "reverted": 0,
+   "missing": 0,
+   "blocks": 799,
+   "gas": {
+    "min": 405602,
+    "median": 408214,
+    "max": 409601,
+    "avg": 407877
+   },
+   "submitSeconds": 74.037,
+   "wallSeconds": 77.323,
+   "tpsAll": 129.3,
+   "tpsOk": 129.3,
+   "evmMineNudges": 0
+  },
+  {
+   "label": "limit",
+   "n": 150,
+   "accepted": 150,
+   "rejected": 0,
+   "rejectWhy": {},
+   "ok": 49,
+   "reverted": 101,
+   "missing": 0,
+   "blocks": 6,
+   "gas": {
+    "min": 405614,
+    "median": 408226,
+    "max": 409613,
+    "avg": 407539
+   },
+   "submitSeconds": 4.955,
+   "wallSeconds": 6.35,
+   "tpsAll": 23.6,
+   "tpsOk": 7.7,
+   "evmMineNudges": 0
+  },
+  {
+   "label": "slam",
+   "n": 10000,
+   "accepted": 10000,
+   "rejected": 0,
+   "rejectWhy": {},
+   "ok": 10000,
+   "reverted": 0,
+   "missing": 0,
+   "blocks": 212,
+   "gas": {
+    "min": 268324,
+    "median": 270948,
+    "max": 272335,
+    "avg": 270610
+   },
+   "submitSeconds": 157.877,
+   "wallSeconds": 159.616,
+   "tpsAll": 62.7,
+   "tpsOk": 62.7,
+   "evmMineNudges": 0
+  }
+ ],
+ "chainId": 84532,
+ "forkBlock": 67304162,
+ "limitBefore": {
+  "limitPai": 1000,
+  "usedPai": 8.64e-14
+ },
+ "books": {
+  "burnedPai": 990.05,
+  "inFlightDeltaPai": 990.05,
+  "supplyDeltaPai": 990.05,
+  "gateOpened": 10049,
+  "reclaimRequested": 10000,
+  "checks": {
+   "inFlightRoseByBurned": true,
+   "supplyFellByBurned": true,
+   "gateOpenedEqualsOkRaises": true,
+   "reclaimRequestedEqualsOkSlams": true,
+   "limiterHeld": true
+  }
+ }
+}

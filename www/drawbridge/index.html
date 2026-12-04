@@ -19,7 +19,7 @@
 .swapcard .small{font-size:.82rem}.swapcard button.link,button.link{background:none;border:0;color:var(--acc,#2f5bd3);cursor:pointer;padding:0;font:inherit}
 .swapkv{font-size:.88rem;margin:.3rem .2rem}.swapkv .ok{color:#1e8449}.swapkv .bad{color:#c0392b}
 #track .trk-head{font-weight:600;margin:.6rem 0 .2rem}#track ol.trk{list-style:none;padding:0;margin:0}#track li{display:flex;gap:.55rem;margin:.35rem 0;font-size:.9rem}
-#track .ico{width:1.1rem;text-align:center}#track .s-ok .ico{color:#1e8449}#track .s-err .ico{color:#c0392b}#track .s-run .ico{animation:spin 1.2s linear infinite;display:inline-block}#track .s-wait{opacity:.6}.speed{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.2rem 0 .5rem}.speed button{padding:.2rem .65rem;font-size:.82rem}.speed>div{flex-basis:100%}#track .cost{color:#5d6d7e;font-size:.8rem;margin-top:.15rem}#track .trk-total{margin-top:.5rem;padding:.5rem .6rem;border-top:1px solid rgba(127,127,127,.3);font-size:.88rem}#gov-handoff ol.trk{list-style:none;padding:0}#gov-handoff li{margin:.35rem 0}#gov-handoff .s-wait{opacity:.75}.ok{color:#1e8449}.warn{color:#b9770e}.bad{color:#c0392b}
+#track .ico{width:1.1rem;text-align:center}#track .s-ok .ico{color:#1e8449}#track .s-err .ico{color:#c0392b}#track .s-run .ico{animation:spin 1.2s linear infinite;display:inline-block}#track .s-wait{opacity:.6}.speed{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.2rem 0 .5rem}.speed button{padding:.2rem .65rem;font-size:.82rem}.speed>div{flex-basis:100%}#track .cost{color:#5d6d7e;font-size:.8rem;margin-top:.15rem}#track .trk-total{margin-top:.5rem;padding:.5rem .6rem;border-top:1px solid rgba(127,127,127,.3);font-size:.88rem}#gov-handoff ol.trk{list-style:none;padding:0}#gov-handoff li{margin:.35rem 0}#gov-handoff .s-wait{opacity:.75}.gs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem;margin-bottom:.8rem}.gs-card{border:1px solid rgba(127,127,127,.3);border-radius:8px;padding:.6rem .8rem}.gs-card h3{margin:.1rem 0 .4rem}#gasstation table{font-size:.82rem}#gasstation .small{font-size:.8rem;margin:.3rem 0 0}.ok{color:#1e8449}.warn{color:#b9770e}.bad{color:#c0392b}
 @keyframes spin{to{transform:rotate(360deg)}}</style>
 </head>
 <body>
@@ -39,6 +39,9 @@
 <div class="grid">
   <section class="card wide"><h2>Bridge</h2><div id="swap" class="swapwrap"></div>
     <p class="muted" style="font-size:.85rem;text-align:center">Burn on one chain, mint on the other, 1:1. PAI is the unit, 1 PAI = 1 USDC; basePAI and hbarPAI are its forms on Base and Hedera (on-chain symbols <code>PAI</code> and <code>hPAI</code> on these testnet deploys). The tracker below the button follows your crossing on both chains until it closes. <a href="faq.html">How it works</a> · <a href="technical.html">technical reference</a> · <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json">deployment record</a></p></section>
+  <section class="card wide" id="gas"><h2>gas.station</h2>
+    <p class="muted" style="font-size:.85rem">Gas on the live chains changes, so the bridge adapts. Read live every 15 s from each chain and its explorer (<a href="https://base-sepolia.blockscout.com/gas-tracker" target="_blank" rel="noopener">Blockscout gas tracker</a> for Base, the Hedera mirror node and <a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">HashScan</a> for Hedera): gas price, traffic, block time, what deliveries really use against the delivery gas the bridge enforces, and what a crossing costs now. When deliveries outgrow the enforced minimum, the Bridge card adds the difference to your crossing automatically and this panel tells the owner the new minimum to set. <a href="technical.html#gas-station">How it adapts</a>.</p>
+    <div id="gasstation" class="muted">Reading…</div></section>
   <section class="card wide"><h2>Governance and handoff</h2>
     <p class="muted" style="font-size:.85rem">Who controls the bridge on each chain, read live. The owner sets the rules (lanes, limits, minimum gas; loosening waits a delay) but can't mint, move funds, change an active lane's peer, or withdraw the moat. The guardian can only brake. On Base the decided owner is a human-in-the-loop governed account: every rule change is requested, time-locked, and approved by bankon.eth. <a href="technical.html#13-governance-the-hitl-governed-account-and-the-handoff">How the handoff works</a>.</p>
     <div id="gov-roles" class="muted">Reading…</div>
@@ -62,5 +65,6 @@
 <script src="drawbridge.js"></script>
 <script type="module" src="drawbridge-cross.js"></script>
 <script src="governance.js"></script>
+<script type="module" src="gasstation.js"></script>
 </body>
 </html>

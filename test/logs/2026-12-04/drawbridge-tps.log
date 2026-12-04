@@ -1,0 +1,22 @@
+2026-12-04T11:11:38Z DrawbridgeV2 TPS hammer, N=10000; anvil anvil 0.3.0 (70cd140 2025-01-09T00:22:40.852979953Z)
+== 1. warm a fork of Base Sepolia
+anvil fork chain 84532 at block 67304157, mode automine, n 10000, senders 100
+setup: 100 senders × 25 PAI; lane limit 1000 PAI / window, used 8.64e-14
+warm: raise 0x1, slam 0x1; dump this anvil's state now (anvil_dumpState)
+dumped state: 239804 hex chars; fork block 67304162
+== 2. plain anvil with the warmed state, mode automine
+anvil fork chain 84532 at block 67304162, mode automine, n 10000, senders 100
+setup: 100 senders × 25 PAI; lane limit 1000 PAI / window, used 8.64e-14
+raise    n=10000 ok=10000 reverted=0 rejected=0 blocks=799 gas(med)=408214 wall=77.323s tps(ok)=129.3
+limit    n=150 ok=49 reverted=101 rejected=0 blocks=6 gas(med)=408226 wall=6.35s tps(ok)=7.7
+slam     n=10000 ok=10000 reverted=0 rejected=0 blocks=212 gas(med)=270948 wall=159.616s tps(ok)=62.7
+books: burned 990.05 PAI; inFlight +990.05; supply −990.05; GateOpened 10049; ReclaimRequested 10000
+checks: inFlightRoseByBurned=PASS supplyFellByBurned=PASS gateOpenedEqualsOkRaises=PASS reclaimRequestedEqualsOkSlams=PASS limiterHeld=PASS
+== 2. plain anvil with the warmed state, mode blocks
+anvil fork chain 84532 at block 67304162, mode blocks, n 10000, senders 100
+setup: 100 senders × 25 PAI; lane limit 1000 PAI / window, used 8.64e-14
+raise    n=10000 ok=10000 reverted=0 rejected=0 blocks=35 gas(med)=408214 wall=35.051s tps(ok)=285.3 | 35 blocks, ≤293/block (median 293), max block gas 119,521,220 of 120,000,000 → 1465 tx/s at 200 ms blocks; base fee 676003721 → 35947114984 wei; stuck 0
+limit    n=150 ok=49 reverted=101 rejected=0 blocks=1 gas(med)=408226 wall=0.206s tps(ok)=237.6 | 1 blocks, ≤150/block (median 150), max block gas 23,070,331 of 120,000,000 → 750 tx/s at 200 ms blocks; base fee 32615424632 → 32615424632 wei; stuck 0
+slam     n=10000 ok=5308 reverted=0 rejected=0 blocks=12 gas(med)=270948 wall=333.335s tps(ok)=15.9 | 12 blocks, ≤443/block (median 442), max block gas 119,861,258 of 120,000,000 → 2210 tx/s at 200 ms blocks; base fee 26342835655 → 95663870958 wei; stuck 0
+books: burned 990.05 PAI; inFlight +990.05; supply −990.05; GateOpened 10049; ReclaimRequested 5308
+checks: inFlightRoseByBurned=PASS supplyFellByBurned=PASS gateOpenedEqualsOkRaises=PASS reclaimRequestedEqualsOkSlams=PASS limiterHeld=PASS
