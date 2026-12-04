@@ -197,6 +197,13 @@ contract DeployDrawbridge is Script {
         require(db.owner() == me || db.owner() == finalOwner, "bridge owner");
         if (db.owner() == me) {
             _configureLanes(db, cfg, s.bridge);
+            // seed the moat (FINDINGS.md 29): an empty moat can't pay a return message, so the drawbridge starts UP.
+            // An EVM call with value (receive() runs; on Hedera a native HBAR transfer would skip it, FINDINGS.md 21).
+            uint256 seed = vm.keyExistsJson(cfg, _key(block.chainid, "moatSeed")) ? vm.parseJsonUint(cfg, _key(block.chainid, "moatSeed")) : 0;
+            if (seed > 0 && Troll(payable(s.troll)).moat() == 0) {
+                (bool ok,) = payable(s.troll).call{value: seed}("");
+                require(ok && Troll(payable(s.troll)).moat() > 0, "moat seed failed");
+            }
             address g = vm.envOr("BRIDGE_GUARDIAN", address(0)); // a brake held apart from the owner: freeze and lower, nothing else
             if (g != address(0) && db.guardian() != g) db.setGuardian(g);
             // last: ownership (and the endpoint delegate, drawbridge.sol transferOwnership) to the governed account.
@@ -220,6 +227,7 @@ contract DeployDrawbridge is Script {
         console2.log("lanes     ", db.laneCount());
         console2.log("guardian  ", db.guardian());
         console2.log("owner     ", db.owner());
+        console2.log("moat      ", Troll(payable(s.troll)).moat());
     }
 
     /// Anyone, after laneDelay: switch on every proposed lane on this chain.

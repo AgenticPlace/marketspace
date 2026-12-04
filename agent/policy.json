@@ -60,5 +60,47 @@
     "floatCeilingTinybar": "10000000000",
     "drawBelowTinybar": "2500000000",
     "drawToTinybar": "6000000000"
+  },
+  "transfer": {
+    "_comment": "Programmable PAI transfers for the agent (src/transfer.ts, signerd POST /transfer {intent}): send, cross (both directions), redeem. Off until enabled; a chain is usable once drawbridge and token are filled after its deploy (Base token = PAIm; Hedera token = HPAI.token(), 6 decimals). Amounts in 18-dp PAI units. Recipients: the agent itself or payees. maxNativeWire: fee + toll ceiling per crossing in wire units (wei on Base, weibars on Hedera), refunded above cost.",
+    "enabled": false,
+    "payees": [],
+    "maxPerTransferPai": "20000000000000000000",
+    "maxPerDayPai": "50000000000000000000",
+    "lzReceiveGas": "1000000",
+    "chains": {
+      "base": {
+        "chainId": 84532,
+        "rpc": "https://sepolia.base.org",
+        "drawbridge": "",
+        "token": "",
+        "tokenDecimals": 18,
+        "well": "",
+        "dstEids": [
+          40285
+        ],
+        "maxNativeWire": "20000000000000000",
+        "_predicted": {
+          "drawbridge": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+          "token": "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
+          "well": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d"
+        }
+      },
+      "hedera": {
+        "chainId": 296,
+        "rpc": "https://testnet.hashio.io/api",
+        "drawbridge": "",
+        "token": "",
+        "tokenDecimals": 6,
+        "dstEids": [
+          40245
+        ],
+        "maxNativeWire": "20000000000000000000",
+        "_predicted": {
+          "drawbridge": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+          "token": "HPAI.token() after init()"
+        }
+      }
+    }
   }
 }

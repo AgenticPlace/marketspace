@@ -13,6 +13,9 @@
 //   POST /hcs/create-topic {memo}       -> {topicId}  only if no topic is configured yet; written to agent/state/topic.json
 //   POST /bridge/raise {amountUsdc}   -> Base USDC -> PAI -> DrawbridgeV2.raise to the agent on Hedera, within policy.bridge
 //                                          (2026-12-03): approve exactly, deposit, raise; all three decoded first
+//   POST /transfer {intent}            -> programmable PAI transfers (2026-12-04): send / cross / redeem on Base or Hedera,
+//                                          within policy.transfer (closed payee list, per-transfer and 24 h caps, allowed
+//                                          routes, fee ceiling); the exact transaction decoded first (src/transfer.ts)
 //   POST /allowance/draw {amountTinybar} -> owner -> agent approved transfer (HIP-336) within policy.allowance (2026-12-03):
 //                                          the agent is spender and fee payer; caps per draw, per 24 h, float ceiling;
 //                                          the frozen bytes are inspected before sending (src/allowance.ts)
@@ -34,6 +37,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { createPublicClient, createWalletClient, getAddress, http, keccak256, parseAbi, toBytes } from "viem";
 import { baseSepolia, hederaTestnet } from "viem/chains";
 import { bridgeGas, bridgePolicyFrom, buildBridgeTxs, inspectBridgeTxs } from "./bridge.js";
+import { buildTransfer, inspectTransfer, intentFrom, transferPolicyFrom } from "./transfer.js";
 import {
     AccountAllowanceApproveTransaction,
     AccountId,
@@ -136,6 +140,11 @@ const bridgeSpend = bridgeOn
           join(STATE, "bridge.jsonl"),
       )
     : undefined;
+// Programmable transfers (policy.transfer): off unless enabled; a chain is usable once its addresses are filled in.
+const transferPolicy = transferPolicyFrom(cfg.transfer);
+const transferSpend = transferPolicy
+    ? new SpendPolicy({ network: "pai", assets: ["pai"], maxPerPayment: transferPolicy.maxPerTransferPai, maxPerDay: transferPolicy.maxPerDayPai }, join(STATE, "transfers.jsonl"))
+    : undefined;
 // Allowance draws (policy.allowance): off until the owner has granted an allowance and policy.allowance.owner is set.
 const allowance = allowancePolicyFrom(cfg.allowance);
 const drawLog = allowance
@@ -213,6 +222,51 @@ const srv = createServer(async (req, res) => {
             }
             console.log(`bridged ${amount} USDC units -> ${bridgePolicy.dstEid} (${crossingId})`);
             return send(res, 200, { amountUsdc: amount.toString(), dstEid: bridgePolicy.dstEid, crossingId, hashes });
+        }
+        if (req.url === "/transfer") {
+            if (!transferPolicy || !transferSpend) return send(res, 409, { error: "transfers disabled: set policy.transfer.enabled and each chain's deployed addresses" });
+            const intent = intentFrom(b.intent);
+            const spent = transferSpend.spentLast24h("pai");
+            const txs = buildTransfer(intent, transferPolicy, evm);
+            inspectTransfer(txs, intent, transferPolicy, evm, spent); // throws with the reason: nothing is signed
+            const c = transferPolicy.chains[intent.chain]!;
+            const chain = intent.chain === "hedera" ? hederaTestnet : baseSepolia;
+            if (c.chainId !== chain.id) return send(res, 409, { error: `transfer: policy chain id ${c.chainId} is not ${chain.id}` });
+            const account = privateKeyToAccount(`0x${key.toStringRaw()}`);
+            const pub = createPublicClient({ chain, transport: http(c.rpc) });
+            if (intent.kind === "cross") {
+                const lane = await pub.readContract({ address: getAddress(c.drawbridge), abi: LANES_ABI, functionName: "lanes", args: [intent.dstEid] });
+                if (!lane[2] || lane[3]) return send(res, 409, { error: `transfer: lane ${intent.chain} -> ${intent.dstEid} is not active (or frozen)` });
+                // drawbridge DOWN on both halves (FINDINGS.md 29): this side's gate, and the far side's moat can pay the return
+                const GATE_ABI = parseAbi(["function gate(uint32) view returns (bool down, bytes32 reason, uint256 canSend, uint256 returnFares)", "function ackCapacity(uint32) view returns (uint256)"]);
+                const g = await pub.readContract({ address: getAddress(c.drawbridge), abi: GATE_ABI, functionName: "gate", args: [intent.dstEid] });
+                const why = Buffer.from(g[1].slice(2), "hex").toString("utf8").replace(/\0+$/, "");
+                if (!g[0]) return send(res, 409, { error: `transfer: the drawbridge is up on ${intent.chain}: ${why}` });
+                const EID: Record<string, number> = { base: 40245, hedera: 40285 };
+                const farKey = (Object.keys(EID) as ("base" | "hedera")[]).find((k) => EID[k] === intent.dstEid);
+                const far = farKey ? transferPolicy.chains[farKey] : undefined;
+                if (far) {
+                    const farPub = createPublicClient({ chain: farKey === "hedera" ? hederaTestnet : baseSepolia, transport: http(far.rpc) });
+                    const fares = await farPub.readContract({ address: getAddress(far.drawbridge), abi: GATE_ABI, functionName: "ackCapacity", args: [EID[intent.chain]] });
+                    if (fares === 0n) return send(res, 409, { error: `transfer: the drawbridge is up: ${farKey}'s moat can't pay the return message yet (UP:FAR_MOAT_DRY)` });
+                }
+            }
+            // balance first: a send, crossing or redeem of more than the agent holds is refused here, not reverted on chain
+            const BAL = parseAbi(["function balanceOf(address) view returns (uint256)"]);
+            const held = await pub.readContract({ address: getAddress(c.token), abi: BAL, functionName: "balanceOf", args: [getAddress(evm)] });
+            const need = c.tokenDecimals === 6 ? intent.amountPai / 10n ** 12n : intent.amountPai;
+            if (held < need) return send(res, 409, { error: `transfer: the agent holds ${held} token units on ${intent.chain}, needs ${need}` });
+            const wallet = createWalletClient({ account, chain, transport: http(c.rpc) });
+            transferSpend.record({ ts: Date.now(), amount: intent.amountPai.toString(), asset: "pai", payTo: (intent.kind === "redeem" ? evm : intent.to).toLowerCase(), url: `transfer:${intent.kind}:${intent.chain}` }); // reserve before sending
+            const gasPrice = await pub.getGasPrice();
+            const [tx] = txs;
+            const est = await pub.estimateGas({ account, to: tx.to, data: tx.data, value: tx.value, gasPrice }); // at the live price (FINDINGS.md 25)
+            const h = await wallet.sendTransaction({ to: tx.to, data: tx.data, value: tx.value, gas: bridgeGas(est) });
+            const rc = await pub.waitForTransactionReceipt({ hash: h });
+            if (rc.status !== "success") return send(res, 502, { error: "transfer reverted", hash: h });
+            const crossingId = intent.kind === "cross" ? rc.logs.find((l) => l.address.toLowerCase() === c.drawbridge.toLowerCase() && l.topics[0] === GATE_OPENED)?.topics[1] : undefined;
+            console.log(`transfer ${intent.kind} ${intent.amountPai} PAI on ${intent.chain} (${h})`);
+            return send(res, 200, { kind: intent.kind, chain: intent.chain, amountPai: intent.amountPai.toString(), hash: h, crossingId });
         }
         if (req.url === "/hcs/submit") {
             if (!topicId) return send(res, 409, { error: "no ledger topic configured" });

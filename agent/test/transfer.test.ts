@@ -1,0 +1,86 @@
+// Programmable transfers (send / cross / redeem on Base and Hedera): the intent checks and the guard on the exact bytes.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { encodeFunctionData } from "viem";
+import { buildTransfer, checkIntent, inspectTransfer, intentFrom, TRANSFER_ABI, transferPolicyFrom, type TransferPolicy } from "../src/transfer.js";
+import { lzReceiveOptions } from "../src/bridge.js";
+
+const AGENT = "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0";
+const FRIEND = "0x000000000000000000000000000000000000bEEF";
+const STRANGER = "0x000000000000000000000000000000000000dEaD";
+const DRAW = "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39";
+const PAIM = "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3";
+const HTOKEN = "0x0000000000000000000000000000000000abcdef";
+const WELL = "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d";
+const E = 10n ** 18n;
+const p: TransferPolicy = {
+    chains: {
+        base: { chainId: 84532, rpc: "", drawbridge: DRAW, token: PAIM, tokenDecimals: 18, well: WELL, dstEids: [40285], maxNativeWire: 2n * 10n ** 16n },
+        hedera: { chainId: 296, rpc: "", drawbridge: DRAW, token: HTOKEN, tokenDecimals: 6, dstEids: [40245], maxNativeWire: 20n * E },
+    },
+    payees: [FRIEND],
+    maxPerTransferPai: 20n * E,
+    maxPerDayPai: 50n * E,
+    lzReceiveGas: 1_000_000n,
+};
+
+test("send: PAI on Base moves 18-dp units; hPAI on Hedera moves 6-dp units", () => {
+    const b = buildTransfer({ kind: "send", chain: "base", to: FRIEND, amountPai: 3n * E }, p, AGENT);
+    assert.equal(b[0].to, PAIM);
+    assert.equal(b[0].data, encodeFunctionData({ abi: TRANSFER_ABI, functionName: "transfer", args: [FRIEND, 3n * E] }));
+    const h = buildTransfer({ kind: "send", chain: "hedera", to: FRIEND, amountPai: 3n * E }, p, AGENT);
+    assert.equal(h[0].to.toLowerCase(), HTOKEN);
+    assert.equal(h[0].data, encodeFunctionData({ abi: TRANSFER_ABI, functionName: "transfer", args: [FRIEND, 3_000_000n] }));
+    for (const [i, t] of [[{ kind: "send", chain: "base", to: FRIEND, amountPai: 3n * E }, b], [{ kind: "send", chain: "hedera", to: FRIEND, amountPai: 3n * E }, h]] as const)
+        assert.doesNotThrow(() => inspectTransfer(t as any, i as any, p, AGENT, 0n));
+});
+
+test("cross: both directions build one raise with the configured options and the chain's fee ceiling", () => {
+    const up = { kind: "cross", chain: "base", dstEid: 40285, to: AGENT, amountPai: 5n * E } as const;
+    const down = { kind: "cross", chain: "hedera", dstEid: 40245, to: AGENT, amountPai: 5n * E } as const;
+    const tu = buildTransfer(up, p, AGENT), td = buildTransfer(down, p, AGENT);
+    assert.equal(tu[0].value, 2n * 10n ** 16n);
+    assert.equal(td[0].value, 20n * E, "Hedera ceiling in weibars");
+    assert.doesNotThrow(() => inspectTransfer(tu, up, p, AGENT, 0n));
+    assert.doesNotThrow(() => inspectTransfer(td, down, p, AGENT, 0n));
+});
+
+test("redeem: Base only, always back to the agent", () => {
+    const i = { kind: "redeem", chain: "base", amountPai: 2n * E } as const;
+    assert.doesNotThrow(() => inspectTransfer(buildTransfer(i, p, AGENT), i, p, AGENT, 0n));
+    assert.throws(() => checkIntent({ kind: "redeem", chain: "hedera" as any, amountPai: E }, p, AGENT, 0n), /Base only/);
+});
+
+test("intent checks: recipient list, caps, dust, routes", () => {
+    const ok = { kind: "send", chain: "base", to: FRIEND, amountPai: E } as const;
+    assert.doesNotThrow(() => checkIntent(ok, p, AGENT, 0n));
+    assert.throws(() => checkIntent({ ...ok, to: STRANGER }, p, AGENT, 0n), /not on policy.transfer.payees/);
+    assert.throws(() => checkIntent({ ...ok, amountPai: 21n * E }, p, AGENT, 0n), /per-transfer cap/);
+    assert.throws(() => checkIntent(ok, p, AGENT, 50n * E), /daily cap/);
+    assert.throws(() => checkIntent({ ...ok, amountPai: E + 1n }, p, AGENT, 0n), /1e12/);
+    assert.throws(() => checkIntent({ ...ok, amountPai: 0n }, p, AGENT, 0n), /positive/);
+    assert.throws(() => checkIntent({ kind: "cross", chain: "base", dstEid: 40428, to: AGENT, amountPai: E }, p, AGENT, 0n), /not allowed/);
+    assert.throws(() => checkIntent({ ...ok, chain: "hedera" }, { ...p, chains: { base: p.chains.base } }, AGENT, 0n), /not configured/);
+});
+
+test("guard: refuses each tampered field", () => {
+    const send = { kind: "send", chain: "base", to: FRIEND, amountPai: E } as const;
+    const cross = { kind: "cross", chain: "base", dstEid: 40285, to: AGENT, amountPai: E } as const;
+    const t = (i: any) => buildTransfer(i, p, AGENT);
+    assert.throws(() => inspectTransfer([{ ...t(send)[0], to: STRANGER as any }], send, p, AGENT, 0n), /PAI token/);
+    assert.throws(() => inspectTransfer([{ ...t(send)[0], data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "transfer", args: [STRANGER, E] }) }], send, p, AGENT, 0n), /exactly the amount/);
+    assert.throws(() => inspectTransfer([{ ...t(send)[0], value: 1n }], send, p, AGENT, 0n), /zero-value/);
+    assert.throws(() => inspectTransfer([...t(send), ...t(send)], send, p, AGENT, 0n), /expected 1/);
+    assert.throws(() => inspectTransfer([{ ...t(cross)[0], value: 10n ** 17n }], cross, p, AGENT, 0n), /maxNativeWire/);
+    assert.throws(() => inspectTransfer([{ ...t(cross)[0], data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [40285, FRIEND, E, lzReceiveOptions(1_000_000n)] }) }], cross, p, AGENT, 0n), /differ from the intent/);
+    assert.throws(() => inspectTransfer([{ ...t(cross)[0], data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [40285, AGENT, E, lzReceiveOptions(50_000n)] }) }], cross, p, AGENT, 0n), /options/);
+    assert.throws(() => inspectTransfer([{ ...t(cross)[0], to: PAIM as any }], cross, p, AGENT, 0n), /DrawbridgeV2/);
+});
+
+test("JSON: intents parse; the policy is off unless enabled and per-chain addresses are filled", () => {
+    assert.deepEqual(intentFrom({ kind: "cross", chain: "hedera", dstEid: "40245", to: AGENT, amountPai: "1000000000000000000" }), { kind: "cross", chain: "hedera", dstEid: 40245, to: AGENT, amountPai: E });
+    assert.throws(() => intentFrom({ kind: "steal" }), /kind/);
+    assert.equal(transferPolicyFrom({ enabled: false }), undefined);
+    const tp = transferPolicyFrom({ enabled: true, payees: [], maxPerTransferPai: "1", maxPerDayPai: "2", lzReceiveGas: "1000000", chains: { base: { chainId: 84532, drawbridge: DRAW, token: "", dstEids: [40285], maxNativeWire: "1" } } })!;
+    assert.deepEqual(Object.keys(tp.chains), [], "a chain without its token address is not configured");
+});

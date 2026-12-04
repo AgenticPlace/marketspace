@@ -71,6 +71,7 @@ const ABI = parseAbi([
   'function token() view returns (address)',
   'function allowance(address,address) view returns (uint256)',
   'function approve(address,uint256) returns (bool)',
+  'function transfer(address,uint256) returns (bool)',
   'function deposit(uint256 usdcIn, address to) returns (uint256)',
   'function redeem(uint256 paiIn, address to) returns (uint256)',
   'function pai() view returns (address)',
@@ -79,6 +80,8 @@ const ABI = parseAbi([
   'function lanes(uint32) view returns (bytes32 peer, uint64 activatesAt, bool active, bool frozen)',
   'function peers(uint32) view returns (bytes32)',
   'function available(uint32) view returns (uint256 out_, uint256 in_)',
+  'function gate(uint32) view returns (bool down, bytes32 reason, uint256 canSend, uint256 returnFares)',
+  'function ackCapacity(uint32) view returns (uint256)',
   'function crossings(bytes32) view returns (address from, address to, uint32 dstEid, uint128 amt, uint64 openedAt, uint8 gate)',
   'function quote((uint32 dstEid, bytes32 receiver, bytes message, bytes options, bool payInLzToken) params, address sender) view returns ((uint256 nativeFee, uint256 lzTokenFee))',
   'event GateOpened(bytes32 indexed id, address from, uint32 dstEid, address to, uint256 amt)',
@@ -105,7 +108,7 @@ function log(msg, kind = '', extra = null) { $('xlog').prepend(el('div', { class
 const usd = (x) => formatUnits(x, 6), pai = (x) => formatUnits(x, 18), nat = (x) => `${formatEther(x)} ${SRC.native}`; // wire units: 18 dp on both chains
 
 // ---------------------------------------------------------------- state
-const S = { hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [] };
+const S = { hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [] };
 
 async function readChain() {
   const code = await pub.getCode({ address: SRC.draw }).catch(() => null);
@@ -116,6 +119,7 @@ async function readChain() {
     S.lanes[d.eid] = l && { peer: l[0], activatesAt: l[1], active: l[2], frozen: l[3] };
     const av = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'available', args: [d.eid] }).catch(() => null);
     if (S.lanes[d.eid]) S.lanes[d.eid].canSend = av ? av[0] : null; // the lane's outbound limit left this window (FINDINGS.md 27)
+    if (S.lanes[d.eid]) S.lanes[d.eid].bridge = await drawbridgeState(d).catch(() => null);
   }
   S.paiAddr = S.paiAddr || await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'pai' }).catch(() => null); // PAIm on Base, HPAI on Hedera
   if (SRC.key === 'hedera' && S.paiAddr && !S.hpaiToken) S.hpaiToken = await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: 'token' }).catch(() => null);
@@ -129,6 +133,21 @@ async function readChain() {
   } else { S.usdcBal = 0n; S.allowance = 0n; }
   // hPAI: HPAI.balanceAsPAI gives the HTS balance in 18-decimal PAI units (hpai_hedera.sol:135)
   S.paiBal = !S.paiAddr ? 0n : await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: SRC.key === 'hedera' ? 'balanceAsPAI' : 'balanceOf', args: [S.me] }).catch(() => 0n);
+}
+
+// ---------------------------------------------------------------- drawbridge DOWN / UP (FINDINGS.md 29)
+// DOWN only when both halves are green: this side's gate (lane open, not frozen, value window has room, its moat can
+// answer crossings from the other side) and the far side's moat (it can pay the return message for OUR crossing).
+const SRC_EID = { base: 40245, hedera: 40285 };
+const bytes32Text = (h) => { let t = ''; for (let i = 2; i < h.length; i += 2) { const c = parseInt(h.slice(i, i + 2), 16); if (!c) break; t += String.fromCharCode(c); } return t; };
+async function drawbridgeState(dest) {
+  const g = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'gate', args: [dest.eid] });
+  const here = { down: g[0], reason: bytes32Text(g[1]) };
+  const far = Object.values(SOURCES).find((x) => SRC_EID[x.key] === dest.eid);
+  let farFares = null;
+  if (far) farFares = await pubs[far.key].readContract({ address: far.draw, abi: ABI, functionName: 'ackCapacity', args: [SRC_EID[SRC.key]] }).catch(() => null);
+  const farDry = farFares !== null && farFares === 0n;
+  return { down: here.down && !farDry, reason: !here.down ? here.reason : farDry ? `UP:FAR_MOAT_DRY (${dest.name} can't pay the return message yet)` : 'DOWN', returnFaresHere: g[3], returnFaresFar: farFares };
 }
 
 // ---------------------------------------------------------------- recipient: 0x… or a Hedera account 0.0.N
@@ -227,6 +246,8 @@ async function cross() {
     if (note) log(`recipient: ${note}`);
     const amtPai = amt * SCALE;
     if (amtPai % DUST) return log('amount has more than 6 decimals', 'e');
+    const st = await drawbridgeState(dest).catch(() => null);
+    if (st && !st.down) return log(`the drawbridge to ${dest.name} is up: ${st.reason}. Nothing was sent.`, 'e');
     await readChain();
     if (S.paiBal < amtPai && !SRC.usdc) return log(`not enough ${SRC.asset}: need ${pai(amtPai)}, have ${pai(S.paiBal)} (hPAI comes from a crossing from Base)`, 'e');
     if (S.paiBal < amtPai) { // steps 1 and 2: only the PAI still missing
@@ -260,6 +281,29 @@ async function redeem() {
   if (amt <= 0n) return log('enter an amount to redeem', 'e');
   S.busy = true; render();
   await send(`redeem ${usd(amt)} PAI → USDC`, SRC.well, 'redeem', [amt * SCALE, S.me]);
+  S.busy = false; refresh();
+}
+// ---------------------------------------------------------------- send on the same chain (client asset transfer)
+// Base: PAI (18 dp) or USDC (6 dp). Hedera: hPAI through its HTS token's ERC-20 facade (6 dp); the recipient must have
+// hPAI associated (or a free auto-association slot), otherwise Hedera refuses the transfer and nothing moves.
+function sendAssets() {
+  if (SRC.key === 'hedera') return S.hpaiToken ? [{ key: 'hpai', label: 'hPAI', address: S.hpaiToken, decimals: 6, bal: S.paiBal / SCALE }] : [];
+  return [S.paiAddr ? { key: 'pai', label: 'PAI', address: S.paiAddr, decimals: 18, bal: S.paiBal } : null, { key: 'usdc', label: 'USDC', address: SRC.usdc, decimals: 6, bal: S.usdcBal }].filter(Boolean);
+}
+async function sendAsset() {
+  keepForm();
+  if (S.busy || !(await ensureChain())) return;
+  const a = sendAssets().find((x) => x.key === S.form.sasset) || sendAssets()[0];
+  if (!a) return log('nothing to send on this chain yet', 'e');
+  const raw = (S.form.sto || '').trim();
+  if (!isAddress(raw)) return log('recipient: a 0x address', 'e');
+  const to = getAddress(raw);
+  let amt;
+  try { amt = parseUnits((S.form.samt || '0').trim(), a.decimals); } catch { return log('amount: a number', 'e'); }
+  if (amt <= 0n) return log('enter an amount to send', 'e');
+  if (amt > a.bal) return log(`not enough ${a.label}: have ${formatUnits(a.bal, a.decimals)}`, 'e');
+  S.busy = true; render();
+  await send(`send ${formatUnits(amt, a.decimals)} ${a.label} → ${short(to)}`, a.address, 'transfer', [to, amt]);
   S.busy = false; refresh();
 }
 async function lookup(idRaw, out) {
@@ -342,8 +386,11 @@ function draw() {
       el('dt', {}, SRC.asset), el('dd', {}, pai(S.paiBal), hed && S.hpaiToken ? el('span', { class: 'muted' }, ' (HTS token ', link(`/token/${S.hpaiToken}`, short(S.hpaiToken)), ')') : null),
       el('dt', {}, `${SRC.native} (fees)`), el('dd', {}, formatEther(S.eth))),
     el('h3', {}, 'Cross'),
+    el('dl', { class: 'kv' }, SRC.dests.filter((d) => S.lanes[d.eid]?.bridge).flatMap((d) => { const b = S.lanes[d.eid].bridge;
+      return [el('dt', {}, `Drawbridge → ${d.name}`), el('dd', {}, el('b', {}, b.down ? 'DOWN' : 'UP'), ` ${b.down ? '' : b.reason}`,
+        el('span', { class: 'muted' }, ` · return fares: here ${b.returnFaresHere > 10n ** 9n ? 'plenty' : String(b.returnFaresHere)}, there ${b.returnFaresFar === null ? 'n/a' : b.returnFaresFar > 10n ** 9n ? 'plenty' : String(b.returnFaresFar)}`))]; })),
     lanesOpen.length ? el('div', { class: 'form' },
-      el('label', {}, 'To chain ', el('select', { id: 'xdest' }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, `${d.name} (eid ${d.eid}) as ${d.asset}${S.lanes[d.eid].canSend != null ? ` · ${pai(S.lanes[d.eid].canSend)} PAI can cross now` : ''}`)))),
+      el('label', {}, 'To chain ', el('select', { id: 'xdest' }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, `${d.name} (eid ${d.eid}) as ${d.asset}${S.lanes[d.eid].canSend != null ? ` · ${pai(S.lanes[d.eid].canSend)} PAI can cross now` : ''}${S.lanes[d.eid].bridge ? ` · drawbridge ${S.lanes[d.eid].bridge.down ? 'DOWN' : 'UP'}` : ''}`)))),
       el('label', {}, `Amount (${hed ? 'hPAI' : 'USDC'}) `, el('input', { id: 'xamt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
       el('label', {}, 'Recipient ', el('input', { id: 'xto', placeholder: hed ? 'empty = you · 0x…' : 'empty = you · 0x… · or Hedera 0.0.N', size: 36 })),
       el('button', { class: 'primary', disabled: S.busy, on: { click: cross } }, S.busy ? 'Working…' : 'Quote and cross'),
@@ -354,6 +401,14 @@ function draw() {
     SRC.well ? [el('h3', {}, 'PAI → USDC'),
       el('div', { class: 'form' }, el('label', {}, 'Amount ', el('input', { id: 'ramt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
         el('button', { disabled: S.busy || S.paiBal === 0n, on: { click: redeem } }, 'Redeem'), el('span', { class: 'muted' }, ' 1 PAI = 1 USDC from the CreditWell'))] : null,
+    el('h3', {}, `Send on ${SRC.name}`),
+    sendAssets().length ? el('div', { class: 'form' },
+      el('label', {}, 'Asset ', el('select', { id: 'sasset' }, sendAssets().map((a) => el('option', { value: a.key }, `${a.label} (${formatUnits(a.bal, a.decimals)})`)))),
+      el('label', {}, 'Amount ', el('input', { id: 'samt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
+      el('label', {}, 'To ', el('input', { id: 'sto', placeholder: '0x…', size: 36 })),
+      el('button', { disabled: S.busy, on: { click: sendAsset } }, 'Send'),
+      el('p', { class: 'muted' }, hed ? 'A plain hPAI transfer on Hedera: the recipient needs hPAI associated or a free auto-association slot.' : 'A plain token transfer on Base, one wallet prompt, checked with eth_call first. To move value to the other chain, use Cross above.'))
+      : el('p', { class: 'muted' }, 'Nothing to send here yet.'),
     el('h3', {}, 'Your recent crossings'),
     S.mine.length ? el('table', {}, el('thead', {}, el('tr', {}, ['Crossing', 'To', 'Chain', 'Amount', 'Tx'].map((h) => el('th', {}, h)))),
       el('tbody', {}, S.mine.map((x) => el('tr', {}, el('td', { class: 'mono', title: x.id }, el('a', { href: '#', on: { click: (e) => { e.preventDefault(); $('xlookup').value = x.id; lookup(x.id, $('xlookupOut')).catch((er) => log(explain(er), 'e')); } } }, short(x.id))), el('td', { class: 'mono' }, short(x.to)),

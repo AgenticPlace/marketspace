@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).
-Last checked: **2026-12-04 05:37 UTC**. All entries agree with the chain.
+Last checked: **2026-12-04 06:13 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 

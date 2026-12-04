@@ -62,6 +62,7 @@ Every document in the repo, with one line on what it is for. Start with the firs
 | Doc | What it is |
 |---|---|
 | [bridge/DESIGN.md](../bridge/DESIGN.md) | The bridge and the PAI / hPAI / gPAI / xPAI naming |
+| [bridge/drawbridge/TECHNICAL.md](../bridge/drawbridge/TECHNICAL.md) | **Full technical reference**: contracts, messages, state machine, toll and moat, drawbridge DOWN/UP, limits and roles, the page, agent transfers, deploy, tests |
 | [bridge/drawbridge/README.md](../bridge/drawbridge/README.md) | DrawbridgeV2 and its contracts |
 | [bridge/drawbridge/FINDINGS.md](../bridge/drawbridge/FINDINGS.md) | Findings from testing and attacking it |
 | [bloxchain/DESIGN.md](../bloxchain/DESIGN.md) | agent-8004's governed account on Bloxchain: roles, the eight steps (1–6 done), demos, rehearsal |

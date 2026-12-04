@@ -208,6 +208,11 @@ Open:
 - [x] Drawbridge hardened for a hostile environment (C, 2026-12-04, on the operator's request): per-lane value limits both ways (default-deny; inbound over the limit bounces and refunds), a guardian that can only brake, loosening only after the lane delay, enforced minimum destination gas; deploy script sets them. 65/65 (`test/logs/2026-12-04/drawbridge-hardening.log`), FINDINGS 27
 - [ ] Pin the LayerZero libraries and verifier (ULN) config per pathway in the deploy, instead of inheriting defaults; ≥2 DVNs on mainnet (Hedera testnet has one) (C)
 - [x] Bridge owner decided: the HITL governed account (OP, 2026-12-04). The deploy hands over after configuring; on Base Sepolia the account lands at the Sepolia address `0x2B18…cBa2` (mint fits the 2^24 tx cap). Rehearsed on a fork, FINDINGS 28
+- [x] Drawbridge DOWN/UP as a computed state: `gate(eid)`, `ackCapacity(eid)`, `ackFee(eid)`; a crossing is DOWN only when the far moat can pay the return message; page and signer refuse while UP; deploy seeds the moat (C, 2026-12-04, FINDINGS 29, `test/logs/2026-12-04/drawbridge-moat-gate.log`)
+- [x] Client asset transfer on the Drawbridge page: Send PAI/USDC on Base, hPAI on Hedera (C, 2026-12-04)
+- [x] Programmable transfers for agents: `agent/src/transfer.ts` + signerd `POST /transfer` (send, cross both ways, redeem; closed payee list, caps, drawbridge check), rehearsed against the deployed contracts on a fork (C, 2026-12-04, `test/logs/2026-12-04/drawbridge-transfers-fork.log`)
+- [x] Full technical reference `bridge/drawbridge/TECHNICAL.md` (C, 2026-12-04)
+- [ ] Carry the return fare with each crossing and enforce the far moat on chain (piggybacked capacity), TECHNICAL.md §5 (C)
 - [x] Drawbridge page crosses from Hedera too ("From" picker, `?from=hedera`; hPAI burned by raise, fees in HBAR with the tinybar ×1e10 conversion) (C, 2026-12-04)
 - [x] Guardian = bankon.eth on every chain; Hedera owner = bankon.eth (OP, 2026-12-04); deploy allows a wallet owner only with `BRIDGE_OWNER_IS_EOA=1`
 - [ ] 🔒 Set up the governed account on Base Sepolia (Sepolia steps 2–8 with the Drawbridge whitelisted), then deploy with `BRIDGE_OWNER` (OP + C, needs B2)

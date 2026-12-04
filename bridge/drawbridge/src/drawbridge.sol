@@ -13,6 +13,7 @@ interface IPAImBridge {
 }
 
 interface ITroll {
+    function moat() external view returns (uint256);
     function collect(address payer, uint256 callFee) external payable returns (uint256);
     function fundAck(bytes32 crossingId, uint256 fee) external;
 }
@@ -218,6 +219,49 @@ contract DrawbridgeV2 is OApp, OAppOptionsType3 {
         l.used = uint128(u);
         l.at = uint64(block.timestamp);
         return true;
+    }
+
+    // ── drawbridge DOWN / UP: the bridge's state as a computed view (2026-12-04, FINDINGS.md 29) ──────────────
+    // A crossing completes only when the DESTINATION sends a return message (CONFIRM or BOUNCE), paid from the
+    // destination's moat (Troll.fundAck reverts "TROLL/moat-dry"). So a lane is truly DOWN, carrying value end to end,
+    // only when governance has it open, the value window has room, and the moat can pay the trip back. Read
+    // `gate(dst)` on the source and `ackCapacity(src)` on the destination; both must be green. Nothing here moves
+    // value: when the moat is dry the funds are not lost (LayerZero keeps the message for retry once the moat is
+    // refilled), but the crossing waits, so clients and agents check before they raise.
+    bytes32 public constant GATE_DOWN = "DOWN";
+    bytes32 public constant GATE_NO_LANE = "UP:NO_LANE";
+    bytes32 public constant GATE_FROZEN = "UP:FROZEN";
+    bytes32 public constant GATE_NO_LIMIT = "UP:NO_LIMIT"; // default-deny: no value window set
+    bytes32 public constant GATE_WINDOW_FULL = "UP:WINDOW_FULL"; // the window is spent; it refills linearly
+    bytes32 public constant GATE_MOAT_DRY = "UP:MOAT_DRY"; // this side could not pay a return message to `eid`
+
+    /// @notice The LayerZero fee, in this chain's native unit, for one return message (CONFIRM/BOUNCE) to `eid`.
+    function ackFee(uint32 eid) public view returns (uint256) {
+        return _lzFee(eid, abi.encode(MSG_CONFIRM, bytes32(0)), _defaultAckOptions());
+    }
+
+    /// @notice How many return messages to `eid` this side's moat can pay right now (0 while the lane is not active).
+    function ackCapacity(uint32 eid) public view returns (uint256) {
+        if (!lanes[eid].active) return 0;
+        uint256 f = ackFee(eid);
+        return f == 0 ? type(uint256).max : troll.moat() / f;
+    }
+
+    /// @notice This side's half of the drawbridge for the lane to `eid`: DOWN, or UP with the reason. The lane to `eid`
+    ///         also carries crossings from `eid` to here, which this moat must answer, so a dry moat raises it too.
+    function gate(uint32 eid) external view returns (bool down, bytes32 reason, uint256 canSend, uint256 returnFares) {
+        Lane memory l = lanes[eid];
+        // the peer is set at activation, and quoting a return message needs it: before that there is no fare to quote
+        if (!l.active) return (false, GATE_NO_LANE, 0, 0);
+        returnFares = ackCapacity(eid);
+        if (l.frozen) return (false, GATE_FROZEN, 0, returnFares);
+        Limit storage o = outLimits[eid];
+        if (o.limit == 0) return (false, GATE_NO_LIMIT, 0, returnFares);
+        uint256 used = _decayed(o);
+        canSend = o.limit > used ? o.limit - used : 0;
+        if (canSend < 1e12) return (false, GATE_WINDOW_FULL, canSend, returnFares);
+        if (returnFares == 0) return (false, GATE_MOAT_DRY, canSend, returnFares);
+        return (true, GATE_DOWN, canSend, returnFares);
     }
 
     function laneCount() external view returns (uint256) {

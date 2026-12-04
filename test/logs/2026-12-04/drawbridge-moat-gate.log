@@ -1,0 +1,47 @@
+2026-12-04 Drawbridge DOWN/UP: the moat as the bridge's integrity condition (FINDINGS.md 29)
+
+1. Bridge suites, one file at a time:
+   == test/DrawbridgeV2.hardening.t.sol
+   Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 1.56s (1.62s CPU time)
+   == test/DrawbridgeV2.lanes.t.sol
+   Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 25.81ms (20.05ms CPU time)
+   == test/DrawbridgeV2.lz.t.sol
+   Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 28.65ms (52.70ms CPU time)
+   == test/DrawbridgeV2.hostile.t.sol
+   Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 25.01ms (47.90ms CPU time)
+   == test/DrawbridgeV2.closure.t.sol
+   Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.13s (2.16s CPU time)
+   == test/CreditWell.t.sol
+   Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 1.78s (1.79s CPU time)
+   == test/Troll.t.sol
+   Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 203.54ms (203.25ms CPU time)
+   == test/HPAI.t.sol
+   Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 95.22s (95.24s CPU time)
+   then the inactive-lane fix: hardening 10/10 again. Total 67/67. DrawbridgeV2 runtime: 16,858 B before the fix (limit 24,576)
+
+2. Fresh Base Sepolia fork (8556), real deploy script (moat seeded 0.005 ETH), gate(40285) read on chain:
+   proposed:                down=false reason=UP:NO_LANE fares=0   (first run: gate() reverted NoPeer here -> fixed, test added)
+   active + seeded:         down=true  reason=DOWN       fares=43  (ackFee 113,736,257,319,719 wei)
+   moat drained (fork only, anvil_setStorageAt slot 0): down=false reason=UP:MOAT_DRY fares=0
+   moat restored:           down=true  reason=DOWN       fares=43
+
+3. Page, headless Brave on that fork:
+   == moat seeded:
+   Drawbridge → Hedera testnet
+   DOWN · return fares: here 43, there n/a
+   Drawbridge → 0G Galileo
+   UP UP:NO_LANE · return fares: here 0, there n/a
+   To chain
+   Hedera testnet (eid 40285) as hPAI · 1000 PAI can cross now · drawbridge DOWN
+   == moat drained:
+   Drawbridge → Hedera testnet
+   UP UP:MOAT_DRY · return fares: here 0, there n/a
+   Drawbridge → 0G Galileo
+   UP UP:NO_LANE · return fares: here 0, there n/a
+   To chain
+   Hedera testnet (eid 40285) as hPAI · 1000 PAI can cross now · drawbridge UP
+   == log after trying to cross:
+   23:12:32 the drawbridge to Hedera testnet is up: UP:MOAT_DRY. Nothing was sent.
+   23:12:32 recipient: your own address
+   ERRORS: none
+   the test wallet's USDC unchanged (3,000,000): nothing was spent while the drawbridge was up

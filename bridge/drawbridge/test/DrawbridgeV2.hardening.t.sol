@@ -46,6 +46,10 @@ contract DrawbridgeV2HardeningTest is TestHelperOz5 {
     }
 
     function _wire(uint64 delay, bool limits) internal {
+        _wire(delay, limits, true);
+    }
+
+    function _wire(uint64 delay, bool limits, bool fundMoats) internal {
         a = _deploySide(A, delay);
         b = _deploySide(B, delay);
         a.db.proposeLane(B, bytes32(uint256(uint160(address(b.db)))));
@@ -60,6 +64,7 @@ contract DrawbridgeV2HardeningTest is TestHelperOz5 {
         vm.prank(address(a.troll));
         a.pai.mint(alice, 1_000 ether);
         vm.deal(alice, 10 ether);
+        if (!fundMoats) return;
         (bool ok1,) = payable(address(a.troll)).call{value: 1 ether}("");
         (bool ok2,) = payable(address(b.troll)).call{value: 1 ether}("");
         assertTrue(ok1 && ok2);
@@ -212,5 +217,87 @@ contract DrawbridgeV2HardeningTest is TestHelperOz5 {
         }
         assertEq(a.db.inFlight(), 0, "something stuck in flight");
         assertLe(b.pai.totalSupply(), inLimit, "minted over the inbound limit");
+    }
+
+    // ── drawbridge DOWN / UP (FINDINGS.md 29) ─────────────────────────────────────────────────────────────────
+    function _gate(DrawbridgeV2 db, uint32 eid) internal view returns (bool down, bytes32 reason) {
+        (down, reason,,) = db.gate(eid);
+    }
+
+    function test_gate_readsEveryReasonTheBridgeIsUp() public {
+        // a proposed, not yet active lane: UP, and no revert (the peer is set only at activation)
+        a = _deploySide(A, 1 days);
+        a.db.proposeLane(B, bytes32(uint256(1)));
+        (bool down, bytes32 why) = _gate(a.db, B);
+        assertEq(why, a.db.GATE_NO_LANE());
+        assertEq(a.db.ackCapacity(B), 0);
+        _wire(1 days, false, true);
+        (down, why) = _gate(a.db, 77);
+        assertEq(why, a.db.GATE_NO_LANE());
+        (down, why) = _gate(a.db, B);
+        assertFalse(down);
+        assertEq(why, a.db.GATE_NO_LIMIT(), "an active lane without a value window is UP (default-deny)");
+        a.db.setLimits(B, 100 ether, MAX, 1 days); // lane already active: looser waits
+        vm.warp(block.timestamp + 1 days);
+        a.db.applyLimits(B);
+        b.db.setLimits(A, MAX, MAX, 1 days);
+        (down, why) = _gate(a.db, B);
+        assertTrue(down);
+        assertEq(why, a.db.GATE_DOWN());
+        _raise(100 ether);
+        (down, why) = _gate(a.db, B);
+        assertEq(why, a.db.GATE_WINDOW_FULL(), "a spent window raises the bridge until it refills");
+        vm.warp(block.timestamp + 6 hours);
+        (down, why) = _gate(a.db, B);
+        assertTrue(down, "and it lowers itself as the window refills");
+        a.db.freezeLane(B);
+        (down, why) = _gate(a.db, B);
+        assertEq(why, a.db.GATE_FROZEN());
+    }
+
+    function test_moat_dryFarSide_crossingWaits_valueSafe_thenCompletesWhenRefilled() public {
+        _wire(0, true, false); // no donations: B's moat starts at 0
+        (bool down, bytes32 why) = _gate(b.db, A);
+        assertEq(why, b.db.GATE_MOAT_DRY(), "B cannot pay a return message to A: B's half of the drawbridge is UP");
+        assertEq(b.db.ackCapacity(A), 0);
+        assertGt(b.db.ackFee(A), 0);
+        (down,) = _gate(a.db, B);
+        assertFalse(down, "A's moat is dry too until a toll lands");
+        // a client that ignores the gate still raises; the value is burned on A and in flight
+        bytes32 id = _raise(10 ether);
+        vm.expectRevert(); // B's lzReceive cannot pay the CONFIRM: the whole delivery reverts and stays queued
+        this.deliver(B, address(b.db));
+        assertEq(b.pai.totalSupply(), 0, "nothing minted while the return trip can't be paid");
+        assertEq(a.db.inFlight(), 10 ether, "the value is in flight, not lost");
+        _conservedFrom(1_000 ether);
+        // refill B's moat (anyone may: donations only deepen it) -> the drawbridge lowers and the crossing finishes
+        (bool ok,) = payable(address(b.troll)).call{value: 1 ether}("");
+        assertTrue(ok);
+        (down, why) = _gate(b.db, A);
+        assertTrue(down);
+        assertGt(b.db.ackCapacity(A), 0);
+        verifyPackets(B, addressToBytes32(address(b.db)));
+        verifyPackets(A, addressToBytes32(address(a.db)));
+        assertEq(b.pai.balanceOf(bob), 10 ether);
+        assertEq(a.db.inFlight(), 0);
+        assertEq(uint8(_gateOf(a.db, id)), 0, "closed");
+        _conservedFrom(1_000 ether);
+    }
+
+    function deliver(uint32 eid, address dst) external {
+        verifyPackets(eid, addressToBytes32(dst));
+    }
+
+    function _gateOf(DrawbridgeV2 db, bytes32 id) internal view returns (uint8 g) {
+        (,,,,, g) = _crossing(db, id);
+    }
+
+    function _crossing(DrawbridgeV2 db, bytes32 id) internal view returns (address, address, uint32, uint128, uint64, uint8) {
+        (address f, address t, uint32 e, uint128 m, uint64 o, DrawbridgeV2.Gate g) = db.crossings(id);
+        return (f, t, e, m, o, uint8(g));
+    }
+
+    function _conservedFrom(uint256 total) internal view {
+        assertEq(a.pai.totalSupply() + b.pai.totalSupply() + a.db.inFlight(), total, "value not conserved");
     }
 }

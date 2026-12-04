@@ -204,3 +204,5 @@ Each one found a problem. The fix is in the commit named, and the suite now pass
 | `2026-12-04/drawbridge-hardening.log` | DrawbridgeV2 hardening: per-lane limits both ways (default-deny, inbound bounce), guardian, delayed loosening, enforced gas; every bridge suite; live verifier config | 65/65; runtime 15,712 B |
 | `2026-12-04/drawbridge-hitl-owner-fork.log` | Bridge deployed and handed to the HITL account on a Base Sepolia fork; the account's mint fits Base's 2^24 gas cap; page crosses from Hedera | owner + delegate = 0x2B18…cBa2; deployer refused |
 | `2026-12-04/cctp-usdc-sepolia-to-base.log` | Circle CCTP V2: 10 USDC Sepolia → Base Sepolia for agent-8004 (approve, burn, attest, mint) | 9.999 USDC on Base Sepolia; fee 0.001 |
+| `2026-12-04/drawbridge-transfers-fork.log` | Page Send box (USDC, PAI) and the agent's programmable send / cross / redeem against the deployed contracts on a fork | all succeed; stranger and overdraft refused |
+| `2026-12-04/drawbridge-moat-gate.log` | Drawbridge DOWN/UP: gate reasons on chain, moat drained and restored, page refuses to cross while UP | 67/67 bridge tests; transfer 6/6 |

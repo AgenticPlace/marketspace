@@ -1,0 +1,18 @@
+2026-12-04 Client asset transfer (page) and programmable transfers for agents, on anvil forks of Base Sepolia (ports 8555), real deploy script and LayerZero endpoint
+
+A. Page (www/drawbridge.html, "Send on Base Sepolia"), headless Brave, a test wallet with 3 USDC (fork only)
+   send 1.25 USDC -> 0x…bEEF   confirmed block 67207089 (0x5375…09aa)
+   send 0.5 PAI   -> 0x…bEEF   confirmed block 67207090 (0xa0b1…f794)   (PAI from CreditWell.deposit of 1 USDC)
+   send 99 PAI                  refused before the wallet: "not enough PAI: have 0.5"
+   console errors: none
+
+B. Agent: src/transfer.ts intents built, inspected, then sent as agent-8004 (impersonated) by src/tools/transfer-fork.ts
+   send   success gas 33971
+   cross  success gas 410440 crossing 0xb5a12c51a5f8bb5483d4f21b4700dabd90a986608343cd6907a765d9da214b86
+   redeem success gas 61158
+   stranger refused: transfer guard: 0x000000000000000000000000000000000000dEaD is not the agent and not on policy.transfer.payees
+   first run: the crossing reverted DB/lane-closed (lane proposed, not yet activated) = correct; after activateLane it passed.
+   a redeem with too little PAI reverted on chain (arithmetic underflow in the burn): signerd now checks the balance first
+   and refuses with the reason (src/signerd.ts /transfer).
+
+C. Unit tests: agent/test/transfer.test.ts 6/6; all agent tests 87 pass, 0 fail (npm test)

@@ -1,5 +1,7 @@
 # Drawbridge — PYTHAI / BANKON pegged-asset & multichain gateway
 
+**Full technical reference: [TECHNICAL.md](TECHNICAL.md)** (contracts, messages, state machine, toll and moat, drawbridge DOWN/UP, limits and roles, client page, agent transfers, deploy runbook, tests).
+
 Production Solidity for a USD-measurement token (**PAI**), a permissionless MakerDAO-style
 CAD-denominated CDP (**FOUR BUCKS**), and a same-address multichain PAI↔USDC gateway guarded
 by a golden-ratio tollkeeper (**Troll**), a royalty module (**RoyalT**), and a two-phase
