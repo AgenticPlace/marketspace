@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="ap.css">
 </head>
 <body>
+<script src="ap-shell.js" data-root="" data-page="diagnostics"></script>
 <header class="top"><div class="wrap">
-  <div class="crumb"><span><a href="index.html">AgenticPlace marketspace</a> · <a href="registry.html">Registry</a> · <a href="drawbridge/">Drawbridge</a> · Unichain ↔ Ethereum · <a href="hitl.html">HITL</a> · <a href="roadmap.html">Roadmap</a></span><div id="ap-login"></div></div>
   <h1>Unichain ↔ Ethereum, testnet</h1>
   <p class="sub">This is Unichain's canonical OP Stack bridge between Ethereum Sepolia and Unichain Sepolia:</p>
   <ul class="sub">
@@ -34,7 +34,7 @@
   <section class="card wide"><h2>Activity</h2><pre id="log"></pre></section>
 </div>
 </main>
-<footer class="foot wrap">Contracts are taken from viem's <code>unichainSepolia</code> chain definition and checked on chain. Status comes from <code>viem/op-stack</code>: <code>getL2TransactionHashes</code>, <code>getWithdrawalStatus</code> and <code>getTimeToProve</code>. The same logic runs as a CLI: <code>agent/src/tools/unichain-status.ts</code>. New work for ETHGlobal Agentic Markets 2026.</footer>
+<p class="wrap muted" style="font-size:.88rem;margin-top:1.5rem">Contracts are taken from viem's <code>unichainSepolia</code> chain definition and checked on chain. Status comes from <code>viem/op-stack</code>: <code>getL2TransactionHashes</code>, <code>getWithdrawalStatus</code> and <code>getTimeToProve</code>. The same logic runs as a CLI: <code>agent/src/tools/unichain-status.ts</code>. New work for ETHGlobal Agentic Markets 2026.</p>
 <script src="ap-login.js"></script>
 <script type="module" src="unichain.js"></script>
 </body>

@@ -3,68 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drawbridge · the bridge, Base ↔ Hedera ↔ 0G · AgenticPlace</title>
-<link rel="stylesheet" href="ap.css">
-<meta name="generator" content="ap.css and ap-login.js here are copies made by docs/review/build.py from www/; edit those">
-<style>.form{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.form label{display:flex;gap:.4rem;align-items:center}.form input,.form select{font:inherit;padding:.3rem .4rem}#xlog div{margin:.15rem 0}#xlog .e{color:#c0392b}#xlog .o{color:#1e8449}
-.swapwrap{display:flex;justify-content:center}.swapcard{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:.35rem}
-.swapcard .pane{border:1px solid var(--line,#d0d7de);border-radius:16px;padding:.8rem 1rem;background:rgba(127,127,127,.06)}
-.swapcard .row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.2rem 0}
-.swapcard .amt{font-size:1.9rem;border:0;background:transparent;color:inherit;width:100%;min-width:0;padding:0;outline:none}
-.swapcard .recv{opacity:.85}.swapcard .tok{font-weight:600;padding:.25rem .7rem;border-radius:999px;border:1px solid var(--line,#d0d7de);white-space:nowrap}
-.swapcard select.chain{font:inherit;font-weight:600;border-radius:999px;padding:.25rem .6rem}
-.swapcard input.to{width:100%;font:inherit;padding:.35rem .5rem;border-radius:8px;border:1px solid var(--line,#d0d7de);background:transparent;color:inherit}
-.swapcard .flip{align-self:center;margin:-.9rem 0;z-index:1;width:2.2rem;height:2.2rem;border-radius:10px;border:3px solid var(--bg,#fff);font-size:1.1rem;cursor:pointer}
-.swapcard .go{width:100%;padding:.85rem;font-size:1.05rem;border-radius:14px;cursor:pointer}.swapcard .go:disabled{opacity:.55;cursor:not-allowed}
-.swapcard .small{font-size:.82rem}.swapcard button.link,button.link{background:none;border:0;color:var(--acc,#2f5bd3);cursor:pointer;padding:0;font:inherit}
-.swapkv{font-size:.88rem;margin:.3rem .2rem}.swapkv .ok{color:#1e8449}.swapkv .bad{color:#c0392b}
-#track .trk-head{font-weight:600;margin:.6rem 0 .2rem}#track ol.trk{list-style:none;padding:0;margin:0}#track li{display:flex;gap:.55rem;margin:.35rem 0;font-size:.9rem}
-#track .ico{width:1.1rem;text-align:center}#track .s-ok .ico{color:#1e8449}#track .s-err .ico{color:#c0392b}#track .s-run .ico{animation:spin 1.2s linear infinite;display:inline-block}#track .s-wait{opacity:.6}.speed{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.2rem 0 .5rem}.speed button{padding:.2rem .65rem;font-size:.82rem}.speed>div{flex-basis:100%}#track .cost{color:#5d6d7e;font-size:.8rem;margin-top:.15rem}#track .trk-total{margin-top:.5rem;padding:.5rem .6rem;border-top:1px solid rgba(127,127,127,.3);font-size:.88rem}#gov-handoff ol.trk{list-style:none;padding:0}#gov-handoff li{margin:.35rem 0}#gov-handoff .s-wait{opacity:.75}.gs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem;margin-bottom:.8rem}.gs-card{border:1px solid rgba(127,127,127,.3);border-radius:8px;padding:.6rem .8rem}.gs-card h3{margin:.1rem 0 .4rem}#gasstation table{font-size:.82rem}#gasstation .small{font-size:.8rem;margin:.3rem 0 0}.ok{color:#1e8449}.warn{color:#b9770e}.bad{color:#c0392b}
-@keyframes spin{to{transform:rotate(360deg)}}</style>
+<title>Drawbridge · move PAI between Base and Hedera · AgenticPlace</title>
+<link rel="stylesheet" href="../ap.css">
 </head>
 <body>
+<script src="../ap-shell.js" data-root="../" data-page="bridge"></script>
 <header class="top"><div class="wrap">
-  <div class="crumb"><span><a href="../index.html">AgenticPlace marketspace</a> · <a href="../registry.html">Registry</a> · <b>Drawbridge</b> (<a href="faq.html">FAQ</a> · <a href="technical.html">Technical</a>) · <a href="../hitl.html">HITL</a> · <a href="../register.html">Register</a> · <a href="../roadmap.html">Roadmap</a></span><div id="ap-login"></div></div>
   <h1>Drawbridge</h1>
-  <p class="sub">DrawbridgeV2 is a LayerZero V2 app, deployed at the same address on every chain. It has three lanes:</p>
-  <ul class="sub">
-    <li>the agent's Base revenue (USDC) crosses to Hedera, where it lands as hbarPAI and is swapped to HBAR;</li>
-    <li>the reverse lane carries refunds and rebalancing;</li>
-    <li>a value-free lane to 0G, to keep the iNFT in step with its THOT commitments on Hedera, is proposed and not deployed yet.</li>
-  </ul>
-  <p class="sub">Each crossing is a record that is opened, then closed. Every one is booked on the agent's HCS ledger.</p>
-  <p class="sub">New here? <a href="faq.html">Bridge FAQ</a> · the full <a href="technical.html">technical reference</a> (contracts, messages, the moat and drawbridge DOWN/UP, limits, deploy, tests).</p>
+  <p class="sub">Move PAI between Base and Hedera. One PAI is always one USDC: you can turn it back into USDC on Base at any time. This is on testnets, so the money is test money.</p>
 </div></header>
 <main class="wrap">
-<div class="grid">
-  <section class="card wide"><h2>Bridge</h2><div id="swap" class="swapwrap"></div>
-    <p class="muted" style="font-size:.85rem;text-align:center">Burn on one chain, mint on the other, 1:1. PAI is the unit, 1 PAI = 1 USDC; basePAI and hbarPAI are its forms on Base and Hedera (on-chain symbols <code>PAI</code> and <code>hPAI</code> on these testnet deploys). The tracker below the button follows your crossing on both chains until it closes. <a href="faq.html">How it works</a> · <a href="technical.html">technical reference</a> · <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json">deployment record</a></p></section>
-  <section class="card wide" id="gas"><h2>gas.station</h2>
-    <p class="muted" style="font-size:.85rem">Gas on the live chains changes, so the bridge adapts. Read live every 15 s from each chain and its explorer (<a href="https://base-sepolia.blockscout.com/gas-tracker" target="_blank" rel="noopener">Blockscout gas tracker</a> for Base, the Hedera mirror node and <a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">HashScan</a> for Hedera): gas price, traffic, block time, what deliveries really use against the delivery gas the bridge enforces, and what a crossing costs now. When deliveries outgrow the enforced minimum, the Bridge card adds the difference to your crossing automatically and this panel tells the owner the new minimum to set. <a href="technical.html#gas-station">How it adapts</a>.</p>
-    <div id="gasstation" class="muted">Reading…</div></section>
-  <section class="card wide"><h2>Governance and handoff</h2>
-    <p class="muted" style="font-size:.85rem">Who controls the bridge on each chain, read live. The owner sets the rules (lanes, limits, minimum gas; loosening waits a delay) but can't mint, move funds, change an active lane's peer, or withdraw the moat. The guardian can only brake. On Base the decided owner is a human-in-the-loop governed account: every rule change is requested, time-locked, and approved by bankon.eth. <a href="technical.html#13-governance-the-hitl-governed-account-and-the-handoff">How the handoff works</a>.</p>
-    <div id="gov-roles" class="muted">Reading…</div>
-    <h3>Handoff to the governed account (Base Sepolia)</h3><div id="gov-handoff"></div>
-    <h3>Events</h3><p class="muted" style="font-size:.85rem">Every governance change and crossing, decoded from the chain (Blockscout for Base, the Hedera mirror node for Hedera), newest first.</p><div id="gov-events" class="muted">Reading…</div></section>
-  <section class="card wide"><h2>Lanes</h2><div id="lanes"></div></section>
-  <section class="card"><h2>Contracts, checked live</h2><table id="status"><thead><tr><th>Chain</th><th>LZ endpoint</th><th>DrawbridgeV2</th><th>CreditWell</th></tr></thead><tbody></tbody></table>
-    <p class="muted" style="font-size:.85rem">Deployed 2026-12-04 at the Create3d addresses, the same on both chains. Source verified (Sourcify exact match, creation and runtime): Base <a href="https://repo.sourcify.dev/84532/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">DrawbridgeV2</a> · <a href="https://repo.sourcify.dev/84532/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d" target="_blank" rel="noopener">CreditWell</a> · <a href="https://repo.sourcify.dev/84532/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">basePAI</a>; Hedera <a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">DrawbridgeV2</a> · <a href="https://hashscan.io/testnet/contract/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">HPAI</a> · <a href="https://hashscan.io/testnet/token/0.0.11725983" target="_blank" rel="noopener">hbarPAI 0.0.11725983</a>. Every deploy transaction: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json">deployments/testnet.json</a>.</p></section>
-  <section class="card"><h2>The agent's limits</h2><dl class="kv" id="caps"></dl>
-    <p class="muted" style="font-size:.85rem">These limits are enforced by the agent's signer (<code>agent/policy.json</code>, <code>src/bridge.ts</code>), never by the language model. The contracts are deployed; the agent's own bridging stays off until the operator enables it in the policy.</p></section>
-  <section class="card wide"><h2>Crossings</h2><div id="crossings" class="muted">Loading…</div></section>
-  <section class="card wide"><h2>Your account</h2><div id="mine" class="muted">Loading…</div>
-    <h3>Activity</h3><div id="xlog" class="mono" style="font-size:.85rem"></div></section>
-  <section class="card wide"><h2>Find a crossing</h2>
-    <div class="form"><input id="xlookup" placeholder="crossing id, 0x + 64 hex" size="70"> <button id="xlookupBtn">Look up</button></div>
-    <div id="xlookupOut" class="muted" style="margin-top:.6rem">An open crossing shows its sender, recipient, amount and age. A settled one has no record (it is deleted on close). After 30 days an open crossing can be reclaimed here.</div></section>
+<div class="bridge">
+  <div>
+    <div id="swap"><p class="muted">Loading the bridge…</p></div>
+    <p class="muted small" style="max-width:480px;margin:.8rem .3rem 0">
+      Every step is checked with a dry run before your wallet asks. If the other side cannot accept a crossing, it bounces and your PAI comes back.
+      <a href="faq.html">How it works</a> · <a href="../diagnostics/index.html">Bridge status</a>
+    </p>
+  </div>
+  <div class="aside">
+    <section><h2>Your account</h2><div id="mine" class="muted">Loading…</div></section>
+    <section><h2>Find a crossing</h2>
+      <div class="form"><input id="xlookup" placeholder="Crossing id: 0x and 64 characters" aria-label="Crossing id" style="flex:1;min-width:14rem"> <button id="xlookupBtn">Look up</button></div>
+      <div id="xlookupOut" class="muted small" style="margin-top:.6rem">An open crossing shows its sender, recipient, amount and age. A finished one has no record left: it is deleted when it closes. After 30 days an open crossing can be reclaimed here.</div>
+    </section>
+    <details><summary>Details: everything this page did</summary><div><div id="xlog" class="mono"></div></div></details>
+  </div>
 </div>
 </main>
-<footer class="foot wrap"><a href="faq.html">Bridge FAQ</a> · <a href="technical.html">Technical reference</a> · Design: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/DESIGN.md">bridge/DESIGN.md</a>. Endpoints and eids were read from each chain with <code>eid()</code>. 0G uses eid 40428, not 40419. New work for ETHGlobal Agentic Markets 2026.</footer>
-<script src="ap-login.js"></script>
-<script src="drawbridge.js"></script>
+<script src="../ap-login.js"></script>
 <script type="module" src="drawbridge-cross.js"></script>
-<script src="governance.js"></script>
-<script type="module" src="gasstation.js"></script>
 </body>
 </html>

@@ -1,10 +1,9 @@
-/* drawbridge.js: the Bridge page (www/drawbridge.html). New work, 2026-12-03. Zero dependencies.
- *
- * Reads live: eth_getCode on each chain's LayerZero EndpointV2, DrawbridgeV2 and CreditWell (bridge/DESIGN.md §2,
- * markets/config.json bridges[], agent/policy.json bridge._predicted); once DrawbridgeV2 has code, its crossing events
- * over the recent blocks (topics as markets/app.js: GateOpened / GateClosed / Slammed / ReclaimRequested); and the
- * agent's HCS ledger lines of kind "bridge" (agent/src/tools/bridge.ts). The caps are agent/policy.json's.
- * No transaction is offered until the contracts exist.
+/* drawbridge.js: read-only status panels of the bridge, each drawn only if its element is on the page. Zero dependencies.
+ *   #lanes, #status, #crossings  on Diagnostics (www/diagnostics/): the lanes, eth_getCode on each chain's LayerZero
+ *                                EndpointV2, DrawbridgeV2 and CreditWell, the crossing events of the last 2,000 blocks,
+ *                                and the agent's HCS ledger lines of kind "bridge".
+ *   #caps                        on OVERLORD (www/overlord/): the agent's own limits, from agent/policy.json.
+ * The Bridge page itself (www/drawbridge/index.html) is drawn by drawbridge-cross.js.
  */
 (function () {
   'use strict';
@@ -17,7 +16,7 @@
   var LANES = [
     ['Base Sepolia · 40245', 'Hedera · 40285', 'USDC → PAI → hbarPAI, then SaucerSwap to HBAR', 'the agent\'s Base x402 revenue, home as HBAR'],
     ['Hedera · 40285', 'Base Sepolia · 40245', 'the reverse adapter', 'refunds and rebalancing'],
-    ['0G Galileo · 40428', 'Hedera · 40285', 'message only (amount 0)', 'the iNFT on 0G and its THOT commitments on Hedera stay in sync'],
+    ['0G Galileo · 40428', 'Hedera · 40285', 'message only (amount 0)', 'proposed, not deployed: the iNFT on 0G and its THOT commitments on Hedera kept in sync'],
   ];
   var CAPS = { 'Crossing starts at': '5 USDC on Base', 'Smallest crossing': '1 USDC', 'Largest crossing': '20 USDC', 'Per day': '50 USDC', 'LayerZero fee cap': '0.02 ETH', 'Destination': 'eid 40285 (Hedera), the agent\'s account', 'Status': 'off (policy.json bridge.enabled = false)' };
   var TOPIC = {
@@ -44,21 +43,23 @@
   var code = function (c, a) { return rpc(c.rpc, 'eth_getCode', [a, 'latest']).then(function (x) { return x && x !== '0x' ? (x.length - 2) / 2 : 0; }, function () { return -1; }); };
   var cell = function (n, c, a) { return n > 0 ? el('a', { href: c.explorer + a, target: '_blank', rel: 'noopener', class: 'ok' }, 'live · ' + n + ' B') : n === 0 ? el('span', { class: 'muted' }, 'not deployed') : el('span', { class: 'bad' }, 'RPC did not answer'); };
 
-  LANES.forEach(function (l) {
+  // each panel is optional: Diagnostics shows lanes, contracts and crossings; OVERLORD shows the agent's limits
+  if ($('lanes')) LANES.forEach(function (l) {
     $('lanes').append(el('div', { class: 'lane' }, el('span', { class: 'node' }, l[0]), el('span', { class: 'arrow' }, '→'), el('span', { class: 'node' }, l[1]), el('span', { class: 'muted' }, ' ' + l[2] + ' · ' + l[3])));
   });
-  Object.keys(CAPS).forEach(function (k) { $('caps').append(el('dt', {}, k), el('dd', {}, CAPS[k])); });
+  if ($('caps')) Object.keys(CAPS).forEach(function (k) { $('caps').append(el('dt', {}, k), el('dd', {}, CAPS[k])); });
 
   var live = [];
-  Promise.all(CHAINS.map(function (c) {
+  if ($('status') || $('crossings')) Promise.all(CHAINS.map(function (c) {
     return Promise.all([code(c, c.endpoint), code(c, DRAW), c.well ? code(c, WELL) : Promise.resolve(null)]).then(function (r) {
       c.row = (el('tr', {}, el('td', {}, c.name + ' (' + c.eid + ')'), el('td', {}, cell(r[0], c, c.endpoint)), el('td', {}, cell(r[1], c, DRAW)), el('td', {}, c.well ? cell(r[2], c, WELL) : el('span', { class: 'muted' }, '—'))));
       if (r[1] > 0) live.push(c);
     });
-  })).then(function () { CHAINS.forEach(function (c) { if (c.row) $('status').querySelector('tbody').append(c.row); }); return Promise.all([readCrossings(), readLedger()]); }).then(function (r) {
+  })).then(function () { CHAINS.forEach(function (c) { if (c.row && $('status')) $('status').querySelector('tbody').append(c.row); }); return Promise.all([readCrossings(), readLedger()]); }).then(function (r) {
     var rows = r[0].concat(r[1]), box = $('crossings');
+    if (!box) return;
     if (!rows.length) {
-      box.textContent = live.length ? 'No crossings in the recent blocks yet.' : 'No crossings yet. DrawbridgeV2 is not deployed on any lane; its first crossing is on the roadmap behind the operator\'s OK. Crossings will show here from the chain events and from the agent\'s HCS ledger.';
+      box.textContent = live.length ? 'No crossings in the last 2,000 blocks. Older ones are in the technical reference, and any crossing can be looked up by id on the Bridge page.' : 'No chain answered, so no crossings could be read. Try again in a moment.';
       return;
     }
     box.className = '';
@@ -98,10 +99,4 @@
         .map(function (x) { return { where: 'HCS ledger', id: String(x.crossing || '').slice(0, 14) + '…', state: (Number(x.amount) / 1e6) + ' USDC → ' + (x.to || ''), tx: String(x.tx || '').slice(0, 14) + '…' }; });
     }).catch(function () { return []; });
   }
-  document.addEventListener('aplogin', function (e) {
-    var d = e.detail, box = $('mine');
-    if (!d) return;
-    box.replaceChildren('Signed in as ', el('span', { class: 'mono' }, d.address.slice(0, 6) + '…' + d.address.slice(-4)), '. ',
-      live.some(function (c) { return c.key === 'base'; }) ? 'DrawbridgeV2 is live on Base Sepolia; user crossings are the next build step.' : 'DrawbridgeV2 is not deployed yet, so there is nothing to sign. The page shows its live state above.');
-  });
 })();

@@ -109,7 +109,18 @@ function el(tag, attrs = {}, ...kids) {
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const link = (path, text) => el('a', { href: `${SRC.explorer}${path}`, target: '_blank', rel: 'noopener', class: 'mono' }, text);
 const txLink = (h) => link(`${SRC.txPath}${h}`, short(h)), addrLink = (a) => link(`${SRC.addrPath}${a}`, short(a));
-function log(msg, kind = '', extra = null) { $('xlog').prepend(el('div', { class: kind }, `${new Date().toLocaleTimeString()}  ${msg}`, extra ? ' ' : null, extra)); }
+// Every message goes to the log (under Details); errors and results are also shown inside the card, where the eye is.
+function log(msg, kind = '', extra = null) {
+  $('xlog')?.prepend(el('div', { class: kind }, `${new Date().toLocaleTimeString()}  ${msg}`, extra ? ' ' : null, extra));
+  if (kind === 'e' || kind === 'o') { S.msg = { kind, text: msg, extra }; drawMsg(); }
+}
+function clearMsg() { if (S.msg) { S.msg = null; drawMsg(); } }
+function drawMsg() {
+  const box = $('swapmsg'); if (!box) return;
+  const m = S.msg;
+  box.className = m ? `swapmsg ${m.kind === 'e' ? 'is-err' : 'is-ok'}` : 'swapmsg';
+  box.replaceChildren(...(m ? [el('b', {}, m.kind === 'e' ? 'Not sent. ' : 'Done. '), m.text, m.extra ? ' ' : null, m.extra ? m.extra.cloneNode(true) : null].filter((x) => x !== null) : []));
+}
 const natShort = (x) => `${Number(formatEther(x)).toPrecision(4)} ${SRC.native}`;
 const num = (x) => Number(x).toLocaleString('en-US');
 const natOf = (k, x) => `${Number(formatEther(x)).toPrecision(4)} ${SOURCES[k].native}`;
@@ -117,7 +128,7 @@ const priceStr = (k, p) => (k === 'hedera' ? `${num(p / 10n ** 10n)} tinybar` : 
 const usd = (x) => formatUnits(x, 6), pai = (x) => formatUnits(x, 18), nat = (x) => `${formatEther(x)} ${SRC.native}`; // wire units: 18 dp on both chains
 
 // ---------------------------------------------------------------- state
-const S = { track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
+const S = { msg: null, recv: { custom: false, to: null, note: '', err: '', warn: false }, footOpen: false, track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
 
 async function readChain() {
   const code = await pub.getCode({ address: SRC.draw }).catch(() => null);
@@ -288,19 +299,69 @@ async function send(label, address, functionName, args, value = 0n, onHash = nul
   } catch (e) { log(`${label}: ${explain(e)}`, 'e'); return null; }
 }
 
+// ---------------------------------------------------------------- where it lands: you, unless you say otherwise
+const destNow = () => SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
+let recvTimer = null, recvSeq = 0;
+function checkRecv() { // validates what is typed, resolves a Hedera 0.0.N, and says what it found
+  clearTimeout(recvTimer);
+  const raw = ($('xto')?.value || '').trim(), dest = destNow(), seq = ++recvSeq;
+  S.form.xto = raw;
+  if (!S.recv.custom) return;
+  if (!raw) { Object.assign(S.recv, { to: null, note: '', err: '', warn: false }); drawRecvNote(); drawSwapFoot(); return; }
+  recvTimer = setTimeout(async () => {
+    try {
+      if (!dest) throw new Error('no open lane to send to');
+      const { to, note } = await resolveTo(raw, dest);
+      if (seq !== recvSeq) return;
+      const self = S.me && to.toLowerCase() === S.me.toLowerCase();
+      Object.assign(S.recv, { to, err: '', warn: /bounces/.test(note), note: self ? 'This is your own address.' : note });
+    } catch (e) {
+      if (seq !== recvSeq) return;
+      Object.assign(S.recv, { to: null, note: '', warn: false, err: /^0\.0\./.test(raw) && !dest?.hedera ? `${dest?.name || 'This chain'} has no 0.0.N accounts: enter a 0x address` : (e.message || String(e)).replace(/^recipient: /, 'Enter ') });
+    }
+    drawRecvNote(); drawSwapFoot();
+  }, 300);
+}
+function drawRecvNote() {
+  const n = $('xtoNote'); if (!n) return;
+  const v = S.recv;
+  n.className = `small ${v.err ? 'bad' : v.warn ? 'warn' : 'muted'}`;
+  n.replaceChildren(v.err ? `✗ ${v.err}` : v.to ? el('span', {}, v.warn ? '! ' : '✓ ', el('span', { class: 'mono' }, v.to), v.note ? ` · ${v.note}` : '') : 'It lands at this address. Check it: a crossing to a wrong address cannot be undone.');
+}
+function setRecvCustom(on) {
+  keepForm();
+  S.recv = { custom: on, to: null, note: '', err: '', warn: false };
+  S.form.xto = '';
+  render();
+  if (on) $('xto')?.focus();
+}
+function recvRow(dest) {
+  if (!S.recv.custom) {
+    return el('div', { class: 'row recv-row' }, el('span', { class: 'muted small' }, 'Receive at'),
+      el('span', { class: 'small' }, S.me ? [el('b', {}, 'you'), ' ', el('span', { class: 'mono', title: S.me }, short(S.me))] : 'your own address'),
+      el('button', { class: 'link small', on: { click: () => setRecvCustom(true) } }, 'Change'));
+  }
+  return el('div', { class: 'recv-edit' },
+    el('div', { class: 'row' }, el('label', { class: 'muted small', for: 'xto' }, 'Receive at another address'),
+      el('button', { class: 'link small', on: { click: () => setRecvCustom(false) } }, 'Use my address')),
+    el('input', { id: 'xto', class: 'to', placeholder: dest?.hedera ? '0x… or a Hedera account 0.0.N' : '0x…', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'xtoNote', on: { input: checkRecv } }),
+    el('div', { id: 'xtoNote', class: 'small muted', role: 'status' }));
+}
+
 // ---------------------------------------------------------------- the crossing
 async function cross() {
   if (S.busy) return;
   keepForm(); // read the form before the re-render below
   const f = { ...S.form };
-  S.busy = true; render();
+  S.busy = true; S.msg = null; render();
   try {
     if (!(await ensureChain())) return;
     const dest = SRC.dests.find((d) => String(d.eid) === f.xdest) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
     const amt = parseUnits((f.xamt || '0').trim(), 6);
     if (amt <= 0n) return log('enter an amount', 'e');
-    const { to, note } = await resolveTo(f.xto, dest);
-    if (note) log(`recipient: ${note}`);
+    if (S.recv.custom && !f.xto.trim()) return log('enter the address that should receive it, or choose "Use my address"', 'e');
+    const { to, note } = await resolveTo(S.recv.custom ? f.xto : '', dest);
+    log(`receive at ${to}${note ? ` (${note})` : ''}`);
     const amtPai = amt * SCALE;
     if (amtPai % DUST) return log('amount has more than 6 decimals', 'e');
     const st = await drawbridgeState(dest).catch(() => null);
@@ -497,7 +558,16 @@ function txA(chainKey, h) { const c = SOURCES[chainKey]; return el('a', { href: 
 function drawTrack() {
   const box = $('track'); if (!box) return;
   const t = S.track; if (!t) { box.replaceChildren(); return; }
+  const st = (k) => t.steps.find((x) => x.key === k)?.state, failed = t.steps.find((x) => x.state === 'err');
+  // the outcome in one sentence, above the steps
+  const verdict = st('land') === 'err' ? ['is-err', `Bounced. ${t.dest.name} refused it, and your ${SOURCES[t.src].asset} is minted back to you on ${SOURCES[t.src].name}.`]
+    : failed ? ['is-err', `Stopped at "${failed.label}". Nothing after that step was sent.`]
+    : st('close') === 'ok' ? ['is-ok', `Arrived and closed: ${pai(t.amtPai)} ${t.dest.asset} at ${short(t.to)} on ${t.dest.name}.`]
+    : st('land') === 'ok' ? ['is-ok', `Arrived: ${pai(t.amtPai)} ${t.dest.asset} at ${short(t.to)} on ${t.dest.name}. Waiting for the confirmation to return.`]
+    : st('raise') === 'ok' ? ['is-run', `On its way to ${t.dest.name}. You can leave this page: it is in your recent crossings.`]
+    : ['is-run', 'Confirm each step in your wallet.'];
   box.replaceChildren(
+    el('div', { class: `trk-verdict ${verdict[0]}`, role: 'status' }, verdict[1]),
     el('div', { class: 'trk-head' }, `${pai(t.amtPai)} ${SOURCES[t.src].asset} · ${SOURCES[t.src].name} → ${t.dest.name}`, t.id ? el('span', { class: 'muted mono', title: t.id }, ` · ${short(t.id)}`) : null),
     el('ol', { class: 'trk' }, t.steps.map((x) => el('li', { class: `s-${x.state}` }, el('span', { class: 'ico' }, ICON[x.state]), el('span', {}, x.label,
       x.tx ? [' · ', txA(x.chain || t.src, x.tx)] : null,
@@ -550,15 +620,19 @@ function swapButton() {
   const amt = swapAmt(), dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
   const b = dest && S.lanes[dest.eid]?.bridge, need = amt > 0n ? amt * SCALE : 0n;
   if (!S.live) return ['Not deployed on ' + SRC.name, true];
-  if (!S.me) return ['Sign in to bridge (top right)', true];
+  if (!S.me) return ['Connect a wallet to bridge (top right)', true];
   if (!dest) return ['No open lane', true];
   if (b && !b.down) return [`Drawbridge up: ${b.reason}`, true];
   if (amt < 0n) return ['Enter a number', true];
   if (amt === 0n) return ['Enter an amount', true];
+  if (S.recv.custom && !($('xto')?.value || '').trim()) return ['Enter the receive address', true];
+  if (S.recv.custom && S.recv.err) return ['Fix the receive address', true];
+  if (S.recv.custom && !S.recv.to) return ['Checking the receive address…', true];
   if (S.paiBal + (SRC.usdc ? S.usdcBal * SCALE : 0n) < need) return [`Not enough ${SRC.usdc ? 'USDC + basePAI' : SRC.asset}`, true];
   if (S.busy) return ['Working… confirm in your wallet', true];
   const steps = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? 2 : 3) : 1;
-  return [`Bridge to ${dest.name}${steps > 1 ? ` (${steps} wallet steps)` : ''}`, false];
+  const whom = S.recv.custom && S.recv.to && (!S.me || S.recv.to.toLowerCase() !== S.me.toLowerCase()) ? ` to ${short(S.recv.to)}` : '';
+  return [`Bridge ${usd(amt)} PAI${whom} on ${dest.name}${steps > 1 ? ` (${steps} wallet steps)` : ''}`, false];
 }
 // gas measured on the live crossing (test/logs/2026-12-04/drawbridge-crossing-costs.log); raise's gas is estimated live
 const GAS_TYPICAL = { approve: 55437n, deposit: 121425n };
@@ -589,12 +663,19 @@ function drawSwapFoot() {
   const dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
   const b = dest && S.lanes[dest.eid]?.bridge;
   if ($('xrecv')) $('xrecv').textContent = amt > 0n ? usd(amt) : '0';
-  f.replaceChildren(speedPicker(), el('dl', { class: 'kv swapkv' },
+  const to = S.recv.custom ? S.recv.to : S.me;
+  const total = q ? (() => { const need = amt > 0n ? amt * SCALE : 0n; const pre = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? ['deposit'] : ['approve', 'deposit']) : []; return (pre.reduce((a, k) => a + GAS_TYPICAL[k], 0n) + q.gas) * q.gasPrice + q.lzFee + q.tollExpected; })() : null;
+  f.replaceChildren(...[
+    el('div', { class: 'swapline' },
+      b ? el('span', { class: b.down ? 'ok' : 'bad' }, b.down ? '▬ Drawbridge down: open' : `▲ Drawbridge up: ${b.reason}`) : el('span', { class: 'muted' }, S.live ? 'Reading the drawbridge…' : ''),
+      el('span', { class: 'muted' }, total != null ? `Cost ≈ ${natShort(total)} · arrives in 1–5 min` : amt > 0n ? 'Pricing…' : '1 PAI in, 1 PAI out · 1–5 min')),
+    to && amt > 0n ? el('div', { class: 'swapline small' }, el('span', { class: 'muted' }, `${dest ? dest.asset : 'PAI'} lands at`), el('span', { class: 'mono', style: 'word-break:break-all;text-align:right' }, to, S.me && to.toLowerCase() === S.me.toLowerCase() ? ' (you)' : '')) : null,
+    el('details', { class: 'swapmore', ...(S.footOpen ? { open: '' } : {}), on: { toggle: (e) => { S.footOpen = e.target.open; } } }, el('summary', {}, 'Cost, limits and speed'), el('div', {}, speedPicker(), el('dl', { class: 'kv swapkv' },
     b ? [el('dt', {}, 'Drawbridge'), el('dd', {}, el('b', { class: b.down ? 'ok' : 'bad' }, b.down ? 'DOWN' : 'UP'), b.down ? el('span', { class: 'muted' }, ` · return fares ${b.returnFaresHere > 10n ** 9n ? 'plenty' : String(b.returnFaresHere)} here, ${b.returnFaresFar === null ? 'n/a' : String(b.returnFaresFar)} there`) : ` ${b.reason}`)] : null,
     dest && S.lanes[dest.eid]?.canSend != null ? [el('dt', {}, 'Can cross now'), el('dd', {}, `${pai(S.lanes[dest.eid].canSend)} PAI (daily limit)`)] : null,
     [el('dt', {}, 'Rate'), el('dd', {}, `1 ${SRC.usdc ? 'USDC' : SRC.asset} = 1 ${dest ? dest.asset : ''} = 1 PAI = 1 USDC`)],
     q ? costEstimate(q) : null,
-    [el('dt', {}, 'Time'), el('dd', {}, '1–5 minutes; the crossing closes when the confirmation returns')]));
+    [el('dt', {}, 'Time'), el('dd', {}, '1–5 minutes; the crossing closes when the confirmation returns')])))].filter(Boolean));
   const [label, dis] = swapButton(); const btn = $('swapgo'); if (btn) { btn.textContent = label; btn.disabled = dis; }
 }
 function drawSwap() {
@@ -604,27 +685,28 @@ function drawSwap() {
   const bal = S.me ? (hed ? `${pai(S.paiBal)} hbarPAI` : `${usd(S.usdcBal)} USDC · ${pai(S.paiBal)} basePAI`) : '—';
   box.replaceChildren(el('div', { class: 'swapcard' },
     el('div', { class: 'pane' },
-      el('div', { class: 'row' }, el('span', { class: 'muted' }, 'From'),
+      el('div', { class: 'row' }, el('span', { class: 'muted' }, 'You send from'),
         el('select', { class: 'chain', on: { change: (e) => switchSource(e.target.value) } }, Object.values(SOURCES).map((x) => el('option', { value: x.key, selected: x.key === SRC.key }, x.name)))),
-      el('div', { class: 'row' }, el('input', { id: 'xamt', class: 'amt', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', on: { input: () => { drawSwapFoot(); requote(); } } }),
+      el('div', { class: 'row' }, el('input', { id: 'xamt', class: 'amt', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', 'aria-label': 'Amount to send', on: { input: () => { clearMsg(); drawSwapFoot(); requote(); } } }),
         el('span', { class: 'tok' }, hed ? 'hbarPAI' : 'USDC')),
       el('div', { class: 'row muted small' }, `Balance: ${bal}`, S.me ? el('button', { class: 'link', on: { click: () => { $('xamt').value = hed ? pai(S.paiBal) : usd(S.usdcBal + S.paiBal / SCALE); drawSwapFoot(); requote(); } } }, 'Max') : null)),
     el('button', { class: 'flip', title: 'Swap direction', 'aria-label': 'Swap direction', on: { click: flip } }, '⇅'),
     el('div', { class: 'pane' },
-      el('div', { class: 'row' }, el('span', { class: 'muted' }, 'To'),
-        lanesOpen.length ? el('select', { id: 'xdest', class: 'chain', on: { change: () => { drawSwapFoot(); requote(); } } }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, d.name)))
+      el('div', { class: 'row' }, el('span', { class: 'muted' }, 'It arrives on'),
+        lanesOpen.length ? el('select', { id: 'xdest', class: 'chain', on: { change: () => { checkRecv(); drawSwapFoot(); requote(); } } }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, d.name)))
           : el('span', { class: 'muted' }, S.live ? 'no open lane' : 'not deployed')),
       el('div', { class: 'row' }, el('span', { id: 'xrecv', class: 'amt recv' }, '0'), el('span', { class: 'tok' }, hed ? 'basePAI' : 'hbarPAI')),
-      el('div', { class: 'row' }, el('input', { id: 'xto', class: 'to', placeholder: hed ? 'Recipient: empty = you, or 0x…' : 'Recipient: empty = you, 0x…, or Hedera 0.0.N', autocomplete: 'off' }))),
-    el('div', { id: 'swapfoot' }),
+      recvRow(lanesOpen.find((d) => String(d.eid) === S.form.xdest) || lanesOpen[0])),
     el('button', { id: 'swapgo', class: 'primary go', on: { click: cross } }, '…'),
+    el('div', { id: 'swapmsg', class: 'swapmsg', role: 'status', 'aria-live': 'polite' }),
+    el('div', { id: 'swapfoot' }),
     el('div', { id: 'track' })));
 }
 
 // ---------------------------------------------------------------- rendering
 function keepForm() { for (const k of Object.keys(S.form)) { const n = $(k); if (n) S.form[k] = n.value; } }
 function restoreForm() { for (const [k, v] of Object.entries(S.form)) { const n = $(k); if (n && v) n.value = v; } }
-function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawSwapFoot(); drawTrack(); }
+function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawRecvNote(); drawMsg(); drawSwapFoot(); drawTrack(); }
 function switchSource(key) {
   if (!SOURCES[key] || SRC.key === key) return;
   keepForm(); SRC = SOURCES[key]; pub = pubs[key];
@@ -638,7 +720,7 @@ function sourcePicker() {
     Object.values(SOURCES).map((x) => el('option', { value: x.key, selected: x.key === SRC.key }, `${x.name} (${x.asset})`)))));
 }
 function draw() {
-  const box = $('mine');
+  const box = $('mine'); if (!box) return;
   const hed = SRC.key === 'hedera';
   if (!S.live) {
     box.replaceChildren(sourcePicker(), el('p', {}, `DrawbridgeV2 is not deployed on ${SRC.name} yet, so there is nothing to sign. The desk switches on by itself once code appears at `, addrLink(SRC.draw), '.'),
@@ -655,7 +737,7 @@ function draw() {
       SRC.usdc ? [el('dt', {}, 'USDC'), el('dd', {}, usd(S.usdcBal))] : null,
       el('dt', {}, SRC.asset), el('dd', {}, pai(S.paiBal), hed && S.hpaiToken ? el('span', { class: 'muted' }, ' (HTS token ', link(`/token/${S.hpaiToken}`, short(S.hpaiToken)), ')') : null),
       el('dt', {}, `${SRC.native} (fees)`), el('dd', {}, formatEther(S.eth))),
-    el('p', { class: 'muted' }, 'Cross with the Bridge card above. Each step is checked with eth_call before your wallet asks, and the tracker follows the crossing on both chains until it closes.'),
+    el('p', { class: 'muted' }, 'Each step is checked with a dry run before your wallet asks, and the Bridge card follows the crossing on both chains until it closes.'),
     SRC.well ? [el('h3', {}, 'PAI → USDC'),
       el('div', { class: 'form' }, el('label', {}, 'Amount ', el('input', { id: 'ramt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
         el('button', { disabled: S.busy || S.paiBal === 0n, on: { click: redeem } }, 'Redeem'), el('span', { class: 'muted' }, ' 1 PAI = 1 USDC from the CreditWell'))] : null,
@@ -669,7 +751,7 @@ function draw() {
       : el('p', { class: 'muted' }, 'Nothing to send here yet.'),
     el('h3', {}, 'Your recent crossings'),
     S.mine.length ? el('table', {}, el('thead', {}, el('tr', {}, ['Crossing', 'To', 'Chain', 'Amount', 'Tx', ''].map((h) => el('th', {}, h)))),
-      el('tbody', {}, S.mine.map((x) => el('tr', {}, el('td', { class: 'mono', title: x.id }, el('a', { href: '#', on: { click: (e) => { e.preventDefault(); $('xlookup').value = x.id; lookup(x.id, $('xlookupOut')).catch((er) => log(explain(er), 'e')); } } }, short(x.id))), el('td', { class: 'mono' }, short(x.to)),
+      el('tbody', {}, S.mine.map((x) => el('tr', {}, el('td', { class: 'mono', title: x.id }, el('a', { href: '#', on: { click: (e) => { e.preventDefault(); if (!$('xlookup')) return; $('xlookup').value = x.id; $('xlookup').scrollIntoView({ behavior: 'smooth', block: 'center' }); lookup(x.id, $('xlookupOut')).catch((er) => log(explain(er), 'e')); } } }, short(x.id))), el('td', { class: 'mono' }, short(x.to)),
         el('td', {}, (SRC.dests.find((d) => d.eid === x.dstEid) || {}).name || x.dstEid), el('td', {}, `${pai(BigInt(x.amt))} PAI`),
         el('td', {}, el('a', { href: `${CFG.lzscan}/tx/${x.tx}`, target: '_blank', rel: 'noopener', class: 'mono' }, short(x.tx))),
         el('td', {}, el('button', { class: 'link', on: { click: () => trackCrossing(x) } }, 'Track'))))))
@@ -677,12 +759,16 @@ function draw() {
 }
 async function refresh() { try { await readChain(); await readMine(); } catch (e) { log(`read failed: ${explain(e)}`, 'e'); } render(); }
 
-$('xlookupBtn')?.addEventListener('click', () => lookup($('xlookup').value, $('xlookupOut')).catch((e) => log(explain(e), 'e')));
+$('xlookupBtn')?.addEventListener('click', () => lookup($('xlookup').value, $('xlookupOut')).catch((e) => { $('xlookupOut').textContent = explain(e); }));
 document.addEventListener('aplogin', (e) => {
   const d = e.detail;
   if (!d) { Object.assign(S, { me: null, provider: null }); render(); return; }
   S.me = getAddress(d.address); S.provider = d.provider || null;
   refresh();
 });
+{ // a session restored before this module ran has already announced itself: read it
+  const st = window.APLogin?.state?.();
+  if (st?.address) { S.me = getAddress(st.address); S.provider = window.APLogin.provider?.() || st.provider || null; }
+}
 refresh();
 setInterval(() => { if (!S.busy && !$('swap')?.contains(document.activeElement)) refresh(); }, 30000); // never re-render under the cursor

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVERLORD · who controls the bridge, and the operator's duties · AgenticPlace</title>
+<link rel="stylesheet" href="../ap.css">
+</head>
+<body>
+<script src="../ap-shell.js" data-root="../" data-page="overlord"></script>
+<header class="top"><div class="wrap">
+  <h1>OVERLORD</h1>
+  <p class="sub">The administrative side of the marketspace: who controls the bridge, what is waiting for a human decision, and the brake. Everything here is read from the chains, so anyone can check it. Only the wallet that holds a role can act, and the contracts enforce that whatever this page does.</p>
+  <p class="sub" id="me" role="status">Reading…</p>
+</div></header>
+<main class="wrap" id="duties">
+<div class="grid">
+  <section class="card wide"><h2>Who controls the bridge</h2>
+    <p class="muted small" style="margin-top:0">The owner sets the rules, the lanes and anything that loosens them. The guardian can only brake. On Base the owner is a governed account: agent-8004 may request a change, it waits 24 hours, and the account's owner approves or cancels it.</p>
+    <div id="gov-roles" class="muted">Reading both chains…</div></section>
+
+  <section class="card"><h2>Handing the account to bankon.eth</h2>
+    <p class="muted small" style="margin-top:0">Seven steps on Base Sepolia. Each one is ticked from the chain, not from a list.</p>
+    <div id="gov-handoff"></div>
+    <div class="duty"><h3>Step 6: request the account's ownership</h3><div id="step6" class="muted">Reading…</div></div></section>
+
+  <section class="card"><h2>Requests waiting for a decision</h2>
+    <p class="muted small" style="margin-top:0">Calls the agent has asked the governed account to make on the bridge. Nothing here happens until the account's owner approves it.</p>
+    <div id="pending" class="muted">Reading…</div><div id="acct"></div></section>
+
+  <section class="card wide"><h2>The brake</h2>
+    <p class="muted small" style="margin-top:0">For the guardian or the owner, at once and without a timelock: lower a lane's limits, or freeze a lane. The brake can never raise a limit or reopen a lane.</p>
+    <div id="brake" class="muted">Reading both chains…</div></section>
+
+  <section class="card"><h2>The agent's own limits</h2><dl class="kv" id="caps"></dl>
+    <p class="muted small">Enforced by the agent's signer (<code>agent/policy.json</code>), never by the language model. The agent's own bridging stays off until the operator enables it in the policy.</p></section>
+
+  <section class="card"><h2>Other consoles</h2>
+    <p><a href="../hitl.html">The governed account on Sepolia</a>: the agent's treasury account, with its own handover and pending transfers.</p>
+    <p><a href="../diagnostics/index.html">Diagnostics</a>: gas, contracts, lanes and events, read live.</p>
+    <p><a href="../docs/operator_todo.html">The operator's to-do, in full</a> and <a href="../roadmap.html">the roadmap</a>.</p></section>
+
+  <section class="card wide"><h2>Still to do, and waiting for an OK</h2>
+    <p class="muted small" style="margin-top:0">Open roadmap items that need the operator's OK or are the operator's own. Built from the roadmap each time the site is built.</p>
+    <div id="todo" class="muted">Loading…</div></section>
+
+  <section class="card wide"><h2>What this page did</h2><div id="log" class="mono"></div></section>
+</div>
+</main>
+<script src="../ap-login.js"></script>
+<script src="../drawbridge/drawbridge.js"></script>
+<script src="../drawbridge/governance.js"></script>
+<script type="module" src="overlord.js"></script>
+</body>
+</html>

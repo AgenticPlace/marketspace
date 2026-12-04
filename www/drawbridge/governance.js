@@ -123,15 +123,15 @@
   function mark(ok) { return el('span', { class: ok ? 'ok' : 'muted', style: 'display:inline-block;width:1.2rem' }, ok ? '●' : '○'); }
   function drawRoles(roles, acct) {
     var box = $('gov-roles');
-    box.replaceChildren(el('table', {},
+    box.replaceChildren(el('div', { class: 'table' }, el('table', {},
       el('thead', {}, el('tr', {}, ['', 'Owner (rules, lanes, loosening)', 'Guardian (brake only)', 'LayerZero delegate', 'Decided owner'].map(function (h) { return el('th', {}, h); }))),
       el('tbody', {}, CHAINS.map(function (c, i) {
         var r = roles[i] || {};
         var final = r.owner && r.owner === c.decided.toLowerCase();
         return el('tr', {}, el('td', {}, c.name), el('td', {}, who(c, r.owner), final ? el('span', { class: 'ok' }, ' ✓ final') : el('span', { class: 'warn' }, ' interim')),
           el('td', {}, who(c, r.guardian)), el('td', {}, who(c, r.delegate)), el('td', {}, who(c, c.decided), el('div', { class: 'muted', style: 'font-size:.8rem' }, c.decidedNote)));
-      }))),
-      el('h3', {}, 'The HITL governed account (Base Sepolia)'),
+      })))),
+      el('h3', {}, 'The governed account (Base Sepolia)'),
       el('dl', { class: 'kv' },
         el('dt', {}, 'Account'), el('dd', {}, who(CHAINS[0], ACCOUNT), acct.isClone ? el('span', { class: 'ok' }, ' minted (BasicFactory.isClone = true)') : el('span', { class: 'bad' }, ' not minted')),
         el('dt', {}, 'Owner'), el('dd', {}, who(CHAINS[0], acct.accountOwner), acct.accountOwner === '0x10f7ee226b16bea7f365dc1edef159fc1957d169' ? ' (final)' : el('span', { class: 'muted' }, ' (until bankon.eth takes it, step 7)')),
@@ -140,15 +140,14 @@
         el('dt', {}, 'Relayer K gas'), el('dd', {}, (Number(acct.kBalance) / 1e18).toFixed(4) + ' ETH on Base Sepolia')));
   }
   function drawHandoff(st) {
+    if (!$('gov-handoff')) return;
     $('gov-handoff').replaceChildren(el('ol', { class: 'trk' }, HANDOFF.map(function (h) {
       var ok = h.check ? !!h.check(st) : !!(h.tx || h.txs);
       return el('li', { class: ok ? 's-ok' : 's-wait' }, mark(ok), el('span', {}, h.what,
         h.tx ? [' · ', el('a', { href: CHAINS[0].tx + h.tx, target: '_blank', rel: 'noopener', class: 'mono' }, short(h.tx))] : null,
         h.txs ? el('span', {}, h.txs.reduce(function (acc, t) { return acc.concat([' · ', el('a', { href: CHAINS[0].tx + t, target: '_blank', rel: 'noopener', class: 'mono' }, short(t))]); }, [])) : null,
         !ok ? el('span', { class: 'muted' }, ' · waiting' + (h.n === 6 ? ' for bankon.eth' : h.n === 7 ? ' for step 6' : ' for the operator\'s OK')) : null));
-    })), el('p', { class: 'muted', style: 'font-size:.85rem' }, 'First governed request, live: agent-8004 asked the account to lower the unused 0G lane\'s limits to 0 (',
-      el('a', { href: CHAINS[0].tx + '0x676544864de2b798d0b4bd3174504c923d17712b1f9e3c6cc421f75907ff2965', target: '_blank', rel: 'noopener', class: 'mono' }, '0x6765…2965'),
-      '): txId 9, pending until 2026-12-05 12:19 UTC; then only the account\'s owner can approve it (bankon.eth once step 7 is done). Rehearsed on a fork: agent-8004 refused, bankon.eth approved, the bridge applied it.'));
+    })));
   }
   function drawEvents() {
     var list = S.events.filter(function (e) { return S.filter === 'all' || (S.filter === 'gov' ? e.kind === 'gov' : e.kind === 'x'); }).slice(0, 40);
@@ -156,18 +155,19 @@
       el('div', { class: 'form', style: 'margin-bottom:.4rem' }, [['all', 'All'], ['gov', 'Governance'], ['x', 'Crossings']].map(function (f) {
         return el('button', { class: S.filter === f[0] ? 'primary' : '', on: { click: function () { S.filter = f[0]; drawEvents(); } } }, f[1]);
       })),
-      list.length ? el('table', {}, el('thead', {}, el('tr', {}, ['When', 'Chain', 'Contract', 'Event', 'Meaning', 'Tx'].map(function (h) { return el('th', {}, h); }))),
+      list.length ? el('div', { class: 'table' }, el('table', {}, el('thead', {}, el('tr', {}, ['When', 'Chain', 'Contract', 'Event', 'Meaning', 'Tx'].map(function (h) { return el('th', {}, h); }))),
         el('tbody', {}, list.map(function (e) {
           return el('tr', {}, el('td', {}, new Date(e.at).toLocaleString()), el('td', {}, e.chain.name), el('td', {}, NAMES[e.from.toLowerCase()] || short(e.from)),
             el('td', {}, el('b', {}, e.name)), el('td', { class: 'muted' }, MEANING[e.name] || ''),
             el('td', {}, el('a', { href: e.chain.tx + e.tx, target: '_blank', rel: 'noopener', class: 'mono' }, short(e.tx))));
-        }))) : el('p', { class: 'muted' }, 'No events read yet.'));
+        })))) : el('p', { class: 'muted' }, 'No events read yet.'));
   }
+  // The panels live on two pages: roles and the handoff on OVERLORD, the event feed on Diagnostics. Each is optional.
   function refresh() {
-    Promise.all([Promise.all(CHAINS.map(function (c) { return readRoles(c).catch(function () { return {}; }); })), readAccount().catch(function () { return {}; })])
+    if ($('gov-roles')) Promise.all([Promise.all(CHAINS.map(function (c) { return readRoles(c).catch(function () { return {}; }); })), readAccount().catch(function () { return {}; })])
       .then(function (r) { drawRoles(r[0], r[1]); drawHandoff({ base: r[0][0], isClone: r[1].isClone, accountOwner: r[1].accountOwner, kBalance: r[1].kBalance || 0n }); })
       .catch(function (e) { $('gov-roles').textContent = 'read failed: ' + e.message; });
-    readEvents().then(function (ev) { S.events = ev; drawEvents(); });
+    if ($('gov-events')) readEvents().then(function (ev) { S.events = ev; drawEvents(); }).catch(function (e) { $('gov-events').textContent = 'read failed: ' + e.message; });
   }
-  if ($('gov-roles')) { refresh(); setInterval(refresh, 60000); }
+  if ($('gov-roles') || $('gov-events')) { refresh(); setInterval(refresh, 60000); }
 })();
