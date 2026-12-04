@@ -40,6 +40,15 @@ export function bridgeGas(estimate: bigint): bigint {
 }
 
 /** LayerZero type-3 options with one executor lzReceive option (OptionsBuilder.addExecutorLzReceiveOption(gas, 0)). */
+/** LayerZero executor native-drop option (worker 1, size 49, type 2: uint128 amount, bytes32 receiver), to append to a type-3
+ *  options string. The executor sends `amount` (the destination's own unit) to `receiver` before lzReceive. Used to prepay a
+ *  crossing's return fare into the destination Troll's moat (2026-12-04, bridge/drawbridge/FINDINGS.md 31). */
+export function nativeDropOption(amount: bigint, receiver: string): string {
+    if (amount <= 0n || amount >= 2n ** 128n) throw new Error("native drop amount out of range");
+    if (!/^0x[0-9a-fA-F]{40}$/.test(receiver)) throw new Error("native drop receiver must be an address");
+    return `01003102${amount.toString(16).padStart(32, "0")}${receiver.slice(2).toLowerCase().padStart(64, "0")}`;
+}
+
 export function lzReceiveOptions(gas: bigint): `0x${string}` {
     if (gas <= 0n || gas >= 2n ** 128n) throw new Error("lzReceive gas out of range");
     return `0x0003010011${"01"}${gas.toString(16).padStart(32, "0")}`;

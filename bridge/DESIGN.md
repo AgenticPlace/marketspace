@@ -9,7 +9,7 @@
 
 ## 1. What already exists (reuse)
 The pre-existing work is **DrawbridgeV2**: `~/DeltaVerse/contracts-evm/drawbridge/src/drawbridge.sol`, introduced in DeltaVerse commit `a26e000`. It goes in PREEXISTING.md when imported.
-- **What it does:** a LayerZero V2 OApp that moves PAIm by burning it on one chain and minting it on the other.
+- **What it does:** a LayerZero V2 OApp that moves PAI by burning it on one chain and minting it on the other.
 - **Crossing lifecycle:** each crossing is **OPEN → CONFIRMED → CLOSED**.
   - The destination mints, then sends a CONFIRM message back.
   - The source deletes the record when that CONFIRM arrives.
@@ -123,12 +123,19 @@ The original options, for the record:
 
 | Name | Chain | Form | On-chain symbol |
 |---|---|---|---|
-| **basePAI** | Base (the well chain) | `PAIm`, ERC-20, 18 dp, minted by the CreditWell (against USDC) and the bridge | `PAI` on the Base Sepolia deploy of 2026-12-04 (fixed); `basePAI` on new deploys |
+| **basePAI** | Base (the well chain) | ERC-20 (Solidity contract `PAIm`), 18 dp, minted by the CreditWell (against USDC) and the bridge | `PAI` on the Base Sepolia deploy of 2026-12-04 (fixed); `basePAI` on new deploys |
 | **hbarPAI** | Hedera | an **HTS** token behind the `HPAI` adapter, 6 dp (HTS amounts are int64), poolable on SaucerSwap | `hPAI` on the Hedera testnet deploy of 2026-12-04 (fixed); `hbarPAI` on new deploys |
-| **0gPAI** | 0G | `PAIm`, 18 dp, minted only by the bridge | `0gPAI` (not deployed yet) |
-| **ethPAI**, **polPAI**, **BTCPAI** | Ethereum, Polygon, Bitcoin | reserved for when those chains join | — |
+| **gPAI** | 0G | ERC-20 (the same contract as basePAI), 18 dp, minted only by the bridge | `gPAI` (not deployed yet) |
+| **ethPAI** | Ethereum | the **BANKON PAI** contract (operator, 2026-12-04): Ethereum's PAI is BANKON PAI, on the same 1:1 USDC peg | — (not deployed) |
+| **polPAI**, **BTCPAI** | Polygon, Bitcoin | reserved for when those chains join | — |
 | **xPAI** | between chains | the **interchain intermediary**: burned on the source and not yet minted on the destination (the bridge's `inFlight`), and the reference form used where an intermediary price point is needed to guarantee an equal exchange of value | none of its own today; an accounting term |
 
-- **Backing:** well USDC × 1e12 = basePAI + 0gPAI + hbarPAI × 1e12 + xPAI. Every form redeems, through a crossing back to Base, for 1 USDC.
+- **Backing:** well USDC × 1e12 = basePAI + gPAI + hbarPAI × 1e12 + xPAI. Every form redeems, through a crossing back to Base, for 1 USDC.
 - **One symbol per chain:** `paiSymbol` in `config/*.json`; the deploy script refuses a token whose `symbol()` differs. The address stays the same on every chain (Create3d ignores constructor arguments). Symbols already on chain are immutable, so the two testnet tokens keep `PAI` and `hPAI`; pages and docs show them as basePAI and hbarPAI.
 - **A new chain** takes its prefix here first; xPAI is reserved.
+
+### The peg (operator, 2026-12-04)
+- **However PAI is minted, it is minted against 1 USDC.** The CreditWell mints basePAI only for USDC deposited 1:1; the bridge mints a chain form only for the same amount burned elsewhere (it never creates PAI). So every PAI in existence traces back to one USDC in a well, which is what holds the price.
+- **One peg to start: PAI ⇄ USDC and USDC ⇄ PAI, 1:1, both ways**, with no basket and no oracle price.
+- **Redeemable from any chain.** Today the USDC sits in the Base CreditWell, so from Hedera (or 0G) a holder redeems by crossing to Base and calling `redeem`: two transactions, the second on Base. Next: a one-action *Redeem to USDC* from any chain on the page and in the agent's signer (a crossing to yourself on Base, then the redeem). A one-message version (redeem on arrival) would be a contract change.
+- **Ethereum: the BANKON PAI contract is ethPAI.** The existing BANKON PAI design (`DeltaVerse/contracts-evm/bankon-pai/src/BankonPAI.sol`, read as a concept source only) averages several USD pegs (USDC, USDT, DAI/USDS), redeems at the lowest, and adds reserve assets. Starting on the single USDC peg means configuring or adapting it to **USDC as the one member** at launch, so 1 ethPAI = 1 USDC exactly like every other form. To be designed before any Ethereum deploy, and each deploy needs the operator's OK.

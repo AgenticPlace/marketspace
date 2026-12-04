@@ -32,7 +32,7 @@ import { fetchCost, senderTotal, expectedToll } from './gascost.js'; // gas and 
 const DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39';
 const HEDERA = { eid: 40285, name: 'Hedera testnet', asset: 'hbarPAI', hedera: true };
 const BASE = { eid: 40245, name: 'Base Sepolia', asset: 'basePAI' };
-const ZG = { eid: 40428, name: '0G Galileo', asset: '0gPAI' };
+const ZG = { eid: 40428, name: '0G Galileo', asset: 'gPAI' };
 const SOURCES = {
   base: {
     key: 'base', name: 'Base Sepolia', chain: baseSepolia, chainId: 84532, rpc: 'https://sepolia.base.org', native: 'ETH',
@@ -65,7 +65,7 @@ if (LOCAL) { // a local fork stands in for Base Sepolia
 let SRC = SOURCES[qs.get('from') === 'hedera' ? 'hedera' : 'base'];
 const pubs = Object.fromEntries(Object.values(SOURCES).map((x) => [x.key, createPublicClient({ chain: x.chain, transport: http(x.rpc) })]));
 let pub = pubs[SRC.key];
-const SCALE = 10n ** 12n, DUST = 10n ** 12n, RECLAIM_DELAY = 30n * 24n * 3600n, PHI_PAD = 2n; // toll ≈ 1.618 × fee: pad to 2×, refunded
+const SCALE = 10n ** 12n, DUST = 10n ** 12n, RECLAIM_DELAY = 30n * 24n * 3600n, PHI_PAD = 2n; // toll = 1.1618… × fee (troll.sol:17): budget 2×, the rest refunded
 const ABI = parseAbi([
   'function balanceOf(address) view returns (uint256)',
   'function balanceAsPAI(address) view returns (uint256)',
@@ -84,6 +84,7 @@ const ABI = parseAbi([
   'function gate(uint32) view returns (bool down, bytes32 reason, uint256 canSend, uint256 returnFares)',
   'function ackCapacity(uint32) view returns (uint256)',
   'function landed(bytes32) view returns (uint8)',
+  'function ackFee(uint32) view returns (uint256)',
   'function combineOptions(uint32 eid, uint16 msgType, bytes extraOptions) view returns (bytes)',
   'function crossings(bytes32) view returns (address from, address to, uint32 dstEid, uint128 amt, uint64 openedAt, uint8 gate)',
   'function quote((uint32 dstEid, bytes32 receiver, bytes message, bytes options, bool payInLzToken) params, address sender) view returns ((uint256 nativeFee, uint256 lzTokenFee))',
@@ -128,7 +129,7 @@ async function readChain() {
     if (S.lanes[d.eid]) S.lanes[d.eid].canSend = av ? av[0] : null; // the lane's outbound limit left this window (FINDINGS.md 27)
     if (S.lanes[d.eid]) S.lanes[d.eid].bridge = await drawbridgeState(d).catch(() => null);
   }
-  S.paiAddr = S.paiAddr || await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'pai' }).catch(() => null); // PAIm on Base, HPAI on Hedera
+  S.paiAddr = S.paiAddr || await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'pai' }).catch(() => null); // basePAI's token contract on Base, the hbarPAI adapter (HPAI) on Hedera
   if (SRC.key === 'hedera' && S.paiAddr && !S.hpaiToken) S.hpaiToken = await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: 'token' }).catch(() => null);
   if (!S.me) return;
   S.eth = await pub.getBalance({ address: S.me });
@@ -178,11 +179,24 @@ async function resolveTo(raw, dest) {
 
 // ---------------------------------------------------------------- the quote
 const lzOptions = (gas) => `0x0003010011${'01'}${gas.toString(16).padStart(32, '0')}`; // = agent/src/bridge.ts lzReceiveOptions
+// Prepaid return fare (2026-12-04, FINDINGS 31): the destination's moat pays each crossing's confirmation, but the Troll fee
+// fills the source's moat. LayerZero's executor can drop native gas on the destination in the same delivery, before
+// lzReceive, so a crossing can bring its own return fare: a native drop of the destination's ackFee(src) + 10 % to the
+// destination's Troll (its receive() adds it to the moat). The executor caps drops per pathway: Hedera -> Base accepts it;
+// Base -> Hedera is capped at 0.01 HBAR (Executor_NativeAmountExceedsCap, measured), far below the 2.15 HBAR fare.
+const TROLL = '0x469c763A709082c775f0505F750b1A7591DC0d75'; // same address on every chain (Create3d)
+const nativeDropOption = (amount, receiver) => `01003102${amount.toString(16).padStart(32, '0')}${receiver.slice(2).toLowerCase().padStart(64, '0')}`;
+const PREPAY_RETURN = { hedera: true, base: false }; // by source chain
 async function quote(dest, to, amtPai) {
   const peer = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'peers', args: [dest.eid] });
   const message = encodeAbiParameters([{ type: 'uint8' }, { type: 'bytes32' }, { type: 'address' }, { type: 'uint128' }, { type: 'uint64' }],
     [1, keccak256(toHex('quote')), to, amtPai, BigInt(Math.floor(Date.now() / 1000))]); // MSG_TRANSIT, same length as raise's
-  const options = lzOptions(CFG.lzReceiveGas);
+  let options = lzOptions(CFG.lzReceiveGas), drop = null;
+  const far = farOf(dest.eid);
+  if (PREPAY_RETURN[SRC.key] && far) { // the far moat's fare for answering us, in the far chain's own unit (wei on Base)
+    const fare = await pubs[far.key].readContract({ address: far.draw, abi: ABI, functionName: 'ackFee', args: [SRC_EID[SRC.key]] }).catch(() => 0n);
+    if (fare > 0n) { drop = { amount: fare + fare / 10n, fare, chain: far.key }; options = options + nativeDropOption(drop.amount, TROLL); }
+  }
   // the endpoint quotes in the chain's EVM unit (tinybars on Hedera); ×toWire gives the JSON-RPC unit the wallet sends
   // raise pays for the owner's enforced options PLUS ours (drawbridge.sol combineOptions), so quote exactly that (2026-12-04:
   // quoting ours alone came out 0.000151 ETH against 0.000195 ETH actually paid)
@@ -193,7 +207,7 @@ async function quote(dest, to, amtPai) {
   let gas = 750000n; // raise measured 623k–725k on the mocks (test/logs/2026-12-03/hedera-docs-review.log)
   if (S.paiBal >= amtPai) gas = await pub.estimateGas({ account: S.me, to: SRC.draw, value: lzFee * 3n + gasPrice * 2000000n, gasPrice, data: encodeRaise(dest.eid, to, amtPai, options) }).catch(() => gas);
   const toll = (gas + 42000n) * gasPrice * PHI_PAD;
-  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice, tollExpected: expectedToll(gas, gasPrice) };
+  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice, tollExpected: expectedToll(gas, gasPrice), drop };
 }
 const encodeRaise = (eid, to, amt, options) => encodeFunctionData({ abi: ABI, functionName: 'raise', args: [eid, to, amt, options] });
 
@@ -280,7 +294,7 @@ async function cross() {
     }
     const q = await quote(dest, to, amtPai);
     if (S.eth < q.value) { stepFail('raise', `not enough ${SRC.native} for the fee`); return log(`not enough ${SRC.native} for the fee: need ≈${nat(q.value)}, have ${nat(S.eth)}`, 'e'); }
-    log(`quote: LayerZero ${nat(q.lzFee)} + toll budget ${nat(q.toll)} (unused toll is refunded)`);
+    log(`quote: LayerZero ${nat(q.lzFee)}${q.drop ? ` (incl. the return fare: ${natOf(q.drop.chain, q.drop.amount)} to the ${SOURCES[q.drop.chain].name} moat)` : ''} + toll budget ${nat(q.toll)} (unused toll is refunded)`);
     stepRun('raise');
     const r = await send(`${SRC.usdc ? '3/3 ' : ''}raise ${usd(amt)} ${SRC.asset} → ${dest.asset} on ${dest.name}`, SRC.draw, 'raise', [dest.eid, to, amtPai, q.options], q.value, (h) => stepTx('raise', h));
     if (!r) return stepFail('raise');
@@ -523,8 +537,8 @@ function costEstimate(q) {
   const gasCost = gas * q.gasPrice, total = gasCost + q.lzFee + q.tollExpected;
   return [el('dt', {}, 'Estimated cost'), el('dd', {}, el('b', {}, `≈ ${natShort(total)}`),
     el('div', { class: 'muted small' }, `gas ≈ ${num(gas)} (${[...pre, 'raise'].join(' + ')}) × ${priceStr(SRC.key, q.gasPrice)} = ${natShort(gasCost)}`
-      + ` · LayerZero ${natShort(q.lzFee)} (delivers it and pays the destination's gas)`
-      + ` · Troll fee ≈ ${natShort(q.tollExpected)} (1.618… × (raise gas + 42,000) × gas price; funds the return trip)`),
+      + ` · LayerZero ${natShort(q.lzFee)} (delivers it and pays the destination's gas${q.drop ? `, and prepays the return trip: ${natOf(q.drop.chain, q.drop.amount)} dropped into the ${SOURCES[q.drop.chain].name} moat` : ''})`
+      + ` · Troll fee ≈ ${natShort(q.tollExpected)} (1.1618… × (raise gas + 42,000) × gas price; mostly into the moat)`),
     el('div', { class: 'muted small' }, `The raise sends ≈ ${natShort(q.value)}; the unused part comes back in the same transaction.${SRC.key === 'base' ? ' Plus a tiny L1 data fee on Base.' : ''}`))];
 }
 function drawSwapFoot() {

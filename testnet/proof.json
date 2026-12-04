@@ -916,6 +916,16 @@
     "to": "0xd0b7fb73518a6f02a06213c909ecb9f410c48da8"
    },
    "evidence": "test/logs/2026-12-04/bloxchain-base-mint.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c",
+   "what": "Bloxchain Base handoff step 2: agent-8004 funds relayer K 0.01 ETH on Base Sepolia (it submits the signed meta-transactions; it can authorise nothing) (2026-12-04)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-mint.log"
   }
  ],
  "contracts": [

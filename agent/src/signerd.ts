@@ -227,8 +227,20 @@ const srv = createServer(async (req, res) => {
             if (!transferPolicy || !transferSpend) return send(res, 409, { error: "transfers disabled: set policy.transfer.enabled and each chain's deployed addresses" });
             const intent = intentFrom(b.intent);
             const spent = transferSpend.spentLast24h("pai");
-            const txs = buildTransfer(intent, transferPolicy, evm);
-            inspectTransfer(txs, intent, transferPolicy, evm, spent); // throws with the reason: nothing is signed
+            // the return fare to prepay (FINDINGS 31): the far chain's ackFee for answering us, + 10 %, read live
+            let drop: bigint | undefined;
+            const src0 = transferPolicy.chains[intent.chain];
+            if (intent.kind === "cross" && src0?.prepayReturn) {
+                const EID0: Record<string, number> = { base: 40245, hedera: 40285 };
+                const fk = (Object.keys(EID0) as ("base" | "hedera")[]).find((k) => EID0[k] === intent.dstEid);
+                const fc = fk ? transferPolicy.chains[fk] : undefined;
+                if (!fk || !fc) return send(res, 409, { error: "transfer: this route prepays the return fare, but the destination chain is not configured" });
+                const farPub0 = createPublicClient({ chain: fk === "hedera" ? hederaTestnet : baseSepolia, transport: http(fc.rpc) });
+                const fare = await farPub0.readContract({ address: getAddress(fc.drawbridge), abi: parseAbi(["function ackFee(uint32) view returns (uint256)"]), functionName: "ackFee", args: [EID0[intent.chain]] });
+                drop = fare + fare / 10n;
+            }
+            const txs = buildTransfer(intent, transferPolicy, evm, drop);
+            inspectTransfer(txs, intent, transferPolicy, evm, spent, drop); // throws with the reason: nothing is signed
             const c = transferPolicy.chains[intent.chain]!;
             const chain = intent.chain === "hedera" ? hederaTestnet : baseSepolia;
             if (c.chainId !== chain.id) return send(res, 409, { error: `transfer: policy chain id ${c.chainId} is not ${chain.id}` });

@@ -19,7 +19,7 @@
 //   - every transaction's target, selector and arguments are decoded back and compared; anything else is refused.
 // Hedera units (FINDINGS.md 20): `value` here is in JSON-RPC wire units (weibars on Hedera, wei on Base).
 import { decodeFunctionData, encodeFunctionData, getAddress, isAddress, parseAbi } from "viem";
-import { lzReceiveOptions } from "./bridge.js";
+import { lzReceiveOptions, nativeDropOption } from "./bridge.js";
 
 export const TRANSFER_ABI = parseAbi([
     "function transfer(address to, uint256 amount) returns (bool)",
@@ -33,11 +33,14 @@ export type ChainCfg = {
     chainId: number;
     rpc: string;
     drawbridge: string;
-    token: string; // PAIm on Base; the hPAI HTS token (its EVM address, from HPAI.token()) on Hedera
+    token: string; // basePAI (contract PAIm) on Base; the hPAI HTS token (its EVM address, from HPAI.token()) on Hedera
     tokenDecimals: 18 | 6;
     well?: string; // Base only
     dstEids: number[]; // where a crossing from this chain may go
     maxNativeWire: bigint;
+    // prepay the return fare (FINDINGS 31): a native drop to the destination's Troll, read live as the far ackFee + 10 %,
+    // never more than maxDrop (the destination's unit). Only where LayerZero's executor allows it (Hedera -> Base).
+    prepayReturn?: { troll: string; maxDrop: bigint };
 };
 export type TransferPolicy = {
     chains: Partial<Record<ChainKey, ChainCfg>>;
@@ -79,19 +82,28 @@ export function checkIntent(i: TransferIntent, p: TransferPolicy, agent: string,
     if (i.kind === "cross" && !c.dstEids.includes(i.dstEid)) throw new Error(`transfer guard: crossing from ${i.chain} to eid ${i.dstEid} is not allowed (allowed: ${c.dstEids.join(", ")})`);
 }
 
-export function buildTransfer(i: TransferIntent, p: TransferPolicy, agent: string): Tx[] {
+/** The exact options a crossing from chain c carries: the delivery gas, plus the return-fare drop where configured. */
+export function crossOptions(c: ChainCfg, p: TransferPolicy, drop?: bigint): `0x${string}` {
+    const base = lzReceiveOptions(p.lzReceiveGas);
+    if (!c.prepayReturn) return base;
+    if (!drop || drop <= 0n) throw new Error("transfer guard: this route prepays the return fare; read the far ackFee first");
+    if (drop > c.prepayReturn.maxDrop) throw new Error(`transfer guard: return-fare drop ${drop} exceeds maxDrop ${c.prepayReturn.maxDrop}`);
+    return `${base}${nativeDropOption(drop, c.prepayReturn.troll)}`;
+}
+
+export function buildTransfer(i: TransferIntent, p: TransferPolicy, agent: string, drop?: bigint): Tx[] {
     const c = chainOf(p, i.chain);
     if (i.kind === "send") {
         return [{ to: getAddress(c.token), data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "transfer", args: [getAddress(i.to), tokenUnits(c, i.amountPai)] }), value: 0n }];
     }
     if (i.kind === "cross") {
-        return [{ to: getAddress(c.drawbridge), data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [i.dstEid, getAddress(i.to), i.amountPai, lzReceiveOptions(p.lzReceiveGas)] }), value: c.maxNativeWire }];
+        return [{ to: getAddress(c.drawbridge), data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [i.dstEid, getAddress(i.to), i.amountPai, crossOptions(c, p, drop)] }), value: c.maxNativeWire }];
     }
     return [{ to: getAddress(c.well!), data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "redeem", args: [i.amountPai, getAddress(agent)] }), value: 0n }];
 }
 
 /** Throws unless txs are exactly the transaction for this intent, within policy. */
-export function inspectTransfer(txs: Tx[], i: TransferIntent, p: TransferPolicy, agent: string, spent24h: bigint): void {
+export function inspectTransfer(txs: Tx[], i: TransferIntent, p: TransferPolicy, agent: string, spent24h: bigint, drop?: bigint): void {
     checkIntent(i, p, agent, spent24h);
     const c = chainOf(p, i.chain);
     if (txs.length !== 1) throw new Error(`transfer guard: expected 1 transaction, got ${txs.length}`);
@@ -108,7 +120,7 @@ export function inspectTransfer(txs: Tx[], i: TransferIntent, p: TransferPolicy,
         if (d.functionName !== "raise") throw new Error("transfer guard: a crossing must be raise()");
         const [eid, to, amt, options] = d.args as readonly [number, string, bigint, string];
         if (eid !== i.dstEid || !eq(to, i.to) || amt !== i.amountPai) throw new Error("transfer guard: raise arguments differ from the intent");
-        if (options.toLowerCase() !== lzReceiveOptions(p.lzReceiveGas)) throw new Error("transfer guard: unexpected LayerZero options");
+        if (options.toLowerCase() !== crossOptions(c, p, drop).toLowerCase()) throw new Error("transfer guard: unexpected LayerZero options");
         return;
     }
     if (!eq(t.to, c.well!) || t.value !== 0n) throw new Error("transfer guard: a redeem must be a zero-value call to the CreditWell");
@@ -130,7 +142,8 @@ export function transferPolicyFrom(cfg: any): TransferPolicy | undefined {
     for (const k of ["base", "hedera"] as ChainKey[]) {
         const c = cfg.chains?.[k];
         if (!c?.drawbridge || !c?.token) continue;
-        chains[k] = { chainId: Number(c.chainId), rpc: c.rpc, drawbridge: c.drawbridge, token: c.token, tokenDecimals: Number(c.tokenDecimals) === 6 ? 6 : 18, well: c.well || undefined, dstEids: (c.dstEids ?? []).map(Number), maxNativeWire: BigInt(c.maxNativeWire) };
+        chains[k] = { chainId: Number(c.chainId), rpc: c.rpc, drawbridge: c.drawbridge, token: c.token, tokenDecimals: Number(c.tokenDecimals) === 6 ? 6 : 18, well: c.well || undefined, dstEids: (c.dstEids ?? []).map(Number), maxNativeWire: BigInt(c.maxNativeWire),
+            prepayReturn: c.prepayReturn?.troll ? { troll: c.prepayReturn.troll, maxDrop: BigInt(c.prepayReturn.maxDrop) } : undefined };
     }
     return { chains, payees: cfg.payees ?? [], maxPerTransferPai: BigInt(cfg.maxPerTransferPai), maxPerDayPai: BigInt(cfg.maxPerDayPai), lzReceiveGas: BigInt(cfg.lzReceiveGas) };
 }

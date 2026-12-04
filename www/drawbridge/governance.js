@@ -31,7 +31,7 @@
   // the Base handoff, in order (bridge/drawbridge/TECHNICAL.md §13). check(): read from chain; tx: recorded transaction
   var HANDOFF = [
     { n: 1, what: 'Mint the governed account (agent-8004 mints: the factory requires minter = first owner)', tx: '0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad', check: function (s) { return s.isClone; } },
-    { n: 2, what: 'Fund relayer K with gas on Base Sepolia (K submits the signed meta-transactions)', check: function (s) { return s.kBalance > 0n; } },
+    { n: 2, what: 'Fund relayer K with gas on Base Sepolia (K submits the signed meta-transactions)', tx: '0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c', check: function (s) { return s.kBalance > 0n; } },
     { n: 3, what: 'Guard batch: register the Drawbridge owner functions and whitelist the Drawbridge as the account\'s target', tx: null },
     { n: 4, what: 'Role batch: who may request, approve and execute those calls (bankon.eth approves; time-locked)', tx: null },
     { n: 5, what: 'Hand the bridge to the account: DrawbridgeV2.transferOwnership(account) by agent-8004 (also moves the LayerZero delegate)', check: function (s) { return s.base && s.base.owner === ACCOUNT.toLowerCase(); } },

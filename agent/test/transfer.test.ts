@@ -84,3 +84,25 @@ test("JSON: intents parse; the policy is off unless enabled and per-chain addres
     const tp = transferPolicyFrom({ enabled: true, payees: [], maxPerTransferPai: "1", maxPerDayPai: "2", lzReceiveGas: "1000000", chains: { base: { chainId: 84532, drawbridge: DRAW, token: "", dstEids: [40285], maxNativeWire: "1" } } })!;
     assert.deepEqual(Object.keys(tp.chains), [], "a chain without its token address is not configured");
 });
+
+test("prepaid return fare (FINDINGS 31): Hedera -> Base carries exactly one native drop to Base's Troll, capped", async () => {
+    const { nativeDropOption } = await import("../src/bridge.js");
+    const { crossOptions } = await import("../src/transfer.js");
+    const TROLL = "0x469c763A709082c775f0505F750b1A7591DC0d75";
+    const pp: TransferPolicy = { ...p, chains: { ...p.chains, hedera: { ...p.chains.hedera!, prepayReturn: { troll: TROLL, maxDrop: 5n * 10n ** 14n } } } };
+    const i = { kind: "cross", chain: "hedera", dstEid: 40245, to: AGENT, amountPai: E } as const;
+    const fare = 113736257319719n, drop = fare + fare / 10n; // Base's live ackFee(40285), 2026-12-04
+    const t = buildTransfer(i, pp, AGENT, drop);
+    assert.equal(crossOptions(pp.chains.hedera!, pp, drop), `${lzReceiveOptions(1_000_000n)}${nativeDropOption(drop, TROLL)}`);
+    assert.doesNotThrow(() => inspectTransfer(t, i, pp, AGENT, 0n, drop));
+    // the drop in the options is the one the signer read: a different amount, a missing drop, or an over-cap drop is refused
+    assert.throws(() => inspectTransfer(t, i, pp, AGENT, 0n, drop + 1n), /options/);
+    assert.throws(() => buildTransfer(i, pp, AGENT), /read the far ackFee/);
+    assert.throws(() => buildTransfer(i, pp, AGENT, 6n * 10n ** 14n), /maxDrop/);
+    const evil = encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [40245, AGENT, E, `${lzReceiveOptions(1_000_000n)}${nativeDropOption(drop, STRANGER)}`] });
+    assert.throws(() => inspectTransfer([{ ...t[0], data: evil }], i, pp, AGENT, 0n, drop), /options/, "a drop to anyone but the Troll is refused");
+    // Base -> Hedera is unchanged (no prepay configured there)
+    const up = { kind: "cross", chain: "base", dstEid: 40285, to: AGENT, amountPai: E } as const;
+    assert.doesNotThrow(() => inspectTransfer(buildTransfer(up, pp, AGENT), up, pp, AGENT, 0n));
+    assert.equal(nativeDropOption(1000000n, TROLL).length, 2 + 4 + 2 + 32 + 64);
+});

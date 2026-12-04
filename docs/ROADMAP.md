@@ -216,9 +216,12 @@ Open:
 - [x] Drawbridge page crosses from Hedera too ("From" picker, `?from=hedera`; hPAI burned by raise, fees in HBAR with the tinybar ×1e10 conversion) (C, 2026-12-04)
 - [x] Guardian = bankon.eth on every chain; Hedera owner = bankon.eth (OP, 2026-12-04); deploy allows a wallet owner only with `BRIDGE_OWNER_IS_EOA=1`
 - [x] 🔒 Base governed account minted (OK given 2026-12-04, "OK, mint the Base governed account"), [tx 0xfe0e…9dad](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad): `0x2B18…cBa2` on Base Sepolia, 16,156,001 gas, verified live (C→OP)
-- [ ] 🔒 Base handoff steps 2–7: fund K, guard batch (the Drawbridge's seven owner functions), role batch, `transferOwnership` to the account, bankon.eth's request, the approval (TECHNICAL.md §13; OK each, step 6 OP signs) (OP + C)
+- [x] 🔒 Base handoff step 2: relayer K funded 0.01 ETH on Base Sepolia (OK given 2026-12-04), [tx 0x9066…464c](https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c), verified live (C→OP)
+- [ ] 🔒 Base handoff steps 3–7: guard batch (the Drawbridge's seven owner functions), role batch, `transferOwnership` to the account, bankon.eth's request, the approval (TECHNICAL.md §13; OK each, step 6 OP signs) (OP + C)
 - [x] Governance and handoff panel on the Drawbridge page (C): roles on both chains, the account, each handoff step ticked from chain, and every governance and crossing event decoded (Blockscout for Base, the mirror node for Hedera). TECHNICAL.md §13
 - [x] Gas and cost of every hop (C, operator's request 2026-12-04): `www/drawbridge/gascost.js` from receipts (gas × price + L1 fee, LayerZero fee, Troll fee and its split, refund, the moat's return fee); *Estimated cost* on the card and per-hop costs plus a total in the tracker; the LayerZero quote fixed to the combined options. Tested 4/4 on live receipts; TECHNICAL.md §14, FINDINGS 31
+- [ ] Redeem to USDC from any chain in one action (page + signer: crossing to self on Base, then `redeem`; the peg decision of 2026-12-04, bridge/DESIGN.md "The peg") (C)
+- [ ] ethPAI = the BANKON PAI contract on Ethereum, on the single 1:1 USDC peg at launch (design first: BankonPAI averages several pegs today; OK before any deploy) (OP + C)
 - [ ] Size the Troll fee on the destination's return fare so the moats refill themselves (FINDINGS 31; a contract change, next version) (C)
 - [x] Bootstrap Create3d on Base Sepolia (tx `0xdeca8de6…4155`, canonical runtime) (C, 2026-12-04)
 - [ ] 🔒 Bootstrap Create3d on 0G Galileo and deploy the bridge there (C→OP)

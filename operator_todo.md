@@ -150,7 +150,7 @@ ens/scripts/agentens.sh verify
      - Hedera testnet: `BRIDGE_OWNER=0x10f7…D169 BRIDGE_OWNER_IS_EOA=1 BRIDGE_GUARDIAN=0x10f7…D169`. To act there, bankon.eth's key signs on Hedera testnet (MetaMask with chain 296); its Hedera account is created by the first HBAR sent to that address.
    - ✅ **Base governed account minted 2026-12-04** (your "OK, mint the Base governed account"): [tx 0xfe0e…9dad](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad), `0x2B18…cBa2`, owner agent-8004 for now, recovery bankon.eth.
    - **Handoff, OK each** ([TECHNICAL.md §13](bridge/drawbridge/TECHNICAL.md#13-governance-the-hitl-governed-account-and-the-handoff); the page's *Governance and handoff* panel ticks each from chain):
-     2. fund relayer K on Base Sepolia ("OK, fund K on Base");
+     2. ✅ fund relayer K on Base Sepolia: done 2026-12-04, 0.01 ETH, [tx 0x9066…464c](https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c);
      3. guard batch: whitelist the Drawbridge's seven owner functions ("OK, Base guard batch");
      4. role batch ("OK, Base role batch");
      5. `DrawbridgeV2.transferOwnership(0x2B18…cBa2)` ("OK, hand the Base bridge to the governed account");

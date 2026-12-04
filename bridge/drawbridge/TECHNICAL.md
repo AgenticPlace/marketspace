@@ -13,15 +13,15 @@ The PAI bridge between **Base** and **Hedera** (and 0G): contracts, messages, st
 
 A **burn-and-mint** bridge for one asset, **PAI**, carried over **LayerZero V2**. PAI is a USDC-backed credit: on Base, the CreditWell mints 1 PAI per 1 USDC deposited and redeems 1:1. A crossing **burns** PAI on the source and **mints** the same amount on the destination, then the destination **confirms** back so the source closes the crossing completely. No pool, no wrapped IOU, no admin mint: supply on every chain is created only by the CreditWell (against USDC) or by a verified crossing (against a burn).
 
-**Naming (operator's convention, 2026-12-04):** PAI is the unit, 1 PAI = 1 USDC, and so a measure of any cryptocurrency's value in USDC. Each chain's form has the chain's prefix: **basePAI**, **hbarPAI**, **0gPAI**, and reserved **ethPAI**, **polPAI**, **BTCPAI**. **xPAI** is the interchain intermediary (in flight, or the reference point that guarantees an equal exchange of value). The two testnet tokens deployed 2026-12-04 keep their fixed on-chain symbols `PAI` and `hPAI`. Full table: [../DESIGN.md](../DESIGN.md) "Naming".
+**Naming (operator's convention, 2026-12-04):** PAI is the unit, 1 PAI = 1 USDC, and so a measure of any cryptocurrency's value in USDC. Each chain's form has the chain's prefix: **basePAI**, **hbarPAI**, **gPAI**, and reserved **ethPAI**, **polPAI**, **BTCPAI**. **xPAI** is the interchain intermediary (in flight, or the reference point that guarantees an equal exchange of value). The two testnet tokens deployed 2026-12-04 keep their fixed on-chain symbols `PAI` and `hPAI`. Full table: [../DESIGN.md](../DESIGN.md) "Naming".
 
 | Chain | eid | PAI form | Decimals | Backing |
 |---|---|---|---|---|
-| Base Sepolia (84532) | 40245 | **basePAI** (`PAIm`, ERC-20; on-chain symbol `PAI`) | 18 | the CreditWell holds the USDC |
+| Base Sepolia (84532) | 40245 | **basePAI** (ERC-20, on-chain symbol `PAI`; Solidity contract `PAIm`) | 18 | the CreditWell holds the USDC |
 | Hedera testnet (296) | 40285 | **hbarPAI** (an HTS token behind `HPAI`; on-chain symbol `hPAI`) | 6 | only by crossing |
-| 0G Galileo (16602) | 40428 | **0gPAI** (`PAIm`) | 18 | only by crossing |
+| 0G Galileo (16602) | 40428 | **gPAI** (the same ERC-20 contract as basePAI) | 18 | only by crossing |
 
-**Invariant (value conservation):** USDC in the CreditWell = PAI on Base + hbarPAI on Hedera (×1e12) + 0gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in `test/DrawbridgeV2.hardening.t.sol` (`testFuzz_limits_conserveValue`) and `test/HPAI.t.sol` (`test_baseToHederaAndBack_staysFullyBacked` and its fuzz).
+**Invariant (value conservation):** USDC in the CreditWell = PAI on Base + hbarPAI on Hedera (×1e12) + gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in `test/DrawbridgeV2.hardening.t.sol` (`testFuzz_limits_conserveValue`) and `test/HPAI.t.sol` (`test_baseToHederaAndBack_staysFullyBacked` and its fuzz).
 
 **Dust rule:** every amount is a whole multiple of 1e12 PAI units (6 decimals), because hbarPAI is an int64 HTS amount at 6 dp (`raise` reverts `DB/dust`; `HPAI._units` reverts `Dust`).
 
@@ -32,7 +32,7 @@ A **burn-and-mint** bridge for one asset, **PAI**, carried over **LayerZero V2**
 | `DrawbridgeV2` | `src/drawbridge.sol` | the OApp: raise, receive, confirm, bounce, reclaim; lanes, limits, enforced options, gate views | owner (governed account), guardian (brake only) |
 | `Troll` | `src/troll.sol` | the tollkeeper: takes the golden toll, keeps the **moat**, pays return messages | none (only the Drawbridge may call it) |
 | `RoyalT` | `src/royalt.sol` | receives the royal share of each toll | — |
-| `PAIm` | `src/pai_multichain.sol` | PAI/0gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge | none |
+| `PAIm` (the contract behind basePAI and gPAI) | `src/pai_multichain.sol` | basePAI / gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge | none |
 | `CreditWell` | `src/credit_well.sol` | USDC ⇄ PAI 1:1 on Base; refuses on chains without USDC | none |
 | `HPAI` | `src/hpai_hedera.sol` | hbarPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge | none |
 
@@ -214,7 +214,7 @@ Every deployed contract, from its blockchain address to its source file and line
 | Guardian | bankon.eth | bankon.eth |
 | Moat seed | 0.005 ETH (43 return fares) | 20 HBAR (9 return fares) |
 | Lane | 40285 active; 40428 (0G) proposed only | 40245 active; 40428 proposed only |
-| PAI form | basePAI = `PAIm` `0x6198…25a3` (symbol `PAI`) | hbarPAI = HTS `0.0.11725983` behind `HPAI` (symbol `hPAI`) |
+| PAI form | basePAI `0x6198…25a3` (symbol `PAI`; contract `PAIm`) | hbarPAI = HTS `0.0.11725983` behind `HPAI` (symbol `hPAI`) |
 
 **First live crossings (agent-8004, 1 USDC round trip):**
 
@@ -246,7 +246,7 @@ Then 1 basePAI redeemed for 1 USDC. Afterwards CreditWell USDC 0 = basePAI 0 + h
 | # | Who signs | Call | Done when (read from chain; the page ticks it) |
 |---|---|---|---|
 | 1 | agent-8004 | `BasicFactory.cloneBloxDeterministic(owner agent-8004, broadcaster K, recovery bankon.eth, 86400, 0, 0)`: the factory requires minter = first owner | ✅ **2026-12-04**, tx [`0xfe0e…9dad`](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad), 16,156,001 gas (Base caps a tx at 16,777,216). `isClone` true; owner agent-8004, recovery bankon.eth, broadcaster K, timelock 86400. Log `test/logs/2026-12-04/bloxchain-base-mint.log` |
-| 2 | agent-8004 | send relayer K (`0xB10c…3F80`) gas on Base Sepolia (it submits the signed meta-transactions; it can authorise nothing) | K's balance > 0 |
+| 2 | agent-8004 | send relayer K (`0xB10c…3F80`) gas on Base Sepolia (it submits the signed meta-transactions; it can authorise nothing) | ✅ **2026-12-04**, 0.01 ETH, tx [`0x9066…464c`](https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c) |
 | 3 | agent-8004 signs, K submits | **guard batch**: register the Drawbridge owner functions and whitelist the Drawbridge for each: `proposeLane` `0x5480582f`, `setLimits` `0x00e09891`, `lowerLimits` `0x2d86127d`, `setGuardian` `0x8a0dac4a`, `freezeLane` `0x9668da72`, `setEnforcedOptions` `0xb98bd070`, `transferOwnership` `0xf2fde38b` | inner record COMPLETED (tx recorded) |
 | 4 | agent-8004 signs, K submits | **role batch**: AGENT_ROLE (agent-8004) may *request* those calls (time-delay request); OWNER may approve and cancel; K may execute the approved meta-transactions | inner record COMPLETED |
 | 5 | agent-8004 | `DrawbridgeV2.transferOwnership(0x2B18…cBa2)`: one step (OpenZeppelin `Ownable`), and it moves the LayerZero delegate too | `owner()` = the account; `EndpointV2.delegates(bridge)` = the account; event `OwnershipTransferred` |
@@ -306,5 +306,9 @@ A crossing is three hops. The sender pays on the source chain; everything after 
 | Hop 2 confirmation | 85,687 gas on Base (executor) | 72,015 gas on Hedera (executor) |
 | Gas used across the crossing | 1,881,526 | 912,732 |
 
-**The moat doesn't refill itself yet (FINDINGS 31).** A crossing's return message is paid by the *destination's* moat, but its Troll fee refills the *source's* moat, and it is sized on source gas, not on the return fee. On these runs a Base raise put 0.0000029 ETH into Base's moat, while a confirmation to Base cost 0.00011374 ETH from it (2.5 %); on Hedera 0.805 HBAR in against 2.146 HBAR out (37.5 %). The moats were seeded (43 and 9 fares) and the page shows the fares left. When the far moat can't pay a return trip, `gate()` reports the drawbridge UP and the page won't send (the contract's `raise` itself doesn't check the moat); a crossing already in flight is not lost: if the far moat is dry, the delivery reverts at `Troll.fundAck` ("TROLL/moat-dry"), so neither the mint nor the confirmation happens, and LayerZero keeps the message to retry once the moat is topped up (donations to the Troll deepen it). Sizing the toll on the return fare is a contract change for the next version.
+**The moat doesn't refill itself yet (FINDINGS 31).** A crossing's return message is paid by the *destination's* moat, but its Troll fee refills the *source's* moat, and it is sized on source gas, not on the return fee. On these runs a Base raise put 0.0000029 ETH into Base's moat, while a confirmation to Base cost 0.00011374 ETH from it (2.5 %); on Hedera 0.805 HBAR in against 2.146 HBAR out (37.5 %). The moats were seeded (43 and 9 fares) and the page shows the fares left. When the far moat can't pay a return trip, `gate()` reports the drawbridge UP and the page won't send (the contract's `raise` itself doesn't check the moat); a crossing already in flight is not lost: if the far moat is dry, the delivery reverts at `Troll.fundAck` ("TROLL/moat-dry"), so neither the mint nor the confirmation happens, and LayerZero keeps the message to retry once the moat is topped up (donations to the Troll deepen it). **Fixed without a new contract where LayerZero allows it: the prepaid return fare.** LayerZero's executor can drop native gas on the destination in the same delivery, before `lzReceive`. So a crossing can bring its own return fare: a native-drop option (worker 1, type 2: amount, receiver) of the destination's `ackFee(src)` + 10 % to the destination's Troll, whose `receive()` adds it to the moat. Measured on the live endpoints:
+- **Hedera → Base: on.** The page and the agent's signer add the drop. Base's fare was 0.000113736 ETH; with the drop the LayerZero fee went from 2.2392 to about 5.24 HBAR (the executor's price for delivering ETH on Base). The agent's guard accepts exactly one drop, to the Troll, at most `prepayReturn.maxDrop` (0.0005 ETH), with the amount it read itself (`agent/test/transfer.test.ts`).
+- **Base → Hedera: not possible.** The executor caps native drops into Hedera at 1,000,000 tinybars (0.01 HBAR; `Executor_NativeAmountExceedsCap(214600724, 1000000)`), and the fare is 2.15 HBAR. The Hedera moat is still topped up by hand (any transfer to the Troll deepens it). The cap belongs to LayerZero's executor configuration and may differ on mainnet: check it before mainnet.
+
+Next version (a contract change): a toll floor of the local return fare, so each chain's own raises fund the moat that answers crossings into it.
 

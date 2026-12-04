@@ -35,14 +35,14 @@
       "eid": 40428,
       "endpoint": "0x3aCAAf60502791D199a5a5F0B173D78229eBFe32",
       "usdc": "0x0000000000000000000000000000000000000000",
-      "paiName": "PYTHAI 0gPAI (0G)",
-      "paiSymbol": "0gPAI",
+      "paiName": "PYTHAI gPAI (0G)",
+      "paiSymbol": "gPAI",
       "transitGas": 700000,
       "moatSeed": "5000000000000000"
     }
   },
   "_usdc": "usdc: the CreditWell's asset. Base Sepolia USDC (code 1798 bytes, decimals 6, symbol USDC, read 2026-12-03; @x402/evm defaultAssets). Zero = no well on that chain: PAI arrives only by bridge.",
-  "_naming": "PAI on Base (the well chain); a small-letter prefix where needed: hPAI Hedera, gPAI 0G; xPAI = intermediary (in flight / a wrapper). bridge/DESIGN.md, Naming.",
+  "_naming": "PAI is the unit (1 PAI = 1 USDC); each chain form carries a prefix: basePAI (Base), hbarPAI (Hedera), gPAI (0G), ethPAI, polPAI, BTCPAI; xPAI = interchain intermediary. bridge/DESIGN.md, Naming.",
   "_hts": "296 paiKind hts: PAI is hPAI (HTS, 6 dp) behind src/hpai_hedera.sol; no well. htsInitValue is in weibars (1 HBAR = 1e18 on the wire; the EVM sees tinybars). 10 HBAR covers token creation; whether HTS refunds the excess is unverified, and any HBAR left in the adapter funds its auto-renewal (no withdrawal).",
   "laneLimit": "1000000000000000000000",
   "laneWindow": 86400,

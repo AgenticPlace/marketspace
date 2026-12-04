@@ -1,0 +1,18 @@
+2026-12-04 Prepaid return fare (FINDINGS 31): live quotes and the page
+
+Live quotes (EndpointV2.quote on combineOptions; native drop = far ackFee to the far Troll 0x469c…0d75):
+  Base -> Hedera: far fare 214,600,724 tinybar (2.146 HBAR); no drop 0.000195439 ETH; with drop: REVERT Executor_NativeAmountExceedsCap(214600724, 1000000) = drops into Hedera capped at 0.01 HBAR
+  Hedera -> Base: far fare 113,736,257,319,719 wei (0.000113736 ETH); no drop 2.23916459 HBAR; drop = fare: 4.97074626 HBAR; drop = 1.25x fare: 5.65364168 HBAR
+
+Page, headless Brave, live chains, signed out, 1 PAI:
+  HEDERA Drawbridge | DOWN · return fares 8 here, 42 there | Can cross now | 1000 PAI (daily limit) | Rate | 1 hbarPAI = 1 basePAI = 1 PAI = 1 USDC | Estimated cost | ≈ 8.300 HBAR | gas ≈ 750,000 (raise) × 183 tinybar = 1.373 HBAR · LayerZero 5.244 HBAR (delivers it and pays the destination's gas, and prepays the return trip: 0.0001251 ETH dropped into the Base Sepolia moat) · Troll fee ≈ 1.684 HBAR (1.618… × (raise gas + 42,000) × gas price; funds the return trip) | The raise sends ≈ 8.143 HBAR; the unused part comes back in the same transaction. | Time | 1–5 minutes; the crossing closes when the confirmation returns
+  BASE Drawbridge | DOWN · return fares 42 here, 8 there | Can cross now | 1000 PAI (daily limit) | Rate | 1 USDC = 1 hbarPAI = 1 PAI = 1 USDC | Estimated cost | ≈ 0.0002065 ETH | gas ≈ 926,862 (approve + deposit + raise) × 0.00600 gwei = 0.000005561 ETH · LayerZero 0.0001954 ETH (delivers it and pays the destination's gas) · Troll fee ≈ 0.000005521 ETH (1.618… × (raise gas + 42,000) × gas price; funds the return trip) | The raise sends ≈ 0.0002049 ETH; the unused part comes back in the same transaction. Plus a tiny L1 data fee on Base. | Time | 1–5 minutes; the crossing closes when the confirmation returns
+  ERRORS: none
+
+Agent: transfer.test.ts 'prepaid return fare': one drop, to the Troll only, the amount the signer read, at most maxDrop; npm test 92 pass, 0 fail.
+
+Base enforced options for Hedera (owner call, waits for the operator's OK):
+  now enforcedOptions(40285, 1) = 1,000,000 gas; Base -> Hedera delivery used 1,099,793
+  setEnforcedOptions([(40285, 1, 0x00030100110100000000000000000000000000155cc0)]) = 1,400,000 gas: eth_call from agent-8004 OK, estimate 36,301 gas
+
+Moats now: Hedera 18.6593 HBAR, Base 0.004889 ETH
