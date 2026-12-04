@@ -143,12 +143,15 @@ ens/scripts/agentens.sh verify
 4. **You:** submit [developers.uniswap.org/hackathon-feedback](https://developers.uniswap.org/hackathon-feedback) with the link to [FEEDBACK.md](FEEDBACK.md), after Claude marks it final.
 
 ## F. Bridge, hPAI and the DeFi action (needs B2, B3)
-1. **Decide:** pin `RoyalT.CROWN`. It is currently the `0x…dEaD` placeholder, and it must be set before any mainnet step. Also decide who deploys the bridge.
+1. **Decide:** pin `RoyalT.CROWN`. It is currently the `0x…dEaD` placeholder, and it must be set before any mainnet step. agent-8004 deploys (the predicted addresses assume it).
+   - ✅ **Owner decided (2026-12-04): the HITL governed account.** On Base Sepolia it is `0x2B18…cBa2`, the same address as on Sepolia (Bloxchain's factory is there; mint 16.16M gas, fits Base's 16.78M cap). The deploy configures everything, then hands over (`BRIDGE_OWNER`). Rehearsed on a fork: `test/logs/2026-12-04/drawbridge-hitl-owner-fork.log`, FINDINGS 28.
+   - **Still to decide:** the **guardian** (a separate key that can only freeze and lower limits; `BRIDGE_GUARDIAN`), and the **Hedera side's owner** (Hedera has no Bloxchain factory: bankon.eth's address directly, or stay agent-8004 until a governed account exists there).
+   - Before the deploy, the Base governed account needs setting up like Sepolia steps 2–8, with the Drawbridge as its whitelisted target instead of the resolver (each step an OK; step 7 is yours).
 2. **OK:**
    - bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both);
    - deploy `bridge/drawbridge/script/DeployDrawbridge.s.sol` on Base Sepolia, Hedera testnet (hPAI + `init()`, 10 HBAR) and 0G;
    - activate the lanes.
-3. **OK:** one crossing per lane, Base → Hedera (PAI → hPAI) and 0G ↔ Hedera (message only). Proof is in [LayerZero Scan](https://testnet.layerzeroscan.com).
+3. **OK:** one crossing each way, **Base → Hedera** (USDC → PAI → hPAI) and **Hedera → Base** (hPAI → PAI → redeemed to USDC), then 0G ↔ Hedera (message only). Both directions run from the Drawbridge page (`www/drawbridge.html`, "From" picker; `?from=hedera`). Proof is in [LayerZero Scan](https://testnet.layerzeroscan.com).
 4. **OK** each:
    - the hPAI/WHBAR SaucerSwap pool, `cd agent && node --import tsx src/tools/pool-setup.ts` (dry run by default; ~215 HBAR, refunded if unused, plus ~65 HBAR liquidity);
    - one real sweep, `cd agent && node --import tsx src/tools/sweep.ts --execute`.

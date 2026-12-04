@@ -207,7 +207,10 @@ Open:
 - [x] Hostile scenarios H11–H14: a spoofed peer, replays, the wrong eid (40419), a fee-unit mismatch: 17/17, all bridge suites 56/56, no contract change needed; one mutant killed, one equivalent (FINDINGS.md) (C)
 - [x] Drawbridge hardened for a hostile environment (C, 2026-12-04, on the operator's request): per-lane value limits both ways (default-deny; inbound over the limit bounces and refunds), a guardian that can only brake, loosening only after the lane delay, enforced minimum destination gas; deploy script sets them. 65/65 (`test/logs/2026-12-04/drawbridge-hardening.log`), FINDINGS 27
 - [ ] Pin the LayerZero libraries and verifier (ULN) config per pathway in the deploy, instead of inheriting defaults; ≥2 DVNs on mainnet (Hedera testnet has one) (C)
-- [ ] 🔒 Decide the bridge's owner and guardian before deploy: owner bankon.eth or the HITL account; guardian a separate key (OP)
+- [x] Bridge owner decided: the HITL governed account (OP, 2026-12-04). The deploy hands over after configuring; on Base Sepolia the account lands at the Sepolia address `0x2B18…cBa2` (mint fits the 2^24 tx cap). Rehearsed on a fork, FINDINGS 28
+- [x] Drawbridge page crosses from Hedera too ("From" picker, `?from=hedera`; hPAI burned by raise, fees in HBAR with the tinybar ×1e10 conversion) (C, 2026-12-04)
+- [ ] 🔒 Guardian key and the Hedera side's owner (no Bloxchain on Hedera) (OP)
+- [ ] 🔒 Set up the governed account on Base Sepolia (Sepolia steps 2–8 with the Drawbridge whitelisted), then deploy with `BRIDGE_OWNER` (OP + C, needs B2)
 - [ ] 🔒 Bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both; Create3d is on neither) (C→OP)
 - [ ] 🔒 Deploy on Base Sepolia, Hedera testnet (hPAI + `init()`) and 0G Galileo; activate the lanes (C→OP). **Proof:** `cast code` at the predicted addresses, `lanes` = 2 per chain
 - [ ] 🔒 One crossing per lane: Base → Hedera with value (PAI → hPAI), and 0G ↔ Hedera message only (a THOT commitment) (C→OP). **Proof:** LayerZero Scan links plus HCS `bridge` lines

@@ -69,6 +69,28 @@ contract DeployDrawbridge is Script {
         return block.chainid == 31337 || block.chainid == 1337;
     }
 
+    /// Lanes to every other chain in the config, each with value limits and an enforced minimum destination gas.
+    function _configureLanes(DrawbridgeV2 db, string memory cfg, address bridge) internal {
+        // propose a lane to every other chain in the config: the peer is this same address there (same deployer + salt)
+        uint256[] memory order = vm.parseJsonUintArray(cfg, ".order");
+        for (uint256 i; i < order.length; i++) {
+            if (order[i] == block.chainid) continue;
+            uint32 peerEid = uint32(vm.parseJsonUint(cfg, _key(order[i], "eid")));
+            (, uint64 activatesAt,,) = db.lanes(peerEid);
+            if (activatesAt == 0) db.proposeLane(peerEid, bytes32(uint256(uint160(bridge))));
+            // lanes are default-deny (FINDINGS.md 27): value limits per window, both directions, set before activation
+            (uint128 lim,,,) = db.outLimits(peerEid);
+            if (lim == 0) db.setLimits(peerEid, uint128(vm.parseJsonUint(cfg, ".laneLimit")), uint128(vm.parseJsonUint(cfg, ".laneLimit")), uint64(vm.parseJsonUint(cfg, ".laneWindow")));
+            // the minimum destination gas, enforced on every raise and slam to that chain (its own config row)
+            if (db.enforcedOptions(peerEid, 1).length == 0) {
+                EnforcedOptionParam[] memory e = new EnforcedOptionParam[](2);
+                e[0] = EnforcedOptionParam(peerEid, 1, OptionsBuilder.newOptions().addExecutorLzReceiveOption(uint128(vm.parseJsonUint(cfg, _key(order[i], "transitGas"))), 0));
+                e[1] = EnforcedOptionParam(peerEid, 4, OptionsBuilder.newOptions().addExecutorLzReceiveOption(uint128(vm.parseJsonUint(cfg, ".reclaimGas")), 0));
+                db.setEnforcedOptions(e);
+            }
+        }
+    }
+
     function predict(address deployer) public view returns (Stack memory s) {
         ICreate3d c = ICreate3d(CREATE3D);
         s.royalt = c.addressOf(deployer, SALT_ROYALT);
@@ -163,42 +185,40 @@ contract DeployDrawbridge is Script {
             require(address(CreditWell(s.well).pai()) == s.pai && address(CreditWell(s.well).usdc()) == usdc, "well wiring");
         }
         require(address(db.pai()) == s.pai && address(db.troll()) == s.troll, "bridge wiring");
-        require(address(db.endpoint()) == endpoint && db.owner() == me, "bridge endpoint/owner");
+        require(address(db.endpoint()) == endpoint, "bridge endpoint");
+        _governAndReport(db, cfg, s, me, hts);
+    }
 
-        // propose a lane to every other chain in the config: the peer is this same address there (same deployer + salt)
-        uint256[] memory order = vm.parseJsonUintArray(cfg, ".order");
-        for (uint256 i; i < order.length; i++) {
-            if (order[i] == block.chainid) continue;
-            uint32 peerEid = uint32(vm.parseJsonUint(cfg, _key(order[i], "eid")));
-            (, uint64 activatesAt,,) = db.lanes(peerEid);
-            if (activatesAt == 0) db.proposeLane(peerEid, bytes32(uint256(uint160(s.bridge))));
-            // lanes are default-deny (FINDINGS.md 27): value limits per window, both directions, set before activation
-            (uint128 lim,,,) = db.outLimits(peerEid);
-            if (lim == 0) db.setLimits(peerEid, uint128(vm.parseJsonUint(cfg, ".laneLimit")), uint128(vm.parseJsonUint(cfg, ".laneLimit")), uint64(vm.parseJsonUint(cfg, ".laneWindow")));
-            // the minimum destination gas, enforced on every raise and slam to that chain (its own config row)
-            if (db.enforcedOptions(peerEid, 1).length == 0) {
-                EnforcedOptionParam[] memory e = new EnforcedOptionParam[](2);
-                e[0] = EnforcedOptionParam(peerEid, 1, OptionsBuilder.newOptions().addExecutorLzReceiveOption(uint128(vm.parseJsonUint(cfg, _key(order[i], "transitGas"))), 0));
-                e[1] = EnforcedOptionParam(peerEid, 4, OptionsBuilder.newOptions().addExecutorLzReceiveOption(uint128(vm.parseJsonUint(cfg, ".reclaimGas")), 0));
-                db.setEnforcedOptions(e);
+    /// Configure the lanes, set the guardian, then hand the bridge to the governed account (BRIDGE_OWNER, the operator's
+    /// choice 2026-12-04: the HITL account). The deployer configures, then hands over; a re-run after the handover only
+    /// verifies. Its own function to keep run() within the stack.
+    function _governAndReport(DrawbridgeV2 db, string memory cfg, Stack memory s, address me, bool hts) internal {
+        address finalOwner = vm.envOr("BRIDGE_OWNER", address(0));
+        require(db.owner() == me || db.owner() == finalOwner, "bridge owner");
+        if (db.owner() == me) {
+            _configureLanes(db, cfg, s.bridge);
+            address g = vm.envOr("BRIDGE_GUARDIAN", address(0)); // a brake held apart from the owner: freeze and lower, nothing else
+            if (g != address(0) && db.guardian() != g) db.setGuardian(g);
+            // last: ownership (and the endpoint delegate, drawbridge.sol transferOwnership) to the governed account.
+            // It must be a contract on THIS chain: an owner address without code here could never act.
+            if (finalOwner != address(0)) {
+                require(finalOwner.code.length > 0, "BRIDGE_OWNER has no code on this chain");
+                db.transferOwnership(finalOwner);
             }
         }
-        address g = vm.envOr("BRIDGE_GUARDIAN", address(0)); // a brake held apart from the owner: freeze and lower, nothing else
-        if (g != address(0) && db.guardian() != g) db.setGuardian(g);
         vm.stopBroadcast();
 
         console2.log("chain     ", block.chainid);
-        console2.log("eid       ", eid);
         console2.log("deployer  ", me);
         console2.log("RoyalT    ", s.royalt);
         console2.log("Troll     ", s.troll);
         console2.log("PAIm      ", s.pai);
-        console2.log("symbol    ", paiSymbol);
         console2.log("Drawbridge", s.bridge);
         if (hts) console2.log("hPAI token", HPAI(payable(s.pai)).token());
         else console2.log("CreditWell", s.well);
         console2.log("lanes     ", db.laneCount());
         console2.log("guardian  ", db.guardian());
+        console2.log("owner     ", db.owner());
     }
 
     /// Anyone, after laneDelay: switch on every proposed lane on this chain.

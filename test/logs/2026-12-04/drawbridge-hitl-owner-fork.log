@@ -1,0 +1,24 @@
+2026-12-04 Drawbridge owned by the HITL governed account (operator's decision), rehearsed on an anvil fork of Base Sepolia (port 8554)
+
+1. The governed account on Base Sepolia, same address as on Sepolia:
+   BasicFactory 0xd0b7…8da8 is on Base Sepolia (Bloxchain official-deployed-addresses.json lists base-sepolia, CreateX same-address catalog)
+   predictClone(agent-8004, agent-8004, 0, 0x0) = 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 on Sepolia AND Base Sepolia
+   cloneBloxDeterministic(agent-8004, K 0xB10c…3F80, bankon.eth 0x10f7…D169, 86400, 0, 0x0) on the fork: status 1, gasUsed 16,156,001
+   (Base Sepolia caps a transaction at 16,777,216 gas (eth_estimateGas returns exactly 2^24), so the mint fits with 3.7% to spare; on Sepolia it used 76,742,283)
+   owner after mint: agent-8004 (temporary, as Sepolia step 2)
+   Hedera testnet: no BasicFactory (code size 0), so no governed account there yet
+
+2. forge script DeployDrawbridge.s.sol --unlocked --sender agent-8004 --broadcast, BRIDGE_OWNER=0x2B18…cBa2, BRIDGE_GUARDIAN=0x…dEaD (placeholder)
+   (Create3d given its canonical runtime on the fork, codehash 0xf037271d…3a7 = the one live on Hedera testnet; Base Sepolia has no Create3d yet)
+   PAIm 0x6198…25a3, Drawbridge 0xEA9a…cA39, CreditWell 0xA41a…201d (the predicted addresses), lanes 2
+   ONCHAIN EXECUTION COMPLETE & SUCCESSFUL
+
+3. Checked after:
+   owner()                          = 0x2B18…cBa2 (the governed account)
+   EndpointV2.delegates(bridge)     = 0x2B18…cBa2 (the verifier/library config follows the owner)
+   outLimits(40285)                 = 1,000 PAI per 86,400 s
+   enforcedOptions(40285, TRANSIT)  = type 3, lzReceive 1,000,000 gas
+   agent-8004 proposeLane           = reverts OwnableUnauthorizedAccount(agent-8004)
+
+4. Drawbridge page, headless Brave: ?from=hedera shows the Hedera desk (hPAI, HBAR fees, raise only); switching "From" to Base
+   restores the Base desk and the URL; no console errors. Live crossings wait for the testnet deploys.
