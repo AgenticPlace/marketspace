@@ -434,6 +434,17 @@
         "value": "50000000000000000"
       },
       "evidence": "test/logs/2026-12-03/bloxchain-fund-k.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a",
+      "what": "Step 2: agent-8004 mints its Bloxchain governed account through BasicFactory.cloneBloxDeterministic(owner agent-8004, broadcaster relayer K, recovery bankon.eth, timelock 86400, index 0, salt 0), 76,742,283 gas, 2026-12-03, on the operator's OK; signed from the vault",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xd0b7fb73518a6f02a06213c909ecb9f410c48da8",
+        "value": "0"
+      },
+      "evidence": "test/logs/2026-12-03/bloxchain-mint.log"
     }
   ],
   "contracts": [
@@ -580,6 +591,15 @@
       "status": "deployed",
       "role": "the agent's own resolver: ENSIP-25/26/28/31 records; setter roles for 4 keys delegated to agent-8004",
       "evidence": "test/logs/2026-12-03/ens-agent-verify.log"
+    },
+    {
+      "network": "sepolia",
+      "address": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2",
+      "name": "agent-8004's Bloxchain governed account (BasicAccount clone, EIP-1167)",
+      "owner": "agent-8004 until the handover, then bankon.eth",
+      "status": "deployed",
+      "role": "Non-custodial account: the agent may set one ENS text record and request time-locked ETH transfers; bankon.eth approves or cancels. Design: bloxchain/DESIGN.md",
+      "deployTx": "0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a"
     }
   ]
 }

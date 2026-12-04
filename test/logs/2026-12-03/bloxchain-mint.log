@@ -1,0 +1,5 @@
+2026-12-03 step 2: mint the governed account (operator OK: 'OK step 2, mint the account')
+pre: predictClone(agent-8004, agent-8004, 0, 0) = 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2; isClone false; agent nonce 12; block gas limit ~199.8M
+send: keycreator/with-password.sh agent-8004 -- cast send BasicFactory cloneBloxDeterministic(agent-8004, K 0xB10c…3F80, bankon.eth 0x10f7…D169, 86400, 0, 0x0) --gas-limit 100000000 --keystore bankon-vault/keystore/agent-8004 --password-file {PW}
+tx 0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a status 0x1 block 12266236 gasUsed 76742283 effectiveGasPrice 3937 wei
+post: isClone true; owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; recovery 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169; broadcasters [0xB10cB75dF2287a56a2811F7fDB196e7860463F80]; timelock 86400s; code 45 bytes (EIP-1167 proxy)

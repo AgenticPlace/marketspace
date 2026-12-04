@@ -247,6 +247,7 @@ Open:
   - reads live: owner, recovery, broadcaster, timelock, whitelist, the `agent-status` record, held transfers with a block-time countdown;
   - the owner approves or cancels held transfers and the recovery address requests the handover. Each write is simulated first, so an early approve shows `BeforeReleaseTime` without spending gas;
   - tested on a fork and on live Sepolia: `test/logs/2026-12-03/govern-ui.log`
+- [x] 🔒 Step 2: the governed account minted by agent-8004 (C→OP, OK given 2026-12-03), [tx 0x75f7…709a](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a): `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, owner agent-8004, recovery bankon.eth, broadcaster K, timelock 24 h, verified live
 - [ ] Operator: a Reown (WalletConnect) project ID for the console, in `www/govern.config.json` (`walletConnectProjectId`). It is public, not a secret; browser wallets work without it (OP)
 - [x] Relayer key K created on the operator's OK (C, 2026-12-03): `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, through `keycreator.sh --agent` (keystore, password sealed in the vault, no plaintext left). Resolver key name `agent-status` (OP)
 - [x] Operator confirmed bankon.eth `0x10f7…` signs plain Sepolia txs (OP, 2026-12-03)

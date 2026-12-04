@@ -194,7 +194,7 @@ ens/scripts/agentens.sh verify
   For WalletConnect it needs a free Reown project ID in `www/govern.config.json` (`{"walletConnectProjectId": "…"}`). It's public, and creating the Reown account is up to you. Browser wallets work without it.
 - **Then OK each real transaction in turn:**
   1. ✅ fund K, 0.05 ETH from agent-8004 (done);
-  2. mint;
+  2. ✅ mint (done, [tx 0x75f7…709a](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a), account `0x2B18…cBa2`);
   3. fund the account;
   4. guard batch;
   5. role batch;

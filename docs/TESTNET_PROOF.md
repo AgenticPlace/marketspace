@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).
-Last checked: **2026-12-04 00:01 UTC**. All entries agree with the chain.
+Last checked: **2026-12-04 00:27 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -70,6 +70,7 @@ Last checked: **2026-12-04 00:01 UTC**. All entries agree with the chain.
 | [`0x486f53c3de91cb5fa7abc13a22e38a8a7fe763678a738e51c5b0c27a37978d11`](https://sepolia.etherscan.io/tx/0x486f53c3de91cb5fa7abc13a22e38a8a7fe763678a738e51c5b0c27a37978d11) | ENS agent-8004.agenticplace.eth: records rewritten (11), adding the ERC-6551 TBA account with its ERC-1271-valid consent; signed by agent-8004 on the operator's OK | status 0x1, block 12265721, 0 ETH 0x80040c… → 0xadff86… | ✅ verified | `test/logs/2026-12-03/ens-records-broadcast.log` |
 | [`0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f`](https://unichain-sepolia.blockscout.com/tx/0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f) | bankon.eth funds agent-8004 with 0.0666 Unichain Sepolia ETH (gas for the Uniswap v4 hook on Uniswap's own chain), 2026-12-03, signed by the operator | status 0x1, block 69487916, 0.0666 ETH 0x10f7ee… → 0x80040c… | ✅ verified | `testnet/proof.json (checked live by docs/review/testnet_proof.py)` |
 | [`0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253`](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253) | agent-8004 funds Bloxchain relayer K (blox-relayer, the governed account's broadcaster) with 0.05 Sepolia ETH, 2026-12-03, on the operator's OK; signed from the vault | status 0x1, block 12266120, 0.05 ETH 0x80040c… → 0xb10cb7… | ✅ verified | `test/logs/2026-12-03/bloxchain-fund-k.log` |
+| [`0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a`](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a) | Step 2: agent-8004 mints its Bloxchain governed account through BasicFactory.cloneBloxDeterministic(owner agent-8004, broadcaster relayer K, recovery bankon.eth, timelock 86400, index 0, salt 0), 76,742,283 gas, 2026-12-03, on the operator's OK; signed from the vault | status 0x1, block 12266236, 0 ETH 0x80040c… → 0xd0b7fb… | ✅ verified | `test/logs/2026-12-03/bloxchain-mint.log` |
 
 ## Contracts
 
@@ -89,6 +90,7 @@ Last checked: **2026-12-04 00:01 UTC**. All entries agree with the chain.
 | sepolia | agenticplace.eth PermissionedResolver | [`0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31`](https://sepolia.etherscan.io/address/0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31) | ours | the parent name's resolver (ENSv2 VerifiableFactory proxy) | 77 bytes of code | ✅ verified | `test/logs/2026-12-03/ens-parent-broadcast.log` |
 | sepolia | agenticplace.eth UserRegistry | [`0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2`](https://sepolia.etherscan.io/address/0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2) | ours | subname registry for <agent>.agenticplace.eth; parent set to the .eth registry | 77 bytes of code | ✅ verified | `test/logs/2026-12-03/ens-parent-broadcast.log` |
 | sepolia | agent-8004.agenticplace.eth PermissionedResolver | [`0xadfF8632E1632E985C42488881caa235DB88D9eF`](https://sepolia.etherscan.io/address/0xadfF8632E1632E985C42488881caa235DB88D9eF) | ours | the agent's own resolver: ENSIP-25/26/28/31 records; setter roles for 4 keys delegated to agent-8004 | 77 bytes of code | ✅ verified | `test/logs/2026-12-03/ens-agent-verify.log` |
+| sepolia | agent-8004's Bloxchain governed account (BasicAccount clone, EIP-1167) | [`0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`](https://sepolia.etherscan.io/address/0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2) | agent-8004 until the handover, then bankon.eth | Non-custodial account: the agent may set one ENS text record and request time-locked ETH transfers; bankon.eth approves or cancels. Design: bloxchain/DESIGN.md | 45 bytes of code · deploy tx `0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a` | ✅ verified | `—` |
 
 ## Keeping it current
 - Every new testnet action adds its entry to `testnet/proof.json` in the same commit, then this page is regenerated.

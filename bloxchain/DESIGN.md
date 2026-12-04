@@ -27,7 +27,7 @@ After the handover the agent cannot change the rules. Anything outside the white
 - **The agent's resolver** `0xadfF…D9eF` is an ENSv2 PermissionedResolver. Its `setText` is `setText(bytes,string,string)` = `0xc7279f88`, gated by setter roles granted through `grantSetterRoles`, and agent-8004 is admin.
 - **Errors:** TargetNotWhitelisted `0x1fe7e0ac`, SignerNotAuthorized `0x3b94fe24`, BeforeReleaseTime `0xee142cd7`, NoPermission `0xf37a3442`.
 - **A policy rejection is a mined status-0 transaction**, linkable on Etherscan. The protocol keeps no record of it. A **cancel by the owner is recorded** (status CANCELLED).
-- **Predicted account** (deterministic, index 0, salt 0): `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`. `isClone` is false today.
+- **The account** (deterministic, index 0, salt 0): `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, minted 2026-12-03.
 - **Gas:**
   - The mint uses about 76.74M gas on Sepolia (SDK `sendWithGasLimit` 100M). The base fee was 22 wei on Dec 3, so the cost is negligible.
   - publicnode caps `eth_call` gas at 2²⁴. So the SDK's strict mint pre-flight fails there even though a real send succeeds: send the mint with `simulationMode: 'skip'`.
@@ -35,7 +35,7 @@ After the handover the agent cannot change the rules. Anything outside the white
 
 ## Transactions, in order (each one needs an OK)
 1. ✅ **agent-8004 → K:** 0.05 ETH for gas. Done 2026-12-03 on the operator's OK, [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253), verified in TESTNET_PROOF.md.
-2. **agent-8004 → BasicFactory:**
+2. ✅ **agent-8004 → BasicFactory:** done 2026-12-03 on the operator's OK, [tx 0x75f7…709a](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a), block 12266236, 76,742,283 gas. The account is at `0x2B18…cBa2` as predicted; `isClone` is true; owner agent-8004, recovery bankon.eth, broadcaster K, timelock 86400. Verified in TESTNET_PROOF.md.
    - `cloneBloxDeterministic(owner=agent-8004, broadcaster=K, recovery=bankon.eth, timelock=86400, index=0, salt=0)`, gas limit 100M, `simulationMode: 'skip'`.
    - Check `isClone(predicted)` first.
    - After it lands, the receipt's clone must equal `0x2B18…cBa2`, and `assertOwnedAccount` must pass.
