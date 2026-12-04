@@ -53,7 +53,9 @@ contract DrawbridgeV2HostileTest is TestHelperOz5 {
         a = _deploySide(A);
         b = _deploySide(B);
         a.db.proposeLane(B, _b32(address(b.db)));
+        a.db.setLimits(B, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         b.db.proposeLane(A, _b32(address(a.db)));
+        b.db.setLimits(A, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         a.db.activateLane(B);
         b.db.activateLane(A);
         opts = OptionsBuilder.newOptions().addExecutorLzReceiveOption(1_000_000, 0);
@@ -183,6 +185,7 @@ contract DrawbridgeV2HostileTest is TestHelperOz5 {
 
     function test_H13_raiseToStaleEid_isRefused_withNothingBurned() public {
         a.db.proposeLane(40428, _b32(address(0x0601))); // the real 0G lane is proposed ...
+        a.db.setLimits(40428, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         vm.prank(alice);
         vm.expectRevert(bytes("DB/lane-closed")); // ... but a raise to the stale 40419 finds no lane
         a.db.raise{value: 0.05 ether}(40419, bob, 100 ether, opts);

@@ -1,0 +1,31 @@
+2026-12-04 DrawbridgeV2 hardening (FINDINGS.md 27): every bridge suite, one file at a time
+== test/CreditWell.t.sol
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 1.78s (1.77s CPU time)
+== test/DrawbridgeV2.closure.t.sol
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.08s (1.96s CPU time)
+== test/DrawbridgeV2.hostile.t.sol
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 28.60ms (51.71ms CPU time)
+== test/DrawbridgeV2.lanes.t.sol
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 31.91ms (28.83ms CPU time)
+== test/DrawbridgeV2.lz.t.sol
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 27.08ms (42.61ms CPU time)
+== test/HPAI.t.sol
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 94.49s (94.50s CPU time)
+== test/Troll.t.sol
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 235.13ms (234.67ms CPU time)
+== test/DrawbridgeV2.hardening.t.sol
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 1.43s (1.46s CPU time)
+== size
+DrawbridgeV2 runtime bytes: 15712
+total 65/65 (57 before + 8 hardening)
+
+hardening suite (test/DrawbridgeV2.hardening.t.sol):
+  default-deny lane; outbound limit + linear decay; inbound over-limit bounces and refunds (nothing stuck);
+  guardian can only brake; loosening waits the lane delay, tightening does not; enforced gas carries a bare-options raise;
+  enforced options owner-only; fuzz (64 runs): value conserved and nothing in flight under any inbound limit
+
+verifier config read on chain (EndpointV2.getConfig, type 2 = ULN), for an unconfigured OApp (= the defaults):
+  Base->Hedera send: confirmations 2, required [0xe1a12515F9AB2764b887bF60B923Ca494EBbB2d6] (LayerZero Labs)
+  Hedera receive from Base: confirmations 2, required [0xEc7Ee1f9e9060e08dF969Dc08EE72674AfD5E14D] (LayerZero Labs)
+  Hedera->Base send: confirmations 1, required [0xEc7E…E14D]; Base receive from Hedera: confirmations 1, required [0xe1a1…b2d6]
+  LayerZero metadata (deployments): Hedera testnet lists one DVN only, so 2 independent DVNs are not possible on testnet

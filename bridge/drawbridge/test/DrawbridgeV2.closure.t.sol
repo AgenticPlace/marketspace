@@ -105,7 +105,9 @@ contract DrawbridgeV2ClosureTest is TestHelperOz5, IDeliver {
         (db[0], pai[0]) = _side(1);
         (db[1], pai[1]) = _side(2);
         db[0].proposeLane(2, bytes32(uint256(uint160(address(db[1])))));
+        db[0].setLimits(2, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         db[1].proposeLane(1, bytes32(uint256(uint160(address(db[0])))));
+        db[1].setLimits(1, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         db[0].activateLane(2);
         db[1].activateLane(1);
         // the gate (Troll) mints the starting supply: 1000 per user, all on side 0

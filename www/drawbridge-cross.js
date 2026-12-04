@@ -55,6 +55,7 @@ const ABI = parseAbi([
   'function slam(bytes32 id, bytes options) payable',
   'function lanes(uint32) view returns (bytes32 peer, uint64 activatesAt, bool active, bool frozen)',
   'function peers(uint32) view returns (bytes32)',
+  'function available(uint32) view returns (uint256 out_, uint256 in_)',
   'function crossings(bytes32) view returns (address from, address to, uint32 dstEid, uint128 amt, uint64 openedAt, uint8 gate)',
   'function quote((uint32 dstEid, bytes32 receiver, bytes message, bytes options, bool payInLzToken) params, address sender) view returns ((uint256 nativeFee, uint256 lzTokenFee))',
   'event GateOpened(bytes32 indexed id, address from, uint32 dstEid, address to, uint256 amt)',
@@ -90,6 +91,8 @@ async function readChain() {
   for (const d of CFG.dests) { // viem returns several outputs as an array: [peer, activatesAt, active, frozen]
     const l = await pub.readContract({ address: CFG.draw, abi: ABI, functionName: 'lanes', args: [d.eid] }).catch(() => null);
     S.lanes[d.eid] = l && { peer: l[0], activatesAt: l[1], active: l[2], frozen: l[3] };
+    const av = await pub.readContract({ address: CFG.draw, abi: ABI, functionName: 'available', args: [d.eid] }).catch(() => null);
+    if (S.lanes[d.eid]) S.lanes[d.eid].canSend = av ? av[0] : null; // the lane's outbound limit left this window (FINDINGS.md 27)
   }
   S.paiAddr = S.paiAddr || await pub.readContract({ address: CFG.well, abi: ABI, functionName: 'pai' }).catch(() => null);
   if (!S.me) return;
@@ -290,7 +293,7 @@ function draw() {
       el('dt', {}, 'USDC'), el('dd', {}, usd(S.usdcBal)), el('dt', {}, 'PAI'), el('dd', {}, pai(S.paiBal)), el('dt', {}, 'ETH (fees)'), el('dd', {}, formatEther(S.eth))),
     el('h3', {}, 'Cross'),
     lanesOpen.length ? el('div', { class: 'form' },
-      el('label', {}, 'To chain ', el('select', { id: 'xdest' }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, `${d.name} (eid ${d.eid}) as ${d.asset}`)))),
+      el('label', {}, 'To chain ', el('select', { id: 'xdest' }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, `${d.name} (eid ${d.eid}) as ${d.asset}${S.lanes[d.eid].canSend != null ? ` · ${pai(S.lanes[d.eid].canSend)} PAI can cross now` : ''}`)))),
       el('label', {}, 'Amount (USDC) ', el('input', { id: 'xamt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
       el('label', {}, 'Recipient ', el('input', { id: 'xto', placeholder: 'empty = you · 0x… · or Hedera 0.0.N', size: 36 })),
       el('button', { class: 'primary', disabled: S.busy, on: { click: cross } }, S.busy ? 'Working…' : 'Quote and cross'),

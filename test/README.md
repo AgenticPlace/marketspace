@@ -201,3 +201,4 @@ Each one found a problem. The fix is in the commit named, and the suite now pass
 | Log | What | Result |
 |---|---|---|
 | `2026-12-04/drawbridge-ui-fork.log` | The Drawbridge page end to end on a Base Sepolia fork with the real deploy script and LayerZero endpoint: approve, deposit, quote, raise, redeem, crossing lists | crossing opened; 4 bugs found and fixed (FINDINGS 25–26) |
+| `2026-12-04/drawbridge-hardening.log` | DrawbridgeV2 hardening: per-lane limits both ways (default-deny, inbound bounce), guardian, delayed loosening, enforced gas; every bridge suite; live verifier config | 65/65; runtime 15,712 B |

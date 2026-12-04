@@ -4,6 +4,7 @@ pragma solidity 0.8.26;
 import {OApp, Origin, MessagingFee, MessagingReceipt} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
+import {OAppOptionsType3} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OAppOptionsType3.sol";
 import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 
 interface IPAImBridge {
@@ -22,7 +23,7 @@ interface ITroll {
 ///         reclaimable by anyone after RECLAIM_DELAY; destinations refuse stale transits
 ///         so reclaim can never double-mint. Salt: bankon.eth/drawbridge/v2.
 /// @author Professor Codephreak — PYTHAI / BANKON
-contract DrawbridgeV2 is OApp {
+contract DrawbridgeV2 is OApp, OAppOptionsType3 {
     using OptionsBuilder for bytes;
     uint8 constant MSG_TRANSIT = 1;
     uint8 constant MSG_CONFIRM = 2; // the db trigger: ACK from destination
@@ -84,6 +85,33 @@ contract DrawbridgeV2 is OApp {
     event LaneProposed(uint32 indexed eid, bytes32 peer, uint64 activatesAt);
     event LaneActivated(uint32 indexed eid, bytes32 peer);
     event LaneFrozen(uint32 indexed eid);
+    event GuardianSet(address indexed guardian);
+    event LimitsSet(uint32 indexed eid, uint128 outLimit, uint128 inLimit, uint64 window);
+    event LimitsPending(uint32 indexed eid, uint128 outLimit, uint128 inLimit, uint64 window, uint64 appliesAt);
+    event InboundLimited(bytes32 indexed id, uint32 srcEid, uint256 amt);
+
+    // ── hardening (new work, 2026-12-04; bridge/drawbridge/FINDINGS.md 27) ────────────────────────────────────────
+    /// Per-lane value limits, both directions, as a linearly decaying window (the LayerZero RateLimiter's shape).
+    /// Default-deny: a lane with limit 0 carries no value. Outbound over the limit: raise reverts (nothing is spent).
+    /// Inbound over the limit: the transit BOUNCES and the source refunds (nothing is stuck, nothing is lost).
+    /// Tightening is immediate (owner or guardian); loosening waits LANE_DELAY, like a new lane.
+    struct Limit {
+        uint128 limit; // PAI units (18 dp) per window
+        uint64 window; // seconds
+        uint128 used; // decays linearly to 0 over one window
+        uint64 at; // last update
+    }
+    struct PendingLimits {
+        uint128 outLimit;
+        uint128 inLimit;
+        uint64 window;
+        uint64 appliesAt; // 0 = none
+    }
+    mapping(uint32 => Limit) public outLimits;
+    mapping(uint32 => Limit) public inLimits;
+    mapping(uint32 => PendingLimits) public pendingLimits;
+    /// May freeze a lane and lower its limits, nothing else: a fast brake held apart from the owner.
+    address public guardian;
 
     constructor(address _endpoint, address _pai, address _troll, address _deployer, uint64 _laneDelay)
         OApp(_endpoint, _deployer) // the deployer is owner and endpoint delegate; lanes are proposed through the registry
@@ -118,10 +146,78 @@ contract DrawbridgeV2 is OApp {
 
     /// @notice One way. A frozen lane takes no new crossings and mints nothing; crossings already in flight still
     ///         settle (CONFIRM, BOUNCE and RECLAIM keep working), so no one is stranded.
-    function freezeLane(uint32 eid) external onlyOwner {
+    function freezeLane(uint32 eid) external {
+        require(msg.sender == owner() || msg.sender == guardian, "DB/not-brake");
         require(lanes[eid].active, "DB/not-active");
         lanes[eid].frozen = true;
         emit LaneFrozen(eid);
+    }
+
+    function setGuardian(address g) external onlyOwner {
+        guardian = g;
+        emit GuardianSet(g);
+    }
+
+    /// @notice Owner. Lower-or-equal limits (and any limits on a lane not yet active) apply now; higher limits on an
+    ///         active lane wait LANE_DELAY and are then applied by anyone (applyLimits).
+    function setLimits(uint32 eid, uint128 outLimit, uint128 inLimit, uint64 window) external onlyOwner {
+        require(window > 0, "DB/window");
+        Lane storage l = lanes[eid];
+        require(l.activatesAt != 0, "DB/no-lane");
+        bool tighter = outLimit <= outLimits[eid].limit && inLimit <= inLimits[eid].limit && window >= outLimits[eid].window;
+        if (!l.active || tighter) {
+            _applyLimits(eid, outLimit, inLimit, window);
+        } else {
+            uint64 at = uint64(block.timestamp) + LANE_DELAY;
+            pendingLimits[eid] = PendingLimits(outLimit, inLimit, window, at);
+            emit LimitsPending(eid, outLimit, inLimit, window, at);
+        }
+    }
+
+    /// @notice Permissionless once the delay has passed.
+    function applyLimits(uint32 eid) external {
+        PendingLimits memory p = pendingLimits[eid];
+        require(p.appliesAt != 0 && block.timestamp >= p.appliesAt, "DB/limits-delay");
+        _applyLimits(eid, p.outLimit, p.inLimit, p.window);
+    }
+
+    /// @notice Owner or guardian: lower the limits now (never raise). A pending increase is dropped.
+    function lowerLimits(uint32 eid, uint128 outLimit, uint128 inLimit) external {
+        require(msg.sender == owner() || msg.sender == guardian, "DB/not-brake");
+        require(outLimit <= outLimits[eid].limit && inLimit <= inLimits[eid].limit, "DB/not-lower");
+        _applyLimits(eid, outLimit, inLimit, outLimits[eid].window);
+    }
+
+    function _applyLimits(uint32 eid, uint128 outLimit, uint128 inLimit, uint64 window) internal {
+        Limit storage o = outLimits[eid];
+        Limit storage i = inLimits[eid];
+        o.used = uint128(_decayed(o)); o.at = uint64(block.timestamp); o.limit = outLimit; o.window = window;
+        i.used = uint128(_decayed(i)); i.at = uint64(block.timestamp); i.limit = inLimit; i.window = window;
+        delete pendingLimits[eid];
+        emit LimitsSet(eid, outLimit, inLimit, window);
+    }
+
+    function _decayed(Limit storage l) internal view returns (uint256) {
+        if (l.window == 0) return l.used;
+        uint256 decay = uint256(l.limit) * (block.timestamp - l.at) / l.window;
+        return decay >= l.used ? 0 : l.used - decay;
+    }
+
+    /// @notice What can cross now on this lane, out and in.
+    function available(uint32 eid) external view returns (uint256 out_, uint256 in_) {
+        uint256 o = _decayed(outLimits[eid]);
+        uint256 i = _decayed(inLimits[eid]);
+        out_ = outLimits[eid].limit > o ? outLimits[eid].limit - o : 0;
+        in_ = inLimits[eid].limit > i ? inLimits[eid].limit - i : 0;
+    }
+
+    /// @dev true and recorded if amt fits; false (nothing recorded) if not.
+    function _take(Limit storage l, uint256 amt) internal returns (bool) {
+        uint256 u = _decayed(l) + amt;
+        if (u > l.limit) return false;
+        l.used = uint128(u);
+        l.at = uint64(block.timestamp);
+        return true;
     }
 
     function laneCount() external view returns (uint256) {
@@ -160,6 +256,7 @@ contract DrawbridgeV2 is OApp {
         // (new work, 2026-12-03; bridge/DESIGN.md, Naming)
         require(amt % DUST_UNIT == 0, "DB/dust");
         require(lanes[dstEid].active && !lanes[dstEid].frozen, "DB/lane-closed");
+        require(_take(outLimits[dstEid], amt), "DB/rate-limit");
         id = keccak256(abi.encode(block.chainid, address(this), ++nonce, msg.sender, to, amt));
 
         pai.burn(msg.sender, amt); // effect first
@@ -167,8 +264,10 @@ contract DrawbridgeV2 is OApp {
         inFlight += amt;
 
         bytes memory payload = abi.encode(MSG_TRANSIT, id, to, amt, uint64(block.timestamp));
-        uint256 lzFee = _lzFee(dstEid, payload, options);
-        _lzSend(dstEid, payload, options, MessagingFee(lzFee, 0), payable(address(this)));
+        // the owner's enforced options (the minimum destination gas) plus the caller's extra: no one can underfund delivery
+        bytes memory opts = combineOptions(dstEid, uint16(MSG_TRANSIT), options);
+        uint256 lzFee = _lzFee(dstEid, payload, opts);
+        _lzSend(dstEid, payload, opts, MessagingFee(lzFee, 0), payable(address(this)));
 
         // golden toll on THIS call's chain fee, via the tollkeeper module
         uint256 callFee = (g0 - gasleft() + 42_000) * tx.gasprice;
@@ -198,6 +297,14 @@ contract DrawbridgeV2 is OApp {
                 return;
             }
             if (landed[id] == LANDED_MINTED) return; // never twice (LZ is exactly-once per nonce; belt and braces)
+            // inbound limit: over it, the transit bounces and the source refunds (2026-12-04)
+            if (!_take(inLimits[origin.srcEid], amt)) {
+                landed[id] = LANDED_CANCELLED;
+                _ackBack(origin.srcEid, MSG_BOUNCE, id);
+                emit InboundLimited(id, origin.srcEid, amt);
+                emit Bounced(id);
+                return;
+            }
             // A mint that fails here (hPAI: an HTS rule refused it, e.g. a contract recipient not associated) bounces
             // the crossing back to the source, which refunds. Before (2026-12-03) the revert left the LZ message stuck.
             try pai.mint(to, amt) {
@@ -260,9 +367,10 @@ contract DrawbridgeV2 is OApp {
         require(c.gate == Gate.OPEN, "DB/not-open");
         require(block.timestamp > c.openedAt + RECLAIM_DELAY, "DB/too-soon");
         bytes memory payload = abi.encode(MSG_RECLAIM, id);
-        uint256 fee = _lzFee(c.dstEid, payload, options);
+        bytes memory opts = combineOptions(c.dstEid, uint16(MSG_RECLAIM), options);
+        uint256 fee = _lzFee(c.dstEid, payload, opts);
         require(msg.value >= fee, "DB/reclaim-fee");
-        _lzSend(c.dstEid, payload, options, MessagingFee(fee, 0), payable(msg.sender));
+        _lzSend(c.dstEid, payload, opts, MessagingFee(fee, 0), payable(msg.sender));
         if (msg.value > fee) SafeTransferLib.safeTransferETH(payable(msg.sender), msg.value - fee);
         emit ReclaimRequested(id);
     }

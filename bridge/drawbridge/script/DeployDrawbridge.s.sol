@@ -13,6 +13,8 @@ pragma solidity 0.8.26;
 //   activate: forge script script/DeployDrawbridge.s.sol --sig "activate()" ... (anyone, after laneDelay)
 //
 // No key ever sits in the environment: the wallet comes from the command line (--keystore, --ledger, --account).
+import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
+import {EnforcedOptionParam} from "@layerzerolabs/oapp-evm/contracts/oapp/interfaces/IOAppOptionsType3.sol";
 import {Script, console2} from "forge-std/Script.sol";
 import {DrawbridgeV2} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
@@ -31,6 +33,7 @@ interface IEndpointEid {
 }
 
 contract DeployDrawbridge is Script {
+    using OptionsBuilder for bytes;
     address internal constant NICK_CREATE2 = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
     address internal constant CREATE3D = 0xa5A2581d564248801cc5e06DbB764c99c170320A;
     bytes32 internal constant CREATE3D_FACTORY_SALT = keccak256("deltaverse.create3d.v1");
@@ -169,7 +172,19 @@ contract DeployDrawbridge is Script {
             uint32 peerEid = uint32(vm.parseJsonUint(cfg, _key(order[i], "eid")));
             (, uint64 activatesAt,,) = db.lanes(peerEid);
             if (activatesAt == 0) db.proposeLane(peerEid, bytes32(uint256(uint160(s.bridge))));
+            // lanes are default-deny (FINDINGS.md 27): value limits per window, both directions, set before activation
+            (uint128 lim,,,) = db.outLimits(peerEid);
+            if (lim == 0) db.setLimits(peerEid, uint128(vm.parseJsonUint(cfg, ".laneLimit")), uint128(vm.parseJsonUint(cfg, ".laneLimit")), uint64(vm.parseJsonUint(cfg, ".laneWindow")));
+            // the minimum destination gas, enforced on every raise and slam to that chain (its own config row)
+            if (db.enforcedOptions(peerEid, 1).length == 0) {
+                EnforcedOptionParam[] memory e = new EnforcedOptionParam[](2);
+                e[0] = EnforcedOptionParam(peerEid, 1, OptionsBuilder.newOptions().addExecutorLzReceiveOption(uint128(vm.parseJsonUint(cfg, _key(order[i], "transitGas"))), 0));
+                e[1] = EnforcedOptionParam(peerEid, 4, OptionsBuilder.newOptions().addExecutorLzReceiveOption(uint128(vm.parseJsonUint(cfg, ".reclaimGas")), 0));
+                db.setEnforcedOptions(e);
+            }
         }
+        address g = vm.envOr("BRIDGE_GUARDIAN", address(0)); // a brake held apart from the owner: freeze and lower, nothing else
+        if (g != address(0) && db.guardian() != g) db.setGuardian(g);
         vm.stopBroadcast();
 
         console2.log("chain     ", block.chainid);
@@ -183,6 +198,7 @@ contract DeployDrawbridge is Script {
         if (hts) console2.log("hPAI token", HPAI(payable(s.pai)).token());
         else console2.log("CreditWell", s.well);
         console2.log("lanes     ", db.laneCount());
+        console2.log("guardian  ", db.guardian());
     }
 
     /// Anyone, after laneDelay: switch on every proposed lane on this chain.

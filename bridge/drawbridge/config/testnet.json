@@ -14,7 +14,8 @@
       "endpoint": "0x6EDCE65403992e310A62460808c4b910D972f10f",
       "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
       "paiName": "PYTHAI PAI",
-      "paiSymbol": "PAI"
+      "paiSymbol": "PAI",
+      "transitGas": 700000
     },
     "296": {
       "name": "hedera-testnet",
@@ -24,7 +25,8 @@
       "paiName": "PYTHAI hPAI (Hedera)",
       "paiSymbol": "hPAI",
       "paiKind": "hts",
-      "htsInitValue": "10000000000000000000"
+      "htsInitValue": "10000000000000000000",
+      "transitGas": 1000000
     },
     "16602": {
       "name": "0g-galileo-testnet",
@@ -32,10 +34,15 @@
       "endpoint": "0x3aCAAf60502791D199a5a5F0B173D78229eBFe32",
       "usdc": "0x0000000000000000000000000000000000000000",
       "paiName": "PYTHAI gPAI (0G)",
-      "paiSymbol": "gPAI"
+      "paiSymbol": "gPAI",
+      "transitGas": 700000
     }
   },
   "_usdc": "usdc: the CreditWell's asset. Base Sepolia USDC (code 1798 bytes, decimals 6, symbol USDC, read 2026-12-03; @x402/evm defaultAssets). Zero = no well on that chain: PAI arrives only by bridge.",
   "_naming": "PAI on Base (the well chain); a small-letter prefix where needed: hPAI Hedera, gPAI 0G; xPAI = intermediary (in flight / a wrapper). bridge/DESIGN.md, Naming.",
-  "_hts": "296 paiKind hts: PAI is hPAI (HTS, 6 dp) behind src/hpai_hedera.sol; no well. htsInitValue is in weibars (1 HBAR = 1e18 on the wire; the EVM sees tinybars). 10 HBAR covers token creation; whether HTS refunds the excess is unverified, and any HBAR left in the adapter funds its auto-renewal (no withdrawal)."
+  "_hts": "296 paiKind hts: PAI is hPAI (HTS, 6 dp) behind src/hpai_hedera.sol; no well. htsInitValue is in weibars (1 HBAR = 1e18 on the wire; the EVM sees tinybars). 10 HBAR covers token creation; whether HTS refunds the excess is unverified, and any HBAR left in the adapter funds its auto-renewal (no withdrawal).",
+  "laneLimit": "1000000000000000000000",
+  "laneWindow": 86400,
+  "reclaimGas": 200000,
+  "_limits": "laneLimit: PAI units (18 dp) per laneWindow seconds, each direction, per lane (1,000 PAI a day on testnet; the agent's own cap is 50 a day). Raising it later waits the lane delay; lowering is instant (owner or guardian). transitGas per destination chain: the enforced minimum lzReceive gas (mint + ACK); Hedera stays at 1,000,000 until measured (FINDINGS.md 24). reclaimGas: the RECLAIM answer."
 }

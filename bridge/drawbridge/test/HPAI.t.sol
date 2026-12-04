@@ -72,7 +72,9 @@ contract HPAITest is TestHelperOz5 {
         hpai.init{value: 1 ether}();
 
         db[BASE].proposeLane(HEDERA, bytes32(uint256(uint160(address(db[HEDERA])))));
+        db[BASE].setLimits(HEDERA, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         db[HEDERA].proposeLane(BASE, bytes32(uint256(uint160(address(db[BASE])))));
+        db[HEDERA].setLimits(BASE, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         db[BASE].activateLane(HEDERA);
         db[HEDERA].activateLane(BASE);
         opts = OptionsBuilder.newOptions().addExecutorLzReceiveOption(1_000_000, 0);

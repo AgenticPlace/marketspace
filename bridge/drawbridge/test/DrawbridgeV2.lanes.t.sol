@@ -43,7 +43,9 @@ contract DrawbridgeV2LanesTest is TestHelperOz5 {
 
     function _link(uint32 x, uint32 y) internal {
         db[x].proposeLane(y, _peer(y));
+        db[x].setLimits(y, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         db[y].proposeLane(x, _peer(x));
+        db[y].setLimits(x, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         vm.warp(block.timestamp + DELAY);
         db[x].activateLane(y);
         db[y].activateLane(x);
@@ -68,6 +70,7 @@ contract DrawbridgeV2LanesTest is TestHelperOz5 {
 
     function test_lane_waitsForTheDelay_thenAnyoneActivates() public {
         db[1].proposeLane(2, _peer(2));
+        db[1].setLimits(2, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         vm.expectRevert(bytes("DB/lane-delay"));
         db[1].activateLane(2);
         vm.warp(block.timestamp + DELAY);
@@ -91,8 +94,10 @@ contract DrawbridgeV2LanesTest is TestHelperOz5 {
 
     function test_pendingProposal_canBeReplaced_andRestartsTheDelay() public {
         db[1].proposeLane(2, bytes32(uint256(0xBAD)));
+        db[1].setLimits(2, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         vm.warp(block.timestamp + DELAY - 1);
         db[1].proposeLane(2, _peer(2)); // corrected before activation; the clock restarts
+        db[1].setLimits(2, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         vm.warp(block.timestamp + 1);
         vm.expectRevert(bytes("DB/lane-delay"));
         db[1].activateLane(2);

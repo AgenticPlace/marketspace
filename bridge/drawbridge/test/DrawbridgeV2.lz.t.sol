@@ -49,7 +49,9 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
         a = _deploySide(A);
         b = _deploySide(B);
         a.db.proposeLane(B, bytes32(uint256(uint160(address(b.db)))));
+        a.db.setLimits(B, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         b.db.proposeLane(A, bytes32(uint256(uint160(address(a.db)))));
+        b.db.setLimits(A, type(uint128).max, type(uint128).max, 1 days); // 2026-12-04: lanes are default-deny
         a.db.activateLane(B);
         b.db.activateLane(A);
         opts = OptionsBuilder.newOptions().addExecutorLzReceiveOption(1_000_000, 0); // TRANSIT delivery = mint + a full LZ send (the ACK)
