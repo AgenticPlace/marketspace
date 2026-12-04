@@ -1,0 +1,12 @@
+2026-12-04T11:44Z Hedera moat top-up, 100 HBAR (operator: "top up the moat with 100 HBAR")
+Signer agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (keycreator/with-password.sh; password never shown)
+Target: Troll 0x469c763A709082c775f0505F750b1A7591DC0d75 on Hedera testnet; an EVM call with value, so receive() runs:
+  moat += msg.value (troll.sol:69-71). A plain HBAR transfer would skip receive() (FINDINGS 21).
+Before:  agent-8004 900.33636824 HBAR; moat 1,865,930,429 tinybar (18.659 HBAR); Troll balance 18.659 HBAR;
+         DrawbridgeV2.ackCapacity(40245) on Hedera = 8 return fares to Base
+Simulated: cast call --value 100ether -> ok; cast estimate -> 29,356 gas
+Sent:    cast send 0x469c...0d75 --value 100ether --gas-limit 60000 --legacy (hashio)
+         tx 0xfb07f8c43d9c47c044de485c322d629460bf7612f30dc14ce557d6d0f97171c7  status 0x1  gasUsed 26,131  block 43918763
+After:   moat 11,865,930,429 tinybar (118.659 HBAR, +100.000); Troll balance 118.659 HBAR;
+         ackCapacity(40245) = 55 return fares; agent-8004 800.29011637 HBAR (100 + 0.0463 HBAR fee)
+HashScan: https://hashscan.io/testnet/transaction/0xfb07f8c43d9c47c044de485c322d629460bf7612f30dc14ce557d6d0f97171c7

@@ -936,6 +936,16 @@
     "to": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39"
    },
    "evidence": "test/logs/2026-12-04/drawbridge-gas-settings.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0xfb07f8c43d9c47c044de485c322d629460bf7612f30dc14ce557d6d0f97171c7",
+   "what": "Hedera moat top-up: agent-8004 sent 100 HBAR to the Troll (receive() -> moat); moat 18.659 -> 118.659 HBAR, return fares to Base 8 -> 55; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0x469c763A709082c775f0505F750b1A7591DC0d75"
+   },
+   "evidence": "test/logs/2026-12-04/drawbridge-moat-topup.log"
   }
  ],
  "contracts": [
