@@ -155,7 +155,12 @@ contract DeployDrawbridge is Script {
             if (s.pai.code.length == 0) {
                 c.deploy(SALT_PAI, abi.encodePacked(type(HPAI).creationCode, abi.encode(s.bridge, paiName, paiSymbol)));
             }
-            if (HPAI(payable(s.pai)).token() == address(0)) HPAI(payable(s.pai)).init{value: htsInitValue}();
+            // Foundry's local EVM has no HTS system contract (0x167), so on the live network init() can't run inside
+            // this script (docs/HEDERA_DEPLOY.md §7). HTS_INIT_SEPARATE=1: deploy everything, stop here, send
+            // HPAI.init() with cast (value htsInitValue weibars), then re-run without the flag: done steps are skipped.
+            if (HPAI(payable(s.pai)).token() == address(0) && vm.envOr("HTS_INIT_SEPARATE", uint256(0)) == 0) {
+                HPAI(payable(s.pai)).init{value: htsInitValue}();
+            }
         } else {
             if (s.well.code.length == 0) {
                 c.deploy(SALT_WELL, abi.encodePacked(type(CreditWell).creationCode, abi.encode(usdc, s.pai)));
@@ -171,6 +176,13 @@ contract DeployDrawbridge is Script {
             );
         }
 
+        if (hts && HPAI(payable(s.pai)).token() == address(0)) {
+            vm.stopBroadcast();
+            console2.log("HTS_INIT_SEPARATE: contracts deployed; now send HPAI.init() to", s.pai);
+            console2.log("  value (weibars)", htsInitValue);
+            console2.log("  then re-run this script without HTS_INIT_SEPARATE to wire, seed and hand over");
+            return s;
+        }
         // every immutable points where the prediction said: the cycle closed
         DrawbridgeV2 db = DrawbridgeV2(payable(s.bridge));
         require(Troll(payable(s.troll)).drawbridge() == s.bridge, "troll.drawbridge");

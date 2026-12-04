@@ -10,6 +10,8 @@ import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 ///         LayerZero confirmation (ACK) fees so every crossing closes completely.
 ///         Salt: pythai.net/tollkeeper/v1 (the code name "troll" is namespace-excluded).
 /// @author Professor Codephreak — PYTHAI / BANKON
+/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§4 fees, the toll and the moat)
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
 contract Troll {
     uint256 public constant GOLDEN_TOLL_WAD = 1_161803398874989485; // 1 + phi/10, 18dp
     uint256 public constant PHI_INV_WAD = 618033988749894848; // 1/phi, 18dp

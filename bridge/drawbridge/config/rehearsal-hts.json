@@ -37,8 +37,8 @@
       "eid": 40428,
       "endpoint": "0x3aCAAf60502791D199a5a5F0B173D78229eBFe32",
       "usdc": "0x0000000000000000000000000000000000000000",
-      "paiName": "PYTHAI gPAI (0G)",
-      "paiSymbol": "gPAI",
+      "paiName": "PYTHAI 0gPAI (0G)",
+      "paiSymbol": "0gPAI",
       "transitGas": 1000000,
       "moatSeed": "5000000000000000"
     }

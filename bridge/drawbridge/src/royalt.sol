@@ -8,6 +8,8 @@ import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 ///         (bankon.eth-resolved treasury). No admin, no pause, no other path.
 ///         Salt: bankon.eth/royalt/v1.
 /// @author Professor Codephreak — PYTHAI / BANKON
+/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§4 fees, the toll and the moat)
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
 contract RoyalT {
     /// @dev Pin the bankon.eth resolution here BEFORE compile (constant keeps initcode
     ///      identical on every chain). Resolve twice against the subname registrar.

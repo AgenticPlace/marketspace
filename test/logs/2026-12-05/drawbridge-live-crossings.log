@@ -1,0 +1,27 @@
+2026-12-05 First live crossings on DrawbridgeV2, both directions, agent-8004 (operator: "continue the HBAR -- BASE and BASE --> HBAR drawbridge")
+Amount: 1 USDC -> 1 basePAI -> 1 hbarPAI -> 1 basePAI -> 1 USDC. Recipient both ways: agent-8004 (Hedera 0.0.11711769, auto-association unlimited).
+
+A. Base -> Hedera
+   approve 1 USDC to CreditWell  0xd1a61a2784585a38d85c99ceffdbf0a49afd4a76d9d2aeff006f6a7b9b9040de ok
+   deposit 1 USDC -> 1 basePAI   0x345e34416fb3d8a11800d77159da5bcdf14e94402acc6f790c1a96024058b73c ok
+   raise (1st try)               0x99fc98f26b10b2f71e58927feeef948ed72febf16d529f39db06ed09cd957de3 REVERTED, nothing burned (whole tx reverted)
+     cause: options typed by hand with a 17-byte gas field; the executor's quote reverted. The estimate had already failed and the
+     command sent anyway with a 50,000 gas fallback. Fixed: options built as in agent/src/bridge.ts lzReceiveOptions, and the send
+     is now refused when the estimate fails. (The page and the agent always build the options in code.)
+   raise 1 basePAI -> Hedera     0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97 ok, gas 469,184, value 0.003 ETH budget (excess refunded)
+     crossing id 0xf88bab2312d6cd69e630f39f081af05ecf7fb053cec75e3f4b44c2800630f6de
+   delivered on Hedera (mint)    0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830  landed=1 after 47 s; agent hbarPAI 1.000000
+   CONFIRM back, closed on Base  0x90638c009985e17fd098b45fe765db8645bb2b91956056d9612c838cdce74611  record deleted 16 s later; Base inFlight 0
+   LayerZero Scan: transit DELIVERED, confirm DELIVERED
+
+B. Hedera -> Base
+   raise 1 hbarPAI -> Base       0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494 ok, gas 468,441, 20 HBAR budget; net cost 3.90 HBAR (904.236 -> 900.336), excess refunded
+     crossing id 0xf558fdbbb23fc4474a9e55bf49599856a004d7ce1c3c738a59ef13b884d8f600; hbarPAI burned (balance 0)
+   delivered on Base (mint)      0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0  landed=1 after 47 s; agent basePAI 1.0
+   CONFIRM back, closed on Hedera 0x1fa8d6e6de8d636dd40528e75de29b81b64d6bb3c474a1bf9c2115c8143b9009  closed 94 s after the raise; Hedera inFlight 0
+   LayerZero Scan: transit DELIVERED, confirm DELIVERED
+
+C. Redeem
+   redeem 1 basePAI -> 1 USDC    0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5 ok; agent USDC 8.999 -> 9.999
+
+Backing after the round trip: CreditWell USDC 0 = basePAI supply 0 + hbarPAI supply 0 + in flight 0 (Base and Hedera). Value conserved.

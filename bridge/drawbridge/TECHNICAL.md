@@ -13,15 +13,17 @@ The PAI bridge between **Base** and **Hedera** (and 0G): contracts, messages, st
 
 A **burn-and-mint** bridge for one asset, **PAI**, carried over **LayerZero V2**. PAI is a USDC-backed credit: on Base, the CreditWell mints 1 PAI per 1 USDC deposited and redeems 1:1. A crossing **burns** PAI on the source and **mints** the same amount on the destination, then the destination **confirms** back so the source closes the crossing completely. No pool, no wrapped IOU, no admin mint: supply on every chain is created only by the CreditWell (against USDC) or by a verified crossing (against a burn).
 
+**Naming (operator's convention, 2026-12-05):** PAI is the unit, 1 PAI = 1 USDC, and so a measure of any cryptocurrency's value in USDC. Each chain's form has the chain's prefix: **basePAI**, **hbarPAI**, **0gPAI**, and reserved **ethPAI**, **polPAI**, **BTCPAI**. **xPAI** is the interchain intermediary (in flight, or the reference point that guarantees an equal exchange of value). The two testnet tokens deployed 2026-12-05 keep their fixed on-chain symbols `PAI` and `hPAI`. Full table: [../DESIGN.md](../DESIGN.md) "Naming".
+
 | Chain | eid | PAI form | Decimals | Backing |
 |---|---|---|---|---|
-| Base Sepolia (84532) | 40245 | **PAI** (`PAIm`, ERC-20) | 18 | the CreditWell holds the USDC |
-| Hedera testnet (296) | 40285 | **hPAI** (an HTS token behind `HPAI`) | 6 | only by crossing |
-| 0G Galileo (16602) | 40428 | **gPAI** (`PAIm`) | 18 | only by crossing |
+| Base Sepolia (84532) | 40245 | **basePAI** (`PAIm`, ERC-20; on-chain symbol `PAI`) | 18 | the CreditWell holds the USDC |
+| Hedera testnet (296) | 40285 | **hbarPAI** (an HTS token behind `HPAI`; on-chain symbol `hPAI`) | 6 | only by crossing |
+| 0G Galileo (16602) | 40428 | **0gPAI** (`PAIm`) | 18 | only by crossing |
 
-**Invariant (value conservation):** USDC in the CreditWell = PAI on Base + hPAI on Hedera (×1e12) + gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in `test/DrawbridgeV2.hardening.t.sol` (`testFuzz_limits_conserveValue`) and `test/HPAI.t.sol` (`test_baseToHederaAndBack_staysFullyBacked` and its fuzz).
+**Invariant (value conservation):** USDC in the CreditWell = PAI on Base + hbarPAI on Hedera (×1e12) + 0gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in `test/DrawbridgeV2.hardening.t.sol` (`testFuzz_limits_conserveValue`) and `test/HPAI.t.sol` (`test_baseToHederaAndBack_staysFullyBacked` and its fuzz).
 
-**Dust rule:** every amount is a whole multiple of 1e12 PAI units (6 decimals), because hPAI is an int64 HTS amount at 6 dp (`raise` reverts `DB/dust`; `HPAI._units` reverts `Dust`).
+**Dust rule:** every amount is a whole multiple of 1e12 PAI units (6 decimals), because hbarPAI is an int64 HTS amount at 6 dp (`raise` reverts `DB/dust`; `HPAI._units` reverts `Dust`).
 
 ## 2. Contracts
 
@@ -30,11 +32,11 @@ A **burn-and-mint** bridge for one asset, **PAI**, carried over **LayerZero V2**
 | `DrawbridgeV2` | `src/drawbridge.sol` | the OApp: raise, receive, confirm, bounce, reclaim; lanes, limits, enforced options, gate views | owner (governed account), guardian (brake only) |
 | `Troll` | `src/troll.sol` | the tollkeeper: takes the golden toll, keeps the **moat**, pays return messages | none (only the Drawbridge may call it) |
 | `RoyalT` | `src/royalt.sol` | receives the royal share of each toll | — |
-| `PAIm` | `src/pai_multichain.sol` | PAI/gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge | none |
+| `PAIm` | `src/pai_multichain.sol` | PAI/0gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge | none |
 | `CreditWell` | `src/credit_well.sol` | USDC ⇄ PAI 1:1 on Base; refuses on chains without USDC | none |
-| `HPAI` | `src/hpai_hedera.sol` | hPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge | none |
+| `HPAI` | `src/hpai_hedera.sol` | hbarPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge | none |
 
-**Addresses (testnet, predicted by Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):** Drawbridge `0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39`, CreditWell `0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d`, PAIm/HPAI `0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3`, Troll `0x469c763A709082c775f0505F750b1A7591DC0d75`, RoyalT `0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8`. The same address on every chain: the peer of a lane is always the Drawbridge's own address. Not yet deployed on the live testnets (rehearsed on forks).
+**Addresses (testnet, Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):** Drawbridge `0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39`, CreditWell `0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d`, PAIm/HPAI `0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3`, Troll `0x469c763A709082c775f0505F750b1A7591DC0d75`, RoyalT `0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8`. The same address on every chain: the peer of a lane is always the Drawbridge's own address. **Deployed 2026-12-05 on Base Sepolia and Hedera testnet**, source verified (exact match), every transaction in [deployments/](deployments/README.md) (§12).
 
 **LayerZero endpoints:** Base Sepolia `0x6EDCE65403992e310A62460808c4b910D972f10f`, Hedera testnet `0xbD672D1562Dd32C23B563C989d8140122483631d`. Verifier defaults read on chain (FINDINGS 27): one required DVN (LayerZero Labs) each way; Hedera testnet lists only one DVN.
 
@@ -121,10 +123,10 @@ The full state for a crossing A → B is `A.gate(B).down && B.ackCapacity(A) > 0
 
 ## 7. Hedera specifics (FINDINGS 16–23)
 
-- hPAI is an HTS token with **6 decimals**; `HPAI` holds the supply and wipe keys; `burn` wipes from `msg.sender` of `raise` only, so no approval is needed on Hedera.
-- A recipient must have hPAI **associated** or a free auto-association slot; otherwise the mint fails and the crossing **bounces** back (no stuck message).
+- hbarPAI is an HTS token with **6 decimals**; `HPAI` holds the supply and wipe keys; `burn` wipes from `msg.sender` of `raise` only, so no approval is needed on Hedera.
+- A recipient must have hbarPAI **associated** or a free auto-association slot; otherwise the mint fails and the crossing **bounces** back (no stuck message).
 - Units: tinybars inside the EVM, weibars on JSON-RPC (×1e10). Gas limit 15M per transaction.
-- `HPAI.init()` creates the token, payable in HBAR (10 HBAR budgeted); anyone may call it once.
+- `HPAI.init()` creates the token, payable in HBAR; anyone may call it once. **10 HBAR was too little** on testnet (HTS rc 9 `INSUFFICIENT_TX_FEE`; the fee is about $1 = 20.4 HBAR at the testnet rate): 35 HBAR worked, 10.68 HBAR stayed in the adapter for auto-renewal (FINDINGS 30). Foundry can't simulate the HTS system contract, so the deploy runs in two stages (`HTS_INIT_SEPARATE=1`, then `init()` with cast, then the script again).
 - Fund the moat only with an EVM call (FINDINGS 21).
 
 ## 8. The client page: `www/drawbridge/` (a self-contained dapp)
@@ -136,10 +138,10 @@ A keyless page (viem 2.58.8 pinned on esm.sh; the wallet signs; sign-in via logi
 
 | Action | Base | Hedera |
 |---|---|---|
-| Balances | USDC, PAI, ETH | hPAI (via `HPAI.balanceAsPAI`), HBAR |
+| Balances | USDC, PAI, ETH | hbarPAI (via `HPAI.balanceAsPAI`), HBAR |
 | Drawbridge state | per lane: DOWN/UP with reason, return fares here and there | same |
 | Cross | approve (only if needed) → deposit (only the missing PAI) → raise; LZ fee quoted, toll budget refunded | raise only; fee in HBAR (quote ×1e10) |
-| Send (same chain) | PAI or USDC `transfer` | hPAI `transfer` through the HTS token's ERC-20 facade |
+| Send (same chain) | PAI or USDC `transfer` | hbarPAI `transfer` through the HTS token's ERC-20 facade |
 | Redeem | PAI → USDC at the CreditWell | — (cross back to Base) |
 | Your crossings / Find a crossing / Reclaim | last ~50 min of `GateOpened` (200-block log chunks, FINDINGS 26) + crossings remembered in the browser; lookup by id; reclaim after 30 days | same, on Hedera |
 
@@ -164,7 +166,7 @@ Guard, in order (`checkIntent`, `inspectTransfer`, then signerd):
 4. the single transaction's target, selector and arguments decoded and compared to the intent;
 5. signerd: the agent holds enough of the token; for a crossing, the lane is active, **this side's gate is DOWN, and the far side's moat can pay the return** (§5); estimate at the live gas price.
 
-Policy: `agent/policy.json` → `transfer` (off until enabled and each chain's addresses are filled after deploy). The older `POST /bridge/raise` (Base USDC → hPAI to the agent itself) remains for the automatic revenue sweep.
+Policy: `agent/policy.json` → `transfer` (off until enabled and each chain's addresses are filled after deploy). The older `POST /bridge/raise` (Base USDC → hbarPAI to the agent itself) remains for the automatic revenue sweep.
 
 Tests: `agent/test/transfer.test.ts` (6 tests: both chains' units, both crossing directions, redeem, every intent check, every tampered field). Fork rehearsal against the real deployed contracts: `agent/src/tools/transfer-fork.ts`.
 
@@ -194,10 +196,31 @@ Still to do before live crossings: pin the verifier (ULN) config explicitly per 
 | `DrawbridgeV2.lanes.t.sol` | 9 | lane registry: propose, delay, activate, freeze, no peer changes |
 | `DrawbridgeV2.lz.t.sol` | 6 | end to end on LayerZero's mock endpoints |
 | `DrawbridgeV2.closure.t.sol` | 2 | invariants: every crossing closes completely |
-| `HPAI.t.sol` | 11 | hPAI on a simulated HTS; Base → Hedera → Base stays fully backed (+ fuzz) |
+| `HPAI.t.sol` | 11 | hbarPAI on a simulated HTS; Base → Hedera → Base stays fully backed (+ fuzz) |
 | `CreditWell.t.sol` | 8 | USDC ⇄ PAI 1:1, dust |
 | `Troll.t.sol` | 4 | toll split, refund, moat-only outflow |
 
 Agent: `agent/test/transfer.test.ts`, `agent/test/bridge.test.ts` (all agent tests: 87 pass, 0 fail).
 
 Logs (`test/logs/2026-12-04/`): `drawbridge-hardening.log`, `drawbridge-hitl-owner-fork.log`, `drawbridge-ui-fork.log`, `drawbridge-transfers-fork.log`, `drawbridge-moat-gate.log`, `cctp-usdc-sepolia-to-base.log`. Run suites one file at a time (`forge test --match-path test/<file>`); a full parallel compile runs out of memory on this machine.
+
+## 12. Deployed (testnet, 2026-12-05) and the first live crossings
+
+Every deployed contract, from its blockchain address to its source file and line, with its deploy transaction and verified source: **[deployments/README.md](deployments/README.md)** (machine-readable: [deployments/testnet.json](deployments/testnet.json); raw Foundry broadcast records: [deployments/tx-records/](deployments/tx-records/)). All nine contracts are exact matches on Sourcify (runtime and creation), so Blockscout (Base) and HashScan (Hedera) show the source. `testnet/proof.json` re-checks every address and transaction live (`docs/TESTNET_PROOF.md`).
+
+| | Base Sepolia | Hedera testnet |
+|---|---|---|
+| Owner | agent-8004 (interim, until the HITL governed account is set up on Base Sepolia with the Drawbridge as its target) | bankon.eth |
+| Guardian | bankon.eth | bankon.eth |
+| Moat seed | 0.005 ETH (43 return fares) | 20 HBAR (9 return fares) |
+| Lane | 40285 active; 40428 (0G) proposed only | 40245 active; 40428 proposed only |
+| PAI form | basePAI = `PAIm` `0x6198…25a3` (symbol `PAI`) | hbarPAI = HTS `0.0.11725983` behind `HPAI` (symbol `hPAI`) |
+
+**First live crossings (agent-8004, 1 USDC round trip):**
+
+| Direction | Raise | Delivered (mint) | Confirmed back (closed) | Time |
+|---|---|---|---|---|
+| Base → Hedera | `0x211c…ed97` | `0x0f0c…9830` | `0x9063…4611` | landed 47 s, closed +16 s |
+| Hedera → Base | `0xf7f3…c494` | `0x4d86…65d0` | `0x1fa8…9009` | landed 47 s, closed 94 s |
+
+Then 1 basePAI redeemed for 1 USDC. Afterwards CreditWell USDC 0 = basePAI 0 + hbarPAI 0 + in flight 0. A Hedera raise cost 3.9 HBAR all in (20 HBAR budget, excess refunded). Log: `test/logs/2026-12-05/drawbridge-live-crossings.log`; deploy log: `drawbridge-deploy-testnet.log`.

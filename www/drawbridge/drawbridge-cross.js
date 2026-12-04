@@ -11,7 +11,7 @@
  * (troll.sol:43, drawbridge.sol:172), estimated and padded; whatever is not used comes back in the same transaction.
  * Also: PAI → USDC (CreditWell.redeem), your recent crossings (GateOpened events), and any crossing by id with the
  * reclaim (slam) once it is 30 days old and still open (drawbridge.sol:258-268).
- * From Hedera (2026-12-04, operator's request): pick "From Hedera testnet". hPAI (an HTS token, 6 decimals) is burned by
+ * From Hedera (2026-12-04, operator's request): pick "From Hedera testnet". hbarPAI (an HTS token, 6 decimals) is burned by
  * raise itself (HPAI.burn wipes from msg.sender; no approval), and PAI lands on Base, redeemable 1:1 for USDC there.
  * Units (FINDINGS.md 20): inside Hedera's EVM HBAR is tinybars and the endpoint's quote is tinybars; JSON-RPC values and
  * eth_gasPrice are weibars (×1e10). The page sends value = quote × 1e10 + toll, where the toll is already in weibars.
@@ -29,13 +29,13 @@ import { baseSepolia, hederaTestnet } from 'https://esm.sh/viem@2.58.8/chains';
 // ---------------------------------------------------------------- config (bridge/drawbridge/config/testnet.json, agent/policy.json)
 // The Drawbridge sits at the same address on every chain (Create3d, same deployer and salt; Create3d is on Hedera testnet).
 const DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39';
-const HEDERA = { eid: 40285, name: 'Hedera testnet', asset: 'hPAI', hedera: true };
-const BASE = { eid: 40245, name: 'Base Sepolia', asset: 'PAI' };
-const ZG = { eid: 40428, name: '0G Galileo', asset: 'gPAI' };
+const HEDERA = { eid: 40285, name: 'Hedera testnet', asset: 'hbarPAI', hedera: true };
+const BASE = { eid: 40245, name: 'Base Sepolia', asset: 'basePAI' };
+const ZG = { eid: 40428, name: '0G Galileo', asset: '0gPAI' };
 const SOURCES = {
   base: {
     key: 'base', name: 'Base Sepolia', chain: baseSepolia, chainId: 84532, rpc: 'https://sepolia.base.org', native: 'ETH',
-    explorer: 'https://sepolia.basescan.org', txPath: '/tx/', addrPath: '/address/', asset: 'PAI',
+    explorer: 'https://base-sepolia.blockscout.com', txPath: '/tx/', addrPath: '/address/', asset: 'basePAI',
     usdc: '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
     well: '0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d', // predicted (Create3d), agent/policy.json bridge._predicted
     draw: DRAW, endpoint: '0x6EDCE65403992e310A62460808c4b910D972f10f', toWire: 1n, logChunk: 200n,
@@ -43,8 +43,8 @@ const SOURCES = {
   },
   hedera: {
     key: 'hedera', name: 'Hedera testnet', chain: hederaTestnet, chainId: 296, rpc: 'https://testnet.hashio.io/api', native: 'HBAR',
-    explorer: 'https://hashscan.io/testnet', txPath: '/transaction/', addrPath: '/account/', asset: 'hPAI',
-    usdc: null, well: null, // no USDC on the Hedera side: hPAI arrives by a crossing from Base and leaves by one
+    explorer: 'https://hashscan.io/testnet', txPath: '/transaction/', addrPath: '/account/', asset: 'hbarPAI',
+    usdc: null, well: null, // no USDC on the Hedera side: hbarPAI arrives by a crossing from Base and leaves by one
     draw: DRAW, endpoint: '0xbD672D1562Dd32C23B563C989d8140122483631d', toWire: 10n ** 10n, logChunk: 1000n, // tinybar → weibar
     dests: [BASE, ZG],
   },
@@ -82,6 +82,7 @@ const ABI = parseAbi([
   'function available(uint32) view returns (uint256 out_, uint256 in_)',
   'function gate(uint32) view returns (bool down, bytes32 reason, uint256 canSend, uint256 returnFares)',
   'function ackCapacity(uint32) view returns (uint256)',
+  'function landed(bytes32) view returns (uint8)',
   'function crossings(bytes32) view returns (address from, address to, uint32 dstEid, uint128 amt, uint64 openedAt, uint8 gate)',
   'function quote((uint32 dstEid, bytes32 receiver, bytes message, bytes options, bool payInLzToken) params, address sender) view returns ((uint256 nativeFee, uint256 lzTokenFee))',
   'event GateOpened(bytes32 indexed id, address from, uint32 dstEid, address to, uint256 amt)',
@@ -105,10 +106,11 @@ const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const link = (path, text) => el('a', { href: `${SRC.explorer}${path}`, target: '_blank', rel: 'noopener', class: 'mono' }, text);
 const txLink = (h) => link(`${SRC.txPath}${h}`, short(h)), addrLink = (a) => link(`${SRC.addrPath}${a}`, short(a));
 function log(msg, kind = '', extra = null) { $('xlog').prepend(el('div', { class: kind }, `${new Date().toLocaleTimeString()}  ${msg}`, extra ? ' ' : null, extra)); }
+const natShort = (x) => `${Number(formatEther(x)).toPrecision(4)} ${SRC.native}`;
 const usd = (x) => formatUnits(x, 6), pai = (x) => formatUnits(x, 18), nat = (x) => `${formatEther(x)} ${SRC.native}`; // wire units: 18 dp on both chains
 
 // ---------------------------------------------------------------- state
-const S = { hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [] };
+const S = { track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [] };
 
 async function readChain() {
   const code = await pub.getCode({ address: SRC.draw }).catch(() => null);
@@ -131,7 +133,7 @@ async function readChain() {
       pub.readContract({ address: SRC.usdc, abi: ABI, functionName: 'allowance', args: [S.me, SRC.well] }),
     ]);
   } else { S.usdcBal = 0n; S.allowance = 0n; }
-  // hPAI: HPAI.balanceAsPAI gives the HTS balance in 18-decimal PAI units (hpai_hedera.sol:135)
+  // hbarPAI: HPAI.balanceAsPAI gives the HTS balance in 18-decimal PAI units (hpai_hedera.sol:135)
   S.paiBal = !S.paiAddr ? 0n : await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: SRC.key === 'hedera' ? 'balanceAsPAI' : 'balanceOf', args: [S.me] }).catch(() => 0n);
 }
 
@@ -164,7 +166,7 @@ async function resolveTo(raw, dest) {
     const alias = j.evm_address && !/^0x0{24}/.test(j.evm_address) ? getAddress(j.evm_address) : null;
     const longZero = getAddress(pad(toHex(BigInt(m[1])), { size: 20 }));
     const assoc = j.max_automatic_token_associations;
-    return { to: alias || longZero, note: `${v} → ${alias ? 'its EVM address' : 'its long-zero address'}${assoc === 0 ? '; it has no free auto-association slots, so it must associate hPAI first or the crossing bounces back to you' : ''}` };
+    return { to: alias || longZero, note: `${v} → ${alias ? 'its EVM address' : 'its long-zero address'}${assoc === 0 ? '; it has no free auto-association slots, so it must associate hbarPAI first or the crossing bounces back to you' : ''}` };
   }
   throw new Error('recipient: a 0x address' + (dest.hedera ? ' or a Hedera account 0.0.N' : ''));
 }
@@ -212,7 +214,7 @@ async function ensureChain() {
   }
   return Number(await S.provider.request({ method: 'eth_chainId' })) === SRC.chainId;
 }
-async function send(label, address, functionName, args, value = 0n) {
+async function send(label, address, functionName, args, value = 0n, onHash = null) {
   const wallet = createWalletClient({ account: S.me, chain: SRC.chain, transport: custom(S.provider) });
   let request;
   try { ({ request } = await pub.simulateContract({ address, abi: ABI, functionName, args, value, account: S.me })); }
@@ -224,6 +226,7 @@ async function send(label, address, functionName, args, value = 0n) {
     const est = await pub.estimateGas({ account: S.me, to: address, data: encodeFunctionData({ abi: ABI, functionName, args }), value, gasPrice });
     request.gas = (est * 13n) / 10n + 50000n;
     const hash = await wallet.writeContract(request);
+    if (onHash) onHash(hash);
     log(`${label} sent, waiting`, '', txLink(hash));
     const r = await pub.waitForTransactionReceipt({ hash });
     log(`${label} ${r.status === 'success' ? 'confirmed' : 'reverted'} in block ${r.blockNumber}`, r.status === 'success' ? 'o' : 'e', txLink(hash));
@@ -249,24 +252,36 @@ async function cross() {
     const st = await drawbridgeState(dest).catch(() => null);
     if (st && !st.down) return log(`the drawbridge to ${dest.name} is up: ${st.reason}. Nothing was sent.`, 'e');
     await readChain();
-    if (S.paiBal < amtPai && !SRC.usdc) return log(`not enough ${SRC.asset}: need ${pai(amtPai)}, have ${pai(S.paiBal)} (hPAI comes from a crossing from Base)`, 'e');
+    const needPai = S.paiBal < amtPai && SRC.usdc;
+    const needUsdc = needPai ? (amtPai - S.paiBal + SCALE - 1n) / SCALE : 0n;
+    startTrack(dest, to, amtPai, { approve: needPai && S.allowance < needUsdc, deposit: needPai });
+    if (S.paiBal < amtPai && !SRC.usdc) return log(`not enough ${SRC.asset}: need ${pai(amtPai)}, have ${pai(S.paiBal)} (hbarPAI comes from a crossing from Base)`, 'e');
     if (S.paiBal < amtPai) { // steps 1 and 2: only the PAI still missing
       const need = (amtPai - S.paiBal + SCALE - 1n) / SCALE;
       if (S.usdcBal < need) return log(`not enough USDC: need ${usd(need)}, have ${usd(S.usdcBal)}`, 'e');
-      if (S.allowance < need && !(await send(`1/3 approve ${usd(need)} USDC to the CreditWell`, SRC.usdc, 'approve', [SRC.well, need]))) return;
-      if (!(await send(`2/3 deposit ${usd(need)} USDC → PAI`, SRC.well, 'deposit', [need, S.me]))) return;
+      if (S.usdcBal < need) { stepFail('approve', 'not enough USDC'); return; }
+      if (S.allowance < need) {
+        stepRun('approve');
+        if (!(await send(`1/3 approve ${usd(need)} USDC to the CreditWell`, SRC.usdc, 'approve', [SRC.well, need], 0n, (h) => stepTx('approve', h)))) return stepFail('approve');
+        stepOk('approve');
+      }
+      stepRun('deposit');
+      if (!(await send(`2/3 deposit ${usd(need)} USDC → PAI`, SRC.well, 'deposit', [need, S.me], 0n, (h) => stepTx('deposit', h)))) return stepFail('deposit');
+      stepOk('deposit');
       await readChain();
     }
     const q = await quote(dest, to, amtPai);
-    if (S.eth < q.value) return log(`not enough ${SRC.native} for the fee: need ≈${nat(q.value)}, have ${nat(S.eth)}`, 'e');
+    if (S.eth < q.value) { stepFail('raise', `not enough ${SRC.native} for the fee`); return log(`not enough ${SRC.native} for the fee: need ≈${nat(q.value)}, have ${nat(S.eth)}`, 'e'); }
     log(`quote: LayerZero ${nat(q.lzFee)} + toll budget ${nat(q.toll)} (unused toll is refunded)`);
-    const r = await send(`${SRC.usdc ? '3/3 ' : ''}raise ${usd(amt)} ${SRC.asset} → ${dest.asset} on ${dest.name}`, SRC.draw, 'raise', [dest.eid, to, amtPai, q.options], q.value);
-    if (!r) return;
+    stepRun('raise');
+    const r = await send(`${SRC.usdc ? '3/3 ' : ''}raise ${usd(amt)} ${SRC.asset} → ${dest.asset} on ${dest.name}`, SRC.draw, 'raise', [dest.eid, to, amtPai, q.options], q.value, (h) => stepTx('raise', h));
+    if (!r) return stepFail('raise');
     for (const lg of r.logs) {
       if (lg.address.toLowerCase() !== SRC.draw.toLowerCase()) continue;
       try {
         const ev = decodeEventLog({ abi: ABI, data: lg.data, topics: lg.topics });
         if (ev.eventName === 'GateOpened') remember({ id: ev.args.id, to: ev.args.to, dstEid: Number(ev.args.dstEid), amt: ev.args.amt.toString(), tx: r.transactionHash });
+        if (ev.eventName === 'GateOpened') { stepOk('raise'); followCrossing(ev.args.id, r.transactionHash); }
         if (ev.eventName === 'GateOpened') log(`crossing ${short(ev.args.id)} OPEN: ${pai(ev.args.amt)} PAI → ${short(ev.args.to)} on ${dest.name}. Follow the message on`, 'o',
           el('a', { href: `${CFG.lzscan}/tx/${r.transactionHash}`, target: '_blank', rel: 'noopener' }, 'LayerZero Scan'));
       } catch { /* other events */ }
@@ -284,10 +299,10 @@ async function redeem() {
   S.busy = false; refresh();
 }
 // ---------------------------------------------------------------- send on the same chain (client asset transfer)
-// Base: PAI (18 dp) or USDC (6 dp). Hedera: hPAI through its HTS token's ERC-20 facade (6 dp); the recipient must have
-// hPAI associated (or a free auto-association slot), otherwise Hedera refuses the transfer and nothing moves.
+// Base: PAI (18 dp) or USDC (6 dp). Hedera: hbarPAI through its HTS token's ERC-20 facade (6 dp); the recipient must have
+// hbarPAI associated (or a free auto-association slot), otherwise Hedera refuses the transfer and nothing moves.
 function sendAssets() {
-  if (SRC.key === 'hedera') return S.hpaiToken ? [{ key: 'hpai', label: 'hPAI', address: S.hpaiToken, decimals: 6, bal: S.paiBal / SCALE }] : [];
+  if (SRC.key === 'hedera') return S.hpaiToken ? [{ key: 'hpai', label: 'hbarPAI', address: S.hpaiToken, decimals: 6, bal: S.paiBal / SCALE }] : [];
   return [S.paiAddr ? { key: 'pai', label: 'PAI', address: S.paiAddr, decimals: 18, bal: S.paiBal } : null, { key: 'usdc', label: 'USDC', address: SRC.usdc, decimals: 6, bal: S.usdcBal }].filter(Boolean);
 }
 async function sendAsset() {
@@ -351,10 +366,149 @@ async function readMine() {
   S.mine = [...fromChain.reverse(), ...remembered()].filter((x) => !seen.has(x.id) && seen.add(x.id));
 }
 
+// ---------------------------------------------------------------- the transaction tracker (feedback for every crossing)
+// Each step is read from chain, never assumed: the source receipt (sent), the destination's landed(id) (1 = minted,
+// 2 = refused, so it bounces), and the source's crossings(id) record (deleted = closed: confirmed or refunded).
+// LayerZero Scan's message status is shown beside it when its API knows the message.
+const LZAPI = 'https://scan-testnet.layerzero-api.com/v1/messages/tx/';
+const farOf = (eid) => Object.values(SOURCES).find((x) => SRC_EID[x.key] === eid);
+function startTrack(dest, to, amtPai, need) {
+  const far = farOf(dest.eid);
+  S.track = { src: SRC.key, dest, to, amtPai, id: null, srcTx: null, lz: null, steps: [
+    need.approve ? { key: 'approve', label: 'Approve USDC (exactly the amount)' } : null,
+    need.deposit ? { key: 'deposit', label: 'Deposit USDC → PAI 1:1' } : null,
+    { key: 'raise', label: `Burn ${SRC.asset} on ${SRC.name} and send` },
+    { key: 'land', label: `Delivered: ${dest.asset} minted on ${dest.name}` + (far ? '' : ' (not watchable from here)') },
+    { key: 'close', label: `Confirmed back on ${SRC.name}: crossing closed` },
+  ].filter(Boolean).map((x) => ({ ...x, state: 'wait' })) };
+  drawTrack();
+}
+const step = (k) => S.track?.steps.find((x) => x.key === k);
+function stepRun(k) { const x = step(k); if (x) { x.state = 'run'; drawTrack(); } }
+function stepOk(k, note) { const x = step(k); if (x) { x.state = 'ok'; if (note) x.note = note; drawTrack(); } }
+function stepFail(k, note) { const x = step(k); if (x) { x.state = 'err'; if (note) x.note = note; drawTrack(); } }
+function stepTx(k, h) { const x = step(k); if (x) { x.tx = h; x.chain = S.track.src; drawTrack(); } }
+async function followCrossing(id, srcTx) {
+  const t = S.track; if (!t) return;
+  t.id = id; t.srcTx = srcTx; stepRun('land'); drawTrack();
+  const src = SOURCES[t.src], far = farOf(t.dest.eid), t0 = Date.now();
+  while (S.track === t && Date.now() - t0 < 45 * 60 * 1000) {
+    try {
+      const j = await fetch(LZAPI + srcTx).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const m = j?.data?.[0];
+      if (m) t.lz = { status: m.status?.name || '?', dstTx: m.destination?.tx?.txHash || null };
+      if (far && step('land').state !== 'ok' && step('land').state !== 'err') {
+        const l = Number(await pubs[far.key].readContract({ address: far.draw, abi: ABI, functionName: 'landed', args: [id] }).catch(() => 0));
+        if (l === 1) { stepOk('land'); step('land').tx = t.lz?.dstTx || null; step('land').chain = far.key; stepRun('close'); }
+        if (l === 2) { stepFail('land', `${t.dest.name} refused it (lane frozen, inbound limit, stale, or the recipient can't hold ${t.dest.asset}): it bounces, and the ${src.asset} is minted back to you`); stepRun('close'); }
+      }
+      const c = await pubs[src.key].readContract({ address: src.draw, abi: ABI, functionName: 'crossings', args: [id] }).catch(() => null);
+      if (c && Number(c[5]) === 0 && step('land').state !== 'run') { // record deleted: closed
+        stepOk('close', step('land').state === 'err' ? `refunded on ${src.name}` : 'delivered and confirmed');
+        log(`crossing ${short(id)} closed: ${step('land').state === 'err' ? 'bounced and refunded' : 'delivered and confirmed'}`, 'o');
+        refresh(); return;
+      }
+    } catch { /* keep watching */ }
+    drawTrack();
+    await new Promise((r) => setTimeout(r, 8000));
+  }
+}
+function trackCrossing(x) { // resume watching one of your recent crossings
+  const dest = SRC.dests.find((d) => d.eid === x.dstEid); if (!dest) return;
+  S.track = { src: SRC.key, dest, to: x.to, amtPai: BigInt(x.amt), id: null, srcTx: null, lz: null, steps: [
+    { key: 'raise', label: `Burn ${SRC.asset} on ${SRC.name} and send`, state: 'ok', tx: x.tx, chain: SRC.key },
+    { key: 'land', label: `Delivered: ${dest.asset} minted on ${dest.name}`, state: 'wait' },
+    { key: 'close', label: `Confirmed back on ${SRC.name}: crossing closed`, state: 'wait' }] };
+  followCrossing(x.id, x.tx); $('swap')?.scrollIntoView({ behavior: 'smooth' });
+}
+const ICON = { wait: '○', run: '◌', ok: '●', err: '✕' };
+function txA(chainKey, h) { const c = SOURCES[chainKey]; return el('a', { href: `${c.explorer}${c.txPath}${h}`, target: '_blank', rel: 'noopener', class: 'mono' }, short(h)); }
+function drawTrack() {
+  const box = $('track'); if (!box) return;
+  const t = S.track; if (!t) { box.replaceChildren(); return; }
+  box.replaceChildren(
+    el('div', { class: 'trk-head' }, `${pai(t.amtPai)} ${SOURCES[t.src].asset} · ${SOURCES[t.src].name} → ${t.dest.name}`, t.id ? el('span', { class: 'muted mono', title: t.id }, ` · ${short(t.id)}`) : null),
+    el('ol', { class: 'trk' }, t.steps.map((x) => el('li', { class: `s-${x.state}` }, el('span', { class: 'ico' }, ICON[x.state]), el('span', {}, x.label,
+      x.tx ? [' · ', txA(x.chain || t.src, x.tx)] : null,
+      x.key === 'land' && t.srcTx ? [' · ', el('a', { href: `${CFG.lzscan}/tx/${t.srcTx}`, target: '_blank', rel: 'noopener' }, 'LayerZero Scan'), t.lz ? el('span', { class: 'muted' }, ` (${t.lz.status})`) : null] : null,
+      x.state === 'run' && x.key === 'land' ? el('span', { class: 'muted' }, ' · usually 1–5 minutes') : null,
+      x.note ? el('div', { class: 'muted' }, x.note) : null)))));
+}
+
+// ---------------------------------------------------------------- the bridge card: classic From / To, one button
+const swapAmt = () => { try { return parseUnits(($('xamt')?.value || '0').trim() || '0', 6); } catch { return -1n; } };
+let qTimer = null;
+function requote() {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(async () => {
+    const amt = swapAmt(); const dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
+    S.swapQuote = null;
+    if (S.live && dest && S.lanes[dest.eid]?.active && amt > 0n) {
+      try { S.swapQuote = await quote(dest, S.me || SRC.draw, amt * SCALE); } catch { S.swapQuote = null; }
+    }
+    drawSwapFoot();
+  }, 400);
+}
+function flip() {
+  const other = SRC.key === 'base' ? 'hedera' : 'base', back = String(SRC_EID[SRC.key]);
+  keepForm(); switchSource(other); S.form.xdest = back;
+}
+function swapButton() {
+  const amt = swapAmt(), dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
+  const b = dest && S.lanes[dest.eid]?.bridge, need = amt > 0n ? amt * SCALE : 0n;
+  if (!S.live) return ['Not deployed on ' + SRC.name, true];
+  if (!S.me) return ['Sign in to bridge (top right)', true];
+  if (!dest) return ['No open lane', true];
+  if (b && !b.down) return [`Drawbridge up: ${b.reason}`, true];
+  if (amt < 0n) return ['Enter a number', true];
+  if (amt === 0n) return ['Enter an amount', true];
+  if (S.paiBal + (SRC.usdc ? S.usdcBal * SCALE : 0n) < need) return [`Not enough ${SRC.usdc ? 'USDC + basePAI' : SRC.asset}`, true];
+  if (S.busy) return ['Working… confirm in your wallet', true];
+  const steps = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? 2 : 3) : 1;
+  return [`Bridge to ${dest.name}${steps > 1 ? ` (${steps} wallet steps)` : ''}`, false];
+}
+function drawSwapFoot() {
+  const f = $('swapfoot'); if (!f) return;
+  const q = S.swapQuote, amt = swapAmt();
+  const dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
+  const b = dest && S.lanes[dest.eid]?.bridge;
+  if ($('xrecv')) $('xrecv').textContent = amt > 0n ? usd(amt) : '0';
+  f.replaceChildren(el('dl', { class: 'kv swapkv' },
+    b ? [el('dt', {}, 'Drawbridge'), el('dd', {}, el('b', { class: b.down ? 'ok' : 'bad' }, b.down ? 'DOWN' : 'UP'), b.down ? el('span', { class: 'muted' }, ` · return fares ${b.returnFaresHere > 10n ** 9n ? 'plenty' : String(b.returnFaresHere)} here, ${b.returnFaresFar === null ? 'n/a' : String(b.returnFaresFar)} there`) : ` ${b.reason}`)] : null,
+    dest && S.lanes[dest.eid]?.canSend != null ? [el('dt', {}, 'Can cross now'), el('dd', {}, `${pai(S.lanes[dest.eid].canSend)} PAI (daily limit)`)] : null,
+    [el('dt', {}, 'Rate'), el('dd', {}, `1 ${SRC.usdc ? 'USDC' : SRC.asset} = 1 ${dest ? dest.asset : ''} = 1 PAI = 1 USDC`)],
+    q ? [el('dt', {}, 'Network fee'), el('dd', {}, `≈ ${natShort(q.value)}`, el('span', { class: 'muted' }, ` (LayerZero ${natShort(q.lzFee)} + toll budget; the unused part is refunded)`))] : null,
+    [el('dt', {}, 'Time'), el('dd', {}, '1–5 minutes; the crossing closes when the confirmation returns')]));
+  const [label, dis] = swapButton(); const btn = $('swapgo'); if (btn) { btn.textContent = label; btn.disabled = dis; }
+}
+function drawSwap() {
+  const box = $('swap'); if (!box) return;
+  const hed = SRC.key === 'hedera';
+  const lanesOpen = SRC.dests.filter((d) => S.lanes[d.eid]?.active && !S.lanes[d.eid]?.frozen);
+  const bal = S.me ? (hed ? `${pai(S.paiBal)} hbarPAI` : `${usd(S.usdcBal)} USDC · ${pai(S.paiBal)} basePAI`) : '—';
+  box.replaceChildren(el('div', { class: 'swapcard' },
+    el('div', { class: 'pane' },
+      el('div', { class: 'row' }, el('span', { class: 'muted' }, 'From'),
+        el('select', { class: 'chain', on: { change: (e) => switchSource(e.target.value) } }, Object.values(SOURCES).map((x) => el('option', { value: x.key, selected: x.key === SRC.key }, x.name)))),
+      el('div', { class: 'row' }, el('input', { id: 'xamt', class: 'amt', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', on: { input: () => { drawSwapFoot(); requote(); } } }),
+        el('span', { class: 'tok' }, hed ? 'hbarPAI' : 'USDC')),
+      el('div', { class: 'row muted small' }, `Balance: ${bal}`, S.me ? el('button', { class: 'link', on: { click: () => { $('xamt').value = hed ? pai(S.paiBal) : usd(S.usdcBal + S.paiBal / SCALE); drawSwapFoot(); requote(); } } }, 'Max') : null)),
+    el('button', { class: 'flip', title: 'Swap direction', 'aria-label': 'Swap direction', on: { click: flip } }, '⇅'),
+    el('div', { class: 'pane' },
+      el('div', { class: 'row' }, el('span', { class: 'muted' }, 'To'),
+        lanesOpen.length ? el('select', { id: 'xdest', class: 'chain', on: { change: () => { drawSwapFoot(); requote(); } } }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, d.name)))
+          : el('span', { class: 'muted' }, S.live ? 'no open lane' : 'not deployed')),
+      el('div', { class: 'row' }, el('span', { id: 'xrecv', class: 'amt recv' }, '0'), el('span', { class: 'tok' }, hed ? 'basePAI' : 'hbarPAI')),
+      el('div', { class: 'row' }, el('input', { id: 'xto', class: 'to', placeholder: hed ? 'Recipient: empty = you, or 0x…' : 'Recipient: empty = you, 0x…, or Hedera 0.0.N', autocomplete: 'off' }))),
+    el('div', { id: 'swapfoot' }),
+    el('button', { id: 'swapgo', class: 'primary go', on: { click: cross } }, '…'),
+    el('div', { id: 'track' })));
+}
+
 // ---------------------------------------------------------------- rendering
 function keepForm() { for (const k of Object.keys(S.form)) { const n = $(k); if (n) S.form[k] = n.value; } }
 function restoreForm() { for (const [k, v] of Object.entries(S.form)) { const n = $(k); if (n && v) n.value = v; } }
-function render() { keepForm(); draw(); restoreForm(); }
+function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawSwapFoot(); drawTrack(); }
 function switchSource(key) {
   if (!SOURCES[key] || SRC.key === key) return;
   keepForm(); SRC = SOURCES[key]; pub = pubs[key];
@@ -372,7 +526,7 @@ function draw() {
   const hed = SRC.key === 'hedera';
   if (!S.live) {
     box.replaceChildren(sourcePicker(), el('p', {}, `DrawbridgeV2 is not deployed on ${SRC.name} yet, so there is nothing to sign. The desk switches on by itself once code appears at `, addrLink(SRC.draw), '.'),
-      el('p', { class: 'muted' }, hed ? 'What it will do from Hedera: burn the hPAI you cross (no approval needed: the bridge is hPAI\'s only minter and burner) and land the same amount of PAI on Base, redeemable 1:1 for USDC there.'
+      el('p', { class: 'muted' }, hed ? 'What it will do from Hedera: burn the hbarPAI you cross (no approval needed: the bridge is hbarPAI\'s only minter and burner) and land the same amount of PAI on Base, redeemable 1:1 for USDC there.'
         : 'What it will do: approve exactly the USDC you cross, deposit it into the CreditWell for PAI 1:1, and raise the PAI to your account on Hedera, with the LayerZero fee quoted first. The same three calls the agent\'s signer makes.'));
     return;
   }
@@ -385,19 +539,7 @@ function draw() {
       SRC.usdc ? [el('dt', {}, 'USDC'), el('dd', {}, usd(S.usdcBal))] : null,
       el('dt', {}, SRC.asset), el('dd', {}, pai(S.paiBal), hed && S.hpaiToken ? el('span', { class: 'muted' }, ' (HTS token ', link(`/token/${S.hpaiToken}`, short(S.hpaiToken)), ')') : null),
       el('dt', {}, `${SRC.native} (fees)`), el('dd', {}, formatEther(S.eth))),
-    el('h3', {}, 'Cross'),
-    el('dl', { class: 'kv' }, SRC.dests.filter((d) => S.lanes[d.eid]?.bridge).flatMap((d) => { const b = S.lanes[d.eid].bridge;
-      return [el('dt', {}, `Drawbridge → ${d.name}`), el('dd', {}, el('b', {}, b.down ? 'DOWN' : 'UP'), ` ${b.down ? '' : b.reason}`,
-        el('span', { class: 'muted' }, ` · return fares: here ${b.returnFaresHere > 10n ** 9n ? 'plenty' : String(b.returnFaresHere)}, there ${b.returnFaresFar === null ? 'n/a' : b.returnFaresFar > 10n ** 9n ? 'plenty' : String(b.returnFaresFar)}`))]; })),
-    lanesOpen.length ? el('div', { class: 'form' },
-      el('label', {}, 'To chain ', el('select', { id: 'xdest' }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, `${d.name} (eid ${d.eid}) as ${d.asset}${S.lanes[d.eid].canSend != null ? ` · ${pai(S.lanes[d.eid].canSend)} PAI can cross now` : ''}${S.lanes[d.eid].bridge ? ` · drawbridge ${S.lanes[d.eid].bridge.down ? 'DOWN' : 'UP'}` : ''}`)))),
-      el('label', {}, `Amount (${hed ? 'hPAI' : 'USDC'}) `, el('input', { id: 'xamt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
-      el('label', {}, 'Recipient ', el('input', { id: 'xto', placeholder: hed ? 'empty = you · 0x…' : 'empty = you · 0x… · or Hedera 0.0.N', size: 36 })),
-      el('button', { class: 'primary', disabled: S.busy, on: { click: cross } }, S.busy ? 'Working…' : 'Quote and cross'),
-      el('p', { class: 'muted' }, hed
-        ? 'One wallet prompt: raise. It burns your hPAI and sends the LayerZero message; the fee is quoted in HBAR first and the unused toll is refunded. On Base the PAI lands 1:1 and redeems for USDC at the CreditWell (switch "From" to Base Sepolia).'
-        : 'Up to three wallet prompts: approve (only if needed), deposit (only for PAI you don\'t hold yet), raise. Each is checked with eth_call first, so a refusal shows here without costing gas. On Hedera the recipient needs hPAI associated or a free auto-association slot; otherwise the crossing bounces and the PAI comes back.'))
-      : el('p', { class: 'muted' }, `No lane is active on ${SRC.name} yet (lanes are proposed, then activated after a delay).`),
+    el('p', { class: 'muted' }, 'Cross with the Bridge card above. Each step is checked with eth_call before your wallet asks, and the tracker follows the crossing on both chains until it closes.'),
     SRC.well ? [el('h3', {}, 'PAI → USDC'),
       el('div', { class: 'form' }, el('label', {}, 'Amount ', el('input', { id: 'ramt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
         el('button', { disabled: S.busy || S.paiBal === 0n, on: { click: redeem } }, 'Redeem'), el('span', { class: 'muted' }, ' 1 PAI = 1 USDC from the CreditWell'))] : null,
@@ -407,13 +549,14 @@ function draw() {
       el('label', {}, 'Amount ', el('input', { id: 'samt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
       el('label', {}, 'To ', el('input', { id: 'sto', placeholder: '0x…', size: 36 })),
       el('button', { disabled: S.busy, on: { click: sendAsset } }, 'Send'),
-      el('p', { class: 'muted' }, hed ? 'A plain hPAI transfer on Hedera: the recipient needs hPAI associated or a free auto-association slot.' : 'A plain token transfer on Base, one wallet prompt, checked with eth_call first. To move value to the other chain, use Cross above.'))
+      el('p', { class: 'muted' }, hed ? 'A plain hbarPAI transfer on Hedera: the recipient needs hbarPAI associated or a free auto-association slot.' : 'A plain token transfer on Base, one wallet prompt, checked with eth_call first. To move value to the other chain, use Cross above.'))
       : el('p', { class: 'muted' }, 'Nothing to send here yet.'),
     el('h3', {}, 'Your recent crossings'),
-    S.mine.length ? el('table', {}, el('thead', {}, el('tr', {}, ['Crossing', 'To', 'Chain', 'Amount', 'Tx'].map((h) => el('th', {}, h)))),
+    S.mine.length ? el('table', {}, el('thead', {}, el('tr', {}, ['Crossing', 'To', 'Chain', 'Amount', 'Tx', ''].map((h) => el('th', {}, h)))),
       el('tbody', {}, S.mine.map((x) => el('tr', {}, el('td', { class: 'mono', title: x.id }, el('a', { href: '#', on: { click: (e) => { e.preventDefault(); $('xlookup').value = x.id; lookup(x.id, $('xlookupOut')).catch((er) => log(explain(er), 'e')); } } }, short(x.id))), el('td', { class: 'mono' }, short(x.to)),
         el('td', {}, (SRC.dests.find((d) => d.eid === x.dstEid) || {}).name || x.dstEid), el('td', {}, `${pai(BigInt(x.amt))} PAI`),
-        el('td', {}, el('a', { href: `${CFG.lzscan}/tx/${x.tx}`, target: '_blank', rel: 'noopener', class: 'mono' }, short(x.tx)))))))
+        el('td', {}, el('a', { href: `${CFG.lzscan}/tx/${x.tx}`, target: '_blank', rel: 'noopener', class: 'mono' }, short(x.tx))),
+        el('td', {}, el('button', { class: 'link', on: { click: () => trackCrossing(x) } }, 'Track'))))))
       : el('p', { class: 'muted' }, 'None in the last ~50 minutes, and none opened from this browser. Older ones: look up by id below.'));
 }
 async function refresh() { try { await readChain(); await readMine(); } catch (e) { log(`read failed: ${explain(e)}`, 'e'); } render(); }
@@ -426,4 +569,4 @@ document.addEventListener('aplogin', (e) => {
   refresh();
 });
 refresh();
-setInterval(() => { if (!S.busy) refresh(); }, 30000);
+setInterval(() => { if (!S.busy && !$('swap')?.contains(document.activeElement)) refresh(); }, 30000); // never re-render under the cursor

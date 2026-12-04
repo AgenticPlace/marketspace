@@ -18,6 +18,8 @@ interface IPAImGate {
 ///         - Deployed with usdc == address(0) on chains without a well (Hedera, 0G): deposit and redeem refuse there,
 ///           and PAI arrives only by bridge.
 ///         Backing: USDC held here x 1e12 == PAI supply on every chain + PAI in flight (tested with the bridge).
+/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§1 what it is, §2 contracts)
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
 contract CreditWell {
     using SafeTransferLib for ERC20;
 

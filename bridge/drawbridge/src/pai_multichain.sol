@@ -7,6 +7,8 @@ import {ERC20} from "solmate/tokens/ERC20.sol";
 /// @notice Only the Troll/Spring (deposit/redeem) and Drawbridge (bridge) may mint/burn.
 ///         No owner. No setter. Addresses are precomputed with CREATE2 and pinned.
 /// @author Professor Codephreak — PYTHAI / BANKON
+/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§1 what it is, §2 contracts)
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
 contract PAIm is ERC20 {
     address public immutable gate; // per-chain USDC well (Troll or Spring)
     address public immutable drawbridge; // LayerZero V2 burn-and-mint transport

@@ -1,0 +1,71 @@
+2026-12-05 DrawbridgeV2 deployed to the public testnets: Base Sepolia (84532) and Hedera testnet (296)
+Operator: "deploy the bridge" / "deploy as necessary mapping to the UI and docs ... sourcecode from blockscan". Signer: agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (keystore via keycreator/with-password.sh).
+Compiler: solc 0.8.26+commit.8a97fa7a, via_ir, optimizer 200. Source carries @custom:technical and @custom:deployments (bridge/drawbridge/deployments/testnet.json).
+
+1. Create3d on Base Sepolia (it was absent; Nick's CREATE2 factory present)
+   predicted 0xa5A2581d564248801cc5e06DbB764c99c170320A = simulated address; tx 0xdeca8de6d6f5f5cd72dd80c74a18fd0799f186bb76ae620d25cdc374f7304155 status 1 gas 305,124 block 67264931
+   runtime keccak 0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7 = canonical (same as Hedera testnet)
+
+2. Base Sepolia: script/DeployDrawbridge.s.sol, dry run then broadcast (est. 8,901,810 gas, 0.000098 ETH)
+   BRIDGE_GUARDIAN=bankon.eth; no BRIDGE_OWNER: agent-8004 is interim owner until the HITL governed account exists on Base Sepolia (it must whitelist the Drawbridge as its target, so the bridge comes first)
+   RoyalT                                           0x62f4861302b943becafff11ce286cb5e6c91d03e7034ee03fd536bf577c781d8  ok
+   Troll                                            0xf4dfbbfd8c0dff13e9f22489084dde49f448167dd470d88af778267a28e9e000  ok
+   CreditWell                                       0x39ca1322254d2671a8f49cac912abadec05f9611e7a1123580fd84c8eb9ef196  ok
+   PAIm                                             0x85d23eb06e48e551836ba939722ece0fdcb04c993911be238b0630bad25af1f4  ok
+   DrawbridgeV2                                     0xba759f431053c813b6304b31c6eb60716bba674ea7fc4d52ade6ecb573e46692  ok
+   proposeLane(uint32,bytes32)                      0x02898384d2a40d25ccff04f9d603cd718a76b217de89ffdc52e617697e9b9084  ok
+   setLimits(uint32,uint128,uint128,uint64)         0xd212f8ec8886de675698c7517b87f916c766c6374dbc30611a7e830348d35c89  ok
+   setEnforcedOptions((uint32,uint16,bytes)[])      0x691e8d77175463a98ad7b0ce369b564223b53d9bf836e7426e365d9c34da1735  ok
+   proposeLane(uint32,bytes32)                      0x30f0b0c9551b49a2b748c28e16df51b27d3431ae919500aff653f1c7b1e76205  ok
+   setLimits(uint32,uint128,uint128,uint64)         0x8e2304a25639308b7ad1a5eb9e25b0aed4b3b0b02db7bf3f6dc8307b6dd12ab7  ok
+   setEnforcedOptions((uint32,uint16,bytes)[])      0x0c9f6b9461d5ddf65bd888110c20954c466735065173e877b5ff919f4985d6e8  ok
+   moat seed (value)                                0x251c63a0ae2905ceae99aa84e7be6d00c51e10ce678ae097fc30cb15792475a7  ok
+   setGuardian(address)                             0xfa41e3e553e923555c7505641aac292c560d634a50355dd44d915292fe334eca  ok
+   result: owner agent-8004, guardian bankon.eth, lanes 2 (Hedera 40285, 0G 40428 proposed), moat 0.005 ETH
+
+3. Hedera testnet
+   dry run 1 failed: Foundry's local EVM has no HTS system contract (0x167), so HPAI.init() can't run inside forge script (InvalidFEOpcode). docs/HEDERA_DEPLOY.md §7 says so.
+   fix: HTS_INIT_SEPARATE=1 stops the script after deploying; init() sent with cast; re-run wires the rest (the script skips done steps).
+   stage 1 RoyalT                                   0xec0b3e2b576a7d620ef3f6f9dac634cb41a1ade46af05babee77aedfad24cea3  ok
+   stage 1 Troll                                    0x514082576ce8221b9e7fa71213d1fb5d50973def6bcf3a8cd5e86c8853d34710  ok
+   stage 1 HPAI                                     0x5b63d691128e820cbb068da5112a748a2601adae8aba9cba288c8843b44ad6df  ok
+   stage 1 DrawbridgeV2                             0x6c37ea27f89d6613b1ade49f27596d6454c2e40538b3c68dc564fdc180604732  ok
+   HPAI.init() 10 HBAR  0xe71369061f1be40ec8535cb50ae25a9d1728905544ea67f0237cf4c16eb13fbb  REVERTED: HTSFailed(createFungibleToken, rc 9 = INSUFFICIENT_TX_FEE)
+     testnet rate 4.90 cents/HBAR -> $1 = 20.4 HBAR; 10 HBAR was below the token-creation fee
+   HPAI.init() 35 HBAR  0xbbd1fc77eeaf8543197359090dd2015517f544adf5cfa0a4f8a6103809d31b9a  ok: hbarPAI token 0x0000000000000000000000000000000000b2eC9F = 0.0.11725983
+     mirror: name "PYTHAI hPAI (Hedera)", symbol hPAI, 6 decimals, treasury 0.0.11725977 (the HPAI adapter); 10.68 HBAR left in the adapter (auto-renew)
+   stage 2 proposeLane(uint32,bytes32)              0x18243c594653d0bbb5912a786c2fbf75a636ed61059ccdc15cc923352caf84b1  ok
+   stage 2 setLimits(uint32,uint128,uint128,uint64) 0x1866c72497251ba16f4aa0faba6fe6863539df5be4b515ecbc91ffe9ae345602  ok
+   stage 2 setEnforcedOptions((uint32,uint16,bytes)[]) 0x85ad9c89ff6f1f31f419184533e80ac1823640f046cd3a89d73fed3ff7917c3c  ok
+   stage 2 proposeLane(uint32,bytes32)              0x26f04cb0a9cd3c3fd5fff4793d23f4184074fb73efaa08eb35fcc9c5a923d242  ok
+   stage 2 setLimits(uint32,uint128,uint128,uint64) 0xfcb0ab3d344833cb8ab1bbf2a1840175523faf1a1550e5feee2238b076fa2908  ok
+   stage 2 setEnforcedOptions((uint32,uint16,bytes)[]) 0x342a5b6f3569d9517eb084db0ca3919d9dbf3e0a9e44dfc63597fa909d4e51dd  ok
+   stage 2 moat seed (value)                        0x0eb6c9dcecf8baeef7d6ea6a09bd9fc3d3db403fc0dce8dcdd448244be018a7b  ok
+   stage 2 setGuardian(address)                     0xb35c637d2d079f3225b6011700eb04685ce4b13cf8ffc6370d62010498d84876  ok
+   stage 2 transferOwnership(address)               0xeaf4f22e2c8a938b58b18aaf4d54f27a5667e9b3ecca81401c00980fbf8a4178  ok
+   result: owner bankon.eth, guardian bankon.eth, lanes 2, moat 20 HBAR (2,000,000,000 tinybars)
+
+4. Lanes activated (Base <-> Hedera only; the 0G lanes stay proposed because nothing is deployed on 0G)
+   Base activateLane(40285)   0x39d466a2259af2549131a40f8d3d512f01cbbf7f2f0d2e2ca767799062d126e8 ok
+   Hedera activateLane(40245) 0x8f3a07686cfe2588481bff09758676231a67ababd5365764ac1e88d398b26707 ok
+   gate(40285) on Base:   down=true DOWN canSend=1000 PAI returnFares=43
+   gate(40245) on Hedera: down=true DOWN canSend=1000 PAI returnFares=9
+
+5. Source verification
+   Foundry 0.3.0's Sourcify client calls the retired v1 API ("error decoding response body"); submitted through Sourcify's v2 API (POST /v2/verify/{chain}/{address}: standard JSON, compiler, contract, creation tx):
+   Sourcify 84532 RoyalT         runtime match  creation match
+   Sourcify 84532 Troll          runtime match  creation match
+   Sourcify 84532 CreditWell     runtime match  creation match
+   Sourcify 84532 PAIm           runtime match  creation match
+   Sourcify 84532 DrawbridgeV2   runtime match  creation match
+   Sourcify 296 RoyalT           runtime match  creation match
+   Sourcify 296 Troll            runtime match  creation match
+   Sourcify 296 HPAI             runtime match  creation match
+   Sourcify 296 DrawbridgeV2     runtime match  creation match
+   Blockscout (Base Sepolia): keyless API rate-limited ("Too many requests"); a retry every 90 s succeeded:
+   round 2 RoyalT verified 2026-12-04T09:18:43.335024Z
+   round 2 Troll verified 2026-12-04T09:20:16.051808Z
+   round 2 CreditWell verified 2026-12-04T09:21:45.458850Z
+   round 2 PAIm verified 2026-12-04T09:23:16.431392Z
+   round 2 DrawbridgeV2 verified 2026-12-04T09:24:50.344461Z
+   ALL VERIFIED

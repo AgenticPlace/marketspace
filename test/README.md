@@ -206,3 +206,6 @@ Each one found a problem. The fix is in the commit named, and the suite now pass
 | `2026-12-04/cctp-usdc-sepolia-to-base.log` | Circle CCTP V2: 10 USDC Sepolia → Base Sepolia for agent-8004 (approve, burn, attest, mint) | 9.999 USDC on Base Sepolia; fee 0.001 |
 | `2026-12-04/drawbridge-transfers-fork.log` | Page Send box (USDC, PAI) and the agent's programmable send / cross / redeem against the deployed contracts on a fork | all succeed; stranger and overdraft refused |
 | `2026-12-04/drawbridge-moat-gate.log` | Drawbridge DOWN/UP: gate reasons on chain, moat drained and restored, page refuses to cross while UP | 67/67 bridge tests; transfer 6/6 |
+| `2026-12-05/drawbridge-deploy-testnet.log` | DrawbridgeV2 deployed to Base Sepolia and Hedera testnet: every transaction, lane activation, gate state, Sourcify 9/9 and Blockscout 5/5 verification | deployed, DOWN both ways |
+| `2026-12-05/drawbridge-live-crossings.log` | First live crossings, Base → Hedera and Hedera → Base, with delivery and confirmation transactions, timings, costs, and the redeem | both closed; backing exact |
+| `2026-12-05/drawbridge-bridge-card-fork.log` | The From/To Bridge card and its transaction tracker, driven in headless Brave on a Base Sepolia fork | 3 steps ticked, no errors |

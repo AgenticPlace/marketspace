@@ -20,6 +20,8 @@ interface IHTSFacade {
 ///         - burn() wipes from the holder: the bridge only ever burns from msg.sender in raise(), so the wipe key can't
 ///           reach anyone else's balance.
 ///         Deployed through Create3d, so token creation (payable in HBAR) is a one-shot init(), callable by anyone.
+/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§7 Hedera specifics)
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
 contract HPAI {
     address internal constant HTS = address(0x167);
     int64 internal constant SUCCESS = 22;

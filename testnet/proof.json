@@ -10,7 +10,9 @@
     },
     "base-sepolia": {
       "rpc": "https://base-sepolia-rpc.publicnode.com",
-      "explorer": "https://sepolia.basescan.org"
+      "explorer": "https://sepolia.basescan.org",
+      "sourcify": "https://sourcify.dev/server",
+      "chainId": 84532
     },
     "sepolia": {
       "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
@@ -21,6 +23,12 @@
       "rpc": "https://sepolia.unichain.org",
       "explorer": "https://unichain-sepolia.blockscout.com",
       "chainId": 1301
+    },
+    "hedera-testnet-evm": {
+      "rpc": "https://testnet.hashio.io/api",
+      "explorer": "https://hashscan.io/testnet",
+      "chainId": 296,
+      "_note": "Hedera transactions sent through the JSON-RPC relay, identified by their EVM hash (checked by receipt)"
     }
   },
   "accounts": [
@@ -33,7 +41,7 @@
         "keyType": "ECDSA_SECP256K1",
         "evm": "0x80040c8c06b886654bcc48fff648514b7a2dc9f0"
       },
-      "evidence": "docs/HEDERA_DEPLOY.md \u00a70.1"
+      "evidence": "docs/HEDERA_DEPLOY.md §0.1"
     },
     {
       "network": "hedera-testnet",
@@ -99,154 +107,154 @@
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796329949.499637802",
-      "what": "Create3d placed through Nick's proxy at 0xa5A2\u2026320A (contract 0.0.11718620), code hash 0xf037\u202663a7; EVM 0xe51f5456\u2026",
+      "what": "Create3d placed through Nick's proxy at 0xa5A2…320A (contract 0.0.11718620), code hash 0xf037…63a7; EVM 0xe51f5456…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796329990.735540007",
-      "what": "Create3d deploy: iNFT_7857 (0.0.11718625); EVM 0x43a163d2\u2026",
+      "what": "Create3d deploy: iNFT_7857 (0.0.11718625); EVM 0x43a163d2…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796329995.000149635",
-      "what": "Create3d deploy: THOT_v1 (0.0.11718627); EVM 0x13367c95\u2026",
+      "what": "Create3d deploy: THOT_v1 (0.0.11718627); EVM 0x13367c95…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796329998.774307561",
-      "what": "Create3d deploy: Agency (0.0.11718629); EVM 0xd0c54aad\u2026",
+      "what": "Create3d deploy: Agency (0.0.11718629); EVM 0xd0c54aad…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330004.426822030",
-      "what": "Create3d deploy: ERC6551Registry (0.0.11718632); EVM 0x89246716\u2026",
+      "what": "Create3d deploy: ERC6551Registry (0.0.11718632); EVM 0x89246716…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330006.036297212",
-      "what": "Create3d deploy: iNFTAccount (0.0.11718634); EVM 0x1bffbcdd\u2026",
+      "what": "Create3d deploy: iNFTAccount (0.0.11718634); EVM 0x1bffbcdd…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330010.319426464",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0xd39ae1cc\u2026",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0xd39ae1cc…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330017.901306210",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0xbd2bd9d4\u2026",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0xbd2bd9d4…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330017.655926255",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x699d6eb3\u2026",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x699d6eb3…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330022.123538843",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x64cff781\u2026",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x64cff781…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330029.276786789",
-      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x4b35158e\u2026",
+      "what": "iNFT_7857 grantRole: role to bankon.eth; EVM 0x4b35158e…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330031.738266718",
-      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0xa11be11a\u2026",
+      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0xa11be11a…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330038.875881452",
-      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0x85f2841e\u2026",
+      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0x85f2841e…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330044.034499434",
-      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0x7726eb67\u2026",
+      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0x7726eb67…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330047.340403280",
-      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0xdb937246\u2026",
+      "what": "iNFT_7857 renounceRole: role renounced by the deployer; EVM 0xdb937246…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330050.117439669",
-      "what": "THOT_v1 grantRole: role to bankon.eth; EVM 0x222d5016\u2026",
+      "what": "THOT_v1 grantRole: role to bankon.eth; EVM 0x222d5016…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330055.587906909",
-      "what": "THOT_v1 grantRole: role to bankon.eth; EVM 0x33596922\u2026",
+      "what": "THOT_v1 grantRole: role to bankon.eth; EVM 0x33596922…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330057.757118619",
-      "what": "THOT_v1 renounceRole: role renounced by the deployer; EVM 0x0e2f8301\u2026",
+      "what": "THOT_v1 renounceRole: role renounced by the deployer; EVM 0x0e2f8301…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330062.669045699",
-      "what": "Agency grantRole: role to bankon.eth; EVM 0x8ed8ac51\u2026",
+      "what": "Agency grantRole: role to bankon.eth; EVM 0x8ed8ac51…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330068.976164312",
-      "what": "Agency grantRole: role to bankon.eth; EVM 0x2ee4d762\u2026",
+      "what": "Agency grantRole: role to bankon.eth; EVM 0x2ee4d762…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330070.627910942",
-      "what": "Agency renounceRole: role renounced by the deployer; EVM 0x7daeff7c\u2026",
+      "what": "Agency renounceRole: role renounced by the deployer; EVM 0x7daeff7c…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796330076.186746515",
-      "what": "Agency renounceRole: role renounced by the deployer; EVM 0x255bc252\u2026",
+      "what": "Agency renounceRole: role renounced by the deployer; EVM 0x255bc252…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296.json"
     },
@@ -264,7 +272,7 @@
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796334686.228861012",
-      "what": "ERC-8004 register: agent-8004 is agentId 222 in IdentityRegistry 0x8004A818\u2026BD9e",
+      "what": "ERC-8004 register: agent-8004 is agentId 222 in IdentityRegistry 0x8004A818…BD9e",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296-erc8004.json"
     },
@@ -278,28 +286,28 @@
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796336058.947506706",
-      "what": "agentmint: createAgency (iNFT_7857 #1, agency #1); EVM 0x26a30557\u2026",
+      "what": "agentmint: createAgency (iNFT_7857 #1, agency #1); EVM 0x26a30557…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296-agent-inft.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796336066.268098511",
-      "what": "agentmint: releaseAgent (iNFT_7857 #1, agency #1); EVM 0x727cd32e\u2026",
+      "what": "agentmint: releaseAgent (iNFT_7857 #1, agency #1); EVM 0x727cd32e…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296-agent-inft.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796336070.693555192",
-      "what": "agentmint: createAccount (iNFT_7857 #1, agency #1); EVM 0x6cf30d90\u2026",
+      "what": "agentmint: createAccount (iNFT_7857 #1, agency #1); EVM 0x6cf30d90…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296-agent-inft.json"
     },
     {
       "network": "hedera-testnet",
       "id": "0.0.7314364@1796336079.397498345",
-      "what": "agentmint: bindAgentId(#1, 222); EVM 0x0ec5606a\u2026",
+      "what": "agentmint: bindAgentId(#1, 222); EVM 0x0ec5606a…",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "hedera/deployments/296-agent-inft.json"
     },
@@ -449,7 +457,7 @@
     {
       "network": "sepolia",
       "id": "0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5",
-      "what": "Step 3: agent-8004 funds its Bloxchain governed account 0x2B18\u2026cBa2 with 0.01 Sepolia ETH (25,536 gas: receive() delegatecall), 2026-12-03, on the operator's OK; signed from the vault",
+      "what": "Step 3: agent-8004 funds its Bloxchain governed account 0x2B18…cBa2 with 0.01 Sepolia ETH (25,536 gas: receive() delegatecall), 2026-12-03, on the operator's OK; signed from the vault",
       "expect": {
         "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
         "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2",
@@ -471,7 +479,7 @@
     {
       "network": "unichain-sepolia",
       "id": "0xf4ed664b297f587f4cc5f34eeb33d5d21e37c3a63babb8a40b2b3666979d5480",
-      "what": "The deposit landing on Unichain Sepolia (type 0x7e deposit tx, derived with viem getL2TransactionHashes from the L1 receipt): from the aliased L1CrossDomainMessenger (0x448A\u2026a381 + 0x1111\u20261111) to the L2CrossDomainMessenger, which credits agent-8004 0.001 ETH",
+      "what": "The deposit landing on Unichain Sepolia (type 0x7e deposit tx, derived with viem getL2TransactionHashes from the L1 receipt): from the aliased L1CrossDomainMessenger (0x448A…a381 + 0x1111…1111) to the L2CrossDomainMessenger, which credits agent-8004 0.001 ETH",
       "expect": {
         "from": "0x559b37330a60494e666f6dd60ad48d930aebb492",
         "to": "0x4200000000000000000000000000000000000007",
@@ -493,7 +501,7 @@
     {
       "network": "sepolia",
       "id": "0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17",
-      "what": "Bloxchain step 4, guard batch: agent-8004 (owner) signed EIP-712 off-chain from the vault; relayer K submitted guardConfigBatchRequestAndApprove. REGISTER_FUNCTION setText(bytes,string,string) as AGENT_ENS_TEXT + whitelist the agent's resolver 0xadfF\u2026D9eF for 0xc7279f88. Inner tx 1 COMPLETED. 2026-12-03, on the operator's OK",
+      "what": "Bloxchain step 4, guard batch: agent-8004 (owner) signed EIP-712 off-chain from the vault; relayer K submitted guardConfigBatchRequestAndApprove. REGISTER_FUNCTION setText(bytes,string,string) as AGENT_ENS_TEXT + whitelist the agent's resolver 0xadfF…D9eF for 0xc7279f88. Inner tx 1 COMPLETED. 2026-12-03, on the operator's OK",
       "expect": {
         "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
         "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2",
@@ -515,7 +523,7 @@
     {
       "network": "sepolia",
       "id": "0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86",
-      "what": "Bloxchain step 6, resolver grant: agent-8004 called grantSetterRoles(setText(agent-8004.agenticplace.eth, \"agent-status\", \"\"), governed account 0x2B18\u2026cBa2) on its ENS resolver. Checked after: the account may write agent-status; it may not write another key; relayer K may not write. 2026-12-03, on the operator's OK",
+      "what": "Bloxchain step 6, resolver grant: agent-8004 called grantSetterRoles(setText(agent-8004.agenticplace.eth, \"agent-status\", \"\"), governed account 0x2B18…cBa2) on its ENS resolver. Checked after: the account may write agent-status; it may not write another key; relayer K may not write. 2026-12-03, on the operator's OK",
       "expect": {
         "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
         "to": "0xadfF8632E1632E985C42488881caa235DB88D9eF",
@@ -555,6 +563,349 @@
         "value": "0"
       },
       "evidence": "test/logs/2026-12-04/cctp-usdc-sepolia-to-base.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x62f4861302b943becafff11ce286cb5e6c91d03e7034ee03fd536bf577c781d8",
+      "what": "Drawbridge deploy: RoyalT on Base Sepolia via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xf4dfbbfd8c0dff13e9f22489084dde49f448167dd470d88af778267a28e9e000",
+      "what": "Drawbridge deploy: Troll on Base Sepolia via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x39ca1322254d2671a8f49cac912abadec05f9611e7a1123580fd84c8eb9ef196",
+      "what": "Drawbridge deploy: CreditWell on Base Sepolia via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x85d23eb06e48e551836ba939722ece0fdcb04c993911be238b0630bad25af1f4",
+      "what": "Drawbridge deploy: PAIm on Base Sepolia via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xba759f431053c813b6304b31c6eb60716bba674ea7fc4d52ade6ecb573e46692",
+      "what": "Drawbridge deploy: DrawbridgeV2 on Base Sepolia via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xdeca8de6d6f5f5cd72dd80c74a18fd0799f186bb76ae620d25cdc374f7304155",
+      "what": "Drawbridge Base Sepolia: Create3d bootstrap via Nick's CREATE2 factory (canonical runtime 0xf037…63a7) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x02898384d2a40d25ccff04f9d603cd718a76b217de89ffdc52e617697e9b9084",
+      "what": "Drawbridge Base Sepolia: proposeLane(uint32,bytes32) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xd212f8ec8886de675698c7517b87f916c766c6374dbc30611a7e830348d35c89",
+      "what": "Drawbridge Base Sepolia: setLimits(uint32,uint128,uint128,uint64) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x691e8d77175463a98ad7b0ce369b564223b53d9bf836e7426e365d9c34da1735",
+      "what": "Drawbridge Base Sepolia: setEnforcedOptions((uint32,uint16,bytes)[]) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x30f0b0c9551b49a2b748c28e16df51b27d3431ae919500aff653f1c7b1e76205",
+      "what": "Drawbridge Base Sepolia: proposeLane(uint32,bytes32) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x8e2304a25639308b7ad1a5eb9e25b0aed4b3b0b02db7bf3f6dc8307b6dd12ab7",
+      "what": "Drawbridge Base Sepolia: setLimits(uint32,uint128,uint128,uint64) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x0c9f6b9461d5ddf65bd888110c20954c466735065173e877b5ff919f4985d6e8",
+      "what": "Drawbridge Base Sepolia: setEnforcedOptions((uint32,uint16,bytes)[]) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x251c63a0ae2905ceae99aa84e7be6d00c51e10ce678ae097fc30cb15792475a7",
+      "what": "Drawbridge Base Sepolia: moat seed (value) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xfa41e3e553e923555c7505641aac292c560d634a50355dd44d915292fe334eca",
+      "what": "Drawbridge Base Sepolia: setGuardian(address) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x39d466a2259af2549131a40f8d3d512f01cbbf7f2f0d2e2ca767799062d126e8",
+      "what": "Drawbridge Base Sepolia: activateLane(40285) Hedera (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xec0b3e2b576a7d620ef3f6f9dac634cb41a1ade46af05babee77aedfad24cea3",
+      "what": "Drawbridge deploy: RoyalT on Hedera testnet via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x514082576ce8221b9e7fa71213d1fb5d50973def6bcf3a8cd5e86c8853d34710",
+      "what": "Drawbridge deploy: Troll on Hedera testnet via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x5b63d691128e820cbb068da5112a748a2601adae8aba9cba288c8843b44ad6df",
+      "what": "Drawbridge deploy: HPAI on Hedera testnet via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x6c37ea27f89d6613b1ade49f27596d6454c2e40538b3c68dc564fdc180604732",
+      "what": "Drawbridge deploy: DrawbridgeV2 on Hedera testnet via Create3d (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x18243c594653d0bbb5912a786c2fbf75a636ed61059ccdc15cc923352caf84b1",
+      "what": "Drawbridge Hedera testnet: proposeLane(uint32,bytes32) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x1866c72497251ba16f4aa0faba6fe6863539df5be4b515ecbc91ffe9ae345602",
+      "what": "Drawbridge Hedera testnet: setLimits(uint32,uint128,uint128,uint64) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x85ad9c89ff6f1f31f419184533e80ac1823640f046cd3a89d73fed3ff7917c3c",
+      "what": "Drawbridge Hedera testnet: setEnforcedOptions((uint32,uint16,bytes)[]) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x26f04cb0a9cd3c3fd5fff4793d23f4184074fb73efaa08eb35fcc9c5a923d242",
+      "what": "Drawbridge Hedera testnet: proposeLane(uint32,bytes32) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xfcb0ab3d344833cb8ab1bbf2a1840175523faf1a1550e5feee2238b076fa2908",
+      "what": "Drawbridge Hedera testnet: setLimits(uint32,uint128,uint128,uint64) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x342a5b6f3569d9517eb084db0ca3919d9dbf3e0a9e44dfc63597fa909d4e51dd",
+      "what": "Drawbridge Hedera testnet: setEnforcedOptions((uint32,uint16,bytes)[]) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x0eb6c9dcecf8baeef7d6ea6a09bd9fc3d3db403fc0dce8dcdd448244be018a7b",
+      "what": "Drawbridge Hedera testnet: moat seed (value) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xb35c637d2d079f3225b6011700eb04685ce4b13cf8ffc6370d62010498d84876",
+      "what": "Drawbridge Hedera testnet: setGuardian(address) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xeaf4f22e2c8a938b58b18aaf4d54f27a5667e9b3ecca81401c00980fbf8a4178",
+      "what": "Drawbridge Hedera testnet: transferOwnership(address) (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xbbd1fc77eeaf8543197359090dd2015517f544adf5cfa0a4f8a6103809d31b9a",
+      "what": "Drawbridge Hedera testnet: HPAI.init() with 35 HBAR: hPAI token created (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x8f3a07686cfe2588481bff09758676231a67ababd5365764ac1e88d398b26707",
+      "what": "Drawbridge Hedera testnet: activateLane(40245) Base (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-deploy-testnet.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xd1a61a2784585a38d85c99ceffdbf0a49afd4a76d9d2aeff006f6a7b9b9040de",
+      "what": "Drawbridge live crossing Base -> Hedera: approve 1 USDC (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x345e34416fb3d8a11800d77159da5bcdf14e94402acc6f790c1a96024058b73c",
+      "what": "Drawbridge live crossing Base -> Hedera: deposit 1 USDC -> 1 basePAI (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97",
+      "what": "Drawbridge live crossing Base -> Hedera: raise: burn 1 basePAI, send (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830",
+      "what": "Drawbridge live crossing Base -> Hedera: delivered: 1 hbarPAI minted on Hedera (LayerZero executor; 2026-12-05)",
+      "expect": {},
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x90638c009985e17fd098b45fe765db8645bb2b91956056d9612c838cdce74611",
+      "what": "Drawbridge live crossing Base -> Hedera: confirmed: crossing closed on Base (LayerZero executor; 2026-12-05)",
+      "expect": {},
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494",
+      "what": "Drawbridge live crossing Hedera -> Base: raise: burn 1 hbarPAI, send (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0",
+      "what": "Drawbridge live crossing Hedera -> Base: delivered: 1 basePAI minted on Base (LayerZero executor; 2026-12-05)",
+      "expect": {},
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x1fa8d6e6de8d636dd40528e75de29b81b64d6bb3c474a1bf9c2115c8143b9009",
+      "what": "Drawbridge live crossing Hedera -> Base: confirmed: crossing closed on Hedera (LayerZero executor; 2026-12-05)",
+      "expect": {},
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5",
+      "what": "Drawbridge live crossing Hedera -> Base: redeem 1 basePAI -> 1 USDC (2026-12-05)",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-05/drawbridge-live-crossings.log"
     }
   ],
   "contracts": [
@@ -580,7 +931,7 @@
       "name": "Create3d",
       "owner": "ours",
       "status": "deployed",
-      "role": "Deterministic deployer; code hash 0xf037271d\u202663a7 as on Ethereum and Base",
+      "role": "Deterministic deployer; code hash 0xf037271d…63a7 as on Ethereum and Base",
       "evidence": "hedera/deployments/296.json",
       "hederaId": "0.0.11718620",
       "deployTx": "0.0.7314364@1796329949.499637802",
@@ -647,24 +998,6 @@
       "sourcify": "exact_match"
     },
     {
-      "network": "base-sepolia",
-      "address": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
-      "name": "CreditWell",
-      "owner": "ours",
-      "status": "planned",
-      "role": "Base USDC -> PAI for the bridge home",
-      "evidence": "agent/policy.json bridge._predicted"
-    },
-    {
-      "network": "base-sepolia",
-      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-      "name": "DrawbridgeV2",
-      "owner": "ours",
-      "status": "planned",
-      "role": "LayerZero bridge Base -> Hedera (crossings shown at /markets/)",
-      "evidence": "agent/policy.json bridge._predicted"
-    },
-    {
       "network": "hedera-testnet",
       "address": "0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459",
       "name": "agent-8004 TBA (iNFT_7857 #1)",
@@ -710,6 +1043,115 @@
       "status": "deployed",
       "role": "Non-custodial account: the agent may set one ENS text record and request time-locked ETH transfers; bankon.eth approves or cancels. Design: bloxchain/DESIGN.md",
       "deployTx": "0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a"
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
+      "name": "RoyalT (Base Sepolia)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "receives the royal share of each toll; source src/royalt.sol:13",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0x62f4861302b943becafff11ce286cb5e6c91d03e7034ee03fd536bf577c781d8",
+      "sourcify": "match"
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0x469c763A709082c775f0505F750b1A7591DC0d75",
+      "name": "Troll (Base Sepolia)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "tollkeeper; keeps the moat that pays return messages; source src/troll.sol:15",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0xf4dfbbfd8c0dff13e9f22489084dde49f448167dd470d88af778267a28e9e000",
+      "sourcify": "match"
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
+      "name": "CreditWell (Base Sepolia)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "USDC <-> basePAI 1:1; source src/credit_well.sol:23",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0x39ca1322254d2671a8f49cac912abadec05f9611e7a1123580fd84c8eb9ef196",
+      "sourcify": "match"
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
+      "name": "PAIm (Base Sepolia)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "basePAI (on-chain symbol PAI), USDC-backed 1:1 via the CreditWell; source src/pai_multichain.sol:12",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0x85d23eb06e48e551836ba939722ece0fdcb04c993911be238b0630bad25af1f4",
+      "sourcify": "match"
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "name": "DrawbridgeV2 (Base Sepolia)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "the bridge (LayerZero V2 OApp): raise, deliver, confirm, bounce, reclaim; gate() for drawbridge DOWN/UP; source src/drawbridge.sol:29",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0xba759f431053c813b6304b31c6eb60716bba674ea7fc4d52ade6ecb573e46692",
+      "sourcify": "match"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
+      "name": "RoyalT (Hedera testnet)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "receives the royal share of each toll; source src/royalt.sol:13",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0xec0b3e2b576a7d620ef3f6f9dac634cb41a1ade46af05babee77aedfad24cea3",
+      "sourcify": "match"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0x469c763A709082c775f0505F750b1A7591DC0d75",
+      "name": "Troll (Hedera testnet)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "tollkeeper; keeps the moat that pays return messages; source src/troll.sol:15",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0x514082576ce8221b9e7fa71213d1fb5d50973def6bcf3a8cd5e86c8853d34710",
+      "sourcify": "match"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
+      "name": "HPAI (Hedera testnet)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "hbarPAI adapter: treasury and supply/wipe keys of HTS token 0.0.11725983 (symbol hPAI); source src/hpai_hedera.sol:25",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0x5b63d691128e820cbb068da5112a748a2601adae8aba9cba288c8843b44ad6df",
+      "sourcify": "match"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "name": "DrawbridgeV2 (Hedera testnet)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "the bridge (LayerZero V2 OApp): raise, deliver, confirm, bounce, reclaim; gate() for drawbridge DOWN/UP; source src/drawbridge.sol:29",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0x6c37ea27f89d6613b1ade49f27596d6454c2e40538b3c68dc564fdc180604732",
+      "sourcify": "match"
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+      "name": "Create3d (Base Sepolia)",
+      "owner": "ours",
+      "status": "deployed",
+      "role": "Deterministic deployer, bootstrapped 2026-12-05 via Nick's factory; runtime hash 0xf037…63a7 as on Hedera",
+      "evidence": "bridge/drawbridge/deployments/testnet.json",
+      "deployTx": "0xdeca8de6d6f5f5cd72dd80c74a18fd0799f186bb76ae620d25cdc374f7304155"
     }
   ]
 }

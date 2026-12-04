@@ -88,7 +88,7 @@ details>div p:first-child{margin-top:0}
   </div>
 </header>
 <div class="wrap layout">
-  <nav class="toc" aria-label="Sections"><a class="l2" href="#1-what-it-is">1. What it is</a><a class="l2" href="#2-contracts">2. Contracts</a><a class="l2" href="#3-messages-and-the-crossing-state-machine">3. Messages and the crossing state machine</a><a class="l2" href="#4-fees-the-toll-and-the-moat">4. Fees, the toll and the moat</a><a class="l2" href="#5-drawbridge-down-and-up-the-moat-as-the-bridges-integrity-condition-findings-29">5. Drawbridge DOWN and UP: the moat as the bridge's integrity condition (FINDINGS 29)</a><a class="l2" href="#6-limits-roles-and-enforced-options-findings-27-28">6. Limits, roles and enforced options (FINDINGS 27, 28)</a><a class="l2" href="#7-hedera-specifics-findings-1623">7. Hedera specifics (FINDINGS 16–23)</a><a class="l2" href="#8-the-client-page-wwwdrawbridge-a-self-contained-dapp">8. The client page: <code>www/drawbridge/</code> (a self-contained dapp)</a><a class="l2" href="#9-programmable-transfers-for-agents-agentsrctransferts--signerd-post-transfer">9. Programmable transfers for agents: <code>agent/src/transfer.ts</code> + signerd <code>POST /transfer</code></a><a class="l2" href="#10-deploy-runbook-scriptdeploydrawbridgessol">10. Deploy runbook (<code>script/DeployDrawbridge.s.sol</code>)</a><a class="l2" href="#11-tests-and-evidence">11. Tests and evidence</a></nav>
+  <nav class="toc" aria-label="Sections"><a class="l2" href="#1-what-it-is">1. What it is</a><a class="l2" href="#2-contracts">2. Contracts</a><a class="l2" href="#3-messages-and-the-crossing-state-machine">3. Messages and the crossing state machine</a><a class="l2" href="#4-fees-the-toll-and-the-moat">4. Fees, the toll and the moat</a><a class="l2" href="#5-drawbridge-down-and-up-the-moat-as-the-bridges-integrity-condition-findings-29">5. Drawbridge DOWN and UP: the moat as the bridge's integrity condition (FINDINGS 29)</a><a class="l2" href="#6-limits-roles-and-enforced-options-findings-27-28">6. Limits, roles and enforced options (FINDINGS 27, 28)</a><a class="l2" href="#7-hedera-specifics-findings-1623">7. Hedera specifics (FINDINGS 16–23)</a><a class="l2" href="#8-the-client-page-wwwdrawbridge-a-self-contained-dapp">8. The client page: <code>www/drawbridge/</code> (a self-contained dapp)</a><a class="l2" href="#9-programmable-transfers-for-agents-agentsrctransferts--signerd-post-transfer">9. Programmable transfers for agents: <code>agent/src/transfer.ts</code> + signerd <code>POST /transfer</code></a><a class="l2" href="#10-deploy-runbook-scriptdeploydrawbridgessol">10. Deploy runbook (<code>script/DeployDrawbridge.s.sol</code>)</a><a class="l2" href="#11-tests-and-evidence">11. Tests and evidence</a><a class="l2" href="#12-deployed-testnet-2026-12-05-and-the-first-live-crossings">12. Deployed (testnet, 2026-12-05) and the first live crossings</a></nav>
   <main class="doc">
 <p>The PAI bridge between <strong>Base</strong> and <strong>Hedera</strong> (and 0G): contracts, messages, state machine, fees and the moat, the drawbridge DOWN/UP state, limits and roles, the client page, the agent's programmable transfers, the deploy runbook and the tests. Current as of 2026-12-04. Every claim points at a file. Findings are numbered as in <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/FINDINGS.md" rel="noopener" target="_blank">FINDINGS.md</a>.</p>
 <ul>
@@ -102,23 +102,24 @@ details>div p:first-child{margin-top:0}
 </li></ul>
 <h2 id="1-what-it-is">1. What it is</h2>
 <p>A <strong>burn-and-mint</strong> bridge for one asset, <strong>PAI</strong>, carried over <strong>LayerZero V2</strong>. PAI is a USDC-backed credit: on Base, the CreditWell mints 1 PAI per 1 USDC deposited and redeems 1:1. A crossing <strong>burns</strong> PAI on the source and <strong>mints</strong> the same amount on the destination, then the destination <strong>confirms</strong> back so the source closes the crossing completely. No pool, no wrapped IOU, no admin mint: supply on every chain is created only by the CreditWell (against USDC) or by a verified crossing (against a burn).</p>
+<p><strong>Naming (operator's convention, 2026-12-05):</strong> PAI is the unit, 1 PAI = 1 USDC, and so a measure of any cryptocurrency's value in USDC. Each chain's form has the chain's prefix: <strong>basePAI</strong>, <strong>hbarPAI</strong>, <strong>0gPAI</strong>, and reserved <strong>ethPAI</strong>, <strong>polPAI</strong>, <strong>BTCPAI</strong>. <strong>xPAI</strong> is the interchain intermediary (in flight, or the reference point that guarantees an equal exchange of value). The two testnet tokens deployed 2026-12-05 keep their fixed on-chain symbols <code>PAI</code> and <code>hPAI</code>. Full table: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/DESIGN.md" rel="noopener" target="_blank">../DESIGN.md</a> "Naming".</p>
 <div class="table"><table><thead><tr><th>Chain</th><th>eid</th><th>PAI form</th><th>Decimals</th><th>Backing</th></tr></thead><tbody>
-<tr><td>Base Sepolia (84532)</td><td>40245</td><td><strong>PAI</strong> (<code>PAIm</code>, ERC-20)</td><td>18</td><td>the CreditWell holds the USDC</td></tr>
-<tr><td>Hedera testnet (296)</td><td>40285</td><td><strong>hPAI</strong> (an HTS token behind <code>HPAI</code>)</td><td>6</td><td>only by crossing</td></tr>
-<tr><td>0G Galileo (16602)</td><td>40428</td><td><strong>gPAI</strong> (<code>PAIm</code>)</td><td>18</td><td>only by crossing</td></tr>
+<tr><td>Base Sepolia (84532)</td><td>40245</td><td><strong>basePAI</strong> (<code>PAIm</code>, ERC-20; on-chain symbol <code>PAI</code>)</td><td>18</td><td>the CreditWell holds the USDC</td></tr>
+<tr><td>Hedera testnet (296)</td><td>40285</td><td><strong>hbarPAI</strong> (an HTS token behind <code>HPAI</code>; on-chain symbol <code>hPAI</code>)</td><td>6</td><td>only by crossing</td></tr>
+<tr><td>0G Galileo (16602)</td><td>40428</td><td><strong>0gPAI</strong> (<code>PAIm</code>)</td><td>18</td><td>only by crossing</td></tr>
 </tbody></table></div>
-<p><strong>Invariant (value conservation):</strong> USDC in the CreditWell = PAI on Base + hPAI on Hedera (×1e12) + gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in <code>test/DrawbridgeV2.hardening.t.sol</code> (<code>testFuzz_limits_conserveValue</code>) and <code>test/HPAI.t.sol</code> (<code>test_baseToHederaAndBack_staysFullyBacked</code> and its fuzz).</p>
-<p><strong>Dust rule:</strong> every amount is a whole multiple of 1e12 PAI units (6 decimals), because hPAI is an int64 HTS amount at 6 dp (<code>raise</code> reverts <code>DB/dust</code>; <code>HPAI._units</code> reverts <code>Dust</code>).</p>
+<p><strong>Invariant (value conservation):</strong> USDC in the CreditWell = PAI on Base + hbarPAI on Hedera (×1e12) + 0gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in <code>test/DrawbridgeV2.hardening.t.sol</code> (<code>testFuzz_limits_conserveValue</code>) and <code>test/HPAI.t.sol</code> (<code>test_baseToHederaAndBack_staysFullyBacked</code> and its fuzz).</p>
+<p><strong>Dust rule:</strong> every amount is a whole multiple of 1e12 PAI units (6 decimals), because hbarPAI is an int64 HTS amount at 6 dp (<code>raise</code> reverts <code>DB/dust</code>; <code>HPAI._units</code> reverts <code>Dust</code>).</p>
 <h2 id="2-contracts">2. Contracts</h2>
 <div class="table"><table><thead><tr><th>Contract</th><th>File</th><th>Role</th><th>Admin</th></tr></thead><tbody>
 <tr><td><code>DrawbridgeV2</code></td><td><code>src/drawbridge.sol</code></td><td>the OApp: raise, receive, confirm, bounce, reclaim; lanes, limits, enforced options, gate views</td><td>owner (governed account), guardian (brake only)</td></tr>
 <tr><td><code>Troll</code></td><td><code>src/troll.sol</code></td><td>the tollkeeper: takes the golden toll, keeps the <strong>moat</strong>, pays return messages</td><td>none (only the Drawbridge may call it)</td></tr>
 <tr><td><code>RoyalT</code></td><td><code>src/royalt.sol</code></td><td>receives the royal share of each toll</td><td>—</td></tr>
-<tr><td><code>PAIm</code></td><td><code>src/pai_multichain.sol</code></td><td>PAI/gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge</td><td>none</td></tr>
+<tr><td><code>PAIm</code></td><td><code>src/pai_multichain.sol</code></td><td>PAI/0gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge</td><td>none</td></tr>
 <tr><td><code>CreditWell</code></td><td><code>src/credit_well.sol</code></td><td>USDC ⇄ PAI 1:1 on Base; refuses on chains without USDC</td><td>none</td></tr>
-<tr><td><code>HPAI</code></td><td><code>src/hpai_hedera.sol</code></td><td>hPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge</td><td>none</td></tr>
+<tr><td><code>HPAI</code></td><td><code>src/hpai_hedera.sol</code></td><td>hbarPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge</td><td>none</td></tr>
 </tbody></table></div>
-<p><strong>Addresses (testnet, predicted by Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):</strong> Drawbridge <code>0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39</code>, CreditWell <code>0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d</code>, PAIm/HPAI <code>0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3</code>, Troll <code>0x469c763A709082c775f0505F750b1A7591DC0d75</code>, RoyalT <code>0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8</code>. The same address on every chain: the peer of a lane is always the Drawbridge's own address. Not yet deployed on the live testnets (rehearsed on forks).</p>
+<p><strong>Addresses (testnet, Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):</strong> Drawbridge <code>0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39</code>, CreditWell <code>0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d</code>, PAIm/HPAI <code>0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3</code>, Troll <code>0x469c763A709082c775f0505F750b1A7591DC0d75</code>, RoyalT <code>0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8</code>. The same address on every chain: the peer of a lane is always the Drawbridge's own address. <strong>Deployed 2026-12-05 on Base Sepolia and Hedera testnet</strong>, source verified (exact match), every transaction in <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/README.md" rel="noopener" target="_blank">deployments/</a> (§12).</p>
 <p><strong>LayerZero endpoints:</strong> Base Sepolia <code>0x6EDCE65403992e310A62460808c4b910D972f10f</code>, Hedera testnet <code>0xbD672D1562Dd32C23B563C989d8140122483631d</code>. Verifier defaults read on chain (FINDINGS 27): one required DVN (LayerZero Labs) each way; Hedera testnet lists only one DVN.</p>
 <h2 id="3-messages-and-the-crossing-state-machine">3. Messages and the crossing state machine</h2>
 <p>Payloads (<code>abi.encode</code>, first field the kind):</p>
@@ -198,13 +199,13 @@ details>div p:first-child{margin-top:0}
 <p><code>transferOwnership</code> also moves the LayerZero endpoint <strong>delegate</strong>, so verifier/library config follows the owner. Deploy: <code>BRIDGE_OWNER</code>, <code>BRIDGE_GUARDIAN</code>, and <code>BRIDGE_OWNER_IS_EOA=1</code> for a wallet owner (refused otherwise, so a mistyped contract address can't slip through).</p>
 <h2 id="7-hedera-specifics-findings-1623">7. Hedera specifics (FINDINGS 16–23)</h2>
 <ul>
-<li>hPAI is an HTS token with <strong>6 decimals</strong>; <code>HPAI</code> holds the supply and wipe keys; <code>burn</code> wipes from <code>msg.sender</code> of <code>raise</code> only, so no approval is needed on Hedera.
+<li>hbarPAI is an HTS token with <strong>6 decimals</strong>; <code>HPAI</code> holds the supply and wipe keys; <code>burn</code> wipes from <code>msg.sender</code> of <code>raise</code> only, so no approval is needed on Hedera.
 </li>
-<li>A recipient must have hPAI <strong>associated</strong> or a free auto-association slot; otherwise the mint fails and the crossing <strong>bounces</strong> back (no stuck message).
+<li>A recipient must have hbarPAI <strong>associated</strong> or a free auto-association slot; otherwise the mint fails and the crossing <strong>bounces</strong> back (no stuck message).
 </li>
 <li>Units: tinybars inside the EVM, weibars on JSON-RPC (×1e10). Gas limit 15M per transaction.
 </li>
-<li><code>HPAI.init()</code> creates the token, payable in HBAR (10 HBAR budgeted); anyone may call it once.
+<li><code>HPAI.init()</code> creates the token, payable in HBAR; anyone may call it once. <strong>10 HBAR was too little</strong> on testnet (HTS rc 9 <code>INSUFFICIENT_TX_FEE</code>; the fee is about $1 = 20.4 HBAR at the testnet rate): 35 HBAR worked, 10.68 HBAR stayed in the adapter for auto-renewal (FINDINGS 30). Foundry can't simulate the HTS system contract, so the deploy runs in two stages (<code>HTS_INIT_SEPARATE=1</code>, then <code>init()</code> with cast, then the script again).
 </li>
 <li>Fund the moat only with an EVM call (FINDINGS 21).
 </li></ul>
@@ -212,10 +213,10 @@ details>div p:first-child{margin-top:0}
 <p>The folder holds everything the dapp needs: <code>index.html</code> (the page), <code>drawbridge.js</code> (lanes, contracts and crossings, read live), <code>drawbridge-cross.js</code> (the wallet actions), <code>faq.html</code> (the bridge FAQ), <code>technical.html</code> (this document, generated), and copies of the site's <code>ap.css</code> and <code>ap-login.js</code> that <code>docs/review/build.py</code> refreshes. Lift the folder out and it runs on its own; the old <code>www/drawbridge.html</code> redirects here.</p>
 <p>A keyless page (viem 2.58.8 pinned on esm.sh; the wallet signs; sign-in via login333). <strong>"From"</strong> picker: Base Sepolia or Hedera testnet (<code>?from=hedera</code>).</p>
 <div class="table"><table><thead><tr><th>Action</th><th>Base</th><th>Hedera</th></tr></thead><tbody>
-<tr><td>Balances</td><td>USDC, PAI, ETH</td><td>hPAI (via <code>HPAI.balanceAsPAI</code>), HBAR</td></tr>
+<tr><td>Balances</td><td>USDC, PAI, ETH</td><td>hbarPAI (via <code>HPAI.balanceAsPAI</code>), HBAR</td></tr>
 <tr><td>Drawbridge state</td><td>per lane: DOWN/UP with reason, return fares here and there</td><td>same</td></tr>
 <tr><td>Cross</td><td>approve (only if needed) → deposit (only the missing PAI) → raise; LZ fee quoted, toll budget refunded</td><td>raise only; fee in HBAR (quote ×1e10)</td></tr>
-<tr><td>Send (same chain)</td><td>PAI or USDC <code>transfer</code></td><td>hPAI <code>transfer</code> through the HTS token's ERC-20 facade</td></tr>
+<tr><td>Send (same chain)</td><td>PAI or USDC <code>transfer</code></td><td>hbarPAI <code>transfer</code> through the HTS token's ERC-20 facade</td></tr>
 <tr><td>Redeem</td><td>PAI → USDC at the CreditWell</td><td>— (cross back to Base)</td></tr>
 <tr><td>Your crossings / Find a crossing / Reclaim</td><td>last ~50 min of <code>GateOpened</code> (200-block log chunks, FINDINGS 26) + crossings remembered in the browser; lookup by id; reclaim after 30 days</td><td>same, on Hedera</td></tr>
 </tbody></table></div>
@@ -239,7 +240,7 @@ details>div p:first-child{margin-top:0}
 </li>
 <li>signerd: the agent holds enough of the token; for a crossing, the lane is active, <strong>this side's gate is DOWN, and the far side's moat can pay the return</strong> (§5); estimate at the live gas price.
 </li></ol>
-<p>Policy: <code>agent/policy.json</code> → <code>transfer</code> (off until enabled and each chain's addresses are filled after deploy). The older <code>POST /bridge/raise</code> (Base USDC → hPAI to the agent itself) remains for the automatic revenue sweep.</p>
+<p>Policy: <code>agent/policy.json</code> → <code>transfer</code> (off until enabled and each chain's addresses are filled after deploy). The older <code>POST /bridge/raise</code> (Base USDC → hbarPAI to the agent itself) remains for the automatic revenue sweep.</p>
 <p>Tests: <code>agent/test/transfer.test.ts</code> (6 tests: both chains' units, both crossing directions, redeem, every intent check, every tampered field). Fork rehearsal against the real deployed contracts: <code>agent/src/tools/transfer-fork.ts</code>.</p>
 <h2 id="10-deploy-runbook-scriptdeploydrawbridgessol">10. Deploy runbook (<code>script/DeployDrawbridge.s.sol</code>)</h2>
 <pre><code>cd bridge/drawbridge
@@ -259,12 +260,27 @@ BRIDGE_OWNER=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 BRIDGE_OWNER_IS_EOA=1 BR
 <tr><td><code>DrawbridgeV2.lanes.t.sol</code></td><td>9</td><td>lane registry: propose, delay, activate, freeze, no peer changes</td></tr>
 <tr><td><code>DrawbridgeV2.lz.t.sol</code></td><td>6</td><td>end to end on LayerZero's mock endpoints</td></tr>
 <tr><td><code>DrawbridgeV2.closure.t.sol</code></td><td>2</td><td>invariants: every crossing closes completely</td></tr>
-<tr><td><code>HPAI.t.sol</code></td><td>11</td><td>hPAI on a simulated HTS; Base → Hedera → Base stays fully backed (+ fuzz)</td></tr>
+<tr><td><code>HPAI.t.sol</code></td><td>11</td><td>hbarPAI on a simulated HTS; Base → Hedera → Base stays fully backed (+ fuzz)</td></tr>
 <tr><td><code>CreditWell.t.sol</code></td><td>8</td><td>USDC ⇄ PAI 1:1, dust</td></tr>
 <tr><td><code>Troll.t.sol</code></td><td>4</td><td>toll split, refund, moat-only outflow</td></tr>
 </tbody></table></div>
 <p>Agent: <code>agent/test/transfer.test.ts</code>, <code>agent/test/bridge.test.ts</code> (all agent tests: 87 pass, 0 fail).</p>
 <p>Logs (<code>test/logs/2026-12-04/</code>): <code>drawbridge-hardening.log</code>, <code>drawbridge-hitl-owner-fork.log</code>, <code>drawbridge-ui-fork.log</code>, <code>drawbridge-transfers-fork.log</code>, <code>drawbridge-moat-gate.log</code>, <code>cctp-usdc-sepolia-to-base.log</code>. Run suites one file at a time (<code>forge test --match-path test/&lt;file&gt;</code>); a full parallel compile runs out of memory on this machine.</p>
+<h2 id="12-deployed-testnet-2026-12-05-and-the-first-live-crossings">12. Deployed (testnet, 2026-12-05) and the first live crossings</h2>
+<p>Every deployed contract, from its blockchain address to its source file and line, with its deploy transaction and verified source: <strong><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/README.md" rel="noopener" target="_blank">deployments/README.md</a></strong> (machine-readable: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json" rel="noopener" target="_blank">deployments/testnet.json</a>; raw Foundry broadcast records: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/tx-records" rel="noopener" target="_blank">deployments/tx-records/</a>). All nine contracts are exact matches on Sourcify (runtime and creation), so Blockscout (Base) and HashScan (Hedera) show the source. <code>testnet/proof.json</code> re-checks every address and transaction live (<code>docs/TESTNET_PROOF.md</code>).</p>
+<div class="table"><table><thead><tr><th></th><th>Base Sepolia</th><th>Hedera testnet</th></tr></thead><tbody>
+<tr><td>Owner</td><td>agent-8004 (interim, until the HITL governed account is set up on Base Sepolia with the Drawbridge as its target)</td><td>bankon.eth</td></tr>
+<tr><td>Guardian</td><td>bankon.eth</td><td>bankon.eth</td></tr>
+<tr><td>Moat seed</td><td>0.005 ETH (43 return fares)</td><td>20 HBAR (9 return fares)</td></tr>
+<tr><td>Lane</td><td>40285 active; 40428 (0G) proposed only</td><td>40245 active; 40428 proposed only</td></tr>
+<tr><td>PAI form</td><td>basePAI = <code>PAIm</code> <code>0x6198…25a3</code> (symbol <code>PAI</code>)</td><td>hbarPAI = HTS <code>0.0.11725983</code> behind <code>HPAI</code> (symbol <code>hPAI</code>)</td></tr>
+</tbody></table></div>
+<p><strong>First live crossings (agent-8004, 1 USDC round trip):</strong></p>
+<div class="table"><table><thead><tr><th>Direction</th><th>Raise</th><th>Delivered (mint)</th><th>Confirmed back (closed)</th><th>Time</th></tr></thead><tbody>
+<tr><td>Base → Hedera</td><td><code>0x211c…ed97</code></td><td><code>0x0f0c…9830</code></td><td><code>0x9063…4611</code></td><td>landed 47 s, closed +16 s</td></tr>
+<tr><td>Hedera → Base</td><td><code>0xf7f3…c494</code></td><td><code>0x4d86…65d0</code></td><td><code>0x1fa8…9009</code></td><td>landed 47 s, closed 94 s</td></tr>
+</tbody></table></div>
+<p>Then 1 basePAI redeemed for 1 USDC. Afterwards CreditWell USDC 0 = basePAI 0 + hbarPAI 0 + in flight 0. A Hedera raise cost 3.9 HBAR all in (20 HBAR budget, excess refunded). Log: <code>test/logs/2026-12-05/drawbridge-live-crossings.log</code>; deploy log: <code>drawbridge-deploy-testnet.log</code>.</p>
   </main>
 </div>
 <footer class="wrap foot"><a href="index.html">Drawbridge</a> · <a href="faq.html">Bridge FAQ</a> · <a href="../faq.html">AgenticPlace FAQ</a></footer>

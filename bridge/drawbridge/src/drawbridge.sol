@@ -24,6 +24,8 @@ interface ITroll {
 ///         reclaimable by anyone after RECLAIM_DELAY; destinations refuse stale transits
 ///         so reclaim can never double-mint. Salt: bankon.eth/drawbridge/v2.
 /// @author Professor Codephreak — PYTHAI / BANKON
+/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§3 messages and state machine, §5 drawbridge DOWN/UP, §6 limits and roles)
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
 contract DrawbridgeV2 is OApp, OAppOptionsType3 {
     using OptionsBuilder for bytes;
     uint8 constant MSG_TRANSIT = 1;

@@ -118,17 +118,17 @@ The original options, for the record:
 
   These become hostile-env H11–H14.
 
-## Naming: PAI, hPAI, gPAI, xPAI
-One unit, PAI, backed 1:1 by USDC in the CreditWell on Base. A small-letter prefix appears only where the form or the chain matters:
+## Naming: PAI, chain prefixes, xPAI (revised 2026-12-05, operator's convention)
+**PAI is the unit: 1 PAI = 1 USDC**, backed by USDC in the CreditWell. Because it is pinned 1:1 to USDC, PAI is also a **measure**: any cryptocurrency priced in PAI is priced in USDC, on whichever chain it sits. Each chain's form carries the chain's prefix, Base included, so PAI can live on any blockchain without its forms being confused:
 
-| Name | What it is | Where | On-chain symbol |
+| Name | Chain | Form | On-chain symbol |
 |---|---|---|---|
-| **PAI** | The unit, and the token on the well chain | Base (PAIm, 18 dp, minted by the CreditWell and the bridge) | `PAI` |
-| **hPAI** | PAI on Hedera, as an **HTS** token so SaucerSwap can pool it | Hedera (the HTS adapter; 6 dp, because HTS amounts are int64) | `hPAI` |
-| **gPAI** | PAI on 0G | 0G Galileo (PAIm, 18 dp, minted only by the bridge) | `gPAI` |
-| **xPAI** | An **intermediary** form: burned on the source chain and not yet minted on the destination (the bridge's `inFlight`), or any wrapper between two forms | none of its own today; an accounting term | — |
+| **basePAI** | Base (the well chain) | `PAIm`, ERC-20, 18 dp, minted by the CreditWell (against USDC) and the bridge | `PAI` on the Base Sepolia deploy of 2026-12-05 (fixed); `basePAI` on new deploys |
+| **hbarPAI** | Hedera | an **HTS** token behind the `HPAI` adapter, 6 dp (HTS amounts are int64), poolable on SaucerSwap | `hPAI` on the Hedera testnet deploy of 2026-12-05 (fixed); `hbarPAI` on new deploys |
+| **0gPAI** | 0G | `PAIm`, 18 dp, minted only by the bridge | `0gPAI` (not deployed yet) |
+| **ethPAI**, **polPAI**, **BTCPAI** | Ethereum, Polygon, Bitcoin | reserved for when those chains join | — |
+| **xPAI** | between chains | the **interchain intermediary**: burned on the source and not yet minted on the destination (the bridge's `inFlight`), and the reference form used where an intermediary price point is needed to guarantee an equal exchange of value | none of its own today; an accounting term |
 
-- **Backing:** well USDC × 1e12 = PAI + gPAI + hPAI × 1e12 + xPAI.
-- **One per chain:** the symbol comes from `paiSymbol` in `config/*.json`, and the deploy script refuses a PAIm whose `symbol()` differs. The address stays the same on every chain, because Create3d ignores constructor arguments.
-- **When a new chain joins,** pick its letter here first; xPAI is reserved.
-
+- **Backing:** well USDC × 1e12 = basePAI + 0gPAI + hbarPAI × 1e12 + xPAI. Every form redeems, through a crossing back to Base, for 1 USDC.
+- **One symbol per chain:** `paiSymbol` in `config/*.json`; the deploy script refuses a token whose `symbol()` differs. The address stays the same on every chain (Create3d ignores constructor arguments). Symbols already on chain are immutable, so the two testnet tokens keep `PAI` and `hPAI`; pages and docs show them as basePAI and hbarPAI.
+- **A new chain** takes its prefix here first; xPAI is reserved.

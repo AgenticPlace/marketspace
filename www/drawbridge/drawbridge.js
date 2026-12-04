@@ -10,12 +10,12 @@
   'use strict';
   var DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39', WELL = '0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d';
   var CHAINS = [
-    { key: 'base', name: 'Base Sepolia', id: 84532, eid: 40245, rpc: 'https://sepolia.base.org', endpoint: '0x6edce65403992e310a62460808c4b910d972f10f', explorer: 'https://sepolia.basescan.org/address/', well: true },
+    { key: 'base', name: 'Base Sepolia', id: 84532, eid: 40245, rpc: 'https://sepolia.base.org', endpoint: '0x6edce65403992e310a62460808c4b910d972f10f', explorer: 'https://base-sepolia.blockscout.com/address/', well: true },
     { key: 'hedera', name: 'Hedera testnet', id: 296, eid: 40285, rpc: 'https://testnet.hashio.io/api', endpoint: '0xbd672d1562dd32c23b563c989d8140122483631d', explorer: 'https://hashscan.io/testnet/contract/' },
     { key: 'zg', name: '0G Galileo', id: 16602, eid: 40428, rpc: 'https://evmrpc-testnet.0g.ai', endpoint: '0x3acaaf60502791d199a5a5f0b173d78229ebfe32', explorer: 'https://chainscan-galileo.0g.ai/address/' },
   ];
   var LANES = [
-    ['Base Sepolia · 40245', 'Hedera · 40285', 'USDC → PAI → hPAI, then SaucerSwap to HBAR', 'the agent\'s Base x402 revenue, home as HBAR'],
+    ['Base Sepolia · 40245', 'Hedera · 40285', 'USDC → PAI → hbarPAI, then SaucerSwap to HBAR', 'the agent\'s Base x402 revenue, home as HBAR'],
     ['Hedera · 40285', 'Base Sepolia · 40245', 'the reverse adapter', 'refunds and rebalancing'],
     ['0G Galileo · 40428', 'Hedera · 40285', 'message only (amount 0)', 'the iNFT on 0G and its THOT commitments on Hedera stay in sync'],
   ];

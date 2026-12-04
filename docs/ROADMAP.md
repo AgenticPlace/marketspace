@@ -148,8 +148,8 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] RTFM: SaucerSwap docs, the chain and the BlockyDevs plugin, written up in [bridge/SAUCERSWAP.md](../bridge/SAUCERSWAP.md). Findings: pools are HTS-only; the plugin's testnet config is wrong in 3 places; `poolCreateFee` is $10 and missing from the docs (C)
 - [x] Pool setup tool, `agent/src/tools/pool-setup.ts`: dry run by default; `multicall[createAndInitialize, refundETH]`, an exact-amount allowance, `multicall[mint, refundETH]`. Seed price 1 hPAI = $1 at the network rate. Proved with a dry run and a fee differential on testnet (C)
 - [x] Swap tool: signerd `/defi/swap` (own quote → floor → caps → decode the exact bytes → exact allowance → reserve → execute), plus a keyless decision rule (`src/defi.ts`, `src/tools/sweep.ts`) logged to HCS. Agent tests 17 + 3 live (C)
-- [ ] 🔒 Create and seed the hPAI/WHBAR pool on testnet, after hPAI is deployed (3.3) and the agent is funded (C→OP). **Proof:** the pool address from `getPool` plus the mint tx
-- [ ] Set `policy.json` `defi.tokenIn` to hPAI's token id (C)
+- [ ] 🔒 Create and seed the hbarPAI/WHBAR pool on testnet (hbarPAI is deployed: HTS 0.0.11725983) and the agent is funded (C→OP). **Proof:** the pool address from `getPool` plus the mint tx
+- [ ] Set `policy.json` `defi.tokenIn` to hbarPAI's token id 0.0.11725983 (C)
 - [ ] 🔒 One real sweep: `sweep.ts --execute` (C→OP). **Proof:** the swap tx plus the HCS `defi.swap` line carrying the reason, quote and floor
 - [x] README "Decision logic" and "Economic model", linked to `agent/README.md` (C)
 - **Cut rule:** if the pool isn't live by **Dec 5 18:00 UTC**, show the dry run and the tests, and keep Most Profitable Agent as the Hedera headline
@@ -215,10 +215,13 @@ Open:
 - [ ] Carry the return fare with each crossing and enforce the far moat on chain (piggybacked capacity), TECHNICAL.md §5 (C)
 - [x] Drawbridge page crosses from Hedera too ("From" picker, `?from=hedera`; hPAI burned by raise, fees in HBAR with the tinybar ×1e10 conversion) (C, 2026-12-04)
 - [x] Guardian = bankon.eth on every chain; Hedera owner = bankon.eth (OP, 2026-12-04); deploy allows a wallet owner only with `BRIDGE_OWNER_IS_EOA=1`
-- [ ] 🔒 Set up the governed account on Base Sepolia (Sepolia steps 2–8 with the Drawbridge whitelisted), then deploy with `BRIDGE_OWNER` (OP + C, needs B2)
-- [ ] 🔒 Bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both; Create3d is on neither) (C→OP)
-- [ ] 🔒 Deploy on Base Sepolia, Hedera testnet (hPAI + `init()`) and 0G Galileo; activate the lanes (C→OP). **Proof:** `cast code` at the predicted addresses, `lanes` = 2 per chain
-- [ ] 🔒 One crossing per lane: Base → Hedera with value (PAI → hPAI), and 0G ↔ Hedera message only (a THOT commitment) (C→OP). **Proof:** LayerZero Scan links plus HCS `bridge` lines
+- [ ] 🔒 Set up the governed account on Base Sepolia (Sepolia steps 2–8 with the Drawbridge whitelisted), then hand the deployed bridge's ownership to it (`transferOwnership`; agent-8004 is the interim owner) (OP + C)
+- [x] Bootstrap Create3d on Base Sepolia (tx `0xdeca8de6…4155`, canonical runtime) (C, 2026-12-05)
+- [ ] 🔒 Bootstrap Create3d on 0G Galileo and deploy the bridge there (C→OP)
+- [x] Deploy on Base Sepolia and Hedera testnet (hbarPAI = HTS 0.0.11725983 via `init()`), activate the Base ↔ Hedera lanes; source verified (Sourcify 9/9 exact, Blockscout 5/5) (C, 2026-12-05, [deployments](../bridge/drawbridge/deployments/README.md), `test/logs/2026-12-05/drawbridge-deploy-testnet.log`)
+- [x] Live crossings both ways: Base → Hedera and Hedera → Base, then redeemed to USDC; delivered in 47 s, closed, backing exact (C, 2026-12-05, `test/logs/2026-12-05/drawbridge-live-crossings.log`)
+- [x] The Drawbridge page's From/To Bridge card with a per-crossing transaction tracker (sent → delivered → confirmed) (C, 2026-12-05, `test/logs/2026-12-05/drawbridge-bridge-card-fork.log`)
+- [ ] 🔒 0G ↔ Hedera message-only crossing (a THOT commitment), after the 0G deploy (C→OP)
 - [ ] Prove on Hedera itself what the mock can't: the HTS creation fee, whether excess HBAR is refunded, and the code for minting past int64.max (C, from the deploy receipts)
 - [x] The treasury policy in signerd bridges Base revenue above a threshold (5 USDC), at most 20 USDC per crossing and 50 per day. signerd decodes all three transactions before it signs: an exact approve to the CreditWell, a deposit to the agent, and `raise` to eid 40285 paying the agent itself, with value ≤ maxNativeWei. Off until the Base deploy fills in the addresses (C). **Proof:** `agent/test/bridge.test.ts` (14 tampered fields refused), calldata byte-equal to `cast calldata` and to the compiled selectors, signerd 18/18
 - [x] `/markets/` shows crossings as OPEN or CLOSED: DrawbridgeV2 events and `crossings(id)` on the source, `landed(id)` on the destination, for Base Sepolia, Hedera and 0G. Until the deploy it reports no code at the predicted address. The ledger now totals HBAR and Base USDC apart and counts `bridge` lines apart (C). **Proof:** `agent/test/markets-crossings.test.ts` 3/3 (logs encoded by viem), a live scan of 200,000 blocks per chain with no failed range (`test/logs/2026-12-03/markets-crossings-live.log`)

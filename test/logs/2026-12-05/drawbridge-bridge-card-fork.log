@@ -1,0 +1,13 @@
+2026-12-05 The Bridge card (classic From / To with the transaction tracker), www/drawbridge/index.html, headless Brave
+Base Sepolia fork (anvil, port 8557) with the live deployed contracts; a test wallet given 3 USDC (fork only); Hedera read live.
+
+signed out button: undefined
+card: From | Base Sepolia | Hedera testnet | USDC | Balance: 3 USDC · 0 basePAI | Max | ⇅ | To | Hedera testnet | 1.5 | hbarPAI | Drawbridge | DOWN · return fares 43 here, 9 there | Can cross now | 1000 PAI (daily limit) | Rate | 1 USDC = 1 hbarPAI = 1 PAI = 1 USDC | Network fee | ≈ 0.001741386325389354 ETH (LayerZero 0.000151312078221354 ETH + toll budget, unused part refunded) | Time | 1–5 minutes; the crossing closes when the confirmation returns | Bridge to Hedera testnet (3 wallet steps)
+tracker: 1.5 basePAI · Base Sepolia → Hedera testnet · 0xf157…82f4 | ● | Approve USDC (exactly the amount) · 0xb710…27f2 | ● | Deposit USDC → PAI 1:1 · 0xb665…a8ab | ● | Burn basePAI on Base Sepolia and send · 0x34f8…b5b0 | ◌ | Delivered: hbarPAI minted on Hedera testnet · LayerZero Scan · usually 1–5 minutes | ○ | Confirmed back on Base Sepolia: crossing closed
+log: 02:23:51 crossing 0xf157…82f4 OPEN: 1.5 PAI → 0x3C44…93BC on Hedera testnet. Follow the message on LayerZero Scan || 02:23:51 3/3 raise 1.5 basePAI → hbarPAI on Hedera testnet confirmed in block 67271604 0x34f8…b5b0 || 02:23:51 3/3 raise 1.5 basePAI → hbarPAI on Hedera testnet sent, waiting 0x34f8…b5b0 || 02:23:51 quote: LayerZero 0.000151312078221354 ETH + toll budget 0.001058217112636842 ETH (unused toll is refunded) || 02:23:50 2/3 deposit 1.5 USDC → PAI confirmed in block 67271603 0xb665…a8ab || 02:23:49 2/3 deposit 1.5 USDC → PAI sent, waiting 0xb665…a8ab
+ERRORS: none
+
+Read: the card quoted the LayerZero fee live, showed the drawbridge DOWN with return fares on both chains and the daily limit left,
+and the button counted the wallet steps (3). The tracker ticked approve, deposit and burn/send with their tx links, then waited on
+"Delivered" (a fork has no LayerZero delivery; on the live testnets it is read from the destination's landed(id)). No console errors.
+Screenshot after the crossing: the card, the fee breakdown and the tracker as shown above.

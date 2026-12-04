@@ -22,7 +22,7 @@ Each AgenticPlace agent is one on-chain object with four bound identities:
 | **Treasury** | ERC-6551 (`iNFTAccount`) | A wallet owned by the iNFT. The runtime key is a *module* with per-target, per-selector, expiring permissions and an HBAR allowance |
 | **Identity** | ERC-8004 + ENS | A registry entry plus a human-readable name carrying its endpoints, operated accounts and payment preferences |
 
-The agent sells data over **x402**, taking HBAR on Hedera or USDC on Base, through HTTP, MCP and A2A. It pays for its own inputs the same way, and writes every revenue and cost line to an **HCS** topic. When it runs short of HBAR, it swaps its bridged credit (hPAI) for HBAR on **SaucerSwap**. Its **Uniswap v4** hook gives iNFT and THOT holders a lower swap fee.
+The agent sells data over **x402**, taking HBAR on Hedera or USDC on Base, through HTTP, MCP and A2A. It pays for its own inputs the same way, and writes every revenue and cost line to an **HCS** topic. When it runs short of HBAR, it swaps its bridged credit (hbarPAI) for HBAR on **SaucerSwap**. Its **Uniswap v4** hook gives iNFT and THOT holders a lower swap fee.
 
 Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For a fast review, see the FAQ and doc summary in [www/faq.html](www/faq.html) and the roadmap in [www/roadmap.html](www/roadmap.html).
 
@@ -30,8 +30,8 @@ Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ```
  buyers (other agents) ──x402──► agent-8004 ──x402──► sellers (other agents, data, inference)
    HBAR on Hedera ─────────────►  0.0.N  (HBAR: pays inputs and fees directly)
-   USDC on Base   ─────────────►  0x8004… ─► CreditWell (USDC→PAI 1:1) ─► DrawbridgeV2 ─► hPAI on Hedera
-                                                                                    └─► SaucerSwap: hPAI → HBAR
+   USDC on Base   ─────────────►  0x8004… ─► CreditWell (USDC→PAI 1:1) ─► DrawbridgeV2 ─► hbarPAI on Hedera
+                                                                                    └─► SaucerSwap: hbarPAI → HBAR
  every earn, spend, swap and crossing ─► one JSON line on the agent's HCS topic (public, mirror node)
 ```
 - **Revenue:** pay-per-call products, priced in `agent/market.json`.
@@ -51,8 +51,8 @@ Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Treasury:**
   - HBAR is the working balance.
   - Base USDC is credit until it is bridged.
-  - Below an HBAR floor, hPAI is swapped for just enough HBAR to reach a target.
-  - **Which pool:** the agent's own treasury swaps run on **SaucerSwap V2 on Hedera** (the hPAI/WHBAR pool, roadmap 2.6), because the agent's money lives on Hedera. The **Uniswap v4 pool** with the agent-holder fee hook is a market *for* agents on the hook chain: swappers who hold an iNFT or THOT, and the agents' own ERC-6551 accounts, pay the lower fee. The agent does not route its treasury through it.
+  - Below an HBAR floor, hbarPAI is swapped for just enough HBAR to reach a target.
+  - **Which pool:** the agent's own treasury swaps run on **SaucerSwap V2 on Hedera** (the hbarPAI/WHBAR pool, roadmap 2.6), because the agent's money lives on Hedera. The **Uniswap v4 pool** with the agent-holder fee hook is a market *for* agents on the hook chain: swappers who hold an iNFT or THOT, and the agents' own ERC-6551 accounts, pay the lower fee. The agent does not route its treasury through it.
 - **Books:** the ledger is the agent's profit and loss, readable by anyone. `/markets/` totals HBAR and Base USDC separately and counts `bridge` lines apart.
 
   Live lines on topic [0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903) (more once the agent is hosted, roadmap 2.1):
@@ -70,8 +70,8 @@ The process that decides holds no key. Every rule that moves money is enforced a
 |---|---|---|
 | **Sell** | Each product is offered on every enabled rail; the buyer chooses. Earnings are booked from the network that actually settled | — (no key needed to receive) |
 | **Buy** | `POST /buy {url}` pays another agent's 402 terms | Allowed network and asset; per-payment and rolling 24 h caps for each rail; never paying itself. On Hedera the transaction is decoded, and the net outflow must equal the ask. On Base the terms are read from the EIP-3009 typed data, and anything else (e.g. Permit2) is refused |
-| **Swap (sweep)** | `src/defi.ts`: hold while HBAR ≥ floor. Below it, swap enough hPAI to reach the target, sized from a live quote and capped by balance. No quote means hold. Every decision, holds included, goes to HCS | signerd quotes for itself and sets the floor 1% under its quote. It applies caps per swap and per 24 h, decodes the exact swap bytes, and approves exactly the swap amount |
-| **Bridge** | `src/bridge.ts` + `tools/bridge.ts`: at 5 USDC or more on Base, bridge the balance (less `keepUsdc`) to the agent on Hedera: USDC → PAI → `raise` → hPAI. Logged to HCS as a `bridge` line | Inside signerd: at most 20 USDC per crossing and 50 per day; all three transactions decoded first (exact approve, deposit to self, raise to eid 40285 paying self, capped value). The bridge itself refunds failed or stale crossings |
+| **Swap (sweep)** | `src/defi.ts`: hold while HBAR ≥ floor. Below it, swap enough hbarPAI to reach the target, sized from a live quote and capped by balance. No quote means hold. Every decision, holds included, goes to HCS | signerd quotes for itself and sets the floor 1% under its quote. It applies caps per swap and per 24 h, decodes the exact swap bytes, and approves exactly the swap amount |
+| **Bridge** | `src/bridge.ts` + `tools/bridge.ts`: at 5 USDC or more on Base, bridge the balance (less `keepUsdc`) to the agent on Hedera: USDC → PAI → `raise` → hbarPAI. Logged to HCS as a `bridge` line | Inside signerd: at most 20 USDC per crossing and 50 per day; all three transactions decoded first (exact approve, deposit to self, raise to eid 40285 paying self, capped value). The bridge itself refunds failed or stale crossings |
 | **Price** | `src/pricing.ts`: list prices at or above 20 HBAR; +50% below it on every rail; below 5 HBAR, discretionary buys and paid inference pause too. Selling never stops. Earnings are booked as the buyer signed them | The signer's caps apply in every mode |
 
 Details: [agent/README.md](agent/README.md) and [bridge/DESIGN.md](bridge/DESIGN.md).
@@ -146,7 +146,7 @@ Permalinks to commit `0be6dff`.
 - [Hedera](https://hedera.com) (chain IDs 295 / 296): Smart Contract Service via the [Hashio JSON-RPC relay](https://github.com/hiero-ledger/hiero-json-rpc-relay), Consensus Service (HCS), Token Service (HTS), [Mirror Node](https://docs.hedera.com/hedera/sdks-and-apis/rest-api), [HashScan](https://hashscan.io)
 - [Hedera Agent Kit](https://github.com/hashgraph/hedera-agent-kit-js) · [Hiero SDK](https://github.com/hiero-ledger)
 - [x402](https://github.com/x402-foundation/x402) payments over HTTP, MCP and A2A, settled on Hedera by [Blocky402](https://blocky402.com) and on Base Sepolia by the x402.org facilitator
-- [LayerZero V2](https://docs.layerzero.network) (bridge transport) · [SaucerSwap](https://www.saucerswap.finance) V2 (the hPAI → HBAR swap) · [A2A](https://a2a-protocol.org) v1.0 agent card · [MCP](https://modelcontextprotocol.io)
+- [LayerZero V2](https://docs.layerzero.network) (bridge transport) · [SaucerSwap](https://www.saucerswap.finance) V2 (the hbarPAI → HBAR swap) · [A2A](https://a2a-protocol.org) v1.0 agent card · [MCP](https://modelcontextprotocol.io)
 - [ENS](https://ens.domains): ENSv2, [ENSIP-25](https://docs.ens.domains/ensip/25), [-26](https://docs.ens.domains/ensip/26), [-28](https://docs.ens.domains/ensip/28), [-31](https://docs.ens.domains/ensip/31)
 - [Uniswap v4](https://docs.uniswap.org/contracts/v4/overview): [v4-core](https://github.com/Uniswap/v4-core), [v4-periphery](https://github.com/Uniswap/v4-periphery), [OpenZeppelin uniswap-hooks](https://github.com/OpenZeppelin/uniswap-hooks)
 
@@ -196,12 +196,12 @@ Milestones of the new work on Hedera testnet, 2026-12-03:
 | Wallet sign-in (login333, in-house) | [`agent/src/login333.ts`](agent/src/login333.ts) with chain modules in [`agent/src/login333-modules/`](agent/src/login333-modules/): `evm` (every EVM chain; EOAs, ERC-1271/6492 smart wallets) and `hedera` (native `0.0.N` accounts, ED25519 or ECDSA, key read from the mirror node). Signs in only on the chains AgenticPlace services ([`agent/login333-chains.json`](agent/login333-chains.json)); a new chain is a row, a new family is a module. No WalletConnect or Reown needed: browser wallets via EIP-6963, a copy-sign-paste path for any wallet or tool, and reopen-in-wallet links for phones. agent-8004 signed in live as `hedera:testnet:0.0.11711769` and as `eip155:296`, recognised as Owner ([log](test/logs/2026-12-03/login333-modules.log)) |
 | Governed account (Bloxchain, Sepolia) | agent-8004's treasury `0x2B18…cBa2`: the agent may only request payments through a 24 h timelock that bankon.eth reviews, and write only its own ENS status record. Steps 1–6 live and verified (relayer funded, minted, funded, guard batch, role batch, resolver grant); rehearsed 61/61 on a fork first. Keyless step scripts `bloxchain/live-step4.ts`, `live-step5.ts`; human-in-the-loop console [`www/hitl.html`](www/hitl.html). [Design](bloxchain/DESIGN.md) |
 | Unichain ↔ Ethereum (testnet) | Unichain's canonical OP Stack bridge: a 0.001 ETH deposit landed on Unichain Sepolia; a withdrawal started and waits to be proven (finalizes 7 days after proving). Review page [`www/unichain.html`](www/unichain.html), CLI `agent/src/tools/unichain-status.ts` |
-| Hedera docs review | hPAI checked against Hedera's token docs, DrawbridgeV2 against Hedera's smart-contract, accounts and EVM docs: two fixes (hPAI name/symbol checks; `raise` refuses address zero), login333's key-rotation check, two runbook rules. [FINDINGS.md 16–23](bridge/drawbridge/FINDINGS.md) |
+| Hedera docs review | hbarPAI checked against Hedera's token docs, DrawbridgeV2 against Hedera's smart-contract, accounts and EVM docs: two fixes (hbarPAI name/symbol checks; `raise` refuses address zero), login333's key-rotation check, two runbook rules. [FINDINGS.md 16–23](bridge/drawbridge/FINDINGS.md) |
 | Hostile-environment tests | Solidity attack suites **114/114**; tooling and vault scenarios H1–H10 **20/20**. H1 found an impostor-factory hole, fixed by pinning the Create3d codehash ([test/](test/)) |
 | BANKON vault and agent keys | [`vault/`](vault/) seals agent keys (AES-256-GCM); signing without holding the key (`signd.py`, 10/10); [`keycreator/`](keycreator/) `--agent` |
 | Agent runtime, x402, HCS ledger | Built, tested offline: [`agent/`](agent/), with agent tests 48/48, the real signer attacked 24/24 and the real server against fakes 7/7. It covers both rails (HBAR, Base USDC), the HTTP, MCP and A2A front doors, the ERC-8004 registration file, adaptive prices, its own fee lines and the bridge policy. The keyed signer enforces every cap. The live run waits on the testnet account |
-| Bridge and hPAI | [`bridge/`](bridge/): DrawbridgeV2 with lanes, CreditWell and hPAI (HTS), **56/56** including hostile scenarios H11–H14, rehearsed on forks ([findings](bridge/drawbridge/FINDINGS.md)) |
-| SaucerSwap treasury | Pool setup and swap tools built, dry-run on testnet; execution waits on hPAI and funding ([SAUCERSWAP.md](bridge/SAUCERSWAP.md)) |
+| Bridge and hbarPAI | [`bridge/`](bridge/): DrawbridgeV2 with lanes, CreditWell and hbarPAI (HTS), **56/56** including hostile scenarios H11–H14, rehearsed on forks ([findings](bridge/drawbridge/FINDINGS.md)) |
+| SaucerSwap treasury | Pool setup and swap tools built, dry-run on testnet; execution waits on hbarPAI and funding ([SAUCERSWAP.md](bridge/SAUCERSWAP.md)) |
 | ENS names and records (Sepolia) | **agenticplace.eth registered 2026-12-03** to agent-8004 (register tx [`0x9503…b4dd`](https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd)); **agent-8004.agenticplace.eth** created the same day. It resolves through the ENSv2 Universal Resolver with 10 records: ENSIP-26 endpoints and context, ENSIP-25 linking agentId 222 (verified; the ERC-8004 file names the ENS name back), ENSIP-28 accounts for both agent-8004 and its iNFT's ERC-6551 account, each with a valid consent (the TBA's checked through ERC-1271 on Hedera), and the ENSIP-31 HBAR preference ([`ens-agent-verify.log`](test/logs/2026-12-03/ens-agent-verify.log)). [`ens/`](ens/): selftest and live check pass; `parent` and `agent` simulate against Sepolia from agent-8004, which operates its own name on testnet (a resolver-salt collision found by the simulation is fixed). The agent file is filled except the agentId and the ERC-6551 account; the EOA's ENSIP-28 consent is signed ([log](test/logs/2026-12-03/ens-sepolia-simulate.log)). Sending needs Sepolia ETH and your OK |
 | Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) compiles and passes **24/24** against uniswap-hooks `b5f1057`. Deploy waits on the iNFT/THOT deploy |
 | Live page | [`markets/`](markets/): static, reads ENS, the Hedera mirror node and the bridge on each chain (crossings OPEN or CLOSED); config placeholders until deploy |
