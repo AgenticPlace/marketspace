@@ -1,0 +1,3 @@
+2026-12-03 ap-login.js skinned as AgenticPlace's CONNECT button (login333 is the concept)
+theme tokens from the live front end (live-sync/index.html :root): bg #0E1117, glass, green #00cc00, border #30363d, Inter + Fira Code
+Chrome 127.0.0.1:8090/index.html: button 'Connect' rgb(0,204,0) Fira Code; panel header LOGIN333 'connect a wallet'; wallets found by EIP-6963 (Phantom, MetaMask Flask); WalletConnect (QR); families note; no console errors

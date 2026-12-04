@@ -112,23 +112,28 @@
   }
 
   // ---- UI: a button; a panel with wallets, or the signed-in card
-  var CSS = '.apl{position:relative;font:14px/1.4 system-ui,sans-serif}.apl>button{font:inherit;padding:.35rem .8rem;border-radius:999px;border:1px solid var(--line,#2a3340);background:var(--bg,#0d1117);color:var(--ink,#e6edf3);cursor:pointer}' +
-    '.apl .p{position:absolute;right:0;top:2.4rem;z-index:50;min-width:300px;max-width:380px;background:var(--panel,#151b23);border:1px solid var(--line,#2a3340);border-radius:12px;padding:.8rem;box-shadow:0 8px 30px rgba(0,0,0,.35)}' +
-    '.apl .p button{font:inherit;display:flex;gap:.45rem;align-items:center;width:100%;margin:.25rem 0;padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line,#2a3340);background:var(--bg,#0d1117);color:var(--ink,#e6edf3);cursor:pointer}' +
-    '.apl .p button:hover{border-color:var(--acc,#7aa2ff)}.apl img{width:20px;height:20px;border-radius:4px}.apl .m{color:var(--mute,#9aa7b4);font-size:.82rem}.apl .e{color:var(--bad,#f85149)}' +
-    '.apl .r{display:inline-block;padding:0 .5rem;border-radius:999px;border:1px solid var(--acc,#7aa2ff);color:var(--acc,#7aa2ff);font-size:.78rem;margin-left:.35rem}.apl ul{margin:.4rem 0;padding-left:1.1rem}.apl li{margin:.15rem 0}';
+  // AgenticPlace skin (tokens from the live agenticplace.pythai.net front end, live-sync/index.html :root):
+  // bg #0E1117, glass rgba(27,31,35,.88), green #00cc00, border #30363d, Inter + Fira Code. The concept is login333.
+  var CSS = '.apl{position:relative;font:14px/1.4 Inter,system-ui,sans-serif;--apg:#00cc00;--apgd:rgba(0,204,0,.15);--apb:#30363d;--apbg:#0E1117;--apgl:rgba(27,31,35,.92);--apt:#fff;--apt2:#888;--apr:#ef4444}' +
+    '.apl>button{font:600 13px/1 "Fira Code",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:.55rem 1rem;border-radius:6px;border:1px solid var(--apg);background:var(--apgd);color:var(--apg);cursor:pointer;transition:box-shadow .2s,background .2s}' +
+    '.apl>button:hover{background:rgba(0,204,0,.25);box-shadow:0 0 14px rgba(0,204,0,.45)}.apl>button.on{text-transform:none;letter-spacing:0}' +
+    '.apl .p{position:absolute;right:0;top:2.7rem;z-index:50;min-width:310px;max-width:390px;background:var(--apgl);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--apt);border:1px solid var(--apb);border-top:2px solid var(--apg);border-radius:10px;padding:.9rem;box-shadow:0 10px 34px rgba(0,0,0,.55)}' +
+    '.apl .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.45rem;font:600 12px "Fira Code",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--apg)}.apl .h span{color:var(--apt2);letter-spacing:0;text-transform:none;font-weight:400}' +
+    '.apl .p button{font:inherit;display:flex;gap:.5rem;align-items:center;width:100%;margin:.28rem 0;padding:.5rem .7rem;border-radius:6px;border:1px solid var(--apb);background:var(--apbg);color:var(--apt);cursor:pointer}' +
+    '.apl .p button:hover{border-color:var(--apg);box-shadow:inset 0 0 0 1px var(--apgd)}.apl img{width:20px;height:20px;border-radius:4px}.apl .m{color:var(--apt2);font-size:.8rem}.apl .e{color:var(--apr)}' +
+    '.apl .r{display:inline-block;padding:.05rem .5rem;border-radius:4px;border:1px solid var(--apg);color:var(--apg);background:var(--apgd);font:500 11px "Fira Code",monospace;margin-left:.4rem;letter-spacing:.05em}.apl ul{margin:.4rem 0;padding-left:1.1rem}.apl li{margin:.15rem 0}.apl li::marker{color:var(--apg)}';
   var open = false, msg = '', msgBad = false;
   function status(t, bad) { msg = t; msgBad = !!bad; render(); }
   function render() {
     if (!ui) return;
     var btn = current
-      ? el('button', { on: { click: function () { open = !open; render(); } }, title: current.address }, short(current.address), current.rung ? el('span', { class: 'r' }, current.rung.label + ' · ' + current.rung.rank) : null)
-      : el('button', { on: { click: function () { open = !open; render(); } } }, 'Sign in');
+      ? el('button', { class: 'on', on: { click: function () { open = !open; render(); } }, title: current.address }, short(current.address), current.rung ? el('span', { class: 'r' }, current.rung.label + ' · ' + current.rung.rank) : null)
+      : el('button', { on: { click: function () { open = !open; render(); } } }, 'Connect');
     var panel = null;
     if (open) {
       if (current) {
         var rec = (current.recognized || []);
-        panel = el('div', { class: 'p' },
+        panel = el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'connected')),
           el('div', {}, el('b', {}, short(current.address)), current.rung ? el('span', { class: 'r' }, current.rung.label) : null),
           el('div', { class: 'm' }, current.rung && current.rung.by ? current.rung.by : 'signed in'),
           rec.length ? el('ul', {}, rec.map(function (h) { return el('li', {}, h.label, el('span', { class: 'm' }, ' · ' + h.detail)); })) : el('div', { class: 'm' }, 'No holdings recognised: a signed wallet is a member.'),
@@ -140,10 +145,11 @@
           var icon = typeof w.info.icon === 'string' && /^data:image\/(png|svg\+xml|webp|jpeg);/.test(w.info.icon) ? el('img', { src: w.info.icon, alt: '' }) : null;
           return el('button', { on: { click: function () { signIn(w.provider, w.info.name).catch(function () {}); } } }, icon, w.info.name);
         });
-        panel = el('div', { class: 'p' },
+        panel = el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'connect a wallet')),
           el('div', { class: 'm' }, 'Sign a free message to prove the wallet is yours. AgenticPlace then reads what it holds, live, and shows your rung.'),
           list.length ? list : el('div', { class: 'm' }, 'No browser wallet found.'),
           el('button', { on: { click: walletConnect } }, 'WalletConnect (QR)'),
+          el('div', { class: 'm' }, 'EVM wallets today. login333 also verifies Bitcoin, Solana and Algorand signatures; those families are not on this server yet.'),
           el('div', { class: 'm' }, 'Server: ' + BASE));
       }
       if (msg) panel.append(el('div', { class: msgBad ? 'm e' : 'm' }, msg));
