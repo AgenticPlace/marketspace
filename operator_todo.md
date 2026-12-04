@@ -192,6 +192,11 @@ ens/scripts/agentens.sh verify
   3. use the handover request, Cancel and Approve buttons.
 
   For WalletConnect it needs a free Reown project ID in `www/govern.config.json` (`{"walletConnectProjectId": "…"}`). It's public, and creating the Reown account is up to you. Browser wallets work without it.
+- **Sign-in and recognition:** `www/index.html`, `registry.html`, `bridge.html` and `govern.html` share one Sign in button (login333). It recognises bankon.eth from ENS for both your wallets: `0x5416…` owns the name, and `0x10f7…` has it as its primary name.
+  - **To go live:**
+    1. **pick the host for login333.** It runs on the agent server, or on its own as `npx tsx src/login-server.ts`; set `LOGIN333_DOMAIN` and `LOGIN333_SECRET`;
+    2. **OK an upload** of `www/` to `public_html/marketspace/`, and **not** to the site root, where the live `/register` is a different page;
+    3. on the pages, set `<meta name="login333">` to the host from step 1.
 - **Then OK each real transaction in turn:**
   1. ✅ fund K, 0.05 ETH from agent-8004 (done);
   2. ✅ mint (done, [tx 0x75f7…709a](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a), account `0x2B18…cBa2`);

@@ -49,10 +49,10 @@ test("the wrapped-name owner is read through the NameWrapper", async () => {
     assert.deepEqual(r.recognized.map((h) => [h.id, h.detail]), [["bankon-owner", "owns bankon.eth (wrapped)"]]);
 });
 
-test("nothing held: the base rung; a failing chain grants nothing and is reported", async () => {
+test("nothing held: the configured base rung (member); a failing chain grants nothing and is reported", async () => {
     const none = fake({ ensOwner: OTHER, primary: "someone.eth", recovery: OTHER, nft: 0n });
     const down = fake({ ensOwner: ME, primary: null, recovery: ME, nft: 5n, down: true });
-    const r = await createRecognizer(cfg, { 1: none, 11155111: down, 296: none }).recognize(ME);
+    const r = await createRecognizer({ ...cfg, base: "member" }, { 1: none, 11155111: down, 296: none }).recognize(ME);
     assert.equal(r.rung.id, "member");
     assert.deepEqual(r.recognized, []);
     assert.deepEqual(r.errors.map((e) => e.id), ["recovery"]);

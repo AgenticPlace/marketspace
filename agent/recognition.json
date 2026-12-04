@@ -1,0 +1,235 @@
+{
+  "_comment": "Who a signed-in wallet is, read live from what it holds or controls (src/recognition.ts). Ladder from ~/mindX/AgenticPlace/privilege-tiers.json; token grants copied from it; bankon.eth from ENS, never from an address list; lineage rows from ~/login333/registry/lineage.json. A row is one rule; the highest rung any row grants wins. 'base' is the rung any verified signature gets (privilege-tiers: member = any signed wallet).",
+  "base": "member",
+  "rungs": [
+    {
+      "id": "recognized-participant",
+      "rank": 1,
+      "label": "Recognized Participant",
+      "by": "signed CONNECT + a reverse-ENS name the fabric can call you by"
+    },
+    {
+      "id": "member",
+      "rank": 2,
+      "label": "Member",
+      "by": "any signed wallet — the signature proves the public key is yours"
+    },
+    {
+      "id": "player",
+      "rank": 3,
+      "label": "Player",
+      "by": "EARNED — hold LUV (the patron grant): abundance is played"
+    },
+    {
+      "id": "trader",
+      "rank": 4,
+      "label": "Trader",
+      "by": "EARNED — hold SCIEN·TIFIC (the scientist grant): the first-light asset, traded"
+    },
+    {
+      "id": "owner",
+      "rank": 5,
+      "label": "Owner",
+      "by": "owns a *.bankon.eth name in the realm (login333 verifies against ENS + NameWrapper; tier=deployer)"
+    },
+    {
+      "id": "overseer",
+      "rank": 6,
+      "label": "Overseer",
+      "by": "raised by the OVERLORD — deploy/overseers.json allowlist"
+    },
+    {
+      "id": "overlord",
+      "rank": 7,
+      "label": "OVERLORD",
+      "by": "bankon.eth itself — authority · strategy · dominion"
+    },
+    {
+      "id": "mastermind",
+      "rank": 8,
+      "label": "MASTERMIND",
+      "by": "the +1 — the first creator rank, above the ladder; Architect and Engineer are roles assigned from MASTERMIND. Not minted: creation is not logged into."
+    }
+  ],
+  "ens": {
+    "registry": "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e",
+    "nameWrapper": "0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401"
+  },
+  "chains": {
+    "1": {
+      "name": "Ethereum",
+      "rpc": "https://ethereum-rpc.publicnode.com"
+    },
+    "10": {
+      "name": "Optimism",
+      "rpc": "https://optimism-rpc.publicnode.com"
+    },
+    "8453": {
+      "name": "Base",
+      "rpc": "https://base-rpc.publicnode.com"
+    },
+    "42161": {
+      "name": "Arbitrum One",
+      "rpc": "https://arbitrum-one-rpc.publicnode.com"
+    },
+    "137": {
+      "name": "Polygon",
+      "rpc": "https://polygon-bor-rpc.publicnode.com"
+    },
+    "296": {
+      "name": "Hedera testnet",
+      "rpc": "https://testnet.hashio.io/api"
+    },
+    "11155111": {
+      "name": "Sepolia",
+      "rpc": "https://ethereum-sepolia-rpc.publicnode.com"
+    }
+  },
+  "rules": [
+    {
+      "id": "bankon-owner",
+      "label": "owns bankon.eth",
+      "rung": "overlord",
+      "chain": 1,
+      "kind": "ens-owner",
+      "name": "bankon.eth",
+      "note": "Registry.owner, read through the NameWrapper when wrapped"
+    },
+    {
+      "id": "bankon-primary",
+      "label": "bankon.eth is this wallet's primary name",
+      "rung": "overlord",
+      "chain": 1,
+      "kind": "ens-primary",
+      "name": "bankon.eth"
+    },
+    {
+      "id": "ens-name",
+      "label": "has an ENS primary name",
+      "rung": "recognized-participant",
+      "chain": 1,
+      "kind": "ens-primary",
+      "name": "*"
+    },
+    {
+      "id": "scientist-1",
+      "label": "holds 1 SCIEN·TIFIC (Ethereum)",
+      "rung": "trader",
+      "chain": 1,
+      "kind": "erc20",
+      "contract": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+      "min": "1000000000000000000",
+      "note": "privilege-tiers.json grant 'scientist'"
+    },
+    {
+      "id": "scientist-10",
+      "label": "holds 1 SCIEN·TIFIC (Optimism)",
+      "rung": "trader",
+      "chain": 10,
+      "kind": "erc20",
+      "contract": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+      "min": "1000000000000000000",
+      "note": "privilege-tiers.json grant 'scientist'"
+    },
+    {
+      "id": "scientist-8453",
+      "label": "holds 1 SCIEN·TIFIC (Base)",
+      "rung": "trader",
+      "chain": 8453,
+      "kind": "erc20",
+      "contract": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+      "min": "1000000000000000000",
+      "note": "privilege-tiers.json grant 'scientist'"
+    },
+    {
+      "id": "scientist-42161",
+      "label": "holds 1 SCIEN·TIFIC (Arbitrum)",
+      "rung": "trader",
+      "chain": 42161,
+      "kind": "erc20",
+      "contract": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+      "min": "1000000000000000000",
+      "note": "privilege-tiers.json grant 'scientist'"
+    },
+    {
+      "id": "patron",
+      "label": "holds 1,000,000 SHAMBA LUV",
+      "rung": "player",
+      "chain": 1,
+      "kind": "erc20",
+      "contract": "0x2711111111683B8708cb9a48cBf36a51315F8254",
+      "min": "1000000000000000000000000",
+      "note": "privilege-tiers.json grant 'patron'"
+    },
+    {
+      "id": "inft",
+      "label": "holds an AgenticPlace iNFT (ERC-7857) on Hedera",
+      "rung": "owner",
+      "chain": 296,
+      "kind": "erc721",
+      "contract": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953",
+      "note": "privilege-tiers.json grant 'agent' (rung owner), now pointed at the deployed iNFT_7857"
+    },
+    {
+      "id": "erc8004",
+      "label": "owns an ERC-8004 agent identity on Hedera",
+      "rung": "owner",
+      "chain": 296,
+      "kind": "erc721",
+      "contract": "0x8004A818BFB912233c491871b3d84c89A494BD9e"
+    },
+    {
+      "id": "thot",
+      "label": "holds a THOT memory (ERC-721) on Hedera",
+      "rung": "member",
+      "chain": 296,
+      "kind": "erc721",
+      "contract": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6",
+      "note": "recognised and listed; grants no rank of its own yet"
+    },
+    {
+      "id": "governed-owner",
+      "label": "owner of agent-8004's governed account (Bloxchain, Sepolia)",
+      "rung": "owner",
+      "chain": 11155111,
+      "kind": "role",
+      "contract": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2",
+      "fn": "owner()"
+    },
+    {
+      "id": "governed-recovery",
+      "label": "recovery of agent-8004's governed account",
+      "rung": "owner",
+      "chain": 11155111,
+      "kind": "role",
+      "contract": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2",
+      "fn": "getRecovery()"
+    },
+    {
+      "id": "mastermind",
+      "label": "MASTERMIND lineage (Polygon)",
+      "rung": "mastermind",
+      "chain": 137,
+      "kind": "erc1155",
+      "contract": "0xf0ba8dcdfba1b5aed0b46acddf7dde97075e97a2",
+      "ids": [
+        1,
+        64
+      ],
+      "note": "login333 registry/lineage.json"
+    },
+    {
+      "id": "mindz",
+      "label": "MINDZ (MASTERMIND mint, Polygon)",
+      "rung": "mastermind",
+      "chain": 137,
+      "kind": "erc1155",
+      "contract": "0x100dfb2c8cbc9b4a18fe8d7eb2bf4277d187939e",
+      "ids": [
+        1,
+        64
+      ],
+      "note": "login333 registry/lineage.json"
+    }
+  ]
+}

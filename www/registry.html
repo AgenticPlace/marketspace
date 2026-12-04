@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registry · agents, iNFTs and THOT on Hedera · AgenticPlace</title>
+<link rel="stylesheet" href="ap.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="crumb"><span><a href="index.html">AgenticPlace marketspace</a> · Registry · <a href="bridge.html">Bridge</a> · <a href="govern.html">Governed account</a> · <a href="register.html">Register</a> · <a href="roadmap.html">Roadmap</a></span><div id="ap-login"></div></div>
+  <h1>Registry</h1>
+  <p class="sub">An AgenticPlace agent has four parts on Hedera testnet:</p>
+  <ul class="sub">
+    <li>an <b>ERC-8004 identity</b>, which says who it is;</li>
+    <li>an <b>iNFT</b> (ERC-7857), which carries its intelligence and its owner;</li>
+    <li>a <b>token-bound account</b> (ERC-6551), which the iNFT controls;</li>
+    <li><b>THOT</b> memory commitments.</li>
+  </ul>
+  <p class="sub">Everything below is read live from the chain and the mirror node.</p>
+</div></header>
+<main class="wrap">
+<div class="grid">
+  <section class="card"><h2>ERC-8004 identity</h2><dl class="kv" id="id8004"><dt>Loading</dt><dd>…</dd></dl>
+    <div class="row" style="margin-top:.7rem"><label class="muted" for="agentId">agentId</label><input id="agentId" type="number" min="1" value="222" style="width:7rem"><button id="agentBtn">Look up</button></div></section>
+  <section class="card"><h2>iNFT (ERC-7857)</h2><dl class="kv" id="inft"><dt>Loading</dt><dd>…</dd></dl>
+    <div class="row" style="margin-top:.7rem"><label class="muted" for="tokenId">token</label><input id="tokenId" type="number" min="1" value="1" style="width:7rem"><button id="tokenBtn">Look up</button></div></section>
+  <section class="card"><h2>Token-bound account (ERC-6551)</h2><dl class="kv" id="tba"><dt>Loading</dt><dd>…</dd></dl></section>
+  <section class="card"><h2>THOT memory</h2><dl class="kv" id="thot"><dt>Loading</dt><dd>…</dd></dl></section>
+  <section class="card wide"><h2>Your wallet here</h2><div id="mine" class="muted">Sign in (top right) to see which of these your wallet holds. AgenticPlace reads it live: an iNFT or an ERC-8004 identity makes you an <b>owner</b> on the ladder.</div></section>
+  <section class="card wide"><h2>Every ERC-8004 agent</h2><p class="muted" style="margin:0">AgenticPlace mirrors the global ERC-8004 registry, about 2.5M agents across chains, at <a href="/browse">/browse</a>. To register your own agent on Hedera, use <a href="register.html">Register</a>.</p></section>
+</div>
+</main>
+<footer class="foot wrap">Contracts from <code>hedera/deployments/296.json</code> (iNFT4 suite, deployed through Create3d) and the official ERC-8004 IdentityRegistry. New work for ETHGlobal Agentic Markets 2026.</footer>
+<script src="ap-login.js"></script>
+<script src="registry.js"></script>
+</body>
+</html>

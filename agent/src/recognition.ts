@@ -6,7 +6,7 @@
 //
 // Rule kinds:
 //   ens-owner     the name's owner (NameWrapper.ownerOf(namehash), else Registry.owner) is the wallet
-//   ens-primary   the wallet's ENS primary name (reverse record, forward-checked) equals the name
+//   ens-primary   the wallet's ENS primary name (reverse record, forward-checked) equals the name, or any name for "*"
 //   role          a view on a contract (owner(), getRecovery(), ownerOf(id), ...) returns the wallet
 //   erc721        balanceOf(wallet) >= min (default 1)
 //   erc20         balanceOf(wallet) >= min (base units)
@@ -14,9 +14,9 @@
 // A row whose check fails (RPC down) is reported with its error and grants nothing.
 import { createPublicClient, getAddress, http, namehash, parseAbi, type Address, type PublicClient } from "viem";
 import { normalize } from "viem/ens";
-import { base, baseSepolia, hederaTestnet, mainnet, sepolia, type Chain } from "viem/chains";
+import { arbitrum, base, baseSepolia, hederaTestnet, mainnet, optimism, polygon, sepolia, type Chain } from "viem/chains";
 
-const KNOWN: Record<number, Chain> = Object.fromEntries([mainnet, sepolia, base, baseSepolia, hederaTestnet].map((c) => [c.id, c]));
+const KNOWN: Record<number, Chain> = Object.fromEntries([mainnet, sepolia, base, baseSepolia, hederaTestnet, optimism, arbitrum, polygon].map((c) => [c.id, c]));
 
 export type Rule = {
     id: string; label: string; rung: string; chain: number;
@@ -24,7 +24,7 @@ export type Rule = {
     name?: string; contract?: Address; fn?: string; args?: (string | number)[]; min?: string; ids?: [number, number]; note?: string;
 };
 export type Rung = { id: string; rank: number; label: string; by?: string };
-export type RecognitionConfig = { rungs: Rung[]; chains: Record<string, { name: string; rpc: string }>; rules: Rule[]; ens?: { nameWrapper: Address; registry: Address } };
+export type RecognitionConfig = { base?: string; rungs: Rung[]; chains: Record<string, { name: string; rpc: string }>; rules: Rule[]; ens?: { nameWrapper: Address; registry: Address } };
 export type Hit = { id: string; label: string; rung: string; chain: number; detail?: string };
 
 const ABI = parseAbi([
@@ -60,7 +60,8 @@ export function createRecognizer(cfg: RecognitionConfig, clients?: Record<number
             }
             case "ens-primary": {
                 const name = await p.getEnsName({ address: me }); // viem forward-checks the reverse record
-                return name && name.toLowerCase() === rule.name!.toLowerCase() ? `primary name ${name}` : null;
+                if (!name) return null;
+                return rule.name === "*" || name.toLowerCase() === rule.name!.toLowerCase() ? `primary name ${name}` : null; // "*": any name
             }
             case "role": {
                 const abi = parseAbi([`function ${rule.fn} view returns (address)` as string]);
@@ -72,7 +73,8 @@ export function createRecognizer(cfg: RecognitionConfig, clients?: Record<number
             case "erc721":
             case "erc20": {
                 const bal = await p.readContract({ address: rule.contract!, abi: ABI, functionName: "balanceOf", args: [me] });
-                return bal >= BigInt(rule.min ?? "1") ? `holds ${bal}` : null;
+                const t = bal.toString();
+                return bal >= BigInt(rule.min ?? "1") ? `holds ${t.length > 24 ? `${t[0]}.${t.slice(1, 3)}e${t.length - 1}` : t} (base units)` : null;
             }
             case "erc1155": {
                 const [a, b] = rule.ids!; const ids: bigint[] = []; for (let i = a; i <= b; i++) ids.push(BigInt(i));
@@ -90,9 +92,9 @@ export function createRecognizer(cfg: RecognitionConfig, clients?: Record<number
             catch (e: any) { return { error: { id: r.id, error: String(e?.shortMessage ?? e?.message ?? e).slice(0, 160) } }; }
         }));
         const recognized: Hit[] = results.flatMap((x) => (x && "hit" in x && x.hit ? [x.hit] : []));
-        const errors = results.flatMap((x) => (x && "error" in x ? [x.error] : []));
+        const errors: { id: string; error: string }[] = results.flatMap((x) => (x && "error" in x && x.error ? [x.error] : []));
         // signing in alone is the base rung; the highest rung any row grants wins
-        const base = cfg.rungs.reduce((m, r) => (r.rank < m.rank ? r : m), cfg.rungs[0]!);
+        const base = (cfg.base && rank.get(cfg.base)) || cfg.rungs.reduce((m, r) => (r.rank < m.rank ? r : m), cfg.rungs[0]!);
         const top = recognized.map((h) => rank.get(h.rung)).filter((r): r is Rung => !!r).reduce((m, r) => (r.rank > m.rank ? r : m), base);
         return { address: me, rung: top, recognized, errors };
     }

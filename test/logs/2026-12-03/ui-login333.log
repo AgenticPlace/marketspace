@@ -1,0 +1,33 @@
+2026-12-03 login333 sign-in, holdings recognition, and the marketspace pages (www/)
+
+[unit] agent npm test: 77 tests, 74 pass, 0 fail, 3 skipped; tsc clean
+  login333.test.ts 6/6: server-kept EIP-4361 message; good EOA signs in; nonce single-use (burned on a wrong
+    signature too); another key refused; a signature over a changed text refused; expired challenge refused;
+    forged and expired sessions refused; unknown chain 404, bad address 400; CORS only for listed origins
+  recognition.test.ts 3/3: each rule kind grants only on chain evidence; NameWrapper read for wrapped names;
+    highest rung wins; configured base rung (member); a failing RPC grants nothing and is reported
+
+[live] agent/recognition.json (15 rules) via src/recognition.ts, read-only eth_calls:
+  0x10f7…D169 -> overlord 7: bankon.eth is its ENS primary name (mainnet, forward-checked); SCIEN·TIFIC on 1/10/8453/42161;
+               1M+ LUV; recovery of the governed account 0x2B18…cBa2 (Sepolia)
+  0x5416…2A99 -> overlord 7: owns bankon.eth (wrapped; Registry -> NameWrapper.ownerOf)
+  0x8004…C9F0 -> owner 5: holds iNFT_7857 #1 and ERC-8004 #222 (Hedera testnet); owner() of the governed account
+
+[http] login-server.ts on 127.0.0.1:8333: /health lists 5 chains; /challenge returns the server-written message;
+  /recognize without a session 401; CORS header only for http://127.0.0.1:8090
+
+[chrome] www/ served on 127.0.0.1:8090. The signed-in view was checked with a LOCAL TEST SESSION: a token minted
+  by that throwaway server with a one-off secret for 0x10f7…D169 (no wallet signed; the signature path is covered
+  by the unit tests). Secret shredded, session removed from the browser, both servers stopped afterwards.
+  registry.html: ERC-8004 #222 owner/wallet agent-8004, registration data: URI; iNFT #1 of 1 owner agent-8004, bound
+    agentId 222, payload contentRoot 0xa048…694d55, dimensions 1024, open (no sealed key), verified; THOT root none;
+    TBA 0x023e…1459 deployed, controlled by agent-8004, bound to 296/iNFT #1; THOT_v1 no memories yet, ledger none yet
+  ap-login widget: OVERLORD · 7 with every recognised holding listed and why
+    FIXED: the panel closed on its own click (re-rendered target detached); child arrays printed as [object]
+  bridge.html: LZ EndpointV2 live (24005 B) on Base Sepolia, Hedera, 0G; DrawbridgeV2 and CreditWell not deployed;
+    lanes and the signer's caps shown; no crossings yet. FIXED: rows now in a fixed chain order
+  govern.html: real minted account 0x2B18…cBa2: owner agent-8004, recovery bankon.eth, broadcaster relayer K,
+    timelock 24 h, whitelist empty, AGENT_ROLE not yet; bankon.eth shown as Recovery + OVERLORD
+    FIXED (safety): the handover request is now offered only after the whitelist and AGENT_ROLE exist (steps 4-6);
+    before, it would have let the recovery take ownership before the rules were set
+  no console errors on any page

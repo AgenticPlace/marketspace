@@ -6,12 +6,11 @@
  * the ownership handover. Nothing here holds a key. The agent's own intents are signed in the vault and submitted
  * by relayer K, never from this page.
  *
- * Login is Sign-In with Ethereum (EIP-4361), verified in the browser. It unlocks buttons and nothing more; the
- * contract re-checks every call on chain. Each write is first simulated with eth_call, so a revert shows its
+ * Login is the shared widget (ap-login.js → login333): the server writes the EIP-4361 message, checks the signature
+ * and reports holdings. It unlocks buttons and nothing more; the contract re-checks every call on chain. Each write is first simulated with eth_call, so a revert shows its
  * decoded Bloxchain error (BeforeReleaseTime, NoPermission, ...) without spending gas.
  *
- * Libraries: viem 2.58.8 (always) and @walletconnect/ethereum-provider 2.26.1 (only when WalletConnect is picked),
- * both pinned on esm.sh. ABI subset: govern-abi.json, generated from @bloxchain/sdk 2.0.2.
+ * Library: viem 2.58.8, pinned on esm.sh, for typed reads, simulation and the decoded Bloxchain errors. ABI subset: govern-abi.json, generated from @bloxchain/sdk 2.0.2.
  */
 import {
   createPublicClient, createWalletClient, custom, http, formatEther, getAddress, isAddress, encodeFunctionData,
@@ -19,7 +18,6 @@ import {
 } from 'https://esm.sh/viem@2.58.8';
 import { sepolia } from 'https://esm.sh/viem@2.58.8/chains';
 
-const WC_MODULE = 'https://esm.sh/@walletconnect/ethereum-provider@2.26.1';
 
 // ---------------------------------------------------------------- config
 const CFG = {
@@ -98,7 +96,7 @@ function when(sec) {
 }
 
 // ---------------------------------------------------------------- live state
-const S = { minted: null, owner: null, recovery: null, broadcasters: [], timelock: null, balance: null, whitelist: [], status: null, agentHasRole: null, pending: [], me: null, provider: null, via: '', chainOk: false, session: null, isAgent: false };
+const S = { recognition: null, minted: null, owner: null, recovery: null, broadcasters: [], timelock: null, balance: null, whitelist: [], status: null, agentHasRole: null, pending: [], me: null, provider: null, via: '', chainOk: false, session: null, isAgent: false };
 
 async function read(fn, args = [], abi = ABI.account, address = ACCT) {
   return pub.readContract({ address, abi, functionName: fn, args });
@@ -222,12 +220,12 @@ function renderWho() {
   if (!S.me) { $('pick').hidden = false; $('who').hidden = true; return; }
   $('pick').hidden = true; $('who').hidden = false;
   $('addr').replaceChildren(addrNode(S.me)); $('via').textContent = `via ${S.via}`;
-  $('net').replaceChildren(S.chainOk ? el('span', { class: 'ok' }, 'Sepolia') : el('span', { class: 'bad' }, 'wrong network'));
-  $('switch').hidden = S.chainOk;
+  $('net').replaceChildren(!S.provider ? el('span', { class: 'muted' }, 'no wallet attached (restored session)') : S.chainOk ? el('span', { class: 'ok' }, 'Sepolia') : el('span', { class: 'bad' }, 'wrong network'));
+  $('switch').hidden = !S.provider || S.chainOk;
   const r = rolesOf(S.me);
-  $('role').replaceChildren(...(r.length ? r.map((x) => el('span', { class: `pill ${x}` }, NAMES[x] + (S.minted ? '' : ' (once minted)'))) : [el('span', { class: 'muted' }, 'Visitor: read only')]));
-  $('siwe').replaceChildren(S.session ? el('span', { class: 'ok' }, `yes, until ${new Date(S.session.exp).toLocaleTimeString()}`) : el('span', { class: 'muted' }, 'no'));
-  $('signin').hidden = !!S.session;
+  $('role').replaceChildren(...(r.length ? r.map((x) => el('span', { class: `pill ${x}` }, NAMES[x] + (S.minted ? '' : ' (once minted)'))) : [el('span', { class: 'muted' }, 'none: read only')]));
+  const rk = S.recognition?.rung;
+  $('siwe').replaceChildren(rk ? el('span', {}, el('span', { class: 'pill agent' }, `${rk.label} · ${rk.rank}`), el('span', { class: 'muted' }, ` ${(S.recognition.recognized || []).map((h) => h.label).join(' · ') || 'signed wallet'}`)) : el('span', { class: 'muted' }, 'signed in'));
 }
 
 function renderActions() {
@@ -236,7 +234,11 @@ function renderActions() {
   const r = rolesOf(S.me), items = [];
   if (!S.session) items.push(el('p', {}, 'Sign in first; the buttons stay locked until then.'));
   if (r.includes('owner')) items.push(el('p', {}, 'You own the account. Approve or cancel held transfers in the table above. Policy changes (whitelist, roles) are meta-transactions you sign and relayer K submits; they are not offered here.'));
-  if (r.includes('recovery') && S.minted && S.owner && S.recovery && S.owner.toLowerCase() !== S.recovery.toLowerCase()) {
+  const configured = S.whitelist.length > 0 && S.agentHasRole; // steps 4-6 of bloxchain/DESIGN.md are done
+  if (r.includes('recovery') && S.minted && S.owner && S.recovery && S.owner.toLowerCase() !== S.recovery.toLowerCase() && !configured) {
+    items.push(el('p', {}, 'You are the recovery address. The handover request (step 7) unlocks once the agent has set the rules: the setText whitelist and AGENT_ROLE (steps 4–6). Requesting it earlier would take the owner role away before the rules exist.'));
+  }
+  if (r.includes('recovery') && S.minted && S.owner && S.recovery && S.owner.toLowerCase() !== S.recovery.toLowerCase() && configured) {
     items.push(el('p', {}, 'You are the recovery address and not yet the owner. Requesting the handover starts the ownership transfer; the agent then signs its approval and relayer K submits it.'),
       el('button', { class: 'primary', disabled: !S.session, on: { click: () => write('transferOwnershipRequest', [], 'handover request') } }, 'Request ownership handover'));
   }
@@ -286,42 +288,23 @@ async function write(functionName, args, label) {
   refresh();
 }
 
-// ---------------------------------------------------------------- wallets: EIP-6963 + WalletConnect
-const found = new Map();
-function renderWallets() {
-  const box = $('wallets'); box.replaceChildren();
-  for (const { info, provider } of found.values()) {
-    const icon = typeof info.icon === 'string' && /^data:image\/(png|svg\+xml|webp|jpeg);/.test(info.icon) ? el('img', { src: info.icon, alt: '' }) : null;
-    box.append(el('button', { on: { click: () => connect(provider, info.name) } }, icon, info.name));
-  }
-  if (!found.size) box.append(el('span', { class: 'muted' }, 'No browser wallet found. Use WalletConnect.'));
-}
-window.addEventListener('eip6963:announceProvider', (e) => {
-  const d = e.detail; if (!d?.info?.uuid || !d.provider) return;
-  found.set(d.info.uuid, d); renderWallets();
+// ---------------------------------------------------------------- login: the shared widget (ap-login.js → login333)
+// Sign-in, wallet discovery and WalletConnect live in ap-login.js; the server (agent/src/login333.ts) checks the
+// signature and reports what the wallet holds. This page only needs the address and, for writes, the provider.
+document.addEventListener('aplogin', async (e) => {
+  const d = e.detail;
+  if (!d) { Object.assign(S, { me: null, provider: null, via: '', session: null, isAgent: false, chainOk: false, recognition: null }); render(); return; }
+  S.me = getAddress(d.address); S.provider = d.provider || null; S.via = d.via || 'restored session';
+  S.session = { address: S.me, exp: d.exp }; S.recognition = d;
+  if (S.provider) await checkChain(); else S.chainOk = false;
+  refresh();
 });
-window.dispatchEvent(new Event('eip6963:requestProvider'));
-setTimeout(() => { if (!found.size && window.ethereum) found.set('legacy', { info: { uuid: 'legacy', name: 'Browser wallet' }, provider: window.ethereum }); renderWallets(); }, 500);
-
-async function connect(provider, via) {
-  try {
-    const accts = await provider.request({ method: 'eth_requestAccounts' });
-    if (!accts?.length) return log('the wallet returned no account', 'e');
-    S.provider = provider; S.via = via; S.me = getAddress(accts[0]);
-    S.session = loadSession(S.me);
-    provider.on?.('accountsChanged', (a) => { if (!a.length) return disconnect(); S.me = getAddress(a[0]); S.session = loadSession(S.me); refresh(); });
-    provider.on?.('chainChanged', () => checkChain().then(render));
-    provider.on?.('disconnect', () => disconnect());
-    await checkChain();
-    log(`connected ${short(S.me)} via ${via}`, 'o');
-    refresh();
-  } catch (e) { log(`connect: ${explain(e)}`, 'e'); }
-}
 async function checkChain() {
   try { S.chainOk = Number(await S.provider.request({ method: 'eth_chainId' })) === CFG.chainId; } catch { S.chainOk = false; }
   return S.chainOk;
 }
 async function ensureChain() {
+  if (!S.provider) { log('reconnect your wallet (Sign in again) to send a transaction', 'e'); return false; }
   if (await checkChain()) return true;
   const hex = toHex(CFG.chainId);
   try { await S.provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] }); }
@@ -333,63 +316,6 @@ async function ensureChain() {
   }
   const ok = await checkChain(); render(); return ok;
 }
-async function disconnect() {
-  try { await S.provider?.disconnect?.(); } catch { /* injected wallets have no disconnect */ }
-  Object.assign(S, { me: null, provider: null, via: '', session: null, isAgent: false, chainOk: false });
-  log('disconnected'); render();
-}
-
-$('wc').addEventListener('click', async () => {
-  let pid = CFG.walletConnectProjectId || localStorage.getItem('wcProjectId') || '';
-  if (!pid) {
-    $('wcnote').replaceChildren(el('span', {}, 'Needs a free Reown project ID (public, not a secret): ',
-      el('input', { id: 'pid', placeholder: 'project ID', size: 20 }), ' ',
-      el('button', { on: { click: () => { const v = $('pid').value.trim(); if (/^[0-9a-f]{32}$/i.test(v)) { localStorage.setItem('wcProjectId', v); $('wcnote').textContent = 'saved; click WalletConnect again'; } else $('wcnote').append(el('span', { class: 'bad' }, ' 32 hex characters expected')); } } }, 'Save')));
-    return;
-  }
-  $('wcnote').textContent = 'loading WalletConnect…';
-  try {
-    const mod = await import(WC_MODULE);
-    const EthereumProvider = mod.EthereumProvider || mod.default;
-    const p = await EthereumProvider.init({
-      projectId: pid, optionalChains: [CFG.chainId], showQrModal: true, rpcMap: { [CFG.chainId]: CFG.rpc },
-      metadata: { name: 'AgenticPlace governed account', description: "agent-8004's Bloxchain account on Sepolia", url: location.origin, icons: [] },
-    });
-    $('wcnote').textContent = 'scan the QR code with your wallet';
-    await p.connect();
-    $('wcnote').textContent = '';
-    await connect(p, 'WalletConnect');
-  } catch (e) { $('wcnote').textContent = ''; log(`WalletConnect: ${explain(e)}`, 'e'); }
-});
-
-// ---------------------------------------------------------------- Sign-In with Ethereum (EIP-4361), checked in the browser
-const SKEY = 'governSession';
-function loadSession(addr) {
-  try {
-    const s = JSON.parse(sessionStorage.getItem(SKEY) || 'null');
-    return s && s.address === addr && s.exp > Date.now() ? s : null;
-  } catch { return null; }
-}
-$('signin').addEventListener('click', async () => {
-  const nonce = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const issued = new Date(), exp = new Date(issued.getTime() + 3600e3);
-  const message = `${location.host || 'localhost'} wants you to sign in with your Ethereum account:\n${S.me}\n\n` +
-    `Sign in to agent-8004's governed account console. Free: this sends no transaction.\n\n` +
-    `URI: ${location.origin && location.origin !== 'null' ? location.origin : 'http://localhost'}\nVersion: 1\nChain ID: ${CFG.chainId}\n` +
-    `Nonce: ${nonce}\nIssued At: ${issued.toISOString()}\nExpiration Time: ${exp.toISOString()}`;
-  try {
-    const signature = await S.provider.request({ method: 'personal_sign', params: [toHex(message), S.me] });
-    // EOAs recover locally; smart-contract wallets go through ERC-1271/6492 with an eth_call.
-    const ok = (await verifyMessage({ address: S.me, message, signature }).catch(() => false)) ||
-      (await pub.verifyMessage({ address: S.me, message, signature }).catch(() => false));
-    if (!ok) return log('sign-in signature did not verify for this address', 'e');
-    S.session = { address: S.me, exp: exp.getTime(), nonce };
-    sessionStorage.setItem(SKEY, JSON.stringify(S.session));
-    log(`signed in as ${short(S.me)}`, 'o');
-    render();
-  } catch (e) { log(`sign-in: ${explain(e)}`, 'e'); }
-});
-$('logout').addEventListener('click', () => { sessionStorage.removeItem(SKEY); disconnect(); });
 $('switch').addEventListener('click', () => ensureChain());
 
 $('lookupBtn').addEventListener('click', async () => {

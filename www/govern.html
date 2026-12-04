@@ -46,7 +46,7 @@ ol.steps{margin:.2rem 0 0;padding-left:1.3rem;word-break:normal}ol.steps li{marg
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="crumb"><a href="roadmap.html">Roadmap</a> · <a href="faq.html">FAQ</a> · <a href="register.html">Register</a> · Governed account</div>
+  <div class="crumb" style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span><a href="index.html">AgenticPlace marketspace</a> · <a href="registry.html">Registry</a> · <a href="bridge.html">Bridge</a> · Governed account · <a href="register.html">Register</a> · <a href="roadmap.html">Roadmap</a></span><div id="ap-login"></div></div>
   <h1>agent-8004's governed account</h1>
   <p class="sub">A Bloxchain smart account on Sepolia. On chain, the agent may update one ENS record and <em>request</em> ETH transfers. Every transfer waits 24&nbsp;hours for the owner, bankon.eth, to approve or cancel it. This page reads the account live, and lets each role sign only what the contract allows it to.</p>
 </div></header>
@@ -54,22 +54,18 @@ ol.steps{margin:.2rem 0 0;padding-left:1.3rem;word-break:normal}ol.steps li{marg
 <main class="wrap">
 <div class="grid">
   <section class="card" id="login">
-    <h2>1 · Connect and sign in</h2>
-    <div id="pick">
-      <p class="muted" style="margin-top:0">Pick a wallet. Browser wallets are found through EIP-6963; WalletConnect shows a QR code for a phone wallet.</p>
-      <div class="row wallets" id="wallets"></div>
-      <div class="row" style="margin-top:.6rem"><button id="wc">WalletConnect (QR)</button><span id="wcnote" class="muted"></span></div>
-    </div>
+    <h2>1 · Who you are here</h2>
+    <div id="pick"><p class="muted" style="margin-top:0">Use <b>Sign in</b> at the top right. You sign a free message; AgenticPlace's login333 checks it and reads what the wallet holds (bankon.eth from ENS, the iNFT, THOT, ERC-8004, SCIEN·TIFIC, LUV, this account's roles) to set your rung.</p></div>
     <div id="who" hidden>
       <dl>
         <dt>Wallet</dt><dd><span id="addr" class="mono"></span> <span id="via" class="muted"></span></dd>
         <dt>Network</dt><dd id="net"></dd>
-        <dt>Role here</dt><dd id="role"></dd>
-        <dt>Signed in</dt><dd id="siwe"></dd>
+        <dt>Role on this account</dt><dd id="role"></dd>
+        <dt>Recognised as</dt><dd id="siwe"></dd>
       </dl>
-      <div class="row" style="margin-top:.7rem"><button class="primary" id="signin">Sign in (free, no transaction)</button><button id="switch" hidden>Switch to Sepolia</button><button id="logout">Disconnect</button></div>
+      <div class="row" style="margin-top:.7rem"><button id="switch" hidden>Switch to Sepolia</button></div>
     </div>
-    <p class="muted" style="font-size:.82rem;margin-bottom:0">Signing in proves which address you control, using an EIP-4361 message checked in your browser. It only unlocks buttons here. The account contract checks every action again on chain.</p>
+    <p class="muted" style="font-size:.82rem;margin-bottom:0">Signing in only unlocks buttons here. The account contract checks every action again on chain.</p>
   </section>
 
   <section class="card">
@@ -96,6 +92,7 @@ ol.steps{margin:.2rem 0 0;padding-left:1.3rem;word-break:normal}ol.steps li{marg
 </div>
 </main>
 <footer class="foot wrap">Contracts: Bloxchain <code>@bloxchain/contracts</code> 2.0.0 (BasicFactory, BasicAccount). Design and the 61/61 fork rehearsal: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bloxchain/DESIGN.md">bloxchain/DESIGN.md</a>. New work for ETHGlobal Agentic Markets 2026.</footer>
+<script src="ap-login.js"></script>
 <script type="module" src="govern.js"></script>
 </body>
 </html>

@@ -248,6 +248,14 @@ Open:
   - the owner approves or cancels held transfers and the recovery address requests the handover. Each write is simulated first, so an early approve shows `BeforeReleaseTime` without spending gas;
   - tested on a fork and on live Sepolia: `test/logs/2026-12-03/govern-ui.log`
 - [x] 🔒 Step 2: the governed account minted by agent-8004 (C→OP, OK given 2026-12-03), [tx 0x75f7…709a](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a): `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, owner agent-8004, recovery bankon.eth, broadcaster K, timelock 24 h, verified live
+- [x] login333 sign-in on the agent server and as `agent/src/login-server.ts` (C, 2026-12-03): ported from BANKON's login333. The server writes the EIP-4361 message, nonces are single-use, sessions are HMAC tokens with a CAIP-10 subject, and smart-contract wallets are checked over RPC. 6 tests
+- [x] Holdings recognition `agent/recognition.json` + `src/recognition.ts` (C): 15 rows on AgenticPlace's ladder (privilege-tiers.json). bankon.eth comes from ENS (owner through the NameWrapper, or primary name), never from an address list; the other rows are SCIEN·TIFIC, LUV, the iNFT / ERC-8004 / THOT on Hedera, the governed account's roles, and the MASTERMIND lineage. Probed live; 3 tests
+- [x] Marketspace pages (C), tested in Chrome (`test/logs/2026-12-03/ui-login333.log`):
+  - hub `www/index.html`;
+  - `registry.html`: ERC-8004, iNFT payload, TBA, THOT;
+  - `bridge.html`: lanes, live contract state, caps, crossings;
+  - `govern.html`, switched to the shared `ap-login.js` widget. The handover is offered only after the rules exist.
+- [ ] 🔒 Deploy the marketspace to `agenticplace.pythai.net/marketspace/`, a subfolder, because the live `/register` is a different page. Host login333 on the agent's public host (OP: hosting decision; each upload needs an OK)
 - [ ] Operator: a Reown (WalletConnect) project ID for the console, in `www/govern.config.json` (`walletConnectProjectId`). It is public, not a secret; browser wallets work without it (OP)
 - [x] Relayer key K created on the operator's OK (C, 2026-12-03): `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, through `keycreator.sh --agent` (keystore, password sealed in the vault, no plaintext left). Resolver key name `agent-status` (OP)
 - [x] Operator confirmed bankon.eth `0x10f7…` signs plain Sepolia txs (OP, 2026-12-03)

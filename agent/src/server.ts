@@ -34,6 +34,7 @@ import { handleMcp, type Tool } from "./mcp.js";
 import { A2AEndpoint, agentCard, type Skill } from "./a2a.js";
 import { registrationFile } from "./registration.js";
 import { uds } from "./uds.js";
+import { loginFromEnv } from "./login-wire.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -189,6 +190,10 @@ app.post("/mcp", async (c) => {
     return r === undefined ? c.body(null, 202) : c.json(r);
 });
 app.post("/a2a", async (c) => c.json(await a2a.handle(await c.req.json().catch(() => null))));
+// Wallet sign-in for the AgenticPlace pages (login333, src/login333.ts) and what the wallet is recognised as from its
+// holdings (src/recognition.ts, agent/recognition.json). Signing is free; nothing is sent on chain.
+const { login: login333 } = loginFromEnv();
+app.route("/login333", login333.app);
 
 app.get("/", async (c) => c.json({ mode: await currentMode(), prices: { signal: (await liveOffers("signal")()).map((o) => o.price.amount), research: (await liveOffers("research")()).map((o) => o.price.amount) }, agent: AGENT, account: status.accountId, evm: status.evm, network, ledgerTopic: status.topicId, products: { hedera: market.prices, base: market.base?.enabled ? market.base.prices : undefined }, facilitators: FACILITATORS }));
 
