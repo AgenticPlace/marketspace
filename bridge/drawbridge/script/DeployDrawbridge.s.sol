@@ -200,9 +200,10 @@ contract DeployDrawbridge is Script {
             address g = vm.envOr("BRIDGE_GUARDIAN", address(0)); // a brake held apart from the owner: freeze and lower, nothing else
             if (g != address(0) && db.guardian() != g) db.setGuardian(g);
             // last: ownership (and the endpoint delegate, drawbridge.sol transferOwnership) to the governed account.
-            // It must be a contract on THIS chain: an owner address without code here could never act.
+            // A contract owner must have code on THIS chain (an empty address could never act). A human owner's wallet
+            // (bankon.eth on Hedera, operator 2026-12-04) has none, so it is allowed only when named: BRIDGE_OWNER_IS_EOA=1.
             if (finalOwner != address(0)) {
-                require(finalOwner.code.length > 0, "BRIDGE_OWNER has no code on this chain");
+                require(finalOwner.code.length > 0 || vm.envOr("BRIDGE_OWNER_IS_EOA", uint256(0)) == 1, "BRIDGE_OWNER has no code on this chain (set BRIDGE_OWNER_IS_EOA=1 for a wallet)");
                 db.transferOwnership(finalOwner);
             }
         }

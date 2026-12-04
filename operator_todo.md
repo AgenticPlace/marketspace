@@ -145,7 +145,9 @@ ens/scripts/agentens.sh verify
 ## F. Bridge, hPAI and the DeFi action (needs B2, B3)
 1. **Decide:** pin `RoyalT.CROWN`. It is currently the `0x…dEaD` placeholder, and it must be set before any mainnet step. agent-8004 deploys (the predicted addresses assume it).
    - ✅ **Owner decided (2026-12-04): the HITL governed account.** On Base Sepolia it is `0x2B18…cBa2`, the same address as on Sepolia (Bloxchain's factory is there; mint 16.16M gas, fits Base's 16.78M cap). The deploy configures everything, then hands over (`BRIDGE_OWNER`). Rehearsed on a fork: `test/logs/2026-12-04/drawbridge-hitl-owner-fork.log`, FINDINGS 28.
-   - **Still to decide:** the **guardian** (a separate key that can only freeze and lower limits; `BRIDGE_GUARDIAN`), and the **Hedera side's owner** (Hedera has no Bloxchain factory: bankon.eth's address directly, or stay agent-8004 until a governed account exists there).
+   - ✅ **Decided (2026-12-04): guardian = bankon.eth on every chain; Hedera owner = bankon.eth** (`0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`).
+     - Base Sepolia: `BRIDGE_OWNER=0x2B18…cBa2 BRIDGE_GUARDIAN=0x10f7…D169`.
+     - Hedera testnet: `BRIDGE_OWNER=0x10f7…D169 BRIDGE_OWNER_IS_EOA=1 BRIDGE_GUARDIAN=0x10f7…D169`. To act there, bankon.eth's key signs on Hedera testnet (MetaMask with chain 296); its Hedera account is created by the first HBAR sent to that address.
    - Before the deploy, the Base governed account needs setting up like Sepolia steps 2–8, with the Drawbridge as its whitelisted target instead of the resolver (each step an OK; step 7 is yours).
 2. **OK:**
    - bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both);

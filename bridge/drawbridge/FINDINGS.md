@@ -167,6 +167,7 @@ Measured against what mature bridges do (LayerZero OFT best practice and its Rat
 ### 28. The bridge's owner is the HITL governed account (operator's decision, 2026-12-04)
 - `DeployDrawbridge.s.sol` configures everything as the deployer (lanes, limits, enforced gas, guardian), then calls `transferOwnership(BRIDGE_OWNER)`, which also moves the LayerZero endpoint delegate (drawbridge.sol `transferOwnership`). It refuses an owner with no code on that chain. A re-run after the handover only verifies.
 - **Base Sepolia:** Bloxchain's factory is there (same-address catalog), and agent-8004's account lands at the **same address as on Sepolia, `0x2B18…cBa2`**. The mint takes 16,156,001 gas; Base Sepolia caps a transaction at 2^24 = 16,777,216, so it fits.
-- **Hedera testnet:** no Bloxchain factory. Until there is a governed account on Hedera, that side's owner is an open decision (see operator_todo).
+- **Hedera testnet:** no Bloxchain factory, so the owner there is **bankon.eth** directly (operator, 2026-12-04). A wallet owner must be named explicitly (`BRIDGE_OWNER_IS_EOA=1`), so a mistyped contract address can't slip through.
+- **Guardian on every chain: bankon.eth** (operator, 2026-12-04).
 - Split of powers: the owner (slow, human-approved, timelocked) changes rules and loosens limits; the guardian (a separate key) can only brake, at once. A 24-hour timelock on a brake would be useless, which is why the guardian exists.
 - Rehearsed on a Base Sepolia fork: `test/logs/2026-12-04/drawbridge-hitl-owner-fork.log`.

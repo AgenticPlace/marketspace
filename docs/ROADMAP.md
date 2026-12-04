@@ -209,7 +209,7 @@ Open:
 - [ ] Pin the LayerZero libraries and verifier (ULN) config per pathway in the deploy, instead of inheriting defaults; ≥2 DVNs on mainnet (Hedera testnet has one) (C)
 - [x] Bridge owner decided: the HITL governed account (OP, 2026-12-04). The deploy hands over after configuring; on Base Sepolia the account lands at the Sepolia address `0x2B18…cBa2` (mint fits the 2^24 tx cap). Rehearsed on a fork, FINDINGS 28
 - [x] Drawbridge page crosses from Hedera too ("From" picker, `?from=hedera`; hPAI burned by raise, fees in HBAR with the tinybar ×1e10 conversion) (C, 2026-12-04)
-- [ ] 🔒 Guardian key and the Hedera side's owner (no Bloxchain on Hedera) (OP)
+- [x] Guardian = bankon.eth on every chain; Hedera owner = bankon.eth (OP, 2026-12-04); deploy allows a wallet owner only with `BRIDGE_OWNER_IS_EOA=1`
 - [ ] 🔒 Set up the governed account on Base Sepolia (Sepolia steps 2–8 with the Drawbridge whitelisted), then deploy with `BRIDGE_OWNER` (OP + C, needs B2)
 - [ ] 🔒 Bootstrap Create3d on Base Sepolia and 0G Galileo (Nick's factory is present on both; Create3d is on neither) (C→OP)
 - [ ] 🔒 Deploy on Base Sepolia, Hedera testnet (hPAI + `init()`) and 0G Galileo; activate the lanes (C→OP). **Proof:** `cast code` at the predicted addresses, `lanes` = 2 per chain
