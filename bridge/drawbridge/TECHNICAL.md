@@ -312,3 +312,11 @@ A crossing is three hops. The sender pays on the source chain; everything after 
 
 Next version (a contract change): a toll floor of the local return fare, so each chain's own raises fund the moat that answers crossings into it.
 
+### Gas settings: Standard, Fast, Priority (operator, 2026-12-04)
+The Bridge card has three speeds. What they change, and what they can't:
+- **Queue position on Base, by the tip.** The page reads `eth_feeHistory` over the last 10 blocks. **Low traffic** (blocks under the EIP-1559 50 % target; Base Sepolia runs at about 2 %): every speed pays the minimum tip (0.001 gwei) and goes in the next block, so everything is sent fast. **Busy:** Standard bids the 25th percentile of recent tips, Fast 1.25 × the median, Priority 1.25 × the 90th percentile, so Fast is ahead of Standard and Priority ahead of both. A ceiling (0.5 gwei) bounds it. (`gascost.js` `tierTip`, tested.)
+- **Delivery gas headroom:** Standard sends none and relies on the bridge's enforced minimum (Base → Hedera **1,400,000**, raised on the operator's OK, tx [`0xdceb…8354`](https://base-sepolia.blockscout.com/tx/0xdcebef03214063677b9b146856666c045dc3d292ffb426eeb9978d722c258354); Hedera → Base 700,000; used 1,099,793 and 372,276). Fast adds 200,000, Priority 600,000. The executor charges for gas requested, so headroom costs LayerZero fee; it keeps a delivery from running out of gas (the slow path: a manual retry).
+- **Not changeable:** LayerZero has no paid queue. After your block, DVNs verify (about 6 s here) and the executor delivers in order, whatever the bid. Hedera has one fixed gas price and consensus order, so there only the headroom changes.
+- **The Troll fee follows the gas price**, so a higher tip raises it too; the estimate shows both.
+- **Bug found and fixed on a fork:** the first version multiplied the node's suggested tip (`eth_maxPriorityFeePerGas`). On a quiet chain that suggestion echoes your own last tip, so ×4 compounded: approve 4 gwei, deposit 16, raise 64, and a 0.0002 ETH crossing cost 0.059 ETH. The tiers now come from fee-history percentiles across 10 blocks with a floor and ceiling; re-run on a fresh fork, every step paid 0.001 gwei.
+

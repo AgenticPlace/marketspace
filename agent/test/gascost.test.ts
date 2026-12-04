@@ -43,3 +43,18 @@ test("expected toll before sending = (gas + 42,000) × price × 1.1618…, match
     const c = costOf(fx.baseRaise.receipt, fx.baseRaise.tx, 1n);
     assert.equal(c.toll.toll, (c.toll.callFee * 1161803398874989485n) / 10n ** 18n);
 });
+
+test("gas settings: low traffic sends every speed at the floor; busy orders Priority > Fast > Standard; no compounding", async () => {
+    // @ts-ignore plain JS module
+    const { tierTip } = await import("../../www/drawbridge/gascost.js");
+    const g = (n: bigint) => "0x" + n.toString(16);
+    const hist = (ratio: number, p25: bigint, p50: bigint, p90: bigint) => ({ baseFeePerGas: Array(11).fill(g(5_000_000n)), gasUsedRatio: Array(10).fill(ratio), reward: Array(10).fill([g(p25), g(p50), g(p90)]) });
+    const quiet = hist(0.018, 0n, 1_000_000n, 64_000_000_000n); // Base Sepolia today, plus one huge outlier tip of our own
+    for (const [pct, mul] of [[0, 4n], [1, 5n], [2, 5n]] as const) assert.equal(tierTip(quiet, pct, mul).tip, 1_000_000n, "quiet: the floor, whatever the history says");
+    const busy = hist(0.93, 2_000_000n, 10_000_000n, 80_000_000n);
+    const s = tierTip(busy, 0, 4n).tip, f = tierTip(busy, 1, 5n).tip, p = tierTip(busy, 2, 5n).tip;
+    assert.deepEqual([s, f, p], [2_000_000n, 12_500_000n, 100_000_000n]);
+    assert.ok(p > f && f > s, "Priority outbids Fast outbids Standard");
+    assert.equal(tierTip(hist(0.9, 1n, 1n, 10n ** 12n), 2, 5n).tip, 500_000_000n, "the ceiling holds");
+    assert.equal(tierTip(busy, 2, 5n).maxFee, 2n * 5_000_000n + 100_000_000n);
+});

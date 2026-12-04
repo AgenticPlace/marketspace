@@ -355,6 +355,19 @@ BRIDGE_OWNER=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 BRIDGE_OWNER_IS_EOA=1 BR
 <li><strong>Base → Hedera: not possible.</strong> The executor caps native drops into Hedera at 1,000,000 tinybars (0.01 HBAR; <code>Executor_NativeAmountExceedsCap(214600724, 1000000)</code>), and the fare is 2.15 HBAR. The Hedera moat is still topped up by hand (any transfer to the Troll deepens it). The cap belongs to LayerZero's executor configuration and may differ on mainnet: check it before mainnet.
 </li></ul>
 <p>Next version (a contract change): a toll floor of the local return fare, so each chain's own raises fund the moat that answers crossings into it.</p>
+<h3 id="gas-settings-standard-fast-priority-operator-2026-12-04">Gas settings: Standard, Fast, Priority (operator, 2026-12-04)</h3>
+<p>The Bridge card has three speeds. What they change, and what they can't:</p>
+<ul>
+<li><strong>Queue position on Base, by the tip.</strong> The page reads <code>eth_feeHistory</code> over the last 10 blocks. <strong>Low traffic</strong> (blocks under the EIP-1559 50 % target; Base Sepolia runs at about 2 %): every speed pays the minimum tip (0.001 gwei) and goes in the next block, so everything is sent fast. <strong>Busy:</strong> Standard bids the 25th percentile of recent tips, Fast 1.25 × the median, Priority 1.25 × the 90th percentile, so Fast is ahead of Standard and Priority ahead of both. A ceiling (0.5 gwei) bounds it. (<code>gascost.js</code> <code>tierTip</code>, tested.)
+</li>
+<li><strong>Delivery gas headroom:</strong> Standard sends none and relies on the bridge's enforced minimum (Base → Hedera <strong>1,400,000</strong>, raised on the operator's OK, tx <a href="https://base-sepolia.blockscout.com/tx/0xdcebef03214063677b9b146856666c045dc3d292ffb426eeb9978d722c258354" rel="noopener" target="_blank"><code>0xdceb…8354</code></a>; Hedera → Base 700,000; used 1,099,793 and 372,276). Fast adds 200,000, Priority 600,000. The executor charges for gas requested, so headroom costs LayerZero fee; it keeps a delivery from running out of gas (the slow path: a manual retry).
+</li>
+<li><strong>Not changeable:</strong> LayerZero has no paid queue. After your block, DVNs verify (about 6 s here) and the executor delivers in order, whatever the bid. Hedera has one fixed gas price and consensus order, so there only the headroom changes.
+</li>
+<li><strong>The Troll fee follows the gas price</strong>, so a higher tip raises it too; the estimate shows both.
+</li>
+<li><strong>Bug found and fixed on a fork:</strong> the first version multiplied the node's suggested tip (<code>eth_maxPriorityFeePerGas</code>). On a quiet chain that suggestion echoes your own last tip, so ×4 compounded: approve 4 gwei, deposit 16, raise 64, and a 0.0002 ETH crossing cost 0.059 ETH. The tiers now come from fee-history percentiles across 10 blocks with a floor and ceiling; re-run on a fresh fork, every step paid 0.001 gwei.
+</li></ul>
   </main>
 </div>
 <footer class="wrap foot"><a href="index.html">Drawbridge</a> · <a href="faq.html">Bridge FAQ</a> · <a href="../faq.html">AgenticPlace FAQ</a></footer>

@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).
-Last checked: **2026-12-04 10:09 UTC**. All entries agree with the chain.
+Last checked: **2026-12-04 10:21 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -122,6 +122,7 @@ Last checked: **2026-12-04 10:09 UTC**. All entries agree with the chain.
 | [`0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5`](https://sepolia.basescan.org/tx/0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5) | Drawbridge live crossing Hedera -> Base: redeem 1 basePAI -> 1 USDC (2026-12-04) | status 0x1, block 67273608, 0 ETH 0x80040c… → 0xa41aba… | ✅ verified | `test/logs/2026-12-04/drawbridge-live-crossings.log` |
 | [`0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad`](https://sepolia.basescan.org/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad) | Bloxchain: agent-8004 mints its HITL governed account on Base Sepolia (cloneBloxDeterministic; owner agent-8004 until bankon.eth takes it, recovery bankon.eth, broadcaster K, 24 h timelock); the Drawbridge's decided owner (2026-12-04) | status 0x1, block 67277091, 0 ETH 0x80040c… → 0xd0b7fb… | ✅ verified | `test/logs/2026-12-04/bloxchain-base-mint.log` |
 | [`0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c`](https://sepolia.basescan.org/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c) | Bloxchain Base handoff step 2: agent-8004 funds relayer K 0.01 ETH on Base Sepolia (it submits the signed meta-transactions; it can authorise nothing) (2026-12-04) | status 0x1, block 67283151, 0.01 ETH 0x80040c… → 0xb10cb7… | ✅ verified | `test/logs/2026-12-04/bloxchain-base-mint.log` |
+| [`0xdcebef03214063677b9b146856666c045dc3d292ffb426eeb9978d722c258354`](https://sepolia.basescan.org/tx/0xdcebef03214063677b9b146856666c045dc3d292ffb426eeb9978d722c258354) | Drawbridge Base: setEnforcedOptions(40285, TRANSIT) raised from 1,000,000 to 1,400,000 lzReceive gas (a Base -> Hedera delivery used 1,099,793); owner agent-8004 on the operator's OK (2026-12-04) | status 0x1, block 67286403, 0 ETH 0x80040c… → 0xea9a95… | ✅ verified | `test/logs/2026-12-04/drawbridge-gas-settings.log` |
 
 ## Contracts
 

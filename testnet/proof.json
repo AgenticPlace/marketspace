@@ -926,6 +926,16 @@
     "to": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80"
    },
    "evidence": "test/logs/2026-12-04/bloxchain-base-mint.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xdcebef03214063677b9b146856666c045dc3d292ffb426eeb9978d722c258354",
+   "what": "Drawbridge Base: setEnforcedOptions(40285, TRANSIT) raised from 1,000,000 to 1,400,000 lzReceive gas (a Base -> Hedera delivery used 1,099,793); owner agent-8004 on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39"
+   },
+   "evidence": "test/logs/2026-12-04/drawbridge-gas-settings.log"
   }
  ],
  "contracts": [

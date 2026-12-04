@@ -65,3 +65,22 @@ export async function fetchCost(rpcUrl, hash, evmToWire = 1n) {
   if (!receipt) return null;
   return costOf(receipt, tx, evmToWire);
 }
+
+/** Queue position by tip (gas settings, 2026-12-04). h = eth_feeHistory(10 blocks, [25, 50, 90]). Low traffic (blocks under
+ *  the EIP-1559 50 % target): the floor tip for every speed, since the next block has room. Busy: pct 0/1/2 = the 25th/50th/
+ *  90th percentile of recent tips (median across the blocks), times mul/4; clamped to [floor, ceil]. Never derived from
+ *  eth_maxPriorityFeePerGas, which on a quiet chain echoes our own last tip and compounds under a multiplier. */
+export function tierTip(h, pct, mul, floor = 1000000n, ceil = 500000000n, busyRatio = 0.5) {
+  const base = BigInt(h.baseFeePerGas[h.baseFeePerGas.length - 1]);
+  const ratios = (h.gasUsedRatio || []).map(Number), ratio = ratios.length ? ratios.reduce((a, b) => a + b, 0) / ratios.length : 0;
+  const busy = ratio >= busyRatio;
+  let tip = floor;
+  if (busy) {
+    const v = (h.reward || []).map((r) => BigInt(r[pct] || '0x0')).filter((x) => x > 0n).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    const p = v.length ? v[v.length >> 1] : 0n;
+    tip = ((p > floor ? p : floor) * mul) / 4n;
+  }
+  if (tip > ceil) tip = ceil;
+  return { base, tip, busy, ratio, maxFee: base * 2n + tip, eff: base + tip };
+}
+

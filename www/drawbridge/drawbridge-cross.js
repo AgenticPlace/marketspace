@@ -25,7 +25,7 @@ import {
   encodeAbiParameters, encodeFunctionData, decodeEventLog, keccak256, toHex, pad, BaseError, ContractFunctionRevertedError,
 } from 'https://esm.sh/viem@2.58.8';
 import { baseSepolia, hederaTestnet } from 'https://esm.sh/viem@2.58.8/chains';
-import { fetchCost, senderTotal, expectedToll } from './gascost.js'; // gas and cost of every hop, from receipts (2026-12-04)
+import { fetchCost, senderTotal, expectedToll, tierTip } from './gascost.js'; // gas and cost of every hop, from receipts (2026-12-04)
 
 // ---------------------------------------------------------------- config (bridge/drawbridge/config/testnet.json, agent/policy.json)
 // The Drawbridge sits at the same address on every chain (Create3d, same deployer and salt; Create3d is on Hedera testnet).
@@ -116,7 +116,7 @@ const priceStr = (k, p) => (k === 'hedera' ? `${num(p / 10n ** 10n)} tinybar` : 
 const usd = (x) => formatUnits(x, 6), pai = (x) => formatUnits(x, 18), nat = (x) => `${formatEther(x)} ${SRC.native}`; // wire units: 18 dp on both chains
 
 // ---------------------------------------------------------------- state
-const S = { track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [] };
+const S = { track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
 
 async function readChain() {
   const code = await pub.getCode({ address: SRC.draw }).catch(() => null);
@@ -187,11 +187,38 @@ const lzOptions = (gas) => `0x0003010011${'01'}${gas.toString(16).padStart(32, '
 const TROLL = '0x469c763A709082c775f0505F750b1A7591DC0d75'; // same address on every chain (Create3d)
 const nativeDropOption = (amount, receiver) => `01003102${amount.toString(16).padStart(32, '0')}${receiver.slice(2).toLowerCase().padStart(64, '0')}`;
 const PREPAY_RETURN = { hedera: true, base: false }; // by source chain
+// Gas settings (operator, 2026-12-04): Standard / Fast / Priority. What each buys, honestly:
+//  - queue position for the source transaction on Base, by its EIP-1559 tip, read from eth_feeHistory (last 10 blocks):
+//    LOW TRAFFIC (blocks under the 50 % target): every speed pays the minimum tip; the next block has room, so all go fast.
+//    BUSY: Standard bids the 25th percentile of recent tips, Fast 1.25 × the median, Priority 1.25 × the 90th percentile:
+//    Fast outbids Standard, Priority outbids both (and most of the queue). Percentiles over 10 blocks plus a hard ceiling,
+//    never the node's "suggested" tip: on a quiet chain that echoes our own last tip, and a multiplier on it compounds
+//    (seen on a fork, 2026-12-04: 4, 16, then 64 gwei). Hedera has a fixed gas price and consensus order: no tip there;
+//  - delivery-gas headroom on top of the bridge's enforced minimum (Base -> Hedera 1,400,000, Hedera -> Base 700,000;
+//    used 1,099,793 and 372,276). The executor charges for the gas requested; headroom keeps a delivery from running out
+//    of gas, which is the slow path (it waits for a manual retry).
+// LayerZero itself has no paid queue: after the source block, DVNs verify (about 6 s on these pathways) and the executor
+// delivers in order, whatever the bid. The Troll fee scales with the source gas price, so a bigger tip raises it too.
+const SPEEDS = {
+  standard: { label: 'Standard', pct: 0, mul: 4n, extraGas: 0n, note: 'busy: the 25th-percentile tip; the bridge\'s enforced delivery gas' },
+  fast: { label: 'Fast', pct: 1, mul: 5n, extraGas: 200000n, note: 'busy: 1.25 × the median tip, ahead of Standard; +200,000 delivery gas headroom' },
+  priority: { label: 'Priority', pct: 2, mul: 5n, extraGas: 600000n, note: 'busy: 1.25 × the 90th-percentile tip, ahead of Fast and Standard; +600,000 delivery gas headroom' },
+};
+const TIP_FLOOR = 1000000n, TIP_CEIL = 500000000n, BUSY_RATIO = 0.5; // 0.001 gwei, 0.5 gwei, the EIP-1559 target
+const speed = () => SPEEDS[S.speed] || SPEEDS.standard;
+const extraOptions = (extraGas) => (extraGas > 0n ? lzOptions(extraGas) : '0x0003'); // '0x0003' alone = the enforced options only
+async function feesFor(sp = speed()) { // wire units; Hedera: legacy fixed price
+  if (SRC.key !== 'base') { const gp = await pub.getGasPrice(); return { legacy: true, gasPrice: gp, maxFee: gp, eff: gp }; }
+  const h = await pub.request({ method: 'eth_feeHistory', params: ['0xa', 'latest', [25, 50, 90]] });
+  const t = tierTip(h, sp.pct, sp.mul, TIP_FLOOR, TIP_CEIL, BUSY_RATIO); // gascost.js: tested
+  S.traffic = { busy: t.busy, ratio: t.ratio };
+  return { legacy: false, ...t };
+}
 async function quote(dest, to, amtPai) {
   const peer = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'peers', args: [dest.eid] });
   const message = encodeAbiParameters([{ type: 'uint8' }, { type: 'bytes32' }, { type: 'address' }, { type: 'uint128' }, { type: 'uint64' }],
     [1, keccak256(toHex('quote')), to, amtPai, BigInt(Math.floor(Date.now() / 1000))]); // MSG_TRANSIT, same length as raise's
-  let options = lzOptions(CFG.lzReceiveGas), drop = null;
+  let options = extraOptions(speed().extraGas), drop = null;
   const far = farOf(dest.eid);
   if (PREPAY_RETURN[SRC.key] && far) { // the far moat's fare for answering us, in the far chain's own unit (wei on Base)
     const fare = await pubs[far.key].readContract({ address: far.draw, abi: ABI, functionName: 'ackFee', args: [SRC_EID[SRC.key]] }).catch(() => 0n);
@@ -203,11 +230,12 @@ async function quote(dest, to, amtPai) {
   const combined = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'combineOptions', args: [dest.eid, 1, options] }).catch(() => options);
   const fee = await pub.readContract({ address: SRC.endpoint, abi: ABI, functionName: 'quote', args: [{ dstEid: dest.eid, receiver: peer, message, options: combined, payInLzToken: false }, SRC.draw] });
   const lzFee = fee.nativeFee * SRC.toWire;
-  const gasPrice = await pub.getGasPrice(); // wire units (weibars on Hedera), so the toll below is already in wire units
+  const fees = await feesFor(); // wire units (weibars on Hedera), so the toll below is already in wire units
+  const gasPrice = fees.eff;
   let gas = 750000n; // raise measured 623k–725k on the mocks (test/logs/2026-12-03/hedera-docs-review.log)
   if (S.paiBal >= amtPai) gas = await pub.estimateGas({ account: S.me, to: SRC.draw, value: lzFee * 3n + gasPrice * 2000000n, gasPrice, data: encodeRaise(dest.eid, to, amtPai, options) }).catch(() => gas);
-  const toll = (gas + 42000n) * gasPrice * PHI_PAD;
-  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice, tollExpected: expectedToll(gas, gasPrice), drop };
+  const toll = (gas + 42000n) * fees.maxFee * PHI_PAD; // budget at the max fee: tx.gasprice can't exceed it
+  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice, tollExpected: expectedToll(gas, gasPrice), drop, fees, speed: S.speed || 'standard' };
 }
 const encodeRaise = (eid, to, amt, options) => encodeFunctionData({ abi: ABI, functionName: 'raise', args: [eid, to, amt, options] });
 
@@ -244,9 +272,10 @@ async function send(label, address, functionName, args, value = 0n, onHash = nul
   try {
     // estimate AT the live gas price (a default estimate runs at price 0, where the Troll's toll and its RoyalT transfer
     // vanish, so raise() would run out of gas in Troll.collect); +30% and +50,000, as agent/src/bridge.ts bridgeGas
-    const gasPrice = await pub.getGasPrice();
-    const est = await pub.estimateGas({ account: S.me, to: address, data: encodeFunctionData({ abi: ABI, functionName, args }), value, gasPrice });
+    const fees = await feesFor();
+    const est = await pub.estimateGas({ account: S.me, to: address, data: encodeFunctionData({ abi: ABI, functionName, args }), value, gasPrice: fees.eff });
     request.gas = (est * 13n) / 10n + 50000n;
+    if (!fees.legacy) { delete request.gasPrice; request.maxFeePerGas = fees.maxFee; request.maxPriorityFeePerGas = fees.tip; } // the gas setting's tip
     const hash = await wallet.writeContract(request);
     if (onHash) onHash(hash);
     log(`${label} sent, waiting`, '', txLink(hash));
@@ -530,13 +559,23 @@ function swapButton() {
 }
 // gas measured on the live crossing (test/logs/2026-12-04/drawbridge-crossing-costs.log); raise's gas is estimated live
 const GAS_TYPICAL = { approve: 55437n, deposit: 121425n };
+function speedPicker() {
+  const cur = S.speed || 'standard';
+  return el('div', { class: 'speed' }, el('span', { class: 'muted small' }, 'Gas '),
+    Object.entries(SPEEDS).map(([k, v]) => el('button', { class: k === cur ? 'primary' : '', title: v.note, 'aria-pressed': String(k === cur),
+      on: { click: () => { S.speed = k; try { localStorage.setItem('drawbridge.speed', k); } catch {} drawSwapFoot(); requote(); } } }, v.label)),
+    el('div', { class: 'muted small' }, (SRC.key === 'hedera' ? 'Hedera has one fixed gas price and processes in order: the setting changes delivery gas headroom only. '
+      : S.traffic ? (S.traffic.busy ? `Busy (blocks ${Math.round(S.traffic.ratio * 100)} % full): ${SPEEDS[cur].note}. ` : `Low traffic (blocks ${Math.round(S.traffic.ratio * 100)} % full): every speed goes in the next block at the minimum tip. ${cur === 'standard' ? '' : `${SPEEDS[cur].label} still adds delivery gas headroom. `}`) : '')
+      + 'LayerZero has no paid queue: verification and delivery run in order after your block.'));
+}
 function costEstimate(q) {
   const need = swapAmt() > 0n ? swapAmt() * SCALE : 0n;
   const pre = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? ['deposit'] : ['approve', 'deposit']) : [];
   const gas = pre.reduce((a, k) => a + GAS_TYPICAL[k], 0n) + q.gas;
   const gasCost = gas * q.gasPrice, total = gasCost + q.lzFee + q.tollExpected;
-  return [el('dt', {}, 'Estimated cost'), el('dd', {}, el('b', {}, `≈ ${natShort(total)}`),
-    el('div', { class: 'muted small' }, `gas ≈ ${num(gas)} (${[...pre, 'raise'].join(' + ')}) × ${priceStr(SRC.key, q.gasPrice)} = ${natShort(gasCost)}`
+  const tipNote = q.fees && !q.fees.legacy ? ` (base ${priceStr(SRC.key, q.fees.base)} + tip ${priceStr(SRC.key, q.fees.tip)})` : '';
+  return [el('dt', {}, 'Estimated cost'), el('dd', {}, el('b', {}, `≈ ${natShort(total)}`), el('span', { class: 'muted' }, ` · ${SPEEDS[q.speed]?.label || 'Standard'}`),
+    el('div', { class: 'muted small' }, `gas ≈ ${num(gas)} (${[...pre, 'raise'].join(' + ')}) × ${priceStr(SRC.key, q.gasPrice)}${tipNote} = ${natShort(gasCost)}`
       + ` · LayerZero ${natShort(q.lzFee)} (delivers it and pays the destination's gas${q.drop ? `, and prepays the return trip: ${natOf(q.drop.chain, q.drop.amount)} dropped into the ${SOURCES[q.drop.chain].name} moat` : ''})`
       + ` · Troll fee ≈ ${natShort(q.tollExpected)} (1.1618… × (raise gas + 42,000) × gas price; mostly into the moat)`),
     el('div', { class: 'muted small' }, `The raise sends ≈ ${natShort(q.value)}; the unused part comes back in the same transaction.${SRC.key === 'base' ? ' Plus a tiny L1 data fee on Base.' : ''}`))];
@@ -547,7 +586,7 @@ function drawSwapFoot() {
   const dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
   const b = dest && S.lanes[dest.eid]?.bridge;
   if ($('xrecv')) $('xrecv').textContent = amt > 0n ? usd(amt) : '0';
-  f.replaceChildren(el('dl', { class: 'kv swapkv' },
+  f.replaceChildren(speedPicker(), el('dl', { class: 'kv swapkv' },
     b ? [el('dt', {}, 'Drawbridge'), el('dd', {}, el('b', { class: b.down ? 'ok' : 'bad' }, b.down ? 'DOWN' : 'UP'), b.down ? el('span', { class: 'muted' }, ` · return fares ${b.returnFaresHere > 10n ** 9n ? 'plenty' : String(b.returnFaresHere)} here, ${b.returnFaresFar === null ? 'n/a' : String(b.returnFaresFar)} there`) : ` ${b.reason}`)] : null,
     dest && S.lanes[dest.eid]?.canSend != null ? [el('dt', {}, 'Can cross now'), el('dd', {}, `${pai(S.lanes[dest.eid].canSend)} PAI (daily limit)`)] : null,
     [el('dt', {}, 'Rate'), el('dd', {}, `1 ${SRC.usdc ? 'USDC' : SRC.asset} = 1 ${dest ? dest.asset : ''} = 1 PAI = 1 USDC`)],
