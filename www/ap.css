@@ -225,3 +225,24 @@ ol.steps li.ok{opacity:.85}
 .duty h3{margin:0 0 .25rem}.duty .who{font-size:.84rem;color:var(--mute)}
 .duty .row{margin-top:.5rem}
 .duty output{display:block;font-size:.88rem;margin-top:.4rem}
+
+/* ---- the bridge as one column: the card, then what you may open ---- */
+.bridge.solo{grid-template-columns:minmax(0,480px);justify-content:center;gap:.7rem;margin:1.4rem 0 2.5rem}
+.bridge.solo h1{margin:0 0 .2rem .3rem;font-size:1.7rem}
+.bridge.solo>details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m,12px);padding:.15rem .9rem}
+.bridge.solo>details>summary{cursor:pointer;padding:.55rem 0;font-weight:600}
+.bridge.solo>details>div{padding:.2rem 0 .8rem}
+.bridge-links{margin:0 .3rem}
+.conn{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.35rem .5rem .45rem;font-size:.92rem;min-height:2rem}
+.conn .link{margin-left:auto}
+.dot{width:.62rem;height:.62rem;border-radius:50%;flex:none;border:2px solid var(--mute)}
+.dot.on{background:var(--ok);border-color:var(--ok)}
+.costbox{border:1px solid var(--line);border-radius:var(--r-s);padding:.55rem .7rem;margin:.2rem 0}
+.costbox dl.kv{margin:0 0 .35rem;grid-template-columns:minmax(0,1fr) max-content;gap:.2rem 1rem}
+.costbox dd{text-align:right;font-variant-numeric:tabular-nums}
+.costbox .total{font-weight:700;border-top:1px solid var(--line);padding-top:.3rem;margin-top:.15rem}
+.land.simple{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;gap:1rem;padding:2.5rem 0 1rem}
+.land.simple p{margin-left:auto;margin-right:auto}
+.land.simple .scene{max-width:440px}
+.land.simple .gate-state{justify-content:center}
+.quiet-links{text-align:center;margin:1.2rem 0 2.5rem;color:var(--mute)}

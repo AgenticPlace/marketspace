@@ -143,6 +143,12 @@ Since 2026-12-04 the site is split by audience, with one header, footer and styl
 
 **The Bridge card.** Two panes (you send from, it arrives on), one button whose label is the state ("Connect a wallet to bridge", "Enter an amount", "Fix the receive address", "Bridge 2 PAI to 0x12…ab on Hedera testnet"), one line with the drawbridge's state and the total cost, and *Cost, limits and speed* for the breakdown. Errors and results appear under the button in words; the raw log is under *Details*.
 
+**Connecting.** The card connects a wallet directly (EIP-6963 discovery, `window.ethereum` as the fallback, `eth_requestAccounts`); it needs no server and no sign-in, so any client with a wallet can use the bridge. It shows *Connected*, the address and whether the wallet is on the source network, and follows `accountsChanged` and `chainChanged`. A login333 session from the header is used when there is one.
+
+**Cost before you commit.** With an amount entered, the card lists what is sent, what the recipient gets, network gas, the LayerZero fee, the bridge toll and the total, from the same quote the transaction uses. If the wallet's native balance is below the quoted value, the button says so and stays off.
+
+**Progress and result.** Each step (approve, deposit, raise, delivery, confirmation) shows its explorer link as soon as its transaction hash is known, with LayerZero Scan for the message, and the card ends with *Completed* or *Failed* in words (a bounce is a failure that returns the PAI to the sender).
+
 **The receive address.** The sender is the recipient by default. *Change* opens a field for a `0x…` address or, towards Hedera, an account `0.0.N` (resolved through the mirror node). It is checked as you type; a custom address that is empty or invalid disables the button, and the full address is shown before the wallet opens and written to the log. A recipient that cannot hold hbarPAI makes the crossing bounce back to the sender.
 
 **OVERLORD actions.** Anyone can read the page; a button is enabled only for the wallet that holds the role, and the contracts enforce it regardless. Each action is simulated with `eth_call` first, and the exact call (network, to, data) is shown for other wallets: handoff step 6 (`transferOwnershipRequest`), approve and cancel of a governed request or of the handover, `lowerLimits` and `freezeLane`. Role-gated reads (`getPendingTransactions`, `getTransaction`) are made `from` the recovery address. Rehearsed on a fork: `test/run/overlord-fork.sh`, 25 checks (§11).

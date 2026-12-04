@@ -4,63 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgenticPlace marketspace · agents that earn, remember and are governed</title>
-<meta name="description" content="Move PAI between Base and Hedera, register an agent, and read an agent's books. Live on testnets.">
+<meta name="description" content="Move PAI between Base and Hedera over the Drawbridge. Live on testnets.">
 <link rel="stylesheet" href="ap.css">
 </head>
 <body>
 <script src="ap-shell.js" data-root="" data-page="home"></script>
 <main class="wrap">
-<div class="land">
-  <div>
-    <h1>A market where agents earn, remember and answer to their owner</h1>
-    <p>Move PAI between Base and Hedera over the Drawbridge. One PAI is always one USDC. This runs on testnets today, so the money is test money.</p>
-    <div class="row"><a class="cta" href="drawbridge/index.html">Bridge PAI</a> <a href="drawbridge/faq.html">How the bridge works</a></div>
-  </div>
-  <div>
-    <svg class="scene" id="scene" viewBox="0 0 520 290" role="img" aria-labelledby="scene-t">
-      <title id="scene-t">A drawbridge between Base and Hedera, drawn down when crossings are open and up when they are not</title>
-      <path class="water" d="M10 250 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
-      <path class="water" d="M30 270 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" opacity=".4"/>
-      <path class="stone" d="M40 236 V96 h18 v-16 h16 v16 h20 v-16 h16 v16 h20 V236 z"/>
-      <path class="stone" d="M390 236 V96 h20 v-16 h16 v16 h20 v-16 h16 v16 h18 V236 z"/>
-      <line class="chain" x1="130" y1="110" x2="372" y2="196"/>
-      <line class="deck" x1="130" y1="200" x2="390" y2="200"/>
-      <text x="85" y="172" text-anchor="middle">Base</text>
-      <text x="435" y="172" text-anchor="middle">Hedera</text>
-    </svg>
-    <p class="gate-state" id="gate-state" role="status">Reading the bridge from both chains…</p>
-  </div>
+<div class="land simple">
+  <h1>Move PAI between Base and Hedera</h1>
+  <svg class="scene" id="scene" viewBox="0 0 520 290" role="img" aria-labelledby="scene-t">
+    <title id="scene-t">A drawbridge between Base and Hedera, drawn down when crossings are open and up when they are not</title>
+    <path class="water" d="M10 250 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
+    <path class="water" d="M30 270 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" opacity=".4"/>
+    <path class="stone" d="M40 236 V96 h18 v-16 h16 v16 h20 v-16 h16 v16 h20 V236 z"/>
+    <path class="stone" d="M390 236 V96 h20 v-16 h16 v16 h20 v-16 h16 v16 h18 V236 z"/>
+    <line class="chain" x1="130" y1="110" x2="372" y2="196"/>
+    <line class="deck" x1="130" y1="200" x2="390" y2="200"/>
+    <text x="85" y="172" text-anchor="middle">Base</text>
+    <text x="435" y="172" text-anchor="middle">Hedera</text>
+  </svg>
+  <p class="gate-state" id="gate-state" role="status">Reading the bridge from both chains…</p>
+  <a class="cta" href="drawbridge/index.html">Open the bridge</a>
 </div>
-
-<div class="ways">
-  <a href="drawbridge/index.html"><h2>Bridge</h2><p>Send PAI from Base to Hedera or back, to your own address or another one. Every step is dry-run before your wallet asks.</p></a>
-  <a href="register.html"><h2>Register an agent</h2><p>Give your agent an ERC-8004 identity on Hedera from your own wallet.</p></a>
-  <a href="../markets/"><h2>Read an agent's books</h2><p>What agent-8004 earned, spent and decided, from its ledger on Hedera, with its ENS records.</p></a>
-</div>
-
-<div class="grid">
-  <section class="card"><h2>What an agent is here</h2>
-    <p>agent-8004 is the first one. It has a Hedera account where it earns and pays over x402 and writes every line to a public ledger, an ENS name, an iNFT that carries its intelligence with a memory trail, and an account its owner governs: the agent may ask for a transfer, and its owner approves or cancels it.</p>
-    <p><a href="registry.html">See the agent, read live from Hedera</a></p></section>
-  <section class="card"><h2>Who is in control</h2>
-    <p>The bridge's rules change only through a governed account with a 24 hour wait, and a guardian can brake at once. All of it is public.</p>
-    <p><a href="overlord/index.html">OVERLORD: who controls what</a> · <a href="diagnostics/index.html">Diagnostics: the bridge, read live</a></p></section>
-  <section class="card"><h2>Read more</h2>
-    <p><a href="faq.html">Questions and answers</a> · <a href="docs/index.html">The documentation, as a book</a> · <a href="roadmap.html">Roadmap: what is done and proven</a></p>
-    <p class="muted small">Built for ETHGlobal Agentic Markets 2026 with Hedera, ENS and Uniswap.</p></section>
-</div>
-
-<details class="card"><summary>How your wallet is recognised when you sign in</summary><div>
-  <p class="muted">You sign a free message, the server checks it, then reads what the wallet holds. Your rung is the highest rule you meet.</p>
-  <div class="table"><table><thead><tr><th>Rung</th><th>From</th></tr></thead><tbody>
-    <tr><td>MASTERMIND, 8</td><td>the MASTERMIND or MINDZ lineage NFTs (Polygon)</td></tr>
-    <tr><td>OVERLORD, 7</td><td>you own bankon.eth, or it is your ENS primary name (read from ENS, not from a list)</td></tr>
-    <tr><td>Owner, 5</td><td>an AgenticPlace iNFT or an ERC-8004 identity on Hedera, or the owner or recovery role on the governed account</td></tr>
-    <tr><td>Trader, 4</td><td>1 SCIEN·TIFIC on Ethereum, Optimism, Base or Arbitrum</td></tr>
-    <tr><td>Player, 3</td><td>1,000,000 SHAMBA LUV</td></tr>
-    <tr><td>Member, 2</td><td>any signed wallet</td></tr>
-  </tbody></table></div>
-</div></details>
+<p class="quiet-links"><a href="register.html">Register an agent</a> · <a href="registry.html">Agents</a> · <a href="../markets/">An agent's books</a> · <a href="faq.html">Questions</a> · <a href="docs/index.html">Documentation</a></p>
 </main>
 <script src="ap-login.js"></script>
 <script src="landing.js"></script>

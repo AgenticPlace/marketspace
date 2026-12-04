@@ -8,27 +8,17 @@
 </head>
 <body>
 <script src="../ap-shell.js" data-root="../" data-page="bridge"></script>
-<header class="top"><div class="wrap">
-  <h1>Drawbridge</h1>
-  <p class="sub">Move PAI between Base and Hedera. One PAI is always one USDC: you can turn it back into USDC on Base at any time. This is on testnets, so the money is test money.</p>
-</div></header>
 <main class="wrap">
-<div class="bridge">
-  <div>
-    <div id="swap"><p class="muted">Loading the bridge…</p></div>
-    <p class="muted small" style="max-width:480px;margin:.8rem .3rem 0">
-      Every step is checked with a dry run before your wallet asks. If the other side cannot accept a crossing, it bounces and your PAI comes back.
-      <a href="faq.html">How it works</a> · <a href="../diagnostics/index.html">Bridge status</a>
-    </p>
-  </div>
-  <div class="aside">
-    <section><h2>Your account</h2><div id="mine" class="muted">Loading…</div></section>
-    <section><h2>Find a crossing</h2>
-      <div class="form"><input id="xlookup" placeholder="Crossing id: 0x and 64 characters" aria-label="Crossing id" style="flex:1;min-width:14rem"> <button id="xlookupBtn">Look up</button></div>
-      <div id="xlookupOut" class="muted small" style="margin-top:.6rem">An open crossing shows its sender, recipient, amount and age. A finished one has no record left: it is deleted when it closes. After 30 days an open crossing can be reclaimed here.</div>
-    </section>
-    <details><summary>Details: everything this page did</summary><div><div id="xlog" class="mono"></div></div></details>
-  </div>
+<div class="bridge solo">
+  <h1>Drawbridge</h1>
+  <div id="swap"><p class="muted">Loading the bridge…</p></div>
+  <p class="muted small bridge-links"><a href="faq.html">How it works</a> · <a href="../diagnostics/index.html">Bridge status</a> · Testnet: test money only</p>
+  <details><summary>Your balances and recent crossings</summary><div id="mine" class="muted">Loading…</div></details>
+  <details><summary>Find a crossing</summary><div>
+    <div class="form"><input id="xlookup" placeholder="Crossing id: 0x and 64 characters" aria-label="Crossing id" style="flex:1;min-width:12rem"> <button id="xlookupBtn">Look up</button></div>
+    <div id="xlookupOut" class="muted small" style="margin-top:.6rem"></div>
+  </div></details>
+  <details><summary>Details: everything this page did</summary><div><div id="xlog" class="mono"></div></div></details>
 </div>
 </main>
 <script src="../ap-login.js"></script>

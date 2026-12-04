@@ -120,6 +120,19 @@
 <details><summary>How do people sign in?</summary><div>
 <p>With <strong>login333</strong>, the operator's own wallet login, skinned as AgenticPlace's CONNECT button. The server writes the message, each sign-in code works once and expires in 10 minutes, and the session is a signed token naming the account (CAIP-10, e.g. <code>hedera:testnet:0.0.11711769</code>). After sign-in, AgenticPlace reads what the wallet holds, live, and shows its rung on the site's ladder: bankon.eth from ENS, SCIEN·TIFIC and LUV, the iNFT, ERC-8004 and THOT on Hedera, the governed account's roles. Ways in: browser wallets (EIP-6963); <em>any wallet or tool</em> (copy the message, sign it anywhere, paste the signature); on phones, links that reopen the page inside MetaMask, Trust or Rainbow. Sources: <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/login333.ts" rel="noopener" target="_blank">login333.ts</a>, <a href="ap-login.js">ap-login.js</a>.</p>
 </div></details>
+<details><summary>What is my rung, and how is it decided?</summary><div>
+<p>After you sign in, the server reads what the wallet holds. Your rung is the highest rule you meet. The bridge itself needs no sign-in and no rung: connecting a wallet is enough.</p>
+<table><thead><tr><th>Rung</th><th>From</th></tr></thead><tbody>
+<tr><td>MASTERMIND, 8</td><td>the MASTERMIND or MINDZ lineage NFTs (Polygon)</td></tr>
+<tr><td>OVERLORD, 7</td><td>you own bankon.eth, or it is your ENS primary name (read from ENS, not from a list)</td></tr>
+<tr><td>Owner, 5</td><td>an AgenticPlace iNFT or an ERC-8004 identity on Hedera, or the owner or recovery role on the governed account</td></tr>
+<tr><td>Trader, 4</td><td>1 SCIEN·TIFIC on Ethereum, Optimism, Base or Arbitrum</td></tr>
+<tr><td>Player, 3</td><td>1,000,000 SHAMBA LUV</td></tr>
+<tr><td>Member, 2</td><td>any signed wallet</td></tr>
+</tbody></table></div></details>
+<details><summary>What is an agent here, and who controls the bridge?</summary><div>
+<p>agent-8004 is the first agent. It has a Hedera account where it earns and pays over x402 and writes every line to a public ledger, an ENS name, an iNFT that carries its intelligence with a memory trail, and an account its owner governs: the agent may ask for a transfer, and its owner approves or cancels it. <a href="registry.html">See the agent, read live from Hedera</a>.</p>
+<p>The bridge's rules change only through a governed account with a 24 hour wait, and a guardian can brake at once. All of it is public: <a href="overlord/index.html">OVERLORD</a> shows who controls what, and <a href="diagnostics/index.html">Diagnostics</a> shows the bridge read live.</p></div></details>
 <details><summary>Why in-house, and not Reown, RainbowKit or Scaffold-ETH?</summary><div>
 <p>Reown (WalletConnect) is free to 500 monthly users, then $89–$350 a month, and its licence requires Reown's servers. RainbowKit and Scaffold-ETH 2 both require a WalletConnect project ID (Scaffold-ETH ships a shared one), need React, let the browser write the sign-in message, and have nothing for native Hedera accounts. So the team took their ideas (wallet lists, mobile deep links, "no wallet" guidance) and kept login333. WalletConnect appears only if a project ID is ever set. The reviews are in the operator's local drafts.</p>
 </div></details>

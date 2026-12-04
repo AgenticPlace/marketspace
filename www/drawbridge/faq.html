@@ -49,6 +49,13 @@
 <p>hbarPAI has 6 decimals, so every amount must be a whole multiple of 0.000001 PAI. The page rounds for you; the contracts refuse anything finer (<code>DB/dust</code>) rather than lose a fraction.</p></div></details>
 
 <h2 id="using">Using it</h2>
+<details open><summary>What happens when I use the bridge, step by step?</summary><div>
+<ol><li><b>Connect.</b> Press <i>Connect wallet</i> on the card. Your wallet asks you to share your address; nothing is signed and nothing is spent. The card then shows <i>Connected</i>, your address and the network. No account or sign-in is needed.</li>
+<li><b>See the cost.</b> Enter an amount. Before you commit, the card lists what you send, what the recipient gets, the network gas, the LayerZero delivery fee, the bridge toll and the total. One PAI is always one USDC, and you can turn PAI back into USDC on Base at any time.</li>
+<li><b>Send.</b> Press the button. Every step is checked with a dry run before your wallet asks, so a refusal costs nothing.</li>
+<li><b>Watch.</b> While it is in progress, each transaction appears with a link to the block explorer as soon as it is sent, and the message is linked on LayerZero Scan.</li>
+<li><b>Result.</b> The card ends with <i>Completed</i> or <i>Failed</i>, in words. If the other side cannot accept a crossing, it bounces and your PAI comes back to you.</li></ol>
+<p>An open crossing can be looked up by its id under <i>Find a crossing</i>: it shows the sender, recipient, amount and age. A finished one has no record left; it is deleted when it closes. After 30 days an open crossing can be reclaimed there. This runs on testnets, so the money is test money.</p></div></details>
 <details><summary>How do I cross from Base to Hedera?</summary><div>
 <ol><li>Open the <a href="index.html">Drawbridge</a> and sign in with your wallet (signing in is free; nothing is sent on chain).</li>
 <li>Pick Hedera as the destination and enter an amount. If you hold USDC rather than PAI, the page deposits only the PAI you're missing (asking to approve USDC first, only if needed).</li>
