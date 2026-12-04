@@ -4,6 +4,7 @@
 //   LOGIN333_URI      the URI line                                                          default https://<domain>
 //   LOGIN333_SECRET   HMAC key for sessions; unset = random, sessions end at restart
 //   LOGIN333_ORIGINS  comma-separated pages allowed to call cross-origin                  default the site + localhost:8090
+//   LOGIN333_CHAINS   the chain rows signed in on                                         default agent/login333-chains.json
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,10 +15,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 export function loginFromEnv(env: NodeJS.ProcessEnv = process.env) {
     const cfg = JSON.parse(readFileSync(env.RECOGNITION_FILE ?? join(HERE, "..", "recognition.json"), "utf8")) as RecognitionConfig;
-    const signIn: ChainRow[] = [1, 11155111, 296, 8453, 84532].flatMap((id) => {
-        const c = cfg.chains[String(id)] ?? (id === 84532 ? { name: "Base Sepolia", rpc: "https://sepolia.base.org" } : undefined);
-        return c ? [{ id, name: c.name, rpc: c.rpc }] : [];
-    });
+    // the chains AgenticPlace services (login333-chains.json); LOGIN333_CHAINS points elsewhere
+    const signIn = (JSON.parse(readFileSync(env.LOGIN333_CHAINS ?? join(HERE, "..", "login333-chains.json"), "utf8")) as { chains: ChainRow[] }).chains;
     const domain = env.LOGIN333_DOMAIN ?? "agenticplace.pythai.net";
     const login = createLogin333({
         domain, uri: env.LOGIN333_URI, secret: env.LOGIN333_SECRET, chains: signIn,

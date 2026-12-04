@@ -12,7 +12,7 @@ const B = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a7
 let clock = Date.parse("2026-12-03T12:00:00Z");
 const L = createLogin333({
     domain: "agenticplace.pythai.net", secret: "test-secret", now: () => clock,
-    chains: [{ id: 11155111, name: "Sepolia", rpc: "http://127.0.0.1:9" }], origins: ["https://agenticplace.pythai.net"],
+    chains: [{ id: "eip155:11155111", name: "Sepolia", module: "evm", rpc: "http://127.0.0.1:9" }], origins: ["https://agenticplace.pythai.net"],
     recognize: async (a) => ({ address: a, recognized: [{ id: "probe" }] }),
 });
 const req = (path: string, init?: RequestInit) => L.app.request(path, init);

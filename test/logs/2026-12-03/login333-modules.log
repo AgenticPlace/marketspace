@@ -1,0 +1,18 @@
+2026-12-03 login333 chain modules (operator: in-house over Reown; sign in only on the chains we service; expand login333 with modules)
+design: login333's family design (~/login333 server/core.mjs:25-60, server/families/*.mjs) restored in agent/src/login333.ts; modules in agent/src/login333-modules/ (evm, hedera); chain rows in agent/login333-chains.json (CAIP-2)
+RTFM for hedera: hedera-wallet-connect src/lib/shared/utils.ts:206-241 (prefix "\x19Hedera Signed Message:\n"+len+msg, base64 SignatureMap); hiero-sdk-js packages/cryptography/src/primitive/ecdsa.js:99-108 (secp256k1 over keccak256, 64-byte r||s); mirror node /api/v1/accounts/{id} key._type, key.key, evm_address
+
+unit (npx tsx --test test/login333.test.ts test/login333-hedera.test.ts test/recognition.test.ts): 14 pass, 0 fail
+  hedera: message names the account and hedera:testnet; ED25519 SignatureMap over the prefixed text; ED25519 bare over plain text; ECDSA SignatureMap and bare forms, holdings read for the EVM alias; refused: other key, key-list account, pair for another key, unknown account
+whole agent suite: 82 tests, 79 pass, 0 fail, 3 skipped; tsc clean
+
+live (real mirror node, agent-8004 key from the vault via with-password.sh, nothing sent on chain):
+  agenticplace.pythai.net wants you to sign in with your Hedera account: | 0.0.11711769 | Chain ID: hedera:testnet
+  -> hedera:testnet:0.0.11711769 mode ecdsa-hedera-prefixed evm 0x80040c8c06b886654bcc48fff648514b7a2dc9f0 rung Owner via [inft, erc8004, governed-owner]
+  -> eip155:296:0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 mode eoa rung Owner via [inft, erc8004, governed-owner]
+  chains: eip155:1 eip155:11155111 eip155:8453 eip155:84532 eip155:296 hedera:testnet eip155:1301 eip155:16602
+
+Chrome (127.0.0.1:8090/registry.html, login-server on 8333 with a throwaway secret):
+  CONNECT -> "Any wallet or tool" -> chain list = the 8 rows -> hedera:testnet, 0.0.11711769 -> server-written message shown
+  signed outside the page (cast wallet sign --no-hash over keccak of the prefixed text) and pasted -> signed in: "0.0.11…1769 Owner · 5",
+  page lists iNFT, ERC-8004 identity, governed-account owner; no console errors; signed out, servers stopped, scratch files removed

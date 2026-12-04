@@ -6,8 +6,12 @@
  * (agent/recognition.json: bankon.eth from ENS, SCIEN·TIFIC and LUV grants, the iNFT / ERC-8004 / THOT on Hedera,
  * the governed account's roles, the MASTERMIND lineage) on AgenticPlace's ladder (privilege-tiers.json).
  *
- * Zero dependencies. Browser wallets are found through EIP-6963. WalletConnect is optional: its module is fetched
- * from esm.sh only when picked, and needs a Reown project ID (<meta name="walletconnect-project-id">).
+ * Zero dependencies, in-house. Ways in, all ending in the same server-written message:
+ *   - browser wallets, found through EIP-6963 (personal_sign);
+ *   - "any wallet or tool": pick one of the chains AgenticPlace services (GET /chains: EVM chains, and native Hedera
+ *     accounts 0.0.N), copy the message, sign it anywhere (a wallet's Sign Message screen, a hardware wallet, Parsec,
+ *     cast), paste the signature. The server's module checks it (agent/src/login333-modules/);
+ *   - WalletConnect only if a Reown project ID is set (<meta name="walletconnect-project-id">); hidden otherwise.
  *
  *   <meta name="login333" content="https://…/login333">   the server; default: same-origin /login333, or
  *                                                          http://127.0.0.1:8333/login333 when the page is local
@@ -64,7 +68,7 @@
       var id = parseInt(hex, 16);
       // the message names the wallet's chain when login333 knows it; Ethereum otherwise (EOA signatures are chain-free)
       return api('/health').then(function (h) {
-        var known = h.chains.map(function (c) { return Number(c.id.split(':')[1]); });
+        var known = h.chains.filter(function (c) { return c.module === 'evm'; }).map(function (c) { return Number(c.id.split(':')[1]); });
         return api('/challenge?chain=' + (known.indexOf(id) >= 0 ? id : 1) + '&address=' + address);
       });
     }).then(function (ch) {
@@ -72,16 +76,68 @@
       return p.request({ method: 'personal_sign', params: [hexUtf8(ch.message), ch.address] }).then(function (sig) {
         return api('/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nonce: ch.nonce, signature: sig }) });
       });
-    }).then(function (v) {
-      provider = p; attach(p);
-      var rec = v.recognition || {};
-      current = { address: v.address, token: v.token, exp: v.exp, via: via, rung: rec.rung || null, recognized: rec.recognized || [], errors: rec.errors || [] };
-      save(current); status(''); emit();
-      return current;
-    }).catch(function (e) {
+    }).then(function (v) { return finish(v, via, p); }).catch(function (e) {
       status(e && e.code === 4001 ? 'you declined in the wallet' : ('sign-in failed: ' + (e && e.message || e)), true);
       throw e;
     });
+  }
+  function finish(v, via, p) {
+    provider = p || null; if (p) attach(p);
+    var rec = v.recognition || {};
+    current = { address: v.address, chain: v.chain, evm: v.evm || null, token: v.token, exp: v.exp, via: via, rung: rec.rung || null, recognized: rec.recognized || [], errors: rec.errors || [] };
+    save(current); manual = null; status(''); emit();
+    return current;
+  }
+  // ---- any wallet or tool: the same message, signed wherever the user likes, pasted back
+  var manual = null; // null | { step: 'pick' | 'sign', chains, chain, address, ch }
+  function manualOpen() {
+    manual = { step: 'pick', chains: [], chain: '', address: '' }; status('');
+    api('/chains').then(function (c) { manual.chains = c; manual.chain = (c.find(function (x) { return x.id === 'eip155:1'; }) || c[0] || {}).id; render(); })
+      .catch(function (e) { status('login333: ' + e.message, true); });
+  }
+  function manualChallenge() {
+    var a = ui.querySelector('#apl-addr'), c = ui.querySelector('#apl-chain');
+    manual.address = a ? a.value.trim() : ''; manual.chain = c ? c.value : manual.chain;
+    api('/challenge?chain=' + encodeURIComponent(manual.chain) + '&address=' + encodeURIComponent(manual.address))
+      .then(function (ch) { manual.ch = ch; manual.step = 'sign'; status(''); }).catch(function (e) { status(e.message, true); });
+  }
+  function manualVerify() {
+    var t = ui.querySelector('#apl-sig'), sig = t ? t.value.trim() : '';
+    if (!sig) { status('paste the signature first', true); return; }
+    status('checking…');
+    api('/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nonce: manual.ch.nonce, signature: sig }) })
+      .then(function (v) { finish(v, 'pasted signature', null); }).catch(function (e) { status(e.message, true); });
+  }
+  function manualPanel() {
+    var hed = function (id) { return /^hedera:/.test(id || ''); };
+    if (manual.step === 'pick') {
+      return [el('div', { class: 'm' }, 'Sign the login message with any wallet or tool, then paste the signature. Choose the chain and your account:'),
+        el('select', { id: 'apl-chain', class: 'in', on: { change: function (e) { manual.chain = e.target.value; render(); } } },
+          manual.chains.map(function (c) { return el('option', { value: c.id, selected: c.id === manual.chain ? 'selected' : null }, c.name + (c.testnet ? ' · testnet' : '')); })),
+        el('input', { id: 'apl-addr', class: 'in', value: manual.address, placeholder: hed(manual.chain) ? '0.0.12345 (Hedera account)' : '0x… address', autocomplete: 'off', spellcheck: 'false' }),
+        el('button', { on: { click: manualChallenge } }, 'Get the message to sign'),
+        el('button', { class: 'lk', on: { click: function () { manual = null; render(); } } }, '← back')];
+    }
+    var ch = manual.ch;
+    return [el('div', { class: 'm' }, 'Sign this exact text as ' + ch.address + ' on ' + ch.chain.name + '. It expires in 10 minutes and works once.'),
+      el('pre', { class: 'msg' }, ch.message),
+      el('button', { on: { click: function () { navigator.clipboard && navigator.clipboard.writeText(ch.message).then(function () { status('copied'); }, function () { status('copy it by hand', true); }); } } }, 'Copy the message'),
+      el('div', { class: 'm' }, hed(ch.chain.id)
+        ? 'Hedera: use your wallet\'s Sign Message (the result is a base64 signature map), or any tool that signs the text with the account\'s key (a 64-byte signature, hex or base64). ED25519 and ECDSA accounts both work.'
+        : 'EVM: personal_sign / "Sign message" in your wallet, or cast wallet sign. Smart-contract wallets (ERC-1271) work too.'),
+      el('textarea', { id: 'apl-sig', class: 'in', rows: '3', placeholder: 'paste the signature', spellcheck: 'false' }),
+      el('button', { class: 'go', on: { click: manualVerify } }, 'Sign in'),
+      el('button', { class: 'lk', on: { click: function () { manual.step = 'pick'; render(); } } }, '← start again')];
+  }
+  // ---- phones without an injected wallet: reopen this page inside a wallet's own browser, where EIP-6963 works.
+  // No relay, no project ID. Formats checked against each wallet's own source (drafts/rainbowkit.md §5):
+  // MetaMask app.link/dapp/<host/path>, Trust open_url (coin_id 60), Rainbow rainbow://dapp. Coinbase's is unverified, so absent.
+  function openInWallet() {
+    var here = location.href, bare = here.replace(/^https?:\/\//, ''), enc = encodeURIComponent(here);
+    if (/^(127\.|localhost|\[::1\])/.test(location.host)) return null; // a wallet's browser cannot reach this machine
+    var links = [['MetaMask', 'https://metamask.app.link/dapp/' + bare], ['Trust', 'https://link.trustwallet.com/open_url?coin_id=60&url=' + enc], ['Rainbow', 'rainbow://dapp?url=' + enc]];
+    return [el('div', { class: 'm' }, 'On a phone? Open this page in your wallet\'s browser:'),
+      el('div', { class: 'row3' }, links.map(function (l) { return el('a', { class: 'wl', href: l[1], rel: 'noopener' }, l[0]); }))];
   }
   function attach(p) {
     if (!p || !p.on || p.__aplogin) return; p.__aplogin = true;
@@ -121,11 +177,18 @@
     '.apl .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.45rem;font:600 12px "Fira Code",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--apg)}.apl .h span{color:var(--apt2);letter-spacing:0;text-transform:none;font-weight:400}' +
     '.apl .p button{font:inherit;display:flex;gap:.5rem;align-items:center;width:100%;margin:.28rem 0;padding:.5rem .7rem;border-radius:6px;border:1px solid var(--apb);background:var(--apbg);color:var(--apt);cursor:pointer}' +
     '.apl .p button:hover{border-color:var(--apg);box-shadow:inset 0 0 0 1px var(--apgd)}.apl img{width:20px;height:20px;border-radius:4px}.apl .m{color:var(--apt2);font-size:.8rem}.apl .e{color:var(--apr)}' +
-    '.apl .r{display:inline-block;padding:.05rem .5rem;border-radius:4px;border:1px solid var(--apg);color:var(--apg);background:var(--apgd);font:500 11px "Fira Code",monospace;margin-left:.4rem;letter-spacing:.05em}.apl ul{margin:.4rem 0;padding-left:1.1rem}.apl li{margin:.15rem 0}.apl li::marker{color:var(--apg)}';
+    '.apl .r{display:inline-block;padding:.05rem .5rem;border-radius:4px;border:1px solid var(--apg);color:var(--apg);background:var(--apgd);font:500 11px "Fira Code",monospace;margin-left:.4rem;letter-spacing:.05em}.apl ul{margin:.4rem 0;padding-left:1.1rem}.apl li{margin:.15rem 0}.apl li::marker{color:var(--apg)}' +
+    '.apl .in{display:block;width:100%;box-sizing:border-box;margin:.3rem 0;padding:.45rem .6rem;border-radius:6px;border:1px solid var(--apb);background:var(--apbg);color:var(--apt);font:12px "Fira Code",monospace}.apl .in:focus{outline:none;border-color:var(--apg)}' +
+    '.apl pre.msg{white-space:pre-wrap;word-break:break-all;max-height:11rem;overflow:auto;margin:.35rem 0;padding:.5rem;border:1px solid var(--apb);border-radius:6px;background:#06080c;color:#cfe9cf;font:11px/1.45 "Fira Code",monospace}' +
+    '.apl .p button.go{background:var(--apgd);border-color:var(--apg);color:var(--apg);justify-content:center;font-weight:600}.apl .p button.lk{border:0;background:none;color:var(--apt2);padding:.2rem 0;width:auto}' +
+    '.apl .row3{display:flex;gap:.35rem;margin:.25rem 0}.apl a.wl{flex:1;text-align:center;padding:.45rem;border:1px solid var(--apb);border-radius:6px;color:var(--apt);text-decoration:none;background:var(--apbg)}.apl a.wl:hover{border-color:var(--apg)}';
   var open = false, msg = '', msgBad = false;
   function status(t, bad) { msg = t; msgBad = !!bad; render(); }
   function render() {
     if (!ui) return;
+    var keep = ui.querySelector('#apl-addr'), keepSig = ui.querySelector('#apl-sig');
+    if (manual && keep) manual.address = keep.value;
+    var sigVal = keepSig ? keepSig.value : '';
     var btn = current
       ? el('button', { class: 'on', on: { click: function () { open = !open; render(); } }, title: current.address }, short(current.address), current.rung ? el('span', { class: 'r' }, current.rung.label + ' · ' + current.rung.rank) : null)
       : el('button', { on: { click: function () { open = !open; render(); } } }, 'Connect');
@@ -135,6 +198,7 @@
         var rec = (current.recognized || []);
         panel = el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'connected')),
           el('div', {}, el('b', {}, short(current.address)), current.rung ? el('span', { class: 'r' }, current.rung.label) : null),
+          current.chain ? el('div', { class: 'm' }, current.chain + (current.evm ? ' · EVM ' + short(current.evm) : '') + ' · ' + (current.via || '')) : null,
           el('div', { class: 'm' }, current.rung && current.rung.by ? current.rung.by : 'signed in'),
           rec.length ? el('ul', {}, rec.map(function (h) { return el('li', {}, h.label, el('span', { class: 'm' }, ' · ' + h.detail)); })) : el('div', { class: 'm' }, 'No holdings recognised: a signed wallet is a member.'),
           (current.errors || []).length ? el('div', { class: 'm' }, 'Unchecked (RPC did not answer): ' + current.errors.map(function (e) { return e.id; }).join(', ')) : null,
@@ -145,16 +209,20 @@
           var icon = typeof w.info.icon === 'string' && /^data:image\/(png|svg\+xml|webp|jpeg);/.test(w.info.icon) ? el('img', { src: w.info.icon, alt: '' }) : null;
           return el('button', { on: { click: function () { signIn(w.provider, w.info.name).catch(function () {}); } } }, icon, w.info.name);
         });
-        panel = el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'connect a wallet')),
+        var hasWC = /^[0-9a-f]{32}$/i.test(meta('walletconnect-project-id'));
+        panel = manual ? el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'any wallet or tool')), manualPanel()) : el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'connect a wallet')),
           el('div', { class: 'm' }, 'Sign a free message to prove the wallet is yours. AgenticPlace then reads what it holds, live, and shows your rung.'),
-          list.length ? list : el('div', { class: 'm' }, 'No browser wallet found.'),
-          el('button', { on: { click: walletConnect } }, 'WalletConnect (QR)'),
-          el('div', { class: 'm' }, 'EVM wallets today. login333 also verifies Bitcoin, Solana and Algorand signatures; those families are not on this server yet.'),
+          list.length ? list : el('div', { class: 'm' }, 'No browser wallet found in this browser.'),
+          list.length ? null : openInWallet(),
+          el('button', { on: { click: manualOpen } }, 'Any wallet or tool (copy, sign, paste) · EVM or Hedera 0.0.N'),
+          hasWC ? el('button', { on: { click: walletConnect } }, 'WalletConnect (QR)') : null,
+          el('div', { class: 'm' }, 'Signs in on the chains AgenticPlace services: Ethereum, Sepolia, Base, Hedera (EVM and native accounts), Unichain Sepolia, 0G. More chains are added as modules.'),
           el('div', { class: 'm' }, 'Server: ' + BASE));
       }
       if (msg) panel.append(el('div', { class: msgBad ? 'm e' : 'm' }, msg));
     }
     ui.replaceChildren(btn, panel || '');
+    var ns = ui.querySelector('#apl-sig'); if (ns && sigVal) ns.value = sigVal;
   }
   function mount(target) {
     ui = typeof target === 'string' ? document.getElementById(target) : target;

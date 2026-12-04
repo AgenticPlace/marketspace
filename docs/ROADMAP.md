@@ -251,6 +251,10 @@ Open:
 - [x] 🔒 Step 3: the governed account funded with 0.01 ETH by agent-8004 (C→OP, OK given 2026-12-03), [tx 0x66d4…7aa5](https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5), verified live
 - [x] 🔒 Step 2: the governed account minted by agent-8004 (C→OP, OK given 2026-12-03), [tx 0x75f7…709a](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a): `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, owner agent-8004, recovery bankon.eth, broadcaster K, timelock 24 h, verified live
 - [x] login333 sign-in on the agent server and as `agent/src/login-server.ts` (C, 2026-12-03): ported from BANKON's login333. The server writes the EIP-4361 message, nonces are single-use, sessions are HMAC tokens with a CAIP-10 subject, and smart-contract wallets are checked over RPC. 6 tests
+- [x] login333 chain modules, in-house (C, 2026-12-03, on the operator's direction: in-house over Reown, sign in only on the chains we service):
+  - `evm` and `hedera` modules; `agent/login333-chains.json` lists the 8 chains we service (Ethereum, Sepolia, Base, Base Sepolia, Hedera EVM 296, native Hedera, Unichain Sepolia, 0G Galileo).
+  - The widget gains a copy-sign-paste path and reopen-in-wallet links; WalletConnect shows only if a project ID is set.
+  - 5 new tests (82 total: 79 pass, 3 skipped); a live sign-in by agent-8004 on both modules; the page tested in Chrome.
 - [x] Holdings recognition `agent/recognition.json` + `src/recognition.ts` (C): 15 rows on AgenticPlace's ladder (privilege-tiers.json). bankon.eth comes from ENS (owner through the NameWrapper, or primary name), never from an address list; the other rows are SCIEN·TIFIC, LUV, the iNFT / ERC-8004 / THOT on Hedera, the governed account's roles, and the MASTERMIND lineage. Probed live; 3 tests
 - [x] Marketspace pages (C), tested in Chrome (`test/logs/2026-12-03/ui-login333.log`):
   - hub `www/index.html`;
