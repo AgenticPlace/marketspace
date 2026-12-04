@@ -74,7 +74,11 @@ After the handover the agent cannot change the rules. Anything outside the white
 
 **Signing:** EIP-712 typed data (domain "Bloxchain", version 1.1.0, verifyingContract = the account) through `signMetaTransactionWithWallet`. Or, from a keystore: `buildMetaTxTypedData`, then `cast wallet sign --data`, then `createSignedMetaTransactionWithSignature`. Never `signMessage`, whose EIP-191 prefix gives InvalidSignature.
 
-## Rehearsal (next, no OK needed)
+## Rehearsal: done, 61/61 (`npm run rehearse:fork`, log `test/logs/2026-12-03/bloxchain-fork.log`)
+
+Beyond the demos table, the rehearsal proves the headline claim. After the handover, the agent's attempts to approve or cancel its own S2 revert `NoPermission`, and its signed guard batch reverts `SignerNotAuthorized`. Afterwards the whitelist and S2 are unchanged. The meta-approve path is untested on the fork, because the owner is then the real bankon.eth, so **the real run settles S2 with bankon.eth's plain `approveTimeLockExecution`**.
+
+How the rehearsal is set up:
 - **Fork:** an anvil fork of Sepolia with `--gas-limit 200000000`.
 - **EIP-712 signers** for the owner and agent are anvil test keys standing in for agent-8004. Anvil can't sign for an impersonated address.
 - **Plain transactions** from the real bankon.eth and agent-8004 addresses are impersonated: the handover request, cancel, approve, and `grantSetterRoles` on the real resolver.

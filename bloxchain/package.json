@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "description": "agent-8004's governed treasury on Bloxchain Protocol (ParticleCS). Separate from agent/ (pnpm tree) on purpose.",
-  "scripts": {},
+  "scripts": {
+    "rehearse": "tsx rehearse.ts",
+    "rehearse:fork": "bash ../test/run/bloxchain-fork.sh"
+  },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",
     "@bloxchain/sdk": "2.0.2",

@@ -1,0 +1,75 @@
+# bloxchain fork rehearsal 2026-12-04T00:03:09Z
+# anvil: anvil 0.3.0 (70cd140 2025-01-09T00:22:40.852979953Z)
+# fork: Sepolia via publicnode, chain-id 11155111, gas-limit 200000000, port 8553
+# anvil pid 218425 up, fork block 12266128
+PASS fork chain id is 11155111 — 11155111
+     fork block 12266128  rpc http://127.0.0.1:8553
+PASS official Sepolia BasicFactory + 100M send gas — 0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8 100000000
+     cleared fork-only EIP-7702 code on stand-in 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955 (was 0xef0100ff0b…)
+PASS stand-in 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955 is a plain EOA on the fork — 0x
+     cleared fork-only EIP-7702 code on stand-in 0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f (was 0xef0100ff0b…)
+PASS stand-in 0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f is a plain EOA on the fork — 0x
+     stand-in agent-8004 (owner/agent signer) = 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955; relayer K = 0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f
+PASS step 1: agent-8004 -> K 0.05 ETH — 0x09a08b6d3dcc0ab6bfa4a71bb99076a218d5123c3d88a9ef88a543337db929e6
+PASS step 1b: agent-8004 -> stand-in 0.3 ETH (fork-only, gas for the stand-in signer) — 0x93b8f06dc34d857903804e6338da4a856aa12eb8cc133bc9c4e2824116bb2378
+PASS predictClone(agent-8004, agent-8004, 0, 0) on fork = DESIGN 0x2B18…cBa2 — 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2
+PASS isClone(predicted stand-in account) is false before mint — 0xD0Bc17372540A31804ecE258161dC4103738d1F0
+PASS step 2: cloneBloxDeterministic mined — 0xb6246ccccd256ba318286b47db9e096c156286c6e4d114c3eebb158a08db5927 gasUsed 16156001 (fork gas, logic only)
+PASS clone address from receipt == predicted — actual 0xD0Bc17372540A31804ecE258161dC4103738d1F0 predicted 0xD0Bc17372540A31804ecE258161dC4103738d1F0
+PASS assertOwnedAccount(stand-in owner)
+PASS account protocolVersion() == 1.1.0
+PASS roles after mint: owner=stand-in, broadcaster=[K], recovery=bankon.eth
+PASS timelock period 86400
+PASS step 3: agent-8004 -> account 0.01 ETH — 0x43cbee88c86247e9d249a53ae9752e49a0ae00a34b82d8e259e73106762c7f59 gasUsed 25136
+PASS step 4: guard batch (REGISTER setText + whitelist resolver) COMPLETED — tx 0x292b8d56383547c9407492225355a71540d4930a400bc958463af39d39a93f47 outer=success inner=[1:COMPLETED] gasUsed 1237843
+PASS whitelist[0xc7279f88] == [agent resolver] — 0xadfF8632E1632E985C42488881caa235DB88D9eF
+PASS step 5: role batch (AGENT_ROLE + 7 grants) COMPLETED — tx 0x6c2b3c073f1f8cd8eb45736d7697ba8ef1000d25616cc22cf1de64b3d1b39b93 outer=success inner=[2:COMPLETED] gasUsed 3700436
+PASS AGENT_ROLE holds the stand-in agent
+PASS step 6: agent-8004 grantSetterRoles(setText(agent-8004.agenticplace.eth, "agent-status", ""), account) — 0xbdc7b392d1892eb4607bcba7a0d0532b14f97f987e6864fcc19b97f52a3df6e0 gasUsed 87788
+PASS step 7: bankon.eth transferOwnershipRequest -> PENDING — tx 0xc27e89ffb6265346e41df0df66e7935668021eecd6c264b522786fbc7671a109 outer=success txId=3 status=1 releaseTime=1796428993 gasUsed 416092
+     handover txId H = 3
+PASS step 8: handover meta-approve (owner signs, K submits) COMPLETED — tx 0xfd6426c41c1c84047f0c3bd0a333f3a7a852f71f5025b703dd46ecdbd878bf7a outer=success inner=[3:COMPLETED] gasUsed 298869
+PASS after handover: owner == bankon.eth, recovery == bankon.eth
+PASS after handover: stand-in agent holds only AGENT_ROLE — 0xcab5a0bfe0b79d2c4b1c2e02599fa044d115b7511f9659307cb4276950967709
+PASS demo 1: agent setText via K -> COMPLETED — tx 0x1e9e3f4d8c0f14164c1e6ee15997ec6729d04ea1409a8b6f49edcfcf8feeac54 outer=success inner=[4:COMPLETED] gasUsed 687136
+PASS demo 1: waitForTransactionAndAssertInner passes
+PASS demo 1: resolver emitted TextUpdated(key, value) — recordId 1 key agent-status value "rehearsal 2026-12-04T00:03:23.993Z"
+PASS demo 1: resolver.resolve(name, text(node, key)) reads the value back — "rehearsal 2026-12-04T00:03:23.993Z"
+PASS demo 2 (policy): eth_call reverts TargetNotWhitelisted — TargetNotWhitelisted(0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31, 0xc7279f88)
+PASS demo 2 (policy): eth_call error args — 0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31, 0xc7279f88
+PASS demo 2 (policy): mined with status 0 — tx 0xb2d1171295f690d78ec6a270d6f35d2e0d9c6b8695ec99dbe0e9967a221b65d9 block 12266139 gasUsed 106669
+PASS demo 2 (policy): mined revert decodes to TargetNotWhitelisted — TargetNotWhitelisted(0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31, 0xc7279f88) via debug_traceTransaction
+PASS demo 2b (permission): eth_call reverts SignerNotAuthorized — SignerNotAuthorized(0x14dC79964da2C08b23698B3D3cc7Ca32193d9955)
+PASS demo 2b (permission): eth_call error args — 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955
+PASS demo 2b (permission): mined with status 0 — tx 0x75a41074f9c0265a5a500baa957d8a9b696486d8af1410ee48573324ec869233 block 12266140 gasUsed 87351
+PASS demo 2b (permission): mined revert decodes to SignerNotAuthorized — SignerNotAuthorized(0x14dC79964da2C08b23698B3D3cc7Ca32193d9955) via debug_traceTransaction
+PASS demos 2/2b left the account balance unchanged
+PASS demo 3: agent executeWithTimeLock(0.001 ETH -> bankon.eth) -> PENDING — tx 0x461c7a3a310fa102587ec2ec142ecac9620049b0133ab87797f8dffd577a8767 outer=success txId=5 status=1 releaseTime=1796428994 gasUsed 348479
+PASS demo 3: agent executeWithTimeLock(0.001 ETH -> bankon.eth) -> PENDING — tx 0xaab60d728b27a0e5082ee08faad1339de225ac5ada6377a3791dfe6b9be6f58f outer=success txId=6 status=1 releaseTime=1796428995 gasUsed 331379
+     S1 = 5, S2 = 6
+PASS demo 3: bankon.eth cancels S1 -> CANCELLED — tx 0xbf301a9475f0625d6b016659f462852aecb7b77f0791c68e5362978baf427a58 outer=success inner=[5:CANCELLED] gasUsed 140144
+PASS demo 3: getTransaction(S1).status == CANCELLED
+PASS agent approves its own S2: eth_call reverts NoPermission — NoPermission(0x14dC79964da2C08b23698B3D3cc7Ca32193d9955)
+PASS agent approves its own S2: eth_call error args — 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955
+PASS agent approves its own S2: mined with status 0 — tx 0xdcbbabedbb0183d95a805d089fa801d987b2fe570d7b1adc1c3ccb5002e4a48e block 12266144 gasUsed 78437
+PASS agent approves its own S2: mined revert decodes to NoPermission — NoPermission(0x14dC79964da2C08b23698B3D3cc7Ca32193d9955) via debug_traceTransaction
+PASS agent cancels its own S2: eth_call reverts NoPermission — NoPermission(0x14dC79964da2C08b23698B3D3cc7Ca32193d9955)
+PASS agent cancels its own S2: eth_call error args — 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955
+PASS agent cancels its own S2: mined with status 0 — tx 0x09af663d03729c592c9dcf6f126c9e245c48e0acba19092dc1429ea71d9a807d block 12266145 gasUsed 78841
+PASS agent cancels its own S2: mined revert decodes to NoPermission — NoPermission(0x14dC79964da2C08b23698B3D3cc7Ca32193d9955) via debug_traceTransaction
+PASS agent rewrites its own whitelist (guard batch): eth_call reverts SignerNotAuthorized — SignerNotAuthorized(0x14dC79964da2C08b23698B3D3cc7Ca32193d9955)
+PASS agent rewrites its own whitelist (guard batch): eth_call error args — 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955
+PASS agent rewrites its own whitelist (guard batch): mined with status 0 — tx 0x9b8a5167b06d25b8b998c49b205aecb2c4ea390308e4ec3907f3be0724de804f block 12266146 gasUsed 98657
+PASS agent rewrites its own whitelist (guard batch): mined revert decodes to SignerNotAuthorized — SignerNotAuthorized(0x14dC79964da2C08b23698B3D3cc7Ca32193d9955) via debug_traceTransaction
+PASS whitelist unchanged after the attempt — 0xadfF8632E1632E985C42488881caa235DB88D9eF
+PASS S2 still PENDING after the agent's attempts
+PASS demo 3 (early approve S2): eth_call reverts BeforeReleaseTime — BeforeReleaseTime(1796428995, 1796342595)
+PASS demo 3 (early approve S2): mined with status 0 — tx 0x26c5751324f4cc40d965f51e3565c23314868e3a8a6f98d49fc5a780f2ab3a67 block 12266147 gasUsed 94466
+PASS demo 3 (early approve S2): mined revert decodes to BeforeReleaseTime — BeforeReleaseTime(1796428995, 1796342595) via debug_traceTransaction
+PASS demo 3: after 86401s bankon.eth approves S2 -> COMPLETED — tx 0x4486aa40c133ae708e8996d85586afc7b7239f2935a4770e6e6a5da3c0055398 outer=success inner=[6:COMPLETED] gasUsed 139347
+PASS demo 3: account paid exactly 0.001 ETH — 10000000000000000 -> 9000000000000000
+PASS demo 3: getTransaction(S2).status == COMPLETED
+     account 0xD0Bc17372540A31804ecE258161dC4103738d1F0 (predicted 0xD0Bc17372540A31804ecE258161dC4103738d1F0; real-run prediction for agent-8004 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2)
+61 passed, 0 failed
+PASS repo untouched (status, diff and untracked-file hashes of bloxchain/ ens/ testnet/ unchanged)
+# exit 0

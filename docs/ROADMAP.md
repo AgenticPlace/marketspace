@@ -237,7 +237,11 @@ Open:
   - Roles: agent-8004 mints as owner (the self-owner rule); relayer K is broadcaster; bankon.eth is recovery and becomes owner by an immediate meta-approved handover.
   - Policy: AGENT_ROLE may write one ENS text record on its resolver (whitelisted target) and may only *request* ETH transfers.
   - Corrections folded in from review: the guard can't see the payee (a human reviews payees on the timelock); the handover goes first, or the agent could approve its own transfers; each rejection is built after the previous tx is mined (nonce trap); publicnode caps eth_call gas, so the mint skips the SDK pre-flight
-- [ ] Rehearse on an anvil fork of Sepolia: mint, guard and role batches, handover, demos 1/2/2b/3 with decoded errors (C)
+- [x] Rehearsed on an anvil fork of Sepolia, **61/61** (C, 2026-12-03): the mint, guard and role batches, grantSetterRoles on the real resolver, the handover, and demos 1/2/2b/3 with errors decoded from traces.
+  - Added after review: the agent **can't approve or cancel its own transfer** (`NoPermission`), and **can't rewrite its whitelist** (`SignerNotAuthorized`); the whitelist and the pending transfer are unchanged afterwards.
+  - Real addresses are impersonated, and anvil test keys stand in for the EIP-712 signers; no key is loaded.
+  - The meta-approve path can't run on the fork (the owner is then the real bankon.eth), so the real run uses only the tested plain approve.
+  - **Proof:** `bloxchain/rehearse.ts`, `test/run/bloxchain-fork.sh`, `test/logs/2026-12-03/bloxchain-fork.log`
 - [x] Relayer key K created on the operator's OK (C, 2026-12-03): `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, through `keycreator.sh --agent` (keystore, password sealed in the vault, no plaintext left). Resolver key name `agent-status` (OP)
 - [x] Operator confirmed bankon.eth `0x10f7…` signs plain Sepolia txs (OP, 2026-12-03)
 - [x] 🔒 Step 1: K funded with 0.05 ETH by agent-8004 (C→OP, OK given 2026-12-03), [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253), verified live
