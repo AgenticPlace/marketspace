@@ -85,7 +85,7 @@ details>div p:first-child{margin-top:0}
     <a class="crumb" href="faq.html">← FAQ &amp; doc summary</a>
     <h1>Roadmap: TODO to submission</h1>
     <p class="sub">Generated from <a href="../docs/ROADMAP.md">docs/ROADMAP.md</a> · <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
-    <div class="stats"><div class="kpis"><div><b>69%</b><span>of roadmap items done</span></div><div><b>88</b><span>done and verified</span></div><div><b>39</b><span>open</span></div><div><b>22</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="17 of 17 done"><span style="width:100%"></span></span><span class="num">17/17</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="17 of 27 done"><span style="width:63%"></span></span><span class="num">17/27</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="41 of 63 done"><span style="width:65%"></span></span><span class="num">41/63</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 10 done"><span style="width:30%"></span></span><span class="num">3/10</span></li></ul></div>
+    <div class="stats"><div class="kpis"><div><b>69%</b><span>of roadmap items done</span></div><div><b>89</b><span>done and verified</span></div><div><b>40</b><span>open</span></div><div><b>22</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="17 of 17 done"><span style="width:100%"></span></span><span class="num">17/17</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="17 of 27 done"><span style="width:63%"></span></span><span class="num">17/27</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="42 of 65 done"><span style="width:65%"></span></span><span class="num">42/65</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 10 done"><span style="width:30%"></span></span><span class="num">3/10</span></li></ul></div>
     <div class="tools" role="toolbar" aria-label="Filter roadmap items">
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="open" aria-pressed="false">Open</button>
@@ -464,6 +464,19 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li><strong>Proof:</strong> <code>bloxchain/rehearse.ts</code>, <code>test/run/bloxchain-fork.sh</code>, <code>test/logs/2026-12-03/bloxchain-fork.log</code>
 </li></ul>
+</li>
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Governed-account console <a href="govern.html"><code>www/govern.html</code></a> (C, 2026-12-03):
+<ul>
+<li>login: connect through EIP-6963 browser wallets or WalletConnect (QR), then Sign-In with Ethereum (EIP-4361), checked in the browser;
+</li>
+<li>reads live: owner, recovery, broadcaster, timelock, whitelist, the <code>agent-status</code> record, held transfers with a block-time countdown;
+</li>
+<li>the owner approves or cancels held transfers and the recovery address requests the handover. Each write is simulated first, so an early approve shows <code>BeforeReleaseTime</code> without spending gas;
+</li>
+<li>tested on a fork and on live Sepolia: <code>test/logs/2026-12-03/govern-ui.log</code>
+</li></ul>
+</li>
+<li class="task open op"><span class="box" aria-hidden="true"></span>Operator: a Reown (WalletConnect) project ID for the console, in <code>www/govern.config.json</code> (<code>walletConnectProjectId</code>). It is public, not a secret; browser wallets work without it (OP)
 </li>
 <li class="task done op"><span class="box" aria-hidden="true">✓</span>Relayer key K created on the operator's OK (C, 2026-12-03): <code>blox-relayer</code> <code>0xB10cB75dF2287a56a2811F7fDB196e7860463F80</code>, through <code>keycreator.sh --agent</code> (keystore, password sealed in the vault, no plaintext left). Resolver key name <code>agent-status</code> (OP)
 </li>

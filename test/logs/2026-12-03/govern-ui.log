@@ -1,0 +1,25 @@
+2026-12-03 www/govern.html — governed-account console, checked in Chrome
+served: python3 -m http.server 8090 (www/), stopped afterwards
+
+[fork] anvil fork of Sepolia on 8553; bloxchain/rehearse.ts run against it (61 passed, 0 failed)
+       stand-in account 0xD0Bc17372540A31804ecE258161dC4103738d1F0; one extra held request #7 (0.002 ETH -> bankon.eth)
+       made by anvil public key #7 on the fork only
+  page ?rpc=http://127.0.0.1:8553&account=0xD0Bc…d1F0:
+  PASS account card: live; balance 0.009 ETH; owner = recovery = bankon.eth; broadcaster 0x2361…1E8f; timelock 24 h;
+       setText whitelist = agent resolver 0xadfF…D9eF; ENS agent-status = the rehearsal's value, read via resolve()
+  PASS held transfers: #7 requested by 0x14dC…9955, to bankon.eth, 0.002 ETH, ETH transfer, PENDING,
+       countdown "in 23h 59m 53s" judged by block time (first build used the local clock and showed 47h: fixed)
+  PASS lookup #6 -> COMPLETED, 0.001 ETH
+  PASS wallets found through EIP-6963 (two browser wallets); WalletConnect without a project ID asks for one
+  FOUND getPendingTransactions / getTransaction / getFunctionWhitelistTargets revert NoPermission(0x0) for a
+       caller with no role; the page eth_calls them "from" the owner (nothing signed)
+  simulate-then-decode (the page's write path, viem + www/govern-abi.json, on the fork):
+  PASS approveTimeLockExecution(7) as bankon.eth -> BeforeReleaseTime 1796515723,1796429323
+       (first ABI subset lacked EngineBlox errors and decoded nothing: ALL_ERROR_ABI added)
+  PASS cancelTimeLockExecution(7) as the agent stand-in -> NoPermission 0x14dC…9955
+  PASS cancelTimeLockExecution(7) as bankon.eth -> would succeed (not sent)
+
+[live Sepolia] page with no parameters:
+  PASS predicted account 0x2B18…cBa2 "not minted yet", balance 0, factory isClone = false, agent-status not set
+  PASS WalletConnect module https://esm.sh/@walletconnect/ethereum-provider@2.26.1 imports; EthereumProvider.init is a function
+  no wallet was connected and nothing was signed or sent during this check

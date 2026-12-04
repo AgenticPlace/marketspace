@@ -186,8 +186,14 @@ ens/scripts/agentens.sh verify
   - step 7, `transferOwnershipRequest()` on the account;
   - demo 3, `cancelTimeLockExecution(S1)`;
   - demo 3, `approveTimeLockExecution(S2)`, after 24 h.
+- **Your console:** `www/govern.html`, with these steps:
+  1. connect bankon.eth;
+  2. sign in, which is free;
+  3. use the handover request, Cancel and Approve buttons.
+
+  For WalletConnect it needs a free Reown project ID in `www/govern.config.json` (`{"walletConnectProjectId": "…"}`). It's public, and creating the Reown account is up to you. Browser wallets work without it.
 - **Then OK each real transaction in turn:**
-  1. fund K, 0.05 ETH from agent-8004;
+  1. ✅ fund K, 0.05 ETH from agent-8004 (done);
   2. mint;
   3. fund the account;
   4. guard batch;

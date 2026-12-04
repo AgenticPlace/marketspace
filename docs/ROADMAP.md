@@ -242,6 +242,12 @@ Open:
   - Real addresses are impersonated, and anvil test keys stand in for the EIP-712 signers; no key is loaded.
   - The meta-approve path can't run on the fork (the owner is then the real bankon.eth), so the real run uses only the tested plain approve.
   - **Proof:** `bloxchain/rehearse.ts`, `test/run/bloxchain-fork.sh`, `test/logs/2026-12-03/bloxchain-fork.log`
+- [x] Governed-account console [`www/govern.html`](../www/govern.html) (C, 2026-12-03):
+  - login: connect through EIP-6963 browser wallets or WalletConnect (QR), then Sign-In with Ethereum (EIP-4361), checked in the browser;
+  - reads live: owner, recovery, broadcaster, timelock, whitelist, the `agent-status` record, held transfers with a block-time countdown;
+  - the owner approves or cancels held transfers and the recovery address requests the handover. Each write is simulated first, so an early approve shows `BeforeReleaseTime` without spending gas;
+  - tested on a fork and on live Sepolia: `test/logs/2026-12-03/govern-ui.log`
+- [ ] Operator: a Reown (WalletConnect) project ID for the console, in `www/govern.config.json` (`walletConnectProjectId`). It is public, not a secret; browser wallets work without it (OP)
 - [x] Relayer key K created on the operator's OK (C, 2026-12-03): `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, through `keycreator.sh --agent` (keystore, password sealed in the vault, no plaintext left). Resolver key name `agent-status` (OP)
 - [x] Operator confirmed bankon.eth `0x10f7…` signs plain Sepolia txs (OP, 2026-12-03)
 - [x] 🔒 Step 1: K funded with 0.05 ETH by agent-8004 (C→OP, OK given 2026-12-03), [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253), verified live

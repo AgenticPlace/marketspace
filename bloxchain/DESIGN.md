@@ -85,6 +85,11 @@ How the rehearsal is set up:
 - **Time:** `evm_increaseTime 86401` for the BeforeReleaseTime → approve path.
 - **Pass criteria:** each demo's inner status and decoded error as in the table, and the repo untouched.
 
+## Console: `www/govern.html`
+The console reads the account live and lets bankon.eth sign its three plain transactions from any wallet. Login is EIP-6963 or WalletConnect, followed by SIWE. Each write is simulated before it is sent.
+
+`getPendingTransactions`, `getTransaction` and `getFunctionWhitelistTargets` revert `NoPermission(0x0)` for a caller with no role. The console therefore eth_calls them from the owner. The records are public storage, and nothing is signed.
+
 ## Operator decisions before the real run
 1. ~~Relayer key K~~ **done 2026-12-03:** `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, made with `keycreator.sh --agent`. The key was never shown; the password is sealed in the vault, with no plaintext file.
 2. ~~Confirm bankon.eth can sign~~ **confirmed by the operator 2026-12-03.** You sign plain transactions from bankon.eth `0x10f7…` on Sepolia: step 7, and the cancel and approve in demo 3.
