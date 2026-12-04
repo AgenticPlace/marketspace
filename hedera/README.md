@@ -81,7 +81,7 @@ Each one is sourced in [docs/HEDERA_DEPLOY.md](../docs/HEDERA_DEPLOY.md) and [do
 - Nick's CREATE2 factory is present on 295 and 296, so Create3d addresses match other EVM chains.
 
 ## Prior Hedera work (Continuity)
-`BankonPAIHedera.sol` (HTS via HIP-719) and the CCIP drawbridge between Base Sepolia and Hedera testnet predate the event. They live in the operator's DeltaVerse repository and are not imported here. What is new for this event is listed in [PREEXISTING.md](../PREEXISTING.md).
+`BankonPAIHedera.sol` (HTS via HIP-719) and the CCIP drawbridge between Base Sepolia and Hedera testnet predate the event. They live in the operator's DeltaVerse repository and are not imported here. (A different bridge, the LayerZero DrawbridgeV2, was imported and is live on Hedera testnet: [bridge/drawbridge/IMPORT.md](../bridge/drawbridge/IMPORT.md).) What is new for this event is listed in [PREEXISTING.md](../PREEXISTING.md).
 
 ## Requirement checklist
 - [ ] Agent account earns at least one payment from a third party (the builder's own wallets don't count)

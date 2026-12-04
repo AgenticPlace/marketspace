@@ -35,7 +35,7 @@ One HCS message per line of the books, UTF-8 JSON:
 ```json
 {"kind":"earn","amount":"250000000","counterparty":"0.0.12345","tx":"0.0.12345@1765000000.123456789","thot":"0x…32-byte commitment…"}
 ```
-- **`kind`:** `earn`, `spend` or `bridge`. A `bridge` line moves the agent's own money between chains (Base USDC → hPAI on Hedera), so it is counted apart, as neither revenue nor cost.
+- **`kind`:** `earn`, `spend` or `bridge`. A `bridge` line moves the agent's own money between chains (Base USDC → hbarPAI on Hedera), so it is counted apart, as neither revenue nor cost.
 - **`asset`:** `0.0.0` (HBAR, the default when absent) or `eip155:84532/0x036C…CF7e` (Base Sepolia USDC). Lines in any other asset are listed but never totalled.
 - **`amount`:** whole smallest units, as a decimal string (or a safe integer). For HBAR that is tinybars (1 ℏ is 10⁸ tinybars); for USDC it is 6-decimal units. HBAR and USDC are totalled separately.
 - **`rail`:** `hedera` or `base`. Base payment hashes are linked to the Base Sepolia explorer.
@@ -51,7 +51,7 @@ Anything else is listed as "not a ledger line" and not counted. Totals are shown
 
 ## Crossings
 `config.json` → `bridges` lists DrawbridgeV2 on each chain (Base Sepolia 40245, Hedera testnet 40285, 0G Galileo 40428). For each one, the page:
-- Checks there is code at the address. Until the deploy there is none, and it says so.
+- Checks there is code at the address. If there is none, it says so. (The bridge is deployed on Base Sepolia and Hedera testnet since 2026-12-04.)
 - Reads `GateOpened`, `GateClosed`, `Slammed` and `ReclaimRequested` from `fromBlock` (or the newest 200,000 blocks), in ranges of 20,000. Each range is its own request: Hashio refuses `eth_getLogs` inside a batch.
 - Reads `crossings(id)` for each crossing with no closing event, and the destination's `landed(id)`.
 

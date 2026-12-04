@@ -18,7 +18,7 @@ Same address on both chains (Create3d `0xa5A2581d564248801cc5e06DbB764c99c170320
 
 hbarPAI token: `0x0000000000000000000000000000000000b2eC9F` = [0.0.11725983](https://hashscan.io/testnet/token/0.0.11725983) (HTS, 6 dp, treasury the HPAI adapter).
 
-**Roles:** Base owner agent-8004 (interim, until the HITL governed account `0x2B18…cBa2` is set up on Base Sepolia), guardian bankon.eth; Hedera owner and guardian bankon.eth. Lanes Base ↔ Hedera active, 1,000 PAI per day each way; 0G lanes proposed only.
+**Roles:** Base owner and LayerZero delegate: the HITL governed account `0x2B18…cBa2` since 2026-12-04 ([tx 0xd497…18c1](https://base-sepolia.blockscout.com/tx/0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1); agent-8004 was the interim owner at deploy), guardian bankon.eth; Hedera owner and guardian bankon.eth. Lanes Base ↔ Hedera active, 1,000 PAI per day each way; 0G lanes proposed only.
 
 ## Configuration and activation transactions
 

@@ -161,7 +161,7 @@
    "name": "Base Sepolia",
    "eid": 40245,
    "endpoint": "0x6EDCE65403992e310A62460808c4b910D972f10f",
-   "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (agent-8004, interim: hands over to the HITL governed account 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 once it is set up on Base Sepolia with the Drawbridge as its target)",
+   "owner": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 (the HITL governed account, since 2026-12-04, tx 0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1; agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 was the interim owner at deploy)",
    "guardian": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)",
    "moatSeed": "0.005 ETH",
    "lanes": {

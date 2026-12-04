@@ -37,7 +37,7 @@ fork"). Never show something as live when it isn't.
 
 ## 1:20–2:35 · One beat per partner
 - **1:20 · Hedera, the DeFi decision.** Show the sweep tool's output, then the SaucerSwap swap on HashScan and its `defi` line on HCS.
-  > "When HBAR runs low, the agent decides to swap its bridged credit, hPAI, for just enough HBAR. Holding is also a decision, and it gets logged too."
+  > "When HBAR runs low, the agent decides to swap its bridged credit, hbarPAI, for just enough HBAR. Holding is also a decision, and it gets logged too."
   - *Fallback:* `cd agent && node --import tsx src/tools/sweep.ts`, the dry run on testnet: the decision and the quote.
 - **1:40 · Adaptive prices.** Show `GET /` with `mode: raised` and the 402 at +50%.
   > "Below 20 HBAR it raises prices 50% everywhere, and below 5 it stops discretionary spending. Selling never stops."

@@ -125,16 +125,16 @@
       "name": "DrawbridgeV2",
       "eid": 40245,
       "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-      "fromBlock": "TODO: the deploy block on Base Sepolia",
-      "note": "predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
+      "fromBlock": 67265106,
+      "note": "deployed 2026-12-04 at the predicted Create3d address (bridge/drawbridge/deployments/testnet.json)"
     },
     {
       "chain": "hedera",
       "name": "DrawbridgeV2",
       "eid": 40285,
       "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-      "fromBlock": "TODO: the deploy block on Hedera testnet",
-      "note": "predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
+      "fromBlock": 43914133,
+      "note": "deployed 2026-12-04 at the predicted Create3d address (bridge/drawbridge/deployments/testnet.json)"
     },
     {
       "chain": "zg",
@@ -142,10 +142,10 @@
       "eid": 40428,
       "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
       "fromBlock": "TODO: the deploy block on 0G Galileo",
-      "note": "predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
+      "note": "not deployed on 0G yet: predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
     }
   ],
-  "$bridges": "Crossings view: each bridge is scanned from fromBlock (or the newest logChunk x maxChunks blocks, default 20,000 x 10, when fromBlock is TODO or older). Until the deploy, the page finds no code at the address and says so.",
+  "$bridges": "Crossings view: each bridge is scanned from fromBlock (or the newest logChunk x maxChunks blocks, default 20,000 x 10, when fromBlock is TODO or older). Where a bridge is not deployed (0G today), the page finds no code at the address and says so.",
   "builderAccounts": [
     "0.0.11597507",
     "0.0.11711689",

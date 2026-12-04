@@ -5,12 +5,12 @@
 > 2026-07-22) are the estate's two live deployments. This page takes what their handoffs taught and maps each
 > lesson onto the iNFT4 ceremony: done already, changed now, or still open.
 >
-> Sources: [`docs/LUV_LIVE_PROOF.md`](../../docs/LUV_LIVE_PROOF.md) ·
-> [`docs/LUV_MAINNET_RUNBOOK.md`](../../docs/LUV_MAINNET_RUNBOOK.md) ·
-> [`docs/LUV_GO_LIVE.md`](../../docs/LUV_GO_LIVE.md) · [`docs/LIVE-CONTRACTS.md`](../../docs/LIVE-CONTRACTS.md) ·
-> [`deploy/OVERLORD_HANDOFF.md`](../OVERLORD_HANDOFF.md) §1 and §3 · records
-> [`deploy/luv-deployed.json`](../luv-deployed.json) and
-> [`live/tokens/scientific-multichain.json`](../../live/tokens/scientific-multichain.json).
+> Sources (paths in the origin repository, DeltaVerse; those files are not imported here, see [PREEXISTING.md](../../PREEXISTING.md)): `docs/LUV_LIVE_PROOF.md` ·
+> `docs/LUV_MAINNET_RUNBOOK.md` ·
+> `docs/LUV_GO_LIVE.md` · `docs/LIVE-CONTRACTS.md` ·
+> [`deploy/OVERLORD_HANDOFF.md`](OVERLORD_HANDOFF.md) §1 and §3 · records
+> `deploy/luv-deployed.json` and
+> `live/tokens/scientific-multichain.json`.
 
 ## The lessons, and where iNFT4 stands
 
@@ -42,7 +42,7 @@
   the locker, movable only by bankon.eth. The operator let it lapse on purpose, as a live test of
   **redemption** (`withdraw`, beneficiary only) and/or **continuation** (`extend_default` after maturity,
   measured from the old maturity: it would re-lock to 2027-02-20). Both were simulated without signing and
-  both work. The record is [`luv-lock.json`](../luv-lock.json) and [`OVERLORD_HANDOFF.md`](../OVERLORD_HANDOFF.md) §1a.
+  both work. The record is `luv-lock.json` and [`OVERLORD_HANDOFF.md`](OVERLORD_HANDOFF.md) §1a.
   **For iNFT4:** every time-bound state (the oracle, any timelock a DAIO devolution adds) gets the same
   treatment: a stated plan for maturity, a read-back with its block, and public copy that says what the
   chain says ("matured, in the locker", not "locked").

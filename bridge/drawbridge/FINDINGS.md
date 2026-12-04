@@ -137,7 +137,7 @@ The operator asked for hPAI to meet [Tokens](https://docs.hedera.com/learn/core-
 | 22 | Gas: no minimum charge (HIP-1249), unused gas refunded; 15M gas per transaction; HTS calls cost USD fee × 1e6 gas × 1.2 | ACK_GAS 150,000 and the mint stay far below 15M; no change | ✅ |
 | 23 | A bounce refunds with `pai.mint(c.from, …)` outside a try | If the source is Hedera and `c.from` has since dissociated hPAI, the refund reverts and LayerZero stores the message: it can be retried once the account re-associates. Funds are not lost; the stuck case is documented | ✅ by design (retryable) |
 
-**Still to prove on testnet (needs the deploy OK):** hPAI `init()` creating the token with the contract as treasury and auto-renew account; one crossing into an account with free auto-association slots and one into an address with no account (hollow creation through the HTS system contract is not documented as supported; if it is refused, the crossing must bounce).
+**Proven on testnet since (2026-12-04):** `init()` created HTS token 0.0.11725983, and crossings landed (findings 30–33). *As written on 2026-12-03, still to prove on testnet (needs the deploy OK):* hPAI `init()` creating the token with the contract as treasury and auto-renew account; one crossing into an account with free auto-association slots and one into an address with no account (hollow creation through the HTS system contract is not documented as supported; if it is refused, the crossing must bounce).
 
 ### 24. Gas (2026-12-03, on the operator's request "ensure gas optimization")
 - What this review added costs almost nothing: `raise`'s `to != address(0)` check is about 20 gas per call, and hPAI's name/symbol check runs once at deploy.

@@ -30,7 +30,7 @@
   <ul class="sub">
     <li>the agent's Base revenue (USDC) crosses to Hedera, where it lands as hbarPAI and is swapped to HBAR;</li>
     <li>the reverse lane carries refunds and rebalancing;</li>
-    <li>a value-free lane keeps the iNFT on 0G in step with its THOT commitments on Hedera.</li>
+    <li>a value-free lane to 0G, to keep the iNFT in step with its THOT commitments on Hedera, is proposed and not deployed yet.</li>
   </ul>
   <p class="sub">Each crossing is a record that is opened, then closed. Every one is booked on the agent's HCS ledger.</p>
   <p class="sub">New here? <a href="faq.html">Bridge FAQ</a> · the full <a href="technical.html">technical reference</a> (contracts, messages, the moat and drawbridge DOWN/UP, limits, deploy, tests).</p>
@@ -51,7 +51,7 @@
   <section class="card"><h2>Contracts, checked live</h2><table id="status"><thead><tr><th>Chain</th><th>LZ endpoint</th><th>DrawbridgeV2</th><th>CreditWell</th></tr></thead><tbody></tbody></table>
     <p class="muted" style="font-size:.85rem">Deployed 2026-12-04 at the Create3d addresses, the same on both chains. Source verified (Sourcify exact match, creation and runtime): Base <a href="https://repo.sourcify.dev/84532/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">DrawbridgeV2</a> · <a href="https://repo.sourcify.dev/84532/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d" target="_blank" rel="noopener">CreditWell</a> · <a href="https://repo.sourcify.dev/84532/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">basePAI</a>; Hedera <a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">DrawbridgeV2</a> · <a href="https://hashscan.io/testnet/contract/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">HPAI</a> · <a href="https://hashscan.io/testnet/token/0.0.11725983" target="_blank" rel="noopener">hbarPAI 0.0.11725983</a>. Every deploy transaction: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json">deployments/testnet.json</a>.</p></section>
   <section class="card"><h2>The agent's limits</h2><dl class="kv" id="caps"></dl>
-    <p class="muted" style="font-size:.85rem">These limits are enforced by the agent's signer (<code>agent/policy.json</code>, <code>src/bridge.ts</code>), never by the language model. Bridging is off until the contracts are deployed and the operator enables it.</p></section>
+    <p class="muted" style="font-size:.85rem">These limits are enforced by the agent's signer (<code>agent/policy.json</code>, <code>src/bridge.ts</code>), never by the language model. The contracts are deployed; the agent's own bridging stays off until the operator enables it in the policy.</p></section>
   <section class="card wide"><h2>Crossings</h2><div id="crossings" class="muted">Loading…</div></section>
   <section class="card wide"><h2>Your account</h2><div id="mine" class="muted">Loading…</div>
     <h3>Activity</h3><div id="xlog" class="mono" style="font-size:.85rem"></div></section>

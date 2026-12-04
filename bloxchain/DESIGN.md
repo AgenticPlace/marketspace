@@ -1,6 +1,6 @@
 # agent-8004's governed account on Bloxchain (Sepolia)
 
-Written 2026-12-03, for ParticleCS "Best Governed Agentic App". This is a design only. **Nothing is deployed, and every real transaction needs the operator's OK, one at a time.**
+Written 2026-12-03, for ParticleCS "Best Governed Agentic App". It began as a design; **since then the Sepolia account is live through step 6 of 8 and the Base Sepolia account owns the Drawbridge (steps 1–5 of 7), each transaction sent on the operator's OK** (status is marked on each step below).
 
 **How it was made:** five readers went over `@bloxchain/sdk` 2.0.2, `@bloxchain/contracts` 2.0.0 and the upstream docs and source. Then came one design, and two adversarial verifiers. Their corrections are folded in below; the original notes are in the session scratchpad.
 

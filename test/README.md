@@ -16,7 +16,7 @@ test/run/agent-signerd.sh                                  # attack the keyed x4
 test/run/agent-server-smoke.sh                             # the real agent server against local fakes, every door
 vault/.venv/bin/python -m pytest test/vault -q             # vault signing service (signd, agentsign)
 (cd agent && npx tsx --test test/*.test.ts)                # agent: policy, rails, doors, prices, bridge, /markets/ reader
-(cd bridge/drawbridge && forge test)                       # DrawbridgeV2, Troll, CreditWell, hPAI, hostile H11-H14
+(cd bridge/drawbridge && forge test)                       # DrawbridgeV2, Troll, CreditWell, hbarPAI, hostile H11-H14
 (cd uniswap/hook && forge test)                            # v4 agent-holder fee hook
 ```
 Requirements: Foundry (tested with forge 0.3.0), python3, openssl. iNFT4 builds with via-IR. **Running the whole suite in one solc process needs more than 6 GB of RAM**, so the runner compiles and tests one file at a time in sparse mode (peak 0.45–1.0 GB per file).
@@ -152,7 +152,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | Log | What | Result |
 |---|---|---|
 | `markets-crossings-live.log` | The `/markets/` crossings reader against the public RPCs of Base Sepolia, Hedera testnet and 0G Galileo | 200,000 blocks scanned per chain, no failed range; no code at the predicted bridge address yet (not deployed) |
-| `drawbridge-deploy-rehearsal.log`, `hpai-deploy-rehearsal.log` | The bridge and hPAI deploy scripts on forks | Addresses predicted; deploy path rehearsed |
+| `drawbridge-deploy-rehearsal.log`, `hpai-deploy-rehearsal.log` | The bridge and hbarPAI deploy scripts on forks | Addresses predicted; deploy path rehearsed |
 | `pool-setup-dryrun.log` | The v4 hook pool setup, dry run | Clean |
 | `deploy-broadcast-296.log` | `hedera/scripts/deploy-testnet.sh --broadcast` on **Hedera testnet**, signed by agent-8004 | Run 1 placed Create3d but stopped on a too-early code check (fixed: retry); run 2 deployed the suite, 8/8 stages, 22 txs `SUCCESS`, 23.72 HBAR, roles read back |
 | `testnet-proof.log` | `docs/review/testnet_proof.py` after the broadcast, now also checking Sourcify status | 40 entries: 38 ✅, 2 ⏳, 0 ❌; 6 contracts verified on Sourcify |
@@ -171,7 +171,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `bloxchain-role-batch.log` | Step 5 on Sepolia: role batch (AGENT_ROLE + 7 grants), same signers (`bloxchain/live-step5.ts`) | inner COMPLETED; agent-8004 holds AGENT_ROLE |
 | `bloxchain-resolver-grant.log` | Step 6 on Sepolia: agent-8004 grants the governed account `setText(agent-status)` on its resolver | account allowed; other key and K refused |
 | `bloxchain-handover-fork.log` | Steps 7–8 on a Sepolia fork before the real run: bankon.eth's request, agent-8004's vault-signed approval via `live-step8.ts`, and the console's four handover states in headless Brave | STEP 8 OK; 4 UI fixes |
-| `hedera-docs-review.log` | hPAI against Hedera's token docs, the drawbridge against Hedera's account and EVM docs, login333's key-rotation check; bridge suites run one file at a time (the full compile is OOM-killed on this 5.8 GB machine) with gas reports | see the log |
+| `hedera-docs-review.log` | hbarPAI against Hedera's token docs, the drawbridge against Hedera's account and EVM docs, login333's key-rotation check; bridge suites run one file at a time (the full compile is OOM-killed on this 5.8 GB machine) with gas reports | see the log |
 | `bloxchain-fund-k.log` | Step 1 for real: agent-8004 → relayer K, 0.05 Sepolia ETH, on the operator's OK | tx `0xe529…7253` status 1 |
 | `govern-ui.log` | `www/hitl.html` in Chrome: live Sepolia (not minted yet) and a fork with a minted account (live card, held transfer with block-time countdown, lookup), and the page's simulate-then-decode path (`BeforeReleaseTime`, `NoPermission`, owner cancel OK) | all PASS |
 | `ui-login333.log` | login333 sign-in + holdings recognition (unit, live reads, HTTP) and the marketspace pages in Chrome (registry, bridge, governed account against the minted account, shared sign-in widget); three bugs found and fixed, including a safety gate on the handover | all PASS |

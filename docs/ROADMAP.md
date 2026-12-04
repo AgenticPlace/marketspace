@@ -5,7 +5,7 @@
 Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: **Hedera** (home), **Base** (the x402 USDC rail, bridged to Hedera), **0G** (the iNFT's home, a bridge branch).
 
 **Read with:**
-- [bridge/DESIGN.md](../bridge/DESIGN.md): the bridge and the PAI / hPAI / gPAI / xPAI naming.
+- [bridge/DESIGN.md](../bridge/DESIGN.md): the bridge and the basePAI / hbarPAI / gPAI / xPAI naming.
 - [bridge/SAUCERSWAP.md](../bridge/SAUCERSWAP.md): the Hedera swap leg.
 - [PRIZES.md](PRIZES.md): what each prize asks for.
 - [plan.md](plan.md): the first plan.
@@ -20,7 +20,7 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 ---
 
 ## Status at a glance
-Updated 2026-12-03 evening. Every on-chain claim is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md). What the operator must do, step by step: [operator_todo.md](../operator_todo.md).
+Updated 2026-12-04. Every on-chain claim is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md). What the operator must do, step by step: [operator_todo.md](../operator_todo.md).
 
 | Area | State | Evidence | Next step |
 |---|---|---|---|
@@ -29,9 +29,9 @@ Updated 2026-12-03 evening. Every on-chain claim is re-checked live in [TESTNET_
 | Agent runtime (x402 + HCS), HBAR + Base USDC rails | ✅ runs against the live chain (read-only check 8/8) | `test/logs/2026-12-03/agent-server-live.log` | 🔒 host it publicly (2.1) |
 | ERC-8004 registration | ✅ **agentId 222** on Hedera testnet, file on chain names itself | `erc8004-register-send.log` | add `agent-8004.bankon.eth` with `setAgentURI` once it exists |
 | agent-8004's own deploy lane | ✅ `hedera/agentdeploy.py`, 17/17 guards, fork broadcast | `agentdeploy-guards.log` | use as needed |
-| Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ tested, rehearsed, attacked | 56/56 incl. H11–H14 | 🔒 Base Sepolia / 0G funds, then deploy (3.3) |
-| hPAI (HTS on Hedera) | ✅ built against a mock 0x167 | 10/10, fork rehearsal | 🔒 deploy + `init()` (3.3) |
-| SaucerSwap pool + swap tool | ✅ built, dry-run | agent tests + live quotes | 🔒 pool + one real swap after hPAI (2.6) |
+| Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ **live on Base Sepolia and Hedera testnet (2026-12-04)**, crossed both ways twice; Base owner = the governed account | 67/67 incl. H1–H14; `drawbridge-crossings-round2.log` | 🔒 bankon.eth's step 6; the 0G lane (gPAI) |
+| hbarPAI (HTS on Hedera; on-chain symbol hPAI) | ✅ **live: HTS token 0.0.11725983**, `init()` done | 11/11, then testnet | nothing |
+| SaucerSwap pool + swap tool | ✅ built, dry-run | agent tests + live quotes | 🔒 pool + one real swap (2.6); hbarPAI now exists |
 | ENS (ENSv2 Sepolia) | ✅ **agent-8004.agenticplace.eth live**: 10 records verified through the Universal Resolver, linked both ways with ERC-8004 agentId 222 | `ens-agent-verify.log` | spawn/prune demo (3.1) |
 | Uniswap v4 hook | 🟡 tested + fork-rehearsed on Sepolia and Unichain Sepolia, not deployed | 24/24 · forks 12/12 ×2 | decide the hook chain (3.2): both funded |
 | `/markets/` page | 🟡 contracts filled, checked in Chrome | `markets-live-check.log` | 🔒 upload (3.4) |
@@ -61,7 +61,7 @@ fund agent (OP) ─► iNFT4 on 296 ─► ERC-8004 register + bind iNFT ─► 
       │                                                                                           │
       ├─► signerd + HCS topic ─► agent live (public) ─► third-party revenue ─► ledger on HashScan  │
       │                                                                                           ▼
-      ├─► bridge on Base/Hedera/0G ─► hPAI init ─► SaucerSwap pool ─► sweep swap (DeFi)    ENS records
+      ├─► bridge on Base/Hedera/0G ─► hbarPAI init ─► SaucerSwap pool ─► sweep swap (DeFi)    ENS records
       │                                                                                           │
       └─► Sepolia ETH ─► agenticplace.eth ─► agent subname + records (needs agentId, account, endpoints)
                                                                                                   │
@@ -144,7 +144,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] The ledger books `rail` on every earn and spend line, from the network that actually settled (C)
 - [ ] Base Sepolia ETH and Circle testnet USDC for a self-test from a second account (**OP**)
 
-### 2.6 Smartest DeFi Agent: hPAI → HBAR on SaucerSwap (same agent)
+### 2.6 Smartest DeFi Agent: hbarPAI → HBAR on SaucerSwap (same agent)
 - [x] RTFM: SaucerSwap docs, the chain and the BlockyDevs plugin, written up in [bridge/SAUCERSWAP.md](../bridge/SAUCERSWAP.md). Findings: pools are HTS-only; the plugin's testnet config is wrong in 3 places; `poolCreateFee` is $10 and missing from the docs (C)
 - [x] Pool setup tool, `agent/src/tools/pool-setup.ts`: dry run by default; `multicall[createAndInitialize, refundETH]`, an exact-amount allowance, `multicall[mint, refundETH]`. Seed price 1 hPAI = $1 at the network rate. Proved with a dry run and a fee differential on testnet (C)
 - [x] Swap tool: signerd `/defi/swap` (own quote → floor → caps → decode the exact bytes → exact allowance → reserve → execute), plus a keyless decision rule (`src/defi.ts`, `src/tools/sweep.ts`) logged to HCS. Agent tests 17 + 3 live (C)
@@ -184,7 +184,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [ ] Mine the salt and 🔒 deploy `AgentHolderFeeHook` + `HolderSwapRouter` with `script/DeployAgentHolderFeeHook.s.sol` (C→OP). **Proof:** the address's low bits = `0x1080`, verified source
 - [ ] 🔒 Initialise a dynamic-fee pool and add liquidity (C→OP)
 - [ ] 🔒 Two swaps: a holder (discount) and a non-holder (base fee), with the fee difference shown from the logs (C→OP). **Proof:** 2 tx links in the README
-- [x] Say plainly in the README which pool the agent's treasury uses: SaucerSwap V2 on Hedera for hPAI → HBAR; the v4 hook pool is a market for agents and holders on the hook chain, not the treasury route (C)
+- [x] Say plainly in the README which pool the agent's treasury uses: SaucerSwap V2 on Hedera for hbarPAI → HBAR; the v4 hook pool is a market for agents and holders on the hook chain, not the treasury route (C)
 - [ ] FEEDBACK.md final: on-chain findings added, the draft banner removed (C)
 - [ ] 🔒 Submit the form at developers.uniswap.org/hackathon-feedback with the FEEDBACK.md link (**OP**)
 - [x] README links to the exact contract lines used: permalinks for the Uniswap hook and router, the Hedera x402, HCS, fee, price and SaucerSwap code, and the ENS record builder; every range checked (C)
@@ -209,15 +209,15 @@ Open:
 - [ ] Pin the LayerZero libraries and verifier (ULN) config per pathway in the deploy, instead of inheriting defaults; ≥2 DVNs on mainnet (Hedera testnet has one) (C)
 - [x] Bridge owner decided: the HITL governed account (OP, 2026-12-04). The deploy hands over after configuring; on Base Sepolia the account lands at the Sepolia address `0x2B18…cBa2` (mint fits the 2^24 tx cap). Rehearsed on a fork, FINDINGS 28
 - [x] Drawbridge DOWN/UP as a computed state: `gate(eid)`, `ackCapacity(eid)`, `ackFee(eid)`; a crossing is DOWN only when the far moat can pay the return message; page and signer refuse while UP; deploy seeds the moat (C, 2026-12-04, FINDINGS 29, `test/logs/2026-12-04/drawbridge-moat-gate.log`)
-- [x] Client asset transfer on the Drawbridge page: Send PAI/USDC on Base, hPAI on Hedera (C, 2026-12-04)
+- [x] Client asset transfer on the Drawbridge page: Send basePAI/USDC on Base, hbarPAI on Hedera (C, 2026-12-04)
 - [x] Programmable transfers for agents: `agent/src/transfer.ts` + signerd `POST /transfer` (send, cross both ways, redeem; closed payee list, caps, drawbridge check), rehearsed against the deployed contracts on a fork (C, 2026-12-04, `test/logs/2026-12-04/drawbridge-transfers-fork.log`)
 - [x] Full technical reference `bridge/drawbridge/TECHNICAL.md` (C, 2026-12-04)
 - [ ] Carry the return fare with each crossing and enforce the far moat on chain (piggybacked capacity), TECHNICAL.md §5 (C)
-- [x] Drawbridge page crosses from Hedera too ("From" picker, `?from=hedera`; hPAI burned by raise, fees in HBAR with the tinybar ×1e10 conversion) (C, 2026-12-04)
+- [x] Drawbridge page crosses from Hedera too ("From" picker, `?from=hedera`; hbarPAI burned by raise, fees in HBAR with the tinybar ×1e10 conversion) (C, 2026-12-04)
 - [x] Guardian = bankon.eth on every chain; Hedera owner = bankon.eth (OP, 2026-12-04); deploy allows a wallet owner only with `BRIDGE_OWNER_IS_EOA=1`
 - [x] 🔒 Base governed account minted (OK given 2026-12-04, "OK, mint the Base governed account"), [tx 0xfe0e…9dad](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad): `0x2B18…cBa2` on Base Sepolia, 16,156,001 gas, verified live (C→OP)
 - [x] 🔒 Base handoff step 2: relayer K funded 0.01 ETH on Base Sepolia (OK given 2026-12-04), [tx 0x9066…464c](https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c), verified live (C→OP)
-- [ ] 🔒 Base handoff steps 3–7: guard batch (the Drawbridge's seven owner functions), role batch, `transferOwnership` to the account, bankon.eth's request, the approval (TECHNICAL.md §13; OK each, step 6 OP signs) (OP + C)
+- [x] 🔒 ~~Base handoff steps 3–7~~ (split: steps 3–5 done 2026-12-04, steps 6 and 7 are their own items below): guard batch (the Drawbridge's seven owner functions), role batch, `transferOwnership` to the account, bankon.eth's request, the approval (TECHNICAL.md §13; OK each, step 6 OP signs) (OP + C)
 - [x] Governance and handoff panel on the Drawbridge page (C): roles on both chains, the account, each handoff step ticked from chain, and every governance and crossing event decoded (Blockscout for Base, the mirror node for Hedera). TECHNICAL.md §13
 - [x] Gas and cost of every hop (C, operator's request 2026-12-04): `www/drawbridge/gascost.js` from receipts (gas × price + L1 fee, LayerZero fee, Troll fee and its split, refund, the moat's return fee); *Estimated cost* on the card and per-hop costs plus a total in the tracker; the LayerZero quote fixed to the combined options. Tested 4/4 on live receipts; TECHNICAL.md §14, FINDINGS 31
 - [x] Base enforced delivery gas into Hedera raised to 1,400,000 (OK given 2026-12-04), [tx 0xdceb…8354](https://base-sepolia.blockscout.com/tx/0xdcebef03214063677b9b146856666c045dc3d292ffb426eeb9978d722c258354), verified live (C)
@@ -334,9 +334,9 @@ Testnet estimates, from fees read on chain (2026-12-03, at 4.88¢/HBAR). Faucet 
 |---|---|---|
 | iNFT4 suite + Create3d deploy, ERC-8004 register, iNFT mint, ERC-6551 account | Hedera | gas only; measure in the dry run |
 | HCS topic + ledger lines | Hedera | cents each |
-| hPAI `init()` (HTS token creation) | Hedera | `htsInitValue` = 10 HBAR sent |
+| hbarPAI `init()` (HTS token creation) | Hedera | 35 HBAR sent (10 was too little; done 2026-12-04) |
 | SaucerSwap pool creation | Hedera | ~215 HBAR (fee $10 + 5% margin, refunded if unused) + ~9.5 HBAR tx fee |
-| First position: fee + HBAR side for 5 hPAI | Hedera | ~1 + ~65 HBAR |
+| First position: fee + HBAR side for 5 hbarPAI | Hedera | ~1 + ~65 HBAR |
 | Bridge deploys (Create3d + 5 contracts each) | Base Sepolia, 0G | gas; Hedera's share is above |
 | LayerZero message fees per crossing | each | quote on chain before sending |
 | ENS registration | Sepolia | 8.000021 MockUSDC (minted by the tool) + gas |

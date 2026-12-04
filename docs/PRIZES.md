@@ -318,7 +318,7 @@ Only three partners can be picked at submission.
 | | Uniswap Foundation | ParticleCS (Bloxchain) |
 |---|---|---|
 | Pool reachable | $3,000 open (1.5k/1k/500) **+ $2,000 Continuity-only (1k/1k)** | $1,750 (1k/500/250) |
-| State today | hook built and tested 24/24; **not deployed**; chain undecided; FEEDBACK.md drafted | nothing built; SDK not installed |
+| State today | hook built and tested 24/24; **not deployed**; chain undecided; FEEDBACK.md drafted | *(2026-12-03, when the choice was made)* nothing built; SDK not installed. **Since then:** the governed account is live on Sepolia and owns the Drawbridge on Base Sepolia ([bloxchain/DESIGN.md](../bloxchain/DESIGN.md)) |
 | Work left | deploy THOT or a stand-in, deploy the hook and router, a pool, 2 swaps, the feedback form | install `@bloxchain/sdk`, mint one governed account on Sepolia, policy, one allowed and one rejected action, FEEDBACK.md section, form |
 | Funds | needs Base Sepolia ETH (0 today) or Unichain Sepolia | Sepolia ETH already there (~1) |
 | Story fit | treasury swaps, a holder discount | **strong:** "no single key holds unchecked control" is the agent's custody story |

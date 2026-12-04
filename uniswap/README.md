@@ -12,7 +12,7 @@
 3. **Developer feedback.** [FEEDBACK.md](../FEEDBACK.md) is written as we build, and linked from the [Uniswap hackathon feedback form](https://developers.uniswap.org/hackathon-feedback).
 
 ## Where to verify the integration
-As the prize rules ask, here are the exact contracts and lines (the hook is written and type-checked but not yet compiled or tested; see [hook/README.md](hook/README.md)).
+As the prize rules ask, here are the exact contracts and lines (the hook compiles and passes 24/24; it is not deployed yet; see [hook/README.md](hook/README.md)).
 
 | What | File and lines |
 |---|---|

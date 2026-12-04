@@ -4,7 +4,7 @@
 
 **Answer:** yes, but not with today's PAI on Hedera.
 - SaucerSwap pools move tokens only through the Hedera Token Service (HTS). Today's Hedera PAI (`PAIm`, the plain ERC-20 the bridge mints) cannot be pooled.
-- On Hedera, PAI has to become an **HTS token**, **hPAI**, with **few decimals**, minted and burned for the bridge by an adapter contract. (Naming: [DESIGN.md](DESIGN.md#naming-pai-hpai-gpai-xpai).)
+- On Hedera, PAI has to become an **HTS token**, **hPAI**, with **few decimals**, minted and burned for the bridge by an adapter contract. (Naming: [DESIGN.md](DESIGN.md#naming-pai-chain-prefixes-xpai-revised-2026-12-04-operators-convention). Since 2026-12-04 it is shown as **hbarPAI**, HTS token 0.0.11725983; its on-chain symbol stays `hPAI`.)
 - We create and seed an hPAI/HBAR V2 pool ourselves. Pool creation costs $10 (about 205 testnet HBAR) and a position $0.05; see the fee correction below.
 
 Everything below was read from SaucerSwap's docs, the Hedera docs, or the chain itself.
@@ -156,7 +156,7 @@ Both live in `agent/`, and the key stays in `signerd`.
 - 🔒 **Fund** the agent's Hedera account. That is also what turns on auto-association.
 - [x] **Built** `src/hpai_hedera.sol` + `src/hedera/IHTS.sol`. `test/HPAI.t.sol` passes 10/10, including the full Base ↔ Hedera path with the backing check PAI + hPAI + xPAI at every step, the bounce, and 10k fuzz runs. The 1e12 guard is in `raise`. All suites 39/39.
 - [x] **Deploy step:** `paiKind: "hts"` in the config deploys HPAI at the PAIm salt and calls `init{value: htsInitValue}`, where `htsInitValue` is in weibars. There is no well on Hedera. Rehearsed on the Base Sepolia fork with the mock at 0x167 (`config/rehearsal-hts.json`, `test/logs/2026-12-03/hpai-deploy-rehearsal.log`): hPAI is at `0x6198…25a3`, the same address as PAIm elsewhere, the token has 6 decimals and symbol hPAI, and a second `init` reverts.
-- [x] **Pool setup and swap tool built** (see above). Executing them needs: hPAI deployed and `init()`ed on Hedera, about 300 testnet HBAR on the agent, and the operator's OK.
+- [x] **Pool setup and swap tool built** (see above). Executing them needs: ~~hPAI deployed and `init()`ed on Hedera~~ (done 2026-12-04, hbarPAI = HTS 0.0.11725983), about 300 testnet HBAR on the agent, and the operator's OK.
 - **Record** the plugin's three config slips (zero router, V1 factory, wrapper as WHBAR) for whichever feedback channel applies (BlockyDevs repo issue: outward, needs the operator's OK).
 
 ## Sources (retrieved 2026-12-03)

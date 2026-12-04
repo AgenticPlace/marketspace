@@ -1,6 +1,6 @@
 # operator_todo.md: what the OVERLORD (bankon.eth, the operator) must do
 
-Updated 2026-12-03. **Deadline: Sun Dec 6 2026, 12:00 EST = 17:00 UTC** (the ROADMAP plans to submit by 16:00 UTC to keep a margin).
+Updated 2026-12-04. **Deadline: Sun Dec 6 2026, 12:00 EST = 17:00 UTC** (the ROADMAP plans to submit by 16:00 UTC to keep a margin).
 Steps are listed in critical-path order. Each one says **who** acts, the **exact command** or link, what it **costs**, and what it **unlocks**.
 Claude records each result afterwards: `testnet/proof.json`, then `python3 docs/review/testnet_proof.py`, then the docs.
 
@@ -88,7 +88,7 @@ What was run, for the record:
 | B1 | ✅ **done**: 1 ETH from bankon.eth, [tx 0x0f13…db6d](https://sepolia.etherscan.io/tx/0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d) · Sepolia ETH (≈ 0.05) | agent-8004 `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | [ethglobal.com/faucet](https://ethglobal.com/faucet) | ENS (C) |
 | B2 | ✅ **done 2026-12-04**: 0.40 ETH on Base Sepolia from you; your 10 Sepolia USDC moved to Base Sepolia by Circle CCTP (9.999 USDC, `test/logs/2026-12-04/cctp-usdc-sepolia-to-base.log`) · Base Sepolia ETH + Circle testnet USDC | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0`, and a second test account for the self-test buy | [ethglobal.com/faucet](https://ethglobal.com/faucet) · [faucet.circle.com](https://faucet.circle.com) | Base USDC rail self-test, bridge, hook |
 | B3 | 0G Galileo gas | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | 0G testnet faucet (check the 0G docs) | bridge branch (E) |
-| B4 | More testnet HBAR if it drops below ~400 | `0.0.11711769` | [portal.hedera.com/faucet](https://portal.hedera.com/faucet) · [docs](https://docs.hedera.com/learn/getting-started/testnet-faucet) | hPAI + SaucerSwap pool (~350 HBAR planned) |
+| B4 | More testnet HBAR if it drops below ~400 | `0.0.11711769` | [portal.hedera.com/faucet](https://portal.hedera.com/faucet) · [docs](https://docs.hedera.com/learn/getting-started/testnet-faucet) | hbarPAI + SaucerSwap pool (~350 HBAR planned) |
 
 - **Balance now:** 974.83 HBAR. That covers A, D and F.
 - **Second testnet account** (for the self-test buy, roadmap 2.1): creating it needs your OK, or create it yourself at [portal.hedera.com](https://portal.hedera.com/register).
@@ -142,7 +142,7 @@ ens/scripts/agentens.sh verify
    - Commands: `uniswap/hook/script/PoolAndSwap.s.sol` (`CreatePool`, then `Swap` twice). On the fork, the fee charged was 1618 pips for the non-holder and 618 for the holder, read from the PoolManager's `Swap` event.
 4. **You:** submit [developers.uniswap.org/hackathon-feedback](https://developers.uniswap.org/hackathon-feedback) with the link to [FEEDBACK.md](FEEDBACK.md), after Claude marks it final.
 
-## F. Bridge, hPAI and the DeFi action (needs B2, B3)
+## F. Bridge, hbarPAI and the DeFi action (needs B2, B3)
 1. **Decide:** pin `RoyalT.CROWN`. It is currently the `0x…dEaD` placeholder, and it must be set before any mainnet step. agent-8004 deploys (the predicted addresses assume it).
    - ✅ **Owner decided (2026-12-04): the HITL governed account.** On Base Sepolia it is `0x2B18…cBa2`, the same address as on Sepolia (Bloxchain's factory is there; mint 16.16M gas, fits Base's 16.78M cap). The deploy configures everything, then hands over (`BRIDGE_OWNER`). Rehearsed on a fork: `test/logs/2026-12-04/drawbridge-hitl-owner-fork.log`, FINDINGS 28.
    - ✅ **Decided (2026-12-04): guardian = bankon.eth on every chain; Hedera owner = bankon.eth** (`0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`).
@@ -159,7 +159,7 @@ ens/scripts/agentens.sh verify
 2. ✅ **Done 2026-12-04** (your "deploy the bridge"): Create3d bootstrapped on Base Sepolia; the bridge deployed on Base Sepolia (interim owner agent-8004, guardian bankon.eth) and Hedera testnet (owner and guardian bankon.eth; hbarPAI = HTS 0.0.11725983); Base ↔ Hedera lanes active; source verified (Sourcify 9/9, Blockscout 5/5). Record: `bridge/drawbridge/deployments/README.md`. Still open: 0G (Create3d + deploy), and handing Base ownership to the governed account once it is set up there.
 3. ✅ **Done 2026-12-04:** one crossing each way, Base → Hedera and Hedera → Base, then redeemed to USDC; both closed (`test/logs/2026-12-04/drawbridge-live-crossings.log`). Open: 0G ↔ Hedera (message only). Both directions run from the Drawbridge page (`www/drawbridge/`, the From/To Bridge card). Proof is in [LayerZero Scan](https://testnet.layerzeroscan.com).
 4. **OK** each:
-   - the hPAI/WHBAR SaucerSwap pool, `cd agent && node --import tsx src/tools/pool-setup.ts` (dry run by default; ~215 HBAR, refunded if unused, plus ~65 HBAR liquidity);
+   - the hbarPAI/WHBAR SaucerSwap pool, `cd agent && node --import tsx src/tools/pool-setup.ts` (dry run by default; ~215 HBAR, refunded if unused, plus ~65 HBAR liquidity);
    - one real sweep, `cd agent && node --import tsx src/tools/sweep.ts --execute`.
 - **Docs:** [bridge/DESIGN.md](bridge/DESIGN.md) · [bridge/SAUCERSWAP.md](bridge/SAUCERSWAP.md) · [docs/HEDERA_DEPLOY.md](docs/HEDERA_DEPLOY.md).
 

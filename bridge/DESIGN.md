@@ -1,6 +1,6 @@
 # Bridge design: Base → Hedera (HBAR) for x402, with a 0G branch, built to be extended
 
-**Status:** design, 2026-12-03. Nothing here is deployed. Every address and id below was read from the chain on 2026-12-03, unless marked otherwise.
+**Status:** design written 2026-12-03; **deployed on Base Sepolia and Hedera testnet on 2026-12-04** (addresses and transactions: [drawbridge/deployments/README.md](drawbridge/deployments/README.md); as built: [drawbridge/TECHNICAL.md](drawbridge/TECHNICAL.md)). The 0G lane is proposed only. Every address and id below was read from the chain on 2026-12-03, unless marked otherwise.
 
 **Chains:**
 - **Hedera** is home: the agent's account, HBAR, the HCS ledger, ERC-8004.

@@ -12,7 +12,7 @@ another AI tool.
 | The team (human) | Claude Code (AI) |
 |---|---|
 | Picked the event, the track (Ship a Feature), the partners (Hedera, ENS, Uniswap) and the product: self-funding iNFT agents on AgenticPlace | Read the docs and sponsor sources (mirrored locally, `~/ethglobal-refs`) and drafted the plan, committed verbatim as `docs/plan.md` |
-| Made the design calls: D1 = (b), a credit token PAI bridged as hPAI and swapped to HBAR; the naming (PAI, hPAI, gPAI, xPAI); testnet first | Turned each call into code, tests and docs, with the source line it rests on cited in comments |
+| Made the design calls: D1 = (b), a credit token PAI bridged as hPAI and swapped to HBAR; the naming (PAI, hPAI, gPAI, xPAI; revised 2026-12-04 to basePAI, hbarPAI, gPAI, xPAI for display); testnet first | Turned each call into code, tests and docs, with the source line it rests on cited in comments |
 | Set the security rules: Claude never holds the bankon.eth key; keys live in the vault and never appear in chat or on command lines; vault code stays private; mirrored third-party repos are read, never run | Built to those rules: a keyless deciding process, `signerd` as the only key holder, a guard on every signature, attack scripts that check the key never leaks |
 | Approves every deploy, upload, outward post, install and mainnet transaction, one at a time; funds the testnet accounts; signs every bankon.eth transaction | Prepares and rehearses them (forks, anvil, dry runs) and stops for the OK. Downloads and installs only after approval |
 | Records the demo video in their own voice (no TTS) and submits | Drafts the script (`docs/VIDEO_SCRIPT.md`) and the submission checklist |
