@@ -86,7 +86,7 @@ What was run, for the record:
 | # | What | To | Link | Unlocks |
 |---|---|---|---|---|
 | B1 | ✅ **done**: 1 ETH from bankon.eth, [tx 0x0f13…db6d](https://sepolia.etherscan.io/tx/0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d) · Sepolia ETH (≈ 0.05) | agent-8004 `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | [ethglobal.com/faucet](https://ethglobal.com/faucet) | ENS (C) |
-| B2 | Base Sepolia ETH + Circle testnet USDC | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0`, and a second test account for the self-test buy | [ethglobal.com/faucet](https://ethglobal.com/faucet) · [faucet.circle.com](https://faucet.circle.com) | Base USDC rail self-test, bridge, hook |
+| B2 | ✅ **done 2026-12-04**: 0.40 ETH on Base Sepolia from you; your 10 Sepolia USDC moved to Base Sepolia by Circle CCTP (9.999 USDC, `test/logs/2026-12-04/cctp-usdc-sepolia-to-base.log`) · Base Sepolia ETH + Circle testnet USDC | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0`, and a second test account for the self-test buy | [ethglobal.com/faucet](https://ethglobal.com/faucet) · [faucet.circle.com](https://faucet.circle.com) | Base USDC rail self-test, bridge, hook |
 | B3 | 0G Galileo gas | `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | 0G testnet faucet (check the 0G docs) | bridge branch (E) |
 | B4 | More testnet HBAR if it drops below ~400 | `0.0.11711769` | [portal.hedera.com/faucet](https://portal.hedera.com/faucet) · [docs](https://docs.hedera.com/learn/getting-started/testnet-faucet) | hPAI + SaucerSwap pool (~350 HBAR planned) |
 

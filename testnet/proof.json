@@ -522,6 +522,39 @@
         "value": "0"
       },
       "evidence": "test/logs/2026-12-03/bloxchain-resolver-grant.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xabe50c0ef807c6d69a6e681cda48a4f34ca7839e72b71c45faad58faa1945ce8",
+      "what": "CCTP 1/3: agent-8004 approved exactly 10 USDC to Circle's TokenMessengerV2 on Sepolia. 2026-12-04, on the operator's OK",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "value": "0"
+      },
+      "evidence": "test/logs/2026-12-04/cctp-usdc-sepolia-to-base.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xb942e55bfc1e0c6daa59af8202264fd3d4df3c99dee2d0601b8f678697fec48e",
+      "what": "CCTP 2/3: agent-8004 burned 10 USDC on Sepolia for itself on Base Sepolia (domain 6), fast transfer, fee 0.001 USDC. 2026-12-04, on the operator's OK",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0x8FE6B999Dc680CCFDD5Bf7EB0974218be2542DAA",
+        "value": "0"
+      },
+      "evidence": "test/logs/2026-12-04/cctp-usdc-sepolia-to-base.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xefdf5d1c6fd3c1ae861708a20b575a5475c44f96e71b9404b1acb00668441f8a",
+      "what": "CCTP 3/3: agent-8004 minted 9.999 USDC on Base Sepolia with Circle's attestation (MessageTransmitterV2.receiveMessage). 2026-12-04, on the operator's OK",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275",
+        "value": "0"
+      },
+      "evidence": "test/logs/2026-12-04/cctp-usdc-sepolia-to-base.log"
     }
   ],
   "contracts": [

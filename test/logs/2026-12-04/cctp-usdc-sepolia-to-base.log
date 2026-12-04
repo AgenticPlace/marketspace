@@ -1,0 +1,13 @@
+2026-12-04 CCTP V2 (Circle): 10 USDC from Ethereum Sepolia to Base Sepolia for agent-8004, on the operator's OK ("OK, bridge 10 USDC via CCTP")
+Funds: the operator sent 10 USDC to agent-8004 on Sepolia (USDC 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238, name "USDC" version "2")
+Contracts checked on chain first: TokenMessengerV2 0x8FE6B999Dc680CCFDD5Bf7EB0974218be2542DAA and MessageTransmitterV2 0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275
+  on both chains; localDomain() = 0 on Sepolia, 6 on Base Sepolia; TokenMessenger.localMessageTransmitter() = the transmitter on both
+Fee: GET iris-api-sandbox.circle.com/v2/burn/USDC/fees/0/6 = fast (finality 1000) 1 bp, standard (2000) 0
+1. Sepolia   USDC.approve(TokenMessengerV2, 10,000,000)            tx 0xabe50c0ef807c6d69a6e681cda48a4f34ca7839e72b71c45faad58faa1945ce8 status 1 gas 137,757
+2. Sepolia   depositForBurn(10 USDC, domain 6, agent-8004, USDC, any caller, maxFee 1000, finality 1000)
+                                                                    tx 0xb942e55bfc1e0c6daa59af8202264fd3d4df3c99dee2d0601b8f678697fec48e status 1 gas 113,852
+3. Circle attestation: status complete after ~30 s; amount 10,000,000, feeExecuted 1000 (0.001 USDC), recipient agent-8004, destination domain 6
+4. Base Sepolia MessageTransmitterV2.receiveMessage(message, attestation)
+                                                                    tx 0xefdf5d1c6fd3c1ae861708a20b575a5475c44f96e71b9404b1acb00668441f8a status 1 gas 185,870
+After: agent-8004 Base Sepolia USDC 9.999 (9,999,000); Sepolia USDC 0
+Signed with keycreator/with-password.sh agent-8004 (keystore; password never shown)
