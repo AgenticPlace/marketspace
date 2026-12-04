@@ -489,6 +489,17 @@
         "value": "1000000000000000"
       },
       "evidence": "test/logs/2026-12-03/unichain-bridge.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17",
+      "what": "Bloxchain step 4, guard batch: agent-8004 (owner) signed EIP-712 off-chain from the vault; relayer K submitted guardConfigBatchRequestAndApprove. REGISTER_FUNCTION setText(bytes,string,string) as AGENT_ENS_TEXT + whitelist the agent's resolver 0xadfF\u2026D9eF for 0xc7279f88. Inner tx 1 COMPLETED. 2026-12-03, on the operator's OK",
+      "expect": {
+        "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+        "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2",
+        "value": "0"
+      },
+      "evidence": "test/logs/2026-12-03/bloxchain-guard-batch.log"
     }
   ],
   "contracts": [

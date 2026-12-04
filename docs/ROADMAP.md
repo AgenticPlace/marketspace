@@ -247,6 +247,7 @@ Open:
   - reads live: owner, recovery, broadcaster, timelock, whitelist, the `agent-status` record, held transfers with a block-time countdown;
   - the owner approves or cancels held transfers and the recovery address requests the handover. Each write is simulated first, so an early approve shows `BeforeReleaseTime` without spending gas;
   - tested on a fork and on live Sepolia: `test/logs/2026-12-03/govern-ui.log`
+- [x] 🔒 Step 4: the guard batch (setText registered, only the agent's resolver whitelisted), signed by agent-8004, submitted by K (C→OP, OK given 2026-12-03), [tx 0xedd8…dd17](https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17), verified live
 - [x] 🔒 Step 3: the governed account funded with 0.01 ETH by agent-8004 (C→OP, OK given 2026-12-03), [tx 0x66d4…7aa5](https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5), verified live
 - [x] 🔒 Step 2: the governed account minted by agent-8004 (C→OP, OK given 2026-12-03), [tx 0x75f7…709a](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a): `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, owner agent-8004, recovery bankon.eth, broadcaster K, timelock 24 h, verified live
 - [x] login333 sign-in on the agent server and as `agent/src/login-server.ts` (C, 2026-12-03): ported from BANKON's login333. The server writes the EIP-4361 message, nonces are single-use, sessions are HMAC tokens with a CAIP-10 subject, and smart-contract wallets are checked over RPC. 6 tests

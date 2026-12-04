@@ -1,0 +1,8 @@
+2026-12-03 step 4: guard batch (operator OK: 'OK step 4, guard batch')
+script: bloxchain/live-step4.ts (holds no key; same calls as rehearse.ts:239-250, fork 61/61)
+prepare: owner == agent-8004; meta-tx nonce 0, deadline 1 h, message hash 0x6d65bb5e6a1db4e1ebb98176e30f9809e645b64cb3140a89eb7cf2804871219f
+sign: keycreator/with-password.sh agent-8004 -- cast wallet sign --data --from-file typed.json (EIP-712, domain Bloxchain 1.1.0, verifyingContract the account)
+submit check: signature recovers agent-8004; eth_call from K ok; estimateGas 5263161
+send: keycreator/with-password.sh blox-relayer -- cast send <account> <calldata> --gas-limit 6500000
+tx 0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17 status 0x1
+verify: outer success block 12266427 gasUsed 5205443; inner [1:COMPLETED]; whitelist[setText 0xc7279f88] = [0xadfF8632E1632E985C42488881caa235DB88D9eF]; STEP 4 OK
