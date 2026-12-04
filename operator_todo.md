@@ -222,6 +222,12 @@ ens/scripts/agentens.sh verify
   9. demos 1, 2 and 2b;
   10. S1 and S2.
 
+### H3-Base. The governed Drawbridge on Base Sepolia: your signature is next (step 6)
+Steps 1–5 are done (2026-12-04): the account `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2` owns DrawbridgeV2 on Base Sepolia (and is its LayerZero delegate). Rehearsed on a fork first, 15/15.
+- **Step 6 (you, bankon.eth):** on **Base Sepolia** (chain 84532), send a transaction from bankon.eth `0x10f7…D169` **to** `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, value 0, **data `0x538cdba8`** (`transferOwnershipRequest()`). Any wallet with a custom-data field works (`www/hitl.html` is Sepolia-only). Needs a little Base Sepolia ETH on bankon.eth.
+- **Step 7 (Claude, after your step 6):** agent-8004 meta-approves via relayer K at once; then you own the account and agent-8004 keeps only AGENT_ROLE.
+- **Then:** a governed request is already waiting, txId 9, `lowerLimits(0G lane, 0, 0)`, releasable 2026-12-05 12:19 UTC. Approve it from bankon.eth with `approveTimeLockExecution(9)` on the account (or cancel with `cancelTimeLockExecution(9)`). The Drawbridge page's *Governance and handoff* panel ticks each step from chain state.
+
 ## H2. New since 2026-12-03: pick the third partner (Uniswap or ParticleCS)
 - **The re-read:** the prize page now lists **six** sections: Finalist, Hedera, Uniswap, ENS, Tachi, and **ParticleCS (Bloxchain Protocol), new**. The 3-partner cap is unchanged. Full analysis: [docs/PRIZES.md](docs/PRIZES.md#the-3-partner-decision-operator).
 - **Hedera and ENS are in.** Pick **Uniswap** (up to $3k open + $2k Continuity; the hook is built but not deployed, and Base Sepolia ETH is needed) or **ParticleCS** ($1,750; nothing built yet, but Sepolia ETH is already there and it fits the custody story).

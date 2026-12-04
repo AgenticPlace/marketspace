@@ -946,6 +946,181 @@
     "to": "0x469c763A709082c775f0505F750b1A7591DC0d75"
    },
    "evidence": "test/logs/2026-12-04/drawbridge-moat-topup.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xea6b20656f4f9b373492bbecb30ce7a143279b0618d8705081c93a5e73618e40",
+   "what": "Drawbridge round 2 Base -> Hedera: approve 2 USDC to the CreditWell (2026-12-04, round 2)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+   },
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xf172050498afefe80eb4a4814fc4f4825c21939a5db2a4f2d9076362ba9b27c4",
+   "what": "Drawbridge round 2 Base -> Hedera: deposit 2 USDC -> 2 basePAI (2026-12-04, round 2)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d"
+   },
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x39ee2de323cfe8108d86e21430dcd6f6a7b17567bc9897009cda3fd9cd4472db",
+   "what": "Drawbridge round 2 Base -> Hedera: raise 2 basePAI, enforced options only (2026-12-04, round 2)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39"
+   },
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x23012fe40bcfa1c8ff0614384010b413184a556699f023a608eee236c8c326a5",
+   "what": "Drawbridge round 2 Base -> Hedera: delivered, 2 hbarPAI minted (LayerZero executor; 361,577 gas) (2026-12-04, round 2)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x590f44a162e1f735a583b33dfb7b2787869b5075d8b84e258748bdaff33e035f",
+   "what": "Drawbridge round 2 Base -> Hedera: confirmed, crossing closed on Base (LayerZero executor) (2026-12-04, round 2)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x06685cb45c9b885500a824aa96e00c5aa632ffb4252576a6623aec2a271059d2",
+   "what": "Drawbridge round 2 Hedera -> Base: raise 2 hbarPAI with Base's return fare prepaid (native drop 125,109,883,051,690 wei to Base's Troll) (2026-12-04, round 2)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39"
+   },
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xaf81dd5143292f4968528ecf7ff76b68e7f50b067213f5899b6a76e1c04e86ed",
+   "what": "Drawbridge round 2 Hedera -> Base: LayerZero executor's native drop of the prepaid return fare into Base's Troll (moat) (2026-12-04, round 2)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xcda8072f7a5d12f02fb798efc71e6c6d17aed7bec393fa92f8691a8702940d95",
+   "what": "Drawbridge round 2 Hedera -> Base: delivered, 2 basePAI minted; return fare paid from the moat the drop had just refilled (2026-12-04, round 2)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0xed593fd4ca0611b054155df1dc25b0aa258cdb2a5de57a8891b59fd1f9ef9c67",
+   "what": "Drawbridge round 2 Hedera -> Base: confirmed, crossing closed on Hedera (LayerZero executor) (2026-12-04, round 2)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-04/drawbridge-crossings-round2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xb01bdcdd65651a9109269760ab027bfbd0baaff05dca38e3d191e3c6c4d734d9",
+   "what": "Bloxchain Base step 3, guard batch 1/3: register proposeLane, setLimits, lowerLimits, setGuardian, freezeLane (operation DRAWBRIDGE_OWNER); signed by agent-8004 (EIP-712), submitted by relayer K; inner COMPLETED; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x74e85fb398f18a3129f1cb0109ec8579ccdaa6cf9c1025ea8933750d604e4fc8",
+   "what": "Bloxchain Base step 3, guard batch 2/3: register setEnforcedOptions, transferOwnership; whitelist DrawbridgeV2 for proposeLane, setLimits, lowerLimits; signed by agent-8004 (EIP-712), submitted by relayer K; inner COMPLETED; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x0ed700c41af2fdecb19321b09ccb0e18b5ae275fd2d9efe3a61b77207435c664",
+   "what": "Bloxchain Base step 3, guard batch 3/3: whitelist DrawbridgeV2 for setGuardian, freezeLane, setEnforcedOptions, transferOwnership; signed by agent-8004 (EIP-712), submitted by relayer K; inner COMPLETED; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x675947696b1f7e4938bea2197f0eac8f701a14e85b4a0818389dfed945aa98e2",
+   "what": "Bloxchain Base step 4, role batch 1/5: create AGENT_ROLE, add agent-8004, AGENT may request executeWithTimeLock, proposeLane, setLimits; signed by agent-8004 (EIP-712), submitted by relayer K; inner COMPLETED; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xbed920cfa53dec71ce0edb786fab01b4e5d9ccf3f3bb1379a628d6f681585c3e",
+   "what": "Bloxchain Base step 4, role batch 2/5: AGENT may request lowerLimits, setGuardian, freezeLane, setEnforcedOptions, transferOwnership; signed by agent-8004 (EIP-712), submitted by relayer K; inner COMPLETED; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x69b48afa8825ec421a973545272fa82d563092d0b3db77a8ac7d6c881b87c37a",
+   "what": "Bloxchain Base step 4, role batch 3/5: OWNER approves/cancels proposeLane, setLimits, lowerLimits, setGuardian, freezeLane; signed by agent-8004 (EIP-712), submitted by relayer K; inner COMPLETED; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x6274559fa9eea7ddbac7b4bf4fdd0dcfc20cd4d26a4a13bb4eb6df3e960914b2",
+   "what": "Bloxchain Base step 4, role batch 4/5: OWNER approves/cancels setEnforcedOptions, transferOwnership; K executes meta-approvals of proposeLane, setLimits, lowerLimits; signed by agent-8004 (EIP-712), submitted by relayer K; inner COMPLETED; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x68304019caefb0f880cab7d3496e8796a3c6bf72b1ae218a616c6c97547ec350",
+   "what": "Bloxchain Base step 4, role batch 5/5: K executes meta-approvals of setGuardian, freezeLane, setEnforcedOptions, transferOwnership; signed by agent-8004 (EIP-712), submitted by relayer K; inner COMPLETED; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1",
+   "what": "Bloxchain Base step 5: DrawbridgeV2.transferOwnership(governed account 0x2B18\u2026cBa2) by agent-8004; owner and LayerZero delegate now the account; on the operator's OK (2026-12-04)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x676544864de2b798d0b4bd3174504c923d17712b1f9e3c6cc421f75907ff2965",
+   "what": "Governed Drawbridge, first timelocked request: agent-8004 asks the account for lowerLimits(0G lane 40428, 0, 0); txId 9 PENDING until 2026-12-05T12:19:36Z, approvable only by the account's owner (2026-12-04)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+   },
+   "evidence": "test/logs/2026-12-04/bloxchain-base-live.log"
   }
  ],
  "contracts": [

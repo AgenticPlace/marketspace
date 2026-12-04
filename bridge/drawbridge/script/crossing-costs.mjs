@@ -21,7 +21,7 @@ for (const c of dep.crossings) {
   for (const s of c.steps) {
     const ch = chainOf(s.link), k = CH[ch];
     const r = await fetchCost(k.rpc, s.tx, k.evmToWire);
-    const hop = /delivered/.test(s.step) ? 'hop 1: delivery' : /confirmed/.test(s.step) ? 'hop 2: confirmation' : /redeem/.test(s.step) ? 'after' : 'source';
+    const hop = /native drop by/.test(s.step) ? 'hop: native drop (executor)' : /delivered/.test(s.step) ? 'hop 1: delivery' : /confirmed/.test(s.step) ? 'hop 2: confirmation' : /redeem/.test(s.step) ? 'after' : 'source';
     rows.push({ ...r, step: s.step, chain: ch, hop });
     let line = `  ${hop.padEnd(20)} ${k.name.padEnd(15)} ${s.step.slice(0, 44).padEnd(44)} gas ${String(r.gasUsed).padStart(9)} × ${r.gasPrice} = ${f(r.gasCost, k.unit)}`;
     if (r.l1Fee) line += ` (incl. L1 data ${f(r.l1Fee, k.unit)})`;

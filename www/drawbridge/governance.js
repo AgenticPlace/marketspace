@@ -32,10 +32,10 @@
   var HANDOFF = [
     { n: 1, what: 'Mint the governed account (agent-8004 mints: the factory requires minter = first owner)', tx: '0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad', check: function (s) { return s.isClone; } },
     { n: 2, what: 'Fund relayer K with gas on Base Sepolia (K submits the signed meta-transactions)', tx: '0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c', check: function (s) { return s.kBalance > 0n; } },
-    { n: 3, what: 'Guard batch: register the Drawbridge owner functions and whitelist the Drawbridge as the account\'s target', tx: null },
-    { n: 4, what: 'Role batch: who may request, approve and execute those calls (bankon.eth approves; time-locked)', tx: null },
-    { n: 5, what: 'Hand the bridge to the account: DrawbridgeV2.transferOwnership(account) by agent-8004 (also moves the LayerZero delegate)', check: function (s) { return s.base && s.base.owner === ACCOUNT.toLowerCase(); } },
-    { n: 6, what: 'bankon.eth requests the account\'s ownership: transferOwnershipRequest() (bankon.eth signs)', tx: null },
+    { n: 3, what: 'Guard batch (3 transactions): register the seven Drawbridge owner functions and whitelist the Drawbridge as their only target', txs: ['0xb01bdcdd65651a9109269760ab027bfbd0baaff05dca38e3d191e3c6c4d734d9', '0x74e85fb398f18a3129f1cb0109ec8579ccdaa6cf9c1025ea8933750d604e4fc8', '0x0ed700c41af2fdecb19321b09ccb0e18b5ae275fd2d9efe3a61b77207435c664'] },
+    { n: 4, what: 'Role batch (5 transactions): agent-8004 may request those calls; the owner approves or cancels after the 24 h timelock; K executes signed approvals', txs: ['0x675947696b1f7e4938bea2197f0eac8f701a14e85b4a0818389dfed945aa98e2', '0xbed920cfa53dec71ce0edb786fab01b4e5d9ccf3f3bb1379a628d6f681585c3e', '0x69b48afa8825ec421a973545272fa82d563092d0b3db77a8ac7d6c881b87c37a', '0x6274559fa9eea7ddbac7b4bf4fdd0dcfc20cd4d26a4a13bb4eb6df3e960914b2', '0x68304019caefb0f880cab7d3496e8796a3c6bf72b1ae218a616c6c97547ec350'] },
+    { n: 5, what: 'Hand the bridge to the account: DrawbridgeV2.transferOwnership(account) by agent-8004 (also moves the LayerZero delegate)', tx: '0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1', check: function (s) { return s.base && s.base.owner === ACCOUNT.toLowerCase(); } },
+    { n: 6, what: 'bankon.eth requests the account\'s ownership: from bankon.eth on Base Sepolia, send to 0x2B18…cBa2 with data 0x538cdba8 (transferOwnershipRequest(), any wallet)', tx: null },
     { n: 7, what: 'agent-8004 approves at once (meta-tx via K): bankon.eth owns the account, agent-8004 keeps only its role', check: function (s) { return s.accountOwner === '0x10f7ee226b16bea7f365dc1edef159fc1957d169'; } },
   ];
   var TOPICS = {
@@ -141,11 +141,14 @@
   }
   function drawHandoff(st) {
     $('gov-handoff').replaceChildren(el('ol', { class: 'trk' }, HANDOFF.map(function (h) {
-      var ok = h.check ? !!h.check(st) : !!h.tx;
+      var ok = h.check ? !!h.check(st) : !!(h.tx || h.txs);
       return el('li', { class: ok ? 's-ok' : 's-wait' }, mark(ok), el('span', {}, h.what,
         h.tx ? [' · ', el('a', { href: CHAINS[0].tx + h.tx, target: '_blank', rel: 'noopener', class: 'mono' }, short(h.tx))] : null,
-        !ok ? el('span', { class: 'muted' }, ' · waiting' + (h.n === 6 ? ' for bankon.eth' : ' for the operator\'s OK')) : null));
-    })));
+        h.txs ? el('span', {}, h.txs.reduce(function (acc, t) { return acc.concat([' · ', el('a', { href: CHAINS[0].tx + t, target: '_blank', rel: 'noopener', class: 'mono' }, short(t))]); }, [])) : null,
+        !ok ? el('span', { class: 'muted' }, ' · waiting' + (h.n === 6 ? ' for bankon.eth' : h.n === 7 ? ' for step 6' : ' for the operator\'s OK')) : null));
+    })), el('p', { class: 'muted', style: 'font-size:.85rem' }, 'First governed request, live: agent-8004 asked the account to lower the unused 0G lane\'s limits to 0 (',
+      el('a', { href: CHAINS[0].tx + '0x676544864de2b798d0b4bd3174504c923d17712b1f9e3c6cc421f75907ff2965', target: '_blank', rel: 'noopener', class: 'mono' }, '0x6765…2965'),
+      '): txId 9, pending until 2026-12-05 12:19 UTC; then only the account\'s owner can approve it (bankon.eth once step 7 is done). Rehearsed on a fork: agent-8004 refused, bankon.eth approved, the bridge applied it.'));
   }
   function drawEvents() {
     var list = S.events.filter(function (e) { return S.filter === 'all' || (S.filter === 'gov' ? e.kind === 'gov' : e.kind === 'x'); }).slice(0, 40);

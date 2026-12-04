@@ -1,0 +1,57 @@
+prepared g1 (guard, 5 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 0, deadline 2026-12-04T13:12:54.000Z, message 0x7d13680e6c7ac640914c2a0debb1373a3e8c611908338e7bc08104778f3f91b9
+g1: signature recovers agent-8004; eth_call from K ok; estimateGas 3770811; calldata 6884 bytes
+outer success block 67322503 gasUsed 3599166; inner [1:COMPLETED]
+OK
+prepared g2 (guard, 5 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 0, deadline 2026-12-04T13:13:26.000Z, message 0xe32995948e2b28a20c6f0297bcd2fcc5cbe46f7b702e95feebc8145a8be4d375
+g2: signature recovers agent-8004; eth_call from K ok; estimateGas 2387736; calldata 4708 bytes
+outer success block 67322504 gasUsed 2258406; inner [2:COMPLETED]
+OK
+prepared g3 (guard, 4 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 0, deadline 2026-12-04T13:13:48.000Z, message 0x2f5184a9524334b17bb544a23db34f33adc2f89bfe96c34f7c774d8e06df766b
+g3: signature recovers agent-8004; eth_call from K ok; estimateGas 1290604; calldata 2852 bytes
+outer success block 67322505 gasUsed 1194786; inner [3:COMPLETED]
+OK
+prepared r1 (role, 5 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 0, deadline 2026-12-04T13:14:05.000Z, message 0x76e34707fca5cd074928af38767c68c5d15a68b9a0a9cb8da8cd335c3edc07b6
+r1: signature recovers agent-8004; eth_call from K ok; estimateGas 2299578; calldata 4324 bytes
+outer success block 67322506 gasUsed 2172899; inner [4:COMPLETED]
+OK
+prepared r2 (role, 5 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 0, deadline 2026-12-04T13:14:28.000Z, message 0x8cc2cae91d6a10b504ec22397e92f2d003b2b5f7e45cf2e243da04ccf482152f
+r2: signature recovers agent-8004; eth_call from K ok; estimateGas 2492908; calldata 4836 bytes
+outer success block 67322507 gasUsed 2360373; inner [5:COMPLETED]
+OK
+prepared r3 (role, 5 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 0, deadline 2026-12-04T13:14:50.000Z, message 0xc61d034264b78526b635a92a10a02574c8a980a19ec8c036b0b5cfc439067f86
+r3: signature recovers agent-8004; eth_call from K ok; estimateGas 2492993; calldata 4836 bytes
+outer success block 67322508 gasUsed 2360454; inner [6:COMPLETED]
+OK
+prepared r4 (role, 5 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 0, deadline 2026-12-04T13:15:12.000Z, message 0x812b0f3806c30b0e8402edd891432eae6df313527661a9080a8073421c11ee0e
+r4: signature recovers agent-8004; eth_call from K ok; estimateGas 2497851; calldata 4836 bytes
+outer success block 67322509 gasUsed 2365161; inner [7:COMPLETED]
+OK
+prepared r5 (role, 4 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 0, deadline 2026-12-04T13:15:34.000Z, message 0xd4413a060ae7ae616459d1e1191d599a36cd961a2f58ba40f1d6f83b880dbd91
+r5: signature recovers agent-8004; eth_call from K ok; estimateGas 2089565; calldata 4132 bytes
+outer success block 67322510 gasUsed 1969335; inner [8:COMPLETED]
+OK
+account owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; recovery 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169; AGENT_ROLE(agent-8004) true
+  whitelist proposeLane(uint32,bytes32)                  [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39]
+  whitelist setLimits(uint32,uint128,uint128,uint64)     [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39]
+  whitelist lowerLimits(uint32,uint128,uint128)          [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39]
+  whitelist setGuardian(address)                         [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39]
+  whitelist freezeLane(uint32)                           [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39]
+  whitelist setEnforcedOptions((uint32,uint16,bytes)[])  [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39]
+  whitelist transferOwnership(address)                   [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39]
+DrawbridgeV2 owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; endpoint delegate 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+PASS  step 5: DrawbridgeV2.transferOwnership(account) by agent-8004
+PASS  owner() = the account
+PASS  EndpointV2.delegates(bridge) = the account
+PASS  agent-8004 requests lowerLimits(0G, 0, 0) through the account → PENDING  txId 9 status 1 releaseTime 1796472960 gas 385751
+PASS  approve before 24 h is refused, even for the owner  BeforeReleaseTime
+PASS  approve by K (not owner) is refused  NoPermission
+PASS  approve by K after 24 h is still refused
+PASS  after 24 h the account owner approves → COMPLETED  9:COMPLETED
+PASS  the Drawbridge applied it: 0G out limit 1000000000000000000000 → 0
+PASS  step 6: bankon.eth transferOwnershipRequest → PENDING  txId 10
+PASS  step 7: agent-8004 approves → the account is owned by bankon.eth  owner 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+PASS  after the handover agent-8004 can still request (lowerLimits Hedera lane to 900 PAI) → PENDING  txId 11
+PASS  agent-8004 can no longer approve its own request  NoPermission
+PASS  bankon.eth approves after 24 h → COMPLETED  11:COMPLETED
+PASS  the Drawbridge applied it: Hedera out limit 1000000000000000000000 → 900000000000000000000
+drill: 15 pass, 0 fail

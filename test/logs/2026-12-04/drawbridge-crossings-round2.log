@@ -1,0 +1,41 @@
+2026-12-04T11:50Z-11:56Z Second live round on DrawbridgeV2, both directions; Hedera -> Base prepays Base's return fare
+Operator: "go ahead. testnet tokens are for using... a test that learns something is not an expense. use the tokens"
+Signer agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (keycreator/with-password.sh). Each send simulated or estimated first; a failed estimate refuses the send.
+
+Before: Base moat 4,889,124,994,480,280 wei (42 fares to Hedera); Hedera moat 11,865,930,429 tinybar (55 fares to Base);
+        inFlight 0 both; lanes open, 1,000 PAI available each way; agent USDC 9.999, HBAR 800.290
+
+A. Base -> Hedera, 2 PAI, enforced options only ('0x0003', the page's Standard)
+   approve 2 USDC        0xea6b20656f4f9b373492bbecb30ce7a143279b0618d8705081c93a5e73618e40 ok
+   deposit 2 USDC        0xf172050498afefe80eb4a4814fc4f4825c21939a5db2a4f2d9076362ba9b27c4 ok -> 2 basePAI
+   raise                 0x39ee2de323cfe8108d86e21430dcd6f6a7b17567bc9897009cda3fd9cd4472db ok 11:50:54, gas 413,070 (estimate 416,740)
+     crossing id 0x1d918196afbb371ad9ca946d4bb7c0c4d67d0203e001481ad3b4552a4223230c
+   delivered on Hedera   0x23012fe40bcfa1c8ff0614384010b413184a556699f023a608eee236c8c326a5 at ~11:52:24 (90 s); gas 361,577
+   confirmed on Base     0x590f44a162e1f735a583b33dfb7b2787869b5075d8b84e258748bdaff33e035f at ~11:52:53; Base inFlight 0
+   sender's cost 0.00017527 ETH = gas 0.0000035538 + LayerZero 0.00016896 + Troll fee 0.0000027506; Hedera moat paid the return 2.1460 HBAR
+
+B. Hedera -> Base, 2 PAI, return fare PREPAID: options '0x0003' + native drop (agent/src/bridge.ts nativeDropOption)
+   drop = Base ackFee(40285) 113,736,257,319,719 wei + 10 % = 125,109,883,051,690 wei, receiver Base's Troll
+   combineOptions -> enforced lzReceive 700,000 + the drop
+   raise                 0x06685cb45c9b885500a824aa96e00c5aa632ffb4252576a6623aec2a271059d2 ok 11:53:27, gas 435,953 (estimate 487,618), 25 HBAR budget, 18.978 refunded
+     crossing id 0x97eac5e1d9d57422742084dbe8a1ad8339c1977d121948cc2ec69be308d99b9b
+   native drop on Base   0xaf81dd5143292f4968528ecf7ff76b68e7f50b067213f5899b6a76e1c04e86ed executor -> Troll 125,109,883,051,690 wei (its own tx, 5 s before delivery)
+   delivered on Base     0xcda8072f7a5d12f02fb798efc71e6c6d17aed7bec393fa92f8691a8702940d95 ~11:54:24; gas 372,288; AckFunded 113,736,257,319,719 wei from Base's moat
+   confirmed on Hedera   0xed593fd4ca0611b054155df1dc25b0aa258cdb2a5de57a8891b59fd1f9ef9c67 ~11:55:27; Hedera inFlight 0
+   sender's cost 6.7932 HBAR = gas 0.77164 + LayerZero 5.1839 (includes the drop) + Troll fee 0.83775 (first round, no drop: 3.9001)
+
+Base moat, reconciled to the wei:
+   4,889,124,994,480,280 + 2,604,234,599,999 (A's toll share) + 125,109,883,051,690 (B's drop) - 113,736,257,319,719 (B's return fare)
+ = 4,903,102,854,812,250 = moat read after (43 fares)
+   -> B paid its own way home; Base's moat kept the 10 % margin (11,373,625,731,971 wei).
+Hedera moat: 11,865,930,429 - 214,600,724 (A's return fare) + 79,318,443 (B's toll share) = 11,730,648,148 read after, to the tinybar (54 fares).
+
+After: inFlight 0 both; agent basePAI 2, hbarPAI 0; HBAR 793.497.
+
+Learned:
+ 1. The prepaid return fare works end to end (Hedera -> Base). It costs the sender ≈ 2.9 HBAR more (the drop priced through LayerZero's
+    ETH/HBAR feed), and it removes that crossing's draw on Base's moat.
+ 2. The second delivery into Hedera used 361,577 gas; the first used 1,099,793. The first delivery to a recipient likely carries a one-time
+    cost (first hbarPAI to that account); the 1.4M minimum covers it. Not yet tested with a fresh recipient.
+ 3. Both crossings closed in about 2 minutes (delivery ~60-90 s, confirmation ~30-60 s after).
+Costs per hop: drawbridge-crossings-round2-costs.log (node bridge/drawbridge/script/crossing-costs.mjs --write).

@@ -375,6 +375,65 @@
      "link": "https://base-sepolia.blockscout.com/tx/0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5"
     }
    ]
+  },
+  {
+   "direction": "Base -> Hedera",
+   "amount": "2 basePAI -> 2 hbarPAI (second round, 2026-12-04, enforced options only)",
+   "id": "0x1d918196afbb371ad9ca946d4bb7c0c4d67d0203e001481ad3b4552a4223230c",
+   "steps": [
+    {
+     "step": "approve 2 USDC",
+     "tx": "0xea6b20656f4f9b373492bbecb30ce7a143279b0618d8705081c93a5e73618e40",
+     "link": "https://base-sepolia.blockscout.com/tx/0xea6b20656f4f9b373492bbecb30ce7a143279b0618d8705081c93a5e73618e40"
+    },
+    {
+     "step": "deposit 2 USDC -> 2 basePAI",
+     "tx": "0xf172050498afefe80eb4a4814fc4f4825c21939a5db2a4f2d9076362ba9b27c4",
+     "link": "https://base-sepolia.blockscout.com/tx/0xf172050498afefe80eb4a4814fc4f4825c21939a5db2a4f2d9076362ba9b27c4"
+    },
+    {
+     "step": "raise: burn 2 basePAI, send",
+     "tx": "0x39ee2de323cfe8108d86e21430dcd6f6a7b17567bc9897009cda3fd9cd4472db",
+     "link": "https://base-sepolia.blockscout.com/tx/0x39ee2de323cfe8108d86e21430dcd6f6a7b17567bc9897009cda3fd9cd4472db"
+    },
+    {
+     "step": "delivered: 2 hbarPAI minted on Hedera",
+     "tx": "0x23012fe40bcfa1c8ff0614384010b413184a556699f023a608eee236c8c326a5",
+     "link": "https://hashscan.io/testnet/transaction/0x23012fe40bcfa1c8ff0614384010b413184a556699f023a608eee236c8c326a5"
+    },
+    {
+     "step": "confirmed: crossing closed on Base",
+     "tx": "0x590f44a162e1f735a583b33dfb7b2787869b5075d8b84e258748bdaff33e035f",
+     "link": "https://base-sepolia.blockscout.com/tx/0x590f44a162e1f735a583b33dfb7b2787869b5075d8b84e258748bdaff33e035f"
+    }
+   ]
+  },
+  {
+   "direction": "Hedera -> Base",
+   "amount": "2 hbarPAI -> 2 basePAI, return fare prepaid by native drop (2026-12-04)",
+   "id": "0x97eac5e1d9d57422742084dbe8a1ad8339c1977d121948cc2ec69be308d99b9b",
+   "steps": [
+    {
+     "step": "raise: burn 2 hbarPAI, send, prepay Base's return fare (native drop 125109883051690 wei to Base's Troll)",
+     "tx": "0x06685cb45c9b885500a824aa96e00c5aa632ffb4252576a6623aec2a271059d2",
+     "link": "https://hashscan.io/testnet/transaction/0x06685cb45c9b885500a824aa96e00c5aa632ffb4252576a6623aec2a271059d2"
+    },
+    {
+     "step": "delivered: 2 basePAI minted on Base",
+     "tx": "0xcda8072f7a5d12f02fb798efc71e6c6d17aed7bec393fa92f8691a8702940d95",
+     "link": "https://base-sepolia.blockscout.com/tx/0xcda8072f7a5d12f02fb798efc71e6c6d17aed7bec393fa92f8691a8702940d95"
+    },
+    {
+     "step": "confirmed: crossing closed on Hedera",
+     "tx": "0xed593fd4ca0611b054155df1dc25b0aa258cdb2a5de57a8891b59fd1f9ef9c67",
+     "link": "https://hashscan.io/testnet/transaction/0xed593fd4ca0611b054155df1dc25b0aa258cdb2a5de57a8891b59fd1f9ef9c67"
+    },
+    {
+     "step": "native drop by the LayerZero executor: 125109883051690 wei to Base's Troll (moat)",
+     "tx": "0xaf81dd5143292f4968528ecf7ff76b68e7f50b067213f5899b6a76e1c04e86ed",
+     "link": "https://base-sepolia.blockscout.com/tx/0xaf81dd5143292f4968528ecf7ff76b68e7f50b067213f5899b6a76e1c04e86ed"
+    }
+   ]
   }
  ],
  "broadcastRecords": [
@@ -546,6 +605,153 @@
      "total": "3900125410000000000"
     },
     "gasUsedAllHops": "912732"
+   },
+   {
+    "direction": "Base -> Hedera",
+    "id": "0x1d918196afbb371ad9ca946d4bb7c0c4d67d0203e001481ad3b4552a4223230c",
+    "sourceChain": "base",
+    "unit": "ETH",
+    "hops": [
+     {
+      "hop": "source",
+      "chain": "base",
+      "step": "approve 2 USDC",
+      "tx": "0xea6b20656f4f9b373492bbecb30ce7a143279b0618d8705081c93a5e73618e40",
+      "ok": true,
+      "gasUsed": "55437",
+      "gasPrice": "6000000",
+      "l1Fee": "4448524009",
+      "gasCost": "337070524009"
+     },
+     {
+      "hop": "source",
+      "chain": "base",
+      "step": "deposit 2 USDC -> 2 basePAI",
+      "tx": "0xf172050498afefe80eb4a4814fc4f4825c21939a5db2a4f2d9076362ba9b27c4",
+      "ok": true,
+      "gasUsed": "121425",
+      "gasPrice": "6000000",
+      "l1Fee": "4398901986",
+      "gasCost": "732948901986"
+     },
+     {
+      "hop": "source",
+      "chain": "base",
+      "step": "raise: burn 2 basePAI, send",
+      "tx": "0x39ee2de323cfe8108d86e21430dcd6f6a7b17567bc9897009cda3fd9cd4472db",
+      "ok": true,
+      "gasUsed": "413070",
+      "gasPrice": "6000000",
+      "l1Fee": "5375673773",
+      "gasCost": "2483795673773",
+      "lzFee": "168962921357350",
+      "trollFee": "2750553281588",
+      "callFee": "2367486000000",
+      "toMoat": "2604234599999",
+      "toRoyalT": "146318681589",
+      "value": "3000000000000000",
+      "refund": "2828286525361062"
+     },
+     {
+      "hop": "hop 1: delivery",
+      "chain": "hedera",
+      "step": "delivered: 2 hbarPAI minted on Hedera",
+      "tx": "0x23012fe40bcfa1c8ff0614384010b413184a556699f023a608eee236c8c326a5",
+      "ok": true,
+      "gasUsed": "361577",
+      "gasPrice": "1770000000000",
+      "l1Fee": "0",
+      "gasCost": "639991290000000000",
+      "returnFeeFromMoat": "2146007240000000000"
+     },
+     {
+      "hop": "hop 2: confirmation",
+      "chain": "base",
+      "step": "confirmed: crossing closed on Base",
+      "tx": "0x590f44a162e1f735a583b33dfb7b2787869b5075d8b84e258748bdaff33e035f",
+      "ok": true,
+      "gasUsed": "72007",
+      "gasPrice": "7200000",
+      "l1Fee": "8959205635",
+      "gasCost": "527409605635"
+     }
+    ],
+    "senderTotal": {
+     "gasUsed": "589932",
+     "gasCost": "3553815099768",
+     "lzFee": "168962921357350",
+     "trollFee": "2750553281588",
+     "total": "175267289738706"
+    },
+    "gasUsedAllHops": "1023516"
+   },
+   {
+    "direction": "Hedera -> Base",
+    "id": "0x97eac5e1d9d57422742084dbe8a1ad8339c1977d121948cc2ec69be308d99b9b",
+    "sourceChain": "hedera",
+    "unit": "HBAR",
+    "hops": [
+     {
+      "hop": "source",
+      "chain": "hedera",
+      "step": "raise: burn 2 hbarPAI, send, prepay Base's return fare (native drop 125109883051690 wei to Base's Troll)",
+      "tx": "0x06685cb45c9b885500a824aa96e00c5aa632ffb4252576a6623aec2a271059d2",
+      "ok": true,
+      "gasUsed": "435953",
+      "gasPrice": "1770000000000",
+      "l1Fee": "0",
+      "gasCost": "771636810000000000",
+      "lzFee": "5183862420000000000",
+      "trollFee": "837749430000000000",
+      "callFee": "721076760000000000",
+      "toMoat": "793184430000000000",
+      "toRoyalT": "44565000000000000",
+      "value": "25000000000000000000",
+      "refund": "18978388150000000000"
+     },
+     {
+      "hop": "hop 1: delivery",
+      "chain": "base",
+      "step": "delivered: 2 basePAI minted on Base",
+      "tx": "0xcda8072f7a5d12f02fb798efc71e6c6d17aed7bec393fa92f8691a8702940d95",
+      "ok": true,
+      "gasUsed": "372288",
+      "gasPrice": "7200000",
+      "l1Fee": "11282912564",
+      "gasCost": "2691756512564",
+      "returnFeeFromMoat": "113736257319719"
+     },
+     {
+      "hop": "hop 2: confirmation",
+      "chain": "hedera",
+      "step": "confirmed: crossing closed on Hedera",
+      "tx": "0xed593fd4ca0611b054155df1dc25b0aa258cdb2a5de57a8891b59fd1f9ef9c67",
+      "ok": true,
+      "gasUsed": "72024",
+      "gasPrice": "1770000000000",
+      "l1Fee": "0",
+      "gasCost": "127482480000000000"
+     },
+     {
+      "hop": "hop: native drop (executor)",
+      "chain": "base",
+      "step": "native drop by the LayerZero executor: 125109883051690 wei to Base's Troll (moat)",
+      "tx": "0xaf81dd5143292f4968528ecf7ff76b68e7f50b067213f5899b6a76e1c04e86ed",
+      "ok": true,
+      "gasUsed": "53970",
+      "gasPrice": "7200000",
+      "l1Fee": "7413782935",
+      "gasCost": "395997782935"
+     }
+    ],
+    "senderTotal": {
+     "gasUsed": "435953",
+     "gasCost": "771636810000000000",
+     "lzFee": "5183862420000000000",
+     "trollFee": "837749430000000000",
+     "total": "6793248660000000000"
+    },
+    "gasUsedAllHops": "934235"
    }
   ]
  }
