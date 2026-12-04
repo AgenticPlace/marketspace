@@ -181,7 +181,7 @@ ens/scripts/agentens.sh verify
 - ✅ **Done 2026-12-03:**
   - relayer key K `blox-relayer` `0xB10c…3F80` created;
   - resolver key name `agent-status` chosen.
-- **Rehearsal:** running on an anvil fork of Sepolia, with no key loaded.
+- **Rehearsal:** done, 61/61 on an anvil fork of Sepolia; steps 7–8 rehearsed again 2026-12-03 (`test/logs/2026-12-03/bloxchain-handover-fork.log`).
 - ✅ **Confirmed 2026-12-03:** you sign plain Sepolia transactions from bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`. ✅ **K funded**, [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253). You sign three of them:
   - step 7, `transferOwnershipRequest()` on the account;
   - demo 3, `cancelTimeLockExecution(S1)`;
@@ -204,9 +204,14 @@ ens/scripts/agentens.sh verify
   4. ✅ guard batch (done, [tx 0xedd8…dd17](https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17));
   5. ✅ role batch (done, [tx 0xbf6e…3cff](https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff));
   6. ✅ grantSetterRoles, the resolver grant (done, [tx 0x770f…8f86](https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86));
-  7. the handover meta-approve;
-  8. demos 1, 2 and 2b;
-  9. S1 and S2.
+  7. ⏳ **you sign: the handover request** from bankon.eth. Ready now:
+     - **console, locally:** start the two servers (`cd agent && LOGIN333_DOMAIN=127.0.0.1:8090 LOGIN333_URI=http://127.0.0.1:8090 npx tsx src/login-server.ts`, and `cd www && python3 -m http.server 8090 --bind 127.0.0.1`), open **http://127.0.0.1:8090/govern.html** (127.0.0.1, not localhost), CONNECT as bankon.eth, sign the free message, then **Request ownership handover** in section 3 and confirm in the wallet;
+     - **or any wallet:** Sepolia, to `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, data `0x538cdba8`, value 0, gas limit 2,000,000 (the rehearsal used 416,092);
+     - **or Foundry:** `cast send 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 "transferOwnershipRequest()" --rpc-url https://ethereum-sepolia-rpc.publicnode.com --gas-limit 2000000 --ledger` (or your own `--keystore`);
+     - then tell Claude, who runs step 8 at once;
+  8. the handover meta-approve: agent-8004 signs in the vault, K submits (`bloxchain/live-step8.ts`); bankon.eth becomes owner;
+  9. demos 1, 2 and 2b;
+  10. S1 and S2.
 
 ## H2. New since 2026-12-03: pick the third partner (Uniswap or ParticleCS)
 - **The re-read:** the prize page now lists **six** sections: Finalist, Hedera, Uniswap, ENS, Tachi, and **ParticleCS (Bloxchain Protocol), new**. The 3-partner cap is unchanged. Full analysis: [docs/PRIZES.md](docs/PRIZES.md#the-3-partner-decision-operator).
