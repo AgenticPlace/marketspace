@@ -73,6 +73,16 @@
   },
   {
    "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> A live crossing to a recipient that is not the sender, recorded in the proof (C→OP: needs the operator's OK for the send)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Upload <code>www/</code> to <code>/marketspace/</code> on the live site (C→OP: needs the operator's OK for the upload)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
    "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Bloxchain Base step 6: bankon.eth sends <code>transferOwnershipRequest()</code> (data <code>0x538cdba8</code>) to 0x2B18…cBa2 on Base Sepolia (<strong>OP</strong>, bankon.eth signs)",
    "yours": true
   },

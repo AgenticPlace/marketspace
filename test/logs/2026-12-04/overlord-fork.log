@@ -1,0 +1,30 @@
+# test/run/overlord-fork.sh · 2026-12-04T22:25:01Z · anvil fork of Base Sepolia, role holders impersonated, no key used
+fork http://127.0.0.1:8563 · block 67506166 · account owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 · pending 9
+PASS  start: the account is owned by agent-8004
+PASS  pending requests cannot be read anonymously; the page reads them from the recovery address
+PASS  a governed request is pending (txId 9)
+      request 9: selector 0x2d86127d on 0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, releases 2026-12-05T12:19:36.000Z
+PASS  approve from a wallet with no role: refused in the dry run (NoPermission)
+PASS  approve from recovery, which is not the owner yet: refused in the dry run (NoPermission)
+PASS  approve from the owner inside the timelock: refused in the dry run (BeforeReleaseTime)
+PASS  cancel from a wallet with no role: refused in the dry run (NoPermission)
+PASS  cancel from the owner: request 9 is no longer pending
+PASS  snapshot restored: the request is pending again
+PASS  step 6 from relayer K: refused in the dry run (RestrictedRecovery)
+PASS  step 6 from agent-8004: refused in the dry run (RestrictedRecovery)
+PASS  step 6 from bankon.eth: sent with data 0x538cdba8
+PASS  the ownership request is pending (txId 10)
+PASS  handover approval inside the timelock: refused in the dry run (BeforeReleaseTime)
+PASS  handover cancelled by recovery
+PASS  after 24 h: handover approved, bankon.eth owns the account
+PASS  approve from agent-8004, no longer the owner: refused in the dry run (NoPermission)
+PASS  request 9 approved by bankon.eth and executed: 0G lane limit 1000000000000000000000 -> 0
+PASS  bridge: guardian is bankon.eth, owner is the governed account
+PASS  lower limits from a wallet with no role: refused in the dry run (DB/not-brake)
+PASS  raise a limit through the brake: refused in the dry run (DB/not-lower)
+PASS  limits lowered by the guardian: out 1000 -> 400, in -> 300 PAI
+PASS  freeze from a wallet with no role: refused in the dry run (DB/not-brake)
+PASS  lane frozen by the guardian: gate UP:FROZEN
+PASS  freeze the 0G lane, which was proposed but never active: refused in the dry run (DB/not-active)
+
+25 passed, 0 failed
