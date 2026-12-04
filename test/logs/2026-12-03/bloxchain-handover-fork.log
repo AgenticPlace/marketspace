@@ -1,0 +1,18 @@
+2026-12-03 steps 7-8 rehearsed on a fresh anvil fork of Sepolia (port 8549), before the real handover
+fork state = live state after step 6 (owner agent-8004, recovery bankon.eth, whitelist + AGENT_ROLE + resolver grant)
+live pre-check (eth_call on Sepolia): transferOwnershipRequest() from bankon.eth -> request id 3; estimateGas 1588979
+  from agent-8004 -> reverts (only recovery may request; SecureOwnable.sol:110-111)
+step 7 (fork, bankon.eth impersonated): transferOwnershipRequest -> status 0x1, 416092 gas; request #3 PENDING
+step 8 (fork): bloxchain/live-step8.ts prepare -> approve handover #3, nonce 0
+  agent-8004 signed the EIP-712 typed data from the vault (keycreator/with-password.sh ... cast wallet sign --data)
+  submit: signature recovers agent-8004; eth_call from K ok; estimateGas 340040
+  sent from K impersonated (no real K transaction created): gasUsed 298869; inner [3:COMPLETED]
+  verify: owner = recovery = bankon.eth; agent-8004 roles = [AGENT_ROLE]; STEP 8 OK
+console www/govern.html against the fork (headless Brave over CDP; Chrome extension was unresponsive):
+  ready   : steps 1-6 ticked; step 7 "You sign this one"; any-wallet details (to, data 0x538cdba8, value 0, cast send / cast call)
+  signed in as bankon.eth (aplogin event, no wallet): "Request ownership handover" enabled; clicking it with no
+            wallet attached sends nothing and logs "reconnect your wallet (Sign in again) to send a transaction"
+  pending : step 7 ticked; "Request #3 is held. Waiting for step 8", countdown; table row "Ownership handover",
+            Cancel (recovery only) and Approve early (check) -> transferOwnershipCancellation / DelayedApproval
+  done    : all steps ticked; owner and recovery bankon.eth; "agent-8004 keeps only AGENT_ROLE"
+fixes found by this run: duplicate heading; "table above" -> "below"; From copy button copied the label; gas hint

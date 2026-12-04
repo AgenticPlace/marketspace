@@ -52,6 +52,8 @@ const resolverAbi = parseAbi([
 const ACCT = getAddress(CFG.account);
 const AGENT_ROLE = keccak256(toHex('AGENT_ROLE'));
 const NATIVE_TRANSFER = keccak256(toHex('NATIVE_TRANSFER'));
+const OWNERSHIP_TRANSFER = keccak256(toHex('OWNERSHIP_TRANSFER')); // SecureOwnableDefinitions
+const SEL_HANDOVER_REQUEST = '0x538cdba8'; // transferOwnershipRequest()
 const SEL_SET_TEXT = '0xc7279f88';
 const STATUS = ['UNDEFINED', 'PENDING', 'EXECUTING', 'PROCESSING_PAYMENT', 'CANCELLED', 'COMPLETED', 'FAILED'];
 const LABEL = {
@@ -187,7 +189,8 @@ function renderAccount() {
 
 function txRow(t, withActions) {
   const p = t.params, st = Number(t.status);
-  const op = p.operationType === NATIVE_TRANSFER ? 'ETH transfer' : p.executionSelector;
+  const isHandover = p.operationType === OWNERSHIP_TRANSFER;
+  const op = p.operationType === NATIVE_TRANSFER ? 'ETH transfer' : isHandover ? 'Ownership handover' : p.executionSelector;
   const mine = rolesOf(S.me), owner = mine.includes('owner') && !!S.session;
   const cells = [
     el('td', { class: 'mono' }, `#${t.txId}`), el('td', {}, addrNode(p.requester)), el('td', {}, addrNode(p.target)),
@@ -195,7 +198,16 @@ function txRow(t, withActions) {
     el('td', { 'data-release': String(t.releaseTime) }, st === 1 ? when(t.releaseTime) : new Date(Number(t.releaseTime) * 1000).toLocaleString()),
     el('td', { class: st === 5 ? 'ok' : st === 4 || st === 6 ? 'bad' : 'warn' }, STATUS[st] || st),
   ];
-  if (withActions) {
+  if (withActions && isHandover) {
+    // SecureOwnable.sol:136-161: a delayed approval by the owner or recovery after the release time; a direct cancel by
+    // recovery only. The owner's immediate approval is a meta-transaction (step 8), signed in the vault, sent by K.
+    const released = Number(t.releaseTime) * 1000 <= chainNow();
+    const recov = mine.includes('recovery') && !!S.session, ownOrRecov = (mine.includes('owner') || mine.includes('recovery')) && !!S.session;
+    cells.push(el('td', {}, el('div', { class: 'row' },
+      el('button', { class: 'danger', disabled: !recov || st !== 1, title: recov ? '' : 'recovery (bankon.eth), signed in', on: { click: () => write('transferOwnershipCancellation', [t.txId], `cancel handover #${t.txId}`) } }, 'Cancel'),
+      el('button', { class: released ? 'primary' : '', disabled: !ownOrRecov || st !== 1, title: released ? '' : 'Before the release time: checked with eth_call first, no gas spent', on: { click: () => write('transferOwnershipDelayedApproval', [t.txId], `approve handover #${t.txId}`) } }, released ? 'Approve' : 'Approve early (check)'),
+    )));
+  } else if (withActions) {
     const released = Number(t.releaseTime) * 1000 <= chainNow();
     cells.push(el('td', {}, el('div', { class: 'row' },
       el('button', { class: 'danger', disabled: !owner || st !== 1, title: owner ? '' : 'owner, signed in', on: { click: () => write('cancelTimeLockExecution', [t.txId], `cancel #${t.txId}`) } }, 'Cancel'),
@@ -205,7 +217,7 @@ function txRow(t, withActions) {
   return el('tr', {}, cells);
 }
 function txTable(rows, withActions) {
-  const head = ['#', 'Requested by', 'To', 'Value', 'Operation', 'Release', 'Status'].concat(withActions ? ['Owner'] : []);
+  const head = ['#', 'Requested by', 'To', 'Value', 'Operation', 'Release', 'Status'].concat(withActions ? ['Actions'] : []);
   return el('table', {}, el('thead', {}, el('tr', {}, head.map((h) => el('th', {}, h)))), el('tbody', {}, rows.map((t) => txRow(t, withActions))));
 }
 function renderPending() {
@@ -234,21 +246,60 @@ function renderActions() {
   const r = rolesOf(S.me), items = [];
   if (!S.session) items.push(el('p', {}, 'Sign in first; the buttons stay locked until then.'));
   if (r.includes('owner')) items.push(el('p', {}, 'You own the account. Approve or cancel held transfers in the table above. Policy changes (whitelist, roles) are meta-transactions you sign and relayer K submits; they are not offered here.'));
-  const configured = S.whitelist.length > 0 && S.agentHasRole; // steps 4-6 of bloxchain/DESIGN.md are done
-  if (r.includes('recovery') && S.minted && S.owner && S.recovery && S.owner.toLowerCase() !== S.recovery.toLowerCase() && !configured) {
-    items.push(el('p', {}, 'You are the recovery address. The handover request (step 7) unlocks once the agent has set the rules: the setText whitelist and AGENT_ROLE (steps 4–6). Requesting it earlier would take the owner role away before the rules exist.'));
-  }
-  if (r.includes('recovery') && S.minted && S.owner && S.recovery && S.owner.toLowerCase() !== S.recovery.toLowerCase() && configured) {
-    items.push(el('p', {}, 'You are the recovery address and not yet the owner. Requesting the handover starts the ownership transfer; the agent then signs its approval and relayer K submits it.'),
-      el('button', { class: 'primary', disabled: !S.session, on: { click: () => write('transferOwnershipRequest', [], 'handover request') } }, 'Request ownership handover'));
-  }
+  if (r.includes('recovery') && S.minted) items.push(el('p', {}, 'You are the recovery address (bankon.eth). The handover is in the section above; held handover requests can be cancelled or, after the timelock, approved in the table.'));
   if (r.includes('agent')) items.push(el('p', {}, 'This is the agent. Its intents (the ENS record, transfer requests) are EIP-712 meta-transactions signed in the vault and submitted by relayer K, so they are not signed from this page.'));
   if (r.includes('relayer')) items.push(el('p', {}, 'This is relayer K. It submits signed meta-transactions and cannot authorise anything itself.'));
   if (!r.length) items.push(el('p', {}, 'This address has no role on the account. Everything above is public and read live from Sepolia.'));
   box.classList.toggle('muted', !r.length);
   box.replaceChildren(...items);
 }
-function render() { renderAccount(); renderPending(); renderWho(); renderActions(); }
+// ---------------------------------------------------------------- the handover (bloxchain/DESIGN.md steps 7-8)
+// state: 'done' (recovery owns), 'pending' (a request is held), 'ready' (rules in place, nothing requested), 'early'.
+function handoverState() {
+  if (!S.minted || !S.owner || !S.recovery) return { state: 'none' };
+  if (S.owner.toLowerCase() === S.recovery.toLowerCase()) return { state: 'done' };
+  const t = S.pending.find((x) => x.params.operationType === OWNERSHIP_TRANSFER && Number(x.status) === 1);
+  if (t) return { state: 'pending', t };
+  return { state: S.whitelist.length > 0 && S.agentHasRole ? 'ready' : 'early' };
+}
+function copyBtn(text) {
+  return el('button', { class: 'mini', on: { click: async (e) => { try { await navigator.clipboard.writeText(text); e.target.textContent = 'copied'; } catch { e.target.textContent = 'copy failed'; } setTimeout(() => { e.target.textContent = 'copy'; }, 1500); } } }, 'copy');
+}
+function handoverPanel(isRecovery) {
+  const h = handoverState(), out = [];
+  if (h.state === 'none') return out;
+  const step = (n, text, done) => el('li', { class: done ? 'ok' : '' }, done ? '✓ ' : '', el('strong', {}, `Step ${n}. `), text);
+  const s7 = h.state === 'pending' || h.state === 'done', s8 = h.state === 'done';
+  out.push(el('ol', { class: 'steps' },
+    step('1–6', 'Account minted and configured: setText whitelist, AGENT_ROLE, resolver grant.', h.state !== 'early'),
+    step(7, el('span', {}, 'bankon.eth (recovery) requests the handover. ', el('em', {}, 'You sign this one.')), s7),
+    step(8, 'agent-8004 (owner until then) signs its approval in the vault; relayer K submits it. bankon.eth becomes owner at once and stays recovery.', s8),
+  ));
+  if (h.state === 'early') out.push(el('p', { class: 'muted' }, 'The request unlocks once the rules exist (steps 4–6); requesting earlier would hand over an account with no rules.'));
+  if (h.state === 'done') out.push(el('p', { class: 'ok' }, 'Done: bankon.eth owns the account. agent-8004 keeps only AGENT_ROLE.'));
+  if (h.state === 'pending') {
+    const t = h.t, released = Number(t.releaseTime) * 1000 <= chainNow();
+    out.push(el('p', {}, `Request #${t.txId} is held. Waiting for step 8 (agent-8004's approval, sent by relayer K). `,
+      'If that does not come, bankon.eth may approve it itself once the timelock ends (', when(t.releaseTime), '), or cancel it at any time: both are in the table below.'));
+  }
+  if (h.state === 'ready' && isRecovery) {
+    out.push(el('p', {}, 'Everything is in place. Requesting the handover is one plain transaction from bankon.eth. It is simulated first; your wallet shows the exact call.'),
+      el('button', { class: 'primary', disabled: !S.session, on: { click: () => write('transferOwnershipRequest', [], 'handover request') } }, 'Request ownership handover'));
+  }
+  if (h.state === 'ready') {
+    // the same transaction for any wallet or tool: nothing here is secret, and the contract checks the sender
+    const rows = [['Network', 'Sepolia (chain 11155111)'], ['From', `${CFG.operator} (bankon.eth, recovery)`], ['To', ACCT], ['Value', '0'], ['Data', SEL_HANDOVER_REQUEST], ['Gas limit', '2,000,000 (a fork run used 416,092; estimates read ≈1.59M)']];
+    const castCmd = `cast send ${ACCT} "transferOwnershipRequest()" --rpc-url ${CFG.rpc} --gas-limit 2000000 --ledger   # or --keystore <your keystore>`;
+    out.push(el('details', {}, el('summary', {}, 'Sign it from another wallet or tool'),
+      el('p', { class: 'muted' }, 'Any wallet that can send a transaction with data works. Only bankon.eth can make this call; from any other address the contract refuses it.'),
+      el('dl', { class: 'kv' }, rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', { class: 'mono' }, v, ' ', /^0x[0-9a-fA-F]+/.test(v) ? copyBtn(v.match(/^0x[0-9a-fA-F]+/)[0]) : null)])),
+      el('p', {}, 'Foundry:'), el('pre', { class: 'mono' }, castCmd), copyBtn(castCmd),
+      el('p', { class: 'muted' }, 'Check first, free: ', el('code', {}, `cast call ${ACCT} "transferOwnershipRequest()(uint256)" --from ${CFG.operator} --rpc-url ${CFG.rpc}`), ' returns the new request id.')));
+  }
+  return out;
+}
+function renderHandover() { const box = $('handover'); if (box) box.replaceChildren(...(handoverPanel(rolesOf(S.me).includes('recovery')).length ? handoverPanel(rolesOf(S.me).includes('recovery')) : [el('p', { class: 'muted' }, 'No account yet.')])); }
+function render() { renderAccount(); renderHandover(); renderPending(); renderWho(); renderActions(); }
 setInterval(() => document.querySelectorAll('td[data-release]').forEach((td) => {
   const t = S.pending.find((x) => String(x.releaseTime) === td.dataset.release);
   if (t && Number(t.status) === 1) td.replaceChildren(when(td.dataset.release));

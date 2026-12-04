@@ -40,6 +40,7 @@ th{color:var(--mute);font-weight:500}
 input{font:inherit;padding:.35rem .6rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #log{max-height:16rem;overflow:auto;font:0.82em ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:0}
 #log .e{color:var(--bad)}#log .o{color:var(--ok)}
+button.mini{padding:.1rem .45rem;font-size:.75rem;margin-left:.3rem}pre.mono{white-space:pre-wrap;word-break:break-all;background:rgba(127,127,127,.12);padding:.5rem;border-radius:6px}dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .8rem}dl.kv dd{margin:0}ol.steps li.ok{opacity:.85}
 ol.steps{margin:.2rem 0 0;padding-left:1.3rem;word-break:normal}ol.steps li{margin:.15rem 0}
 .foot{color:var(--mute);font-size:.85rem;padding:1.5rem 1.25rem 3rem}
 </style>
@@ -73,15 +74,21 @@ ol.steps{margin:.2rem 0 0;padding-left:1.3rem;word-break:normal}ol.steps li{marg
     <dl id="acct"><dt>Loading</dt><dd>…</dd></dl>
   </section>
 
+  <section class="card wide" id="handoverCard">
+    <h2>3 · Ownership handover</h2>
+    <p class="muted" style="margin-top:0">agent-8004 minted and configured the account; bankon.eth takes ownership in two transactions. The panel follows the account live.</p>
+    <div id="handover" class="muted">Loading…</div>
+  </section>
+
   <section class="card wide">
-    <h2>3 · Held transfers</h2>
-    <p class="muted" style="margin-top:0">Requests by the agent wait out the timelock. The owner may cancel at any time, or approve once the release time passes. An early approve is checked first with a free <code>eth_call</code>, so the contract's <code>BeforeReleaseTime</code> answer shows without spending gas.</p>
+    <h2>4 · Held transfers</h2>
+    <p class="muted" style="margin-top:0">Requests (the agent's transfers, and the handover) wait out the timelock. The owner may cancel at any time, or approve once the release time passes. An early approve is checked first with a free <code>eth_call</code>, so the contract's <code>BeforeReleaseTime</code> answer shows without spending gas.</p>
     <div id="pending" class="muted">Loading…</div>
     <div class="row" style="margin-top:.7rem"><label class="muted" for="lookup">Look up any request #</label><input id="lookup" type="number" min="1" style="width:6rem"><button id="lookupBtn">Show</button></div>
   </section>
 
   <section class="card">
-    <h2>4 · Actions for your role</h2>
+    <h2>5 · Actions for your role</h2>
     <div id="actions" class="muted">Connect a wallet to see what you may do.</div>
   </section>
 
