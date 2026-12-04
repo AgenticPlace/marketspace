@@ -445,6 +445,17 @@
         "value": "0"
       },
       "evidence": "test/logs/2026-12-03/bloxchain-mint.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5",
+      "what": "Step 3: agent-8004 funds its Bloxchain governed account 0x2B18\u2026cBa2 with 0.01 Sepolia ETH (25,536 gas: receive() delegatecall), 2026-12-03, on the operator's OK; signed from the vault",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2",
+        "value": "10000000000000000"
+      },
+      "evidence": "test/logs/2026-12-03/bloxchain-fund-account.log"
     }
   ],
   "contracts": [

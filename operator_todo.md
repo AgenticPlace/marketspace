@@ -200,7 +200,7 @@ ens/scripts/agentens.sh verify
 - **Then OK each real transaction in turn:**
   1. ✅ fund K, 0.05 ETH from agent-8004 (done);
   2. ✅ mint (done, [tx 0x75f7…709a](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a), account `0x2B18…cBa2`);
-  3. fund the account;
+  3. ✅ fund the account (done, [tx 0x66d4…7aa5](https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5));
   4. guard batch;
   5. role batch;
   6. grantSetterRoles;

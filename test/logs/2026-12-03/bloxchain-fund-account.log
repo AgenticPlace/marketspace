@@ -1,0 +1,5 @@
+2026-12-03 step 3: fund the governed account (operator OK: 'OK step 3, fund the account with 0.01 ETH')
+estimate 25877 gas (receive() is a delegatecall, not a plain 21000 transfer)
+tx 0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5 status 0x1 block 12266381 gasUsed 25536
+from agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 to 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 value 0.01 ETH; signed via keycreator/with-password.sh (temp password file, shredded)
+account balance after: 0.01 ETH

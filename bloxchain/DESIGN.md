@@ -39,7 +39,7 @@ After the handover the agent cannot change the rules. Anything outside the white
    - `cloneBloxDeterministic(owner=agent-8004, broadcaster=K, recovery=bankon.eth, timelock=86400, index=0, salt=0)`, gas limit 100M, `simulationMode: 'skip'`.
    - Check `isClone(predicted)` first.
    - After it lands, the receipt's clone must equal `0x2B18…cBa2`, and `assertOwnedAccount` must pass.
-3. **agent-8004 → account:** 0.01 ETH, with normal gas. The `receive()` is a cold delegatecall, so not `transfer`.
+3. ✅ **agent-8004 → account:** 0.01 ETH, with normal gas. Done 2026-12-03 on the operator's OK, [tx 0x66d4…7aa5](https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5), 25,536 gas. The `receive()` is a cold delegatecall, so not `transfer`.
 4. **Guard batch** (agent-8004 signs as owner, K submits):
    - `REGISTER_FUNCTION("setText(bytes,string,string)", "AGENT_ENS_TEXT", [sign, execute meta request-and-approve])`.
    - `ADD_TARGET_TO_WHITELIST(0xc7279f88, 0xadfF…D9eF)`.

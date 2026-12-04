@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).
-Last checked: **2026-12-04 00:27 UTC**. All entries agree with the chain.
+Last checked: **2026-12-04 00:58 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -71,6 +71,7 @@ Last checked: **2026-12-04 00:27 UTC**. All entries agree with the chain.
 | [`0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f`](https://unichain-sepolia.blockscout.com/tx/0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f) | bankon.eth funds agent-8004 with 0.0666 Unichain Sepolia ETH (gas for the Uniswap v4 hook on Uniswap's own chain), 2026-12-03, signed by the operator | status 0x1, block 69487916, 0.0666 ETH 0x10f7ee… → 0x80040c… | ✅ verified | `testnet/proof.json (checked live by docs/review/testnet_proof.py)` |
 | [`0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253`](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253) | agent-8004 funds Bloxchain relayer K (blox-relayer, the governed account's broadcaster) with 0.05 Sepolia ETH, 2026-12-03, on the operator's OK; signed from the vault | status 0x1, block 12266120, 0.05 ETH 0x80040c… → 0xb10cb7… | ✅ verified | `test/logs/2026-12-03/bloxchain-fund-k.log` |
 | [`0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a`](https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a) | Step 2: agent-8004 mints its Bloxchain governed account through BasicFactory.cloneBloxDeterministic(owner agent-8004, broadcaster relayer K, recovery bankon.eth, timelock 86400, index 0, salt 0), 76,742,283 gas, 2026-12-03, on the operator's OK; signed from the vault | status 0x1, block 12266236, 0 ETH 0x80040c… → 0xd0b7fb… | ✅ verified | `test/logs/2026-12-03/bloxchain-mint.log` |
+| [`0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5`](https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5) | Step 3: agent-8004 funds its Bloxchain governed account 0x2B18…cBa2 with 0.01 Sepolia ETH (25,536 gas: receive() delegatecall), 2026-12-03, on the operator's OK; signed from the vault | status 0x1, block 12266381, 0.01 ETH 0x80040c… → 0x2b18f3… | ✅ verified | `test/logs/2026-12-03/bloxchain-fund-account.log` |
 
 ## Contracts
 
