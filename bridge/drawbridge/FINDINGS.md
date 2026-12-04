@@ -148,7 +148,7 @@ The operator asked for hPAI to meet [Tokens](https://docs.hedera.com/learn/core-
 ### 25. raise() runs out of gas with any default gas estimate (2026-12-04, found by the Drawbridge page on a Base Sepolia fork)
 - `eth_estimateGas` runs at gas price 0. There `callFee` is 0, so the Troll's toll is 0 and `collect` skips its RoyalT transfer: the estimate comes out about 25k gas short. With a real gas price that transfer runs and `raise` reverts **OutOfGas inside Troll.collect** (fork tx: limit 439,743, all used).
 - Every wallet and the agent's signer estimate this way, so the first real crossing would have failed and burned its gas.
-- Fixed in both clients: estimate *at the live gas price*, then +30% and +50,000 (`agent/src/bridge.ts` `bridgeGas`, used by `signerd`; `www/drawbridge-cross.js`). After the fix the fork crossing opened (2.5 PAI to 0.0.11711769 through the real Base Sepolia LayerZero endpoint).
+- Fixed in both clients: estimate *at the live gas price*, then +30% and +50,000 (`agent/src/bridge.ts` `bridgeGas`, used by `signerd`; `www/drawbridge/drawbridge-cross.js`). After the fix the fork crossing opened (2.5 PAI to 0.0.11711769 through the real Base Sepolia LayerZero endpoint).
 
 ### 26. Public RPC log limits (2026-12-04)
 - sepolia.base.org answers `eth_getLogs` for **200 blocks at most** ("eth_getLogs is limited to a 200 range"). The Drawbridge page asked for 4,000, so its crossing list could never fill on Base.

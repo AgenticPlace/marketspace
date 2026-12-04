@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawbridge FAQ · PAI between Base and Hedera · AgenticPlace</title>
+<meta name="description" content="How the Drawbridge moves PAI between Base and Hedera: crossing, costs, drawbridge down and up, safety, limits, who controls it, and agents.">
+<style>:root{--bg:#0d1117;--panel:#151b23;--line:#2a3340;--ink:#e6edf3;--mute:#9aa7b4;--acc:#7aa2ff;--ok:#3fb950;--warn:#d29922;--lock:#f0883e;--code:#1c2430;color-scheme:dark light}
+@media (prefers-color-scheme:light){:root{--bg:#fbfbfa;--panel:#fff;--line:#e3e6ea;--ink:#1d232b;--mute:#5d6875;--acc:#2f5bd3;--ok:#1a7f37;--warn:#9a6700;--lock:#bc4c00;--code:#f3f4f6}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+code{font:0.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.08em .35em;border-radius:4px;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;overflow:auto;line-height:1.35}
+pre code{background:none;padding:0;font-size:.82em;word-break:normal}
+.wrap{max-width:1180px;margin:0 auto;padding:0 1.25rem}
+.top{border-bottom:1px solid var(--line);background:var(--panel);padding:1.4rem 0 1rem}
+.top h1{margin:.2rem 0 .3rem;font-size:1.75rem;letter-spacing:-.01em}
+.crumb{font-size:.9rem}
+.sub{margin:0 0 1rem;color:var(--mute)}
+.pill{display:inline-block;padding:.05rem .6rem;border:1px solid var(--line);border-radius:999px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.2rem;margin:.6rem 0 1rem}
+@media (max-width:820px){.stats{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.kpis div{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:var(--bg)}
+.kpis b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpis span{color:var(--mute);font-size:.85rem}
+.phases{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.phases li{display:grid;grid-template-columns:minmax(0,1fr) 110px 3.2rem;gap:.6rem;align-items:center;font-size:.88rem}
+.phases a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ok);border-radius:99px}
+.num{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.tools button{font:inherit;font-size:.85rem;padding:.25rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tools input{flex:1;min-width:200px;font:inherit;padding:.3rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:2rem;padding-top:1.2rem}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow:auto;font-size:.85rem;border-right:1px solid var(--line);padding-right:.8rem}
+.toc a{display:block;padding:.18rem 0;color:var(--mute)}.toc a:hover{color:var(--ink)}
+.toc .l3{padding-left:.9rem;font-size:.8rem}
+.toc .head{font-weight:600;color:var(--ink);margin:.8rem 0 .2rem;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em}
+.doc h2{margin-top:2.2rem;padding-top:.4rem;border-top:1px solid var(--line);font-size:1.35rem}
+.doc h3{margin-top:1.5rem;font-size:1.08rem}
+.doc ul,.doc ol{padding-left:1.3rem}
+.doc li{margin:.22rem 0}
+.doc li.task{list-style:none;margin-left:-1.3rem;padding-left:1.7rem;position:relative}
+.box{position:absolute;left:0;top:.28em;width:1.05em;height:1.05em;border:1.5px solid var(--mute);border-radius:4px;font-size:.85em;line-height:.95em;text-align:center;color:#fff}
+li.done>.box{background:var(--ok);border-color:var(--ok)}
+li.done{color:var(--mute)}li.done strong,li.done code{color:var(--ink)}
+li.open.needs-ok>.box{border-color:var(--lock)}
+.lock{font-size:.9em}
+.table{overflow:auto;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+hr{border:0;border-top:1px solid var(--line);margin:1.5rem 0}
+.foot{color:var(--mute);font-size:.85rem;padding:2rem 1.25rem 3rem}
+/* FAQ page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin:1rem 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;background:var(--panel)}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.2rem 0;color:var(--mute);font-size:.9rem}
+.tag{display:inline-block;font-size:.72rem;padding:.02rem .5rem;border-radius:999px;border:1px solid var(--line);margin-right:.25rem;color:var(--mute)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.lock{color:var(--lock);border-color:var(--lock)}
+details{border:1px solid var(--line);border-radius:10px;margin:.5rem 0;background:var(--panel)}
+details>summary{cursor:pointer;padding:.65rem 1rem;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";display:inline-block;width:1.1rem;color:var(--mute);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>div{padding:0 1rem .8rem 2.1rem}
+details>div p:first-child{margin-top:0}
+.doclist{width:100%}
+.doclist td:first-child{white-space:nowrap}
+.cta{display:inline-block;margin:.4rem .4rem 0 0;padding:.45rem 1rem;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
+.cta.alt{background:transparent;border:1px solid var(--acc);color:var(--acc)}
+.cta:hover{text-decoration:none;opacity:.9}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="crumb"><a href="index.html">← Drawbridge</a> · <a href="technical.html">Technical reference</a> · <a href="../faq.html">AgenticPlace FAQ</a></span>
+    <h1>Drawbridge FAQ</h1>
+    <p class="sub">For people using the bridge. Short answers here; the exact behaviour, with file and test references, is in the <a href="technical.html">technical reference</a>. Updated 2026-12-04.</p>
+    <a class="cta" href="index.html">Open the Drawbridge →</a>
+    <a class="cta alt" href="index.html?from=hedera">Cross from Hedera</a>
+    <a class="cta alt" href="technical.html#5-drawbridge-down-and-up-the-moat-as-the-bridges-integrity-condition-findings-29">Down and up, in detail</a>
+    <div class="tools"><input id="q" type="search" placeholder="Filter questions…" aria-label="Filter questions"></div>
+  </div>
+</header>
+
+<div class="wrap layout">
+<nav class="toc" aria-label="Sections">
+  <div class="head">This page</div>
+  <a href="#basics">The basics</a>
+  <a href="#using">Using it</a>
+  <a href="#state">Down and up</a>
+  <a href="#safety">Safety</a>
+  <a href="#control">Who controls it</a>
+  <a href="#agents">Agents</a>
+  <a href="#status">Status</a>
+  <div class="head">Other pages</div>
+  <a href="index.html">Drawbridge →</a>
+  <a href="technical.html">Technical reference →</a>
+</nav>
+
+<main class="doc">
+
+<h2 id="basics">The basics</h2>
+<details open><summary>What is the Drawbridge?</summary><div>
+<p>A bridge for one asset, <b>PAI</b>, between <b>Base</b> and <b>Hedera</b> (and 0G for messages), carried by LayerZero V2. A crossing <b>burns</b> PAI on the chain you leave and <b>mints</b> the same amount on the chain you arrive at. Then the destination sends a confirmation back, and the crossing is closed. There is no pool to drain and no wrapped IOU.</p></div></details>
+<details><summary>What are PAI, hPAI and gPAI? What backs them?</summary><div>
+<p>PAI is a USDC-backed credit. On Base, the CreditWell mints 1 PAI for each 1 USDC deposited and gives 1 USDC back for each PAI redeemed. On Hedera the same credit is <b>hPAI</b>, a native Hedera token with 6 decimals; on 0G it is <b>gPAI</b>. New PAI appears only two ways: against USDC in the CreditWell, or against a burn on the other side. So the USDC in the CreditWell always equals all the PAI everywhere plus whatever is in flight. Any unit, anywhere, can cross back to Base and be redeemed for 1 USDC.</p></div></details>
+<details><summary>Why are tiny amounts refused?</summary><div>
+<p>hPAI has 6 decimals, so every amount must be a whole multiple of 0.000001 PAI. The page rounds for you; the contracts refuse anything finer (<code>DB/dust</code>) rather than lose a fraction.</p></div></details>
+
+<h2 id="using">Using it</h2>
+<details><summary>How do I cross from Base to Hedera?</summary><div>
+<ol><li>Open the <a href="index.html">Drawbridge</a> and sign in with your wallet (signing in is free; nothing is sent on chain).</li>
+<li>Pick Hedera as the destination and enter an amount. If you hold USDC rather than PAI, the page deposits only the PAI you're missing (asking to approve USDC first, only if needed).</li>
+<li>The page quotes the fee and shows whether the drawbridge is down. Confirm in your wallet.</li>
+<li>Your PAI is burned on Base; hPAI arrives on Hedera once LayerZero delivers, and the crossing closes when the confirmation returns. Follow it on LayerZero Scan from the page.</li></ol></div></details>
+<details><summary>And from Hedera back to Base?</summary><div>
+<p>Choose <b>From: Hedera testnet</b> (or open <a href="index.html?from=hedera">index.html?from=hedera</a>). Hedera needs no approval: the bridge burns your hPAI directly. The fee is paid in HBAR. On Base you receive PAI, which you can keep, send, or redeem for USDC.</p></div></details>
+<details><summary>What does a crossing cost?</summary><div>
+<p>Two parts, both in the source chain's native coin (ETH on Base, HBAR on Hedera):</p>
+<ul><li><b>the LayerZero fee</b> for carrying the message, quoted live for that exact crossing;</li>
+<li><b>the toll</b>: about 1.16 times the gas of your own transaction. Most of it fills the <b>moat</b> that pays for return messages; the rest goes to the RoyalT.</li></ul>
+<p>The page sends a little more than the quote so a moving gas price can't make it fail, and the contract refunds the excess in the same transaction.</p></div></details>
+<details><summary>Can I just send PAI to someone, without crossing?</summary><div>
+<p>Yes. The <b>Send</b> box sends PAI or USDC on Base, or hPAI on Hedera, to any address on the same chain. The page checks your balance first, so an overdraft is refused before your wallet opens.</p></div></details>
+<details><summary>How do I get USDC back?</summary><div>
+<p>On Base, use <b>Redeem</b>: PAI back to USDC 1:1 at the CreditWell. If your PAI is on Hedera, cross it to Base first.</p></div></details>
+<details><summary>Do I need anything special on Hedera?</summary><div>
+<p>Your Hedera account must be able to hold hPAI: either it is associated with the token, or it has a free automatic-association slot. If it can't, the mint is refused on Hedera, and the crossing <b>bounces</b>: your PAI is minted back to you on Base. Nothing gets stuck.</p></div></details>
+
+<h2 id="state">Drawbridge down and up</h2>
+<details open><summary>What do "down" and "up" mean?</summary><div>
+<p><b>Down</b>: the bridge carries value end to end right now. <b>Up</b>: it doesn't, and it says why. The page shows this for every lane, on both chains, and won't let you cross while it's up. The contract computes it; nobody switches it by hand.</p>
+<p>A lane is down only when all of these hold:</p>
+<ul><li>the lane is open and not frozen;</li>
+<li>there is room in today's value window;</li>
+<li>the <b>destination's moat</b> can pay for the confirmation back to you.</li></ul></div></details>
+<details><summary>What is the moat?</summary><div>
+<p>A reserve of the chain's native coin, on each chain, that pays for return messages (the confirmation, or a bounce). It fills from tolls and donations. Its only outflow is paying those messages: nobody, including the owner, can withdraw it. Traffic one way fills the source's moat and draws on the destination's, so the destination's moat is what decides whether your crossing can finish. The page shows it as <b>return fares</b>: how many return messages each moat can pay right now.</p></div></details>
+<details><summary>What are the reasons it can be up?</summary><div>
+<div class="table"><table><thead><tr><th>Reason</th><th>Meaning</th><th>Clears when</th></tr></thead><tbody>
+<tr><td><code>UP:NO_LANE</code></td><td>no active lane to that chain yet</td><td>the lane is proposed and, after its delay, activated</td></tr>
+<tr><td><code>UP:FROZEN</code></td><td>the guardian or owner froze the lane</td><td>never on that lane (a freeze is one-way)</td></tr>
+<tr><td><code>UP:NO_LIMIT</code></td><td>no value limit is set, and the bridge denies by default</td><td>the owner sets a limit</td></tr>
+<tr><td><code>UP:WINDOW_FULL</code></td><td>today's value window is used up</td><td>by itself, as the window refills over the day</td></tr>
+<tr><td><code>UP:MOAT_DRY</code> / <code>UP:FAR_MOAT_DRY</code></td><td>a moat can't pay a return message</td><td>by itself, as tolls or a donation refill it</td></tr>
+</tbody></table></div></div></details>
+<details><summary>What if I cross while it's up anyway?</summary><div>
+<p>The page and the agents' signer refuse. Calling the contract directly while the far moat is dry is still safe: your PAI is burned and recorded as in flight, delivery on the far side waits, and it completes once the moat is refilled. This is tested (<code>test_moat_dryFarSide_crossingWaits_valueSafe_thenCompletesWhenRefilled</code>).</p></div></details>
+
+<h2 id="safety">Safety</h2>
+<details><summary>Can my crossing get stuck forever?</summary><div>
+<p>No. Every crossing ends one of two ways: <b>confirmed</b> (you received it on the far side) or <b>bounced</b> (your PAI is minted back to you on the source). If one is still open after 30 days, anyone can <b>reclaim</b> it from the page. The far side then either confirms that it minted, or cancels and bounces. A crossing can never pay out twice.</p></div></details>
+<details><summary>What makes a crossing bounce?</summary><div>
+<p>The destination refuses: the message is older than 30 days, the lane was frozen, the destination's inbound limit for the day is full, or the token refused the recipient (on Hedera, an account that can't hold hPAI). In every case your PAI comes back on the source chain.</p></div></details>
+<details><summary>What stops someone draining the bridge?</summary><div>
+<ul><li><b>Value limits both ways</b> on every lane (testnet: 1,000 PAI per day each way). Outbound over the limit is refused before anything is spent; inbound over the limit bounces.</li>
+<li><b>Default deny</b>: a lane with no limit carries nothing.</li>
+<li><b>Loosening waits</b>: tightening a limit takes effect at once; loosening an active lane waits a delay, in public.</li>
+<li><b>Fixed lanes</b>: once active, a lane's peer can't be changed or removed.</li>
+<li><b>Enforced gas</b>: no caller can underfund delivery on the far side.</li>
+<li><b>No admin mint</b>: PAI is created only against USDC or a verified burn.</li></ul>
+<p>The contracts were attacked in tests: 67 bridge tests, including 17 hostile scenarios, replay, double mint and fee-unit tricks.</p></div></details>
+<details><summary>Is every action shown before I pay for it?</summary><div>
+<p>Yes. The page simulates every write first, so a refusal shows up with its reason before your wallet asks you to sign, and costs no gas.</p></div></details>
+
+<h2 id="control">Who controls it</h2>
+<details><summary>Who owns the bridge?</summary><div>
+<ul><li><b>On Base</b>, the owner is a <b>human-in-the-loop governed account</b>: every rule change is timelocked and approved by a person.</li>
+<li><b>On Hedera</b>, the owner is the operator's wallet, bankon.eth.</li></ul>
+<p>The owner can propose lanes, set limits (loosening waits the delay) and set the minimum delivery gas. It can't mint PAI, move anyone's funds, change an active lane's peer, or withdraw the moat.</p></div></details>
+<details><summary>What can the guardian do?</summary><div>
+<p>Only brake: freeze a lane, or lower its limits. Nothing else. The guardian is bankon.eth on every chain.</p></div></details>
+
+<h2 id="agents">Agents</h2>
+<details><summary>Can agents use the bridge by themselves?</summary><div>
+<p>Yes, with the same three actions people have: send, cross (both ways) and redeem. An agent never holds a key. It asks its signer, which builds the one transaction, decodes it back, and refuses anything outside policy:</p>
+<ul><li>a recipient that is neither the agent nor on a closed list, so an injected prompt can't add a payee;</li>
+<li>an amount over the per-transfer or daily cap;</li>
+<li>a route that isn't allowed, or a fee over the ceiling;</li>
+<li>not enough balance, or the drawbridge up.</li></ul>
+<p>Details: technical reference §9.</p></div></details>
+
+<h2 id="status">Status</h2>
+<details open><summary>Is it live?</summary><div>
+<p>Not yet on the public testnets. The contracts are built and tested, and rehearsed end to end on copies of Base Sepolia with the real LayerZero endpoint: crossings, sends, redeems, and the down/up state. Their addresses are fixed in advance, the same on every chain. The page checks those addresses and switches on by itself once code appears. Deploying needs the operator's OK for each chain.</p></div></details>
+<details><summary>What is planned next?</summary><div>
+<ul><li>Each crossing will carry its own return fare, so the moat becomes a buffer rather than the main funding.</li>
+<li>The source will learn the far moat's capacity over the same verified channel, and refuse a crossing on chain when the far side can't answer.</li></ul></div></details>
+
+</main>
+</div>
+<footer class="wrap foot"><a href="index.html">Drawbridge</a> · <a href="technical.html">Technical reference</a> · <a href="../faq.html">AgenticPlace FAQ</a> · new work for ETHGlobal Agentic Markets 2026</footer>
+<script>
+(function(){var q=document.getElementById('q');q.addEventListener('input',function(){var s=q.value.trim().toLowerCase();
+document.querySelectorAll('main details').forEach(function(d){var ok=!s||d.textContent.toLowerCase().indexOf(s)>=0;d.hidden=!ok;if(s&&ok)d.open=true;});});})();
+</script>
+</body>
+</html>

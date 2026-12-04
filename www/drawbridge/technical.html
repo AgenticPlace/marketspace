@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawbridge · technical reference · AgenticPlace</title>
+<meta name="generator" content="docs/review/build.py from bridge/drawbridge/TECHNICAL.md">
+<style>:root{--bg:#0d1117;--panel:#151b23;--line:#2a3340;--ink:#e6edf3;--mute:#9aa7b4;--acc:#7aa2ff;--ok:#3fb950;--warn:#d29922;--lock:#f0883e;--code:#1c2430;color-scheme:dark light}
+@media (prefers-color-scheme:light){:root{--bg:#fbfbfa;--panel:#fff;--line:#e3e6ea;--ink:#1d232b;--mute:#5d6875;--acc:#2f5bd3;--ok:#1a7f37;--warn:#9a6700;--lock:#bc4c00;--code:#f3f4f6}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+code{font:0.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.08em .35em;border-radius:4px;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;overflow:auto;line-height:1.35}
+pre code{background:none;padding:0;font-size:.82em;word-break:normal}
+.wrap{max-width:1180px;margin:0 auto;padding:0 1.25rem}
+.top{border-bottom:1px solid var(--line);background:var(--panel);padding:1.4rem 0 1rem}
+.top h1{margin:.2rem 0 .3rem;font-size:1.75rem;letter-spacing:-.01em}
+.crumb{font-size:.9rem}
+.sub{margin:0 0 1rem;color:var(--mute)}
+.pill{display:inline-block;padding:.05rem .6rem;border:1px solid var(--line);border-radius:999px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.2rem;margin:.6rem 0 1rem}
+@media (max-width:820px){.stats{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.kpis div{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:var(--bg)}
+.kpis b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpis span{color:var(--mute);font-size:.85rem}
+.phases{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.phases li{display:grid;grid-template-columns:minmax(0,1fr) 110px 3.2rem;gap:.6rem;align-items:center;font-size:.88rem}
+.phases a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ok);border-radius:99px}
+.num{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.tools button{font:inherit;font-size:.85rem;padding:.25rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tools input{flex:1;min-width:200px;font:inherit;padding:.3rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:2rem;padding-top:1.2rem}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow:auto;font-size:.85rem;border-right:1px solid var(--line);padding-right:.8rem}
+.toc a{display:block;padding:.18rem 0;color:var(--mute)}.toc a:hover{color:var(--ink)}
+.toc .l3{padding-left:.9rem;font-size:.8rem}
+.toc .head{font-weight:600;color:var(--ink);margin:.8rem 0 .2rem;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em}
+.doc h2{margin-top:2.2rem;padding-top:.4rem;border-top:1px solid var(--line);font-size:1.35rem}
+.doc h3{margin-top:1.5rem;font-size:1.08rem}
+.doc ul,.doc ol{padding-left:1.3rem}
+.doc li{margin:.22rem 0}
+.doc li.task{list-style:none;margin-left:-1.3rem;padding-left:1.7rem;position:relative}
+.box{position:absolute;left:0;top:.28em;width:1.05em;height:1.05em;border:1.5px solid var(--mute);border-radius:4px;font-size:.85em;line-height:.95em;text-align:center;color:#fff}
+li.done>.box{background:var(--ok);border-color:var(--ok)}
+li.done{color:var(--mute)}li.done strong,li.done code{color:var(--ink)}
+li.open.needs-ok>.box{border-color:var(--lock)}
+.lock{font-size:.9em}
+.table{overflow:auto;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+hr{border:0;border-top:1px solid var(--line);margin:1.5rem 0}
+.foot{color:var(--mute);font-size:.85rem;padding:2rem 1.25rem 3rem}
+/* FAQ page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin:1rem 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;background:var(--panel)}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.2rem 0;color:var(--mute);font-size:.9rem}
+.tag{display:inline-block;font-size:.72rem;padding:.02rem .5rem;border-radius:999px;border:1px solid var(--line);margin-right:.25rem;color:var(--mute)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.lock{color:var(--lock);border-color:var(--lock)}
+details{border:1px solid var(--line);border-radius:10px;margin:.5rem 0;background:var(--panel)}
+details>summary{cursor:pointer;padding:.65rem 1rem;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";display:inline-block;width:1.1rem;color:var(--mute);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>div{padding:0 1rem .8rem 2.1rem}
+details>div p:first-child{margin-top:0}
+.doclist{width:100%}
+.doclist td:first-child{white-space:nowrap}
+.cta{display:inline-block;margin:.4rem .4rem 0 0;padding:.45rem 1rem;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
+.cta.alt{background:transparent;border:1px solid var(--acc);color:var(--acc)}
+.cta:hover{text-decoration:none;opacity:.9}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="crumb" href="index.html">← Drawbridge</a> · <a class="crumb" href="faq.html">Bridge FAQ</a>
+    <h1>Drawbridge: full technical reference</h1>
+    <p class="sub">Generated from <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md" rel="noopener" target="_blank">bridge/drawbridge/TECHNICAL.md</a>; links to files open on GitHub.</p>
+  </div>
+</header>
+<div class="wrap layout">
+  <nav class="toc" aria-label="Sections"><a class="l2" href="#1-what-it-is">1. What it is</a><a class="l2" href="#2-contracts">2. Contracts</a><a class="l2" href="#3-messages-and-the-crossing-state-machine">3. Messages and the crossing state machine</a><a class="l2" href="#4-fees-the-toll-and-the-moat">4. Fees, the toll and the moat</a><a class="l2" href="#5-drawbridge-down-and-up-the-moat-as-the-bridges-integrity-condition-findings-29">5. Drawbridge DOWN and UP: the moat as the bridge's integrity condition (FINDINGS 29)</a><a class="l2" href="#6-limits-roles-and-enforced-options-findings-27-28">6. Limits, roles and enforced options (FINDINGS 27, 28)</a><a class="l2" href="#7-hedera-specifics-findings-1623">7. Hedera specifics (FINDINGS 16–23)</a><a class="l2" href="#8-the-client-page-wwwdrawbridge-a-self-contained-dapp">8. The client page: <code>www/drawbridge/</code> (a self-contained dapp)</a><a class="l2" href="#9-programmable-transfers-for-agents-agentsrctransferts--signerd-post-transfer">9. Programmable transfers for agents: <code>agent/src/transfer.ts</code> + signerd <code>POST /transfer</code></a><a class="l2" href="#10-deploy-runbook-scriptdeploydrawbridgessol">10. Deploy runbook (<code>script/DeployDrawbridge.s.sol</code>)</a><a class="l2" href="#11-tests-and-evidence">11. Tests and evidence</a></nav>
+  <main class="doc">
+<p>The PAI bridge between <strong>Base</strong> and <strong>Hedera</strong> (and 0G): contracts, messages, state machine, fees and the moat, the drawbridge DOWN/UP state, limits and roles, the client page, the agent's programmable transfers, the deploy runbook and the tests. Current as of 2026-12-04. Every claim points at a file. Findings are numbered as in <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/FINDINGS.md" rel="noopener" target="_blank">FINDINGS.md</a>.</p>
+<ul>
+<li>Design rationale and decisions: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/DESIGN.md" rel="noopener" target="_blank">../DESIGN.md</a>
+</li>
+<li>What the tests found and fixed: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/FINDINGS.md" rel="noopener" target="_blank">FINDINGS.md</a>
+</li>
+<li>Deterministic addresses and salts: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/SALT_REGISTRY.md" rel="noopener" target="_blank">SALT_REGISTRY.md</a>
+</li>
+<li>Imported (pre-existing) code and its provenance: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/IMPORT.md" rel="noopener" target="_blank">IMPORT.md</a>, <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/PROVENANCE.sha256" rel="noopener" target="_blank">PROVENANCE.sha256</a>
+</li></ul>
+<h2 id="1-what-it-is">1. What it is</h2>
+<p>A <strong>burn-and-mint</strong> bridge for one asset, <strong>PAI</strong>, carried over <strong>LayerZero V2</strong>. PAI is a USDC-backed credit: on Base, the CreditWell mints 1 PAI per 1 USDC deposited and redeems 1:1. A crossing <strong>burns</strong> PAI on the source and <strong>mints</strong> the same amount on the destination, then the destination <strong>confirms</strong> back so the source closes the crossing completely. No pool, no wrapped IOU, no admin mint: supply on every chain is created only by the CreditWell (against USDC) or by a verified crossing (against a burn).</p>
+<div class="table"><table><thead><tr><th>Chain</th><th>eid</th><th>PAI form</th><th>Decimals</th><th>Backing</th></tr></thead><tbody>
+<tr><td>Base Sepolia (84532)</td><td>40245</td><td><strong>PAI</strong> (<code>PAIm</code>, ERC-20)</td><td>18</td><td>the CreditWell holds the USDC</td></tr>
+<tr><td>Hedera testnet (296)</td><td>40285</td><td><strong>hPAI</strong> (an HTS token behind <code>HPAI</code>)</td><td>6</td><td>only by crossing</td></tr>
+<tr><td>0G Galileo (16602)</td><td>40428</td><td><strong>gPAI</strong> (<code>PAIm</code>)</td><td>18</td><td>only by crossing</td></tr>
+</tbody></table></div>
+<p><strong>Invariant (value conservation):</strong> USDC in the CreditWell = PAI on Base + hPAI on Hedera (×1e12) + gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in <code>test/DrawbridgeV2.hardening.t.sol</code> (<code>testFuzz_limits_conserveValue</code>) and <code>test/HPAI.t.sol</code> (<code>test_baseToHederaAndBack_staysFullyBacked</code> and its fuzz).</p>
+<p><strong>Dust rule:</strong> every amount is a whole multiple of 1e12 PAI units (6 decimals), because hPAI is an int64 HTS amount at 6 dp (<code>raise</code> reverts <code>DB/dust</code>; <code>HPAI._units</code> reverts <code>Dust</code>).</p>
+<h2 id="2-contracts">2. Contracts</h2>
+<div class="table"><table><thead><tr><th>Contract</th><th>File</th><th>Role</th><th>Admin</th></tr></thead><tbody>
+<tr><td><code>DrawbridgeV2</code></td><td><code>src/drawbridge.sol</code></td><td>the OApp: raise, receive, confirm, bounce, reclaim; lanes, limits, enforced options, gate views</td><td>owner (governed account), guardian (brake only)</td></tr>
+<tr><td><code>Troll</code></td><td><code>src/troll.sol</code></td><td>the tollkeeper: takes the golden toll, keeps the <strong>moat</strong>, pays return messages</td><td>none (only the Drawbridge may call it)</td></tr>
+<tr><td><code>RoyalT</code></td><td><code>src/royalt.sol</code></td><td>receives the royal share of each toll</td><td>—</td></tr>
+<tr><td><code>PAIm</code></td><td><code>src/pai_multichain.sol</code></td><td>PAI/gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge</td><td>none</td></tr>
+<tr><td><code>CreditWell</code></td><td><code>src/credit_well.sol</code></td><td>USDC ⇄ PAI 1:1 on Base; refuses on chains without USDC</td><td>none</td></tr>
+<tr><td><code>HPAI</code></td><td><code>src/hpai_hedera.sol</code></td><td>hPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge</td><td>none</td></tr>
+</tbody></table></div>
+<p><strong>Addresses (testnet, predicted by Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):</strong> Drawbridge <code>0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39</code>, CreditWell <code>0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d</code>, PAIm/HPAI <code>0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3</code>, Troll <code>0x469c763A709082c775f0505F750b1A7591DC0d75</code>, RoyalT <code>0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8</code>. The same address on every chain: the peer of a lane is always the Drawbridge's own address. Not yet deployed on the live testnets (rehearsed on forks).</p>
+<p><strong>LayerZero endpoints:</strong> Base Sepolia <code>0x6EDCE65403992e310A62460808c4b910D972f10f</code>, Hedera testnet <code>0xbD672D1562Dd32C23B563C989d8140122483631d</code>. Verifier defaults read on chain (FINDINGS 27): one required DVN (LayerZero Labs) each way; Hedera testnet lists only one DVN.</p>
+<h2 id="3-messages-and-the-crossing-state-machine">3. Messages and the crossing state machine</h2>
+<p>Payloads (<code>abi.encode</code>, first field the kind):</p>
+<div class="table"><table><thead><tr><th>Kind</th><th>Value</th><th>Payload</th><th>Sent by</th><th>Paid by</th></tr></thead><tbody>
+<tr><td>TRANSIT</td><td>1</td><td><code>(1, id, to, amt, openedAt)</code></td><td>source <code>raise</code></td><td>the caller (LZ fee in <code>msg.value</code>)</td></tr>
+<tr><td>CONFIRM</td><td>2</td><td><code>(2, id)</code></td><td>destination, after minting</td><td><strong>the destination's moat</strong></td></tr>
+<tr><td>BOUNCE</td><td>3</td><td><code>(3, id)</code></td><td>destination, when it refuses</td><td><strong>the destination's moat</strong></td></tr>
+<tr><td>RECLAIM</td><td>4</td><td><code>(4, id)</code></td><td>source <code>slam</code>, after 30 days</td><td>the caller</td></tr>
+</tbody></table></div>
+<p><strong>Source (raise, <code>drawbridge.sol</code> <code>raise</code>):</strong> checks <code>amt &gt; 0</code>, <code>to != 0</code>, dust, lane active and not frozen, outbound limit (<code>DB/rate-limit</code>); <code>id = keccak(chainid, this, ++nonce, sender, to, amt)</code>; <strong>burns first</strong>; records <code>Crossing{from,to,dstEid,amt,openedAt,OPEN}</code>; <code>inFlight += amt</code>; sends TRANSIT with <code>combineOptions(dst, TRANSIT, callerOptions)</code>; takes the toll; refunds the excess; emits <code>GateOpened</code>.</p>
+<p><strong>Destination (<code>_lzReceive</code> TRANSIT):</strong></p>
+<ol>
+<li>stale (older than <code>RECLAIM_DELAY</code> = 30 days), already cancelled, or lane frozen → mark cancelled, <strong>BOUNCE</strong>;
+</li>
+<li>already minted → ignore (exactly-once);
+</li>
+<li>over the <strong>inbound limit</strong> → mark cancelled, <strong>BOUNCE</strong> (<code>InboundLimited</code>);
+</li>
+<li><code>try pai.mint(to, amt)</code>: success → mark minted, <strong>CONFIRM</strong>; failure (e.g. an HTS rule refuses the recipient) → mark cancelled, <strong>BOUNCE</strong>.
+</li></ol>
+<p><strong>Source again:</strong> CONFIRM → <code>Gate.CONFIRMED</code> → <code>_close</code> deletes the record and <code>inFlight -= amt</code> (<code>GateClosed</code>). BOUNCE → re-mints <code>amt</code> to <code>from</code>, deletes the record (<code>Slammed</code>). Duplicates are no-ops.</p>
+<p><strong>Reclaim (<code>slam</code>):</strong> after 30 days a still-OPEN crossing can be settled by anyone: RECLAIM goes to the destination, which answers CONFIRM if it minted (source closes) or cancels and BOUNCES if it never did (source refunds; a late transit then bounces too, by the staleness gate). So no crossing can stay open forever, and no crossing can pay out twice.</p>
+<pre><code> raise ──► OPEN ──TRANSIT──► [dest] mint ok ──CONFIRM──► CONFIRMED ─► CLOSED (deleted)
+             │                     │ refused / stale / over limit
+             │                     └──────────BOUNCE──────► refunded to sender (deleted)
+             └─ 30 days ─ slam ─RECLAIM─► [dest] minted? CONFIRM : cancel + BOUNCE</code></pre>
+<h2 id="4-fees-the-toll-and-the-moat">4. Fees, the toll and the moat</h2>
+<ul>
+<li><strong>LayerZero fee:</strong> quoted by the endpoint for the exact payload and options; paid in <code>msg.value</code>. On Hedera the quote and <code>msg.value</code> are <strong>tinybars</strong>, while JSON-RPC values and <code>eth_gasPrice</code> are <strong>weibars</strong> (×1e10). Clients convert (FINDINGS 20).
+</li>
+<li><strong>Golden toll (<code>Troll.collect</code>):</strong> <code>toll = callFee × 1.161803398874989485</code>, where <code>callFee = (raise&#x27;s gas + 42,000) × tx.gasprice</code>. Of the surcharge, 1/φ (61.8%) plus the raw callFee go to the <strong>moat</strong>; the rest (38.2%) to RoyalT. Overpayment is refunded in the same transaction.
+</li>
+<li><strong>The moat (<code>Troll.moat</code>):</strong> a native-token reserve whose <strong>only outflow</strong> is <code>fundAck</code>, which pays the LayerZero fee of a CONFIRM or BOUNCE. It can't be withdrawn by anyone. It fills from tolls and donations (an EVM call with value; on Hedera a native HBAR transfer would skip <code>receive()</code>, FINDINGS 21).
+</li>
+<li><strong>Gas:</strong> <code>raise</code> 623k–725k on mocks (410k on the Base fork with real LayerZero); destination executor gas enforced at 1,000,000 (Hedera, until measured) / 700,000 (Base, 0G); return messages <code>ACK_GAS</code> 150,000. Clients estimate at the <strong>live gas price</strong> (+30% +50,000): an estimate at price 0 skips the toll and runs out of gas in <code>Troll.collect</code> (FINDINGS 25).
+</li></ul>
+<h2 id="5-drawbridge-down-and-up-the-moat-as-the-bridges-integrity-condition-findings-29">5. Drawbridge DOWN and UP: the moat as the bridge's integrity condition (FINDINGS 29)</h2>
+<p><strong>The insight.</strong> A crossing completes only when the <strong>destination</strong> sends a return message, and that message is paid from the <strong>destination's</strong> moat. Value moving Base → Hedera fills Base's moat (the toll is taken on the source) but drains Hedera's (Hedera pays the CONFIRM). If the far moat is dry, <code>fundAck</code> reverts <code>TROLL/moat-dry</code>, the whole delivery reverts, and LayerZero keeps the message for retry. The value is <strong>not lost</strong> (burned on the source, recorded in flight, mintable once delivery succeeds), but the crossing <strong>waits</strong> until someone deepens the moat.</p>
+<p>So "the bridge is up" has a precise, computable meaning:</p>
+<p>&gt; <strong>Drawbridge DOWN</strong> (the connection carries value end to end) ⇔ on the <strong>source</strong>: the lane is active, not frozen, has a value window with room, and its moat can answer crossings from the other side; <strong>and</strong> on the <strong>destination</strong>: its moat can pay at least one return message to the source. &gt; <strong>Drawbridge UP</strong> otherwise, with the reason.</p>
+<p>Views (read-only, <code>drawbridge.sol</code>):</p>
+<div class="table"><table><thead><tr><th>View</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>ackFee(eid)</code></td><td>the LZ fee, in this chain's native unit, for one return message to <code>eid</code></td></tr>
+<tr><td><code>ackCapacity(eid)</code></td><td><code>moat / ackFee(eid)</code>: how many return messages to <code>eid</code> this moat can pay now ("return fares")</td></tr>
+<tr><td><code>gate(eid)</code></td><td><code>(down, reason, canSend, returnFares)</code>; reason ∈ <code>DOWN</code>, <code>UP:NO_LANE</code>, <code>UP:FROZEN</code>, <code>UP:NO_LIMIT</code>, <code>UP:WINDOW_FULL</code>, <code>UP:MOAT_DRY</code></td></tr>
+</tbody></table></div>
+<p>The full state for a crossing A → B is <code>A.gate(B).down &amp;&amp; B.ackCapacity(A) &gt; 0</code>; a client reads both chains. The page shows it per lane and refuses to raise while it's UP (<code>UP:FAR_MOAT_DRY</code> when the far side is the cause); the agent's signer refuses the same way. The state is <strong>computed, not set</strong>: it lowers itself when the window refills or the moat is deepened, with no admin action. It is the governance brakes (freeze, lower limits) plus a liquidity condition on the return channel.</p>
+<p><strong>At deploy the moat is empty</strong>, so a fresh bridge is UP (<code>UP:MOAT_DRY</code>) until seeded. The deploy script seeds it (<code>moatSeed</code> per chain in <code>config/*.json</code>: 0.005 ETH on Base, 20 HBAR on Hedera).</p>
+<p><strong>Proven (<code>test/DrawbridgeV2.hardening.t.sol</code>):</strong></p>
+<ul>
+<li><code>test_gate_readsEveryReasonTheBridgeIsUp</code>: NO_LANE, NO_LIMIT (default-deny), DOWN, WINDOW_FULL after a full window, DOWN again as it refills, FROZEN.
+</li>
+<li><code>test_moat_dryFarSide_crossingWaits_valueSafe_thenCompletesWhenRefilled</code>: with B's moat at 0, B reports <code>UP:MOAT_DRY</code>; a raise that ignores it burns on A, B's delivery reverts and mints nothing, value is conserved (in flight); a donation refills B, the gate goes DOWN, delivery and the CONFIRM complete, the crossing closes.
+</li></ul>
+<p><strong>Next steps, designed, not yet built:</strong></p>
+<ol>
+<li><strong>Carry the return fare.</strong> Each TRANSIT carries its own return fare with it (LayerZero <code>lzReceive</code> value option, or a native drop to the far Troll), so every crossing pays its round trip and the moat becomes a buffer for bounces, reclaims and fee spikes, not the main funding.
+</li>
+<li><strong>Enforce the far half on chain.</strong> Piggyback the destination's <code>ackCapacity</code> on every CONFIRM/BOUNCE, so the source learns the far moat over the same verified channel (no oracle) and refuses a raise when <code>openCrossings[eid] ≥ farCapacity[eid]</code>.
+</li></ol>
+<h2 id="6-limits-roles-and-enforced-options-findings-27-28">6. Limits, roles and enforced options (FINDINGS 27, 28)</h2>
+<ul>
+<li><strong>Value limits, per lane, both directions</strong> (<code>outLimits</code>, <code>inLimits</code>): a linearly decaying window, like LayerZero's RateLimiter. <strong>Default-deny:</strong> limit 0 carries nothing. Outbound over the limit: <code>raise</code> reverts before anything is spent. Inbound over the limit: the transit <strong>bounces</strong> and the source refunds (LayerZero's RateLimiter limits outbound only; an inbound revert would leave a message stuck). Testnet: 1,000 PAI per day each way per lane. <code>available(eid)</code> returns what can cross now.
+</li>
+<li><strong>Asymmetric changes:</strong> <code>setLimits</code> applies at once when it tightens (or the lane is not yet active); loosening an active lane waits <code>LANE_DELAY</code> (<code>LimitsPending</code>, then anyone calls <code>applyLimits</code>). <code>lowerLimits</code> (owner or guardian) only lowers.
+</li>
+<li><strong>Lanes:</strong> <code>proposeLane</code> (owner) → <code>activateLane</code> (anyone, after <code>LANE_DELAY</code>) → optionally <code>freezeLane</code> (owner or guardian; one way). An active lane can never be changed or removed; <code>setPeer</code> is disabled.
+</li>
+<li><strong>Enforced options</strong> (<code>OAppOptionsType3</code>): the owner's minimum destination gas for TRANSIT and RECLAIM is combined into every <code>raise</code> and <code>slam</code>, so no caller can underfund delivery.
+</li>
+<li><strong>Roles (operator's decisions, 2026-12-04):</strong>
+</li></ul>
+<div class="table"><table><thead><tr><th></th><th>Base Sepolia</th><th>Hedera testnet</th></tr></thead><tbody>
+<tr><td>Owner (rules, loosening, lanes, delegate)</td><td>the HITL governed account <code>0x2B18…cBa2</code> (Bloxchain, timelocked, human-approved)</td><td>bankon.eth <code>0x10f7…D169</code> (no Bloxchain factory on Hedera)</td></tr>
+<tr><td>Guardian (freeze, lower limits; nothing else)</td><td>bankon.eth</td><td>bankon.eth</td></tr>
+</tbody></table></div>
+<p><code>transferOwnership</code> also moves the LayerZero endpoint <strong>delegate</strong>, so verifier/library config follows the owner. Deploy: <code>BRIDGE_OWNER</code>, <code>BRIDGE_GUARDIAN</code>, and <code>BRIDGE_OWNER_IS_EOA=1</code> for a wallet owner (refused otherwise, so a mistyped contract address can't slip through).</p>
+<h2 id="7-hedera-specifics-findings-1623">7. Hedera specifics (FINDINGS 16–23)</h2>
+<ul>
+<li>hPAI is an HTS token with <strong>6 decimals</strong>; <code>HPAI</code> holds the supply and wipe keys; <code>burn</code> wipes from <code>msg.sender</code> of <code>raise</code> only, so no approval is needed on Hedera.
+</li>
+<li>A recipient must have hPAI <strong>associated</strong> or a free auto-association slot; otherwise the mint fails and the crossing <strong>bounces</strong> back (no stuck message).
+</li>
+<li>Units: tinybars inside the EVM, weibars on JSON-RPC (×1e10). Gas limit 15M per transaction.
+</li>
+<li><code>HPAI.init()</code> creates the token, payable in HBAR (10 HBAR budgeted); anyone may call it once.
+</li>
+<li>Fund the moat only with an EVM call (FINDINGS 21).
+</li></ul>
+<h2 id="8-the-client-page-wwwdrawbridge-a-self-contained-dapp">8. The client page: <code>www/drawbridge/</code> (a self-contained dapp)</h2>
+<p>The folder holds everything the dapp needs: <code>index.html</code> (the page), <code>drawbridge.js</code> (lanes, contracts and crossings, read live), <code>drawbridge-cross.js</code> (the wallet actions), <code>faq.html</code> (the bridge FAQ), <code>technical.html</code> (this document, generated), and copies of the site's <code>ap.css</code> and <code>ap-login.js</code> that <code>docs/review/build.py</code> refreshes. Lift the folder out and it runs on its own; the old <code>www/drawbridge.html</code> redirects here.</p>
+<p>A keyless page (viem 2.58.8 pinned on esm.sh; the wallet signs; sign-in via login333). <strong>"From"</strong> picker: Base Sepolia or Hedera testnet (<code>?from=hedera</code>).</p>
+<div class="table"><table><thead><tr><th>Action</th><th>Base</th><th>Hedera</th></tr></thead><tbody>
+<tr><td>Balances</td><td>USDC, PAI, ETH</td><td>hPAI (via <code>HPAI.balanceAsPAI</code>), HBAR</td></tr>
+<tr><td>Drawbridge state</td><td>per lane: DOWN/UP with reason, return fares here and there</td><td>same</td></tr>
+<tr><td>Cross</td><td>approve (only if needed) → deposit (only the missing PAI) → raise; LZ fee quoted, toll budget refunded</td><td>raise only; fee in HBAR (quote ×1e10)</td></tr>
+<tr><td>Send (same chain)</td><td>PAI or USDC <code>transfer</code></td><td>hPAI <code>transfer</code> through the HTS token's ERC-20 facade</td></tr>
+<tr><td>Redeem</td><td>PAI → USDC at the CreditWell</td><td>— (cross back to Base)</td></tr>
+<tr><td>Your crossings / Find a crossing / Reclaim</td><td>last ~50 min of <code>GateOpened</code> (200-block log chunks, FINDINGS 26) + crossings remembered in the browser; lookup by id; reclaim after 30 days</td><td>same, on Hedera</td></tr>
+</tbody></table></div>
+<p>Every write is simulated with <code>eth_call</code> first, so a refusal is shown without spending gas. Local testing only: <code>?rpc=http://127.0.0.1:&lt;port&gt;&amp;draw=…&amp;well=…</code> (overrides accepted only with a local RPC).</p>
+<h2 id="9-programmable-transfers-for-agents-agentsrctransferts--signerd-post-transfer">9. Programmable transfers for agents: <code>agent/src/transfer.ts</code> + signerd <code>POST /transfer</code></h2>
+<p>An agent (or any program that drives one) states an <strong>intent</strong>; the signer turns it into the exact transaction, decodes it back and checks it against policy before signing. The agent process never holds a key.</p>
+<pre><code>POST /transfer   (Unix socket, owner-only; agent/src/signerd.ts)
+{ &quot;intent&quot;: { &quot;kind&quot;: &quot;send&quot;,   &quot;chain&quot;: &quot;base&quot;,   &quot;to&quot;: &quot;0x…&quot;, &quot;amountPai&quot;: &quot;1000000000000000000&quot; } }
+{ &quot;intent&quot;: { &quot;kind&quot;: &quot;cross&quot;,  &quot;chain&quot;: &quot;hedera&quot;, &quot;dstEid&quot;: 40245, &quot;to&quot;: &quot;0x…&quot;, &quot;amountPai&quot;: &quot;…&quot; } }
+{ &quot;intent&quot;: { &quot;kind&quot;: &quot;redeem&quot;, &quot;chain&quot;: &quot;base&quot;,   &quot;amountPai&quot;: &quot;…&quot; } }
+→ { kind, chain, amountPai, hash, crossingId? }   or 409 with the reason</code></pre>
+<p>Guard, in order (<code>checkIntent</code>, <code>inspectTransfer</code>, then signerd):</p>
+<ol>
+<li>amount positive, whole multiple of 1e12, ≤ <code>maxPerTransferPai</code>; rolling 24 h ≤ <code>maxPerDayPai</code> (also recorded in <code>state/transfers.jsonl</code>);
+</li>
+<li>recipient is the agent itself or on the closed <code>payees</code> list (an injected prompt can't add one);
+</li>
+<li>a crossing only to the destinations allowed from that chain; <code>value ≤ maxNativeWire</code> (wei on Base, weibars on Hedera); LayerZero options exactly the configured ones;
+</li>
+<li>the single transaction's target, selector and arguments decoded and compared to the intent;
+</li>
+<li>signerd: the agent holds enough of the token; for a crossing, the lane is active, <strong>this side's gate is DOWN, and the far side's moat can pay the return</strong> (§5); estimate at the live gas price.
+</li></ol>
+<p>Policy: <code>agent/policy.json</code> → <code>transfer</code> (off until enabled and each chain's addresses are filled after deploy). The older <code>POST /bridge/raise</code> (Base USDC → hPAI to the agent itself) remains for the automatic revenue sweep.</p>
+<p>Tests: <code>agent/test/transfer.test.ts</code> (6 tests: both chains' units, both crossing directions, redeem, every intent check, every tampered field). Fork rehearsal against the real deployed contracts: <code>agent/src/tools/transfer-fork.ts</code>.</p>
+<h2 id="10-deploy-runbook-scriptdeploydrawbridgessol">10. Deploy runbook (<code>script/DeployDrawbridge.s.sol</code>)</h2>
+<pre><code>cd bridge/drawbridge
+# Base Sepolia (owner = the governed account; it must exist on Base Sepolia first)
+BRIDGE_OWNER=0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 BRIDGE_GUARDIAN=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 \
+  ../../keycreator/with-password.sh agent-8004 -- forge script script/DeployDrawbridge.s.sol \
+  --rpc-url https://sepolia.base.org --keystore ../../bankon-vault/keystore/agent-8004 --password-file {PW} --sender 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 --broadcast
+# Hedera testnet (owner = bankon.eth&#x27;s wallet)
+BRIDGE_OWNER=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 BRIDGE_OWNER_IS_EOA=1 BRIDGE_GUARDIAN=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 \
+  … same, --rpc-url https://testnet.hashio.io/api</code></pre>
+<p>What it does, in order: refuses a chain not in the config, an endpoint whose <code>eid()</code> differs, a non-canonical Create3d; deploys RoyalT, Troll, PAIm or HPAI (+ <code>init()</code> on Hedera), CreditWell (Base), Drawbridge at the predicted addresses; checks every wiring; proposes a lane to every other configured chain with <strong>limits</strong> and <strong>enforced gas</strong>; <strong>seeds the moat</strong>; sets the <strong>guardian</strong>; hands <strong>ownership + delegate</strong> to <code>BRIDGE_OWNER</code>. A re-run after the handover only verifies. Then <code>activateLane</code> on each side (anyone, after the delay). Mainnet needs <code>ALLOW_MAINNET=1</code>, a pinned <code>RoyalT.CROWN</code>, and the operator's OK.</p>
+<p>Still to do before live crossings: pin the verifier (ULN) config explicitly per pathway; measure Hedera destination gas on the first crossing and set <code>transitGas</code> to measured ×1.25.</p>
+<h2 id="11-tests-and-evidence">11. Tests and evidence</h2>
+<div class="table"><table><thead><tr><th>Suite (<code>bridge/drawbridge/test/</code>)</th><th>Tests</th><th>Covers</th></tr></thead><tbody>
+<tr><td><code>DrawbridgeV2.hardening.t.sol</code></td><td>10</td><td>limits both ways, inbound bounce, guardian, delayed loosening, enforced gas, value-conservation fuzz, <strong>gate reasons, dry far moat</strong></td></tr>
+<tr><td><code>DrawbridgeV2.hostile.t.sol</code></td><td>17</td><td>hostile scenarios H1–H14 (replay, stale, double mint, fee units…)</td></tr>
+<tr><td><code>DrawbridgeV2.lanes.t.sol</code></td><td>9</td><td>lane registry: propose, delay, activate, freeze, no peer changes</td></tr>
+<tr><td><code>DrawbridgeV2.lz.t.sol</code></td><td>6</td><td>end to end on LayerZero's mock endpoints</td></tr>
+<tr><td><code>DrawbridgeV2.closure.t.sol</code></td><td>2</td><td>invariants: every crossing closes completely</td></tr>
+<tr><td><code>HPAI.t.sol</code></td><td>11</td><td>hPAI on a simulated HTS; Base → Hedera → Base stays fully backed (+ fuzz)</td></tr>
+<tr><td><code>CreditWell.t.sol</code></td><td>8</td><td>USDC ⇄ PAI 1:1, dust</td></tr>
+<tr><td><code>Troll.t.sol</code></td><td>4</td><td>toll split, refund, moat-only outflow</td></tr>
+</tbody></table></div>
+<p>Agent: <code>agent/test/transfer.test.ts</code>, <code>agent/test/bridge.test.ts</code> (all agent tests: 87 pass, 0 fail).</p>
+<p>Logs (<code>test/logs/2026-12-04/</code>): <code>drawbridge-hardening.log</code>, <code>drawbridge-hitl-owner-fork.log</code>, <code>drawbridge-ui-fork.log</code>, <code>drawbridge-transfers-fork.log</code>, <code>drawbridge-moat-gate.log</code>, <code>cctp-usdc-sepolia-to-base.log</code>. Run suites one file at a time (<code>forge test --match-path test/&lt;file&gt;</code>); a full parallel compile runs out of memory on this machine.</p>
+  </main>
+</div>
+<footer class="wrap foot"><a href="index.html">Drawbridge</a> · <a href="faq.html">Bridge FAQ</a> · <a href="../faq.html">AgenticPlace FAQ</a></footer>
+</body>
+</html>

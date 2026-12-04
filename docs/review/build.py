@@ -7,6 +7,9 @@
                         task lists, tables, fenced code, links, bold, italic, inline code, rules).
 - www/faq.html       <- hand-written; only the block between <!--STATS:BEGIN--> and <!--STATS:END--> is refreshed
                         with the roadmap's progress, so the two pages always agree.
+- www/drawbridge/technical.html <- generated from bridge/drawbridge/TECHNICAL.md (relative links point at GitHub).
+- www/drawbridge/faq.html       <- hand-written; only its <style> is refreshed.
+- www/drawbridge/ap.css, ap-login.js <- copied from www/, so the dapp folder runs on its own.
 Run it after editing ROADMAP.md. Both pages are self-contained: no CDN, no webfonts, no build step to view them.
 """
 import html
@@ -29,8 +32,17 @@ def slug(text: str) -> str:
     return t.strip().replace(" ", "-")
 
 
+REPO_BLOB = "https://github.com/AgenticPlace/marketspace/blob/main/"
+LINK_BASE = None  # set while rendering a document whose relative links should point at GitHub (e.g. "bridge/drawbridge/")
+
+
 def www_url(url: str) -> str:
     """ROADMAP.md links are relative to docs/; the pages are served from www/ (a sibling folder)."""
+    if url.startswith(("http", "#", "mailto:")):
+        return url
+    if LINK_BASE is not None:
+        import posixpath
+        return REPO_BLOB + posixpath.normpath(LINK_BASE + url)
     if url.startswith(("http", "#", "mailto:")):
         return url
     if url.startswith("../www/"):
@@ -289,8 +301,62 @@ def build_roadmap(md: str, s: dict) -> str:
 """
 
 
+DRAW = WWW / "drawbridge"
+TECH_SRC = DOCS.parent / "bridge" / "drawbridge" / "TECHNICAL.md"
+
+
+def build_technical() -> str:
+    global LINK_BASE
+    LINK_BASE = "bridge/drawbridge/"
+    try:
+        body, toc = render(TECH_SRC.read_text())
+    finally:
+        LINK_BASE = None
+    title_html = toc[0][1] if toc else "Drawbridge"
+    nav = "".join(f'<a class="l{lvl}" href="#{sid}">{re.sub(r"</?a[^>]*>", "", txt)}</a>' for lvl, txt, sid in toc[1:] if lvl == 2)
+    body = re.sub(r"^<h1[^>]*>.*?</h1>\n", "", body, count=1)
+    body = re.sub(r"<hr>\n(?=<h2)", "", body)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawbridge · technical reference · AgenticPlace</title>
+<meta name="generator" content="docs/review/build.py from bridge/drawbridge/TECHNICAL.md">
+<style>{CSS}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="crumb" href="index.html">← Drawbridge</a> · <a class="crumb" href="faq.html">Bridge FAQ</a>
+    <h1>{title_html}</h1>
+    <p class="sub">Generated from <a href="{REPO_BLOB}bridge/drawbridge/TECHNICAL.md" rel="noopener" target="_blank">bridge/drawbridge/TECHNICAL.md</a>; links to files open on GitHub.</p>
+  </div>
+</header>
+<div class="wrap layout">
+  <nav class="toc" aria-label="Sections">{nav}</nav>
+  <main class="doc">
+{body}
+  </main>
+</div>
+<footer class="wrap foot"><a href="index.html">Drawbridge</a> · <a href="faq.html">Bridge FAQ</a> · <a href="../faq.html">AgenticPlace FAQ</a></footer>
+</body>
+</html>
+"""
+
+
+def build_drawbridge() -> None:
+    (DRAW / "technical.html").write_text(build_technical())
+    for f in ("ap.css", "ap-login.js"):
+        (DRAW / f).write_text((WWW / f).read_text())
+    bf = DRAW / "faq.html"
+    if bf.exists():
+        bf.write_text(re.sub(r"<style>.*?</style>", lambda _: f"<style>{CSS}</style>", bf.read_text(), count=1, flags=re.S))
+
+
 def main() -> int:
     md = SRC.read_text()
+    build_drawbridge()
     s = stats(md)
     OUT.write_text(build_roadmap(md, s))
     faq = FAQ.read_text()
@@ -301,7 +367,7 @@ def main() -> int:
     faq = faq[: faq.index(a) + len(a)] + stats_html(s) + faq[faq.index(b):]
     faq = re.sub(r"<style>.*?</style>", lambda _: f"<style>{CSS}</style>", faq, count=1, flags=re.S)
     FAQ.write_text(faq)
-    print(f"roadmap.html: {s['done']} done, {s['open']} open, {s['ok']} open needing OK; faq.html stats refreshed")
+    print(f"roadmap.html: {s['done']} done, {s['open']} open, {s['ok']} open needing OK; faq.html stats refreshed; drawbridge/ technical.html, faq style, ap.css, ap-login.js")
     return 0
 
 

@@ -19,6 +19,7 @@ Every document in the repo, with one line on what it is for. Start with the firs
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, trust boundaries, where keys live |
 | [PRIZES.md](PRIZES.md) | The partner prizes and how each requirement is met |
 | [REFERENCES.md](REFERENCES.md) | Primary sources (docs and code) with path:line citations |
+| [X402.md](X402.md) | **x402 on Base, complete reference**: protocol, EVM `exact` scheme, facilitators, SDKs, discovery, what we have, GitHub links to the Coinbase/Base x402 work |
 | [X402_MAP.md](X402_MAP.md) | The x402 spec and SDK mapped onto the agent's code |
 | [AGENT_ACCOUNTS.md](AGENT_ACCOUNTS.md) | Hedera Agent Accounts compared with ours; the owner allowance |
 | [ANNOUNCEMENT.md](ANNOUNCEMENT.md) | The post for Discord and partner channels (prices, examples) |
@@ -91,7 +92,7 @@ Every document in the repo, with one line on what it is for. Start with the firs
 | [www/index.html](../www/index.html) | The marketspace hub: registry, bridge, Unichain review, governed account; one CONNECT (login333) button |
 | [www/unichain.html](../www/unichain.html) | Unichain ↔ Ethereum canonical bridge, testnet review: contracts, test crossings, lookup, deposit / withdraw / prove / finalize |
 | [www/hitl.html](../www/hitl.html) | HITL, human in the loop: the console for agent-8004's governed account (Bloxchain, Sepolia); bankon.eth's handover, approvals and cancels |
-| [www/drawbridge.html](../www/drawbridge.html) | The Drawbridge: lanes, contracts checked live, crossings, and the crossing desk (USDC → PAI → hPAI/gPAI, redeem, look up, reclaim) |
+| [www/drawbridge/](../www/drawbridge/) | The Drawbridge dapp (self-contained folder: page, [bridge FAQ](../www/drawbridge/faq.html), [technical reference](../www/drawbridge/technical.html)): lanes, contracts checked live, crossings, and the crossing desk (USDC → PAI → hPAI/gPAI, redeem, look up, reclaim) |
 | [markets/index.html](../markets/index.html) · [markets/README.md](../markets/README.md) | The `/markets/` page and its upload checklist |
 
 ## Not targeted

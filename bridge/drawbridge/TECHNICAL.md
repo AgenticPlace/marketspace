@@ -127,7 +127,10 @@ The full state for a crossing A → B is `A.gate(B).down && B.ackCapacity(A) > 0
 - `HPAI.init()` creates the token, payable in HBAR (10 HBAR budgeted); anyone may call it once.
 - Fund the moat only with an EVM call (FINDINGS 21).
 
-## 8. The client page: `www/drawbridge.html` + `www/drawbridge-cross.js`
+## 8. The client page: `www/drawbridge/` (a self-contained dapp)
+
+The folder holds everything the dapp needs: `index.html` (the page), `drawbridge.js` (lanes, contracts and crossings, read live), `drawbridge-cross.js` (the wallet actions), `faq.html` (the bridge FAQ), `technical.html` (this document, generated), and copies of the site's `ap.css` and `ap-login.js` that `docs/review/build.py` refreshes. Lift the folder out and it runs on its own; the old `www/drawbridge.html` redirects here.
+
 
 A keyless page (viem 2.58.8 pinned on esm.sh; the wallet signs; sign-in via login333). **"From"** picker: Base Sepolia or Hedera testnet (`?from=hedera`).
 

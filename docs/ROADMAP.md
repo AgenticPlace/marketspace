@@ -274,7 +274,7 @@ Open:
 - [x] Marketspace pages (C), tested in Chrome (`test/logs/2026-12-03/ui-login333.log`):
   - hub `www/index.html`;
   - `registry.html`: ERC-8004, iNFT payload, TBA, THOT;
-  - `drawbridge.html`: lanes, live contract state, caps, crossings;
+  - `drawbridge/` (was `drawbridge.html`): lanes, live contract state, caps, crossings;
   - `hitl.html`, switched to the shared `ap-login.js` widget. The handover is offered only after the rules exist.
 - [x] Unichain ↔ Ethereum canonical bridge tested on testnet (C, 2026-12-03, on the operator's request):
   - **Deposit:** 0.001 ETH from Sepolia **landed** on Unichain Sepolia (L1 [`0x776a…a62e`](https://sepolia.etherscan.io/tx/0x776adad530f1c365401837cc551d138cd345d9fabe7c375cb228bb9de89da62e), L2 deposit tx `0xf4ed…5480`).
