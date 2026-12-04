@@ -169,6 +169,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `bloxchain-fund-account.log` | Step 3 on Sepolia: agent-8004 funds the governed account with 0.01 ETH | tx `0x66d4…7aa5`, verified live |
 | `bloxchain-guard-batch.log` | Step 4 on Sepolia: guard batch signed by agent-8004 (EIP-712 from the vault), submitted by K (`bloxchain/live-step4.ts`) | inner COMPLETED; whitelist = [agent resolver] |
 | `bloxchain-role-batch.log` | Step 5 on Sepolia: role batch (AGENT_ROLE + 7 grants), same signers (`bloxchain/live-step5.ts`) | inner COMPLETED; agent-8004 holds AGENT_ROLE |
+| `bloxchain-resolver-grant.log` | Step 6 on Sepolia: agent-8004 grants the governed account `setText(agent-status)` on its resolver | account allowed; other key and K refused |
 | `hedera-docs-review.log` | hPAI against Hedera's token docs, the drawbridge against Hedera's account and EVM docs, login333's key-rotation check; bridge suites run one file at a time (the full compile is OOM-killed on this 5.8 GB machine) with gas reports | see the log |
 | `bloxchain-fund-k.log` | Step 1 for real: agent-8004 → relayer K, 0.05 Sepolia ETH, on the operator's OK | tx `0xe529…7253` status 1 |
 | `govern-ui.log` | `www/govern.html` in Chrome: live Sepolia (not minted yet) and a fork with a minted account (live card, held transfer with block-time countdown, lookup), and the page's simulate-then-decode path (`BeforeReleaseTime`, `NoPermission`, owner cancel OK) | all PASS |

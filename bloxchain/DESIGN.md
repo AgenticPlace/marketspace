@@ -52,7 +52,7 @@ After the handover the agent cannot change the rules. Anything outside the white
      - execute-meta on `0xc7279f88` (bit 6);
      - bits 6 and 7 on native. Bit 7 is needed for the meta-approve in demo 3.
    - OWNER gets approve, cancel and sign-meta-approve on native (bits 1, 2, 4).
-6. **agent-8004 → resolver:** `grantSetterRoles(<setText(name, "agent-status", "")>, account)`. Key name `agent-status`, confirmed by the operator 2026-12-03.
+6. ✅ (done 2026-12-03 on the operator's OK, [tx 0x770f…8f86](https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86), 258,628 gas; checked: the account may write `agent-status` only, K may not) **agent-8004 → resolver:** `grantSetterRoles(<setText(name, "agent-status", "")>, account)`. Key name `agent-status`, confirmed by the operator 2026-12-03.
 7. **bankon.eth → account:** `transferOwnershipRequest()`. **The operator signs this one.**
 8. **Handover, immediately:** agent-8004 signs SIGN_META_APPROVE over the request, and K submits `transferOwnershipApprovalWithMetaTx`.
    - bankon.eth is owner at once, and stays recovery.

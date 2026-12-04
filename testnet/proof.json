@@ -511,6 +511,17 @@
         "value": "0"
       },
       "evidence": "test/logs/2026-12-03/bloxchain-role-batch.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86",
+      "what": "Bloxchain step 6, resolver grant: agent-8004 called grantSetterRoles(setText(agent-8004.agenticplace.eth, \"agent-status\", \"\"), governed account 0x2B18\u2026cBa2) on its ENS resolver. Checked after: the account may write agent-status; it may not write another key; relayer K may not write. 2026-12-03, on the operator's OK",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xadfF8632E1632E985C42488881caa235DB88D9eF",
+        "value": "0"
+      },
+      "evidence": "test/logs/2026-12-03/bloxchain-resolver-grant.log"
     }
   ],
   "contracts": [

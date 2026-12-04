@@ -247,6 +247,7 @@ Open:
   - reads live: owner, recovery, broadcaster, timelock, whitelist, the `agent-status` record, held transfers with a block-time countdown;
   - the owner approves or cancels held transfers and the recovery address requests the handover. Each write is simulated first, so an early approve shows `BeforeReleaseTime` without spending gas;
   - tested on a fork and on live Sepolia: `test/logs/2026-12-03/govern-ui.log`
+- [x] 🔒 Step 6: the resolver grant (agent-8004 → its resolver: the governed account may write `agent-status` only), OK given 2026-12-03, [tx 0x770f…8f86](https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86), verified live
 - [x] 🔒 Step 5: the role batch (AGENT_ROLE for agent-8004 and 7 grants), signed by agent-8004, submitted by K (C→OP, OK given 2026-12-03), [tx 0xbf6e…3cff](https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff), verified live
 - [x] 🔒 Step 4: the guard batch (setText registered, only the agent's resolver whitelisted), signed by agent-8004, submitted by K (C→OP, OK given 2026-12-03), [tx 0xedd8…dd17](https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17), verified live
 - [x] 🔒 Step 3: the governed account funded with 0.01 ETH by agent-8004 (C→OP, OK given 2026-12-03), [tx 0x66d4…7aa5](https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5), verified live

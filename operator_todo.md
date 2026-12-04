@@ -203,7 +203,7 @@ ens/scripts/agentens.sh verify
   3. ✅ fund the account (done, [tx 0x66d4…7aa5](https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5));
   4. ✅ guard batch (done, [tx 0xedd8…dd17](https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17));
   5. ✅ role batch (done, [tx 0xbf6e…3cff](https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff));
-  6. grantSetterRoles;
+  6. ✅ grantSetterRoles, the resolver grant (done, [tx 0x770f…8f86](https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86));
   7. the handover meta-approve;
   8. demos 1, 2 and 2b;
   9. S1 and S2.

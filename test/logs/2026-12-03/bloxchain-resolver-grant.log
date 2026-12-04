@@ -1,0 +1,11 @@
+2026-12-03 step 6: resolver grant (operator OK: 'OK step 6, resolver grant')
+call: agent-8004 -> resolver 0xadfF8632E1632E985C42488881caa235DB88D9eF
+  grantSetterRoles(setText(dns(agent-8004.agenticplace.eth), "agent-status", ""), 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2)
+  encoding as bloxchain/rehearse.ts step 6 (fork rehearsal 61/61)
+simulate: eth_call from agent-8004 -> true; estimateGas 269039
+send: keycreator/with-password.sh agent-8004 -- cast send <resolver> <calldata> --gas-limit 350000
+tx 0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86 status 0x1 block 12266797 gasUsed 258628
+verify (eth_call):
+  governed account setText(agent-status) -> allowed
+  relayer K setText(agent-status)        -> refused
+  governed account setText(url)          -> refused
