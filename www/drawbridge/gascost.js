@@ -1,0 +1,67 @@
+/* gascost.js: the cost of a Drawbridge crossing, hop by hop, computed from transaction receipts only.
+ * New work, 2026-12-04 (operator: "calculate the amount of gas used in the bridge hops ... include the trollfee in the
+ * overall calculation of the gas cost and display that cost in the UI"). Zero dependencies; plain BigInt. Used by
+ * drawbridge-cross.js (the tracker and the quote) and by bridge/drawbridge/script/crossing-costs.mjs (the docs table).
+ *
+ * What a receipt tells us (checked against the live crossings, test/logs/2026-12-04/drawbridge-crossing-costs.log):
+ *   gas cost   = gasUsed × effectiveGasPrice (+ l1Fee on Base, the OP-stack L1 data fee). On Hedera this equals the mirror
+ *                node's charged_tx_fee to the tinybar (gasUsed × 173 tinybars on 2026-12-04).
+ *   LayerZero  = ExecutorFeePaid.fee + Σ DVNFeePaid.fees (the send library's events); their sum is exactly the value the
+ *                bridge forwards to the endpoint (treasury fee 0 on these pathways).
+ *   Troll fee  = TollTaken(payer, callFee, toll, toMoat, toRoyalT): toll = callFee × 1.1618…; callFee = (raise's gas +
+ *                42,000) × gas price; toMoat = callFee + 61.8 % of the surcharge (pays the return hop); toRoyalT = the rest.
+ *   Return hop = AckFunded(id, fee) in the destination's delivery transaction: the moat pays the confirmation message.
+ * Units: receipts' gas price and value are wire units (wei on Base, weibars on Hedera); amounts inside the EVM (the fee
+ * events, TollTaken, AckFunded) are wei on Base and tinybars on Hedera, so they are multiplied by `evmToWire` (1 or 1e10).
+ */
+export const TOPIC = {
+  ExecutorFeePaid: '0x61ed099e74a97a1d7f8bb0952a88ca8b7b8ebd00c126ea04671f92a81213318a',
+  DVNFeePaid: '0x07ea52d82345d6e838192107d8fd7123d9c2ec8e916cd0aad13fd2b60db24644',
+  TollTaken: '0xd84a42034b7db02e3e8cfc33d319b15c8265a2ee05e9443ffbdcca8ac95330e9',
+  AckFunded: '0xf231df5c69d8ca27ddb8cf0eb9ee15a8bd903ee7a6d5f8d7f90f75c173cb5170',
+};
+export const GOLDEN_TOLL_WAD = 1161803398874989485n, WAD = 10n ** 18n, TOLL_EXTRA_GAS = 42000n;
+
+const big = (h) => (h == null || h === '0x' || h === '' ? 0n : BigInt(h));
+const word = (data, i) => BigInt('0x' + data.slice(2 + 64 * i, 2 + 64 * (i + 1)));
+
+/** Cost of one transaction. receipt and tx are raw JSON-RPC objects (hex strings). */
+export function costOf(receipt, tx, evmToWire = 1n) {
+  const gasUsed = big(receipt.gasUsed), gasPrice = big(receipt.effectiveGasPrice) || big(tx?.gasPrice);
+  const l1Fee = big(receipt.l1Fee);
+  const out = { hash: receipt.transactionHash, ok: big(receipt.status) === 1n, from: receipt.from, gasUsed, gasPrice, l1Fee,
+    gasCost: gasUsed * gasPrice + l1Fee, value: big(tx?.value), lzFee: 0n, toll: null, ackFee: null };
+  for (const l of receipt.logs || []) {
+    const t = l.topics?.[0];
+    if (t === TOPIC.ExecutorFeePaid) out.lzFee += word(l.data, 1) * evmToWire;
+    else if (t === TOPIC.DVNFeePaid) { const off = Number(word(l.data, 2) / 32n), n = Number(word(l.data, off)); for (let k = 1; k <= n; k++) out.lzFee += word(l.data, off + k) * evmToWire; }
+    else if (t === TOPIC.TollTaken) out.toll = { callFee: word(l.data, 0) * evmToWire, toll: word(l.data, 1) * evmToWire, toMoat: word(l.data, 2) * evmToWire, toRoyalT: word(l.data, 3) * evmToWire };
+    else if (t === TOPIC.AckFunded) out.ackFee = word(l.data, 0) * evmToWire;
+  }
+  // a raise: the sender's value = LayerZero fee + toll + refund; the refund comes straight back in the same transaction
+  if (out.toll) out.refund = out.value - out.lzFee - out.toll.toll;
+  return out;
+}
+
+/** What the person paid for a crossing on its source chain: gas of every step + LayerZero fee + Troll fee. */
+export function senderTotal(steps) {
+  const t = { gasUsed: 0n, gasCost: 0n, lzFee: 0n, toll: 0n, total: 0n };
+  for (const s of steps.filter(Boolean)) {
+    t.gasUsed += s.gasUsed; t.gasCost += s.gasCost;
+    if (s.toll) { t.lzFee += s.lzFee; t.toll += s.toll.toll; }
+  }
+  t.total = t.gasCost + t.lzFee + t.toll;
+  return t;
+}
+
+/** The expected Troll fee before sending: (estimated raise gas + 42,000) × gas price × 1.1618… */
+export const expectedToll = (raiseGas, gasPrice) => ((raiseGas + TOLL_EXTRA_GAS) * gasPrice * GOLDEN_TOLL_WAD) / WAD;
+
+/** Fetch a receipt and its transaction over JSON-RPC (raw hex, so the same objects work in the page and in Node). */
+export async function fetchCost(rpcUrl, hash, evmToWire = 1n) {
+  const rpc = (method, params) => fetch(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
+    .then((r) => r.json()).then((j) => { if (j.error) throw new Error(j.error.message); return j.result; });
+  const [receipt, tx] = await Promise.all([rpc('eth_getTransactionReceipt', [hash]), rpc('eth_getTransactionByHash', [hash])]);
+  if (!receipt) return null;
+  return costOf(receipt, tx, evmToWire);
+}

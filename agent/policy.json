@@ -39,7 +39,7 @@
     "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
     "well": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
     "drawbridge": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-    "_predicted": "deployed 2026-12-05 at the predicted addresses: bridge/drawbridge/deployments/testnet.json",
+    "_predicted": "deployed 2026-12-04 at the predicted addresses: bridge/drawbridge/deployments/testnet.json",
     "dstEid": 40285,
     "thresholdUsdc": "5000000",
     "keepUsdc": "0",
@@ -77,7 +77,7 @@
           40285
         ],
         "maxNativeWire": "20000000000000000",
-        "_predicted": "deployed 2026-12-05 (basePAI = PAIm, on-chain symbol PAI)"
+        "_predicted": "deployed 2026-12-04 (basePAI = PAIm, on-chain symbol PAI)"
       },
       "hedera": {
         "chainId": 296,
@@ -89,7 +89,7 @@
           40245
         ],
         "maxNativeWire": "20000000000000000000",
-        "_predicted": "deployed 2026-12-05 (hbarPAI = HTS token 0.0.11725983, on-chain symbol hPAI)"
+        "_predicted": "deployed 2026-12-04 (hbarPAI = HTS token 0.0.11725983, on-chain symbol hPAI)"
       }
     }
   }

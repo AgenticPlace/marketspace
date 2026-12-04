@@ -1,4 +1,4 @@
-2026-12-05 First live crossings on DrawbridgeV2, both directions, agent-8004 (operator: "continue the HBAR -- BASE and BASE --> HBAR drawbridge")
+2026-12-04 First live crossings on DrawbridgeV2, both directions, agent-8004 (operator: "continue the HBAR -- BASE and BASE --> HBAR drawbridge")
 Amount: 1 USDC -> 1 basePAI -> 1 hbarPAI -> 1 basePAI -> 1 USDC. Recipient both ways: agent-8004 (Hedera 0.0.11711769, auto-association unlimited).
 
 A. Base -> Hedera

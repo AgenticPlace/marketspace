@@ -13,7 +13,7 @@ The PAI bridge between **Base** and **Hedera** (and 0G): contracts, messages, st
 
 A **burn-and-mint** bridge for one asset, **PAI**, carried over **LayerZero V2**. PAI is a USDC-backed credit: on Base, the CreditWell mints 1 PAI per 1 USDC deposited and redeems 1:1. A crossing **burns** PAI on the source and **mints** the same amount on the destination, then the destination **confirms** back so the source closes the crossing completely. No pool, no wrapped IOU, no admin mint: supply on every chain is created only by the CreditWell (against USDC) or by a verified crossing (against a burn).
 
-**Naming (operator's convention, 2026-12-05):** PAI is the unit, 1 PAI = 1 USDC, and so a measure of any cryptocurrency's value in USDC. Each chain's form has the chain's prefix: **basePAI**, **hbarPAI**, **0gPAI**, and reserved **ethPAI**, **polPAI**, **BTCPAI**. **xPAI** is the interchain intermediary (in flight, or the reference point that guarantees an equal exchange of value). The two testnet tokens deployed 2026-12-05 keep their fixed on-chain symbols `PAI` and `hPAI`. Full table: [../DESIGN.md](../DESIGN.md) "Naming".
+**Naming (operator's convention, 2026-12-04):** PAI is the unit, 1 PAI = 1 USDC, and so a measure of any cryptocurrency's value in USDC. Each chain's form has the chain's prefix: **basePAI**, **hbarPAI**, **0gPAI**, and reserved **ethPAI**, **polPAI**, **BTCPAI**. **xPAI** is the interchain intermediary (in flight, or the reference point that guarantees an equal exchange of value). The two testnet tokens deployed 2026-12-04 keep their fixed on-chain symbols `PAI` and `hPAI`. Full table: [../DESIGN.md](../DESIGN.md) "Naming".
 
 | Chain | eid | PAI form | Decimals | Backing |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ A **burn-and-mint** bridge for one asset, **PAI**, carried over **LayerZero V2**
 | `CreditWell` | `src/credit_well.sol` | USDC ⇄ PAI 1:1 on Base; refuses on chains without USDC | none |
 | `HPAI` | `src/hpai_hedera.sol` | hbarPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge | none |
 
-**Addresses (testnet, Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):** Drawbridge `0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39`, CreditWell `0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d`, PAIm/HPAI `0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3`, Troll `0x469c763A709082c775f0505F750b1A7591DC0d75`, RoyalT `0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8`. The same address on every chain: the peer of a lane is always the Drawbridge's own address. **Deployed 2026-12-05 on Base Sepolia and Hedera testnet**, source verified (exact match), every transaction in [deployments/](deployments/README.md) (§12).
+**Addresses (testnet, Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):** Drawbridge `0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39`, CreditWell `0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d`, PAIm/HPAI `0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3`, Troll `0x469c763A709082c775f0505F750b1A7591DC0d75`, RoyalT `0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8`. The same address on every chain: the peer of a lane is always the Drawbridge's own address. **Deployed 2026-12-04 on Base Sepolia and Hedera testnet**, source verified (exact match), every transaction in [deployments/](deployments/README.md) (§12).
 
 **LayerZero endpoints:** Base Sepolia `0x6EDCE65403992e310A62460808c4b910D972f10f`, Hedera testnet `0xbD672D1562Dd32C23B563C989d8140122483631d`. Verifier defaults read on chain (FINDINGS 27): one required DVN (LayerZero Labs) each way; Hedera testnet lists only one DVN.
 
@@ -204,13 +204,13 @@ Agent: `agent/test/transfer.test.ts`, `agent/test/bridge.test.ts` (all agent tes
 
 Logs (`test/logs/2026-12-04/`): `drawbridge-hardening.log`, `drawbridge-hitl-owner-fork.log`, `drawbridge-ui-fork.log`, `drawbridge-transfers-fork.log`, `drawbridge-moat-gate.log`, `cctp-usdc-sepolia-to-base.log`. Run suites one file at a time (`forge test --match-path test/<file>`); a full parallel compile runs out of memory on this machine.
 
-## 12. Deployed (testnet, 2026-12-05) and the first live crossings
+## 12. Deployed (testnet, 2026-12-04) and the first live crossings
 
 Every deployed contract, from its blockchain address to its source file and line, with its deploy transaction and verified source: **[deployments/README.md](deployments/README.md)** (machine-readable: [deployments/testnet.json](deployments/testnet.json); raw Foundry broadcast records: [deployments/tx-records/](deployments/tx-records/)). All nine contracts are exact matches on Sourcify (runtime and creation), so Blockscout (Base) and HashScan (Hedera) show the source. `testnet/proof.json` re-checks every address and transaction live (`docs/TESTNET_PROOF.md`).
 
 | | Base Sepolia | Hedera testnet |
 |---|---|---|
-| Owner | agent-8004 (interim, until the HITL governed account is set up on Base Sepolia with the Drawbridge as its target) | bankon.eth |
+| Owner | agent-8004 (interim; the decided owner is the HITL governed account `0x2B18…cBa2`, minted on Base Sepolia 2026-12-04; handoff in §13) | bankon.eth |
 | Guardian | bankon.eth | bankon.eth |
 | Moat seed | 0.005 ETH (43 return fares) | 20 HBAR (9 return fares) |
 | Lane | 40285 active; 40428 (0G) proposed only | 40245 active; 40428 proposed only |
@@ -223,4 +223,88 @@ Every deployed contract, from its blockchain address to its source file and line
 | Base → Hedera | `0x211c…ed97` | `0x0f0c…9830` | `0x9063…4611` | landed 47 s, closed +16 s |
 | Hedera → Base | `0xf7f3…c494` | `0x4d86…65d0` | `0x1fa8…9009` | landed 47 s, closed 94 s |
 
-Then 1 basePAI redeemed for 1 USDC. Afterwards CreditWell USDC 0 = basePAI 0 + hbarPAI 0 + in flight 0. A Hedera raise cost 3.9 HBAR all in (20 HBAR budget, excess refunded). Log: `test/logs/2026-12-05/drawbridge-live-crossings.log`; deploy log: `drawbridge-deploy-testnet.log`.
+Then 1 basePAI redeemed for 1 USDC. Afterwards CreditWell USDC 0 = basePAI 0 + hbarPAI 0 + in flight 0. What each crossing cost, hop by hop, is in §14: Base → Hedera cost the sender 0.00020264 ETH (gas 0.0000041765 + LayerZero 0.00019544 + Troll fee 0.0000030220), Hedera → Base 3.9001 HBAR (gas 0.81040 + LayerZero 2.2392 + Troll fee 0.85056); the 20 HBAR budget's excess came back in the same transaction. Log: `test/logs/2026-12-04/drawbridge-live-crossings.log`; deploy log: `drawbridge-deploy-testnet.log`.
+
+## 13. Governance: the HITL governed account and the handoff
+
+**Who controls what** (read live on the page, `www/drawbridge/` → *Governance and handoff*, by `governance.js`):
+
+| Role | Can | Can't |
+|---|---|---|
+| **Owner** | propose a lane (live after `LANE_DELAY`), set limits (tighter now, looser after the delay), set the guardian, set the minimum delivery gas (enforced options), freeze a lane, hand over ownership | mint, move anyone's PAI or USDC, repoint an active lane, withdraw the moat, skip a delay |
+| **Guardian** | brake only: `freezeLane`, `lowerLimits` | anything that loosens |
+| **LayerZero delegate** | the OApp's verifier and library config at the endpoint | — it always follows the owner: `transferOwnership` calls `endpoint.setDelegate(newOwner)` (drawbridge.sol:281) |
+
+**Decided owners (operator, 2026-12-04):** on Base Sepolia, agent-8004's **HITL governed account** `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2` (Bloxchain BasicAccount clone, the same address as on Sepolia); on Hedera, bankon.eth (Bloxchain has no factory on Hedera). The guardian is bankon.eth on both.
+
+**Why a governed account:** every owner call becomes a *request* that waits the account's **24 h timelock**, and **bankon.eth approves or cancels** it (or approves it sooner). The agent can propose rule changes; only the human can make them happen. bankon.eth is also the account's recovery, so it can always take the account back. (Design and the Sepolia run of the same account: `bloxchain/DESIGN.md`.)
+
+**Why the bridge was deployed with an interim owner:** the account must whitelist the Drawbridge as its target (Bloxchain's guard checks (target, selector)), so the Drawbridge had to exist first. agent-8004 owned it for the deploy and the first crossings; it hands over in step 5 below.
+
+### The handoff on Base Sepolia (each step needs the operator's OK; step 6 is bankon.eth's signature)
+
+| # | Who signs | Call | Done when (read from chain; the page ticks it) |
+|---|---|---|---|
+| 1 | agent-8004 | `BasicFactory.cloneBloxDeterministic(owner agent-8004, broadcaster K, recovery bankon.eth, 86400, 0, 0)`: the factory requires minter = first owner | ✅ **2026-12-04**, tx [`0xfe0e…9dad`](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad), 16,156,001 gas (Base caps a tx at 16,777,216). `isClone` true; owner agent-8004, recovery bankon.eth, broadcaster K, timelock 86400. Log `test/logs/2026-12-04/bloxchain-base-mint.log` |
+| 2 | agent-8004 | send relayer K (`0xB10c…3F80`) gas on Base Sepolia (it submits the signed meta-transactions; it can authorise nothing) | K's balance > 0 |
+| 3 | agent-8004 signs, K submits | **guard batch**: register the Drawbridge owner functions and whitelist the Drawbridge for each: `proposeLane` `0x5480582f`, `setLimits` `0x00e09891`, `lowerLimits` `0x2d86127d`, `setGuardian` `0x8a0dac4a`, `freezeLane` `0x9668da72`, `setEnforcedOptions` `0xb98bd070`, `transferOwnership` `0xf2fde38b` | inner record COMPLETED (tx recorded) |
+| 4 | agent-8004 signs, K submits | **role batch**: AGENT_ROLE (agent-8004) may *request* those calls (time-delay request); OWNER may approve and cancel; K may execute the approved meta-transactions | inner record COMPLETED |
+| 5 | agent-8004 | `DrawbridgeV2.transferOwnership(0x2B18…cBa2)`: one step (OpenZeppelin `Ownable`), and it moves the LayerZero delegate too | `owner()` = the account; `EndpointV2.delegates(bridge)` = the account; event `OwnershipTransferred` |
+| 6 | **bankon.eth** | `account.transferOwnershipRequest()` (data `0x538cdba8`), from any wallet on Base Sepolia (`www/hitl.html` is Sepolia-only for now) | request recorded |
+| 7 | agent-8004 signs, K submits | `transferOwnershipApprovalWithMetaTx`, at once (closes the window in which the agent could cancel) | the account's `owner()` = bankon.eth; agent-8004 keeps only AGENT_ROLE |
+
+Steps 3–4 come before 5, so the bridge is never owned by an account that can't yet call it. Hedera needs none of this: bankon.eth owns it directly.
+
+**After the handoff, a rule change looks like this:** agent-8004 requests (say) `setLimits(40285, …)` through the account → the request waits 24 h, visible as a pending record → bankon.eth approves (or cancels) → the account calls the Drawbridge → the Drawbridge emits `LimitsSet` (or `LimitsPending` if it loosens an active lane, which then waits the bridge's own `LANE_DELAY` too). Two independent delays protect anything that loosens.
+
+### Feedback from events (what the page shows)
+
+The page reads every event the bridge and the account emit, newest first, with a filter (All / Governance / Crossings): Blockscout's decoded logs for Base Sepolia (the contracts are verified there), the Hedera mirror node's logs decoded with the topic table in `governance.js`.
+
+| Event | Meaning |
+|---|---|
+| `OwnershipTransferred` | owner changed (the handoff, step 5) |
+| `GuardianSet` · `LaneProposed` · `LaneActivated` · `LaneFrozen` | guardian set; lane proposed (activates after the delay); lane on; lane frozen (one way) |
+| `LimitsSet` · `LimitsPending` · `EnforcedOptionSet` · `PeerSet` | limits applied; looser limits queued; minimum delivery gas set; peer set at activation |
+| `GateOpened` · `Lowered` · `GateConfirmed` · `GateClosed` | crossing burned here; arrived and minted there; confirmation received; closed |
+| `Slammed` · `Bounced` · `InboundLimited` · `ReclaimRequested` | refunded; refused, bounce sent; over the inbound limit; reclaim asked |
+| `Initialized` (the account) | the governed account was minted |
+
+Roles (owner, guardian, delegate on both chains), the account (minted, owner, recovery, timelock, K's gas) and each handoff step are read from chain on load and every 60 s; nothing on the panel is typed in by hand.
+
+## 14. Gas and cost of every hop
+
+A crossing is three hops. The sender pays on the source chain; everything after is prepaid.
+
+| Hop | Chain | Who pays the gas | Out of |
+|---|---|---|---|
+| source: approve, deposit, **raise** | source | the sender | their own gas |
+| 1: **delivery** (`lzReceive`: mint, then send the confirmation) | destination | the LayerZero executor | the sender's **LayerZero fee** |
+| 2: **confirmation** (`GateClosed`) | source | the LayerZero executor | the destination **moat**'s return fee (`AckFunded`) |
+
+**The sender's total = gas (every source step; + the L1 data fee on Base) + LayerZero fee + Troll fee.**
+
+- **Troll fee** (troll.sol:43): `toll = callFee × 1.1618…`, with `callFee = (raise's gas + 42,000) × gas price` (drawbridge.sol `raise`). `callFee` plus 61.8 % of the surcharge goes to the source's moat; the other 38.2 % to RoyalT. Emitted as `TollTaken(payer, callFee, toll, toMoat, toRoyalT)`.
+- **LayerZero fee:** `ExecutorFeePaid` + Σ `DVNFeePaid` in the raise; on both live crossings this equals exactly the value the bridge forwarded to the endpoint.
+- **Refund:** the raise is sent with a padded budget (`value`), and `value − LayerZero − toll` comes back in the same transaction.
+
+**Calculator:** `www/drawbridge/gascost.js` reads all of this from receipts alone (no indexer): gas used × effective gas price (+ `l1Fee`), the fee events, `TollTaken`, `AckFunded`. Tested against the live receipts (`agent/test/gascost.test.ts`, 4/4; the Hedera gas cost equals the mirror node's `charged_tx_fee` to the tinybar). The same module runs:
+- **on the page, before sending:** *Estimated cost* = gas (approve and deposit at their measured gas, the raise estimated live) × gas price + the LayerZero quote + the expected Troll fee. The quote is taken on the **combined** options the raise actually pays for (`combineOptions`: the enforced minimum plus the caller's), fixed 2026-12-04 after the page quoted 0.000151 ETH against 0.000195 ETH paid;
+- **on the page, after sending:** each tracker step shows its gas used × price = cost; the raise adds the LayerZero fee, the Troll fee and its split, and the refund; delivery and confirmation (their tx hashes from LayerZero Scan) show their gas and who paid it; the total line gives *Your cost* and *Gas used by this crossing* across all hops;
+- **for the docs:** `node bridge/drawbridge/script/crossing-costs.mjs --write` (into `deployments/testnet.json` → `costs`).
+
+**The first live crossings** (`test/logs/2026-12-04/drawbridge-crossing-costs.log`):
+
+| | Base → Hedera | Hedera → Base |
+|---|---|---|
+| Source gas | 696,046 over 4 tx (approve 55,437 · deposit 121,425 · a reverted raise 50,000 · raise 469,184) = 0.0000041765 ETH | raise 468,441 × 173 tinybar = 0.81040 HBAR |
+| LayerZero fee | 0.00019544 ETH | 2.2392 HBAR |
+| Troll fee | 0.0000030220 ETH (moat 0.0000028613, RoyalT 0.00000016076) | 0.85056 HBAR (moat 0.80531, RoyalT 0.045246) |
+| **Sender's total** | **0.00020264 ETH** | **3.9001 HBAR** |
+| Hop 1 delivery | 1,099,793 gas on Hedera (1.9026 HBAR, executor) | 372,276 gas on Base (0.0000026805 ETH, executor) |
+| Return fee from the destination moat | 2.1460 HBAR | 0.00011374 ETH |
+| Hop 2 confirmation | 85,687 gas on Base (executor) | 72,015 gas on Hedera (executor) |
+| Gas used across the crossing | 1,881,526 | 912,732 |
+
+**The moat doesn't refill itself yet (FINDINGS 31).** A crossing's return message is paid by the *destination's* moat, but its Troll fee refills the *source's* moat, and it is sized on source gas, not on the return fee. On these runs a Base raise put 0.0000029 ETH into Base's moat, while a confirmation to Base cost 0.00011374 ETH from it (2.5 %); on Hedera 0.805 HBAR in against 2.146 HBAR out (37.5 %). The moats were seeded (43 and 9 fares) and the page shows the fares left. When the far moat can't pay a return trip, `gate()` reports the drawbridge UP and the page won't send (the contract's `raise` itself doesn't check the moat); a crossing already in flight is not lost: if the far moat is dry, the delivery reverts at `Troll.fundAck` ("TROLL/moat-dry"), so neither the mint nor the confirmation happens, and LayerZero keeps the message to retry once the moat is topped up (donations to the Troll deepen it). Sizing the toll on the return fare is a contract change for the next version.
+

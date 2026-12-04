@@ -1,0 +1,27 @@
+
+Base -> Hedera  (crossing 0xf88bab2312d6cd69e630f39f081af05ecf7fb053cec75e3f4b44c2800630f6de)
+  source               Base Sepolia    approve 1 USDC                               gas     55437 × 6000000 = 3.3266e-7 ETH (incl. L1 data 3.8605e-11 ETH)
+  source               Base Sepolia    deposit 1 USDC -> 1 basePAI                  gas    121425 × 6000000 = 7.2859e-7 ETH (incl. L1 data 3.8605e-11 ETH)
+  source               Base Sepolia    raise (1st try, malformed options; reverted, gas     50000 × 6000000 = 3.0005e-7 ETH (incl. L1 data 5.3784e-11 ETH)  REVERTED
+  source               Base Sepolia    raise: burn 1 basePAI, send                  gas    469184 × 6000000 = 0.0000028152 ETH (incl. L1 data 6.3899e-11 ETH)
+                       LayerZero fee 0.00019544 ETH · Troll fee 0.0000030220 ETH (callFee 0.0000026011 ETH; to moat 0.0000028613 ETH, to RoyalT 1.6076e-7 ETH) · sent 0.0030000 ETH, refunded 0.0028015 ETH
+  hop 1: delivery      Hedera testnet  delivered: 1 hbarPAI minted on Hedera        gas   1099793 × 1730000000000 = 1.9026 HBAR
+                       return message fee 2.1460 HBAR, paid by the Hedera testnet moat (gas above paid by the LayerZero executor)
+  hop 2: confirmation  Base Sepolia    confirmed: crossing closed on Base           gas     85687 × 7200000 = 6.1702e-7 ETH (incl. L1 data 7.3664e-11 ETH)
+                       (gas above paid by the LayerZero executor from the moat's return fee)
+  TOTAL paid by the sender on Base Sepolia: 0.00020264 ETH = gas 0.0000041765 ETH (696046 gas over 4 tx, incl. the reverted try) + LayerZero 0.00019544 ETH + Troll fee 0.0000030220 ETH
+  gas used across the crossing: 1881526 (source 696046 + delivery 1099793 on Hedera testnet + confirmation 85687 on Base Sepolia)
+
+Hedera -> Base  (crossing 0xf558fdbbb23fc4474a9e55bf49599856a004d7ce1c3c738a59ef13b884d8f600)
+  source               Hedera testnet  raise: burn 1 hbarPAI, send                  gas    468441 × 1730000000000 = 0.81040 HBAR
+                       LayerZero fee 2.2392 HBAR · Troll fee 0.85056 HBAR (callFee 0.73210 HBAR; to moat 0.80531 HBAR, to RoyalT 0.045246 HBAR) · sent 20.000 HBAR, refunded 16.910 HBAR
+  hop 1: delivery      Base Sepolia    delivered: 1 basePAI minted on Base          gas    372276 × 7200000 = 0.0000026805 ETH (incl. L1 data 1.3074e-10 ETH)
+                       return message fee 0.00011374 ETH, paid by the Base Sepolia moat (gas above paid by the LayerZero executor)
+  hop 2: confirmation  Hedera testnet  confirmed: crossing closed on Hedera         gas     72015 × 1730000000000 = 0.12459 HBAR
+                       (gas above paid by the LayerZero executor from the moat's return fee)
+  after                Base Sepolia    redeem 1 basePAI -> 1 USDC                   gas     52767 × 6000000 = 3.1665e-7 ETH (incl. L1 data 4.7553e-11 ETH)
+  TOTAL paid by the sender on Hedera testnet: 3.9001 HBAR = gas 0.81040 HBAR (468441 gas over 1 tx) + LayerZero 2.2392 HBAR + Troll fee 0.85056 HBAR
+  gas used across the crossing: 912732 (source 468441 + delivery 372276 on Base Sepolia + confirmation 72015 on Hedera testnet)
+
+Units: wei (Base) and weibars (Hedera; 1 HBAR = 1e18 weibars on the wire). Calculator: www/drawbridge/gascost.js.
+written: deployments/testnet.json costs

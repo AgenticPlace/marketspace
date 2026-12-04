@@ -118,13 +118,13 @@ The original options, for the record:
 
   These become hostile-env H11–H14.
 
-## Naming: PAI, chain prefixes, xPAI (revised 2026-12-05, operator's convention)
+## Naming: PAI, chain prefixes, xPAI (revised 2026-12-04, operator's convention)
 **PAI is the unit: 1 PAI = 1 USDC**, backed by USDC in the CreditWell. Because it is pinned 1:1 to USDC, PAI is also a **measure**: any cryptocurrency priced in PAI is priced in USDC, on whichever chain it sits. Each chain's form carries the chain's prefix, Base included, so PAI can live on any blockchain without its forms being confused:
 
 | Name | Chain | Form | On-chain symbol |
 |---|---|---|---|
-| **basePAI** | Base (the well chain) | `PAIm`, ERC-20, 18 dp, minted by the CreditWell (against USDC) and the bridge | `PAI` on the Base Sepolia deploy of 2026-12-05 (fixed); `basePAI` on new deploys |
-| **hbarPAI** | Hedera | an **HTS** token behind the `HPAI` adapter, 6 dp (HTS amounts are int64), poolable on SaucerSwap | `hPAI` on the Hedera testnet deploy of 2026-12-05 (fixed); `hbarPAI` on new deploys |
+| **basePAI** | Base (the well chain) | `PAIm`, ERC-20, 18 dp, minted by the CreditWell (against USDC) and the bridge | `PAI` on the Base Sepolia deploy of 2026-12-04 (fixed); `basePAI` on new deploys |
+| **hbarPAI** | Hedera | an **HTS** token behind the `HPAI` adapter, 6 dp (HTS amounts are int64), poolable on SaucerSwap | `hPAI` on the Hedera testnet deploy of 2026-12-04 (fixed); `hbarPAI` on new deploys |
 | **0gPAI** | 0G | `PAIm`, 18 dp, minted only by the bridge | `0gPAI` (not deployed yet) |
 | **ethPAI**, **polPAI**, **BTCPAI** | Ethereum, Polygon, Bitcoin | reserved for when those chains join | — |
 | **xPAI** | between chains | the **interchain intermediary**: burned on the source and not yet minted on the destination (the bridge's `inFlight`), and the reference form used where an intermediary price point is needed to guarantee an equal exchange of value | none of its own today; an accounting term |

@@ -19,7 +19,7 @@
 .swapcard .small{font-size:.82rem}.swapcard button.link,button.link{background:none;border:0;color:var(--acc,#2f5bd3);cursor:pointer;padding:0;font:inherit}
 .swapkv{font-size:.88rem;margin:.3rem .2rem}.swapkv .ok{color:#1e8449}.swapkv .bad{color:#c0392b}
 #track .trk-head{font-weight:600;margin:.6rem 0 .2rem}#track ol.trk{list-style:none;padding:0;margin:0}#track li{display:flex;gap:.55rem;margin:.35rem 0;font-size:.9rem}
-#track .ico{width:1.1rem;text-align:center}#track .s-ok .ico{color:#1e8449}#track .s-err .ico{color:#c0392b}#track .s-run .ico{animation:spin 1.2s linear infinite;display:inline-block}#track .s-wait{opacity:.6}
+#track .ico{width:1.1rem;text-align:center}#track .s-ok .ico{color:#1e8449}#track .s-err .ico{color:#c0392b}#track .s-run .ico{animation:spin 1.2s linear infinite;display:inline-block}#track .s-wait{opacity:.6}#track .cost{color:#5d6d7e;font-size:.8rem;margin-top:.15rem}#track .trk-total{margin-top:.5rem;padding:.5rem .6rem;border-top:1px solid rgba(127,127,127,.3);font-size:.88rem}#gov-handoff ol.trk{list-style:none;padding:0}#gov-handoff li{margin:.35rem 0}#gov-handoff .s-wait{opacity:.75}.ok{color:#1e8449}.warn{color:#b9770e}.bad{color:#c0392b}
 @keyframes spin{to{transform:rotate(360deg)}}</style>
 </head>
 <body>
@@ -39,9 +39,14 @@
 <div class="grid">
   <section class="card wide"><h2>Bridge</h2><div id="swap" class="swapwrap"></div>
     <p class="muted" style="font-size:.85rem;text-align:center">Burn on one chain, mint on the other, 1:1. PAI is the unit, 1 PAI = 1 USDC; basePAI and hbarPAI are its forms on Base and Hedera (on-chain symbols <code>PAI</code> and <code>hPAI</code> on these testnet deploys). The tracker below the button follows your crossing on both chains until it closes. <a href="faq.html">How it works</a> · <a href="technical.html">technical reference</a> · <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json">deployment record</a></p></section>
+  <section class="card wide"><h2>Governance and handoff</h2>
+    <p class="muted" style="font-size:.85rem">Who controls the bridge on each chain, read live. The owner sets the rules (lanes, limits, minimum gas; loosening waits a delay) but can't mint, move funds, change an active lane's peer, or withdraw the moat. The guardian can only brake. On Base the decided owner is a human-in-the-loop governed account: every rule change is requested, time-locked, and approved by bankon.eth. <a href="technical.html#13-governance-the-hitl-governed-account-and-the-handoff">How the handoff works</a>.</p>
+    <div id="gov-roles" class="muted">Reading…</div>
+    <h3>Handoff to the governed account (Base Sepolia)</h3><div id="gov-handoff"></div>
+    <h3>Events</h3><p class="muted" style="font-size:.85rem">Every governance change and crossing, decoded from the chain (Blockscout for Base, the Hedera mirror node for Hedera), newest first.</p><div id="gov-events" class="muted">Reading…</div></section>
   <section class="card wide"><h2>Lanes</h2><div id="lanes"></div></section>
   <section class="card"><h2>Contracts, checked live</h2><table id="status"><thead><tr><th>Chain</th><th>LZ endpoint</th><th>DrawbridgeV2</th><th>CreditWell</th></tr></thead><tbody></tbody></table>
-    <p class="muted" style="font-size:.85rem">Deployed 2026-12-05 at the Create3d addresses, the same on both chains. Source verified (Sourcify exact match, creation and runtime): Base <a href="https://repo.sourcify.dev/84532/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">DrawbridgeV2</a> · <a href="https://repo.sourcify.dev/84532/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d" target="_blank" rel="noopener">CreditWell</a> · <a href="https://repo.sourcify.dev/84532/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">basePAI</a>; Hedera <a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">DrawbridgeV2</a> · <a href="https://hashscan.io/testnet/contract/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">HPAI</a> · <a href="https://hashscan.io/testnet/token/0.0.11725983" target="_blank" rel="noopener">hbarPAI 0.0.11725983</a>. Every deploy transaction: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json">deployments/testnet.json</a>.</p></section>
+    <p class="muted" style="font-size:.85rem">Deployed 2026-12-04 at the Create3d addresses, the same on both chains. Source verified (Sourcify exact match, creation and runtime): Base <a href="https://repo.sourcify.dev/84532/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">DrawbridgeV2</a> · <a href="https://repo.sourcify.dev/84532/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d" target="_blank" rel="noopener">CreditWell</a> · <a href="https://repo.sourcify.dev/84532/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">basePAI</a>; Hedera <a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">DrawbridgeV2</a> · <a href="https://hashscan.io/testnet/contract/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">HPAI</a> · <a href="https://hashscan.io/testnet/token/0.0.11725983" target="_blank" rel="noopener">hbarPAI 0.0.11725983</a>. Every deploy transaction: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json">deployments/testnet.json</a>.</p></section>
   <section class="card"><h2>The agent's limits</h2><dl class="kv" id="caps"></dl>
     <p class="muted" style="font-size:.85rem">These limits are enforced by the agent's signer (<code>agent/policy.json</code>, <code>src/bridge.ts</code>), never by the language model. Bridging is off until the contracts are deployed and the operator enables it.</p></section>
   <section class="card wide"><h2>Crossings</h2><div id="crossings" class="muted">Loading…</div></section>
@@ -56,5 +61,6 @@
 <script src="ap-login.js"></script>
 <script src="drawbridge.js"></script>
 <script type="module" src="drawbridge-cross.js"></script>
+<script src="governance.js"></script>
 </body>
 </html>

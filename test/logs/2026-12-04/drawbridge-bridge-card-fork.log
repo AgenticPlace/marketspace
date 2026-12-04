@@ -1,4 +1,4 @@
-2026-12-05 The Bridge card (classic From / To with the transaction tracker), www/drawbridge/index.html, headless Brave
+2026-12-04 The Bridge card (classic From / To with the transaction tracker), www/drawbridge/index.html, headless Brave
 Base Sepolia fork (anvil, port 8557) with the live deployed contracts; a test wallet given 3 USDC (fork only); Hedera read live.
 
 signed out button: undefined

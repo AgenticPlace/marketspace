@@ -1,6 +1,6 @@
 # DrawbridgeV2 deployments: contracts mapped to source and transactions
 
-Testnet, 2026-12-05. Machine-readable record: [testnet.json](testnet.json) (constructor args, every transaction). Raw Foundry broadcast records: [tx-records/](tx-records/). Every deployed contract carries `@custom:technical` and `@custom:deployments` pointing at [../TECHNICAL.md](../TECHNICAL.md) and here.
+Testnet, 2026-12-04. Machine-readable record: [testnet.json](testnet.json) (constructor args, every transaction). Raw Foundry broadcast records: [tx-records/](tx-records/). Every deployed contract carries `@custom:technical` and `@custom:deployments` pointing at [../TECHNICAL.md](../TECHNICAL.md) and here.
 
 Same address on both chains (Create3d `0xa5A2581d564248801cc5e06DbB764c99c170320A`, deployer agent-8004). Compiler: solc 0.8.26, via_ir, optimizer 200. All verified as exact matches (runtime and creation bytecode).
 
@@ -68,4 +68,27 @@ hbarPAI token: `0x0000000000000000000000000000000000b2eC9F` = [0.0.11725983](htt
 - confirmed: crossing closed on Hedera: [0x1fa8d6e6de…](https://hashscan.io/testnet/transaction/0x1fa8d6e6de8d636dd40528e75de29b81b64d6bb3c474a1bf9c2115c8143b9009)
 - redeem 1 basePAI -> 1 USDC: [0x689c56ce3c…](https://base-sepolia.blockscout.com/tx/0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5)
 
-Logs: [drawbridge-deploy-testnet.log](../../../test/logs/2026-12-05/drawbridge-deploy-testnet.log), [drawbridge-live-crossings.log](../../../test/logs/2026-12-05/drawbridge-live-crossings.log).
+Logs: [drawbridge-deploy-testnet.log](../../../test/logs/2026-12-04/drawbridge-deploy-testnet.log), [drawbridge-live-crossings.log](../../../test/logs/2026-12-04/drawbridge-live-crossings.log).
+
+## Governance: the Base HITL governed account
+
+| Chain | Contract | Address | Deploy tx | Status |
+|---|---|---|---|---|
+| Base Sepolia | Bloxchain BasicAccount clone (agent-8004's HITL governed account; the Drawbridge's decided owner) | `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2` | [0xfe0e7cca…](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad) | minted 2026-12-04; handoff steps 2–7 pending ([TECHNICAL.md §13](../TECHNICAL.md#13-governance-the-hitl-governed-account-and-the-handoff)) |
+
+The account's code is Bloxchain's audited BasicAccount behind an EIP-1167 clone (factory `0xd0b7…8da8`, implementation `0xcd82…7402`, both official, MPL-2.0); not ours to verify.
+
+## Gas and cost of each crossing
+
+Computed from receipts by `node bridge/drawbridge/script/crossing-costs.mjs --write` (stored in `testnet.json` → `costs`); explained in [TECHNICAL.md §14](../TECHNICAL.md#14-gas-and-cost-of-every-hop).
+
+| | Base → Hedera | Hedera → Base |
+|---|---|---|
+| Sender's gas | 696,046 gas · 0.0000041765 ETH | 468,441 gas · 0.81040 HBAR |
+| LayerZero fee | 0.00019544 ETH | 2.2392 HBAR |
+| Troll fee | 0.0000030220 ETH | 0.85056 HBAR |
+| **Sender's total** | **0.00020264 ETH** | **3.9001 HBAR** |
+| Delivery gas (executor) | 1,099,793 on Hedera | 372,276 on Base |
+| Return fee (destination moat) | 2.1460 HBAR | 0.00011374 ETH |
+| Confirmation gas (executor) | 85,687 on Base | 72,015 on Hedera |
+| Gas, all hops | 1,881,526 | 912,732 |

@@ -95,3 +95,14 @@ The console reads the account live and lets bankon.eth sign its three plain tran
 2. ~~Confirm bankon.eth can sign~~ **confirmed by the operator 2026-12-03.** You sign plain transactions from bankon.eth `0x10f7…` on Sepolia: step 7, and the cancel and approve in demo 3.
 3. ~~The resolver key name~~ **done:** `agent-status`.
 4. **Which partner gets the third slot** (Uniswap or ParticleCS) is still your call at submission. This work keeps ParticleCS open.
+
+## Base Sepolia: the same account, owning the Drawbridge (operator's decision 2026-12-04)
+The same deterministic account `0x2B18…cBa2` exists on Base Sepolia (same factory, same implementation, same arguments). There its job is to own **DrawbridgeV2**: every owner call (lanes, limits, guardian, enforced options, ownership) is requested by agent-8004, waits the 24 h timelock, and is approved or cancelled by bankon.eth.
+1. ✅ **Mint:** done 2026-12-04 on the operator's "OK, mint the Base governed account", [tx 0xfe0e…9dad](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad), block 67277091, 16,156,001 gas (Base caps a transaction at 16,777,216; sent with exactly that limit). `isClone` true; owner agent-8004, recovery bankon.eth, broadcaster K, timelock 86400. Log `test/logs/2026-12-04/bloxchain-base-mint.log`.
+2. Fund K on Base Sepolia (it has 0 there).
+3. Guard batch: register the seven Drawbridge owner functions and whitelist the Drawbridge for each (selectors in `bridge/drawbridge/TECHNICAL.md` §13).
+4. Role batch: AGENT_ROLE may request them (time-delay request), OWNER approves and cancels, K executes meta-transactions.
+5. `DrawbridgeV2.transferOwnership(account)` by agent-8004 (moves the LayerZero delegate too).
+6. bankon.eth: `transferOwnershipRequest()`. 7. agent-8004 approves at once via K: bankon.eth owns the account.
+
+Each of 2–7 needs its own OK (6 is bankon.eth's signature). The Drawbridge page shows each step ticking from chain state: `www/drawbridge/` → *Governance and handoff*.

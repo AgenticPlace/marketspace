@@ -25,6 +25,7 @@ import {
   encodeAbiParameters, encodeFunctionData, decodeEventLog, keccak256, toHex, pad, BaseError, ContractFunctionRevertedError,
 } from 'https://esm.sh/viem@2.58.8';
 import { baseSepolia, hederaTestnet } from 'https://esm.sh/viem@2.58.8/chains';
+import { fetchCost, senderTotal, expectedToll } from './gascost.js'; // gas and cost of every hop, from receipts (2026-12-04)
 
 // ---------------------------------------------------------------- config (bridge/drawbridge/config/testnet.json, agent/policy.json)
 // The Drawbridge sits at the same address on every chain (Create3d, same deployer and salt; Create3d is on Hedera testnet).
@@ -83,6 +84,7 @@ const ABI = parseAbi([
   'function gate(uint32) view returns (bool down, bytes32 reason, uint256 canSend, uint256 returnFares)',
   'function ackCapacity(uint32) view returns (uint256)',
   'function landed(bytes32) view returns (uint8)',
+  'function combineOptions(uint32 eid, uint16 msgType, bytes extraOptions) view returns (bytes)',
   'function crossings(bytes32) view returns (address from, address to, uint32 dstEid, uint128 amt, uint64 openedAt, uint8 gate)',
   'function quote((uint32 dstEid, bytes32 receiver, bytes message, bytes options, bool payInLzToken) params, address sender) view returns ((uint256 nativeFee, uint256 lzTokenFee))',
   'event GateOpened(bytes32 indexed id, address from, uint32 dstEid, address to, uint256 amt)',
@@ -107,6 +109,9 @@ const link = (path, text) => el('a', { href: `${SRC.explorer}${path}`, target: '
 const txLink = (h) => link(`${SRC.txPath}${h}`, short(h)), addrLink = (a) => link(`${SRC.addrPath}${a}`, short(a));
 function log(msg, kind = '', extra = null) { $('xlog').prepend(el('div', { class: kind }, `${new Date().toLocaleTimeString()}  ${msg}`, extra ? ' ' : null, extra)); }
 const natShort = (x) => `${Number(formatEther(x)).toPrecision(4)} ${SRC.native}`;
+const num = (x) => Number(x).toLocaleString('en-US');
+const natOf = (k, x) => `${Number(formatEther(x)).toPrecision(4)} ${SOURCES[k].native}`;
+const priceStr = (k, p) => (k === 'hedera' ? `${num(p / 10n ** 10n)} tinybar` : `${Number(formatUnits(p, 9)).toPrecision(3)} gwei`); // Hedera's wire unit is weibars
 const usd = (x) => formatUnits(x, 6), pai = (x) => formatUnits(x, 18), nat = (x) => `${formatEther(x)} ${SRC.native}`; // wire units: 18 dp on both chains
 
 // ---------------------------------------------------------------- state
@@ -179,13 +184,16 @@ async function quote(dest, to, amtPai) {
     [1, keccak256(toHex('quote')), to, amtPai, BigInt(Math.floor(Date.now() / 1000))]); // MSG_TRANSIT, same length as raise's
   const options = lzOptions(CFG.lzReceiveGas);
   // the endpoint quotes in the chain's EVM unit (tinybars on Hedera); ×toWire gives the JSON-RPC unit the wallet sends
-  const fee = await pub.readContract({ address: SRC.endpoint, abi: ABI, functionName: 'quote', args: [{ dstEid: dest.eid, receiver: peer, message, options, payInLzToken: false }, SRC.draw] });
+  // raise pays for the owner's enforced options PLUS ours (drawbridge.sol combineOptions), so quote exactly that (2026-12-04:
+  // quoting ours alone came out 0.000151 ETH against 0.000195 ETH actually paid)
+  const combined = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'combineOptions', args: [dest.eid, 1, options] }).catch(() => options);
+  const fee = await pub.readContract({ address: SRC.endpoint, abi: ABI, functionName: 'quote', args: [{ dstEid: dest.eid, receiver: peer, message, options: combined, payInLzToken: false }, SRC.draw] });
   const lzFee = fee.nativeFee * SRC.toWire;
   const gasPrice = await pub.getGasPrice(); // wire units (weibars on Hedera), so the toll below is already in wire units
   let gas = 750000n; // raise measured 623k–725k on the mocks (test/logs/2026-12-03/hedera-docs-review.log)
   if (S.paiBal >= amtPai) gas = await pub.estimateGas({ account: S.me, to: SRC.draw, value: lzFee * 3n + gasPrice * 2000000n, gasPrice, data: encodeRaise(dest.eid, to, amtPai, options) }).catch(() => gas);
   const toll = (gas + 42000n) * gasPrice * PHI_PAD;
-  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice };
+  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice, tollExpected: expectedToll(gas, gasPrice) };
 }
 const encodeRaise = (eid, to, amt, options) => encodeFunctionData({ abi: ABI, functionName: 'raise', args: [eid, to, amt, options] });
 
@@ -339,7 +347,8 @@ async function slam(id, dest) {
   const peer = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'peers', args: [dest.eid] });
   const message = encodeAbiParameters([{ type: 'uint8' }, { type: 'bytes32' }], [4, id]); // MSG_RECLAIM
   const options = lzOptions(200000n);
-  const fee = await pub.readContract({ address: SRC.endpoint, abi: ABI, functionName: 'quote', args: [{ dstEid: dest.eid, receiver: peer, message, options, payInLzToken: false }, SRC.draw] });
+  const combined = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'combineOptions', args: [dest.eid, 4, options] }).catch(() => options); // slam pays enforced + ours
+  const fee = await pub.readContract({ address: SRC.endpoint, abi: ABI, functionName: 'quote', args: [{ dstEid: dest.eid, receiver: peer, message, options: combined, payInLzToken: false }, SRC.draw] });
   const v = fee.nativeFee * SRC.toWire;
   await send(`reclaim ${short(id)}`, SRC.draw, 'slam', [id, options], v + v / 5n);
   refresh();
@@ -385,7 +394,20 @@ function startTrack(dest, to, amtPai, need) {
 }
 const step = (k) => S.track?.steps.find((x) => x.key === k);
 function stepRun(k) { const x = step(k); if (x) { x.state = 'run'; drawTrack(); } }
-function stepOk(k, note) { const x = step(k); if (x) { x.state = 'ok'; if (note) x.note = note; drawTrack(); } }
+function stepOk(k, note) { const x = step(k); if (x) { x.state = 'ok'; if (note) x.note = note; drawTrack(); costStep(k); } }
+function costStep(k) { // read the receipt once the step's transaction is known: gas used, price, LayerZero fee, Troll fee
+  const x = step(k); if (!x || !x.tx || x.cost || x.costing) return;
+  const c = SOURCES[x.chain || S.track.src]; x.costing = true;
+  fetchCost(c.rpc, x.tx, c.toWire).then((r) => { x.cost = r; drawTrack(); }).catch(() => {}).finally(() => { x.costing = false; });
+}
+async function fillHops(t) { // the delivery tx (hop 1) and the confirmation tx (hop 2), from LayerZero Scan
+  const land = step('land'), close = step('close');
+  if (land && !land.tx && t.lz?.dstTx) { land.tx = t.lz.dstTx; land.chain = farOf(t.dest.eid)?.key; if (land.state === 'ok') costStep('land'); }
+  if (land?.tx && close && !close.tx) {
+    const m = (await fetch(LZAPI + land.tx).then((r) => (r.ok ? r.json() : null)).catch(() => null))?.data?.[0];
+    const h = m?.destination?.tx?.txHash; if (h) { close.tx = h; close.chain = t.src; if (close.state === 'ok') costStep('close'); }
+  }
+}
 function stepFail(k, note) { const x = step(k); if (x) { x.state = 'err'; if (note) x.note = note; drawTrack(); } }
 function stepTx(k, h) { const x = step(k); if (x) { x.tx = h; x.chain = S.track.src; drawTrack(); } }
 async function followCrossing(id, srcTx) {
@@ -399,14 +421,17 @@ async function followCrossing(id, srcTx) {
       if (m) t.lz = { status: m.status?.name || '?', dstTx: m.destination?.tx?.txHash || null };
       if (far && step('land').state !== 'ok' && step('land').state !== 'err') {
         const l = Number(await pubs[far.key].readContract({ address: far.draw, abi: ABI, functionName: 'landed', args: [id] }).catch(() => 0));
-        if (l === 1) { stepOk('land'); step('land').tx = t.lz?.dstTx || null; step('land').chain = far.key; stepRun('close'); }
+        if (l === 1) { if (t.lz?.dstTx) { step('land').tx = t.lz.dstTx; step('land').chain = far.key; } stepOk('land'); stepRun('close'); }
         if (l === 2) { stepFail('land', `${t.dest.name} refused it (lane frozen, inbound limit, stale, or the recipient can't hold ${t.dest.asset}): it bounces, and the ${src.asset} is minted back to you`); stepRun('close'); }
       }
+      await fillHops(t);
       const c = await pubs[src.key].readContract({ address: src.draw, abi: ABI, functionName: 'crossings', args: [id] }).catch(() => null);
       if (c && Number(c[5]) === 0 && step('land').state !== 'run') { // record deleted: closed
         stepOk('close', step('land').state === 'err' ? `refunded on ${src.name}` : 'delivered and confirmed');
         log(`crossing ${short(id)} closed: ${step('land').state === 'err' ? 'bounced and refunded' : 'delivered and confirmed'}`, 'o');
-        refresh(); return;
+        refresh();
+        for (let i = 0; i < 40 && S.track === t && !(step('close').tx && step('land').tx); i++) { await new Promise((r) => setTimeout(r, 8000)); await fillHops(t); } // LayerZero Scan indexes a little later
+        costStep('land'); costStep('close'); return;
       }
     } catch { /* keep watching */ }
     drawTrack();
@@ -419,7 +444,7 @@ function trackCrossing(x) { // resume watching one of your recent crossings
     { key: 'raise', label: `Burn ${SRC.asset} on ${SRC.name} and send`, state: 'ok', tx: x.tx, chain: SRC.key },
     { key: 'land', label: `Delivered: ${dest.asset} minted on ${dest.name}`, state: 'wait' },
     { key: 'close', label: `Confirmed back on ${SRC.name}: crossing closed`, state: 'wait' }] };
-  followCrossing(x.id, x.tx); $('swap')?.scrollIntoView({ behavior: 'smooth' });
+  costStep('raise'); followCrossing(x.id, x.tx); $('swap')?.scrollIntoView({ behavior: 'smooth' });
 }
 const ICON = { wait: '○', run: '◌', ok: '●', err: '✕' };
 function txA(chainKey, h) { const c = SOURCES[chainKey]; return el('a', { href: `${c.explorer}${c.txPath}${h}`, target: '_blank', rel: 'noopener', class: 'mono' }, short(h)); }
@@ -432,7 +457,29 @@ function drawTrack() {
       x.tx ? [' · ', txA(x.chain || t.src, x.tx)] : null,
       x.key === 'land' && t.srcTx ? [' · ', el('a', { href: `${CFG.lzscan}/tx/${t.srcTx}`, target: '_blank', rel: 'noopener' }, 'LayerZero Scan'), t.lz ? el('span', { class: 'muted' }, ` (${t.lz.status})`) : null] : null,
       x.state === 'run' && x.key === 'land' ? el('span', { class: 'muted' }, ' · usually 1–5 minutes') : null,
-      x.note ? el('div', { class: 'muted' }, x.note) : null)))));
+      x.note ? el('div', { class: 'muted' }, x.note) : null,
+      x.cost ? costLine(x, t) : null)))),
+    costTotal(t));
+}
+function costLine(x, t) { // one hop: gas used × price = cost, and for the raise the LayerZero fee and the Troll fee
+  const k = x.chain || t.src, c = x.cost, far = farOf(t.dest.eid);
+  const parts = [`gas ${num(c.gasUsed)} × ${priceStr(k, c.gasPrice)} = ${natOf(k, c.gasCost)}${c.l1Fee ? ` (incl. L1 data ${natOf(k, c.l1Fee)})` : ''}${c.ok ? '' : ' · reverted'}`];
+  if (c.toll) parts.push(`LayerZero ${natOf(k, c.lzFee)}`, `Troll fee ${natOf(k, c.toll.toll)} (to the moat ${natOf(k, c.toll.toMoat)}, to RoyalT ${natOf(k, c.toll.toRoyalT)})`, `refunded ${natOf(k, c.refund)}`);
+  if (x.key === 'land') parts.push(`paid by the LayerZero executor out of your LayerZero fee${c.ackFee != null ? ` · return message ${natOf(k, c.ackFee)}, paid by the ${far ? far.name : ''} moat` : ''}`);
+  if (x.key === 'close') parts.push('paid by the LayerZero executor out of the moat\'s return fee');
+  return el('div', { class: 'cost small' }, parts.join(' · '));
+}
+function costTotal(t) { // what you paid on the source chain, and gas over every hop
+  const mine = t.steps.filter((x) => ['approve', 'deposit', 'raise'].includes(x.key));
+  if (!mine.some((x) => x.cost)) return null;
+  const tot = senderTotal(mine.map((x) => x.cost)), k = t.src;
+  const hop = (key) => step(key)?.cost?.gasUsed;
+  const all = tot.gasUsed + (hop('land') || 0n) + (hop('close') || 0n);
+  return el('div', { class: 'trk-total' },
+    el('div', {}, el('b', {}, `Your cost: ${natOf(k, tot.total)}`), el('span', { class: 'muted' }, ` = gas ${natOf(k, tot.gasCost)} + LayerZero ${natOf(k, tot.lzFee)} + Troll fee ${natOf(k, tot.toll)}${mine.some((x) => !x.cost) ? ' (still reading)' : ''}`)),
+    el('div', { class: 'muted' }, `Gas used by this crossing: ${num(all)} = your ${num(tot.gasUsed)} on ${SOURCES[k].name}`
+      + (hop('land') != null ? ` + delivery ${num(hop('land'))} on ${t.dest.name}` : ' + delivery (waiting)')
+      + (hop('close') != null ? ` + confirmation ${num(hop('close'))} on ${SOURCES[k].name}` : ' + confirmation (waiting)')));
 }
 
 // ---------------------------------------------------------------- the bridge card: classic From / To, one button
@@ -467,6 +514,19 @@ function swapButton() {
   const steps = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? 2 : 3) : 1;
   return [`Bridge to ${dest.name}${steps > 1 ? ` (${steps} wallet steps)` : ''}`, false];
 }
+// gas measured on the live crossing (test/logs/2026-12-04/drawbridge-crossing-costs.log); raise's gas is estimated live
+const GAS_TYPICAL = { approve: 55437n, deposit: 121425n };
+function costEstimate(q) {
+  const need = swapAmt() > 0n ? swapAmt() * SCALE : 0n;
+  const pre = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? ['deposit'] : ['approve', 'deposit']) : [];
+  const gas = pre.reduce((a, k) => a + GAS_TYPICAL[k], 0n) + q.gas;
+  const gasCost = gas * q.gasPrice, total = gasCost + q.lzFee + q.tollExpected;
+  return [el('dt', {}, 'Estimated cost'), el('dd', {}, el('b', {}, `≈ ${natShort(total)}`),
+    el('div', { class: 'muted small' }, `gas ≈ ${num(gas)} (${[...pre, 'raise'].join(' + ')}) × ${priceStr(SRC.key, q.gasPrice)} = ${natShort(gasCost)}`
+      + ` · LayerZero ${natShort(q.lzFee)} (delivers it and pays the destination's gas)`
+      + ` · Troll fee ≈ ${natShort(q.tollExpected)} (1.618… × (raise gas + 42,000) × gas price; funds the return trip)`),
+    el('div', { class: 'muted small' }, `The raise sends ≈ ${natShort(q.value)}; the unused part comes back in the same transaction.${SRC.key === 'base' ? ' Plus a tiny L1 data fee on Base.' : ''}`))];
+}
 function drawSwapFoot() {
   const f = $('swapfoot'); if (!f) return;
   const q = S.swapQuote, amt = swapAmt();
@@ -477,7 +537,7 @@ function drawSwapFoot() {
     b ? [el('dt', {}, 'Drawbridge'), el('dd', {}, el('b', { class: b.down ? 'ok' : 'bad' }, b.down ? 'DOWN' : 'UP'), b.down ? el('span', { class: 'muted' }, ` · return fares ${b.returnFaresHere > 10n ** 9n ? 'plenty' : String(b.returnFaresHere)} here, ${b.returnFaresFar === null ? 'n/a' : String(b.returnFaresFar)} there`) : ` ${b.reason}`)] : null,
     dest && S.lanes[dest.eid]?.canSend != null ? [el('dt', {}, 'Can cross now'), el('dd', {}, `${pai(S.lanes[dest.eid].canSend)} PAI (daily limit)`)] : null,
     [el('dt', {}, 'Rate'), el('dd', {}, `1 ${SRC.usdc ? 'USDC' : SRC.asset} = 1 ${dest ? dest.asset : ''} = 1 PAI = 1 USDC`)],
-    q ? [el('dt', {}, 'Network fee'), el('dd', {}, `≈ ${natShort(q.value)}`, el('span', { class: 'muted' }, ` (LayerZero ${natShort(q.lzFee)} + toll budget; the unused part is refunded)`))] : null,
+    q ? costEstimate(q) : null,
     [el('dt', {}, 'Time'), el('dd', {}, '1–5 minutes; the crossing closes when the confirmation returns')]));
   const [label, dis] = swapButton(); const btn = $('swapgo'); if (btn) { btn.textContent = label; btn.disabled = dis; }
 }

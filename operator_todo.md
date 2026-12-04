@@ -148,9 +148,16 @@ ens/scripts/agentens.sh verify
    - ✅ **Decided (2026-12-04): guardian = bankon.eth on every chain; Hedera owner = bankon.eth** (`0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`).
      - Base Sepolia: `BRIDGE_OWNER=0x2B18…cBa2 BRIDGE_GUARDIAN=0x10f7…D169`.
      - Hedera testnet: `BRIDGE_OWNER=0x10f7…D169 BRIDGE_OWNER_IS_EOA=1 BRIDGE_GUARDIAN=0x10f7…D169`. To act there, bankon.eth's key signs on Hedera testnet (MetaMask with chain 296); its Hedera account is created by the first HBAR sent to that address.
-   - Before the deploy, the Base governed account needs setting up like Sepolia steps 2–8, with the Drawbridge as its whitelisted target instead of the resolver (each step an OK; step 7 is yours).
-2. ✅ **Done 2026-12-05** (your "deploy the bridge"): Create3d bootstrapped on Base Sepolia; the bridge deployed on Base Sepolia (interim owner agent-8004, guardian bankon.eth) and Hedera testnet (owner and guardian bankon.eth; hbarPAI = HTS 0.0.11725983); Base ↔ Hedera lanes active; source verified (Sourcify 9/9, Blockscout 5/5). Record: `bridge/drawbridge/deployments/README.md`. Still open: 0G (Create3d + deploy), and handing Base ownership to the governed account once it is set up there.
-3. ✅ **Done 2026-12-05:** one crossing each way, Base → Hedera and Hedera → Base, then redeemed to USDC; both closed (`test/logs/2026-12-05/drawbridge-live-crossings.log`). Open: 0G ↔ Hedera (message only). Both directions run from the Drawbridge page (`www/drawbridge/`, the From/To Bridge card). Proof is in [LayerZero Scan](https://testnet.layerzeroscan.com).
+   - ✅ **Base governed account minted 2026-12-04** (your "OK, mint the Base governed account"): [tx 0xfe0e…9dad](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad), `0x2B18…cBa2`, owner agent-8004 for now, recovery bankon.eth.
+   - **Handoff, OK each** ([TECHNICAL.md §13](bridge/drawbridge/TECHNICAL.md#13-governance-the-hitl-governed-account-and-the-handoff); the page's *Governance and handoff* panel ticks each from chain):
+     2. fund relayer K on Base Sepolia ("OK, fund K on Base");
+     3. guard batch: whitelist the Drawbridge's seven owner functions ("OK, Base guard batch");
+     4. role batch ("OK, Base role batch");
+     5. `DrawbridgeV2.transferOwnership(0x2B18…cBa2)` ("OK, hand the Base bridge to the governed account");
+     6. **you sign** from bankon.eth on Base Sepolia: to `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, data `0x538cdba8`, value 0 from any wallet on Base Sepolia (chain 84532), gas limit 2,000,000; `www/hitl.html` signs on Sepolia only for now;
+     7. agent-8004 approves at once via K ("OK, approve the Base handover").
+2. ✅ **Done 2026-12-04** (your "deploy the bridge"): Create3d bootstrapped on Base Sepolia; the bridge deployed on Base Sepolia (interim owner agent-8004, guardian bankon.eth) and Hedera testnet (owner and guardian bankon.eth; hbarPAI = HTS 0.0.11725983); Base ↔ Hedera lanes active; source verified (Sourcify 9/9, Blockscout 5/5). Record: `bridge/drawbridge/deployments/README.md`. Still open: 0G (Create3d + deploy), and handing Base ownership to the governed account once it is set up there.
+3. ✅ **Done 2026-12-04:** one crossing each way, Base → Hedera and Hedera → Base, then redeemed to USDC; both closed (`test/logs/2026-12-04/drawbridge-live-crossings.log`). Open: 0G ↔ Hedera (message only). Both directions run from the Drawbridge page (`www/drawbridge/`, the From/To Bridge card). Proof is in [LayerZero Scan](https://testnet.layerzeroscan.com).
 4. **OK** each:
    - the hPAI/WHBAR SaucerSwap pool, `cd agent && node --import tsx src/tools/pool-setup.ts` (dry run by default; ~215 HBAR, refunded if unused, plus ~65 HBAR liquidity);
    - one real sweep, `cd agent && node --import tsx src/tools/sweep.ts --execute`.

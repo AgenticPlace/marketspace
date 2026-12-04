@@ -1,0 +1,26 @@
+2026-12-04 Base Sepolia: agent-8004's HITL governed account minted (operator: "OK, mint the Base governed account")
+
+Before:
+  BasicFactory.predictClone(agent-8004, agent-8004, 0, 0x0) = 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 (same address as on Sepolia)
+  isClone = false, no code; eth_call of the mint from agent-8004 at 16,777,216 gas returned the predicted address
+
+Mint (agent-8004 signs; the factory requires minter = first owner):
+  cloneBloxDeterministic(owner agent-8004, broadcaster K 0xB10c…3F80, recovery bankon.eth 0x10f7…D169, timelock 86400, index 0, salt 0)
+  tx 0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad
+  status 1  block 67277091  gasUsed 16156001 (Base Sepolia caps a tx at 16,777,216; fork rehearsal 16,156,001)
+  logs 2
+
+After (read from chain):
+  isClone = true
+  owner()(address) = 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  getRecovery()(address) = 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  getBroadcasters()(address[]) = [0xB10cB75dF2287a56a2811F7fDB196e7860463F80]
+  getTimeLockPeriodSec()(uint256) = 86400 [8.64e4]
+  relayer K balance on Base Sepolia = 0.000000000000000000 ETH (step 2 of the handoff funds it)
+  DrawbridgeV2.owner() = 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (agent-8004, interim, until handoff step 5)
+
+Page check (headless Brave, www/drawbridge/ Governance and handoff, live chains):
+  ROLES: 	Owner (rules, lanes, loosening)	Guardian (brake only)	LayerZero delegate	Decided owner | Base Sepolia	0x8004…c9f0 agent-8004 interim	0x10f7…d169 bankon.eth	0x8004…c9f0 agent-8004	0x2B18…cBa2 HITL governed account | the HITL governed account (operator, 2026-12-04) | Hedera testnet	0x10f7…d169 bankon.eth ✓ final	0x10f7…d169 bankon.eth	0x10f7…d169 bankon.eth	0x10f7…D169 bankon.eth | bankon.eth (no Bloxchain factory on Hedera) | The HITL governed account (Base Sepolia) | Account | 0x2B18…cBa2 HITL governed account minted (BasicFactory.isClone = true) | Owner | 0x8004…c9f0 agent-8004 (until bankon.eth takes it, step 7) | Recovery | 0x10f7…d169 bankon.eth | Timelo
+  HANDOFF: ●Mint the governed account (agent-8004 mints: the factory requires minter = first owner) · 0xfe0e…9dad | ○Fund relayer K with gas on Base Sepolia (K submits the signed meta-transactions) · waiting for the operator's OK | ○Guard batch: register the Drawbridge owner functions and whitelist the Drawbridge as the account's target · waiting for the operator's OK | ○Role batch: who may request, approve and execute those calls (bankon.eth approves; time-locked) · waiting for the operator's OK | ○Hand the bridge to the account: DrawbridgeV2.transferOwnership(account) by agent-8004 (also moves the LayerZero delegate) · waiting for the operator's OK | ○bankon.eth requests
+  EVENTS: All | Governance | Crossings | When	Chain	Contract	Event	Meaning	Tx | 04/12/2026, 02:41:27	Base Sepolia	HITL governed account	Initialized	account initialised	0xfe0e…9dad | 04/12/2026, 02:29:19	Hedera testnet	DrawbridgeV2	GateClosed	crossing closed	0x1fa8…9009 | 04/12/2026, 02:29:19	Hedera testnet	DrawbridgeV2	GateConfirmed	confirmation received	0x1fa8…9009 | 04/12/2026, 02:28:30	Base Sepolia	DrawbridgeV2	Lowered	arrived: minted to recipient	0x4d86…65d0 | 04/12/2026, 02:27:41	Hedera testnet	DrawbridgeV2	GateOpened	crossing opened (burned here)	0xf7f3…c494 | 04/12/2026, 02:27:18	Base Sepolia	DrawbridgeV2	GateClosed	crossing closed	0x9063…4611 | 04/12/2026, 02:27:18	Base S
+  ERRORS: none

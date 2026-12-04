@@ -1,4 +1,4 @@
-2026-12-05 DrawbridgeV2 deployed to the public testnets: Base Sepolia (84532) and Hedera testnet (296)
+2026-12-04 DrawbridgeV2 deployed to the public testnets: Base Sepolia (84532) and Hedera testnet (296)
 Operator: "deploy the bridge" / "deploy as necessary mapping to the UI and docs ... sourcecode from blockscan". Signer: agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (keystore via keycreator/with-password.sh).
 Compiler: solc 0.8.26+commit.8a97fa7a, via_ir, optimizer 200. Source carries @custom:technical and @custom:deployments (bridge/drawbridge/deployments/testnet.json).
 
