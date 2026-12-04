@@ -242,12 +242,12 @@ Open:
   - Real addresses are impersonated, and anvil test keys stand in for the EIP-712 signers; no key is loaded.
   - The meta-approve path can't run on the fork (the owner is then the real bankon.eth), so the real run uses only the tested plain approve.
   - **Proof:** `bloxchain/rehearse.ts`, `test/run/bloxchain-fork.sh`, `test/logs/2026-12-03/bloxchain-fork.log`
-- [x] Governed-account console [`www/govern.html`](../www/govern.html) (C, 2026-12-03):
+- [x] Governed-account console [`www/hitl.html`](../www/hitl.html) (C, 2026-12-03):
   - login: connect through EIP-6963 browser wallets or WalletConnect (QR), then Sign-In with Ethereum (EIP-4361), checked in the browser;
   - reads live: owner, recovery, broadcaster, timelock, whitelist, the `agent-status` record, held transfers with a block-time countdown;
   - the owner approves or cancels held transfers and the recovery address requests the handover. Each write is simulated first, so an early approve shows `BeforeReleaseTime` without spending gas;
   - tested on a fork and on live Sepolia: `test/logs/2026-12-03/govern-ui.log`
-- [x] Handover prepared (C, 2026-12-03): console handover panel in `www/govern.html` (live steps, request button, any-wallet details, correct cancel / delayed-approve for the request), `bloxchain/live-step8.ts`, steps 7–8 rehearsed on a fork (`bloxchain-handover-fork.log`)
+- [x] Handover prepared (C, 2026-12-03): console handover panel in `www/hitl.html` (live steps, request button, any-wallet details, correct cancel / delayed-approve for the request), `bloxchain/live-step8.ts`, steps 7–8 rehearsed on a fork (`bloxchain-handover-fork.log`)
 - [x] 🔒 Step 6: the resolver grant (agent-8004 → its resolver: the governed account may write `agent-status` only), OK given 2026-12-03, [tx 0x770f…8f86](https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86), verified live
 - [x] 🔒 Step 5: the role batch (AGENT_ROLE for agent-8004 and 7 grants), signed by agent-8004, submitted by K (C→OP, OK given 2026-12-03), [tx 0xbf6e…3cff](https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff), verified live
 - [x] 🔒 Step 4: the guard batch (setText registered, only the agent's resolver whitelisted), signed by agent-8004, submitted by K (C→OP, OK given 2026-12-03), [tx 0xedd8…dd17](https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17), verified live
@@ -263,15 +263,15 @@ Open:
 - [x] Marketspace pages (C), tested in Chrome (`test/logs/2026-12-03/ui-login333.log`):
   - hub `www/index.html`;
   - `registry.html`: ERC-8004, iNFT payload, TBA, THOT;
-  - `bridge.html`: lanes, live contract state, caps, crossings;
-  - `govern.html`, switched to the shared `ap-login.js` widget. The handover is offered only after the rules exist.
+  - `drawbridge.html`: lanes, live contract state, caps, crossings;
+  - `hitl.html`, switched to the shared `ap-login.js` widget. The handover is offered only after the rules exist.
 - [x] Unichain ↔ Ethereum canonical bridge tested on testnet (C, 2026-12-03, on the operator's request):
   - **Deposit:** 0.001 ETH from Sepolia **landed** on Unichain Sepolia (L1 [`0x776a…a62e`](https://sepolia.etherscan.io/tx/0x776adad530f1c365401837cc551d138cd345d9fabe7c375cb228bb9de89da62e), L2 deposit tx `0xf4ed…5480`).
   - **Withdrawal:** 0.001 ETH started on Unichain (`0x5a34…098a`); it is waiting for a dispute game.
   - Review UI `www/unichain.html`, CLI `agent/src/tools/unichain-status.ts`; all three transactions verified live in TESTNET_PROOF.md
 - [ ] Prove the Unichain withdrawal once a dispute game covers it (about 2026-12-04 01:45 UTC); finalize after the 7-day proof maturity (about 2026-12-11, after the deadline) (C→OP, each an on-chain send)
 - [ ] 🔒 Deploy the marketspace to `agenticplace.pythai.net/marketspace/`, a subfolder, because the live `/register` is a different page. Host login333 on the agent's public host (OP: hosting decision; each upload needs an OK)
-- [ ] Operator: a Reown (WalletConnect) project ID for the console, in `www/govern.config.json` (`walletConnectProjectId`). It is public, not a secret; browser wallets work without it (OP)
+- [ ] Operator: a Reown (WalletConnect) project ID for the console, in `www/hitl.config.json` (`walletConnectProjectId`). It is public, not a secret; browser wallets work without it (OP)
 - [x] Relayer key K created on the operator's OK (C, 2026-12-03): `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, through `keycreator.sh --agent` (keystore, password sealed in the vault, no plaintext left). Resolver key name `agent-status` (OP)
 - [x] Operator confirmed bankon.eth `0x10f7…` signs plain Sepolia txs (OP, 2026-12-03)
 - [x] 🔒 Step 1: K funded with 0.05 ETH by agent-8004 (C→OP, OK given 2026-12-03), [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253), verified live

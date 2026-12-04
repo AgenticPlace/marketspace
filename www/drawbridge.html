@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bridge · Base ↔ Hedera ↔ 0G · AgenticPlace</title>
+<title>Drawbridge · the bridge, Base ↔ Hedera ↔ 0G · AgenticPlace</title>
 <link rel="stylesheet" href="ap.css">
+<style>.form{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.form label{display:flex;gap:.4rem;align-items:center}.form input,.form select{font:inherit;padding:.3rem .4rem}#xlog div{margin:.15rem 0}#xlog .e{color:#c0392b}#xlog .o{color:#1e8449}</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="crumb"><span><a href="index.html">AgenticPlace marketspace</a> · <a href="registry.html">Registry</a> · Bridge · <a href="govern.html">Governed account</a> · <a href="register.html">Register</a> · <a href="roadmap.html">Roadmap</a></span><div id="ap-login"></div></div>
-  <h1>Bridge</h1>
+  <div class="crumb"><span><a href="index.html">AgenticPlace marketspace</a> · <a href="registry.html">Registry</a> · Drawbridge · <a href="hitl.html">HITL</a> · <a href="register.html">Register</a> · <a href="roadmap.html">Roadmap</a></span><div id="ap-login"></div></div>
+  <h1>Drawbridge</h1>
   <p class="sub">DrawbridgeV2 is a LayerZero V2 app, deployed at the same address on every chain. It has three lanes:</p>
   <ul class="sub">
     <li>the agent's Base revenue (USDC) crosses to Hedera, where it lands as hPAI and is swapped to HBAR;</li>
@@ -26,11 +27,16 @@
   <section class="card"><h2>The agent's limits</h2><dl class="kv" id="caps"></dl>
     <p class="muted" style="font-size:.85rem">These limits are enforced by the agent's signer (<code>agent/policy.json</code>, <code>src/bridge.ts</code>), never by the language model. Bridging is off until the contracts are deployed and the operator enables it.</p></section>
   <section class="card wide"><h2>Crossings</h2><div id="crossings" class="muted">Loading…</div></section>
-  <section class="card wide"><h2>Cross yourself</h2><div id="mine" class="muted">Sign in (top right). Once DrawbridgeV2 and CreditWell are live on Base Sepolia, you will be able to raise USDC → PAI here and send it to a Hedera account. Your wallet signs <code>approve</code>, <code>deposit</code> and <code>raise</code>, and the LayerZero fee is quoted first.</div></section>
+  <section class="card wide"><h2>Cross yourself</h2><div id="mine" class="muted">Loading…</div>
+    <h3>Activity</h3><div id="xlog" class="mono" style="font-size:.85rem"></div></section>
+  <section class="card wide"><h2>Find a crossing</h2>
+    <div class="form"><input id="xlookup" placeholder="crossing id, 0x + 64 hex" size="70"> <button id="xlookupBtn">Look up</button></div>
+    <div id="xlookupOut" class="muted" style="margin-top:.6rem">An open crossing shows its sender, recipient, amount and age. A settled one has no record (it is deleted on close). After 30 days an open crossing can be reclaimed here.</div></section>
 </div>
 </main>
 <footer class="foot wrap">Design: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/DESIGN.md">bridge/DESIGN.md</a>. Endpoints and eids were read from each chain with <code>eid()</code>. 0G uses eid 40428, not 40419. New work for ETHGlobal Agentic Markets 2026.</footer>
 <script src="ap-login.js"></script>
-<script src="bridge.js"></script>
+<script src="drawbridge.js"></script>
+<script type="module" src="drawbridge-cross.js"></script>
 </body>
 </html>

@@ -1,0 +1,18 @@
+2026-12-04 Drawbridge page (www/drawbridge.html + drawbridge-cross.js) end to end on an anvil fork of Base Sepolia (port 8553)
+setup:
+  Create3d placed through Nick's CREATE2 proxy with salt keccak("deltaverse.create3d.v1"): codehash 0xf037271d…3a7 (canonical)
+  forge script DeployDrawbridge.s.sol --unlocked --sender agent-8004 --broadcast: RoyalT 0x177E…, Troll 0x469c…, PAIm 0x6198…,
+    Drawbridge 0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, CreditWell 0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d
+    = the predicted addresses: agent-8004 is the deployer they assume; lanes 2 (40285 Hedera, 40428 0G), activate(): both active
+  test wallet anvil #2 given 10 USDC on the fork (FiatToken balance slot 9)
+page (headless Brave over CDP, a forwarding EIP-1193 wallet injected, sign-in event as from ap-login):
+  status table: Base Sepolia endpoint, Drawbridge and CreditWell live; Hedera / 0G Drawbridge "not deployed" (real chains)
+  run 1: lanes shown as inactive -> bug (viem returns multi-output as an array) -> fixed
+  run 2: "enter an amount" -> bug (re-render wiped the form before reading it; the 30 s refresh would too) -> fixed
+  run 3: approve 2.5 -> deposit 2.5 -> quote (LayerZero 0.000151312 ETH + toll budget 0.000965 ETH) -> raise REVERTED
+         cast run: OutOfGas in Troll.collect; gas limit 439,743 from a price-0 estimate -> FINDINGS 25 -> fixed (page + signerd)
+  redeem 0.5 PAI -> USDC: confirmed (7.5 -> 8 USDC)
+  run 4: PAI 2 of 2.5 held -> approve 0.5, deposit 0.5 (only the missing PAI), raise confirmed; GateOpened crossing
+         0x06a3…93bf, 2.5 PAI -> 0x8004…C9F0 (0.0.11711769 resolved to its EVM address via the mirror node)
+  recent crossings empty -> sepolia.base.org caps eth_getLogs at 200 blocks -> FINDINGS 26 -> chunked + remembered -> both lists show it
+not covered on the fork: delivery on Hedera (no LayerZero executor on a fork; hPAI needs the real HTS at 0x167)

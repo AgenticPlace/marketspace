@@ -33,7 +33,7 @@ import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { privateKeyToAccount } from "viem/accounts";
 import { createPublicClient, createWalletClient, getAddress, http, keccak256, parseAbi, toBytes } from "viem";
 import { baseSepolia, hederaTestnet } from "viem/chains";
-import { bridgePolicyFrom, buildBridgeTxs, inspectBridgeTxs } from "./bridge.js";
+import { bridgeGas, bridgePolicyFrom, buildBridgeTxs, inspectBridgeTxs } from "./bridge.js";
 import {
     AccountAllowanceApproveTransaction,
     AccountId,
@@ -200,8 +200,12 @@ const srv = createServer(async (req, res) => {
             bridgeSpend.record({ ts: Date.now(), amount: amount.toString(), asset, payTo: bridgePolicy.drawbridge.toLowerCase(), url: "bridge" }); // reserve before sending
             const hashes: string[] = [];
             let crossingId: string | undefined;
+            const gasPrice = await pub.getGasPrice();
             for (const tx of txs) {
-                const h = await wallet.sendTransaction({ to: tx.to, data: tx.data, value: tx.value });
+                // estimate AT the live gas price: at price 0 the Troll's toll is 0 and its RoyalT transfer is skipped, so a
+                // default estimate is too low and raise() runs out of gas inside Troll.collect (FINDINGS.md 25)
+                const est = await pub.estimateGas({ account, to: tx.to, data: tx.data, value: tx.value, gasPrice });
+                const h = await wallet.sendTransaction({ to: tx.to, data: tx.data, value: tx.value, gas: bridgeGas(est) });
                 const rc = await pub.waitForTransactionReceipt({ hash: h });
                 if (rc.status !== "success") return send(res, 502, { error: `bridge step ${hashes.length + 1} reverted`, hashes: [...hashes, h], note: "PAI deposited but not raised stays with the agent and is redeemable at the CreditWell" });
                 hashes.push(h);

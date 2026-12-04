@@ -34,6 +34,11 @@ export type BridgePolicy = {
 
 export type BridgeTx = { to: `0x${string}`; data: `0x${string}`; value: bigint };
 
+/** Gas limit for a bridge step from an estimate made at the live gas price: +30% and +50,000 (FINDINGS.md 25). */
+export function bridgeGas(estimate: bigint): bigint {
+    return (estimate * 13n) / 10n + 50_000n;
+}
+
 /** LayerZero type-3 options with one executor lzReceive option (OptionsBuilder.addExecutorLzReceiveOption(gas, 0)). */
 export function lzReceiveOptions(gas: bigint): `0x${string}` {
     if (gas <= 0n || gas >= 2n ** 128n) throw new Error("lzReceive gas out of range");

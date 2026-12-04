@@ -1,4 +1,4 @@
-/* bridge.js: the Bridge page (www/bridge.html). New work, 2026-12-03. Zero dependencies.
+/* drawbridge.js: the Bridge page (www/drawbridge.html). New work, 2026-12-03. Zero dependencies.
  *
  * Reads live: eth_getCode on each chain's LayerZero EndpointV2, DrawbridgeV2 and CreditWell (bridge/DESIGN.md §2,
  * markets/config.json bridges[], agent/policy.json bridge._predicted); once DrawbridgeV2 has code, its crossing events
@@ -27,6 +27,9 @@
     '0x590d530e49ea2e4cf51402be2dcdc95f5f4d87ef92b9fe066c1f93003809c26e': 'RECLAIM requested', // ReclaimRequested(bytes32)
   };
   var MIRROR = 'https://testnet.mirrornode.hedera.com/api/v1', TOPIC_ID = '0.0.11711903';
+  // local testing only, as drawbridge-cross.js: ?rpc=http://127.0.0.1:<port> repoints Base Sepolia, and only then ?draw= / ?well=
+  var Q = new URLSearchParams(location.search), LOC = /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}\/?$/.test(Q.get('rpc') || ''), ADDR = /^0x[0-9a-fA-F]{40}$/;
+  if (LOC) { CHAINS[0].rpc = Q.get('rpc'); if (ADDR.test(Q.get('draw') || '')) DRAW = Q.get('draw'); if (ADDR.test(Q.get('well') || '')) WELL = Q.get('well'); }
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, attrs) {
     var n = document.createElement(tag), kids = Array.prototype.slice.call(arguments, 2);
@@ -65,8 +68,11 @@
   function readCrossings() {
     return Promise.all(live.map(function (c) {
       return rpc(c.rpc, 'eth_blockNumber', []).then(function (h) {
-        var to = parseInt(h, 16), from = Math.max(0, to - 4000); // a small, single window: public RPCs cap log ranges
-        return rpc(c.rpc, 'eth_getLogs', [{ address: DRAW, fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16) }]);
+        // public RPCs cap log ranges (sepolia.base.org: 200 blocks); read the last 10 x 200 blocks
+        var to = parseInt(h, 16), chunks = [];
+        for (var i = 0; i < 10 && to - i * 200 > 0; i++) chunks.push([Math.max(0, to - i * 200 - 199), to - i * 200]);
+        return Promise.all(chunks.map(function (w) { return rpc(c.rpc, 'eth_getLogs', [{ address: DRAW, fromBlock: '0x' + w[0].toString(16), toBlock: '0x' + w[1].toString(16) }]).catch(function () { return []; }); }))
+          .then(function (parts) { return [].concat.apply([], parts.reverse()); });
       }).then(function (logs) {
         return logs.filter(function (l) { return TOPIC[l.topics[0]]; }).reverse().map(function (l) { return { where: c.name, id: (l.topics[1] || '').slice(0, 14) + '…', state: TOPIC[l.topics[0]], tx: l.transactionHash.slice(0, 14) + '…' }; });
       }).catch(function () { return []; });

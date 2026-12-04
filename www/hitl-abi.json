@@ -1156,5 +1156,5 @@
    "stateMutability": "view"
   }
  ],
- "_source": "@bloxchain/sdk 2.0.2: basicAccountAbi (the functions www/govern.js calls) + basicAccountErrorAbi + ALL_ERROR_ABI (EngineBlox errors such as BeforeReleaseTime); basicFactoryAbi isClone/predictClone. Regenerate, do not hand-edit. Plus transferOwnershipCancellation and transferOwnershipDelayedApproval from the same SDK's SecureOwnable.abi.json (2026-12-03, for the handover panel)."
+ "_source": "@bloxchain/sdk 2.0.2: basicAccountAbi (the functions www/hitl.js calls) + basicAccountErrorAbi + ALL_ERROR_ABI (EngineBlox errors such as BeforeReleaseTime); basicFactoryAbi isClone/predictClone. Regenerate, do not hand-edit. Plus transferOwnershipCancellation and transferOwnershipDelayedApproval from the same SDK's SecureOwnable.abi.json (2026-12-03, for the handover panel)."
 }

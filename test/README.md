@@ -173,7 +173,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `bloxchain-handover-fork.log` | Steps 7–8 on a Sepolia fork before the real run: bankon.eth's request, agent-8004's vault-signed approval via `live-step8.ts`, and the console's four handover states in headless Brave | STEP 8 OK; 4 UI fixes |
 | `hedera-docs-review.log` | hPAI against Hedera's token docs, the drawbridge against Hedera's account and EVM docs, login333's key-rotation check; bridge suites run one file at a time (the full compile is OOM-killed on this 5.8 GB machine) with gas reports | see the log |
 | `bloxchain-fund-k.log` | Step 1 for real: agent-8004 → relayer K, 0.05 Sepolia ETH, on the operator's OK | tx `0xe529…7253` status 1 |
-| `govern-ui.log` | `www/govern.html` in Chrome: live Sepolia (not minted yet) and a fork with a minted account (live card, held transfer with block-time countdown, lookup), and the page's simulate-then-decode path (`BeforeReleaseTime`, `NoPermission`, owner cancel OK) | all PASS |
+| `govern-ui.log` | `www/hitl.html` in Chrome: live Sepolia (not minted yet) and a fork with a minted account (live card, held transfer with block-time countdown, lookup), and the page's simulate-then-decode path (`BeforeReleaseTime`, `NoPermission`, owner cancel OK) | all PASS |
 | `ui-login333.log` | login333 sign-in + holdings recognition (unit, live reads, HTTP) and the marketspace pages in Chrome (registry, bridge, governed account against the minted account, shared sign-in widget); three bugs found and fixed, including a safety gate on the handover | all PASS |
 | `unichain-bridge.log` | Ethereum Sepolia ↔ Unichain Sepolia canonical bridge: contracts checked, a deposit that landed, a withdrawal started (waiting to prove), status via viem/op-stack, the review page in Chrome | deposit landed; withdrawal in progress |
 | `login333-modules.log` | login333's chain modules: evm + hedera unit tests, agent-8004 signing in live on both modules against the real mirror node, the copy-sign-paste path in Chrome | 14/14 login tests; live sign-ins recognised as Owner |
@@ -197,3 +197,7 @@ Each one found a problem. The fix is in the commit named, and the suite now pass
 | `drawbridge-closure-invariants.log` | The new invariants reverted. `slam()` refunded on a timer alone, so a late CONFIRM paid out twice | `slam()` now asks the destination (RECLAIM); ACK gas raised (`466bad5`); `drawbridge-after-reclaim-fix.log` |
 | `inft4-test-DeployGuards-…-C-DepsAndChain-t-sol.log` | `DeployGuards`: the deploy did not refuse impostor code at the Create3d address (H1) | The Create3d runtime codehash is pinned; `inft4-DeployGuards-after-H1-fix.log` 6/6 |
 
+## 2026-12-04
+| Log | What | Result |
+|---|---|---|
+| `2026-12-04/drawbridge-ui-fork.log` | The Drawbridge page end to end on a Base Sepolia fork with the real deploy script and LayerZero endpoint: approve, deposit, quote, raise, redeem, crossing lists | crossing opened; 4 bugs found and fixed (FINDINGS 25–26) |

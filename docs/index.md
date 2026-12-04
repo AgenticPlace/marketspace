@@ -89,7 +89,8 @@ Every document in the repo, with one line on what it is for. Start with the firs
 | [www/register.html](../www/register.html) | ERC-8004 registration: agent-8004's live status, and a wallet form to register your own agent |
 | [www/index.html](../www/index.html) | The marketspace hub: registry, bridge, Unichain review, governed account; one CONNECT (login333) button |
 | [www/unichain.html](../www/unichain.html) | Unichain ↔ Ethereum canonical bridge, testnet review: contracts, test crossings, lookup, deposit / withdraw / prove / finalize |
-| [www/govern.html](../www/govern.html) | Console for agent-8004's governed account (Bloxchain, Sepolia) |
+| [www/hitl.html](../www/hitl.html) | HITL, human in the loop: the console for agent-8004's governed account (Bloxchain, Sepolia); bankon.eth's handover, approvals and cancels |
+| [www/drawbridge.html](../www/drawbridge.html) | The Drawbridge: lanes, contracts checked live, crossings, and the crossing desk (USDC → PAI → hPAI/gPAI, redeem, look up, reclaim) |
 | [markets/index.html](../markets/index.html) · [markets/README.md](../markets/README.md) | The `/markets/` page and its upload checklist |
 
 ## Not targeted

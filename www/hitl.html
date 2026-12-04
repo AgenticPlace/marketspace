@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Governed account · agent-8004 on Bloxchain · AgenticPlace</title>
+<title>HITL · human in the loop for agent-8004 · AgenticPlace</title>
 <style>:root{--bg:#0d1117;--panel:#151b23;--line:#2a3340;--ink:#e6edf3;--mute:#9aa7b4;--acc:#7aa2ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--lock:#f0883e;--code:#1c2430;color-scheme:dark light}
 @media (prefers-color-scheme:light){:root{--bg:#fbfbfa;--panel:#fff;--line:#e3e6ea;--ink:#1d232b;--mute:#5d6875;--acc:#2f5bd3;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--lock:#bc4c00;--code:#f3f4f6}}
 *{box-sizing:border-box}
@@ -47,8 +47,8 @@ ol.steps{margin:.2rem 0 0;padding-left:1.3rem;word-break:normal}ol.steps li{marg
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="crumb" style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span><a href="index.html">AgenticPlace marketspace</a> · <a href="registry.html">Registry</a> · <a href="bridge.html">Bridge</a> · Governed account · <a href="register.html">Register</a> · <a href="roadmap.html">Roadmap</a></span><div id="ap-login"></div></div>
-  <h1>agent-8004's governed account</h1>
+  <div class="crumb" style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span><a href="index.html">AgenticPlace marketspace</a> · <a href="registry.html">Registry</a> · <a href="drawbridge.html">Drawbridge</a> · HITL · <a href="register.html">Register</a> · <a href="roadmap.html">Roadmap</a></span><div id="ap-login"></div></div>
+  <h1>HITL: human in the loop for agent-8004</h1>
   <p class="sub">A Bloxchain smart account on Sepolia. On chain, the agent may update one ENS record and <em>request</em> ETH transfers. Every transfer waits 24&nbsp;hours for the owner, bankon.eth, to approve or cancel it. This page reads the account live, and lets each role sign only what the contract allows it to.</p>
 </div></header>
 
@@ -100,6 +100,6 @@ ol.steps{margin:.2rem 0 0;padding-left:1.3rem;word-break:normal}ol.steps li{marg
 </main>
 <footer class="foot wrap">Contracts: Bloxchain <code>@bloxchain/contracts</code> 2.0.0 (BasicFactory, BasicAccount). Design and the 61/61 fork rehearsal: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bloxchain/DESIGN.md">bloxchain/DESIGN.md</a>. New work for ETHGlobal Agentic Markets 2026.</footer>
 <script src="ap-login.js"></script>
-<script type="module" src="govern.js"></script>
+<script type="module" src="hitl.js"></script>
 </body>
 </html>

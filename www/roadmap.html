@@ -465,7 +465,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 <li><strong>Proof:</strong> <code>bloxchain/rehearse.ts</code>, <code>test/run/bloxchain-fork.sh</code>, <code>test/logs/2026-12-03/bloxchain-fork.log</code>
 </li></ul>
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Governed-account console <a href="govern.html"><code>www/govern.html</code></a> (C, 2026-12-03):
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Governed-account console <a href="hitl.html"><code>www/hitl.html</code></a> (C, 2026-12-03):
 <ul>
 <li>login: connect through EIP-6963 browser wallets or WalletConnect (QR), then Sign-In with Ethereum (EIP-4361), checked in the browser;
 </li>
@@ -476,7 +476,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 <li>tested on a fork and on live Sepolia: <code>test/logs/2026-12-03/govern-ui.log</code>
 </li></ul>
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Handover prepared (C, 2026-12-03): console handover panel in <code>www/govern.html</code> (live steps, request button, any-wallet details, correct cancel / delayed-approve for the request), <code>bloxchain/live-step8.ts</code>, steps 7–8 rehearsed on a fork (<code>bloxchain-handover-fork.log</code>)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Handover prepared (C, 2026-12-03): console handover panel in <code>www/hitl.html</code> (live steps, request button, any-wallet details, correct cancel / delayed-approve for the request), <code>bloxchain/live-step8.ts</code>, steps 7–8 rehearsed on a fork (<code>bloxchain-handover-fork.log</code>)
 </li>
 <li class="task done needs-ok"><span class="box" aria-hidden="true">✓</span><span class="lock" title="needs your explicit OK">🔒</span> Step 6: the resolver grant (agent-8004 → its resolver: the governed account may write <code>agent-status</code> only), OK given 2026-12-03, <a href="https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86" rel="noopener" target="_blank">tx 0x770f…8f86</a>, verified live
 </li>
@@ -509,9 +509,9 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li><code>registry.html</code>: ERC-8004, iNFT payload, TBA, THOT;
 </li>
-<li><code>bridge.html</code>: lanes, live contract state, caps, crossings;
+<li><code>drawbridge.html</code>: lanes, live contract state, caps, crossings;
 </li>
-<li><code>govern.html</code>, switched to the shared <code>ap-login.js</code> widget. The handover is offered only after the rules exist.
+<li><code>hitl.html</code>, switched to the shared <code>ap-login.js</code> widget. The handover is offered only after the rules exist.
 </li></ul>
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>Unichain ↔ Ethereum canonical bridge tested on testnet (C, 2026-12-03, on the operator's request):
@@ -527,7 +527,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task open needs-ok"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Deploy the marketspace to <code>agenticplace.pythai.net/marketspace/</code>, a subfolder, because the live <code>/register</code> is a different page. Host login333 on the agent's public host (OP: hosting decision; each upload needs an OK)
 </li>
-<li class="task open op"><span class="box" aria-hidden="true"></span>Operator: a Reown (WalletConnect) project ID for the console, in <code>www/govern.config.json</code> (<code>walletConnectProjectId</code>). It is public, not a secret; browser wallets work without it (OP)
+<li class="task open op"><span class="box" aria-hidden="true"></span>Operator: a Reown (WalletConnect) project ID for the console, in <code>www/hitl.config.json</code> (<code>walletConnectProjectId</code>). It is public, not a secret; browser wallets work without it (OP)
 </li>
 <li class="task done op"><span class="box" aria-hidden="true">✓</span>Relayer key K created on the operator's OK (C, 2026-12-03): <code>blox-relayer</code> <code>0xB10cB75dF2287a56a2811F7fDB196e7860463F80</code>, through <code>keycreator.sh --agent</code> (keystore, password sealed in the vault, no plaintext left). Resolver key name <code>agent-status</code> (OP)
 </li>

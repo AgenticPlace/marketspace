@@ -1,4 +1,4 @@
-/* govern.js: the console for agent-8004's Bloxchain governed account (www/govern.html). New work, 2026-12-03.
+/* hitl.js: the console for agent-8004's Bloxchain governed account (www/hitl.html). New work, 2026-12-03.
  *
  * Reads the account live from Sepolia: owner, recovery, broadcasters, timelock, balance, the setText whitelist,
  * the agent's ENS "agent-status" record, and every held transfer. A connected wallet signs only plain transactions
@@ -10,7 +10,7 @@
  * and reports holdings. It unlocks buttons and nothing more; the contract re-checks every call on chain. Each write is first simulated with eth_call, so a revert shows its
  * decoded Bloxchain error (BeforeReleaseTime, NoPermission, ...) without spending gas.
  *
- * Library: viem 2.58.8, pinned on esm.sh, for typed reads, simulation and the decoded Bloxchain errors. ABI subset: govern-abi.json, generated from @bloxchain/sdk 2.0.2.
+ * Library: viem 2.58.8, pinned on esm.sh, for typed reads, simulation and the decoded Bloxchain errors. ABI subset: hitl-abi.json, generated from @bloxchain/sdk 2.0.2.
  */
 import {
   createPublicClient, createWalletClient, custom, http, formatEther, getAddress, isAddress, encodeFunctionData,
@@ -35,8 +35,8 @@ const CFG = {
   textKey: 'agent-status',
   walletConnectProjectId: '',
 };
-try { // optional govern.config.json beside the page (e.g. the WalletConnect project ID); absent is fine
-  const r = await fetch('govern.config.json', { cache: 'no-store' });
+try { // optional hitl.config.json beside the page (e.g. the WalletConnect project ID); absent is fine
+  const r = await fetch('hitl.config.json', { cache: 'no-store' });
   if (r.ok) Object.assign(CFG, await r.json());
 } catch { /* no config file */ }
 const qs = new URLSearchParams(location.search);
@@ -44,7 +44,7 @@ const qs = new URLSearchParams(location.search);
 if (qs.get('rpc') && /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}\/?$/.test(qs.get('rpc'))) CFG.rpc = qs.get('rpc');
 if (qs.get('account') && isAddress(qs.get('account'))) CFG.account = qs.get('account');
 
-const ABI = await (await fetch('govern-abi.json')).json();
+const ABI = await (await fetch('hitl-abi.json')).json();
 const resolverAbi = parseAbi([
   'function resolve(bytes name, bytes data) view returns (bytes)',
   'function text(bytes32 node, string key) view returns (string)',
