@@ -26,7 +26,7 @@ Key addresses
 | Bloxchain relayer K (broadcaster) | `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80` | created 2026-12-03 on your OK; vault keystore, password sealed; funded 0.05 ETH, [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253) |
 | iNFT_7857 / Agency | `0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953` / `0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD` | [iNFT](https://hashscan.io/testnet/contract/0.0.11718625) · [Agency](https://hashscan.io/testnet/contract/0.0.11718629) |
 | ERC-8004 IdentityRegistry (296) | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | [HashScan](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
-| Everything on chain, checked live | [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) | `python3 docs/review/testnet_proof.py` |
+| Everything on chain, checked live | [docs/status/TESTNET_PROOF.md](docs/status/TESTNET_PROOF.md) | `python3 docs/review/testnet_proof.py` |
 
 ---
 
@@ -124,7 +124,7 @@ ens/scripts/agentens.sh verify
 | D1 | **you decide, then OK** | Host the agent: A) VPS `168.231.126.58` under systemd + TLS, or B) a tunnel for the demo. Public host planned: `https://agents.agenticplace.pythai.net` (already in the ERC-8004 file and ENS records) | Proof: `curl -i https://agents.agenticplace.pythai.net/signal` returns `402` with `payment-required`. Local proof today: `test/run/agent-server-live.sh` 8/8 |
 | D2 | you (DNS) | Point `agents.agenticplace.pythai.net` at the host | Hostinger DNS (hPanel) |
 | D3 | **OK** | Move signerd and the vault to the host; the key stays in the vault | roadmap 2.1 |
-| D4 | **you** | Post [docs/ANNOUNCEMENT.md](docs/ANNOUNCEMENT.md) in the ETHGlobal Discord, the partner channels and the agent directory | Claude fills in the live URL first |
+| D4 | **you** | Post [docs/project/ANNOUNCEMENT.md](docs/project/ANNOUNCEMENT.md) in the ETHGlobal Discord, the partner channels and the agent directory | Claude fills in the live URL first |
 | D5 | **OK** each | Buy from ≥ 2 other teams' x402 agents: `curl -X POST 127.0.0.1:8403/buy -d '{"url":"<their endpoint>"}'` (within the caps) | spend lines on HCS |
 | D6 | Claude | Track inbound payments from accounts that aren't ours (aim 3+) | ledger topic |
 
@@ -161,7 +161,7 @@ ens/scripts/agentens.sh verify
 4. **OK** each:
    - the hbarPAI/WHBAR SaucerSwap pool, `cd agent && node --import tsx src/tools/pool-setup.ts` (dry run by default; ~215 HBAR, refunded if unused, plus ~65 HBAR liquidity);
    - one real sweep, `cd agent && node --import tsx src/tools/sweep.ts --execute`.
-- **Docs:** [bridge/DESIGN.md](bridge/DESIGN.md) · [bridge/SAUCERSWAP.md](bridge/SAUCERSWAP.md) · [docs/HEDERA_DEPLOY.md](docs/HEDERA_DEPLOY.md).
+- **Docs:** [bridge/DESIGN.md](bridge/DESIGN.md) · [bridge/SAUCERSWAP.md](bridge/SAUCERSWAP.md) · [docs/reference/HEDERA_DEPLOY.md](docs/reference/HEDERA_DEPLOY.md).
 
 ## G. Web uploads (OK each, Hostinger shared hosting)
 - **Upload `/markets/`** once A1 and A2 have filled `markets/config.json`. See [markets/README.md](markets/README.md#upload-checklist-operator-approves-each-upload-nothing-here-uploads-by-itself).
@@ -229,7 +229,7 @@ Steps 1–5 are done (2026-12-04): the account `0x2B18f33EcA6C6ca7C7871309dEBefF
 - **Then:** a governed request is already waiting, txId 9, `lowerLimits(0G lane, 0, 0)`, releasable 2026-12-05 12:19 UTC. Approve it from bankon.eth with `approveTimeLockExecution(9)` on the account (or cancel with `cancelTimeLockExecution(9)`). The Drawbridge page's *Governance and handoff* panel ticks each step from chain state.
 
 ## H2. New since 2026-12-03: pick the third partner (Uniswap or ParticleCS)
-- **The re-read:** the prize page now lists **six** sections: Finalist, Hedera, Uniswap, ENS, Tachi, and **ParticleCS (Bloxchain Protocol), new**. The 3-partner cap is unchanged. Full analysis: [docs/PRIZES.md](docs/PRIZES.md#the-3-partner-decision-operator).
+- **The re-read:** the prize page now lists **six** sections: Finalist, Hedera, Uniswap, ENS, Tachi, and **ParticleCS (Bloxchain Protocol), new**. The 3-partner cap is unchanged. Full analysis: [docs/project/PRIZES.md](docs/project/PRIZES.md#the-3-partner-decision-operator).
 - **Hedera and ENS are in.** Pick **Uniswap** (up to $3k open + $2k Continuity; the hook is built but not deployed, and Base Sepolia ETH is needed) or **ParticleCS** ($1,750; nothing built yet, but Sepolia ETH is already there and it fits the custody story).
 - **For ParticleCS:**
   - OK the install of `@bloxchain/sdk` 2.0.2;
@@ -238,7 +238,7 @@ Steps 1–5 are done (2026-12-04): the account `0x2B18f33EcA6C6ca7C7871309dEBefF
 - **Tachi:** skip. Gas is paid in sats from a TAURUS vault, there's a 1M gas cap per tx, and no ERC-8004 registry or CREATE2 factory is stated.
 
 ## I. Submission (you)
-1. **Record the video in your own voice.** No text-to-speech. Length 2–4 min (Hedera allows ≤ 5). Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md).
+1. **Record the video in your own voice.** No text-to-speech. Length 2–4 min (Hedera allows ≤ 5). Script: [docs/project/VIDEO_SCRIPT.md](docs/project/VIDEO_SCRIPT.md).
 2. **Walk the checklist:** `~/.claude/skills/ethglobal/templates/submission-checklist.md`. Claude goes through it with you.
 3. **Submit on the ETHGlobal dashboard:**
    - [ethglobal.com/events/agenticmarkets](https://ethglobal.com/events/agenticmarkets), track **Ship a Feature**;
@@ -248,4 +248,4 @@ Steps 1–5 are done (2026-12-04): the account `0x2B18f33EcA6C6ca7C7871309dEBefF
    - Prize rules: [prizes](https://ethglobal.com/events/agenticmarkets/prizes) · [details](https://ethglobal.com/events/agenticmarkets/info/details).
 
 ---
-**Where to look:** [docs/index.md](docs/index.md) (every doc) · [docs/ROADMAP.md](docs/ROADMAP.md) (status, critical path) · [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) (live proof) · [OVERLORD_HANDOFF.md](contracts/inft4/OVERLORD_HANDOFF.md) (roles on the suite).
+**Where to look:** [docs/index.md](docs/index.md) (every doc) · [docs/status/ROADMAP.md](docs/status/ROADMAP.md) (status, critical path) · [docs/status/TESTNET_PROOF.md](docs/status/TESTNET_PROOF.md) (live proof) · [OVERLORD_HANDOFF.md](contracts/inft4/OVERLORD_HANDOFF.md) (roles on the suite).

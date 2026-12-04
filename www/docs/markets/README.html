@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>markets/: the live agent page · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from markets/README.md; edit the source, not this file">
+<link rel="stylesheet" href="../../ap.css">
+</head>
+<body>
+<script src="../../ap-shell.js" data-root="../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../README.html">README</a><a href="../PREEXISTING.html">Pre-existing work</a><a href="../AI_ATTRIBUTION.html">AI attribution</a><a href="../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details open><summary>2. The agent</summary><div><a href="../agent/README.html">The agent runtime</a><a href="../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../docs/reference/X402.html">x402 on Base</a><a href="../vault/AGENTICPLACE.html">The agent vault</a><a href="../keycreator/README.html">keycreator</a><a href="README.html" aria-current=page>The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../bridge/DESIGN.html">Bridge design</a><a href="../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../docs/status/TPS.html">The bridge under load</a><a href="../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../bloxchain/DESIGN.html">The governed account</a><a href="../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../contracts/inft4/src/Agency.html">Agency</a><a href="../contracts/inft4/src/Fee.html">Fee</a><a href="../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../ens/README.html">ENS</a><a href="../ens/PLAN.html">ENS plan</a><a href="../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../hedera/README.html">Hedera</a><a href="../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../uniswap/README.html">Uniswap</a><a href="../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../FEEDBACK.html">Uniswap developer feedback</a><a href="../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../operator_todo.html">The operator&#x27;s to-do</a><a href="../../roadmap.html">Roadmap</a><a href="../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../test/README.html">Tests and logs</a><a href="../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../docs/reference/REFERENCES.html">References</a><a href="../docs/reference/X402_MAP.html">x402 URL map</a><a href="../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../bridge/drawbridge/IMPORT.html">Import record</a><a href="../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../docs/project/plan.html">The original plan</a><a href="../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>markets/: the live agent page</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/markets/README.md" rel="noopener" target="_blank"><code>markets/README.md</code></a></p><p class="muted">On this page: <a href="#what-it-reads">What it reads</a> · <a href="#the-ledger-line-format-what-the-agent-must-write-to-hcs">The ledger line format (what the agent must write to HCS)</a> · <a href="#crossings">Crossings</a> · <a href="#test-locally">Test locally</a> · <a href="#before-going-live-fill-in-configjson">Before going live: fill in config.json</a> · <a href="#upload-checklist-operator-approves-each-upload-nothing-here-uploads-by-itself">Upload checklist (operator approves each upload; nothing here uploads by itself)</a> · <a href="#branding">Branding</a></p>
+<p>Served at <strong><a href="https://agenticplace.pythai.net/markets/**" rel="noopener" target="_blank">https://agenticplace.pythai.net/markets/</strong></a> (Hostinger shared hosting, static files only). It is the ENS track's required live demo link and the visible half of the Hedera ledger.</p>
+<p>Each AgenticPlace agent is an ENS name, an iNFT_7857 token, an ERC-8004 agentId on Hedera testnet and an ERC-6551 account. The page reads all of it <strong>live, in the visitor's browser</strong>. <code>config.json</code> holds only names, ids and addresses. Any value there that begins with <code>TODO</code> is shown as <strong>not yet deployed</strong>, and the page never guesses.</p>
+<p>Zero dependencies, no build step, no CDN, no webfonts, no telemetry. <code>app.js</code> is a classic script (an IIFE, the same pattern as <code>listings/</code>), not <code>type=&quot;module&quot;</code>, because Chromium refuses module scripts from <code>file://</code>.</p>
+<div class="table"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>index.html</code></td><td>Semantic page: agents, contracts, lookup form, how it works, trademark statement</td></tr>
+<tr><td><code>app.js</code></td><td>Readers (ENS, mirror node, Hashio), a hand-written keccak-256 for namehash, rendering with <code>textContent</code> only</td></tr>
+<tr><td><code>style.css</code></td><td>Light and dark themes via <code>prefers-color-scheme</code>, focus rings, ≥4.5:1 text contrast</td></tr>
+<tr><td><code>config.json</code></td><td>Networks, ENS namespace, contract addresses, agents. The only file to edit</td></tr>
+</tbody></table></div>
+<h2 id="what-it-reads">What it reads</h2>
+<div class="table"><table><thead><tr><th>Source</th><th>Endpoint (from <code>config.json</code>)</th><th>What it reads</th></tr></thead><tbody>
+<tr><td>ENS on Sepolia</td><td><code>https://ethereum-sepolia-rpc.publicnode.com</code> (CORS <code>*</code>)</td><td><code>eth_call</code> to the Universal Resolver proxy <code>0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe</code>: <code>resolve(dnsEncode(name), addr(node))</code> and <code>resolve(…, text(node, key))</code> for <code>agent-context</code>, <code>agent-endpoint[mcp|a2a|web]</code> (ENSIP-26). When the agent has an ERC-8004 id it also reads <code>agent-registration[&lt;ERC-7930 registry&gt;][&lt;agentId&gt;]</code> (ENSIP-25)</td></tr>
+<tr><td>Hedera mirror node</td><td><code>https://testnet.mirrornode.hedera.com/api/v1</code> (CORS <code>*</code>)</td><td><code>/accounts/{id}</code> gives the balance in tinybars. <code>/topics/{id}</code> checks that the topic exists and reads its memo and submit key. <code>/topics/{id}/messages?order=desc&amp;limit=100</code> pages through up to <code>ledger.maxMessages</code></td></tr>
+<tr><td>Hedera JSON-RPC</td><td><code>https://testnet.hashio.io/api</code> (CORS <code>*</code>)</td><td><code>eth_getCode</code> for every configured contract. ERC-8004 IdentityRegistry <code>ownerOf</code>, <code>tokenURI</code>, <code>getAgentWallet</code>. iNFT_7857 <code>ownerOf</code>, <code>getAgentId</code></td></tr>
+<tr><td>Links</td><td><code>https://hashscan.io/testnet/{account,contract,transaction,topic}/…</code> · <code>https://sepolia.etherscan.io/address/…</code></td><td>Every account, contract, payment tx and HCS submit tx is a link</td></tr>
+</tbody></table></div>
+<p><strong>Where the Universal Resolver address comes from:</strong></p>
+<ul>
+<li>The address is the <code>UpgradableUniversalResolverProxy</code> in the Sepolia (ENSv2) table of docs.ens.domains/learn/deployments (mirror: <code>~/ethglobal-refs/docs/docs.ens.domains/learn/deployments.txt</code>), and also <code>ensdomains/contracts-v2/contracts/deployments/sepolia/UpgradableUniversalResolverProxy.json</code>.
+</li>
+<li>It was checked read-only on 2026-12-02. <code>cast code</code> returns code, and its EIP-1967 slot points at <code>ManagedUniversalResolverProxy 0x6d80F217…</code>, which is also listed in the docs.
+</li>
+<li>The proxy is used because the docs and the two deployment artifacts name three different <code>UniversalResolverV2</code> implementations (<code>0x24e1…</code>, <code>0x2f8a…</code>, <code>0x85ed…</code>), while the proxy address is the same everywhere.
+</li></ul>
+<p><strong>Four answers, never collapsed:</strong> a value; <em>not set</em> (the chain says so); an error with its reason (for example "not registered: the Universal Resolver found no resolver", decoded from <code>ResolverNotFound(bytes)</code>); or <em>unreachable</em> (no node answered, which is not a verdict).</p>
+<p><strong>Normalisation:</strong> names are lower-cased and NFC-normalised. Full ENSIP-15 needs large tables, so a non-ASCII name is flagged on the card rather than silently trusted.</p>
+<h2 id="the-ledger-line-format-what-the-agent-must-write-to-hcs">The ledger line format (what the agent must write to HCS)</h2>
+<p>One HCS message per line of the books, UTF-8 JSON:</p>
+<pre><code class=language-json>{&quot;kind&quot;:&quot;earn&quot;,&quot;amount&quot;:&quot;250000000&quot;,&quot;counterparty&quot;:&quot;0.0.12345&quot;,&quot;tx&quot;:&quot;0.0.12345@1765000000.123456789&quot;,&quot;thot&quot;:&quot;0x…32-byte commitment…&quot;}</code></pre>
+<ul>
+<li><strong><code>kind</code>:</strong> <code>earn</code>, <code>spend</code> or <code>bridge</code>. A <code>bridge</code> line moves the agent's own money between chains (Base USDC → hbarPAI on Hedera), so it is counted apart, as neither revenue nor cost.
+</li>
+<li><strong><code>asset</code>:</strong> <code>0.0.0</code> (HBAR, the default when absent) or <code>eip155:84532/0x036C…CF7e</code> (Base Sepolia USDC). Lines in any other asset are listed but never totalled.
+</li>
+<li><strong><code>amount</code>:</strong> whole smallest units, as a decimal string (or a safe integer). For HBAR that is tinybars (1 ℏ is 10⁸ tinybars); for USDC it is 6-decimal units. HBAR and USDC are totalled separately.
+</li>
+<li><strong><code>rail</code>:</strong> <code>hedera</code> or <code>base</code>. Base payment hashes are linked to the Base Sepolia explorer.
+</li>
+<li><strong><code>resource</code>:</strong> what was sold or bought. <code>hedera:fees</code> marks the agent's own batched Hedera fees.
+</li>
+<li><strong><code>counterparty</code>:</strong> a <code>0.0.N</code> id or a <code>0x</code> address.
+</li>
+<li><strong><code>tx</code>:</strong> the payment's transaction id, in <code>@</code> or <code>-</code> form. It is linked as <code>hashscan.io/testnet/transaction/0.0.N-sss-nnn</code>.
+</li>
+<li><strong><code>thot</code>:</strong> the THOT memory commitment.
+</li>
+<li><strong>Aliases accepted:</strong> <code>txId</code> and <code>thotCommitment</code>.
+</li></ul>
+<p>Anything else is listed as "not a ledger line" and not counted. Totals are shown only when there is at least one valid line.</p>
+<p><strong>Create the topic with a submit key</strong> (the agent's key). The page warns when a topic has none, because anyone could then write lines to it.</p>
+<h2 id="crossings">Crossings</h2>
+<p><code>config.json</code> → <code>bridges</code> lists DrawbridgeV2 on each chain (Base Sepolia 40245, Hedera testnet 40285, 0G Galileo 40428). For each one, the page:</p>
+<ul>
+<li>Checks there is code at the address. If there is none, it says so. (The bridge is deployed on Base Sepolia and Hedera testnet since 2026-12-04.)
+</li>
+<li>Reads <code>GateOpened</code>, <code>GateClosed</code>, <code>Slammed</code> and <code>ReclaimRequested</code> from <code>fromBlock</code> (or the newest 200,000 blocks), in ranges of 20,000. Each range is its own request: Hashio refuses <code>eth_getLogs</code> inside a batch.
+</li>
+<li>Reads <code>crossings(id)</code> for each crossing with no closing event, and the destination's <code>landed(id)</code>.
+</li></ul>
+<div class="table"><table><thead><tr><th>State</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><strong>OPEN</strong> · in flight</td><td>Burnt on the source, not yet confirmed</td></tr>
+<tr><td><strong>OPEN</strong> · late</td><td>Past <code>RECLAIM_DELAY</code> (30 days): anyone may call <code>slam()</code>, and the destination's answer closes it</td></tr>
+<tr><td><strong>CLOSED</strong> · landed</td><td>Minted on the destination and confirmed back (<code>GateClosed</code>)</td></tr>
+<tr><td><strong>CLOSED</strong> · refunded</td><td>The destination refused or cancelled it; refunded at the source (<code>Slammed</code>)</td></tr>
+</tbody></table></div>
+<p>Base Sepolia is read through PublicNode, because <code>sepolia.base.org</code> limits <code>eth_getLogs</code> to 200 blocks. Tests: <code>agent/test/markets-crossings.test.ts</code>, with logs encoded by viem the way the contract emits them.</p>
+<h2 id="test-locally">Test locally</h2>
+<pre><code class=language-sh>cd markets
+python3 -m http.server 8765 --bind 127.0.0.1
+# open http://127.0.0.1:8765/
+# exercise every live reader through the lookup form, e.g.:
+#   http://127.0.0.1:8765/?ens=nick.eth&amp;agentId=1&amp;account=0.0.2&amp;topic=0.0.9159304
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; http://127.0.0.1:8765/config.json
+node --check app.js</code></pre>
+<p>From <code>file://</code> the browser will not let the page <code>fetch()</code> its own <code>config.json</code>, so the page offers a file picker for it. The remote reads all work from <code>file://</code>, because every endpoint answers CORS <code>*</code>.</p>
+<h2 id="before-going-live-fill-in-configjson">Before going live: fill in config.json</h2>
+<ol>
+<li><strong>Contracts.</strong> After the Hedera testnet deploy, copy the iNFT_7857, THOT, Agency, ERC6551Registry and iNFTAccount addresses from <code>hedera/deployments/296.json</code> into <code>contracts[].address</code>. Create3d's canonical address is already there, and its row turns from "no code" to "code present" once it is placed.
+</li>
+<li><strong>Agents.</strong> For each agent, set:
+<ul>
+<li><code>ens</code>: <code>&lt;agent&gt;.agenticplace.eth</code>, once registered on Sepolia.
+</li>
+<li><code>agentId</code>: from <code>register(agentURI)</code>.
+</li>
+<li><code>tokenId</code>: the iNFT_7857 token.
+</li>
+<li><code>hederaAccount</code>: <code>0.0.N</code>.
+</li>
+<li><code>ledgerTopic</code>: <code>0.0.N</code>.
+</li>
+<li><code>tba</code>: the ERC-6551 account's EVM address.
+</li></ul>
+</li>
+<li><strong>Validate:</strong>
+<ul>
+<li><code>python3 -c &quot;import json;json.load(open(&#x27;markets/config.json&#x27;))&quot;</code>.
+</li>
+<li>Reload locally and check that no card shows "not yet deployed" except where intended.
+</li></ul>
+</li></ol>
+<h2 id="upload-checklist-operator-approves-each-upload-nothing-here-uploads-by-itself">Upload checklist (operator approves each upload; nothing here uploads by itself)</h2>
+<p>Target: <code>/home/u809365943/domains/agenticplace.pythai.net/public_html/markets/</code>. Upload with hPanel File Manager, or with <code>~/mindX/AgenticPlace/live-sync/tools/hpanel.py</code> once the operator has said OK.</p>
+<ol>
+<li><strong>Record local hashes:</strong><pre><code class=language-sh>cd markets &amp;&amp; sha256sum index.html app.js style.css config.json | tee /tmp/markets.sha256</code></pre>
+</li>
+<li><strong>Upload exactly those four files.</strong> <code>README.md</code> is optional and harmless.
+</li>
+<li><strong>Verify each live file byte for byte.</strong> Every line must print <code>OK</code>:<pre><code class=language-sh>cd markets
+for f in index.html app.js style.css config.json; do
+  live=$(curl -fsS &quot;https://agenticplace.pythai.net/markets/$f?nocache=$(date +%s)&quot; | sha256sum | cut -d&#x27; &#x27; -f1)
+  want=$(sha256sum &quot;$f&quot; | cut -d&#x27; &#x27; -f1)
+  [ &quot;$live&quot; = &quot;$want&quot; ] &amp;&amp; echo &quot;OK   $f $live&quot; || echo &quot;DIFF $f live=$live local=$want&quot;
+done
+curl -fsSI https://agenticplace.pythai.net/markets/ | head -1    # expect 200</code></pre>
+<ul>
+<li>A <code>DIFF</code> usually means a CDN or cache copy. Purge the Hostinger cache for <code>/markets/</code> and re-check.
+</li>
+<li>Never edit a file on the server; fix it locally and re-upload.
+</li></ul>
+</li>
+<li><strong>Check in a real browser.</strong> Open <a href="https://agenticplace.pythai.net/markets/" rel="noopener" target="_blank">https://agenticplace.pythai.net/markets/</a> and confirm:
+<ul>
+<li>The console has no errors.
+</li>
+<li>The contracts table shows code results.
+</li>
+<li>Each configured agent resolves.
+</li>
+<li>The lookup form works.
+</li></ul>
+</li></ol>
+<h2 id="branding">Branding</h2>
+<p>No sponsor logos on this page:</p>
+<ul>
+<li>ENS requires a trademark licence that has not been requested.
+</li>
+<li>Uniswap forbids combining its files with other graphics.
+</li>
+<li>The Hedera logo is allowed, but <code>BRANDING.md</code> keeps it in <code>hedera/README.md</code> only.
+</li></ul>
+<p>Sponsor names appear only as text, with the trademark statement from <code>BRANDING.md</code> in the footer. No sponsor colours are used.</p>
+<nav class="pager" aria-label="Previous and next"><a href="../keycreator/README.html"><small>Previous</small>keycreator</a><a href="../bridge/DESIGN.html"><small>Next</small>Bridge design</a></nav></main></div>
+<script src="../../ap-login.js"></script>
+</body>
+</html>

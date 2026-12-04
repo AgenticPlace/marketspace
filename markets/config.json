@@ -56,7 +56,7 @@
       "chain": "hedera",
       "name": "ERC-8004 IdentityRegistry",
       "address": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
-      "note": "Official ERC-8004 registry on Hedera testnet (docs/HEDERA_DEPLOY.md)."
+      "note": "Official ERC-8004 registry on Hedera testnet (docs/reference/HEDERA_DEPLOY.md)."
     },
     {
       "id": "reputationRegistry",

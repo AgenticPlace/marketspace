@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ethglobal-refs: local manual (RTFM mirror) for ETHGlobal Agentic Markets 2026 · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from docs/reference/REFERENCES.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="../project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="../project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../../bridge/DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../status/TPS.html">The bridge under load</a><a href="../../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../contracts/inft4/src/Agency.html">Agency</a><a href="../../contracts/inft4/src/Fee.html">Fee</a><a href="../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="../project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="../project/VIDEO_SCRIPT.html">Demo video script</a><a href="../project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details open><summary>8. Reference</summary><div><a href="REFERENCES.html" aria-current=page>References</a><a href="X402_MAP.html">x402 URL map</a><a href="HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../../bridge/drawbridge/IMPORT.html">Import record</a><a href="../../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../project/plan.html">The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>ethglobal-refs: local manual (RTFM mirror) for ETHGlobal Agentic Markets 2026</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/reference/REFERENCES.md" rel="noopener" target="_blank"><code>docs/reference/REFERENCES.md</code></a></p><p class="muted">On this page: <a href="#0-prize-pages-ethglobalcom-blocks-curl-with-403-so-these-are-read-via-chrome">0. Prize pages (ethglobal.com blocks curl with 403, so these are read via Chrome)</a> · <a href="#1-per-sponsor-links-from-the-prize-page--local-copy-then-github">1. Per sponsor: links from the prize page → local copy, then GitHub</a> · <a href="#2-in-house-sources-estate">2. In-house sources (estate)</a> · <a href="#3-mirrored-repos-commit-commit-date">3. Mirrored repos (commit, commit date)</a> · <a href="#sponsor-brand-kits-read-2026-12-02">Sponsor brand kits (read 2026-12-02)</a> · <a href="#hedera-testnet-page-added-2026-12-02">Hedera testnet page (added 2026-12-02)</a></p>
+<p>This mirror maps each URL to its local file, for every doc and source repo the build uses. Operator policy:</p>
+<ul>
+<li><strong>Make no assumptions.</strong> Read these files before asserting an API, an address or a parameter.
+</li>
+<li>Cite them as <code>path:line</code>.
+</li>
+<li>When something is missing, fetch it here and add a row to this index.
+</li></ul>
+<p><strong>Layout:</strong></p>
+<ul>
+<li><code>docs/&lt;host&gt;/&lt;path&gt;.{html,txt,md}</code>: fetched pages. Each <code>.txt</code> is a grep-able text rendering of the <code>.html</code> beside it.
+</li>
+<li><code>src/&lt;owner&gt;_&lt;repo&gt;/</code>: shallow clones (depth 1) of each repo's default branch, at the commits listed in §3.
+</li></ul>
+<p>Mirror built 2026-12-03 (UTC). <strong>Refresh:</strong> <code>git -C src/&lt;repo&gt; pull --depth 1</code>, then re-curl the doc pages.</p>
+<h2 id="0-prize-pages-ethglobalcom-blocks-curl-with-403-so-these-are-read-via-chrome">0. Prize pages (ethglobal.com blocks curl with 403, so these are read via Chrome)</h2>
+<div class="table"><table><thead><tr><th>Pool</th><th>URL</th></tr></thead><tbody>
+<tr><td>All prizes</td><td><a href="https://ethglobal.com/events/agenticmarkets/prizes" rel="noopener" target="_blank">https://ethglobal.com/events/agenticmarkets/prizes</a></td></tr>
+<tr><td>Finalist</td><td><a href="https://ethglobal.com/events/agenticmarkets/prizes#finalist-prizes" rel="noopener" target="_blank">https://ethglobal.com/events/agenticmarkets/prizes#finalist-prizes</a></td></tr>
+<tr><td>Hedera</td><td><a href="https://ethglobal.com/events/agenticmarkets/prizes#hedera" rel="noopener" target="_blank">https://ethglobal.com/events/agenticmarkets/prizes#hedera</a></td></tr>
+<tr><td>Uniswap Foundation</td><td><a href="https://ethglobal.com/events/agenticmarkets/prizes#uniswap-foundation" rel="noopener" target="_blank">https://ethglobal.com/events/agenticmarkets/prizes#uniswap-foundation</a></td></tr>
+<tr><td>ENS</td><td><a href="https://ethglobal.com/events/agenticmarkets/prizes#ens" rel="noopener" target="_blank">https://ethglobal.com/events/agenticmarkets/prizes#ens</a></td></tr>
+<tr><td>Tachi</td><td><a href="https://ethglobal.com/events/agenticmarkets/prizes#tachi" rel="noopener" target="_blank">https://ethglobal.com/events/agenticmarkets/prizes#tachi</a> (the operator also gave <code>#particlecs</code>; that anchor doesn't exist on the page)</td></tr>
+<tr><td>Rules / judging</td><td><a href="https://ethglobal.com/events/agenticmarkets/info/details" rel="noopener" target="_blank">https://ethglobal.com/events/agenticmarkets/info/details</a></td></tr>
+</tbody></table></div>
+<p><strong>PENDING:</strong> each sponsor block on the prize page has an "Open page →" link to an ETHGlobal sponsor page with its own list of links. Those hrefs couldn't be extracted because the Chrome extension disconnected on 2026-12-03. Re-run the extraction once Chrome is back and add the rows here.</p>
+<p>A paraphrased requirements reference is kept in the hackathon repo at <code>docs/project/PRIZES.md</code>.</p>
+<h2 id="1-per-sponsor-links-from-the-prize-page--local-copy-then-github">1. Per sponsor: links from the prize page → local copy, then GitHub</h2>
+<h3 id="hedera">Hedera</h3>
+<p><strong>Links on the prize page:</strong></p>
+<div class="table"><table><thead><tr><th>URL</th><th>Local</th></tr></thead><tbody>
+<tr><td><a href="https://hedera.com/" rel="noopener" target="_blank">https://hedera.com/</a></td><td>docs/hedera.com/index.txt</td></tr>
+<tr><td><a href="https://hedera.com/discord" rel="noopener" target="_blank">https://hedera.com/discord</a></td><td>docs/hedera.com/discord.txt</td></tr>
+<tr><td><a href="https://github.com/hedera-dev/hedera-code-snippets" rel="noopener" target="_blank">https://github.com/hedera-dev/hedera-code-snippets</a></td><td>src/hedera-dev_hedera-code-snippets</td></tr>
+<tr><td><a href="https://docs.hedera.com/solutions/tools/code-repo" rel="noopener" target="_blank">https://docs.hedera.com/solutions/tools/code-repo</a></td><td>docs/docs.hedera.com/solutions/tools/code-repo.txt</td></tr>
+<tr><td><a href="https://hedera.com/developer-tooling/" rel="noopener" target="_blank">https://hedera.com/developer-tooling/</a></td><td>docs/hedera.com/developer-tooling.txt</td></tr>
+<tr><td><a href="https://docs.hedera.com/" rel="noopener" target="_blank">https://docs.hedera.com/</a></td><td>docs/docs.hedera.com/index.txt · <strong>full docs dump: docs/docs.hedera.com/llms-full.txt (4.9 MB)</strong> · index: docs/docs.hedera.com/llms.txt</td></tr>
+<tr><td><a href="https://hedera.com/start-building/" rel="noopener" target="_blank">https://hedera.com/start-building/</a></td><td>docs/hedera.com/start-building.txt</td></tr>
+<tr><td><a href="https://docs.hedera.com/solutions/tools/scaffold-hbar" rel="noopener" target="_blank">https://docs.hedera.com/solutions/tools/scaffold-hbar</a></td><td>docs/docs.hedera.com/solutions/tools/scaffold-hbar.txt · src/hedera-dev_scaffold-hbar</td></tr>
+<tr><td><a href="https://github.com/hedera-dev/hedera-skills" rel="noopener" target="_blank">https://github.com/hedera-dev/hedera-skills</a></td><td>src/hedera-dev_hedera-skills (plugins/)</td></tr>
+<tr><td><a href="https://github.com/hashgraph/hedera-agent-kit-js" rel="noopener" target="_blank">https://github.com/hashgraph/hedera-agent-kit-js</a></td><td>src/hashgraph_hedera-agent-kit-js (packages/{core,langchain,ai-sdk,mcp,…})</td></tr>
+<tr><td><a href="https://blocky402.com/" rel="noopener" target="_blank">https://blocky402.com/</a></td><td>docs/blocky402.com/*.txt: quickstart, networks, api-reference, examples, migration-v1-to-v2, changelog, introduction</td></tr>
+</tbody></table></div>
+<p><strong>EVM pages behind docs/reference/HEDERA_DEPLOY.md</strong> are under <code>docs/docs.hedera.com/evm/…</code> and <code>learn/…</code>. They are the <code>.md</code> sources for: foundry setup, deploy-with-foundry, verifying, gas-fees, hbar-decimals, deploying, differences, json-rpc, hashio, auto-account-creation, get-test-hbar, and the mirror node topic-messages and transactions endpoints.</p>
+<p><strong>GitHub:</strong></p>
+<ul>
+<li><strong>Organizations:</strong> <a href="https://github.com/hashgraph" rel="noopener" target="_blank">https://github.com/hashgraph</a> · <a href="https://github.com/hedera-dev" rel="noopener" target="_blank">https://github.com/hedera-dev</a> · <a href="https://github.com/hiero-ledger" rel="noopener" target="_blank">https://github.com/hiero-ledger</a> (Hiero, the open-source Hedera codebase)
+</li>
+<li><strong>JSON-RPC relay:</strong> src/hiero-ledger_hiero-json-rpc-relay
+</li>
+<li><strong>x402 on Hedera:</strong>
+<ul>
+<li>Spec: <code>src/x402-foundation_x402/specs/schemes/exact/scheme_exact_hedera.md</code>
+</li>
+<li>Package source: <code>src/x402-foundation_x402/typescript/packages/mechanisms/hedera/src/</code> (signer.ts, exact/, defaultAssets.ts, preflight.ts)
+</li></ul>
+</li>
+<li><strong>Blocky402 (BlockyDevs, <a href="https://github.com/blockydevs):**" rel="noopener" target="_blank">https://github.com/blockydevs):</strong></a>
+<ul>
+<li>The site links <code>github.com/blockydevs/blocky402</code>, which returns <strong>404</strong> (private or removed).
+</li>
+<li>Public repos: src/blockydevs_x402 (fork), src/blockydevs_blocky-402-overview, src/blockydevs_wad2026-x402-workshop, <strong>src/blockydevs_hedera-agent-kit-saucer-swap-plugin</strong> (SaucerSwap tools for the Agent Kit, for Smartest DeFi Agent)
+</li></ul>
+</li>
+<li><strong>ERC-8004</strong> (Hedera bonus; ENSIP-25 target): src/erc-8004_erc-8004-contracts
+<ul>
+<li><code>contracts/IdentityRegistryUpgradeable.sol</code>: <code>register(...)</code> at :60/:69/:79, <code>setMetadata</code> :100, <code>setAgentURI</code> :114, <code>setAgentWallet</code> :132
+</li>
+<li>Addresses: README.md. Hedera <strong>testnet</strong> Identity <code>0x8004A818BFB912233c491871b3d84c89A494BD9e</code> and Reputation <code>0x8004B663056A597Dffe9eCcC1965A193B7388713</code>. Code verified on-chain 2026-12-02. <strong>Not on Hedera mainnet.</strong>
+</li></ul>
+</li></ul>
+<h3 id="uniswap-foundation">Uniswap Foundation</h3>
+<p><strong>Links on the prize page:</strong></p>
+<div class="table"><table><thead><tr><th>URL</th><th>Local</th></tr></thead><tbody>
+<tr><td><a href="https://uniswapfoundation.org/" rel="noopener" target="_blank">https://uniswapfoundation.org/</a></td><td>docs/uniswapfoundation.org/index.txt</td></tr>
+<tr><td><a href="https://developers.uniswap.org/hackathon-feedback" rel="noopener" target="_blank">https://developers.uniswap.org/hackathon-feedback</a> (required form)</td><td>docs/developers.uniswap.org/hackathon-feedback.txt</td></tr>
+<tr><td><a href="https://docs.uniswap.org" rel="noopener" target="_blank">https://docs.uniswap.org</a> (redirects to developers.uniswap.org)</td><td>docs/docs.uniswap.org/llms.txt, llms-full.txt</td></tr>
+</tbody></table></div>
+<p><strong>GitHub:</strong></p>
+<ul>
+<li><strong>Organization:</strong> <a href="https://github.com/Uniswap" rel="noopener" target="_blank">https://github.com/Uniswap</a>
+</li>
+<li><strong>Repos:</strong> src/Uniswap_v4-core · src/Uniswap_v4-periphery · src/Uniswap_v4-template
+</li>
+<li><strong>BaseHook:</strong> the current one is in <strong>OpenZeppelin/uniswap-hooks</strong>, not v4-periphery. The template imports <code>@openzeppelin/uniswap-hooks/src/base/BaseHook.sol</code> (<code>src/Uniswap_v4-template/src/Counter.sol:4</code>).
+<ul>
+<li>Source: <code>src/OpenZeppelin_uniswap-hooks/src/base/BaseHook.sol:37</code>, <code>getHookPermissions</code> :95
+</li>
+<li>Siblings: BaseAsyncSwap, BaseCustomAccounting, BaseCustomCurve
+</li></ul>
+</li></ul>
+<h3 id="ens">ENS</h3>
+<p><strong>Links on the prize page:</strong></p>
+<div class="table"><table><thead><tr><th>URL</th><th>Local (rendered page)</th><th>Local (source of truth)</th></tr></thead><tbody>
+<tr><td><a href="https://ens.domains/" rel="noopener" target="_blank">https://ens.domains/</a></td><td>docs/ens.domains/index.txt</td><td></td></tr>
+<tr><td><a href="https://docs.ens.domains/ensip/25" rel="noopener" target="_blank">https://docs.ens.domains/ensip/25</a></td><td>docs/docs.ens.domains/ensip/25.txt</td><td>src/ensdomains_ensips/ensips/25.md</td></tr>
+<tr><td><a href="https://docs.ens.domains/ensip/26" rel="noopener" target="_blank">https://docs.ens.domains/ensip/26</a></td><td>docs/docs.ens.domains/ensip/26.txt</td><td>src/ensdomains_ensips/ensips/26.md</td></tr>
+<tr><td><a href="https://docs.ens.domains/ensip/28" rel="noopener" target="_blank">https://docs.ens.domains/ensip/28</a></td><td>docs/docs.ens.domains/ensip/28.txt</td><td>src/ensdomains_ensips/ensips/28.md</td></tr>
+<tr><td><a href="https://docs.ens.domains/ensip/31" rel="noopener" target="_blank">https://docs.ens.domains/ensip/31</a></td><td>docs/docs.ens.domains/ensip/31.txt</td><td>src/ensdomains_ensips/ensips/31.md</td></tr>
+<tr><td>(data records, used by 28 and 31)</td><td></td><td>src/ensdomains_ensips/ensips/24.md</td></tr>
+<tr><td><a href="https://docs.ens.domains/ensv2/overview" rel="noopener" target="_blank">https://docs.ens.domains/ensv2/overview</a></td><td>docs/docs.ens.domains/ensv2/overview.txt</td><td>src/ensdomains_contracts-v2</td></tr>
+<tr><td><a href="https://github.com/ensdomains/ens-cli" rel="noopener" target="_blank">https://github.com/ensdomains/ens-cli</a></td><td></td><td>src/ensdomains_ens-cli</td></tr>
+<tr><td><a href="https://docs.ens.domains/building-with-ai/" rel="noopener" target="_blank">https://docs.ens.domains/building-with-ai/</a></td><td>docs/docs.ens.domains/building-with-ai.txt</td><td></td></tr>
+<tr><td>(deployments) <a href="https://docs.ens.domains/learn/deployments" rel="noopener" target="_blank">https://docs.ens.domains/learn/deployments</a></td><td>docs/docs.ens.domains/learn/deployments.txt</td><td></td></tr>
+<tr><td>(EAC) …/ensv2/enhanced-access-control, …/ensv2/permissioned-resolver</td><td>docs/docs.ens.domains/ensv2/*.txt</td><td>contracts-v2 <code>contracts/src/access-control/EnhancedAccessControl.sol</code>, <code>contracts/src/resolver/PermissionedResolver.sol</code></td></tr>
+</tbody></table></div>
+<p><strong>Full docs dump:</strong> docs/docs.ens.domains/llms-full.txt (1.8 MB).</p>
+<p><strong>GitHub:</strong></p>
+<ul>
+<li><strong>Organization:</strong> <a href="https://github.com/ensdomains" rel="noopener" target="_blank">https://github.com/ensdomains</a>
+</li>
+<li><strong>Repos:</strong> src/ensdomains_ens-contracts (v1: NameWrapper, PublicResolver) · src/ensdomains_contracts-v2 · src/ensdomains_ensips · src/ensdomains_ens-cli
+</li></ul>
+<p><strong>✔ RESOLVED (2026-12-03): the docs are right; <code>contracts-v2@main</code> is stale.</strong></p>
+<ul>
+<li><strong>What was checked:</strong> the ABI of the deployed Sepolia <code>PermissionedResolverImpl 0x115eb53f0c60696633855f90b138178fb40b2b2c</code> (Blockscout), against the branch <strong><code>deploy/mainnet-v2-20261002</code> @ 0f10caf</strong> (2026-10-27). Mirrored at <code>src/ensdomains_contracts-v2@deploy-mainnet-v2-20261002</code>.
+</li>
+<li><strong>The API, from <code>contracts/src/resolver/PermissionedResolver.sol</code> on that branch:</strong>
+<ul>
+<li><code>setData(bytes name, string key, bytes value)</code> :188 and <code>setText(bytes name, string key, string value)</code> :221. Names are DNS-encoded.
+</li>
+<li><code>grantSetterRoles(bytes setter, address account)</code> :254.
+</li>
+<li><code>grantRoles</code> is disabled (:297).
+</li>
+<li><code>decodeSetter</code> (:307) keeps only the key or coin type and <strong>drops the name</strong>, so a delegated role covers that key on every name the resolver serves. Use <strong>one resolver per agent</strong> to scope delegation.
+</li></ul>
+</li>
+<li><strong>Role bits (<code>PermissionedResolverLib.sol</code>):</strong> ROLE_SET_ADDRESS = 1&lt;&lt;0 (:11), ROLE_SET_TEXT = 1&lt;&lt;4 (:16), ROLE_SET_DATA = 1&lt;&lt;24 (:43).
+</li>
+<li><strong>Don't read main for ENSv2:</strong> use the deploy branch.
+</li></ul>
+<h3 id="tachi-not-targeted-this-event">Tachi (not targeted this event)</h3>
+<p><strong>Links on the prize page:</strong></p>
+<div class="table"><table><thead><tr><th>URL</th><th>Local</th></tr></thead><tbody>
+<tr><td><a href="https://tachibtc.com/" rel="noopener" target="_blank">https://tachibtc.com/</a></td><td>docs/tachibtc.com/index.txt</td></tr>
+<tr><td><a href="https://docs.tachibtc.com/evm" rel="noopener" target="_blank">https://docs.tachibtc.com/evm</a></td><td>docs/docs.tachibtc.com/evm.txt, plus every page in its sitemap under docs/docs.tachibtc.com/ (tutorial, rpc-reference, api-reference, vault/<em>, vtxo-quickstart, go-</em>)</td></tr>
+<tr><td><a href="https://t.me/+hyoDQk1mUxxjMTgy" rel="noopener" target="_blank">https://t.me/+hyoDQk1mUxxjMTgy</a></td><td>(Telegram, not mirrored)</td></tr>
+</tbody></table></div>
+<p><strong>GitHub:</strong></p>
+<ul>
+<li><strong>Organization:</strong> <a href="https://github.com/tachibtc" rel="noopener" target="_blank">https://github.com/tachibtc</a>
+</li>
+<li><strong>Repos:</strong> src/tachibtc_tachi-sdk-ts. Also tachi-sdk-go (not cloned) and forks of btcd, cometbft and tendermint.
+</li></ul>
+<h3 id="x402-cross-cutting-base--coinbase-origin--x402-foundation">x402 (cross-cutting: Base / Coinbase origin → x402 Foundation)</h3>
+<p><strong>Full URL map: <a href="X402_MAP.html">X402_MAP.md</a></strong>, covering specs, all 25 <code>@x402/*</code> packages, CDP docs, Base docs and in-house work.</p>
+<ul>
+<li><strong>Canonical repo:</strong> <a href="https://github.com/x402-foundation/x402" rel="noopener" target="_blank">https://github.com/x402-foundation/x402</a> → src/x402-foundation_x402
+</li>
+<li><strong>Coinbase's repo:</strong> <a href="https://github.com/coinbase/x402" rel="noopener" target="_blank">https://github.com/coinbase/x402</a> is now a fork of it.
+</li>
+<li><strong>Docs:</strong>
+<ul>
+<li>x402.org: docs/x402.org/
+</li>
+<li>CDP docs index: docs/docs.cdp.coinbase.com/llms.txt
+</li>
+<li>Base docs index: docs/docs.base.org/llms.txt
+</li></ul>
+</li>
+<li><strong>In-house:</strong> cypherpunk2048/x402 (private, Algorand-settled) · ~/cryptoAGI/x402 · ~/mindX/AgenticPlace/api/x402_avm.ts
+</li></ul>
+<h3 id="ethglobal-itself">ETHGlobal itself</h3>
+<ul>
+<li><strong>GitHub organization:</strong> <a href="https://github.com/ethglobal" rel="noopener" target="_blank">https://github.com/ethglobal</a>. Notable repos: <code>packs</code>, <code>nextjs-wagmi-viem-starter</code>. Not cloned yet.
+</li></ul>
+<h2 id="2-in-house-sources-estate">2. In-house sources (estate)</h2>
+<div class="table"><table><thead><tr><th>What</th><th>Path</th></tr></thead><tbody>
+<tr><td>iNFT4 / THOT (imported baseline)</td><td>contracts/inft4 (origin ~/DeltaVerse-inft4-final@1e483d9)</td></tr>
+<tr><td>Create3d</td><td>contracts/create3d · artifact contracts/artifacts/create3d/Create3d.json</td></tr>
+<tr><td>bankon.eth ENS contracts</td><td>~/mindX/openagents/bankoneth/contracts</td></tr>
+<tr><td>Draft v4 hooks</td><td>~/cryptoAGI/x402/DAIO/contracts/hooks</td></tr>
+<tr><td>Professor Codephreak identity and estate (skill)</td><td>~/.claude/skills/professor-codephreak/SKILL.md, profile.md (live profile wins)</td></tr>
+<tr><td>Hedera HTS prior art</td><td>~/DeltaVerse/contracts-evm/bankon-pai/src/BankonPAIHedera.sol</td></tr>
+</tbody></table></div>
+<h2 id="3-mirrored-repos-commit-commit-date">3. Mirrored repos (commit, commit date)</h2>
+<div class="table"><table><thead><tr><th>dir</th><th>commit</th><th>date</th></tr></thead><tbody>
+<tr><td>blockydevs_blocky-402-overview</td><td>3294e0a</td><td>2025-11-15</td></tr>
+<tr><td>blockydevs_hedera-agent-kit-saucer-swap-plugin</td><td>e1b6e9c</td><td>2026-04-29</td></tr>
+<tr><td>blockydevs_wad2026-x402-workshop</td><td>a678313</td><td>2026-07-10</td></tr>
+<tr><td>blockydevs_x402</td><td>6fe0d4b</td><td>2026-09-23</td></tr>
+<tr><td>ensdomains_contracts-v2 (main, stale vs deployment)</td><td>48b3e2d</td><td>2026-07-03</td></tr>
+<tr><td>ensdomains_contracts-v2@deploy-mainnet-v2-20261002 (<strong>matches deployed Sepolia</strong>)</td><td>0f10caf</td><td>2026-10-27</td></tr>
+<tr><td>ensdomains_ens-cli</td><td>9aa8a8c</td><td>2026-11-06</td></tr>
+<tr><td>ensdomains_ens-contracts</td><td>e2287fc</td><td>2026-11-30</td></tr>
+<tr><td>ensdomains_ensips</td><td>b9a2d8b</td><td>2026-10-14</td></tr>
+<tr><td>erc-8004_erc-8004-contracts</td><td>b9e466c</td><td>2026-08-15</td></tr>
+<tr><td>hashgraph_hedera-agent-kit-js</td><td>81bd43a</td><td>2026-11-04</td></tr>
+<tr><td>hedera-dev_hedera-code-snippets</td><td>9092a65</td><td>2025-12-24</td></tr>
+<tr><td>hedera-dev_hedera-skills</td><td>8b1fccd</td><td>2026-09-03</td></tr>
+<tr><td>hedera-dev_scaffold-hbar</td><td>b6c4249</td><td>2026-11-13</td></tr>
+<tr><td>hiero-ledger_hiero-json-rpc-relay</td><td>28885bb</td><td>2026-12-02</td></tr>
+<tr><td>OpenZeppelin_uniswap-hooks</td><td>b5f1057</td><td>2026-10-07</td></tr>
+<tr><td>tachibtc_tachi-sdk-ts</td><td>896a8dd</td><td>2026-12-02</td></tr>
+<tr><td>Uniswap_v4-core</td><td>bea7f6d</td><td>2026-10-23</td></tr>
+<tr><td>Uniswap_v4-periphery</td><td>c6e4754</td><td>2026-10-26</td></tr>
+<tr><td>Uniswap_v4-template</td><td>1fbf955</td><td>2025-10-28</td></tr>
+<tr><td>x402-foundation_x402</td><td>c0b465d</td><td>2026-12-02</td></tr>
+</tbody></table></div>
+<p>These are untrusted third-party code: read them, and never run scripts from inside them.</p>
+<h2 id="sponsor-brand-kits-read-2026-12-02">Sponsor brand kits (read 2026-12-02)</h2>
+<div class="table"><table><thead><tr><th>URL</th><th>Local</th><th>Note</th></tr></thead><tbody>
+<tr><td><a href="https://brand.hedera.com/" rel="noopener" target="_blank">https://brand.hedera.com/</a></td><td><code>docs/brand.hedera.com/index.{html,txt}</code></td><td>Logo rules at txt:29-65, palette :86-153. Logo library zip returns 403 to curl</td></tr>
+<tr><td><a href="https://ens.domains/brand" rel="noopener" target="_blank">https://ens.domains/brand</a></td><td><code>docs/ens.domains/brand.{html,txt}</code></td><td>Trademark licence required before use; assets under <code>/assets/brand/</code></td></tr>
+<tr><td><a href="https://github.com/Uniswap/brand-assets" rel="noopener" target="_blank">https://github.com/Uniswap/brand-assets</a></td><td><code>src/Uniswap_brand-assets</code> @ 1d82991</td><td><code>Uniswap Brand Assets/Uniswap_Brand_Guidelines.pdf</code> p.8 lists the restrictions</td></tr>
+<tr><td><a href="https://uniswap.org/trademark" rel="noopener" target="_blank">https://uniswap.org/trademark</a></td><td>—</td><td>Redirects to support.uniswap.org, which returns 403 to curl</td></tr>
+</tbody></table></div>
+<h2 id="hedera-testnet-page-added-2026-12-02">Hedera testnet page (added 2026-12-02)</h2>
+<div class="table"><table><thead><tr><th>URL</th><th>Local</th><th>Note</th></tr></thead><tbody>
+<tr><td><a href="https://docs.hedera.com/networks/testnet" rel="noopener" target="_blank">https://docs.hedera.com/networks/testnet</a></td><td><code>docs/docs.hedera.com/networks/testnet.md</code></td><td>Testnet resets (announced 2–4 weeks ahead on status.hedera.com; last completed 2024-02-01), throttles</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Previous and next"><a href="../../contracts/inft4/CARRIED_FORWARD.html"><small>Previous</small>Carried forward</a><a href="X402_MAP.html"><small>Next</small>x402 URL map</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

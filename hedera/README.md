@@ -67,14 +67,14 @@ python3 -I hedera/agentdeploy.py verify-receipt deployments/296.json      # ever
 | Mainnet-shape deploy as bankon.eth (anvil, impersonated) | 8/8 stages. Largest transaction 5.64M gas, under Hedera's 15M cap |
 | Testnet runbook on anvil `--chain-id 296` | 8/8. Roles handed to bankon.eth; deployer holds nothing |
 | iNFT4 unit tests, one file at a time | All passing so far |
-| **Live suite on Hedera testnet** (2026-12-03) | 6 contracts, 22 txs `SUCCESS`, 23.72 HBAR; all 6 source-verified on Sourcify ([`docs/TESTNET_PROOF.md`](../docs/TESTNET_PROOF.md)) |
+| **Live suite on Hedera testnet** (2026-12-03) | 6 contracts, 22 txs `SUCCESS`, 23.72 HBAR; all 6 source-verified on Sourcify ([`docs/status/TESTNET_PROOF.md`](../docs/status/TESTNET_PROOF.md)) |
 | `agentdeploy.py` guards / fork broadcast | 17/17; signed deploy on a fork, runtime matches the artifact |
 
 ## Technology
 [Hedera Smart Contract Service](https://docs.hedera.com/hedera/core-concepts/smart-contracts) · [Consensus Service](https://docs.hedera.com/hedera/sdks-and-apis/sdks/consensus-service) · [Mirror Node REST](https://docs.hedera.com/hedera/sdks-and-apis/rest-api) · [Hashio JSON-RPC relay](https://github.com/hiero-ledger/hiero-json-rpc-relay) · [HashScan](https://hashscan.io) · [Hedera Agent Kit](https://github.com/hashgraph/hedera-agent-kit-js) · [Hiero SDK](https://github.com/hiero-ledger) · [x402](https://github.com/x402-foundation/x402) (`@x402/hedera`) · [Blocky402](https://blocky402.com) · [SaucerSwap plugin](https://github.com/blockydevs/hedera-agent-kit-saucer-swap-plugin) · [Foundry](https://getfoundry.sh) · [Sourcify](https://sourcify.dev)
 
 ## Hedera facts this design depends on
-Each one is sourced in [docs/HEDERA_DEPLOY.md](../docs/HEDERA_DEPLOY.md) and [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+Each one is sourced in [docs/reference/HEDERA_DEPLOY.md](../docs/reference/HEDERA_DEPLOY.md) and [docs/project/ARCHITECTURE.md](../docs/project/ARCHITECTURE.md).
 - `msg.value` is in **tinybars** (1 HBAR = 10^8); the JSON-RPC relay uses weibars (1 tinybar = 10^10 weibar).
 - A native HBAR transfer to a contract credits its balance without running `receive()`.
 - Use ECDSA keys. Contract creation is capped near 24 KB; the gas limit is 15M per transaction.
@@ -91,7 +91,7 @@ Each one is sourced in [docs/HEDERA_DEPLOY.md](../docs/HEDERA_DEPLOY.md) and [do
 - [ ] Video of 5 minutes or less showing earn, spend and the DeFi decision
 
 ## Logo
-The Hedera™ logo above is the official primary logo, copied unaltered from [brand.hedera.com](https://brand.hedera.com/) (`brand/`). It is used under Hedera's brand guidelines to show that this contribution runs on Hedera. It does not imply endorsement. See [BRANDING.md](../BRANDING.md).
+The Hedera™ logo above is the official primary logo, copied unaltered from [brand.hedera.com](https://brand.hedera.com/) (`brand/`). It is used under Hedera's brand guidelines to show that this contribution runs on Hedera. It does not imply endorsement. See [BRANDING.md](../docs/project/BRANDING.md).
 
 ## agent-8004 mints its own iNFT: `hedera/agentmint.py`
 ```sh

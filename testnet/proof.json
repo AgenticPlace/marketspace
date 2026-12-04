@@ -1,5 +1,5 @@
 {
- "$what": "Proof of testnet: every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to. docs/review/testnet_proof.py checks each entry live (Hedera mirror node, chain RPC) and writes docs/TESTNET_PROOF.md. Add an entry for every new testnet action, in the same commit. status 'planned' = expected not to exist yet (predicted or rehearsed); the checker flips it to on-chain when code appears.",
+ "$what": "Proof of testnet: every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to. docs/review/testnet_proof.py checks each entry live (Hedera mirror node, chain RPC) and writes docs/status/TESTNET_PROOF.md. Add an entry for every new testnet action, in the same commit. status 'planned' = expected not to exist yet (predicted or rehearsed); the checker flips it to on-chain when code appears.",
  "networks": {
   "hedera-testnet": {
    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
@@ -41,7 +41,7 @@
     "keyType": "ECDSA_SECP256K1",
     "evm": "0x80040c8c06b886654bcc48fff648514b7a2dc9f0"
    },
-   "evidence": "docs/HEDERA_DEPLOY.md \u00a70.1"
+   "evidence": "docs/reference/HEDERA_DEPLOY.md \u00a70.1"
   },
   {
    "network": "hedera-testnet",

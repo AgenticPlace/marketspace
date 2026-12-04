@@ -1,6 +1,6 @@
 # ENS plan: agent names on ENSv2 Sepolia with ENSIP-25/26/28/31 records
 
-**Status on 2026-12-03: live.** `agenticplace.eth` and `agent-8004.agenticplace.eth` are registered on Sepolia with their records verified and linked both ways with ERC-8004 agentId 222 (transactions in [docs/ROADMAP.md](../docs/ROADMAP.md) and [docs/TESTNET_PROOF.md](../docs/TESTNET_PROOF.md)). What follows is the plan as written on 2026-12-02, when nothing had been sent. The contracts are verified on-chain, the price was read on-chain, and the whole flow was dry-run against Sepolia with `eth_call`. The parts that are still unverified are listed in section 7.
+**Status on 2026-12-03: live.** `agenticplace.eth` and `agent-8004.agenticplace.eth` are registered on Sepolia with their records verified and linked both ways with ERC-8004 agentId 222 (transactions in [docs/status/ROADMAP.md](../docs/status/ROADMAP.md) and [docs/status/TESTNET_PROOF.md](../docs/status/TESTNET_PROOF.md)). What follows is the plan as written on 2026-12-02, when nothing had been sent. The contracts are verified on-chain, the price was read on-chain, and the whole flow was dry-run against Sepolia with `eth_call`. The parts that are still unverified are listed in section 7.
 
 Tool: [`scripts/agentens.sh`](scripts/agentens.sh), a bash script built on `cast` and `jq`. Inputs: [`config/sepolia.json`](config/sepolia.json) for protocol addresses, and [`agents/<agent>.json`](agents/agent-8004.json) for every record value.
 
@@ -27,10 +27,10 @@ I checked them on 2026-12-02 against `https://ethereum-sepolia-rpc.publicnode.co
 | StandardRentPriceOracle | `0x8196665D4ca7488B6474a9EC8E7d2719FB42263A` | **Discovered** from `ETHRegistrar.rentPriceOracle()`. Bytecode matched. `isPaymentToken(MockUSDC)` = true, with ratio (1, 1000000). |
 | MockUSDC (payment token) | `0x240b0316df57887dbbe58b586508b19e633a14aa` | Bytecode matched `test/mocks/MockERC20.sol`, whose `mint(address,uint256)` is open to anyone (:26). `decimals()` = 6. An `eth_call` of `mint` succeeds. |
 | VerifiableFactory | `0xda70306c98e97ece36f997a21368e53298572991` | Bytecode matched. `proxyLogic()` = `0xC41576B4B809B99CF0fF2e5B41b4F147cd9b6BDd`. The CREATE2 formula in the script reproduced a real `ProxyDeployed` event: sender `0xb60e…20a9` with salt `keccak256(abi.encode(keccak256("OwnedResolver"), sender, 0))` gives proxy `0xfe2308bf…08fc8`. So the ENS app uses the documented salt scheme (docs:11730). |
-| PermissionedResolverImpl | `0x115eb53f0c60696633855f90b138178fb40b2b2c` | Bytecode matched (this was already settled in docs/REFERENCES.md). |
+| PermissionedResolverImpl | `0x115eb53f0c60696633855f90b138178fb40b2b2c` | Bytecode matched (this was already settled in docs/reference/REFERENCES.md). |
 | UserRegistryImpl | `0x9bd8a88719068d09ecee662f36c0e3856708366a` | Bytecode matched. |
 
-**Price, read on-chain (open item #7 in docs/ARCHITECTURE.md is now answered).**
+**Price, read on-chain (open item #7 in docs/project/ARCHITECTURE.md is now answered).**
 - `ETHRegistrar.isAvailable("agenticplace")` = **true**. The name is not on v2 and was not pre-migrated from v1.
 - `getRegisterPrice("agenticplace", 31536000, MockUSDC)` = **base 8000021, premium 0**, which is 8.000021 MockUSDC for one year.
 - The same call with MockDAI gives 8.000020944e18.
@@ -74,7 +74,7 @@ Every step is idempotent: on a re-run, the script skips any proxy that is alread
 ## 3. Creating each agent subname (one resolver per agent)
 **Done for agent-8004 2026-12-03:** resolver `0xadfF8632E1632E985C42488881caa235DB88D9eF`, 10 records, 4 delegated keys. `verify` passes (`test/logs/2026-12-03/ens-agent-verify.log`).
 
-The settled design calls for `grantSetterRoles` and one resolver per agent (docs/REFERENCES.md, ENS section).
+The settled design calls for `grantSetterRoles` and one resolver per agent (docs/reference/REFERENCES.md, ENS section).
 - **Why one resolver per agent:** a setter role covers its key on every name the resolver serves (decodeSetter, PermissionedResolver.sol:307-338). The docs give the same pattern: "point those names at a separate resolver instance" (docs:9919).
 - **Why a UserRegistry:** each subname then has its own resolver pointer and an owned ERC-1155 token (docs:9864-9878).
 

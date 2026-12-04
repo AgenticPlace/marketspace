@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proof of testnet: check every entry of testnet/proof.json live, then write docs/TESTNET_PROOF.md. Stdlib only.
+"""Proof of testnet: check every entry of testnet/proof.json live, then write docs/status/TESTNET_PROOF.md. Stdlib only.
 
   python3 docs/review/testnet_proof.py            # check + render (exit 1 if any entry fails)
   python3 docs/review/testnet_proof.py --offline  # render from the file alone, marked unchecked
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "testnet" / "proof.json"
-OUT = ROOT / "docs" / "TESTNET_PROOF.md"
+OUT = ROOT / "docs" / "status" / "TESTNET_PROOF.md"
 UA = {"User-Agent": "agenticplace-testnet-proof", "Content-Type": "application/json"}
 
 
@@ -120,7 +120,7 @@ def main():
     when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
     md = ["# Proof of testnet", "",
           "Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**",
-          f"(Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).",
+          f"(Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).",
           f"Last checked: **{when}**{' (offline: not checked)' if offline else ''}. {'All entries agree with the chain.' if not bad and not offline else f'{bad} entr' + ('y' if bad == 1 else 'ies') + ' disagree.' if bad else ''}",
           "", "✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees", ""]
     md += ["## Hedera accounts", "", "| Account | Name | Role | Chain says | Status | Evidence |", "|---|---|---|---|---|---|"]
@@ -137,8 +137,8 @@ def main():
         dep = (f" · {e['hederaId']}" if e.get("hederaId") else "") + f" · deploy tx `{e['deployTx']}`" if e.get("deployTx") else ""
         md.append(f"| {e['network']} | {e['name']} | [`{e['address']}`]({l}) | {e['owner']} | {e['role']} | {d}{dep} | {mark(v)} | `{e.get('evidence', '—')}` |")
     md += ["", "## Keeping it current", "- Every new testnet action adds its entry to `testnet/proof.json` in the same commit, then this page is regenerated.",
-           "- Hedera testnet suite deployed 2026-12-03 (receipt [`hedera/deployments/296.json`](../hedera/deployments/296.json)). Any later deploy: set its status to `deployed` and add its transactions. The checker flags any planned address that gains code (🆕).",
-           "- Rehearsals are never listed as deployed. Their receipts are in [`hedera/deployments/rehearsals/`](../hedera/deployments/rehearsals/)."]
+           "- Hedera testnet suite deployed 2026-12-03 (receipt [`hedera/deployments/296.json`](../../hedera/deployments/296.json)). Any later deploy: set its status to `deployed` and add its transactions. The checker flags any planned address that gains code (🆕).",
+           "- Rehearsals are never listed as deployed. Their receipts are in [`hedera/deployments/rehearsals/`](../../hedera/deployments/rehearsals/)."]
     OUT.write_text("\n".join(md) + "\n")
     print(f"{'offline render' if offline else f'{bad} failing'} -> {OUT.relative_to(ROOT)}")
     sys.exit(1 if bad else 0)

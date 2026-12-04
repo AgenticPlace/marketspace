@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawbridge — PYTHAI / BANKON pegged-asset &amp;amp; multichain gateway · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from bridge/drawbridge/README.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="../../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="../../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../../docs/reference/X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="deployments/README.html">Deployments</a><a href="FINDINGS.html">Findings and fixes</a><a href="../../docs/status/TPS.html">The bridge under load</a><a href="../SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../contracts/inft4/src/Agency.html">Agency</a><a href="../../contracts/inft4/src/Fee.html">Fee</a><a href="../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="../../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="../../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="../../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../../docs/reference/REFERENCES.html">References</a><a href="../../docs/reference/X402_MAP.html">x402 URL map</a><a href="../../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../../docs/project/BRANDING.html">Branding</a></div></details><details open><summary>9. Imported design notes and deploy material</summary><div><a href="README.html" aria-current=page>Drawbridge, the imported README</a><a href="IMPORT.html">Import record</a><a href="SALT_REGISTRY.html">Salt registry</a><a href="docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../../docs/project/plan.html">The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>Drawbridge — PYTHAI / BANKON pegged-asset &amp;amp; multichain gateway</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/README.md" rel="noopener" target="_blank"><code>bridge/drawbridge/README.md</code></a></p><p class="muted">On this page: <a href="#whats-here">What's here</a> · <a href="#quickstart">Quickstart</a> · <a href="#the-golden-toll-exact-18-decimals">The golden toll (exact, 18 decimals)</a> · <a href="#complete-closure">Complete closure</a> · <a href="#deploy-same-address-every-chain">Deploy (same address, every chain)</a> · <a href="#ecosystem-integration">Ecosystem integration</a> · <a href="#docs">Docs</a> · <a href="#status--caveats">Status &amp; caveats</a></p>
+<p><strong>Full technical reference: <a href="../../../drawbridge/technical.html">TECHNICAL.md</a></strong> (contracts, messages, state machine, toll and moat, drawbridge DOWN/UP, limits and roles, client page, agent transfers, deploy runbook, tests).</p>
+<p>Production Solidity for a USD-measurement token (<strong>PAI</strong>), a permissionless MakerDAO-style CAD-denominated CDP (<strong>FOUR BUCKS</strong>), and a same-address multichain PAI↔USDC gateway guarded by a golden-ratio tollkeeper (<strong>Troll</strong>), a royalty module (<strong>RoyalT</strong>), and a two-phase <strong>Drawbridge</strong> that closes completely on confirmation.</p>
+<p>Built to the <strong>cypherpunk2048</strong> standard: Apache-2.0, <strong>no admin keys post-deploy, no upgradeable proxies, immutable contracts, mainnet-only</strong>, Foundry for everything, reproducible bytecode, Popperian falsification testing.</p>
+<blockquote><p>Author: Gregory L. (Professor Codephreak). Regulatory framing: US <strong>GENIUS Act</strong> (payment stablecoin law) and <strong>CLARITY Act</strong> (market-structure, not yet law), plus Canadian <strong>VRCA / Bill C-15</strong> context. See <code>docs/01_stablecoin_guide.md</code>. <strong>Not legal advice</strong> — engage counsel before any mainnet value is at risk, and commission an external audit + bug bounty first.</p></blockquote>
+<h2 id="whats-here">What's here</h2>
+<div class="table"><table><thead><tr><th>Module</th><th>File</th><th>Salt</th><th>Role</th></tr></thead><tbody>
+<tr><td>PAI (canonical)</td><td><code>src/pai.sol</code></td><td><code>bankon.eth/pai/v1</code>*</td><td>USDC-backed USD measurement token on Circle Arc (18:6 exact parity)</td></tr>
+<tr><td>PAIm</td><td><code>src/pai_multichain.sol</code></td><td><code>bankon.eth/pai/v1</code></td><td>Multichain PAI; minters = gate + drawbridge, immutable</td></tr>
+<tr><td>PAIrep</td><td><code>src/pairep.sol</code></td><td>—</td><td>Non-Arc representation; inherits canonical rate beacon</td></tr>
+<tr><td><strong>Troll</strong></td><td><code>src/troll.sol</code></td><td><code>pythai.net/tollkeeper/v1</code></td><td>Guardian &amp; tollkeeper: golden toll, moat, ACK funding</td></tr>
+<tr><td><strong>RoyalT</strong></td><td><code>src/royalt.sol</code></td><td><code>bankon.eth/royalt/v1</code></td><td>Golden royalty → bankon.eth; ERC-2981 view</td></tr>
+<tr><td><strong>Drawbridge v2</strong></td><td><code>src/drawbridge.sol</code></td><td><code>bankon.eth/drawbridge/v2</code></td><td>LZ V2 burn-and-mint + two-phase complete closure</td></tr>
+<tr><td>Spring</td><td><code>src/spring.sol</code></td><td><code>bankon.eth/spring/v1</code></td><td>Plain capped-bps USDC well (alt to Troll)</td></tr>
+<tr><td>TollDial</td><td><code>src/toll_dial.sol</code></td><td><code>pythai.net/toll_dial/v1</code></td><td>Timelocked permissionless fee dial</td></tr>
+<tr><td>FourBucksVat</td><td><code>src/vat.sol</code></td><td><code>pythai.net/four_bucks_vat/v1</code></td><td>CDP core (dss-style), FOUR BUCKS @ 4 CAD</td></tr>
+<tr><td>FourBucksOracle</td><td><code>src/four_bucks_oracle.sol</code></td><td><code>pythai.net/four_bucks_oracle/v1</code></td><td>Pyth + in-house fallback, 4-CAD math</td></tr>
+<tr><td>Abacus</td><td><code>src/abacus.sol</code></td><td><code>pythai.net/abacus/v1</code></td><td>Liquidation 2.0 Dutch-auction price curve</td></tr>
+<tr><td>DeterministicBreaker</td><td><code>src/breaker.sol</code></td><td><code>pythai.net/breaker/v1</code></td><td>Permissionless circuit breaker (no admin pause)</td></tr>
+<tr><td>CollateralFactory</td><td><code>src/collateral_factory.sol</code></td><td><code>pythai.net/collateral_factory/v1</code></td><td>Timelocked permissionless collateral onboarding</td></tr>
+</tbody></table></div>
+<p>*Canonical PAI on Arc has different initcode from PAIm (distinct constructor) → distinct address family. See <code>SALT_REGISTRY.md</code>.</p>
+<h2 id="quickstart">Quickstart</h2>
+<pre><code class=language-bash>make install          # forge install: forge-std, solmate, LayerZero devtools, pyth-sdk
+make build
+make test             # unit + fuzz
+make fuzz             # 10k-run fuzz
+make invariant        # invariant/falsification suites
+make salts            # print canonical salts + (with cast) predicted addresses</code></pre>
+<p>Requires <a href="https://book.getfoundry.sh/" rel="noopener" target="_blank">Foundry</a>. Copy <code>.env.example</code> → <code>.env</code> and fill RPCs and the <strong>bankon.eth resolution</strong> (resolve twice against your subname registrar before pinning — it is baked into <code>RoyalT.CROWN</code> as a constant and is eternal on every chain).</p>
+<h2 id="the-golden-toll-exact-18-decimals">The golden toll (exact, 18 decimals)</h2>
+<p>The Troll charges the chain's contract-call fee with the golden ratio applied <strong>one decimal position to the right</strong>, to the 18th decimal:</p>
+<pre><code>toll = callFee × 1.161803398874989485      (1 + φ/10)
+0.001000000000000000 → 0.001161803398874989</code></pre>
+<p>The surcharge (the φ/10 part) splits φ-on-φ: <strong>61.803…% → Moat</strong> (unwithdrawable overcollateralization, sole outflow = ACK fees) and <strong>38.196…% → RoyalT</strong> (→ bankon.eth). The toll rides on native gas; the USDC redemption leg is never skimmed (1 PAI → 1.000000 USDC).</p>
+<h2 id="complete-closure">Complete closure</h2>
+<p>A crossing is <code>OPEN → CONFIRMED → CLOSED</code>. The destination mints, then fires a CONFIRM (ACK) message; receiving it flips the gate to CONFIRMED and <code>_close()</code> <strong>deletes</strong> the record in the same tx (settling <code>inFlight</code>). Failsafe: after <code>RECLAIM_DELAY</code> (30d) with no ACK, anyone can <code>slam()</code> for a refund — race-free because destinations <strong>bounce</strong> transits older than the same delay, so mint-and-refund can never both occur for one id. ACK return messages are financed from the Troll's moat: the golden surcharge literally funds the guarantee the bridge closes.</p>
+<h2 id="deploy-same-address-every-chain">Deploy (same address, every chain)</h2>
+<pre><code class=language-bash># 1. Pin RoyalT.CROWN = bankon.eth resolution (resolve twice), then:
+make build
+# 2. Per chain from the allchain registry export:
+forge script script/DeployDrawbridgeV2.s.sol --rpc-url ethereum --broadcast --verify
+# 3. Set LZ peer matrix (each peer == this same address), renounce owner to address(0),
+#    assert address equality on every chain.</code></pre>
+<p>Uses the canonical CREATE2 proxy <code>0x4e59…956C</code>. Same salt + same zero-arg/pinned initcode + same deployer ⇒ identical address on Ethereum and every EVM chain. Reproducible-bytecode settings (<code>bytecode_hash=&quot;none&quot;</code>, <code>cbor_metadata=false</code>) are already in <code>foundry.toml</code>.</p>
+<h2 id="ecosystem-integration">Ecosystem integration</h2>
+<ul>
+<li><strong>allchain mapping</strong> — <code>agenticplace.pythai.net/allchain.html</code> (machine-readable via <code>agenticplace.pythai.net/api/export</code>) drives the per-chain USDC/endpoint matrix and the deploy loop. Verify every chainId against chainlist.org before enabling.
+</li>
+<li><strong>mindX API</strong> (<code>mindx.pythai.net</code>) — point accounting routes at the single gateway address: <code>GET /accounting/troll/{chainid}</code> → <code>moat</code>, <code>reserve</code>, <code>backingOk</code>. mindX publishes moat-depth and solvency reports to <strong>rage.pythai.net</strong>.
+</li>
+<li><strong>DAIO / BONAFIDE</strong> (deploying now) — no privileged hook exists by design; DAIO's role is attestation. <code>fortify()</code>/registry hashes are the on-chain material for solvency attestations.
+</li>
+<li><strong>x402 (parsec / parsec-wallet, Algorand mainnet)</strong> — gate the moat/solvency dashboard API behind x402 pay-per-query rails (see <code>docs/01_stablecoin_guide.md</code>).
+</li></ul>
+<h2 id="docs">Docs</h2>
+<ol>
+<li><code>docs/01_stablecoin_guide.md</code> — GENIUS/CLARITY + Canada analysis, PAI &amp; FOUR BUCKS design, taxonomy, full base source
+</li>
+<li><code>docs/02_pai_multichain_spring_drawbridge.md</code> — Spring/Drawbridge, toll → bankon.eth
+</li>
+<li><code>docs/03_troll_golden_gateway.md</code> — same-address golden-toll gateway
+</li>
+<li><code>docs/04_create2_salt_conventions.md</code> — salt theory, naming convention, reproducibility
+</li>
+<li><code>docs/05_drawbridge_v2_troll_royalt.md</code> — Troll + RoyalT modules + complete closure
+</li></ol>
+<h2 id="status--caveats">Status &amp; caveats</h2>
+<p>Reference-grade, <strong>not audit-complete</strong>. Several modules are abbreviated ports of audited <a href="https://github.com/makerdao/dss" rel="noopener" target="_blank"><code>makerdao/dss</code></a> (grab/heal/suck/fold, Dog/Clipper bodies) and the invariant handlers are scaffolds with explicit <code>TODO(audit)</code> targets. External trust dependency: LayerZero endpoint/executor (mitigated by peer pinning + renounce, monitored by the global-backing invariant). Circle Arc is pre-mainnet — re-verify Arc USDC/Pyth addresses at launch. Pin the Pyth <strong>upgraded</strong> EVM address (Core upgrade 2026-07-31). Resolve bankon.eth twice before freezing <code>CROWN</code>. Commission an audit + Immunefi-style bounty before mainnet value.</p>
+<p>Apache-2.0 © 2026 Professor Codephreak — PYTHAI / DELTAVERSE / BANKON.</p>
+<nav class="pager" aria-label="Previous and next"><a href="../../docs/project/BRANDING.html"><small>Previous</small>Branding</a><a href="IMPORT.html"><small>Next</small>Import record</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

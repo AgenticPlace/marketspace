@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hedera contribution · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from hedera/README.md; edit the source, not this file">
+<link rel="stylesheet" href="../../ap.css">
+</head>
+<body>
+<script src="../../ap-shell.js" data-root="../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../README.html">README</a><a href="../PREEXISTING.html">Pre-existing work</a><a href="../AI_ATTRIBUTION.html">AI attribution</a><a href="../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../agent/README.html">The agent runtime</a><a href="../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../docs/reference/X402.html">x402 on Base</a><a href="../vault/AGENTICPLACE.html">The agent vault</a><a href="../keycreator/README.html">keycreator</a><a href="../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../bridge/DESIGN.html">Bridge design</a><a href="../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../docs/status/TPS.html">The bridge under load</a><a href="../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../bloxchain/DESIGN.html">The governed account</a><a href="../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../contracts/inft4/src/Agency.html">Agency</a><a href="../contracts/inft4/src/Fee.html">Fee</a><a href="../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../ens/README.html">ENS</a><a href="../ens/PLAN.html">ENS plan</a><a href="../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details open><summary>5. Partners</summary><div><a href="README.html" aria-current=page>Hedera</a><a href="../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="deployments/rehearsals/README.html">Rehearsals</a><a href="../uniswap/README.html">Uniswap</a><a href="../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../FEEDBACK.html">Uniswap developer feedback</a><a href="../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../operator_todo.html">The operator&#x27;s to-do</a><a href="../../roadmap.html">Roadmap</a><a href="../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../test/README.html">Tests and logs</a><a href="../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../docs/reference/REFERENCES.html">References</a><a href="../docs/reference/X402_MAP.html">x402 URL map</a><a href="../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../bridge/drawbridge/IMPORT.html">Import record</a><a href="../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../docs/project/plan.html">The original plan</a><a href="../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>Hedera contribution</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/hedera/README.md" rel="noopener" target="_blank"><code>hedera/README.md</code></a></p><p class="muted">On this page: <a href="#what-we-are-building-on-hedera">What we are building on Hedera</a> · <a href="#layout-filled-in-as-it-is-built">Layout (filled in as it is built)</a> · <a href="#agent-8004s-deploy-lane-hederaagentdeploypy">agent-8004's deploy lane: hedera/agentdeploy.py</a> · <a href="#who-signs">Who signs</a> · <a href="#tested-so-far">Tested so far</a> · <a href="#technology">Technology</a> · <a href="#hedera-facts-this-design-depends-on">Hedera facts this design depends on</a> · <a href="#prior-hedera-work-continuity">Prior Hedera work (Continuity)</a> · <a href="#requirement-checklist">Requirement checklist</a> · <a href="#logo">Logo</a> · <a href="#agent-8004-mints-its-own-inft-hederaagentmintpy">agent-8004 mints its own iNFT: hedera/agentmint.py</a></p>
+<p style="text-align:center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../_assets/hedera/brand/hedera-logo-white.svg">
+<img src="../_assets/hedera/brand/hedera-logo-black.svg" alt="Hedera" width="240">
+</picture>
+</p>
+<h1 id="hedera-contribution">Hedera contribution</h1>
+<blockquote><p>Prize pool: <a href="https://ethglobal.com/events/agenticmarkets/prizes#hedera" rel="noopener" target="_blank">ethglobal.com/events/agenticmarkets/prizes#hedera</a> · Tracks entered: <strong>Most Profitable Agent</strong>, <strong>Smartest DeFi Agent</strong>, <strong>Built on Hedera</strong> (Continuity)</p></blockquote>
+<h2 id="what-we-are-building-on-hedera">What we are building on Hedera</h2>
+<ol>
+<li><strong>Contracts on Hedera EVM</strong> (testnet 296, then mainnet 295), placed deterministically through Create3d <code>0xa5A2581d564248801cc5e06DbB764c99c170320A</code>: ERC-6551 registry → <code>iNFT_7857</code> → THOT → Agency. Addresses are recorded in <code>deployments/&lt;chainId&gt;.json</code>.
+</li>
+<li><strong>An agent with its own account that earns and spends.</strong>
+<ul>
+<li>Earns: sells <code>/research</code> and <code>/signal</code> behind <strong>x402</strong>, settled in HBAR through the <strong>Blocky402</strong> facilitator (<code>hedera:testnet</code>, scheme <code>exact</code>). <code>payTo</code> is the agent's ERC-6551 account.
+</li>
+<li>Spends: pays other agents' x402 endpoints and its own inference from an ECDSA runtime account that draws a capped allowance from the ERC-6551 account (<code>iNFTAccount.setModuleEthAllowance</code>).
+</li></ul>
+</li>
+<li><strong>Books on HCS.</strong> One Consensus Service topic per agent. Each message records tx id, counterparty, amount in tinybars, kind, and the THOT commitment hash. Anyone can audit it on the mirror node.
+</li>
+<li><strong>A guarded DeFi decision.</strong> The agent chooses a SaucerSwap action with the Hedera Agent Kit, executes it within its module grant, and logs its reasoning to HCS. Out-of-policy calls revert on-chain (<code>NotPermitted</code>, <code>EthAllowanceExceeded</code>).
+</li>
+<li><strong>Identity.</strong> Registered in the official ERC-8004 Identity registry on Hedera testnet <code>0x8004A818BFB912233c491871b3d84c89A494BD9e</code>, bound to the iNFT with <code>bindAgentId</code>.
+</li></ol>
+<h2 id="layout-filled-in-as-it-is-built">Layout (filled in as it is built)</h2>
+<div class="table"><table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/AgenticPlace/marketspace/tree/main/hedera/deployments" rel="noopener" target="_blank"><code>deployments/</code></a></td><td>Addresses and tx hashes per chain, with HashScan links. <a href="https://github.com/AgenticPlace/marketspace/tree/main/hedera/deployments/rehearsals" rel="noopener" target="_blank"><code>rehearsals/</code></a> holds the anvil receipts</td></tr>
+<tr><td><code>agent/</code></td><td>Runtime: Hedera Agent Kit, x402 server and client, HCS ledger writer (planned)</td></tr>
+<tr><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/hedera/scripts/deploy-testnet.sh" rel="noopener" target="_blank"><code>scripts/deploy-testnet.sh</code></a></td><td>Places Create3d if needed, then deploys iNFT_7857, THOT_v1, Agency, ERC6551Registry and iNFTAccount, signed by the agent keystore, with every role handed to bankon.eth. <strong>Ran live 2026-12-03:</strong> <a href="https://github.com/AgenticPlace/marketspace/blob/main/hedera/deployments/296.json" rel="noopener" target="_blank"><code>deployments/296.json</code></a></td></tr>
+<tr><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/hedera/agentdeploy.py" rel="noopener" target="_blank"><code>agentdeploy.py</code></a> + <a href="https://github.com/AgenticPlace/marketspace/blob/main/hedera/agentdeploy.json" rel="noopener" target="_blank"><code>agentdeploy.json</code></a></td><td><strong>agent-8004's own deploy lane</strong> on Hedera testnet (below)</td></tr>
+<tr><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/hedera/agentmint.py" rel="noopener" target="_blank"><code>agentmint.py</code></a></td><td>agent-8004 mints its own iNFT_7857 through Agency, releases it, opens its ERC-6551 account, binds the ERC-8004 agentId (below)</td></tr>
+</tbody></table></div>
+<h2 id="agent-8004s-deploy-lane-hederaagentdeploypy">agent-8004's deploy lane: <code>hedera/agentdeploy.py</code></h2>
+<p>After the suite ceremony, the agent puts its own contracts on testnet (an executor, a test token, a fixture) without a ceremony each time, and leaves proof behind. Stdlib Python; it shells out to <code>cast</code>/<code>forge</code> only.</p>
+<pre><code class=language-bash>python3 -I hedera/agentdeploy.py status                                   # balance, limits, 24 h spend
+python3 -I hedera/agentdeploy.py predict --label agenticplace.hedera-testnet.&lt;name&gt;.v1
+python3 -I hedera/agentdeploy.py deploy --project contracts/inft4 --contract src/X.sol:X \
+        --label agenticplace.hedera-testnet.x.v1 [--sig &#x27;constructor(address)&#x27; --arg 0x..]   # dry run
+python3 -I hedera/agentdeploy.py deploy ... --broadcast                   # sign, deploy, receipt, proof, Sourcify
+python3 -I hedera/agentdeploy.py verify --project P --contract src/X.sol:X --address 0x.. [--args 0x..] [--tx 0x..]
+python3 -I hedera/agentdeploy.py verify-receipt deployments/296.json      # every contract of a forge-script receipt</code></pre>
+<div class="table"><table><thead><tr><th>Guard</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Network</td><td><code>eth_chainId</code> must be 296. There is no flag for another chain; mainnet stays a ceremony with the operator's OK</td></tr>
+<tr><td>Signer</td><td>agent-8004's keystore. Its password goes vault → 0600 temp file → <code>cast</code>, then is shredded; never printed or in argv. Keystore address must equal <code>bankon-vault/agent-8004.address</code></td></tr>
+<tr><td>Addresses</td><td>Create3d only (code hash checked), salt label must start with <code>agenticplace.hedera-testnet.</code>; the address is printed before signing; occupied or already-listed addresses are refused</td></tr>
+<tr><td>Limits</td><td><code>agentdeploy.json</code>: 8M gas per deploy (Hedera's cap is 15M), 15 HBAR per deploy, 50 HBAR per rolling 24 h (from this lane's receipts), 100 HBAR balance floor. Checked against a fresh estimate. A test override (<code>AGENTDEPLOY_CONFIG</code>) can only tighten them</td></tr>
+<tr><td>Dry run</td><td>The default. Nothing is signed without <code>--broadcast</code></td></tr>
+<tr><td>Proof</td><td>After a broadcast: waits for the code (Hashio lags receipts), compares runtime bytes with the artifact, writes <code>deployments/296-agent/&lt;label&gt;.json</code>, adds the contract and its Hedera tx id to <code>testnet/proof.json</code>, verifies on Sourcify</td></tr>
+</tbody></table></div>
+<p><strong>Verification</strong> uses Sourcify's v2 API (<code>llms-full.txt:75330</code>), which HashScan reads (<code>:2864</code>). The local forge 0.3.0 still calls the retired v1 <code>/verify</code> (404), so the lane builds forge's standard JSON input and submits it itself. The live suite is verified: Create3d, THOT_v1, Agency, ERC6551Registry, iNFTAccount <strong>exact match</strong>; iNFT_7857 <strong>match</strong> (runtime and creation bytecode match; Sourcify's recompile did not reproduce the metadata hash although every source hashes as the build recorded).</p>
+<p><strong>Tested:</strong> <code>test/run/agentdeploy.sh</code> 17/17 guards against live testnet with no signing and no balance change; a signed <code>--broadcast</code> rehearsed on an anvil fork of Hedera testnet (<code>AGENTDEPLOY_OUT</code> keeps its receipt out of the repo): <code>test/logs/2026-12-03/agentdeploy-fork-and-verify.log</code>.</p>
+<h2 id="who-signs">Who signs</h2>
+<div class="table"><table><thead><tr><th>Network</th><th>Signer</th></tr></thead><tbody>
+<tr><td>Hedera testnet</td><td>The agent's own key <code>agent-8004</code>, from an encrypted keystore (<code>keycreator/</code>). The oracle is a separate key, <code>0x0AC1E4f9…3cf1</code></td></tr>
+<tr><td>Hedera mainnet</td><td><strong>bankon.eth</strong> (<code>0x10f7…D169</code>), signed by the operator. The vanity addresses are <code>0x7857…5d88</code> (iNFT_7857), <code>0x8887…b888</code> (THOT_v1) and <code>0x77AE…9777</code> (Agency)</td></tr>
+</tbody></table></div>
+<h2 id="tested-so-far">Tested so far</h2>
+<div class="table"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+<tr><td>Create3d placed via Nick's proxy (anvil)</td><td>Canonical <code>0xa5A2…320A</code>, 305,124 gas</td></tr>
+<tr><td>Mainnet-shape deploy as bankon.eth (anvil, impersonated)</td><td>8/8 stages. Largest transaction 5.64M gas, under Hedera's 15M cap</td></tr>
+<tr><td>Testnet runbook on anvil <code>--chain-id 296</code></td><td>8/8. Roles handed to bankon.eth; deployer holds nothing</td></tr>
+<tr><td>iNFT4 unit tests, one file at a time</td><td>All passing so far</td></tr>
+<tr><td><strong>Live suite on Hedera testnet</strong> (2026-12-03)</td><td>6 contracts, 22 txs <code>SUCCESS</code>, 23.72 HBAR; all 6 source-verified on Sourcify (<a href="../docs/status/TESTNET_PROOF.html"><code>docs/status/TESTNET_PROOF.md</code></a>)</td></tr>
+<tr><td><code>agentdeploy.py</code> guards / fork broadcast</td><td>17/17; signed deploy on a fork, runtime matches the artifact</td></tr>
+</tbody></table></div>
+<h2 id="technology">Technology</h2>
+<p><a href="https://docs.hedera.com/hedera/core-concepts/smart-contracts" rel="noopener" target="_blank">Hedera Smart Contract Service</a> · <a href="https://docs.hedera.com/hedera/sdks-and-apis/sdks/consensus-service" rel="noopener" target="_blank">Consensus Service</a> · <a href="https://docs.hedera.com/hedera/sdks-and-apis/rest-api" rel="noopener" target="_blank">Mirror Node REST</a> · <a href="https://github.com/hiero-ledger/hiero-json-rpc-relay" rel="noopener" target="_blank">Hashio JSON-RPC relay</a> · <a href="https://hashscan.io" rel="noopener" target="_blank">HashScan</a> · <a href="https://github.com/hashgraph/hedera-agent-kit-js" rel="noopener" target="_blank">Hedera Agent Kit</a> · <a href="https://github.com/hiero-ledger" rel="noopener" target="_blank">Hiero SDK</a> · <a href="https://github.com/x402-foundation/x402" rel="noopener" target="_blank">x402</a> (<code>@x402/hedera</code>) · <a href="https://blocky402.com" rel="noopener" target="_blank">Blocky402</a> · <a href="https://github.com/blockydevs/hedera-agent-kit-saucer-swap-plugin" rel="noopener" target="_blank">SaucerSwap plugin</a> · <a href="https://getfoundry.sh" rel="noopener" target="_blank">Foundry</a> · <a href="https://sourcify.dev" rel="noopener" target="_blank">Sourcify</a></p>
+<h2 id="hedera-facts-this-design-depends-on">Hedera facts this design depends on</h2>
+<p>Each one is sourced in <a href="../docs/reference/HEDERA_DEPLOY.html">docs/reference/HEDERA_DEPLOY.md</a> and <a href="../docs/project/ARCHITECTURE.html">docs/project/ARCHITECTURE.md</a>.</p>
+<ul>
+<li><code>msg.value</code> is in <strong>tinybars</strong> (1 HBAR = 10^8); the JSON-RPC relay uses weibars (1 tinybar = 10^10 weibar).
+</li>
+<li>A native HBAR transfer to a contract credits its balance without running <code>receive()</code>.
+</li>
+<li>Use ECDSA keys. Contract creation is capped near 24 KB; the gas limit is 15M per transaction.
+</li>
+<li>Nick's CREATE2 factory is present on 295 and 296, so Create3d addresses match other EVM chains.
+</li></ul>
+<h2 id="prior-hedera-work-continuity">Prior Hedera work (Continuity)</h2>
+<p><code>BankonPAIHedera.sol</code> (HTS via HIP-719) and the CCIP drawbridge between Base Sepolia and Hedera testnet predate the event. They live in the operator's DeltaVerse repository and are not imported here. (A different bridge, the LayerZero DrawbridgeV2, was imported and is live on Hedera testnet: <a href="../bridge/drawbridge/IMPORT.html">bridge/drawbridge/IMPORT.md</a>.) What is new for this event is listed in <a href="../PREEXISTING.html">PREEXISTING.md</a>.</p>
+<h2 id="requirement-checklist">Requirement checklist</h2>
+<ul>
+<li class="task open"><span class="box" aria-hidden="true"></span>Agent account earns at least one payment from a third party (the builder's own wallets don't count)
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span>Agent pays for at least one of its own inputs
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span>Revenue and cost ledger for the demo period, on HashScan and HCS
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span>AI decides and executes at least one DeFi action, with decision logic in this README
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span>Video of 5 minutes or less showing earn, spend and the DeFi decision
+</li></ul>
+<h2 id="logo">Logo</h2>
+<p>The Hedera™ logo above is the official primary logo, copied unaltered from <a href="https://brand.hedera.com/" rel="noopener" target="_blank">brand.hedera.com</a> (<code>brand/</code>). It is used under Hedera's brand guidelines to show that this contribution runs on Hedera. It does not imply endorsement. See <a href="../docs/project/BRANDING.html">BRANDING.md</a>.</p>
+<h2 id="agent-8004-mints-its-own-inft-hederaagentmintpy">agent-8004 mints its own iNFT: <code>hedera/agentmint.py</code></h2>
+<pre><code class=language-sh>python3 -I hedera/agentmint.py status
+python3 -I hedera/agentmint.py mint               # dry run: spec, fee quote, eth_call simulation, gas, limits
+python3 -I hedera/agentmint.py mint --broadcast   # needs the operator&#x27;s OK
+python3 -I hedera/agentmint.py bind --broadcast   # after the ERC-8004 agentId exists; one-shot</code></pre>
+<p><code>Agency.createAgency</code> (<code>contracts/inft4/src/Agency.sol:166</code>) has no role check, and Agency holds MINTER_ROLE, so the agent mints with its own key. It pays the φ fee: 3,236,066 tinybar at today's gas price, sent to bankon.eth, with any overpayment refunded. No bankon.eth signature is needed.</p>
+<ul>
+<li><strong>The token is OPEN.</strong> Nothing is sealed, and the contract refuses a fabricated key hash.
+</li>
+<li><strong>contentRoot</strong> is the keccak of <code>agent/registration/agent-8004.json</code>, the same file the IdentityRegistry holds.
+</li>
+<li><strong>Steps after the mint:</strong> <code>releaseAgent</code> delivers the token to the agent. <code>ERC6551Registry.createAccount</code> opens the TBA. Then comes <code>bindAgentId</code>.
+</li>
+<li><strong>Guards:</strong> the limits and the 296-only check come from <code>agentdeploy.json</code> and <code>agentdeploy.py</code>. The tool refuses a second mint.
+</li>
+<li><strong>Records:</strong> the receipt goes to <code>hedera/deployments/296-agent-inft.json</code>, and each tx and the TBA go into <code>testnet/proof.json</code>.
+</li>
+<li><strong>Dry run:</strong> <code>test/logs/2026-12-03/agentmint-dryrun.log</code>.
+</li>
+<li><strong>Fork rehearsal:</strong> <code>test/run/agentmint-fork.sh</code> runs with <code>AGENTMINT_FORK=1</code>, against a local RPC only. The agent is impersonated, so no key is loaded and no chain-296 transaction is signed. Anvil has no tinybar conversion, so fees are in wei there. Result 15/15, in <code>agentmint-fork.log</code>.
+</li></ul>
+<nav class="pager" aria-label="Previous and next"><a href="../ens/agents/agent-8004.context.html"><small>Previous</small>agent-8004&#x27;s context record</a><a href="../docs/reference/HEDERA_DEPLOY.html"><small>Next</small>Hedera deployment</a></nav></main></div>
+<script src="../../ap-login.js"></script>
+</body>
+</html>

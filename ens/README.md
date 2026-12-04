@@ -15,7 +15,7 @@ Every agent gets a name that others can find, verify and pay, and every record i
 | The agent edits its own records | ENSv2 Enhanced Access Control | `PermissionedResolver.grantSetterRoles`, one resolver per agent |
 
 ## ENSv2 facts this design depends on
-Verified against the deployed Sepolia bytecode and the `deploy/mainnet-v2-20261002` branch of [ensdomains/contracts-v2](https://github.com/ensdomains/contracts-v2). Full details and file:line citations are in **[PLAN.md](PLAN.md)**; see also [docs/REFERENCES.md](../docs/REFERENCES.md).
+Verified against the deployed Sepolia bytecode and the `deploy/mainnet-v2-20261002` branch of [ensdomains/contracts-v2](https://github.com/ensdomains/contracts-v2). Full details and file:line citations are in **[PLAN.md](PLAN.md)**; see also [docs/reference/REFERENCES.md](../docs/reference/REFERENCES.md).
 - **Resolution:** Sepolia resolves through ENSv2. Every read goes through the Universal Resolver proxy `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe`, which forwards to ManagedUniversalResolverProxy and then UniversalResolverV2 `0x24e1…2d72`. The RootRegistry and the `.eth` registry are discovered from it on-chain.
 - **Registration:** ETHRegistrar `0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3` uses commit/reveal: wait 60 s, and register within 86400 s of the commit. Payment is an **ERC-20**, not ETH.
 - **Price and availability:** `agenticplace.eth` is available. One year costs **8.000021 MockUSDC** (base 8000021, premium 0), read on-chain 2026-12-02. MockUSDC can be minted by anyone on Sepolia.

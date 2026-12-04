@@ -8,7 +8,7 @@
 //   So signerd, as spender AND fee payer, moves HBAR from the owner to the agent itself (an approved transfer), in
 //   small amounts, when the keyless server sees the float run low. x402 payments are then made from the float as
 //   before, still under the per-payment and daily caps. The budget stays with the owner until it is needed, the
-//   network caps it at the allowance, and the owner revokes it from their own wallet (docs/AGENT_ACCOUNTS.md §4).
+//   network caps it at the allowance, and the owner revokes it from their own wallet (docs/project/AGENT_ACCOUNTS.md §4).
 //
 // signerd adds its own limits on top of the network's: per draw, per 24 h, and a ceiling on the float after a draw.
 // The transaction is inspected after signing, from its bytes: exactly two HBAR entries (owner -amount, approved;

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>operator_todo.md: what the OVERLORD (bankon.eth, the operator) must do · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from operator_todo.md; edit the source, not this file">
+<link rel="stylesheet" href="../ap.css">
+</head>
+<body>
+<script src="../ap-shell.js" data-root="../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="README.html">README</a><a href="PREEXISTING.html">Pre-existing work</a><a href="AI_ATTRIBUTION.html">AI attribution</a><a href="docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="agent/README.html">The agent runtime</a><a href="docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="docs/reference/X402.html">x402 on Base</a><a href="vault/AGENTICPLACE.html">The agent vault</a><a href="keycreator/README.html">keycreator</a><a href="markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="bridge/DESIGN.html">Bridge design</a><a href="../drawbridge/technical.html">Drawbridge technical reference</a><a href="bridge/drawbridge/deployments/README.html">Deployments</a><a href="bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="docs/status/TPS.html">The bridge under load</a><a href="bridge/SAUCERSWAP.html">SaucerSwap</a><a href="www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="bloxchain/DESIGN.html">The governed account</a><a href="bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="contracts/inft4/README.html">iNFT4, the contract suite</a><a href="contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="contracts/inft4/src/Agency.html">Agency</a><a href="contracts/inft4/src/Fee.html">Fee</a><a href="contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="ens/README.html">ENS</a><a href="ens/PLAN.html">ENS plan</a><a href="ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="hedera/README.html">Hedera</a><a href="docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="uniswap/README.html">Uniswap</a><a href="uniswap/hook/README.html">AgentHolderFeeHook</a><a href="FEEDBACK.html">Uniswap developer feedback</a><a href="docs/project/PRIZES.html">What each prize asks for</a></div></details><details open><summary>6. Operations</summary><div><a href="operator_todo.html" aria-current=page>The operator&#x27;s to-do</a><a href="../roadmap.html">Roadmap</a><a href="docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="test/README.html">Tests and logs</a><a href="contracts/inft4/test/README.html">iNFT4 tests</a><a href="contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="docs/reference/REFERENCES.html">References</a><a href="docs/reference/X402_MAP.html">x402 URL map</a><a href="docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="bridge/drawbridge/IMPORT.html">Import record</a><a href="bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="contracts/inft4/script/DeployOps.html">DeployOps</a><a href="contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="docs/project/plan.html">The original plan</a><a href="tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>operator_todo.md: what the OVERLORD (bankon.eth, the operator) must do</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/operator_todo.md" rel="noopener" target="_blank"><code>operator_todo.md</code></a></p><p class="muted">On this page: <a href="#a-hedera-identity-today-agent-8004s-own-key--4-hbar">A. Hedera identity (today, agent-8004's own key, ≈ 4 HBAR)</a> · <a href="#b-funding-faucets-you-in-a-browser">B. Funding (faucets: you, in a browser)</a> · <a href="#c-ens-on-sepolia">C. ENS on Sepolia</a> · <a href="#d-hosting-and-revenue-hedera-prize-third-party-revenue-is-required">D. Hosting and revenue (Hedera prize: third-party revenue is required)</a> · <a href="#e-uniswap-v4-hook-no-longer-needs-b2">E. Uniswap v4 hook (no longer needs B2)</a> · <a href="#f-bridge-hbarpai-and-the-defi-action-needs-b2-b3">F. Bridge, hbarPAI and the DeFi action (needs B2, B3)</a> · <a href="#g-web-uploads-ok-each-hostinger-shared-hosting">G. Web uploads (OK each, Hostinger shared hosting)</a> · <a href="#h-mainnet-bonus-only-if-af-finish-by-dec-5-night">H. Mainnet bonus (only if A–F finish by Dec 5 night)</a> · <a href="#h3-bloxchain-governed-account-particlecs-bloxchaindesignmdbloxchaindesignmd">H3. Bloxchain governed account (ParticleCS), bloxchain/DESIGN.md</a> · <a href="#h2-new-since-2026-12-03-pick-the-third-partner-uniswap-or-particlecs">H2. New since 2026-12-03: pick the third partner (Uniswap or ParticleCS)</a> · <a href="#i-submission-you">I. Submission (you)</a></p>
+<p>Updated 2026-12-04. <strong>Deadline: Sun Dec 6 2026, 12:00 EST = 17:00 UTC</strong> (the ROADMAP plans to submit by 16:00 UTC to keep a margin). Steps are listed in critical-path order. Each one says <strong>who</strong> acts, the <strong>exact command</strong> or link, what it <strong>costs</strong>, and what it <strong>unlocks</strong>. Claude records each result afterwards: <code>testnet/proof.json</code>, then <code>python3 docs/review/testnet_proof.py</code>, then the docs.</p>
+<p><strong>Rules that stay in force</strong></p>
+<ul>
+<li>Claude never holds the bankon.eth key. Every bankon.eth signature is yours.
+</li>
+<li>Each mainnet tx, upload, VPS change or outward post needs its own OK. One OK never covers a batch.
+</li>
+<li>Never paste a key, password or mnemonic into the chat or onto a command line. The vault supplies them (<code>vault/agentvault.py</code>).
+</li>
+<li>Two ways to run anything marked <strong>OK</strong>:
+<ul>
+<li><strong>Ask Claude.</strong> Your message must name the action, for example "register agent-8004 in ERC-8004". A bare "proceed" is refused.
+</li>
+<li><strong>Run it yourself.</strong> Type it with <code>!</code> in front, so the output lands in the session.
+</li></ul>
+</li>
+<li>Every <code>node --import tsx</code> command runs <strong>from <code>agent/</code></strong>. tsx doesn't resolve from the repo root.
+</li></ul>
+<p>Key addresses</p>
+<div class="table"><table><thead><tr><th>What</th><th>Value</th><th>Link</th></tr></thead><tbody>
+<tr><td>agent-8004 (Hedera)</td><td><code>0.0.11711769</code> = <code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code></td><td><a href="https://hashscan.io/testnet/account/0.0.11711769" rel="noopener" target="_blank">HashScan</a></td></tr>
+<tr><td>Ledger topic (HCS)</td><td><code>0.0.11711903</code></td><td><a href="https://hashscan.io/testnet/topic/0.0.11711903" rel="noopener" target="_blank">HashScan</a> · <a href="https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11711903/messages" rel="noopener" target="_blank">mirror</a></td></tr>
+<tr><td>bankon.eth (OVERLORD)</td><td><code>0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</code></td><td>holds every role on the testnet suite; <code>addr(bankon.eth)</code> on mainnet</td></tr>
+<tr><td>bankon.eth NameWrapper holder (mainnet)</td><td><code>0x54165AdA93FA752cfec95F3f3bAE2676D3752A99</code></td><td>signs every parent-side ENS step for bankon.eth (<a href="ens/PLAN.html">ens/PLAN.md §6a</a>)</td></tr>
+<tr><td>agent-8004's ERC-8004 identity</td><td><strong>agentId 222</strong></td><td><code>ownerOf(222)</code> = agent-8004</td></tr>
+<tr><td>agent-8004's iNFT / TBA</td><td>iNFT_7857 <strong>#1</strong> / <code>0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459</code></td><td><a href="https://hashscan.io/testnet/contract/0.0.11718625" rel="noopener" target="_blank">token</a> · bound to agentId 222</td></tr>
+<tr><td>Bloxchain relayer K (broadcaster)</td><td><code>blox-relayer</code> <code>0xB10cB75dF2287a56a2811F7fDB196e7860463F80</code></td><td>created 2026-12-03 on your OK; vault keystore, password sealed; funded 0.05 ETH, <a href="https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253" rel="noopener" target="_blank">tx 0xe529…7253</a></td></tr>
+<tr><td>iNFT_7857 / Agency</td><td><code>0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953</code> / <code>0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD</code></td><td><a href="https://hashscan.io/testnet/contract/0.0.11718625" rel="noopener" target="_blank">iNFT</a> · <a href="https://hashscan.io/testnet/contract/0.0.11718629" rel="noopener" target="_blank">Agency</a></td></tr>
+<tr><td>ERC-8004 IdentityRegistry (296)</td><td><code>0x8004A818BFB912233c491871b3d84c89A494BD9e</code></td><td><a href="https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e" rel="noopener" target="_blank">HashScan</a></td></tr>
+<tr><td>Everything on chain, checked live</td><td><a href="docs/status/TESTNET_PROOF.html">docs/status/TESTNET_PROOF.md</a></td><td><code>python3 docs/review/testnet_proof.py</code></td></tr>
+</tbody></table></div>
+<h2 id="a-hedera-identity-today-agent-8004s-own-key--4-hbar">A. Hedera identity (today, agent-8004's own key, ≈ 4 HBAR)</h2>
+<h3 id="a1--done-2026-12-03-agent-8004-registered-in-erc-8004-as-agentid-222">A1. ✅ DONE 2026-12-03: agent-8004 registered in ERC-8004 as <strong>agentId 222</strong></h3>
+<ul>
+<li>Register tx <a href="https://hashscan.io/testnet/transaction/1796334686.228861012" rel="noopener" target="_blank"><code>0x33a6…8b5b</code></a>; <code>setAgentURI</code> tx <code>0x092d…de2d</code>. Total 2.62 HBAR.
+</li>
+<li><code>ownerOf(222)</code> and <code>getAgentWallet(222)</code> both return agent-8004.
+</li>
+<li>Log: <code>test/logs/2026-12-03/erc8004-register-send.log</code>.
+</li></ul>
+<p>What was run, for the record:</p>
+<ul>
+<li><strong>Who:</strong> Claude on your explicit OK ("register agent-8004 in ERC-8004"), or you.
+</li>
+<li><strong>Dry run already passes:</strong> <code>test/logs/2026-12-03/erc8004-register-dryrun.log</code>. The file is 1,537 bytes; the transaction needs 1,435,811 gas.
+</li>
+<li><strong>Commands:</strong><pre><code class=language-sh>cd agent &amp;&amp; AGENT_ACCOUNT_ID=0.0.11711769 ../vault/.venv/bin/python ../vault/agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts &amp;
+cd agent &amp;&amp; node --import tsx src/tools/erc8004-register.ts --send</code></pre>
+</li>
+<li><strong>Unlocks:</strong>
+<ul>
+<li>the <code>agentId</code>, written to <code>hedera/deployments/296-erc8004.json</code>;
+</li>
+<li><code>bindAgentId</code> (A2);
+</li>
+<li>the ENSIP-25 record (C3);
+</li>
+<li><code>markets/config.json</code>.
+</li></ul>
+</li>
+<li><strong>Web view:</strong> <a href="../register.html">www/register.html</a>, live status and file preview. It deliberately has no send button for agent-8004.
+</li>
+<li><strong>OVERLORD view:</strong> <a href="contracts/inft4/OVERLORD_HANDOFF.html#hedera-testnet-296-handed-off-and-agent-8004s-registration-agenticplace-2026-12-03">OVERLORD_HANDOFF.md → Hedera testnet</a>. bankon.eth signs nothing for A1 or A2; its part is the OK.
+</li></ul>
+<h3 id="a2--done-2026-12-03-inft_7857-1-owned-by-agent-8004-tba-0x023e0cab9a34afec3e43569dbd31fc6d18231459-bound-to-agentid-222">A2. ✅ DONE 2026-12-03: iNFT_7857 <strong>#1</strong> owned by agent-8004, TBA <code>0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459</code>, bound to agentId 222</h3>
+<ul>
+<li>createAgency <a href="https://hashscan.io/testnet/transaction/1796336058.947506706" rel="noopener" target="_blank"><code>0x26a3…1fc1</code></a>, then releaseAgent, createAccount and bindAgentId.
+</li>
+<li>Cost: 1.68 HBAR in fees, plus the φ fee of 0.0324 HBAR to bankon.eth (0.0.11711689). The other half of what was sent came back as the refund.
+</li>
+<li>Log: <code>test/logs/2026-12-03/agentmint-broadcast.log</code>.
+</li></ul>
+<p>What was run, for the record:</p>
+<ul>
+<li><strong>Who:</strong> Claude on your OK ("mint agent-8004's iNFT"), or you.
+</li>
+<li><strong>No bankon.eth signature is needed.</strong> <code>Agency.createAgency</code> has no role check (<code>contracts/inft4/src/Agency.sol:166</code>). Agency holds MINTER_ROLE. The φ fee of 3,236,066 tinybar goes to bankon.eth.
+</li>
+<li><strong>Dry run already passes:</strong> it simulates agency #1 and token #1, at 810,945 gas. See <code>test/logs/2026-12-03/agentmint-dryrun.log</code>.
+</li>
+<li><strong>Fork rehearsal passes 15/15:</strong> the whole broadcast ran on a fork of 296 with the agent impersonated. The TBA lands at <code>0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459</code>. See <code>test/logs/2026-12-03/agentmint-fork.log</code>.
+</li>
+<li><strong>Commands:</strong><pre><code class=language-sh>python3 -I hedera/agentmint.py status
+python3 -I hedera/agentmint.py mint --broadcast   # createAgency → releaseAgent → ERC6551 createAccount (→ bindAgentId if A1 is done)
+python3 -I hedera/agentmint.py bind --broadcast   # only if A1 happened after A2. One-shot: the binding can never be changed</code></pre>
+</li>
+<li><strong>Unlocks:</strong>
+<ul>
+<li>the tokenId and TBA in <code>markets/config.json</code> and <code>ens/agents/agent-8004.json</code>;
+</li>
+<li>the ENSIP-28 TBA consent (C4).
+</li></ul>
+</li></ul>
+<h3 id="a3-optional-the-owners-hbar-allowance-to-the-agent-the-owner-held-budget">A3. Optional: the owner's HBAR allowance to the agent (the "owner-held budget")</h3>
+<ul>
+<li><strong>Who:</strong> you, from the owner's wallet. Owner keys are never Claude's.
+</li>
+<li><strong>Command:</strong><pre><code class=language-sh>hcli hbar allowance --amount 200 --spender 0.0.11711769 --owner &lt;owner&gt; --key-manager local_encrypted</code></pre>
+</li>
+<li><strong>Then:</strong> tell Claude the owner id. Claude sets <code>policy.allowance.owner</code> and does a live draw with a <code>fund</code> ledger line.
+</li></ul>
+<h2 id="b-funding-faucets-you-in-a-browser">B. Funding (faucets: you, in a browser)</h2>
+<div class="table"><table><thead><tr><th>#</th><th>What</th><th>To</th><th>Link</th><th>Unlocks</th></tr></thead><tbody>
+<tr><td>B1</td><td>✅ <strong>done</strong>: 1 ETH from bankon.eth, <a href="https://sepolia.etherscan.io/tx/0x0f13b8ad09b680629f7dcb699fc1ba10d5317c7dab341cc7d9690c8c49fddb6d" rel="noopener" target="_blank">tx 0x0f13…db6d</a> · Sepolia ETH (≈ 0.05)</td><td>agent-8004 <code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code></td><td><a href="https://ethglobal.com/faucet" rel="noopener" target="_blank">ethglobal.com/faucet</a></td><td>ENS (C)</td></tr>
+<tr><td>B2</td><td>✅ <strong>done 2026-12-04</strong>: 0.40 ETH on Base Sepolia from you; your 10 Sepolia USDC moved to Base Sepolia by Circle CCTP (9.999 USDC, <code>test/logs/2026-12-04/cctp-usdc-sepolia-to-base.log</code>) · Base Sepolia ETH + Circle testnet USDC</td><td><code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code>, and a second test account for the self-test buy</td><td><a href="https://ethglobal.com/faucet" rel="noopener" target="_blank">ethglobal.com/faucet</a> · <a href="https://faucet.circle.com" rel="noopener" target="_blank">faucet.circle.com</a></td><td>Base USDC rail self-test, bridge, hook</td></tr>
+<tr><td>B3</td><td>0G Galileo gas</td><td><code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code></td><td>0G testnet faucet (check the 0G docs)</td><td>bridge branch (E)</td></tr>
+<tr><td>B4</td><td>More testnet HBAR if it drops below ~400</td><td><code>0.0.11711769</code></td><td><a href="https://portal.hedera.com/faucet" rel="noopener" target="_blank">portal.hedera.com/faucet</a> · <a href="https://docs.hedera.com/learn/getting-started/testnet-faucet" rel="noopener" target="_blank">docs</a></td><td>hbarPAI + SaucerSwap pool (~350 HBAR planned)</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Balance now:</strong> 974.83 HBAR. That covers A, D and F.
+</li>
+<li><strong>Second testnet account</strong> (for the self-test buy, roadmap 2.1): creating it needs your OK, or create it yourself at <a href="https://portal.hedera.com/register" rel="noopener" target="_blank">portal.hedera.com</a>.
+</li></ul>
+<h2 id="c-ens-on-sepolia">C. ENS on Sepolia</h2>
+<p>✅ <strong>C1 DONE 2026-12-03:</strong> agenticplace.eth is registered to agent-8004 until 2027-12-03 (register tx <a href="https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd" rel="noopener" target="_blank"><code>0x9503…b4dd</code></a>; all 7 txs are verified in TESTNET_PROOF.md). ✅ <strong>C2 DONE 2026-12-03:</strong> <strong>agent-8004.agenticplace.eth</strong> resolves. Its 10 records are verified, and it is linked both ways with ERC-8004 agentId 222 (resolver tx <a href="https://sepolia.etherscan.io/tx/0x7377875d6e053a11e0f731bcc0b68b2d1e654ec22df228e2206203962471d857" rel="noopener" target="_blank"><code>0x7377…d857</code></a>). <strong>Left:</strong> C4, the TBA consent plus a <code>records</code> update; then the spawn/prune demo.</p>
+<ul>
+<li><strong>Operator on Sepolia:</strong> agent-8004 (testnet: its own key).
+</li>
+<li><strong>Cost:</strong> registration is 8.000021 MockUSDC, which the tool mints, plus gas.
+</li>
+<li><strong>Docs:</strong> <a href="ens/PLAN.html">ens/PLAN.md</a> · <a href="ens/README.html">ens/README.md</a>.
+</li>
+<li><strong>Simulations pass:</strong> <code>test/logs/2026-12-03/ens-sepolia-simulate.log</code>.
+</li></ul>
+<pre><code class=language-sh>export RPC=https://ethereum-sepolia-rpc.publicnode.com NAME=agenticplace.eth AGENT=agent-8004
+S=0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; PW=$(mktemp); chmod 600 $PW
+vault/.venv/bin/python vault/agentvault.py password-to --agent agent-8004 --out $PW
+# C1  (OK) register agenticplace.eth: resolver, UserRegistry, commit, 60 s wait, register, setParent
+ens/scripts/agentens.sh parent --mint-mock --broadcast --keystore bankon-vault/keystore/agent-8004 --password-file $PW --sender $S
+# C2  ✅ DONE 2026-12-03: agent-8004.agenticplace.eth, its own resolver with 10 records, the subname, delegation (verified)
+ens/scripts/agentens.sh agent --broadcast --keystore bankon-vault/keystore/agent-8004 --password-file $PW --sender $S
+shred -u $PW
+# C5  read every record back (Claude can run this, read-only)
+ens/scripts/agentens.sh verify</code></pre>
+<ul>
+<li><strong>C3:</strong> after A1, Claude writes the agentId into <code>ens/agents/agent-8004.json</code>. Then you OK <code>agentens.sh records --broadcast …</code> (same flags as C2).
+</li>
+<li><strong>C4 ✅ DONE 2026-12-03:</strong> the TBA consent was signed by agent-8004, the iNFT holder. It is valid through the TBA's ERC-1271 on 296; a wrong signature is refused. <code>records</code> wrote 11 records <a href="https://sepolia.etherscan.io/tx/0x486f53c3de91cb5fa7abc13a22e38a8a7fe763678a738e51c5b0c27a37978d11" rel="noopener" target="_blank"><code>0x486f…8d11</code></a>.
+</li>
+<li><strong>Demo for the video:</strong> spawn and prune <code>agent-2</code> (<code>agentens.sh agent</code> then <code>prune</code>), each with an OK.
+</li></ul>
+<h2 id="d-hosting-and-revenue-hedera-prize-third-party-revenue-is-required">D. Hosting and revenue (Hedera prize: third-party revenue is required)</h2>
+<div class="table"><table><thead><tr><th>#</th><th>Who</th><th>Step</th><th>Link / command</th></tr></thead><tbody>
+<tr><td>D1</td><td><strong>you decide, then OK</strong></td><td>Host the agent: A) VPS <code>168.231.126.58</code> under systemd + TLS, or B) a tunnel for the demo. Public host planned: <code>https://agents.agenticplace.pythai.net</code> (already in the ERC-8004 file and ENS records)</td><td>Proof: <code>curl -i https://agents.agenticplace.pythai.net/signal</code> returns <code>402</code> with <code>payment-required</code>. Local proof today: <code>test/run/agent-server-live.sh</code> 8/8</td></tr>
+<tr><td>D2</td><td>you (DNS)</td><td>Point <code>agents.agenticplace.pythai.net</code> at the host</td><td>Hostinger DNS (hPanel)</td></tr>
+<tr><td>D3</td><td><strong>OK</strong></td><td>Move signerd and the vault to the host; the key stays in the vault</td><td>roadmap 2.1</td></tr>
+<tr><td>D4</td><td><strong>you</strong></td><td>Post <a href="docs/project/ANNOUNCEMENT.html">docs/project/ANNOUNCEMENT.md</a> in the ETHGlobal Discord, the partner channels and the agent directory</td><td>Claude fills in the live URL first</td></tr>
+<tr><td>D5</td><td><strong>OK</strong> each</td><td>Buy from ≥ 2 other teams' x402 agents: <code>curl -X POST 127.0.0.1:8403/buy -d &#x27;{&quot;url&quot;:&quot;&lt;their endpoint&gt;&quot;}&#x27;</code> (within the caps)</td><td>spend lines on HCS</td></tr>
+<tr><td>D6</td><td>Claude</td><td>Track inbound payments from accounts that aren't ours (aim 3+)</td><td>ledger topic</td></tr>
+</tbody></table></div>
+<h2 id="e-uniswap-v4-hook-no-longer-needs-b2">E. Uniswap v4 hook (no longer needs B2)</h2>
+<ol>
+<li><strong>Decide</strong> the hook chain. Both funded options are rehearsed, 12/12 each (<code>test/run/hook-fork.sh</code>, logs <code>test/logs/2026-12-03/hook-fork.log</code> and <code>hook-fork-unichain.log</code>). The whole path cost about 0.000006 ETH of gas on the fork.
+<ul>
+<li><strong>Unichain Sepolia</strong> is Uniswap's own chain. ✅ Funded 2026-12-03: 0.0666 ETH from bankon.eth to agent-8004, <a href="https://unichain-sepolia.blockscout.com/tx/0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f" rel="noopener" target="_blank">tx 0xb640…817f</a>, verified in TESTNET_PROOF.md.
+</li>
+<li><strong>Sepolia:</strong> agent-8004 holds ~1 ETH there, and its ENS names live there.
+</li>
+<li>Base Sepolia (needs B2) also works.
+</li></ul>
+</li>
+<li><strong>Decide:</strong> deploy THOT there through Create3d, or use an honestly labelled stand-in ERC-20.
+</li>
+<li><strong>OK</strong> each of these:
+<ul>
+<li>deploy THOT or the stand-in;
+</li>
+<li>mine the salt (low bits <code>0x1080</code>), then deploy <code>AgentHolderFeeHook</code> and <code>HolderSwapRouter</code> (<code>uniswap/hook/script/DeployAgentHolderFeeHook.s.sol</code>);
+</li>
+<li>initialise a dynamic-fee pool and add liquidity;
+</li>
+<li>make two swaps, one holder and one non-holder.
+</li>
+<li>Commands: <code>uniswap/hook/script/PoolAndSwap.s.sol</code> (<code>CreatePool</code>, then <code>Swap</code> twice). On the fork, the fee charged was 1618 pips for the non-holder and 618 for the holder, read from the PoolManager's <code>Swap</code> event.
+</li></ul>
+</li>
+<li><strong>You:</strong> submit <a href="https://developers.uniswap.org/hackathon-feedback" rel="noopener" target="_blank">developers.uniswap.org/hackathon-feedback</a> with the link to <a href="FEEDBACK.html">FEEDBACK.md</a>, after Claude marks it final.
+</li></ol>
+<h2 id="f-bridge-hbarpai-and-the-defi-action-needs-b2-b3">F. Bridge, hbarPAI and the DeFi action (needs B2, B3)</h2>
+<ol>
+<li><strong>Decide:</strong> pin <code>RoyalT.CROWN</code>. It is currently the <code>0x…dEaD</code> placeholder, and it must be set before any mainnet step. agent-8004 deploys (the predicted addresses assume it).
+<ul>
+<li>✅ <strong>Owner decided (2026-12-04): the HITL governed account.</strong> On Base Sepolia it is <code>0x2B18…cBa2</code>, the same address as on Sepolia (Bloxchain's factory is there; mint 16.16M gas, fits Base's 16.78M cap). The deploy configures everything, then hands over (<code>BRIDGE_OWNER</code>). Rehearsed on a fork: <code>test/logs/2026-12-04/drawbridge-hitl-owner-fork.log</code>, FINDINGS 28.
+</li>
+<li>✅ <strong>Decided (2026-12-04): guardian = bankon.eth on every chain; Hedera owner = bankon.eth</strong> (<code>0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</code>).
+<ul>
+<li>Base Sepolia: <code>BRIDGE_OWNER=0x2B18…cBa2 BRIDGE_GUARDIAN=0x10f7…D169</code>.
+</li>
+<li>Hedera testnet: <code>BRIDGE_OWNER=0x10f7…D169 BRIDGE_OWNER_IS_EOA=1 BRIDGE_GUARDIAN=0x10f7…D169</code>. To act there, bankon.eth's key signs on Hedera testnet (MetaMask with chain 296); its Hedera account is created by the first HBAR sent to that address.
+</li></ul>
+</li>
+<li>✅ <strong>Base governed account minted 2026-12-04</strong> (your "OK, mint the Base governed account"): <a href="https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad" rel="noopener" target="_blank">tx 0xfe0e…9dad</a>, <code>0x2B18…cBa2</code>, owner agent-8004 for now, recovery bankon.eth.
+</li>
+<li><strong>Handoff, OK each</strong> (<a href="../drawbridge/technical.html#13-governance-the-hitl-governed-account-and-the-handoff">TECHNICAL.md §13</a>; the page's <em>Governance and handoff</em> panel ticks each from chain):
+<ol start="2">
+<li>✅ fund relayer K on Base Sepolia: done 2026-12-04, 0.01 ETH, <a href="https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c" rel="noopener" target="_blank">tx 0x9066…464c</a>;
+</li>
+<li>guard batch: whitelist the Drawbridge's seven owner functions ("OK, Base guard batch");
+</li>
+<li>role batch ("OK, Base role batch");
+</li>
+<li><code>DrawbridgeV2.transferOwnership(0x2B18…cBa2)</code> ("OK, hand the Base bridge to the governed account");
+</li>
+<li><strong>you sign</strong> from bankon.eth on Base Sepolia: to <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code>, data <code>0x538cdba8</code>, value 0 from any wallet on Base Sepolia (chain 84532), gas limit 2,000,000; <code>www/hitl.html</code> signs on Sepolia only for now;
+</li>
+<li>agent-8004 approves at once via K ("OK, approve the Base handover").
+</li></ol>
+</li></ul>
+</li>
+<li>✅ <strong>Done 2026-12-04</strong> (your "deploy the bridge"): Create3d bootstrapped on Base Sepolia; the bridge deployed on Base Sepolia (interim owner agent-8004, guardian bankon.eth) and Hedera testnet (owner and guardian bankon.eth; hbarPAI = HTS 0.0.11725983); Base ↔ Hedera lanes active; source verified (Sourcify 9/9, Blockscout 5/5). Record: <code>bridge/drawbridge/deployments/README.md</code>. Still open: 0G (Create3d + deploy), and handing Base ownership to the governed account once it is set up there.
+</li>
+<li>✅ <strong>Done 2026-12-04:</strong> one crossing each way, Base → Hedera and Hedera → Base, then redeemed to USDC; both closed (<code>test/logs/2026-12-04/drawbridge-live-crossings.log</code>). Open: 0G ↔ Hedera (message only). Both directions run from the Drawbridge page (<code>www/drawbridge/</code>, the From/To Bridge card). Proof is in <a href="https://testnet.layerzeroscan.com" rel="noopener" target="_blank">LayerZero Scan</a>.
+</li>
+<li><strong>OK</strong> each:
+<ul>
+<li>the hbarPAI/WHBAR SaucerSwap pool, <code>cd agent &amp;&amp; node --import tsx src/tools/pool-setup.ts</code> (dry run by default; ~215 HBAR, refunded if unused, plus ~65 HBAR liquidity);
+</li>
+<li>one real sweep, <code>cd agent &amp;&amp; node --import tsx src/tools/sweep.ts --execute</code>.
+</li></ul>
+</li>
+<li><strong>Docs:</strong> <a href="bridge/DESIGN.html">bridge/DESIGN.md</a> · <a href="bridge/SAUCERSWAP.html">bridge/SAUCERSWAP.md</a> · <a href="docs/reference/HEDERA_DEPLOY.html">docs/reference/HEDERA_DEPLOY.md</a>.
+</li></ol>
+<h2 id="g-web-uploads-ok-each-hostinger-shared-hosting">G. Web uploads (OK each, Hostinger shared hosting)</h2>
+<ul>
+<li><strong>Upload <code>/markets/</code></strong> once A1 and A2 have filled <code>markets/config.json</code>. See <a href="markets/README.html#upload-checklist-operator-approves-each-upload-nothing-here-uploads-by-itself">markets/README.md</a>.<pre><code class=language-sh>cd markets &amp;&amp; sha256sum index.html app.js style.css config.json | tee /tmp/markets.sha256
+cd ~/mindX/AgenticPlace &amp;&amp; python3 live-sync/tools/hpanel.py put agenticplace.pythai.net \
+  ~/agenticplace/markets/index.html markets/index.html ~/agenticplace/markets/app.js markets/app.js \
+  ~/agenticplace/markets/style.css markets/style.css ~/agenticplace/markets/config.json markets/config.json</code></pre> Then check each live URL's sha256 against <code>/tmp/markets.sha256</code>.
+</li>
+<li><strong><code>www/</code>:</strong> <code>faq.html</code>, <code>roadmap.html</code>, <code>register.html</code> and <code>register.js</code>, uploaded the same way to the site root (or <code>/agenticmarkets/</code>, your choice).
+</li></ul>
+<h2 id="h-mainnet-bonus-only-if-af-finish-by-dec-5-night">H. Mainnet bonus (only if A–F finish by Dec 5 night)</h2>
+<ul>
+<li><strong>OK per tx:</strong> Hedera mainnet agent account, HCS topic, and the suite through Create3d.
+</li>
+<li><strong>bankon.eth subnames, and subname minting as a service</strong> (your decision, 2026-12-03). The full facts and steps are in <a href="ens/PLAN.html">ens/PLAN.md §6a</a>. Each step below is signed by the holder wallet <strong><code>0x54165AdA…2A99</code></strong>, not <code>0x10f7…</code>, and each is its own OK:
+<ol>
+<li><strong>Choose the mode.</strong> <em>Managed</em> uses fuses 0: you can revoke, and no lock is needed. <em>Soulbound</em> is the registrar default and needs step 2.
+</li>
+<li><strong>Soulbound only:</strong> lock bankon.eth with <code>NameWrapper.setFuses(namehash(&quot;bankon.eth&quot;), 1)</code>, which burns <code>CANNOT_UNWRAP</code>. <strong>This is one-way.</strong> The name is then lost at expiry plus grace if it isn't renewed.
+</li>
+<li><strong>Renew bankon.eth.</strong> Registration ends around 2027-01-20, and a subname can't outlive its parent.
+</li>
+<li><strong>Deploy</strong> <code>BankonSubnameRegistrar</code> and its resolver, oracle, gate and router (<code>~/mindX/openagents/bankoneth/contracts/</code>). Claude rehearses this on a mainnet fork first.
+</li>
+<li><strong>Authorise the registrar:</strong> <code>NameWrapper.setApprovalForAll(&lt;registrar&gt;, true)</code> from <code>0x5416…2A99</code>.
+</li>
+<li><strong>Mint <code>agent-8004.bankon.eth</code></strong> (<code>registerAgentSubname</code>). Then <code>setAgentURI</code> on agentId 222 to add it.
+</li>
+<li><strong>The service:</strong> <code>BankonDomainHosting.enroll(...)</code> for each external owner's Locked name. The owner gets <code>ownerShareBps</code> of each sale.
+</li></ol>
+</li>
+<li><strong>ENSv2:</strong> the prize is judged on ENSv2, and bankon.eth on mainnet is a NameWrapper (v1) name. The ENSv2 existing-name path isn't written yet (ens/PLAN.md §6). The Sepolia name stays the ENSv2 demo.
+</li></ul>
+<h2 id="h3-bloxchain-governed-account-particlecs-bloxchaindesignmdbloxchaindesignmd">H3. Bloxchain governed account (ParticleCS), <a href="bloxchain/DESIGN.html">bloxchain/DESIGN.md</a></h2>
+<ul>
+<li>✅ <strong>Done 2026-12-03:</strong>
+<ul>
+<li>relayer key K <code>blox-relayer</code> <code>0xB10c…3F80</code> created;
+</li>
+<li>resolver key name <code>agent-status</code> chosen.
+</li></ul>
+</li>
+<li><strong>Rehearsal:</strong> done, 61/61 on an anvil fork of Sepolia; steps 7–8 rehearsed again 2026-12-03 (<code>test/logs/2026-12-03/bloxchain-handover-fork.log</code>).
+</li>
+<li>✅ <strong>Confirmed 2026-12-03:</strong> you sign plain Sepolia transactions from bankon.eth <code>0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</code>. ✅ <strong>K funded</strong>, <a href="https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253" rel="noopener" target="_blank">tx 0xe529…7253</a>. You sign three of them:
+<ul>
+<li>step 7, <code>transferOwnershipRequest()</code> on the account;
+</li>
+<li>demo 3, <code>cancelTimeLockExecution(S1)</code>;
+</li>
+<li>demo 3, <code>approveTimeLockExecution(S2)</code>, after 24 h.
+</li></ul>
+</li>
+<li><strong>Your console:</strong> <code>www/hitl.html</code>, with these steps:
+<ol>
+<li>connect bankon.eth;
+</li>
+<li>sign in, which is free;
+</li>
+<li>use the handover request, Cancel and Approve buttons. For WalletConnect it needs a free Reown project ID in <code>www/hitl.config.json</code> (<code>{&quot;walletConnectProjectId&quot;: &quot;…&quot;}</code>). It's public, and creating the Reown account is up to you. Browser wallets work without it.
+</li></ol>
+</li>
+<li><strong>Sign-in and recognition:</strong> <code>www/index.html</code>, <code>registry.html</code>, <code>drawbridge.html</code> and <code>hitl.html</code> share one Sign in button (login333). It recognises bankon.eth from ENS for both your wallets: <code>0x5416…</code> owns the name, and <code>0x10f7…</code> has it as its primary name.
+<ul>
+<li><strong>To go live:</strong>
+<ol>
+<li><strong>pick the host for login333.</strong> It runs on the agent server, or on its own as <code>npx tsx src/login-server.ts</code>; set <code>LOGIN333_DOMAIN</code> and <code>LOGIN333_SECRET</code>;
+</li>
+<li><strong>OK an upload</strong> of <code>www/</code> to <code>public_html/marketspace/</code>, and <strong>not</strong> to the site root, where the live <code>/register</code> is a different page;
+</li>
+<li>on the pages, set <code>&lt;meta name=&quot;login333&quot;&gt;</code> to the host from step 1.
+</li></ol>
+</li></ul>
+</li>
+<li><strong>Then OK each real transaction in turn:</strong>
+<ol>
+<li>✅ fund K, 0.05 ETH from agent-8004 (done);
+</li>
+<li>✅ mint (done, <a href="https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a" rel="noopener" target="_blank">tx 0x75f7…709a</a>, account <code>0x2B18…cBa2</code>);
+</li>
+<li>✅ fund the account (done, <a href="https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5" rel="noopener" target="_blank">tx 0x66d4…7aa5</a>);
+</li>
+<li>✅ guard batch (done, <a href="https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17" rel="noopener" target="_blank">tx 0xedd8…dd17</a>);
+</li>
+<li>✅ role batch (done, <a href="https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff" rel="noopener" target="_blank">tx 0xbf6e…3cff</a>);
+</li>
+<li>✅ grantSetterRoles, the resolver grant (done, <a href="https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86" rel="noopener" target="_blank">tx 0x770f…8f86</a>);
+</li>
+<li>⏳ <strong>you sign: the handover request</strong> from bankon.eth. Ready now:
+<ul>
+<li><strong>console, locally:</strong> start the two servers (<code>cd agent &amp;&amp; LOGIN333_DOMAIN=127.0.0.1:8090 LOGIN333_URI=http://127.0.0.1:8090 npx tsx src/login-server.ts</code>, and <code>cd www &amp;&amp; python3 -m http.server 8090 --bind 127.0.0.1</code>), open <strong><a href="http://127.0.0.1:8090/hitl.html**" rel="noopener" target="_blank">http://127.0.0.1:8090/hitl.html</strong></a> (127.0.0.1, not localhost), CONNECT as bankon.eth, sign the free message, then <strong>Request ownership handover</strong> in section 3 and confirm in the wallet;
+</li>
+<li><strong>or any wallet:</strong> Sepolia, to <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code>, data <code>0x538cdba8</code>, value 0, gas limit 2,000,000 (the rehearsal used 416,092);
+</li>
+<li><strong>or Foundry:</strong> <code>cast send 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 &quot;transferOwnershipRequest()&quot; --rpc-url https://ethereum-sepolia-rpc.publicnode.com --gas-limit 2000000 --ledger</code> (or your own <code>--keystore</code>);
+</li>
+<li>then tell Claude, who runs step 8 at once;
+</li></ul>
+</li>
+<li>the handover meta-approve: agent-8004 signs in the vault, K submits (<code>bloxchain/live-step8.ts</code>); bankon.eth becomes owner;
+</li>
+<li>demos 1, 2 and 2b;
+</li>
+<li>S1 and S2.
+</li></ol>
+</li></ul>
+<h3 id="h3-base-the-governed-drawbridge-on-base-sepolia-your-signature-is-next-step-6">H3-Base. The governed Drawbridge on Base Sepolia: your signature is next (step 6)</h3>
+<p>Steps 1–5 are done (2026-12-04): the account <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code> owns DrawbridgeV2 on Base Sepolia (and is its LayerZero delegate). Rehearsed on a fork first, 15/15.</p>
+<ul>
+<li><strong>Step 6 (you, bankon.eth):</strong> on <strong>Base Sepolia</strong> (chain 84532), send a transaction from bankon.eth <code>0x10f7…D169</code> <strong>to</strong> <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code>, value 0, <strong>data <code>0x538cdba8</code></strong> (<code>transferOwnershipRequest()</code>). Any wallet with a custom-data field works (<code>www/hitl.html</code> is Sepolia-only). Needs a little Base Sepolia ETH on bankon.eth.
+</li>
+<li><strong>Step 7 (Claude, after your step 6):</strong> agent-8004 meta-approves via relayer K at once; then you own the account and agent-8004 keeps only AGENT_ROLE.
+</li>
+<li><strong>Then:</strong> a governed request is already waiting, txId 9, <code>lowerLimits(0G lane, 0, 0)</code>, releasable 2026-12-05 12:19 UTC. Approve it from bankon.eth with <code>approveTimeLockExecution(9)</code> on the account (or cancel with <code>cancelTimeLockExecution(9)</code>). The Drawbridge page's <em>Governance and handoff</em> panel ticks each step from chain state.
+</li></ul>
+<h2 id="h2-new-since-2026-12-03-pick-the-third-partner-uniswap-or-particlecs">H2. New since 2026-12-03: pick the third partner (Uniswap or ParticleCS)</h2>
+<ul>
+<li><strong>The re-read:</strong> the prize page now lists <strong>six</strong> sections: Finalist, Hedera, Uniswap, ENS, Tachi, and <strong>ParticleCS (Bloxchain Protocol), new</strong>. The 3-partner cap is unchanged. Full analysis: <a href="docs/project/PRIZES.html#the-3-partner-decision-operator">docs/project/PRIZES.md</a>.
+</li>
+<li><strong>Hedera and ENS are in.</strong> Pick <strong>Uniswap</strong> (up to $3k open + $2k Continuity; the hook is built but not deployed, and Base Sepolia ETH is needed) or <strong>ParticleCS</strong> ($1,750; nothing built yet, but Sepolia ETH is already there and it fits the custody story).
+</li>
+<li><strong>For ParticleCS:</strong>
+<ul>
+<li>OK the install of <code>@bloxchain/sdk</code> 2.0.2;
+</li>
+<li>then OK each transaction: the account mint, the policy, the allowed action and the rejected action;
+</li>
+<li>then you submit the <a href="https://forms.gle/DKkTisEkeEeh7nay7" rel="noopener" target="_blank">Bloxchain Builder Feedback Form</a>.
+</li></ul>
+</li>
+<li><strong>Tachi:</strong> skip. Gas is paid in sats from a TAURUS vault, there's a 1M gas cap per tx, and no ERC-8004 registry or CREATE2 factory is stated.
+</li></ul>
+<h2 id="i-submission-you">I. Submission (you)</h2>
+<ol>
+<li><strong>Record the video in your own voice.</strong> No text-to-speech. Length 2–4 min (Hedera allows ≤ 5). Script: <a href="docs/project/VIDEO_SCRIPT.html">docs/project/VIDEO_SCRIPT.md</a>.
+</li>
+<li><strong>Walk the checklist:</strong> <code>~/.claude/skills/ethglobal/templates/submission-checklist.md</code>. Claude goes through it with you.
+</li>
+<li><strong>Submit on the ETHGlobal dashboard:</strong>
+<ul>
+<li><a href="https://ethglobal.com/events/agenticmarkets" rel="noopener" target="_blank">ethglobal.com/events/agenticmarkets</a>, track <strong>Ship a Feature</strong>;
+</li>
+<li>partners <strong>Hedera, ENS, Uniswap</strong>;
+</li>
+<li>repo <a href="https://github.com/AgenticPlace/marketspace" rel="noopener" target="_blank">github.com/AgenticPlace/marketspace</a> and the video;
+</li>
+<li><strong>by 16:00 UTC Dec 6</strong>.
+</li>
+<li>Prize rules: <a href="https://ethglobal.com/events/agenticmarkets/prizes" rel="noopener" target="_blank">prizes</a> · <a href="https://ethglobal.com/events/agenticmarkets/info/details" rel="noopener" target="_blank">details</a>.
+</li></ul>
+</li></ol>
+<hr>
+<p><strong>Where to look:</strong> <a href="index.html">docs/index.md</a> (every doc) · <a href="../roadmap.html">docs/status/ROADMAP.md</a> (status, critical path) · <a href="docs/status/TESTNET_PROOF.html">docs/status/TESTNET_PROOF.md</a> (live proof) · <a href="contracts/inft4/OVERLORD_HANDOFF.html">OVERLORD_HANDOFF.md</a> (roles on the suite).</p>
+<nav class="pager" aria-label="Previous and next"><a href="docs/project/PRIZES.html"><small>Previous</small>What each prize asks for</a><a href="../roadmap.html"><small>Next</small>Roadmap</a></nav></main></div>
+<script src="../ap-login.js"></script>
+</body>
+</html>

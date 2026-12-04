@@ -8,7 +8,7 @@
 # OVERLORD: bankon.eth. Every role is handed to it, and stage 7 proves the deployer kept nothing.
 # ORACLE:   bankon-vault/oracle-0ac1e.address, a separate signer, as the script requires.
 # Salts:    testnet-only labels, so testnet addresses never look like the mainnet vanity set.
-# ERC-6551: the canonical registry is absent on Hedera (docs/ARCHITECTURE.md:61), so the suite brings its own
+# ERC-6551: the canonical registry is absent on Hedera (docs/project/ARCHITECTURE.md:61), so the suite brings its own
 #           ERC6551Registry + iNFTAccount implementation, through Create3d (stage added 2026-12-03).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)

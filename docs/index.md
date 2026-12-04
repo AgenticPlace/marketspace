@@ -1,101 +1,113 @@
-# Docs index
+# AgenticPlace marketspace: the documentation
 
-Every document in the repo, with one line on what it is for. Start with the first block.
+This is the table of contents of the whole project, in reading order. Read it top to bottom like a book, or jump to a part. Every Markdown file in the repository is listed here exactly once.
 
-## Start here
-| Doc | What it is |
-|---|---|
-| [README.md](../README.md) | The submission: what's new vs pre-existing, status, live ledger, how to run it |
-| [operator_todo.md](../operator_todo.md) | Every step the OVERLORD (operator) still has to take, with commands, costs and links |
-| [ROADMAP.md](ROADMAP.md) | Status at a glance, the critical path, every item with its proof |
-| [TESTNET_PROOF.md](TESTNET_PROOF.md) | Every testnet claim, re-checked live against the mirror node, Hashio and Sourcify (built from `testnet/proof.json`) |
-| [PREEXISTING.md](../PREEXISTING.md) | What existed before the hackathon, with origin repos and commits |
-| [AI_ATTRIBUTION.md](../AI_ATTRIBUTION.md) | Which files and parts were AI-assisted |
+- **On the site** the same book is at `www/docs/` (one page per chapter, with previous and next).
+- **How it is built:** this file is the manifest. `python3 docs/review/build.py` reads it, renders every chapter, and fails if a document is missing from this list or a link is broken.
+- **Where the files live:** project-wide documents are in `docs/project/`, `docs/status/` and `docs/reference/`. A document about one component stays beside that component's code.
 
-## Design and plan
-| Doc | What it is |
-|---|---|
-| [plan.md](plan.md) | The original plan (committed as the rules require) |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Components, trust boundaries, where keys live |
-| [PRIZES.md](PRIZES.md) | The partner prizes and how each requirement is met |
-| [REFERENCES.md](REFERENCES.md) | Primary sources (docs and code) with path:line citations |
-| [X402.md](X402.md) | **x402 on Base, complete reference**: protocol, EVM `exact` scheme, facilitators, SDKs, discovery, what we have, GitHub links to the Coinbase/Base x402 work |
-| [X402_MAP.md](X402_MAP.md) | The x402 spec and SDK mapped onto the agent's code |
-| [AGENT_ACCOUNTS.md](AGENT_ACCOUNTS.md) | Hedera Agent Accounts compared with ours; the owner allowance |
-| [ANNOUNCEMENT.md](ANNOUNCEMENT.md) | The post for Discord and partner channels (prices, examples) |
-| [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) | The demo video script (recorded by the operator, own voice) |
-| [BRANDING.md](../BRANDING.md) | Names, marks, colours |
-| [FEEDBACK.md](../FEEDBACK.md) | Uniswap (and partner) developer feedback, required for the Uniswap prize |
+If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md) and [the proof of testnet](status/TESTNET_PROOF.md).
 
-## Hedera
-| Doc | What it is |
-|---|---|
-| [hedera/README.md](../hedera/README.md) | The Hedera folder: deploy, agentdeploy, agentmint, deployments |
-| [HEDERA_DEPLOY.md](HEDERA_DEPLOY.md) | How the suite was deployed on 296: Create3d, units, gas, verification |
-| [HEDERA_DOCS_MAP.md](HEDERA_DOCS_MAP.md) | The Hedera docs mapped to what we use (generated) |
-| [hedera/deployments/rehearsals/README.md](../hedera/deployments/rehearsals/README.md) | Fork rehearsals, kept apart from real receipts |
-| [bridge/SAUCERSWAP.md](../bridge/SAUCERSWAP.md) | SaucerSwap v2 on testnet: pool, fees, swap path |
+## 1. Start here
 
-## Agent
-| Doc | What it is |
-|---|---|
-| [agent/README.md](../agent/README.md) | The runtime: keyless server, signerd, policy, tools, how to run (from `agent/`) |
-| [vault/AGENTICPLACE.md](../vault/AGENTICPLACE.md) | The agent vault: keystore, password, run-with-key |
-| [keycreator/README.md](../keycreator/README.md) | Creating agent keys |
-| [test/README.md](../test/README.md) | Every test suite and log, with results |
+- [README](../README.md): the submission. What the agent is, how it earns and spends, where each partner's technology is used, and the status of every part.
+- [Pre-existing work](../PREEXISTING.md): what existed before the event, with origin repositories and commits.
+- [AI attribution](../AI_ATTRIBUTION.md): which files and parts were AI-assisted, as the rules require.
+- [Architecture](project/ARCHITECTURE.md): the components, the trust boundaries, and where the keys live.
 
-| [agent/src/login333.ts](../agent/src/login333.ts) · [login333-modules/](../agent/src/login333-modules/) · [login333-chains.json](../agent/login333-chains.json) | In-house wallet sign-in: chain modules (evm, hedera), the chains AgenticPlace services, holdings recognition ([recognition.json](../agent/recognition.json)) |
+## 2. The agent
 
-## ENS
-| Doc | What it is |
-|---|---|
-| [ens/README.md](../ens/README.md) | `agentens.sh`: ENSv2 agent names with ENSIP-25/26/28/31 records |
-| [ens/PLAN.md](../ens/PLAN.md) | The ENS plan and what is left |
-| [ens/agents/agent-8004.context.md](../ens/agents/agent-8004.context.md) | agent-8004's ENSIP-26 context text |
+- [The agent runtime](../agent/README.md): the keyless server, the signer that holds the key and enforces every limit, the x402 rails, the HCS ledger, the treasury swap, and how to run it.
+- [Agent accounts on Hedera](project/AGENT_ACCOUNTS.md): Hedera's Agent Accounts compared with ours, and the owner's allowance.
+- [x402 on Base](reference/X402.md): the payment protocol in full, and what this project implements.
+- [The agent vault](../vault/AGENTICPLACE.md): how an agent's key is sealed and used to sign without leaving the vault.
+- [keycreator](../keycreator/README.md): making an agent key in a keystore.
+- [The markets page](../markets/README.md): the live page of an agent's books, and its upload checklist.
 
-## Uniswap
-| Doc | What it is |
-|---|---|
-| [uniswap/README.md](../uniswap/README.md) | Uniswap use, with the contract lines |
-| [uniswap/hook/README.md](../uniswap/hook/README.md) | `AgentHolderFeeHook`: the holder discount, swapper resolution, address bits |
+## 3. The bridge
 
-## Bridge
-| Doc | What it is |
-|---|---|
-| [bridge/DESIGN.md](../bridge/DESIGN.md) | The bridge and the PAI / hPAI / gPAI / xPAI naming |
-| [bridge/drawbridge/TECHNICAL.md](../bridge/drawbridge/TECHNICAL.md) | **Full technical reference**: contracts, messages, state machine, toll and moat, drawbridge DOWN/UP, limits and roles, the page, agent transfers, deploy, tests |
-| [bridge/drawbridge/README.md](../bridge/drawbridge/README.md) | DrawbridgeV2 and its contracts |
-| [bridge/drawbridge/FINDINGS.md](../bridge/drawbridge/FINDINGS.md) | Findings from testing and attacking it |
-| [bloxchain/DESIGN.md](../bloxchain/DESIGN.md) | agent-8004's governed account on Bloxchain: roles, the eight steps (1–6 done), demos, rehearsal |
-| [bridge/drawbridge/IMPORT.md](../bridge/drawbridge/IMPORT.md) | Where it was imported from |
-| [bridge/drawbridge/SALT_REGISTRY.md](../bridge/drawbridge/SALT_REGISTRY.md) | CREATE3 salts per contract |
-| [bridge/drawbridge/docs/](../bridge/drawbridge/docs/) | Design notes 02–05 (Spring, Troll gateway, salt conventions, v2 + RoyalT) |
+- [Bridge design](../bridge/DESIGN.md): why there is a bridge, the decisions, and the names (basePAI, hbarPAI, gPAI, xPAI).
+- [Drawbridge technical reference](../bridge/drawbridge/TECHNICAL.md): contracts, messages, the state of a crossing, fees and the moat, roles, the page, deployment, tests, live crossings, gas and LayerZero costs.
+- [Deployments](../bridge/drawbridge/deployments/README.md): every deployed contract mapped to its source and transactions, and the live crossings.
+- [Findings and fixes](../bridge/drawbridge/FINDINGS.md): what testing and attacks found, numbered, with each fix.
+- [The bridge under load](status/TPS.md): 10,000 raises and 10,000 slams on anvil, and what they showed.
+- [SaucerSwap](../bridge/SAUCERSWAP.md): turning bridged hbarPAI into HBAR on Hedera.
+- [The Drawbridge page's files](../www/drawbridge/README.md): what is in the dapp folder.
+- [The governed account](../bloxchain/DESIGN.md): the account that owns the bridge on Base, its roles, the handoff steps to bankon.eth, and the demos.
+- [bloxchain folder](../bloxchain/README.md): the tooling behind the governed account.
 
-## Contracts (iNFT4)
-| Doc | What it is |
-|---|---|
-| [contracts/inft4/README.md](../contracts/inft4/README.md) | The suite: iNFT_7857, THOT, Agency, ERC-6551 |
-| [contracts/inft4/OVERLORD_HANDOFF.md](../contracts/inft4/OVERLORD_HANDOFF.md) | Roles handed to bankon.eth; what it can do |
-| [contracts/inft4/DEPLOY.md](../contracts/inft4/DEPLOY.md) | The deploy script and its stages |
-| [contracts/inft4/AUDIT.md](../contracts/inft4/AUDIT.md) · [RED_TEAM.md](../contracts/inft4/RED_TEAM.md) | Audit and red-team results |
-| [contracts/inft4/test/hostile/](../contracts/inft4/test/hostile/) | Hostile reports A, B, C (role powers in C) |
-| [contracts/inft4/THOT_ECONOMY.md](../contracts/inft4/THOT_ECONOMY.md) | THOT's economy |
-| [contracts/inft4/CHANGELOG.md](../contracts/inft4/CHANGELOG.md) · [CARRIED_FORWARD.md](../contracts/inft4/CARRIED_FORWARD.md) | Changes and open items carried forward |
-| `contracts/inft4/src/*.md` | Per-contract notes (Agency, Fee, iNFT_7857, THOT_v1, interfaces) |
+## 4. Identity and contracts
 
-## Web pages
-| Page | What it is |
-|---|---|
-| [www/faq.html](../www/faq.html) | The FAQ: every doc summarised for reviewers |
-| [www/roadmap.html](../www/roadmap.html) | The roadmap as a page |
-| [www/register.html](../www/register.html) | ERC-8004 registration: agent-8004's live status, and a wallet form to register your own agent |
-| [www/index.html](../www/index.html) | The marketspace hub: registry, bridge, Unichain review, governed account; one CONNECT (login333) button |
-| [www/unichain.html](../www/unichain.html) | Unichain ↔ Ethereum canonical bridge, testnet review: contracts, test crossings, lookup, deposit / withdraw / prove / finalize |
-| [www/hitl.html](../www/hitl.html) | HITL, human in the loop: the console for agent-8004's governed account (Bloxchain, Sepolia); bankon.eth's handover, approvals and cancels |
-| [www/drawbridge/](../www/drawbridge/) | The Drawbridge dapp (self-contained folder: page, [bridge FAQ](../www/drawbridge/faq.html), [technical reference](../www/drawbridge/technical.html)): lanes, contracts checked live, crossings, and the crossing desk (USDC → PAI → hPAI/gPAI, redeem, look up, reclaim) |
-| [markets/index.html](../markets/index.html) · [markets/README.md](../markets/README.md) | The `/markets/` page and its upload checklist |
+- [iNFT4, the contract suite](../contracts/inft4/README.md): what the suite is and where it came from.
+- [iNFT_7857](../contracts/inft4/src/iNFT_7857.md): the intelligent NFT.
+- [THOT_v1](../contracts/inft4/src/THOT_v1.md): memory commitments.
+- [Agency](../contracts/inft4/src/Agency.md): creating agents in bulk.
+- [Fee](../contracts/inft4/src/Fee.md): the fee contract.
+- [IIdentityAdapter](../contracts/inft4/src/interfaces/IIdentityAdapter.md): the identity interface.
+- [IRoyaltyPolicy](../contracts/inft4/src/interfaces/IRoyaltyPolicy.md): the royalty interface.
+- [ITHOTCommitmentRegistry](../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.md): the commitment registry interface.
+- [THOT and the knowledge economy](../contracts/inft4/THOT_ECONOMY.md): the design behind THOT, and its gaps.
+- [The OVERLORD handoff](../contracts/inft4/OVERLORD_HANDOFF.md): the roles bankon.eth holds and how they were handed over, with the Hedera testnet section.
+- [ENS](../ens/README.md): what the agent's ENS name carries.
+- [ENS plan](../ens/PLAN.md): the records and the flow on ENSv2 Sepolia.
+- [agent-8004's context record](../ens/agents/agent-8004.context.md): the text published as the agent's ENSIP-26 context.
 
-## Not targeted
-- [tachi/README.md](../tachi/README.md): Tachi notes, kept for later events.
+## 5. Partners
 
-Rebuild the review pages after editing docs: `python3 docs/review/build.py`.
+- [Hedera](../hedera/README.md): what was built on Hedera, and the deploy tools.
+- [Hedera deployment](reference/HEDERA_DEPLOY.md): how the suite was deployed on Hedera testnet.
+- [Rehearsals](../hedera/deployments/rehearsals/README.md): fork rehearsals, kept apart from real receipts.
+- [Uniswap](../uniswap/README.md): where Uniswap is used, with the contract lines.
+- [AgentHolderFeeHook](../uniswap/hook/README.md): the v4 hook that gives agent holders a lower fee.
+- [Uniswap developer feedback](../FEEDBACK.md): the feedback the Uniswap prize asks for.
+- [What each prize asks for](project/PRIZES.md): the partner prizes, their requirements, and how each is met.
+
+## 6. Operations
+
+- [The operator's to-do](../operator_todo.md): every step the OVERLORD (bankon.eth) still has to take, with commands and costs.
+- [Roadmap](status/ROADMAP.md): status at a glance, the critical path, and every item with its proof.
+- [Demo video script](project/VIDEO_SCRIPT.md): the script for the video.
+- [Announcement](project/ANNOUNCEMENT.md): the post for Discord and partner channels.
+
+## 7. Proof and tests
+
+- [Proof of testnet](status/TESTNET_PROOF.md): every testnet claim, checked live against the chains.
+- [Tests and logs](../test/README.md): every suite and log from this week, and how to run them again.
+- [iNFT4 tests](../contracts/inft4/test/README.md): the contract suite's tests.
+- [The vendored THOT registry](../contracts/inft4/test/vendor/mindX/README.md): the real registry the tests run against.
+- [iNFT4 audit package](../contracts/inft4/AUDIT.md): what ships, the tests, the findings, the open items.
+- [iNFT4 red-team pass](../contracts/inft4/RED_TEAM.md): the hostile review's results.
+- [Hostile report A](../contracts/inft4/test/hostile/A_REPORT.md): the attacker as an ordinary user.
+- [Hostile report B](../contracts/inft4/test/hostile/B_REPORT.md): invariants and economics.
+- [Hostile report C](../contracts/inft4/test/hostile/C_REPORT.md): privileged keys and operators.
+- [iNFT4 changelog](../contracts/inft4/CHANGELOG.md): changes to the interface, storage and invariants.
+- [Carried forward](../contracts/inft4/CARRIED_FORWARD.md): lessons from two earlier launches, applied here.
+
+## 8. Reference
+
+- [References](reference/REFERENCES.md): the primary sources, as a map of the local mirror.
+- [x402 URL map](reference/X402_MAP.md): the x402 documentation mapped to the mirror.
+- [Hedera docs map](reference/HEDERA_DOCS_MAP.md): the Hedera documentation mapped to the mirror (generated).
+- [Branding](project/BRANDING.md): each sponsor's brand terms, and where logos may appear.
+
+## 9. Imported design notes and deploy material
+
+These came in with the pre-existing code. They describe the origin projects, and some of what they describe was not imported; [the import record](../bridge/drawbridge/IMPORT.md) and [Pre-existing work](../PREEXISTING.md) say what was.
+
+- [Drawbridge, the imported README](../bridge/drawbridge/README.md): the origin project's overview.
+- [Import record](../bridge/drawbridge/IMPORT.md): the origin commit and the state at import.
+- [Salt registry](../bridge/drawbridge/SALT_REGISTRY.md): the CREATE2 salts.
+- [PAI multichain, Spring and Drawbridge](../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.md): design note.
+- [Troll, the golden gateway](../bridge/drawbridge/docs/03_troll_golden_gateway.md): design note.
+- [CREATE2 salt conventions](../bridge/drawbridge/docs/04_create2_salt_conventions.md): design note.
+- [Drawbridge v2, Troll and RoyalT](../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.md): design note.
+- [iNFT4 deploy runbook for 0G](../contracts/inft4/DEPLOY.md): the mainnet ceremony on 0G, as imported.
+- [DeployINFT4 script](../contracts/inft4/script/DeployINFT4.md): notes on the deploy script.
+- [DeployOps](../contracts/inft4/script/DeployOps.md): the staged deploy template.
+- [Preflight for chain 16661](../contracts/inft4/preflight/PREFLIGHT-16661.md): a preflight report from before the event.
+- [BROBOT example](../contracts/inft4/examples/brobot/README.md): the first mint candidate.
+
+## 10. Appendix
+
+- [The original plan](project/plan.md): the plan committed at the start, as the rules require.
+- [Tachi](../tachi/README.md): a partner that was not entered; reference only.

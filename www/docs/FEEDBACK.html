@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uniswap developer feedback (draft) · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from FEEDBACK.md; edit the source, not this file">
+<link rel="stylesheet" href="../ap.css">
+</head>
+<body>
+<script src="../ap-shell.js" data-root="../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="README.html">README</a><a href="PREEXISTING.html">Pre-existing work</a><a href="AI_ATTRIBUTION.html">AI attribution</a><a href="docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="agent/README.html">The agent runtime</a><a href="docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="docs/reference/X402.html">x402 on Base</a><a href="vault/AGENTICPLACE.html">The agent vault</a><a href="keycreator/README.html">keycreator</a><a href="markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="bridge/DESIGN.html">Bridge design</a><a href="../drawbridge/technical.html">Drawbridge technical reference</a><a href="bridge/drawbridge/deployments/README.html">Deployments</a><a href="bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="docs/status/TPS.html">The bridge under load</a><a href="bridge/SAUCERSWAP.html">SaucerSwap</a><a href="www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="bloxchain/DESIGN.html">The governed account</a><a href="bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="contracts/inft4/README.html">iNFT4, the contract suite</a><a href="contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="contracts/inft4/src/Agency.html">Agency</a><a href="contracts/inft4/src/Fee.html">Fee</a><a href="contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="ens/README.html">ENS</a><a href="ens/PLAN.html">ENS plan</a><a href="ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details open><summary>5. Partners</summary><div><a href="hedera/README.html">Hedera</a><a href="docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="uniswap/README.html">Uniswap</a><a href="uniswap/hook/README.html">AgentHolderFeeHook</a><a href="FEEDBACK.html" aria-current=page>Uniswap developer feedback</a><a href="docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="operator_todo.html">The operator&#x27;s to-do</a><a href="../roadmap.html">Roadmap</a><a href="docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="test/README.html">Tests and logs</a><a href="contracts/inft4/test/README.html">iNFT4 tests</a><a href="contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="docs/reference/REFERENCES.html">References</a><a href="docs/reference/X402_MAP.html">x402 URL map</a><a href="docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="bridge/drawbridge/IMPORT.html">Import record</a><a href="bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="contracts/inft4/script/DeployOps.html">DeployOps</a><a href="contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="docs/project/plan.html">The original plan</a><a href="tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>Uniswap developer feedback (draft)</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/FEEDBACK.md" rel="noopener" target="_blank"><code>FEEDBACK.md</code></a></p><p class="muted">On this page: <a href="#what-we-used">What we used</a> · <a href="#what-worked-well">What worked well</a> · <a href="#friction--bugs-with-repro">Friction / bugs (with repro)</a> · <a href="#docs-gaps">Docs gaps</a> · <a href="#suggestions">Suggestions</a> · <a href="#time-lost-per-issue-rough">Time lost per issue (rough)</a></p>
+<p>Project: AgenticPlace · Repo: <a href="https://github.com/AgenticPlace/marketspace" rel="noopener" target="_blank">https://github.com/AgenticPlace/marketspace</a> · Built: ETHGlobal Agentic Markets, December 2026</p>
+<blockquote><p>This is a draft, written while building the hook in <a href="https://github.com/AgenticPlace/marketspace/tree/main/uniswap/hook" rel="noopener" target="_blank"><code>hook/</code></a>. <strong>Tested 2026-12-03:</strong> <code>forge test</code> passes 24/24, including a 256-run fuzz test (<a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-03/uniswap-hook-tests.log" rel="noopener" target="_blank">log</a>). Nothing here has run on chain yet; entries will be updated after the first testnet swap.</p></blockquote>
+<h2 id="what-we-used">What we used</h2>
+<ul>
+<li><strong>Uniswap v4 hooks</strong>: a dynamic-fee hook (<a href="https://github.com/AgenticPlace/marketspace/blob/main/uniswap/hook/src/AgentHolderFeeHook.sol" rel="noopener" target="_blank"><code>hook/src/AgentHolderFeeHook.sol</code></a>) on OpenZeppelin uniswap-hooks <code>BaseOverrideFee</code> / <code>BaseHook</code> (v1.3.0, <code>b5f1057</code>).
+</li>
+<li><strong>v4-core</strong> <code>PoolManager</code>, <code>Hooks</code>, <code>LPFeeLibrary</code>, the <code>Deployers</code> test harness, <code>PoolSwapTest</code> (uniswap-hooks pins <code>d153b04</code>; our mirror is at <code>bea7f6d</code>).
+</li>
+<li><strong>v4-periphery</strong>: the <code>IMsgSender</code> convention, <code>HookMiner</code>'s algorithm, and the deployment broadcast logs (<code>c6e4754</code>).
+</li>
+<li><strong>v4-template</strong> (<code>1fbf955</code>) as the reference project layout.
+</li>
+<li><strong>docs.uniswap.org</strong> <code>llms.txt</code> / <code>llms-full.txt</code> (the site now redirects to developers.uniswap.org).
+</li></ul>
+<h2 id="what-worked-well">What worked well</h2>
+<ol>
+<li><strong><code>BaseOverrideFee</code> reduced a dynamic-fee hook to one function.</strong> We implement <code>_getFee</code>, and the base contract validates the fee, sets <code>OVERRIDE_FEE_FLAG</code>, and rejects pools without <code>DYNAMIC_FEE_FLAG</code> in <code>afterInitialize</code> (<code>src/fee/BaseOverrideFee.sol:35-65</code>). Our pre-event drafts had hand-rolled the struct types and the <code>0x400000</code> flag. One of them referenced an undefined <code>FEE_PHI</code> constant, so it would not have compiled. The base contract removes that whole class of mistake.
+</li>
+<li><strong><code>IMsgSender</code> exists and is documented where you need it.</strong> The comment in <code>v4-periphery/src/interfaces/IMsgSender.sol:7-11</code> says exactly why hooks lose the caller and what to do about it.
+</li>
+<li><strong>The <code>Swap</code> event includes the fee charged</strong> (<code>IPoolManager.sol:91-100</code>). Tests can assert the fee that was actually applied, rather than inferring it from amounts.
+</li>
+<li><strong>The broadcast logs committed to v4-periphery</strong> (<code>broadcast/01_PoolManager.s.sol/&lt;chainId&gt;/run-latest.json</code>) let us recover and verify every testnet address offline. We confirmed each one with <code>cast code</code>. Across Sepolia, Base Sepolia and Unichain Sepolia, the PoolManager runtime bytecode is identical except for the contract's own address (the <code>NoDelegateCall</code> immutable), which is reassuring.
+</li>
+<li><strong><code>llms-full.txt:116-118</code></strong> says plainly where v4 deployments live and warns not to cache addresses. That is the right message for agents.
+</li></ol>
+<h2 id="friction--bugs-with-repro">Friction / bugs (with repro)</h2>
+<ol>
+<li><strong>We could not get the v4 addresses from the docs offline.</strong> We fetched <code>llms.txt</code> and <code>llms-full.txt</code> to work offline. <code>llms.txt:212</code> links "Uniswap v4 Deployments", but neither file contains the addresses. The link sits among about 40 "Deployments" entries, mostly the v3 per-chain list (lines 153-186), and on a first pass we concluded the v4 page was missing altogether. → Expected: a machine-readable table (chainId → PoolManager, PositionManager, Universal Router, StateView, Quoter) in <code>llms-full.txt</code>, or a <code>deployments.json</code> in a repo. → Workaround: read Uniswap's own <code>forge script</code> broadcast logs in v4-periphery.
+</li>
+<li><strong><code>HookMiner</code> moved, and the template still imports the old path.</strong> <code>v4-template/script/00_DeployHook.s.sol:5</code> imports <code>@uniswap/v4-periphery/src/utils/HookMiner.sol</code>. In v4-periphery at <code>c6e4754</code> the file is <code>test/shared/HookMiner.sol</code>, and <code>src/utils/</code> no longer exists. The template works only because it pins an older uniswap-hooks, which pins an older periphery. → Repro: bump the template's uniswap-hooks submodule to <code>b5f1057</code>, then <code>forge build</code>; we expect a missing import (not run here, inferred from the paths). → Workaround: we inlined the 15-line mining loop, citing <code>HookMiner.sol:22-41</code>.
+</li>
+<li><strong>Dead link in <code>BaseHook</code>.</strong> OpenZeppelin's <code>BaseHook.sol:19</code> says it is "Based on … v4-periphery/blob/main/src/base/hooks/BaseHook.sol". At periphery <code>c6e4754</code> there is no <code>BaseHook</code> anywhere under <code>src/</code>. New hook authors searching for "BaseHook" find two generations of tutorials that import different paths.
+</li>
+<li><strong>Three different v4-core commits in one dependency graph.</strong> uniswap-hooks <code>b5f1057</code> pins v4-core <code>d153b04</code>, periphery <code>c6e4754</code> pins <code>59d3ecf</code>, and v4-core main is <code>bea7f6d</code>. Combining uniswap-hooks with periphery means two v4-core copies and remapping conflicts. → Workaround: depend only on uniswap-hooks, and declare <code>IMsgSender</code> inline.
+</li>
+<li><strong>The template's compiler and v4-core's pragma disagree.</strong> <code>v4-template/foundry.toml</code> sets <code>solc_version = &quot;0.8.30&quot;</code>, while <code>v4-core/src/PoolManager.sol:2</code> is <code>pragma solidity 0.8.26</code> exactly. The template avoids compiling PoolManager by deploying precompiled bytecode from <code>hookmate</code> (<code>test/utils/Deployers.sol:15-17</code>), a third-party repo. That is clever, but it is invisible to newcomers. A project that switches to v4-core's own <code>Deployers</code> (as the OpenZeppelin tests and we do) must use 0.8.26.
+</li>
+<li><strong>The official template depends on a personal repo.</strong> <code>hookmate</code> (github.com/akshatmittal/hookmate) supplies the template's router interface, address constants and PoolManager bytecode. That may be fine, but the docs should say so, because the template's on-chain addresses come from it.
+</li>
+<li><strong>Heavy builds on small machines.</strong> v4-core's <code>foundry.toml</code> uses <code>via_ir = true</code> with <code>optimizer_runs = 44444444</code>. On our 5.8 GB build box, a second via-IR compile alongside another project risks running out of memory, so we followed OpenZeppelin's profile (legacy pipeline, 200 runs). A "low-memory profile" line in the hook guide would help.
+</li>
+<li><strong>A selector gotcha in tests.</strong> <code>MockERC20.approve.selector</code> does not compile, because <code>approve</code> is inherited from solmate's <code>ERC20</code> and not declared on <code>MockERC20</code>. <code>abi.encodeWithSignature(&quot;approve(address,uint256)&quot;, …)</code> works. A one-line note in the hook testing guide would save a compile cycle.
+</li></ol>
+<h2 id="docs-gaps">Docs gaps</h2>
+<ul>
+<li><strong>Who is the swapper?</strong> Every sender-dependent hook (fee discounts, allowlists, KYC pools) needs the real swapper. We found no page comparing <code>sender</code>, <code>tx.origin</code>, signed <code>hookData</code> and router-reported <code>msgSender()</code>, and none listing which deployed routers implement <code>msgSender()</code> (Universal Router? the v4 Quoter?). <code>llms.txt</code> and <code>llms-full.txt</code> do not mention <code>msgSender</code> at all.
+</li>
+<li><strong>Quoting with sender-dependent fees.</strong> The v4 Quoter calls the PoolManager itself, so a hook that keys on the caller quotes the wrong fee. A note on the dynamic-fee page would save agents (and their users) from bad quotes.
+</li>
+<li><strong>An override fee on a non-dynamic pool is silently ignored.</strong> <code>Hooks.sol:263</code> drops the override unless <code>key.fee.isDynamicFee()</code>; nothing reverts. <code>BaseOverrideFee</code> catches this at initialization, but hand-written hooks do not.
+</li>
+<li><strong>Testnet lifecycle.</strong> The testnet PoolManagers were deployed in December 2024 (broadcast timestamps). The docs could say whether testnet deployments are ever replaced, and who owns them (<code>owner()</code> is <code>0x5b73…0519</code> on all three).
+</li></ul>
+<h2 id="suggestions">Suggestions</h2>
+<ol>
+<li>Publish <code>deployments.json</code> (or put the v4 table in <code>llms-full.txt</code>) with chainId, contract name, address and commit.
+</li>
+<li>Fix the HookMiner import in v4-template, or restore a re-export at <code>src/utils/HookMiner.sol</code>.
+</li>
+<li>Add a short "identifying the swapper in a hook" guide, including which official routers implement <code>IMsgSender</code>.
+</li>
+<li>Point <code>BaseHook.sol:19</code> at a permalink, or at OpenZeppelin's own docs.
+</li>
+<li>Document a memory-friendly Foundry profile for hook projects.
+</li></ol>
+<h2 id="time-lost-per-issue-rough">Time lost per issue (rough)</h2>
+<div class="table"><table><thead><tr><th>Issue</th><th>Time</th></tr></thead><tbody>
+<tr><td>Finding the v4 testnet addresses (1)</td><td>~1 h, across two sessions</td></tr>
+<tr><td>HookMiner / BaseHook path confusion (2, 3)</td><td>~20 min</td></tr>
+<tr><td>Working out a consistent dependency pin set (4, 5, 6)</td><td>~30 min</td></tr>
+<tr><td>Designing swapper identity without a reference (docs gap)</td><td>~45 min</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Previous and next"><a href="uniswap/hook/README.html"><small>Previous</small>AgentHolderFeeHook</a><a href="docs/project/PRIZES.html"><small>Next</small>What each prize asks for</a></nav></main></div>
+<script src="../ap-login.js"></script>
+</body>
+</html>

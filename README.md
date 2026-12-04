@@ -6,7 +6,7 @@
 
 ETHGlobal **Agentic Markets 2026** · Track **Ship a Feature** (Continuity) · Partner prizes **Hedera · ENS · Uniswap**
 
-[Production](https://agenticplace.pythai.net) · Live demo: _coming_ · Video: _coming_ · [Architecture](docs/ARCHITECTURE.md) · [Prizes](docs/PRIZES.md) · [References](docs/REFERENCES.md) · [Proof of testnet](docs/TESTNET_PROOF.md) · [Hedera docs map](docs/HEDERA_DOCS_MAP.md) · [Agent accounts](docs/AGENT_ACCOUNTS.md)
+[Production](https://agenticplace.pythai.net) · Live demo: _coming_ · Video: _coming_ · [Architecture](docs/project/ARCHITECTURE.md) · [Prizes](docs/project/PRIZES.md) · [References](docs/reference/REFERENCES.md) · [Proof of testnet](docs/status/TESTNET_PROOF.md) · [Hedera docs map](docs/reference/HEDERA_DOCS_MAP.md) · [Agent accounts](docs/project/AGENT_ACCOUNTS.md)
 
 </div>
 
@@ -24,7 +24,7 @@ Each AgenticPlace agent is one on-chain object with four bound identities:
 
 The agent sells data over **x402**, taking HBAR on Hedera or USDC on Base, through HTTP, MCP and A2A. It pays for its own inputs the same way, and writes every revenue and cost line to an **HCS** topic. When it runs short of HBAR, it swaps its bridged credit (hbarPAI) for HBAR on **SaucerSwap**. Its **Uniswap v4** hook gives iNFT and THOT holders a lower swap fee.
 
-Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For a fast review, see the FAQ and doc summary in [www/faq.html](www/faq.html) and the roadmap in [www/roadmap.html](www/roadmap.html).
+Full design with source citations: [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md). For a fast review, see the FAQ and doc summary in [www/faq.html](www/faq.html) and the roadmap in [www/roadmap.html](www/roadmap.html).
 
 ## Economic model
 ```
@@ -61,7 +61,7 @@ Full design with source citations: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   |---|---|---|---|---|
   | 1 | spend · fees | −0.40837993 HBAR | Creating the ledger topic itself (the agent's first transaction, which also completed its account) | [`0.0.11711769@1796290998.202343812`](https://hashscan.io/testnet/transaction/1796290998.202343812) |
 
-  Every account, topic, transaction and contract on testnet is listed and re-checked live in [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md).
+  Every account, topic, transaction and contract on testnet is listed and re-checked live in [docs/status/TESTNET_PROOF.md](docs/status/TESTNET_PROOF.md).
 
 ## Decision logic
 The process that decides holds no key. Every rule that moves money is enforced again inside `signerd`, the only process that can sign, so neither a bug nor a persuaded model can get past it.
@@ -160,7 +160,7 @@ cd marketspace/contracts/create3d && forge test      # Create3d factory
 cd ../inft4 && forge build --sizes && forge test     # iNFT4 suite (via_ir: allow several minutes)
 ```
 Every suite, one command each, and the latest results (163 passed, 0 failed in the final run): [test/README.md](test/README.md).
-Hedera deployment, step by step: [docs/HEDERA_DEPLOY.md](docs/HEDERA_DEPLOY.md).
+Hedera deployment, step by step: [docs/reference/HEDERA_DEPLOY.md](docs/reference/HEDERA_DEPLOY.md).
 
 ## Pre-existing vs new (Continuity track)
 The baseline imported before the event is tagged **`pre-hackathon`**; origins and commit hashes are in [PREEXISTING.md](PREEXISTING.md). Everything after it is new work:
@@ -185,14 +185,14 @@ Milestones of the new work on Hedera testnet, 2026-12-03:
 | Contribution | State |
 |---|---|
 | Contracts imported, pinned and tested | Create3d 7/7. iNFT4 core suite **280/280**, one file at a time ([test/](test/)) |
-| Contract sizes (`forge build --sizes`) | All deployable contracts are under EIP-170. iNFT_7857 deploys through Create3d on Hedera (§5 of the [Hedera guide](docs/HEDERA_DEPLOY.md)) |
+| Contract sizes (`forge build --sizes`) | All deployable contracts are under EIP-170. iNFT_7857 deploys through Create3d on Hedera (§5 of the [Hedera guide](docs/reference/HEDERA_DEPLOY.md)) |
 | Deploy rehearsals on anvil | Mainnet shape as bankon.eth (impersonated) and the testnet runbook on chain 296: both 8/8 ([receipts](hedera/deployments/rehearsals/)) |
-| Hedera testnet access | agent-8004 is **0.0.11711769**, created and funded 2026-12-03 ([how](docs/HEDERA_DEPLOY.md)) and completed by its first vault-signed transaction. Ledger topic **[0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903)** is live, with line #1 |
-| Hedera testnet deploy | **Live 2026-12-03.** Create3d, iNFT_7857, THOT, Agency, ERC6551Registry and iNFTAccount on chain 296, signed by agent-8004; 22 transactions, 23.72 HBAR; bankon.eth holds every role ([receipt](hedera/deployments/296.json), [proof](docs/TESTNET_PROOF.md), [log](test/logs/2026-12-03/deploy-broadcast-296.log)). Rehearsed first on a fork ([log](test/logs/2026-12-03/deploy-dryrun-296-erc6551.log)) |
+| Hedera testnet access | agent-8004 is **0.0.11711769**, created and funded 2026-12-03 ([how](docs/reference/HEDERA_DEPLOY.md)) and completed by its first vault-signed transaction. Ledger topic **[0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903)** is live, with line #1 |
+| Hedera testnet deploy | **Live 2026-12-03.** Create3d, iNFT_7857, THOT, Agency, ERC6551Registry and iNFTAccount on chain 296, signed by agent-8004; 22 transactions, 23.72 HBAR; bankon.eth holds every role ([receipt](hedera/deployments/296.json), [proof](docs/status/TESTNET_PROOF.md), [log](test/logs/2026-12-03/deploy-broadcast-296.log)). Rehearsed first on a fork ([log](test/logs/2026-12-03/deploy-dryrun-296-erc6551.log)) |
 | Contract verification + agent deploy lane | All 6 testnet contracts source-verified on Sourcify, which HashScan reads (5 exact, iNFT_7857 partial). `hedera/agentdeploy.py` lets agent-8004 deploy and verify its own testnet contracts within fixed limits ([how](hedera/README.md#agent-8004s-deploy-lane-hederaagentdeploypy)) |
 | agent-8004's iNFT | **iNFT_7857 #1**, minted by agent-8004 itself through Agency (2026-12-03), OPEN; ERC-6551 account `0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459`; `bindAgentId(1, "222")` ties it to the ERC-8004 identity. bankon.eth signed nothing and received the φ fee. [`hedera/agentmint.py`](hedera/agentmint.py), receipt `hedera/deployments/296-agent-inft.json` |
 | ERC-8004 registration | [`www/register.html`](www/register.html): agent-8004's live status in the IdentityRegistry on Hedera testnet, the exact file it registers and the cost; signed only by `signerd` (`agent/src/tools/erc8004-register.ts --send`). Other teams can register their own agent there with a browser wallet. **Registered 2026-12-03: agentId 222**, tx [`0x33a6…8b5b`](https://hashscan.io/testnet/transaction/1796334686.228861012), then `setAgentURI` naming itself; `ownerOf(222)` = agent-8004 and the on-chain file equals `agent/registration/agent-8004.json` |
-| Proof of testnet | Every testnet account, topic, transaction and contract, checked live: [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) |
+| Proof of testnet | Every testnet account, topic, transaction and contract, checked live: [docs/status/TESTNET_PROOF.md](docs/status/TESTNET_PROOF.md) |
 | Wallet sign-in (login333, in-house) | [`agent/src/login333.ts`](agent/src/login333.ts) with chain modules in [`agent/src/login333-modules/`](agent/src/login333-modules/): `evm` (every EVM chain; EOAs, ERC-1271/6492 smart wallets) and `hedera` (native `0.0.N` accounts, ED25519 or ECDSA, key read from the mirror node). Signs in only on the chains AgenticPlace services ([`agent/login333-chains.json`](agent/login333-chains.json)); a new chain is a row, a new family is a module. No WalletConnect or Reown needed: browser wallets via EIP-6963, a copy-sign-paste path for any wallet or tool, and reopen-in-wallet links for phones. agent-8004 signed in live as `hedera:testnet:0.0.11711769` and as `eip155:296`, recognised as Owner ([log](test/logs/2026-12-03/login333-modules.log)) |
 | Governed account (Bloxchain, Sepolia) | agent-8004's treasury `0x2B18…cBa2`: the agent may only request payments through a 24 h timelock that bankon.eth reviews, and write only its own ENS status record. Steps 1–6 live and verified (relayer funded, minted, funded, guard batch, role batch, resolver grant); rehearsed 61/61 on a fork first. Keyless step scripts `bloxchain/live-step4.ts`, `live-step5.ts`; human-in-the-loop console [`www/hitl.html`](www/hitl.html). [Design](bloxchain/DESIGN.md) |
 | Unichain ↔ Ethereum (testnet) | Unichain's canonical OP Stack bridge: a 0.001 ETH deposit landed on Unichain Sepolia; a withdrawal started and waits to be proven (finalizes 7 days after proving). Review page [`www/unichain.html`](www/unichain.html), CLI `agent/src/tools/unichain-status.ts` |
@@ -201,15 +201,15 @@ Milestones of the new work on Hedera testnet, 2026-12-03:
 | BANKON vault and agent keys | [`vault/`](vault/) seals agent keys (AES-256-GCM); signing without holding the key (`signd.py`, 10/10); [`keycreator/`](keycreator/) `--agent` |
 | Agent runtime, x402, HCS ledger | Built, tested offline: [`agent/`](agent/), with agent tests 48/48, the real signer attacked 24/24 and the real server against fakes 7/7. It covers both rails (HBAR, Base USDC), the HTTP, MCP and A2A front doors, the ERC-8004 registration file, adaptive prices, its own fee lines and the bridge policy. The keyed signer enforces every cap. The live run waits on the testnet account |
 | Bridge and hbarPAI | [`bridge/`](bridge/): DrawbridgeV2 with lanes, CreditWell and hbarPAI (HTS), **67/67** including hostile scenarios H1–H14, rehearsed on forks, then **deployed on Base Sepolia and Hedera testnet (2026-12-04) and crossed both ways twice** ([deployments](bridge/drawbridge/deployments/README.md), [technical reference](bridge/drawbridge/TECHNICAL.md), [findings](bridge/drawbridge/FINDINGS.md)). On Base the bridge is owned by the governed account ([bloxchain/DESIGN.md](bloxchain/DESIGN.md)) |
-| Bridge under load, live gas, LayerZero cost | [docs/TPS.md](docs/TPS.md): 10,000 raises and 10,000 slams on Foundry anvil with the deployed contracts' state; the books held, the limiter held, and the ceiling is the block (1,465 raises/s on Base Sepolia). The **gas.station** panel adapts delivery gas to live chains ([TECHNICAL §14](bridge/drawbridge/TECHNICAL.md#gas-station)). How LayerZero is used and what each message cost, from the testnet receipts: [§15](bridge/drawbridge/TECHNICAL.md#15-how-layerzero-is-used-and-what-it-costs-evidence-from-testnet) |
+| Bridge under load, live gas, LayerZero cost | [docs/status/TPS.md](docs/status/TPS.md): 10,000 raises and 10,000 slams on Foundry anvil with the deployed contracts' state; the books held, the limiter held, and the ceiling is the block (1,465 raises/s on Base Sepolia). The **gas.station** panel adapts delivery gas to live chains ([TECHNICAL §14](bridge/drawbridge/TECHNICAL.md#gas-station)). How LayerZero is used and what each message cost, from the testnet receipts: [§15](bridge/drawbridge/TECHNICAL.md#15-how-layerzero-is-used-and-what-it-costs-evidence-from-testnet) |
 | SaucerSwap treasury | Pool setup and swap tools built, dry-run on testnet; hbarPAI is live (HTS 0.0.11725983); execution waits on creating and seeding the hbarPAI/WHBAR pool ([SAUCERSWAP.md](bridge/SAUCERSWAP.md)) |
 | ENS names and records (Sepolia) | **agenticplace.eth registered 2026-12-03** to agent-8004 (register tx [`0x9503…b4dd`](https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd)); **agent-8004.agenticplace.eth** created the same day. It resolves through the ENSv2 Universal Resolver with 10 records: ENSIP-26 endpoints and context, ENSIP-25 linking agentId 222 (verified; the ERC-8004 file names the ENS name back), ENSIP-28 accounts for both agent-8004 and its iNFT's ERC-6551 account, each with a valid consent (the TBA's checked through ERC-1271 on Hedera), and the ENSIP-31 HBAR preference ([`ens-agent-verify.log`](test/logs/2026-12-03/ens-agent-verify.log)). [`ens/`](ens/): selftest and live check pass; `parent` and `agent` simulate against Sepolia from agent-8004, which operates its own name on testnet (a resolver-salt collision found by the simulation is fixed). The agent file is filled except the agentId and the ERC-6551 account; the EOA's ENSIP-28 consent is signed ([log](test/logs/2026-12-03/ens-sepolia-simulate.log)). Sending needs Sepolia ETH and your OK |
 | Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) compiles and passes **24/24** against uniswap-hooks `b5f1057`. Not deployed yet (the iNFT and THOT it reads are live on Hedera testnet; the hook's chain is still to be chosen) |
 | Live page | [`markets/`](markets/): static, reads ENS, the Hedera mirror node and the bridge on each chain (crossings OPEN or CLOSED); the bridge entries in its config still to be switched from predicted to deployed |
-Day-by-day plan: [docs/plan.md](docs/plan.md). Live TODO to submission: [docs/ROADMAP.md](docs/ROADMAP.md). Operator steps: [operator_todo.md](operator_todo.md). Every doc: [docs/index.md](docs/index.md).
+Day-by-day plan: [docs/project/plan.md](docs/project/plan.md). Live TODO to submission: [docs/status/ROADMAP.md](docs/status/ROADMAP.md). Operator steps: [operator_todo.md](operator_todo.md). Every doc: [docs/index.md](docs/index.md).
 
 ## Trademarks
-Hedera, ENS and Uniswap are trademarks of their respective owners. This is an independent hackathon entry; it is not affiliated with or endorsed by them. Sponsor marks are used only as described in [BRANDING.md](BRANDING.md).
+Hedera, ENS and Uniswap are trademarks of their respective owners. This is an independent hackathon entry; it is not affiliated with or endorsed by them. Sponsor marks are used only as described in [BRANDING.md](docs/project/BRANDING.md).
 
 ## AI attribution
 See [AI_ATTRIBUTION.md](AI_ATTRIBUTION.md).

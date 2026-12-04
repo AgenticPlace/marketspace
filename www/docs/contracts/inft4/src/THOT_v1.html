@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THOT_v1.sol — the memory-anchoring primitive · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from contracts/inft4/src/THOT_v1.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../../ap.css">
+</head>
+<body>
+<script src="../../../../ap-shell.js" data-root="../../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../../README.html">README</a><a href="../../../PREEXISTING.html">Pre-existing work</a><a href="../../../AI_ATTRIBUTION.html">AI attribution</a><a href="../../../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../../agent/README.html">The agent runtime</a><a href="../../../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../../../docs/reference/X402.html">x402 on Base</a><a href="../../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../../keycreator/README.html">keycreator</a><a href="../../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../../../bridge/DESIGN.html">Bridge design</a><a href="../../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../../../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../../../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../../../docs/status/TPS.html">The bridge under load</a><a href="../../../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../../bloxchain/DESIGN.html">The governed account</a><a href="../../../bloxchain/README.html">bloxchain folder</a></div></details><details open><summary>4. Identity and contracts</summary><div><a href="../README.html">iNFT4, the contract suite</a><a href="iNFT_7857.html">iNFT_7857</a><a href="THOT_v1.html" aria-current=page>THOT_v1</a><a href="Agency.html">Agency</a><a href="Fee.html">Fee</a><a href="interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../../ens/README.html">ENS</a><a href="../../../ens/PLAN.html">ENS plan</a><a href="../../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../../hedera/README.html">Hedera</a><a href="../../../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../../uniswap/README.html">Uniswap</a><a href="../../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../../FEEDBACK.html">Uniswap developer feedback</a><a href="../../../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../../roadmap.html">Roadmap</a><a href="../../../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../../../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../../../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../../test/README.html">Tests and logs</a><a href="../test/README.html">iNFT4 tests</a><a href="../test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../AUDIT.html">iNFT4 audit package</a><a href="../RED_TEAM.html">iNFT4 red-team pass</a><a href="../test/hostile/A_REPORT.html">Hostile report A</a><a href="../test/hostile/B_REPORT.html">Hostile report B</a><a href="../test/hostile/C_REPORT.html">Hostile report C</a><a href="../CHANGELOG.html">iNFT4 changelog</a><a href="../CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../../../docs/reference/REFERENCES.html">References</a><a href="../../../docs/reference/X402_MAP.html">x402 URL map</a><a href="../../../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../../../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../../../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../../../bridge/drawbridge/IMPORT.html">Import record</a><a href="../../../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../../../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../../../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../../../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../../../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../script/DeployINFT4.html">DeployINFT4 script</a><a href="../script/DeployOps.html">DeployOps</a><a href="../preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../../../docs/project/plan.html">The original plan</a><a href="../../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>THOT_v1.sol — the memory-anchoring primitive</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/src/THOT_v1.md" rel="noopener" target="_blank"><code>contracts/inft4/src/THOT_v1.md</code></a></p><p class="muted">On this page: <a href="#what-a-commit-records">What a commit records</a> · <a href="#the-surface">The surface</a> · <a href="#scaling-in-both-directions">Scaling, in both directions</a> · <a href="#thot-and-the-inft-are-two-different-bindings">THOT and the iNFT are two different bindings</a> · <a href="#roles-at-deployment">Roles at deployment</a></p>
+<p>THOT anchors <strong>one reasoning step</strong> on chain. Each commit is an ERC-721 token carrying three orthogonal hashes plus a pointer to its parent, so a sequence of commits forms an episodic-memory DAG that anyone can walk without holding the memories themselves.</p>
+<p>Ported unchanged from mindX <code>daio/contracts/THOT/v1/THOT.sol</code>. The legacy <code>THOT/core/THOT.sol</code> is prior art (Apr 2026) and is not this contract.</p>
+<h2 id="what-a-commit-records">What a commit records</h2>
+<pre><code class=language-solidity>struct Memory {
+    bytes32 rootHash;        // 0G Storage merkle root of the encrypted blob
+    bytes32 chatID;          // 0G Compute TEE attestation (ZG-Res-Key)
+    address provider;        // the provider that served the inference
+    bytes32 parentRootHash;  // 0 for a root memory; else the parent&#x27;s rootHash
+    uint40  timestamp;
+    address pillar;          // who anchored it
+    address author;          // the logical agent it was anchored for
+}</code></pre>
+<p>The three hashes are orthogonal on purpose: <code>rootHash</code> says <em>what was remembered</em>, <code>chatID</code> says <em>that an attested machine produced it</em>, and <code>parentRootHash</code> says <em>what it followed</em>. A system that collapses them into one digest can no longer answer any of the three questions separately.</p>
+<h2 id="the-surface">The surface</h2>
+<pre><code class=language-solidity>bytes32 public constant PILLAR_ROLE = keccak256(&quot;PILLAR_ROLE&quot;);
+
+function commit(address author, bytes32 rootHash, bytes32 chatID,
+                address provider, bytes32 parentRootHash)
+    external onlyRole(PILLAR_ROLE) returns (uint256 tokenId);
+
+mapping(uint256 =&gt; Memory) public memories;
+mapping(bytes32 =&gt; uint256) public rootIndex;      // rootHash → canonical tokenId
+function tokenOfRoot(bytes32 rootHash) external view returns (uint256);</code></pre>
+<p><strong>Idempotent by construction.</strong> <code>tokenId = uint256(keccak256(author, rootHash, chatID))</code>, and a repeat commit of the same triple returns the existing id without minting again. A reasoning loop that retries — because a transaction was dropped, or a step replayed — does not litter the chain with duplicates.</p>
+<p><strong>Parents must exist.</strong> A non-zero <code>parentRootHash</code> that no commit has ever used reverts <code>UnknownParent</code>. Lineage is not enforced to be same-author: pillars may build on each other's memories, which is what makes the DAG a shared substrate rather than N private chains.</p>
+<p><strong>Agnostic.</strong> Any framework becomes a pillar by being granted <code>PILLAR_ROLE</code> and calling <code>commit</code>. mindX wires its BDI / RAGE / Mastermind loops; nothing in the contract knows or cares.</p>
+<h2 id="scaling-in-both-directions">Scaling, in both directions</h2>
+<ul>
+<li><strong>Horizontally:</strong> any number of pillars commit concurrently — each <code>(author, rootHash, chatID)</code> triple is independent, so there is no shared counter to contend on.
+</li>
+<li><strong>Vertically:</strong> parent-DAG depth is unbounded; commits compose into arbitrarily deep episodic chains.
+</li></ul>
+<h2 id="thot-and-the-inft-are-two-different-bindings">THOT and the iNFT are two different bindings</h2>
+<p>Do not confuse them, because they answer different questions and live in different contracts:</p>
+<div class="table"><table><thead><tr><th></th><th>what it binds</th><th>where</th></tr></thead><tbody>
+<tr><td><strong>THOT_v1</strong></td><td>one reasoning <em>step</em>, as it happens</td><td>this contract</td></tr>
+<tr><td><strong><code>iNFT_7857.attachThotRoot</code></strong></td><td>a <em>bundle</em> commitment to an agent token</td><td>the iNFT, via <code>ITHOTCommitmentRegistry</code></td></tr>
+</tbody></table></div>
+<p><code>attachThotRoot</code> is one-shot per token and requires a <strong>deployed</strong> <code>THOTCommitmentRegistry</code> in which the root has already been issued and not revoked. That registry is a separate contract and is deployed nowhere at the time of writing — so on any chain without it, genesis attachment is not available and the honest thing is to say so rather than attach nothing and call it done. See <code>interfaces/ITHOTCommitmentRegistry.md</code>.</p>
+<h2 id="roles-at-deployment">Roles at deployment</h2>
+<p>The constructor grants <code>DEFAULT_ADMIN_ROLE</code> to <code>admin</code>. <code>PILLAR_ROLE</code> is granted separately, per pillar. <code>DeployINFT4.s.sol</code> hands both to the OVERLORD at stage 6 and proves at stage 7 that the deployer kept neither.</p>
+<nav class="pager" aria-label="Previous and next"><a href="iNFT_7857.html"><small>Previous</small>iNFT_7857</a><a href="Agency.html"><small>Next</small>Agency</a></nav></main></div>
+<script src="../../../../ap-login.js"></script>
+</body>
+</html>

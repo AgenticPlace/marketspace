@@ -10,7 +10,7 @@ Sources in the RTFM mirror (~/ethglobal-refs, see INDEX.md):
 Writes:
   ~/ethglobal-refs/docs/HEDERA_URLMAP.md     clickable file:// links (local only)
   ~/ethglobal-refs/docs/HEDERA_URLMAP.json   url -> {title, file, start, end} for tools
-  <repo>/docs/HEDERA_DOCS_MAP.md             the same map with ~/ paths, committed
+  <repo>/docs/reference/HEDERA_DOCS_MAP.md             the same map with ~/ paths, committed
 """
 import json, os, re
 from pathlib import Path
@@ -18,7 +18,7 @@ from pathlib import Path
 REFS = Path(os.path.expanduser("~/ethglobal-refs"))
 DOCS = REFS / "docs"
 FULL = DOCS / "docs.hedera.com" / "llms-full.txt"
-REPO_OUT = Path(__file__).resolve().parents[1] / "HEDERA_DOCS_MAP.md"
+REPO_OUT = Path(__file__).resolve().parents[1] / "reference" / "HEDERA_DOCS_MAP.md"
 HOME = os.path.expanduser("~")
 
 

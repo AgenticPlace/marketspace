@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgenticPlace marketspace: the documentation · AgenticPlace</title>
+<meta name="generator" content="docs/review/build.py from docs/index.md; edit the source, not this file">
+<link rel="stylesheet" href="../ap.css">
+</head>
+<body>
+<script src="../ap-shell.js" data-root="../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html" aria-current=page>Contents</a><details><summary>1. Start here</summary><div><a href="README.html">README</a><a href="PREEXISTING.html">Pre-existing work</a><a href="AI_ATTRIBUTION.html">AI attribution</a><a href="docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="agent/README.html">The agent runtime</a><a href="docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="docs/reference/X402.html">x402 on Base</a><a href="vault/AGENTICPLACE.html">The agent vault</a><a href="keycreator/README.html">keycreator</a><a href="markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="bridge/DESIGN.html">Bridge design</a><a href="../drawbridge/technical.html">Drawbridge technical reference</a><a href="bridge/drawbridge/deployments/README.html">Deployments</a><a href="bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="docs/status/TPS.html">The bridge under load</a><a href="bridge/SAUCERSWAP.html">SaucerSwap</a><a href="www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="bloxchain/DESIGN.html">The governed account</a><a href="bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="contracts/inft4/README.html">iNFT4, the contract suite</a><a href="contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="contracts/inft4/src/Agency.html">Agency</a><a href="contracts/inft4/src/Fee.html">Fee</a><a href="contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="ens/README.html">ENS</a><a href="ens/PLAN.html">ENS plan</a><a href="ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="hedera/README.html">Hedera</a><a href="docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="uniswap/README.html">Uniswap</a><a href="uniswap/hook/README.html">AgentHolderFeeHook</a><a href="FEEDBACK.html">Uniswap developer feedback</a><a href="docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="operator_todo.html">The operator&#x27;s to-do</a><a href="../roadmap.html">Roadmap</a><a href="docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="test/README.html">Tests and logs</a><a href="contracts/inft4/test/README.html">iNFT4 tests</a><a href="contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="docs/reference/REFERENCES.html">References</a><a href="docs/reference/X402_MAP.html">x402 URL map</a><a href="docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="bridge/drawbridge/IMPORT.html">Import record</a><a href="bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="contracts/inft4/script/DeployOps.html">DeployOps</a><a href="contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="docs/project/plan.html">The original plan</a><a href="tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>AgenticPlace marketspace: the documentation</h1>
+<p>This is the table of contents of the whole project, in reading order. Read it top to bottom like a book, or jump to a part. Every Markdown file in the repository is listed here exactly once.</p>
+<ul>
+<li><strong>On the site</strong> the same book is at <code>www/docs/</code> (one page per chapter, with previous and next).
+</li>
+<li><strong>How it is built:</strong> this file is the manifest. <code>python3 docs/review/build.py</code> reads it, renders every chapter, and fails if a document is missing from this list or a link is broken.
+</li>
+<li><strong>Where the files live:</strong> project-wide documents are in <code>docs/project/</code>, <code>docs/status/</code> and <code>docs/reference/</code>. A document about one component stays beside that component's code.
+</li></ul>
+<p>If you only have ten minutes: read part 1, then <a href="../roadmap.html">the roadmap</a> and <a href="docs/status/TESTNET_PROOF.html">the proof of testnet</a>.</p>
+<h2 id="1-start-here">1. Start here</h2>
+<ul>
+<li><a href="README.html">README</a>: the submission. What the agent is, how it earns and spends, where each partner's technology is used, and the status of every part.
+</li>
+<li><a href="PREEXISTING.html">Pre-existing work</a>: what existed before the event, with origin repositories and commits.
+</li>
+<li><a href="AI_ATTRIBUTION.html">AI attribution</a>: which files and parts were AI-assisted, as the rules require.
+</li>
+<li><a href="docs/project/ARCHITECTURE.html">Architecture</a>: the components, the trust boundaries, and where the keys live.
+</li></ul>
+<h2 id="2-the-agent">2. The agent</h2>
+<ul>
+<li><a href="agent/README.html">The agent runtime</a>: the keyless server, the signer that holds the key and enforces every limit, the x402 rails, the HCS ledger, the treasury swap, and how to run it.
+</li>
+<li><a href="docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a>: Hedera's Agent Accounts compared with ours, and the owner's allowance.
+</li>
+<li><a href="docs/reference/X402.html">x402 on Base</a>: the payment protocol in full, and what this project implements.
+</li>
+<li><a href="vault/AGENTICPLACE.html">The agent vault</a>: how an agent's key is sealed and used to sign without leaving the vault.
+</li>
+<li><a href="keycreator/README.html">keycreator</a>: making an agent key in a keystore.
+</li>
+<li><a href="markets/README.html">The markets page</a>: the live page of an agent's books, and its upload checklist.
+</li></ul>
+<h2 id="3-the-bridge">3. The bridge</h2>
+<ul>
+<li><a href="bridge/DESIGN.html">Bridge design</a>: why there is a bridge, the decisions, and the names (basePAI, hbarPAI, gPAI, xPAI).
+</li>
+<li><a href="../drawbridge/technical.html">Drawbridge technical reference</a>: contracts, messages, the state of a crossing, fees and the moat, roles, the page, deployment, tests, live crossings, gas and LayerZero costs.
+</li>
+<li><a href="bridge/drawbridge/deployments/README.html">Deployments</a>: every deployed contract mapped to its source and transactions, and the live crossings.
+</li>
+<li><a href="bridge/drawbridge/FINDINGS.html">Findings and fixes</a>: what testing and attacks found, numbered, with each fix.
+</li>
+<li><a href="docs/status/TPS.html">The bridge under load</a>: 10,000 raises and 10,000 slams on anvil, and what they showed.
+</li>
+<li><a href="bridge/SAUCERSWAP.html">SaucerSwap</a>: turning bridged hbarPAI into HBAR on Hedera.
+</li>
+<li><a href="www/drawbridge/README.html">The Drawbridge page's files</a>: what is in the dapp folder.
+</li>
+<li><a href="bloxchain/DESIGN.html">The governed account</a>: the account that owns the bridge on Base, its roles, the handoff steps to bankon.eth, and the demos.
+</li>
+<li><a href="bloxchain/README.html">bloxchain folder</a>: the tooling behind the governed account.
+</li></ul>
+<h2 id="4-identity-and-contracts">4. Identity and contracts</h2>
+<ul>
+<li><a href="contracts/inft4/README.html">iNFT4, the contract suite</a>: what the suite is and where it came from.
+</li>
+<li><a href="contracts/inft4/src/iNFT_7857.html">iNFT_7857</a>: the intelligent NFT.
+</li>
+<li><a href="contracts/inft4/src/THOT_v1.html">THOT_v1</a>: memory commitments.
+</li>
+<li><a href="contracts/inft4/src/Agency.html">Agency</a>: creating agents in bulk.
+</li>
+<li><a href="contracts/inft4/src/Fee.html">Fee</a>: the fee contract.
+</li>
+<li><a href="contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a>: the identity interface.
+</li>
+<li><a href="contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a>: the royalty interface.
+</li>
+<li><a href="contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a>: the commitment registry interface.
+</li>
+<li><a href="contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a>: the design behind THOT, and its gaps.
+</li>
+<li><a href="contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a>: the roles bankon.eth holds and how they were handed over, with the Hedera testnet section.
+</li>
+<li><a href="ens/README.html">ENS</a>: what the agent's ENS name carries.
+</li>
+<li><a href="ens/PLAN.html">ENS plan</a>: the records and the flow on ENSv2 Sepolia.
+</li>
+<li><a href="ens/agents/agent-8004.context.html">agent-8004's context record</a>: the text published as the agent's ENSIP-26 context.
+</li></ul>
+<h2 id="5-partners">5. Partners</h2>
+<ul>
+<li><a href="hedera/README.html">Hedera</a>: what was built on Hedera, and the deploy tools.
+</li>
+<li><a href="docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a>: how the suite was deployed on Hedera testnet.
+</li>
+<li><a href="hedera/deployments/rehearsals/README.html">Rehearsals</a>: fork rehearsals, kept apart from real receipts.
+</li>
+<li><a href="uniswap/README.html">Uniswap</a>: where Uniswap is used, with the contract lines.
+</li>
+<li><a href="uniswap/hook/README.html">AgentHolderFeeHook</a>: the v4 hook that gives agent holders a lower fee.
+</li>
+<li><a href="FEEDBACK.html">Uniswap developer feedback</a>: the feedback the Uniswap prize asks for.
+</li>
+<li><a href="docs/project/PRIZES.html">What each prize asks for</a>: the partner prizes, their requirements, and how each is met.
+</li></ul>
+<h2 id="6-operations">6. Operations</h2>
+<ul>
+<li><a href="operator_todo.html">The operator's to-do</a>: every step the OVERLORD (bankon.eth) still has to take, with commands and costs.
+</li>
+<li><a href="../roadmap.html">Roadmap</a>: status at a glance, the critical path, and every item with its proof.
+</li>
+<li><a href="docs/project/VIDEO_SCRIPT.html">Demo video script</a>: the script for the video.
+</li>
+<li><a href="docs/project/ANNOUNCEMENT.html">Announcement</a>: the post for Discord and partner channels.
+</li></ul>
+<h2 id="7-proof-and-tests">7. Proof and tests</h2>
+<ul>
+<li><a href="docs/status/TESTNET_PROOF.html">Proof of testnet</a>: every testnet claim, checked live against the chains.
+</li>
+<li><a href="test/README.html">Tests and logs</a>: every suite and log from this week, and how to run them again.
+</li>
+<li><a href="contracts/inft4/test/README.html">iNFT4 tests</a>: the contract suite's tests.
+</li>
+<li><a href="contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a>: the real registry the tests run against.
+</li>
+<li><a href="contracts/inft4/AUDIT.html">iNFT4 audit package</a>: what ships, the tests, the findings, the open items.
+</li>
+<li><a href="contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a>: the hostile review's results.
+</li>
+<li><a href="contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a>: the attacker as an ordinary user.
+</li>
+<li><a href="contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a>: invariants and economics.
+</li>
+<li><a href="contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a>: privileged keys and operators.
+</li>
+<li><a href="contracts/inft4/CHANGELOG.html">iNFT4 changelog</a>: changes to the interface, storage and invariants.
+</li>
+<li><a href="contracts/inft4/CARRIED_FORWARD.html">Carried forward</a>: lessons from two earlier launches, applied here.
+</li></ul>
+<h2 id="8-reference">8. Reference</h2>
+<ul>
+<li><a href="docs/reference/REFERENCES.html">References</a>: the primary sources, as a map of the local mirror.
+</li>
+<li><a href="docs/reference/X402_MAP.html">x402 URL map</a>: the x402 documentation mapped to the mirror.
+</li>
+<li><a href="docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a>: the Hedera documentation mapped to the mirror (generated).
+</li>
+<li><a href="docs/project/BRANDING.html">Branding</a>: each sponsor's brand terms, and where logos may appear.
+</li></ul>
+<h2 id="9-imported-design-notes-and-deploy-material">9. Imported design notes and deploy material</h2>
+<p>These came in with the pre-existing code. They describe the origin projects, and some of what they describe was not imported; <a href="bridge/drawbridge/IMPORT.html">the import record</a> and <a href="PREEXISTING.html">Pre-existing work</a> say what was.</p>
+<ul>
+<li><a href="bridge/drawbridge/README.html">Drawbridge, the imported README</a>: the origin project's overview.
+</li>
+<li><a href="bridge/drawbridge/IMPORT.html">Import record</a>: the origin commit and the state at import.
+</li>
+<li><a href="bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a>: the CREATE2 salts.
+</li>
+<li><a href="bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a>: design note.
+</li>
+<li><a href="bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a>: design note.
+</li>
+<li><a href="bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a>: design note.
+</li>
+<li><a href="bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a>: design note.
+</li>
+<li><a href="contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a>: the mainnet ceremony on 0G, as imported.
+</li>
+<li><a href="contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a>: notes on the deploy script.
+</li>
+<li><a href="contracts/inft4/script/DeployOps.html">DeployOps</a>: the staged deploy template.
+</li>
+<li><a href="contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a>: a preflight report from before the event.
+</li>
+<li><a href="contracts/inft4/examples/brobot/README.html">BROBOT example</a>: the first mint candidate.
+</li></ul>
+<h2 id="10-appendix">10. Appendix</h2>
+<ul>
+<li><a href="docs/project/plan.html">The original plan</a>: the plan committed at the start, as the rules require.
+</li>
+<li><a href="tachi/README.html">Tachi</a>: a partner that was not entered; reference only.
+</li></ul>
+</main></div>
+<script src="../ap-login.js"></script>
+</body>
+</html>

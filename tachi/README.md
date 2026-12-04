@@ -14,4 +14,4 @@ Tachi runs sat-denominated EVM apps on Bitcoin. Its prize ideas overlap closely 
 Entering would require deploying on Tachi's Bitcoin Signet and showing an end-to-end flow there.
 
 ## Sources
-[Tachi EVM docs](https://docs.tachibtc.com/evm) · [tachibtc on GitHub](https://github.com/tachibtc) · requirements in [docs/PRIZES.md](../docs/PRIZES.md)
+[Tachi EVM docs](https://docs.tachibtc.com/evm) · [tachibtc on GitHub](https://github.com/tachibtc) · requirements in [docs/project/PRIZES.md](../docs/project/PRIZES.md)

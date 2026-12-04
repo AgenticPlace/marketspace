@@ -36,7 +36,7 @@ REG_FILE = ROOT / "agent" / "registration" / "agent-8004.json"
 ERC8004 = ROOT / "hedera" / "deployments" / "296-erc8004.json"
 OUT = ROOT / "hedera" / "deployments" / "296-agent-inft.json"
 HOST = "https://agents.agenticplace.pythai.net"
-TINYBAR_WEI = 10**10  # msg.value: weibar on the RPC wire, tinybar inside the EVM (docs/HEDERA_DEPLOY.md, the unit trap)
+TINYBAR_WEI = 10**10  # msg.value: weibar on the RPC wire, tinybar inside the EVM (docs/reference/HEDERA_DEPLOY.md, the unit trap)
 FEE_PER_HBAR = 10**8  # Agency.quote() answers in tinybar on Hedera
 
 # Fork rehearsal (test/run/agentmint-fork.sh): AGENTMINT_FORK=1 against a LOCAL anvil fork of 296 only. The agent is

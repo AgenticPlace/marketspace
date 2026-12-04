@@ -2,7 +2,7 @@
 //   node --import tsx src/tools/agent-account.ts status [0x… | 0.0.N] [--owner 0.0.M]
 // Reports: account id, hollow or complete (docs: a hollow account has no key until its first transaction paid by it
 // and signed with its ECDSA key, llms-full.txt:602 and :634-640), key type, balance, EVM alias, token associations,
-// and, given --owner, the HBAR allowance that owner grants the agent (docs/AGENT_ACCOUNTS.md §4).
+// and, given --owner, the HBAR allowance that owner grants the agent (docs/project/AGENT_ACCOUNTS.md §4).
 const MIRROR = (process.env.HEDERA_MIRROR ?? "https://testnet.mirrornode.hedera.com").replace(/\/$/, "") + "/api/v1";
 const DEFAULT_AGENT = "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0";
 
@@ -14,7 +14,7 @@ export type AgentAccountStatus = {
 
 export async function agentAccountStatus(idOrEvm: string, owner?: string, fetchFn: typeof fetch = fetch): Promise<AgentAccountStatus> {
     const r = await fetchFn(`${MIRROR}/accounts/${encodeURIComponent(idOrEvm)}?transactions=false`);
-    if (r.status === 404) throw new Error(`no Hedera account for ${idOrEvm}: send it HBAR to create it (docs/HEDERA_DEPLOY.md §0.1)`);
+    if (r.status === 404) throw new Error(`no Hedera account for ${idOrEvm}: send it HBAR to create it (docs/reference/HEDERA_DEPLOY.md §0.1)`);
     if (!r.ok) throw new Error(`mirror node HTTP ${r.status}`);
     const a = (await r.json()) as any;
     const out: AgentAccountStatus = {

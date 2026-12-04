@@ -11,11 +11,11 @@ another AI tool.
 ## What the team does, and what Claude does
 | The team (human) | Claude Code (AI) |
 |---|---|
-| Picked the event, the track (Ship a Feature), the partners (Hedera, ENS, Uniswap) and the product: self-funding iNFT agents on AgenticPlace | Read the docs and sponsor sources (mirrored locally, `~/ethglobal-refs`) and drafted the plan, committed verbatim as `docs/plan.md` |
+| Picked the event, the track (Ship a Feature), the partners (Hedera, ENS, Uniswap) and the product: self-funding iNFT agents on AgenticPlace | Read the docs and sponsor sources (mirrored locally, `~/ethglobal-refs`) and drafted the plan, committed verbatim as `docs/project/plan.md` |
 | Made the design calls: D1 = (b), a credit token PAI bridged as hPAI and swapped to HBAR; the naming (PAI, hPAI, gPAI, xPAI; revised 2026-12-04 to basePAI, hbarPAI, gPAI, xPAI for display); testnet first | Turned each call into code, tests and docs, with the source line it rests on cited in comments |
 | Set the security rules: Claude never holds the bankon.eth key; keys live in the vault and never appear in chat or on command lines; vault code stays private; mirrored third-party repos are read, never run | Built to those rules: a keyless deciding process, `signerd` as the only key holder, a guard on every signature, attack scripts that check the key never leaks |
 | Approves every deploy, upload, outward post, install and mainnet transaction, one at a time; funds the testnet accounts; signs every bankon.eth transaction | Prepares and rehearses them (forks, anvil, dry runs) and stops for the OK. Downloads and installs only after approval |
-| Records the demo video in their own voice (no TTS) and submits | Drafts the script (`docs/VIDEO_SCRIPT.md`) and the submission checklist |
+| Records the demo video in their own voice (no TTS) and submits | Drafts the script (`docs/project/VIDEO_SCRIPT.md`) and the submission checklist |
 
 ## Per area
 Commit links show when each piece landed (`git log pre-hackathon..main`). All 65+ commits since the tag are new work,
@@ -23,10 +23,10 @@ except `38cb090`.
 
 | Area / files | Human | AI-assisted | Notes |
 |---|---|---|---|
-| `docs/plan.md`, `docs/ROADMAP.md`, `docs/PRIZES.md`, `docs/REFERENCES.md`, `docs/X402_MAP.md`, `docs/ARCHITECTURE.md`, `docs/HEDERA_DEPLOY.md` | direction, decisions, review | written | The plan is committed verbatim |
+| `docs/project/plan.md`, `docs/status/ROADMAP.md`, `docs/project/PRIZES.md`, `docs/reference/REFERENCES.md`, `docs/reference/X402_MAP.md`, `docs/project/ARCHITECTURE.md`, `docs/reference/HEDERA_DEPLOY.md` | direction, decisions, review | written | The plan is committed verbatim |
 | `docs/review/build.py`, `docs/review/style.css`, `www/faq.html`, `www/roadmap.html` | asked for a review site; review | written | `roadmap.html` is generated from ROADMAP.md |
-| `docs/ANNOUNCEMENT.md`, `docs/VIDEO_SCRIPT.md` | approves, posts, records | drafted | Outward posting and the voice-over are the team's |
-| `README.md`, `PREEXISTING.md`, `FEEDBACK.md`, `BRANDING.md`, this file | review | written | |
+| `docs/project/ANNOUNCEMENT.md`, `docs/project/VIDEO_SCRIPT.md` | approves, posts, records | drafted | Outward posting and the voice-over are the team's |
+| `README.md`, `PREEXISTING.md`, `FEEDBACK.md`, `docs/project/BRANDING.md`, this file | review | written | |
 | `contracts/inft4/` changes after the tag (`DeployOps` codehash pin, deploy guards) | approved the fix | written | Fixes H1, found by the hostile suite. The contracts themselves are pre-existing |
 | `hedera/` (deploy runbook, rehearsals, brand) | funds and approves the deploy | written | Rehearsed on anvil `--chain-id 296` |
 | `keycreator/` | defined the key rules | written | Grind, seal, shred; never prints a key |

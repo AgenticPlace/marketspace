@@ -129,7 +129,7 @@ This section is new work for ETHGlobal Agentic Markets. The rest of this file is
 - `getAgentWallet(<agentId>)` returns the same address.
 - `tokenURI(<agentId>)` decodes to `agent/registration/agent-8004.json`.
 - `iNFT_7857.ownerOf(<tokenId>)` returns agent-8004.
-- The receipts are `hedera/deployments/296-erc8004.json` and `296-agent-inft.json`; every tx is re-checked in `docs/TESTNET_PROOF.md`.
+- The receipts are `hedera/deployments/296-erc8004.json` and `296-agent-inft.json`; every tx is re-checked in `docs/status/TESTNET_PROOF.md`.
 
 The full operator list is in `operator_todo.md` at the repo root.
 

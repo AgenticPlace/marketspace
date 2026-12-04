@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgenticPlace × ETHGlobal Agentic Markets 2026: plan · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from docs/project/plan.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../reference/X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../../bridge/DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../status/TPS.html">The bridge under load</a><a href="../../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../contracts/inft4/src/Agency.html">Agency</a><a href="../../contracts/inft4/src/Fee.html">Fee</a><a href="../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="../reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="VIDEO_SCRIPT.html">Demo video script</a><a href="ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../reference/REFERENCES.html">References</a><a href="../reference/X402_MAP.html">x402 URL map</a><a href="../reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../../bridge/drawbridge/IMPORT.html">Import record</a><a href="../../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details open><summary>10. Appendix</summary><div><a href="plan.html" aria-current=page>The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>AgenticPlace × ETHGlobal Agentic Markets 2026: plan</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/project/plan.md" rel="noopener" target="_blank"><code>docs/project/plan.md</code></a></p><p class="muted">On this page: <a href="#context">Context</a> · <a href="#event-facts">Event facts</a> · <a href="#what-already-exists-reuse-dont-rewrite">What already exists (reuse, don't rewrite)</a> · <a href="#the-feature-agenticplace-agent-markets-self-funding-inft-agents">The feature: "AgenticPlace Agent Markets", self-funding iNFT agents</a> · <a href="#steps">Steps</a> · <a href="#the-ethglobal-skill-claudeskillsethglobal">The ethglobal skill (~/.claude/skills/ethglobal/)</a> · <a href="#verification">Verification</a> · <a href="#risks">Risks</a></p>
+<h2 id="context">Context</h2>
+<p>The goal is to put agenticplace.pythai.net into production during ETHGlobal Agentic Markets, with a submission strong enough to make the top-10 finalists and win partner prizes. The submission is built on the existing iNFT (ERC-7857) and THOT contracts, deployed through Create3d where a deterministic address matters. A reusable <code>ethglobal</code> skill captures how to win these events using the tools and kits ETHGlobal and its sponsors provide.</p>
+<p><strong>Decisions taken (user, 2026-12-02):</strong></p>
+<ul>
+<li>Partners: <strong>Hedera + ENS + Uniswap</strong>. The cap is 3, so Tachi is documented in the skill only.
+</li>
+<li>Track: <strong>Ship a Feature</strong> (Continuity).
+</li>
+<li>Networks: <strong>testnets first, then mainnet</strong>, with an explicit OK from you before each mainnet transaction.
+</li></ul>
+<h2 id="event-facts">Event facts</h2>
+<p>These were read from ethglobal.com in your logged-in Chrome session on 2026-12-02.</p>
+<ul>
+<li><strong>Format:</strong> async, Dec 3–10. <strong>Submission deadline: Sun Dec 6, 12:00 pm EST.</strong>
+</li>
+<li><strong>Demo video:</strong> 2–4 min, in a real voice. AI voiceover or text-to-speech is forbidden.
+</li>
+<li><strong>Partner prizes:</strong> at most 3, chosen on the last step of the submission form.
+</li>
+<li><strong>Commits:</strong> steady commit history required. A large single commit risks disqualification.
+</li>
+<li><strong>AI attribution:</strong> you must state which files or parts were AI-assisted. Spec and plan files must be committed, so this plan goes in the repo.
+</li>
+<li><strong>Continuity rules:</strong> the README must clearly separate pre-existing work from new work.
+</li>
+<li><strong>Judging:</strong> Technicality · Originality · Practicality · Usability · WOW.
+</li></ul>
+<div class="table"><table><thead><tr><th>Sponsor · track</th><th>$</th><th>Requirements we must meet</th></tr></thead><tbody>
+<tr><td>Hedera · Most Profitable Agent</td><td>4k/2k/1k</td><td>Agent has its own Hedera account and <strong>earns from third parties</strong> (your own wallets don't count) and <strong>pays for its own inputs</strong>. Revenue/cost ledger visible on HashScan. README with the economic model. Video ≤5 min. Bonus: mainnet, HCS ledger, ERC-8004/HCS-14 identity, directory discoverability, earning from other teams' agents</td></tr>
+<tr><td>Hedera · Smartest DeFi Agent</td><td>4k/2k/1k</td><td>AI decides and executes ≥1 DeFi action on Hedera (SaucerSwap). README explains the decision logic. Bonus: guardrails, HCS audit trail, x402-paid data</td></tr>
+<tr><td>Hedera · Built on Hedera (Continuity)</td><td>1k split</td><td>Only if prior Hedera work counts (<code>BankonPAIHedera</code>, drawbridge). README before/after</td></tr>
+<tr><td>Uniswap · Build with Uniswap</td><td>1.5k/1k/0.5k (+ Continuity 1k/1k)</td><td>Public repo, <strong>FEEDBACK.md</strong>, the form at developers.uniswap.org/hackathon-feedback submitted with the FEEDBACK.md link, README pointing to contract lines</td></tr>
+<tr><td>ENS · AI Agents with ENSv2</td><td>2k/1.5k/1k/0.5k</td><td>Agent names registered and resolving on Sepolia/Mainnet (mainnet earns a bonus). No hard-coded values. <strong>A live demo link is required.</strong> ENSIP-25 (registry verification), ENSIP-26 (agent text records), ENSIP-28 (owned accounts), ENSIP-31 (payment preferences)</td></tr>
+<tr><td>Tachi (not targeted)</td><td>1.75k</td><td>Contract on Tachi Bitcoin Signet with an end-to-end flow. Kept in the skill for future events</td></tr>
+</tbody></table></div>
+<h2 id="what-already-exists-reuse-dont-rewrite">What already exists (reuse, don't rewrite)</h2>
+<ul>
+<li><strong>iNFT4 (canonical):</strong> <code>~/DeltaVerse-inft4-final/deploy/iNFT4/</code>, branch <code>audit/inft4-final</code>.
+<ul>
+<li>Contracts: <code>iNFT_7857.sol</code>, <code>THOT_v1.sol</code>, <code>THOT_v2.sol</code>, <code>THOTRails.sol</code>, <code>Agency.sol</code>, <code>Fee.sol</code>, <code>iNFTAccount.sol</code> (ERC-6551), <code>ERC6551Registry.sol</code>, <code>iNFTEvolution.sol</code>.
+</li>
+<li>Build: solc 0.8.24, cancun, via_ir, OpenZeppelin 5.0.2. The README reports 185+ tests passing. Deploy script: <code>script/DeployINFT4.s.sol</code>.
+</li>
+<li>Not deployed publicly yet.
+</li></ul>
+</li>
+<li><strong>Create3d:</strong> <code>~/DeltaVerse/contracts-evm/create3d/src/Create3d.sol</code>.
+<ul>
+<li>Factory <code>0xa5A2…320A</code> was placed through Nick's factory with salt <code>deltaverse.create3d.v1</code>. It is live on 1/10/137/8453/42161 and absent on 0G.
+</li>
+<li>Tooling: <code>~/DeltaVerse/scripts/deploy-create3d.mjs</code>, plus a key-derived lane for chains without CREATE2.
+</li>
+<li>Salts: <code>~/DeltaVerse/deploy/{inft7857,thot}-salt.json</code>. These reserved 0x7857…/0x888…888 addresses apply to the bankon.eth deployer only.
+</li></ul>
+</li>
+<li><strong>ERC-8004-style registries</strong> (Identity/Reputation/Validation, UUPS): <code>~/mindX/daio/contracts/agenticplace/evm/</code>.
+</li>
+<li><strong>ENS:</strong>
+<ul>
+<li>bankon.eth is wrapped and owned by the operator: <code>~/mindX/openagents/bankoneth/contracts/</code> (subname registrar, resolvers, <code>BankonInftAdapter</code>, CCIP-Read).
+</li>
+<li><code>~/DeltaVerse/contracts-evm/ens-multichain/</code> (registry live on 1 and 8453).
+</li></ul>
+</li>
+<li><strong>Hedera:</strong> <code>~/DeltaVerse/contracts-evm/bankon-pai/src/BankonPAIHedera.sol</code> (HTS through HIP-719) and the CCIP drawbridge. No hedera-agent-kit is used anywhere yet.
+</li>
+<li><strong>Uniswap:</strong>
+<ul>
+<li>V2 LUV/WETH is in production.
+</li>
+<li>Draft v4 hooks: <code>~/cryptoAGI/x402/DAIO/contracts/hooks/GoldenRatioFeeHook.sol</code> and <code>BonaFideGateHook.sol</code>. They don't inherit <code>BaseHook</code> yet.
+</li>
+<li><code>~/DeltaVerse/uniswap-anvil-fork/</code> has official addresses and fork tests.
+</li></ul>
+</li>
+<li><strong>x402:</strong> <code>X402Receipt.sol</code> (<code>~/mindX/daio/contracts/x402/</code>). The off-chain client and server are AVM-side: <code>~/cryptoAGI/x402/</code> and <code>~/mindX/AgenticPlace/api/x402_avm.ts</code>.
+</li>
+<li><strong>AgenticPlace:</strong> <code>~/mindX/AgenticPlace/</code> contains static zero-dependency pages (<code>listings/</code> is the pattern to copy) and <code>live-sync/tools/hpanel.py</code> for Hostinger uploads.
+<ul>
+<li>The live site is Hostinger shared hosting, so only static files go there. Every upload needs your OK.
+</li>
+<li>Node services run on the VPS (168.231.126.58).
+</li></ul>
+</li></ul>
+<h2 id="the-feature-agenticplace-agent-markets-self-funding-inft-agents">The feature: "AgenticPlace Agent Markets", self-funding iNFT agents</h2>
+<p><strong>What it does:</strong> each AgenticPlace agent is an <strong>iNFT_7857</strong> with <strong>THOT</strong> memory commitments and an <strong>ERC-6551 account</strong>. It is:</p>
+<ol>
+<li><strong>Named</strong> in ENS (<code>&lt;agent&gt;.bankon.eth</code> on mainnet, <code>&lt;agent&gt;.agenticplace.eth</code> on Sepolia). Its records follow ENSIP-26/25/28/31: the MCP/A2A endpoint, its 8004 registry entry, the accounts it operates, and payment preferences (HBAR/USDC on Hedera).
+</li>
+<li><strong>Earning and spending on Hedera.</strong> It sells research and inference behind <strong>x402</strong> using the Blocky402 facilitator, buys data from other agents through x402, writes every revenue and cost line to an <strong>HCS topic</strong>, and is identified with ERC-8004 on Hedera EVM.
+</li>
+<li><strong>Managing its treasury on Uniswap.</strong> The agent sweeps earnings through the Uniswap Trading API, or through a v4 pool where THOT-holding agents get a discounted fee via <code>BonaFideGateHook</code> ported to <code>BaseHook</code>.
+</li>
+<li><strong>Visible</strong> at <code>agenticplace.pythai.net/markets/</code>. This live page resolves agents through ENS, then reads the HCS ledger and HashScan balances from the mirror node. Nothing is hard-coded.
+</li></ol>
+<p>Smartest DeFi Agent comes almost for free: the same agent decides on a SaucerSwap action within guardrails (a spending cap enforced on chain by THOTRails or Agency) and logs its reasons to HCS.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="0-today-dec-2-before-the-event">0. Today (Dec 2, before the event)</h3>
+<ul>
+<li><strong>Write the skill</strong> <code>~/.claude/skills/ethglobal/</code> (see the Skill section). It holds no project code, so it doesn't affect the commit-history rule.
+</li>
+<li><strong>Memory note:</strong> add a project memory with the deadline, the 3 partners and the track.
+</li>
+<li><strong>Your manual setup (leave this to you):</strong>
+<ul>
+<li>Create the GitHub repo.
+</li>
+<li>Make sure you have Hedera testnet and mainnet accounts via portal.hedera.com, a Sepolia ETH faucet, and access to the bankon.eth NameWrapper owner key.
+</li>
+<li>Verify you are registered for Ship a Feature.
+</li></ul>
+</li></ul>
+<h3 id="1-dec-3-repo-and-contracts-on-testnet">1. Dec 3: repo and contracts on testnet</h3>
+<ul>
+<li><strong>Repo:</strong> <code>/home/hacker/agenticplace</code> becomes the hackathon repo (<code>git init</code>, branch <code>main</code>).
+<ul>
+<li><strong>Commit 1</strong> imports the pre-existing code, tagged <code>pre-hackathon</code>: iNFT4 from <code>DeltaVerse-inft4-final</code> (src, test, script), Create3d, and the 8004 registries. Their origin and commit hashes are recorded in <code>PREEXISTING.md</code>.
+</li>
+<li><strong>All later commits</strong> are new work, committed small and often.
+</li></ul>
+</li>
+<li><strong>Layout:</strong> <code>contracts/</code> (Foundry), <code>agent/</code> (TS, Node 20), <code>web/markets/</code> (static), <code>docs/</code>, <code>FEEDBACK.md</code>, <code>AI_ATTRIBUTION.md</code>, <code>README.md</code>.
+</li>
+<li><strong>Tests:</strong> run <code>forge test</code> and confirm the full iNFT4 suite passes.
+</li>
+<li><strong>Hedera testnet (296) deploy:</strong>
+<ul>
+<li>Check <code>eth_getCode(0x4e59b448…956C)</code> on Hedera's JSON-RPC relay.
+</li>
+<li>If Nick's factory is present, place Create3d at its usual address and deploy iNFT_7857, THOT_v1, Agency and the 8004 registries through it.
+</li>
+<li>If it is absent, use the key-derived lane (the "create3d when necessary" case) and record the addresses in <code>deployments/296.json</code>.
+</li></ul>
+</li>
+<li><strong>Sepolia deploy:</strong> deploy iNFT and THOT via Create3d if the factory is there, otherwise place it first. Register <code>agenticplace.eth</code> on Sepolia.
+</li></ul>
+<h3 id="2-dec-4-the-agent-economy-on-hedera">2. Dec 4: the agent economy on Hedera</h3>
+<ul>
+<li><strong>Runtime:</strong> <code>agent/</code> uses <code>hedera-agent-kit-js</code> and <code>@hashgraph/sdk</code>, with an x402 server (Hono, using the Blocky402 facilitator) that sells <code>/research</code> and <code>/signal</code>. Inference runs on Claude via the Anthropic API.
+</li>
+<li><strong>Paying its own way:</strong>
+<ul>
+<li>The agent pays for its own inputs through x402 calls to other agents' or data endpoints.
+</li>
+<li>It must also cover its inference spend from earnings: the agent buys credits and logs them as a cost line.
+</li></ul>
+</li>
+<li><strong>Treasury guardrails:</strong>
+<ul>
+<li>Each agent's treasury is its Hedera account, plus an ERC-6551 account with on-chain spend caps.
+</li>
+<li>An adaptive pricing loop raises prices or pauses as the balance changes.
+</li></ul>
+</li>
+<li><strong>Ledger:</strong> every earn and spend writes an HCS message (JSON: tx id, counterparty, amount, kind, THOT commitment hash). The THOT commitment links the agent's memory to the ledger.
+</li>
+<li><strong>Getting third-party revenue:</strong>
+<ul>
+<li>List the agents in the 8004 registry, which also feeds the ETHGlobal Discord directory.
+</li>
+<li>Post the endpoints in the hackathon Discord so other teams' agents can pay them. This is required, because self-payments don't count.
+</li></ul>
+</li>
+<li><strong>Hosting:</strong> the agent runs on the VPS under systemd (the same pattern as the mindx services). This needs your OK, since it's a production VPS change.
+</li></ul>
+<h3 id="3-dec-5-ens-uniswap-and-the-live-page">3. Dec 5: ENS, Uniswap and the live page</h3>
+<ul>
+<li><strong>ENS:</strong>
+<ul>
+<li>A script spawns agent subnames under the namespace (spawn and prune, following the "fleet as subtree" idea).
+</li>
+<li>It sets ENSIP-26 text records (<code>agent-endpoint</code>, MCP/A2A), the ENSIP-25 registry link to the 8004 entry, ENSIP-28 owned accounts with signed consent, and ENSIP-31 payment preferences.
+</li>
+<li>It uses ENSv2 Enhanced Access Control to delegate record edits to the agent key. <strong>Before relying on this,</strong> check from the ensv2/overview docs and ens-cli that ENSv2 contracts are live on Sepolia. If they aren't, fall back to NameWrapper fuses and note it in the README.
+</li>
+<li>Reuse the <code>bankoneth</code> subname registrar or resolver where it fits.
+</li></ul>
+</li>
+<li><strong>Uniswap:</strong>
+<ul>
+<li>Port <code>BonaFideGateHook</code> to <code>BaseHook</code> (v4-periphery). Test it on a fork in <code>uniswap-anvil-fork</code>.
+</li>
+<li>Deploy the hook on Unichain Sepolia or Base Sepolia (CREATE2 mined for the hook-flag address bits).
+</li>
+<li>The agent sweeps earnings through that pool, or through the Uniswap Trading API if the bridge path is too slow.
+</li>
+<li>Write FEEDBACK.md as we go, then submit the feedback form (which you do yourself, since it's an outward submission).
+</li></ul>
+</li>
+<li><strong>The <code>/markets/</code> page:</strong>
+<ul>
+<li>A static page with zero dependencies, following the <code>listings/</code> pattern, that reads ENS (public RPC), the HCS mirror node and HashScan links.
+</li>
+<li>Upload it via <code>hpanel.py</code> once you give the OK for that upload. Then check each live URL's sha256 against the local file.
+</li></ul>
+</li></ul>
+<h3 id="4-dec-6-morning-mainnet-and-submission-deadline-1200-est">4. Dec 6 morning: mainnet and submission (deadline 12:00 EST)</h3>
+<ul>
+<li><strong>Mainnet</strong>, with an explicit OK from you before each transaction:
+<ul>
+<li>Hedera mainnet agent account and HCS topic.
+</li>
+<li>Create3d deploys on Hedera mainnet.
+</li>
+<li><code>&lt;agent&gt;.bankon.eth</code> subnames on Ethereum mainnet.
+</li></ul>
+</li>
+<li><strong>README sections:</strong>
+<ul>
+<li>Before vs new, with commit links.
+</li>
+<li>Architecture diagram.
+</li>
+<li>The economic model, with a ledger table linked to HashScan.
+</li>
+<li>The agent's decision logic.
+</li>
+<li>The contract lines used for Uniswap.
+</li>
+<li>The ENS records, with links.
+</li>
+<li>AI attribution.
+</li>
+<li>This plan, committed under <code>docs/project/plan.md</code>.
+</li></ul>
+</li>
+<li><strong>Video:</strong> 2–4 min. I draft the script; you record it in your own voice.
+</li>
+<li><strong>Submission:</strong> you submit on the ETHGlobal dashboard (outward action) and select Hedera, ENS and Uniswap.
+</li></ul>
+<h2 id="the-ethglobal-skill-claudeskillsethglobal">The <code>ethglobal</code> skill (<code>~/.claude/skills/ethglobal/</code>)</h2>
+<ul>
+<li><strong><code>SKILL.md</code>:</strong> triggers (ethglobal, hackathon, finalist, partner prize, a sponsor name plus "prize"), the winning playbook and rule gates, and a day-by-day timeline template.
+</li>
+<li><strong><code>references/rules.md</code>:</strong>
+<ul>
+<li>The track rules (Classic vs Continuity) and the cap of 3 partner prizes.
+</li>
+<li>The rules on commit history, AI attribution and spec files.
+</li>
+<li>The judging criteria and the video rules (2–4 min, no TTS).
+</li>
+<li>How finalist payouts depend on team size.
+</li></ul>
+</li>
+<li><strong><code>references/agenticmarkets-2026.md</code>:</strong> the full prize map above, with resource URLs and the dates.
+</li>
+<li><strong><code>references/sponsors/{hedera,uniswap,ens,tachi}.md</code>:</strong> each sponsor's SDKs and kits, its repos, how its prizes are judged, and the qualification checklist.
+<ul>
+<li><strong>hedera:</strong> hedera-agent-kit-js, hedera-skills, scaffold-hbar, code-snippets, Blocky402, HCS, HTS, HIP-719, JSON-RPC relay, HashScan.
+</li>
+<li><strong>uniswap:</strong> v4 hooks, the Trading API, CCA, Unichain, FEEDBACK.md and the form.
+</li>
+<li><strong>ens:</strong> ENSv2, ENSIP-25/26/28/31, ens-cli, the building-with-ai docs.
+</li>
+<li><strong>tachi:</strong> Signet, sats-denominated EVM, x402, ERC-8004, ERC-8183.
+</li></ul>
+</li>
+<li><strong><code>references/ethglobal-tools.md</code>:</strong> the ETHGlobal Faucet, Packs, Plus, Showcase (for researching past winners), workshops on YouTube, and Scaffold-ETH. It also covers the resources page, the AWS credits finalists get, and how to read the dashboard via Chrome, since the site blocks curl (403).
+</li>
+<li><strong><code>templates/</code>:</strong> <code>README.continuity.md</code>, <code>PREEXISTING.md</code>, <code>FEEDBACK.md</code>, <code>AI_ATTRIBUTION.md</code>, <code>video-script.md</code> and <code>submission-checklist.md</code>.
+</li>
+<li><strong>Links:</strong> to the in-house skills <code>agenticplace</code>, <code>overlord</code> (Create3d), <code>professor-codephreak</code> (iNFT4), <code>solidity-dev</code> and <code>foundry-framework</code>.
+</li></ul>
+<h2 id="verification">Verification</h2>
+<ul>
+<li><strong>Contracts:</strong> <code>forge test</code> passes for iNFT4, the hook and the 8004 registries. Run <code>forge build --sizes</code> with via_ir.
+</li>
+<li><strong>Deterministic addresses:</strong> <code>Create3d.addressOf(salt)</code> matches the deployed address on every chain, checked with <code>cast code</code>.
+</li>
+<li><strong>Hedera:</strong> HashScan shows the agent account with ≥1 inbound payment from a third party and ≥1 outbound payment for an input. The HCS topic messages match the ledger, checked against the mirror node <code>/api/v1/topics/{id}/messages</code>.
+</li>
+<li><strong>ENS:</strong> <code>cast resolve-name</code> and ens-cli resolve each agent name. Text records return live values, and the ENSIP-25 link points to the 8004 entry.
+</li>
+<li><strong>Uniswap:</strong> a fork test exercises the hook. A real swap on the testnet pool shows in the explorer, and FEEDBACK.md is linked in the form.
+</li>
+<li><strong>Live site:</strong> after the upload, <code>curl</code> each <code>/markets/</code> file and compare its sha256 with the local file. Then load the page in Chrome and confirm the agents resolve with no console errors.
+</li>
+<li><strong>Submission checklist:</strong> go through <code>templates/submission-checklist.md</code> item by item before noon EST Dec 6.
+</li></ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Deadline:</strong> it is Dec 6, which leaves about 3.5 build days. If time runs out, Uniswap falls back from the v4 hook to the Trading API, and mainnet ENS falls back to Sepolia.
+</li>
+<li><strong>Third-party revenue</strong> depends on other teams paying the agents. Start outreach on Dec 4.
+</li>
+<li><strong>Nick's factory may be missing on Hedera.</strong> In that case use the key-derived lane, and the address won't match the other chains. Document this.
+</li>
+<li><strong>ENSv2 may not be live on Sepolia.</strong> Fall back to NameWrapper and say so.
+</li>
+<li><strong>Production changes need your OK each time:</strong> keys, uploads, VPS changes and mainnet transactions. These are never batched into one approval.
+</li></ul>
+<nav class="pager" aria-label="Previous and next"><a href="../../contracts/inft4/examples/brobot/README.html"><small>Previous</small>BROBOT example</a><a href="../../tachi/README.html"><small>Next</small>Tachi</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

@@ -41,4 +41,4 @@ As the prize rules ask, here are the exact contracts and lines (the hook compile
 - [ ] README points to the exact contracts and lines
 
 ## Logo
-The Uniswap logo above is the official horizontal pink logo, copied unaltered from [Uniswap/brand-assets](https://github.com/Uniswap/brand-assets) (`brand/`). It appears alone, is not combined with other graphics, and does not imply a relationship with, or endorsement by, Uniswap. See [BRANDING.md](../BRANDING.md).
+The Uniswap logo above is the official horizontal pink logo, copied unaltered from [Uniswap/brand-assets](https://github.com/Uniswap/brand-assets) (`brand/`). It appears alone, is not combined with other graphics, and does not imply a relationship with, or endorsement by, Uniswap. See [BRANDING.md](../docs/project/BRANDING.md).

@@ -5,7 +5,7 @@
  *   iNFT_7857                   ownerOf · getAgentId · getPayload (IntelligencePayload) · thotRootOf · locked · totalMinted
  *   ERC6551Registry             account(impl, salt 0, 296, iNFT, tokenId) → the token-bound account; then owner() · token()
  *   THOT_v1                     name() · ownerOf(1) · memories(1); and the THOT sha256 commitments on the agent's HCS ledger
- * Addresses: hedera/deployments/296.json and testnet/proof.json (all verified live in docs/TESTNET_PROOF.md).
+ * Addresses: hedera/deployments/296.json and testnet/proof.json (all verified live in docs/status/TESTNET_PROOF.md).
  */
 (function () {
   'use strict';

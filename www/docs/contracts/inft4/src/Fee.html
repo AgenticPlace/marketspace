@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEE — the BANKON φ fee · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from contracts/inft4/src/Fee.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../../ap.css">
+</head>
+<body>
+<script src="../../../../ap-shell.js" data-root="../../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../../README.html">README</a><a href="../../../PREEXISTING.html">Pre-existing work</a><a href="../../../AI_ATTRIBUTION.html">AI attribution</a><a href="../../../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../../agent/README.html">The agent runtime</a><a href="../../../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../../../docs/reference/X402.html">x402 on Base</a><a href="../../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../../keycreator/README.html">keycreator</a><a href="../../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../../../bridge/DESIGN.html">Bridge design</a><a href="../../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../../../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../../../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../../../docs/status/TPS.html">The bridge under load</a><a href="../../../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../../bloxchain/DESIGN.html">The governed account</a><a href="../../../bloxchain/README.html">bloxchain folder</a></div></details><details open><summary>4. Identity and contracts</summary><div><a href="../README.html">iNFT4, the contract suite</a><a href="iNFT_7857.html">iNFT_7857</a><a href="THOT_v1.html">THOT_v1</a><a href="Agency.html">Agency</a><a href="Fee.html" aria-current=page>Fee</a><a href="interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../../ens/README.html">ENS</a><a href="../../../ens/PLAN.html">ENS plan</a><a href="../../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../../hedera/README.html">Hedera</a><a href="../../../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../../uniswap/README.html">Uniswap</a><a href="../../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../../FEEDBACK.html">Uniswap developer feedback</a><a href="../../../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../../roadmap.html">Roadmap</a><a href="../../../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../../../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../../../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../../test/README.html">Tests and logs</a><a href="../test/README.html">iNFT4 tests</a><a href="../test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../AUDIT.html">iNFT4 audit package</a><a href="../RED_TEAM.html">iNFT4 red-team pass</a><a href="../test/hostile/A_REPORT.html">Hostile report A</a><a href="../test/hostile/B_REPORT.html">Hostile report B</a><a href="../test/hostile/C_REPORT.html">Hostile report C</a><a href="../CHANGELOG.html">iNFT4 changelog</a><a href="../CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../../../docs/reference/REFERENCES.html">References</a><a href="../../../docs/reference/X402_MAP.html">x402 URL map</a><a href="../../../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../../../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../../../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../../../bridge/drawbridge/IMPORT.html">Import record</a><a href="../../../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../../../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../../../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../../../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../../../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../script/DeployINFT4.html">DeployINFT4 script</a><a href="../script/DeployOps.html">DeployOps</a><a href="../preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../../../docs/project/plan.html">The original plan</a><a href="../../../tachi/README.html">Tachi</a></div></details></nav><main class="doc full"><h1>FEE — the BANKON φ fee</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/src/Fee.md" rel="noopener" target="_blank"><code>contracts/inft4/src/Fee.md</code></a></p><p class="muted">On this page: <a href="#the-leading-digit-rule-operator-decision-2026-12-01">The leading-digit rule (operator decision, 2026-12-01)</a> · <a href="#addition-not-multiplication">Addition, not multiplication</a> · <a href="#the-ordering-rule">The ordering rule</a> · <a href="#two-constants-one-frozen">Two constants, one frozen</a> · <a href="#decimals-below-18">Decimals below 18</a> · <a href="#rounding-an-agency-once-or-once-per-seat">Rounding an agency: once, or once per seat</a> · <a href="#the-fibonacci-ladder">The Fibonacci ladder</a> · <a href="#what-is-not-here">What is not here</a> · <a href="#test-vectors">Test vectors</a></p>
+<p>One library, one document. Every fee formula in the agent economy lives in <code>Fee.sol</code>; the recipients and the routing live in the contracts that call it.</p>
+<pre><code>place = 10^⌊log10(cost)⌋      the cost&#x27;s leading digit place  (0 for a zero cost)
+fee   = place × φ/10          φ/10 = 0.161803398874989484…   (18 dp)
+total = cost + fee</code></pre>
+<h2 id="the-leading-digit-rule-operator-decision-2026-12-01">The leading-digit rule (operator decision, 2026-12-01)</h2>
+<p><strong>φ's digits start one decimal place after the FIRST digit of the cost.</strong> The fee depends only on the cost's order of magnitude: every cost with the same leading place pays the same fee, and one place up pays ten times as much. Until 2026-12-01 the fee was <code>cost × φ/10</code>; on an exact power of ten the two agree to the wei, and between powers of ten the rule is the smaller.</p>
+<p>Integer form, exactly as <code>Fee.leadingPlace</code> / <code>Fee.goldenFee</code> implement it:</p>
+<pre><code class=language-solidity>if (cost == 0) return 0;
+uint256 place = 1;
+while (cost / place &gt;= 10) place *= 10;
+fee = (PHI_WAD * place) / (10 * WAD);</code></pre>
+<p>Worked examples, at 18 decimals:</p>
+<div class="table"><table><thead><tr><th>cost (ether)</th><th>leading place</th><th>fee (wei)</th><th>fee (ether)</th><th><strong>total</strong> (ether)</th></tr></thead><tbody>
+<tr><td>0.001</td><td>0.001</td><td><code>161803398874989</code></td><td>0.000161803398874989</td><td><strong>0.001161803398874989</strong></td></tr>
+<tr><td>0.0013</td><td>0.001</td><td><code>161803398874989</code></td><td>0.000161803398874989</td><td><strong>0.001461803398874989</strong></td></tr>
+<tr><td>0.0001</td><td>0.0001</td><td><code>16180339887498</code></td><td>0.000016180339887498</td><td><strong>0.000116180339887498</strong></td></tr>
+<tr><td>0.01</td><td>0.01</td><td><code>1618033988749894</code></td><td>0.001618033988749894</td><td><strong>0.011618033988749894</strong></td></tr>
+</tbody></table></div>
+<p>Per-side and per-seat forms (<code>goldenFeeSides</code>, <code>agencyFee</code>, <code>agencyFeePerSeatSum</code>) apply the rule to the <strong>per-side cost</strong>, then multiply by the count — never to <code>cost × sides</code>, which would move the leading place and undercharge a large batch. The overflow boundary moves with the rule: <code>PHI_WAD × place</code> overflows from place <code>1e59</code>, so a cost <code>≥ 1e59</code> wei reverts (it used to be <code>≈ 7.156e58</code>).</p>
+<h2 id="addition-not-multiplication">Addition, not multiplication</h2>
+<p><code>cost × 1.1618…</code> gives the same number and is still wrong, because <strong>the fee and the cost go to different recipients</strong>: the cost to the chain (gas) or to the registry (mint price), the fee to bankon.eth. Two payments, never one scaled payment. <code>BankonBatchWrapper.mintThrough</code> already works this way — it forwards <code>contractFee</code> to the registry and keeps <code>fee</code> for the treasury.</p>
+<p><code>Fee.goldenTotalMultiplicativeForm</code> (now <code>cost + place × φ/10</code> as one expression) exists so the equivalence is written down and named, and it is documented as display-or-quote only. A single total invites a single transfer, and a single transfer cannot pay two parties.</p>
+<h2 id="the-ordering-rule">The ordering rule</h2>
+<pre><code class=language-solidity>fee = (PHI_WAD * place) / (10 * WAD);   // multiply first, divide last</code></pre>
+<p><code>PHI_WAD / (10 * WAD)</code> is <strong>zero</strong> in integer arithmetic. Dividing early discards the eighteen decimals the design exists to preserve: at <code>1e15</code> wei the correct fee is <code>161803398874989</code>, and the naive ordering returns <code>0</code>.</p>
+<h2 id="two-constants-one-frozen">Two constants, one frozen</h2>
+<div class="table"><table><thead><tr><th>Source</th><th>φ/10 as</th><th>fee on 0.001 ETH</th></tr></thead><tbody>
+<tr><td><code>Fee.goldenFee</code> / <code>cp2048_constants.PHI_OVER_TEN_WAD</code></td><td>18 dp</td><td><code>161803398874989</code></td></tr>
+<tr><td><code>Fee.legacyPhiFee</code> / deployed <code>BankonBatchWrapper.GOLDEN_BPS = 1618/10000</code></td><td>4 sig figs</td><td><code>161800000000000</code></td></tr>
+</tbody></table></div>
+<p>They differ by ~3.4 gwei per 0.001 ETH. <strong>New contracts use <code>goldenFee</code>. The legacy constant must never be "fixed."</strong> It is frozen by deployment topology, not by taste: <code>BankonBatchWrapper</code> is CREATE2-deployed with a constants-only constructor precisely so its address is identical on every chain. Change the constant → change the initcode → change the address → break the chain of custody that leads back to the origin. Parity with a deployed contract is a feature; drift from it is a bug.</p>
+<h2 id="decimals-below-18">Decimals below 18</h2>
+<p>The arithmetic is unchanged; the truncation is not.</p>
+<div class="table"><table><thead><tr><th>Chain</th><th>Unit</th><th>cost</th><th>fee</th><th>total</th><th>dropped</th></tr></thead><tbody>
+<tr><td>EVM</td><td>wei (18)</td><td><code>1000000000000000</code></td><td><code>161803398874989</code></td><td><code>1161803398874989</code></td><td>0</td></tr>
+<tr><td>Algorand</td><td>µALGO (6)</td><td><code>1000</code></td><td><code>161</code></td><td><code>1161</code></td><td><code>0.803398874989484</code> µALGO</td></tr>
+</tbody></table></div>
+<p>(Both costs are exact powers of ten, so the leading-digit rule gives the same fee as <code>cost × φ/10</code>.)</p>
+<p><code>0.0011618</code> needs a seventh decimal that µALGO cannot hold — which is exactly why 18 dp preserves it on EVM and Algorand records a documented truncation. <strong>We floor, never round up</strong>: the fee sits on top of a cost the payer already owes, so the house absorbs the sub-unit, not the payer. <code>goldenFeeWithRemainder</code> returns the discarded part for any caller that must account for it.</p>
+<h2 id="rounding-an-agency-once-or-once-per-seat">Rounding an agency: once, or once per seat</h2>
+<p>These are not the same number:</p>
+<div class="table"><table><thead><tr><th></th><th>10 seats at 0.001 ETH</th><th>rounds</th></tr></thead><tbody>
+<tr><td><code>agencyFee(seatCost, seats)</code></td><td><code>1618033988749894</code></td><td>once, at the end</td></tr>
+<tr><td><code>agencyFeePerSeatSum(seatCost, seats)</code></td><td><code>1618033988749890</code></td><td>once per seat</td></tr>
+</tbody></table></div>
+<p>The gap is at most <code>seats − 1</code> wei and <strong>always falls the same way</strong>: the batch form is the larger, so under it the payer pays the extra wei. That is the opposite of how this library floors everywhere else, which is why both forms are named instead of one being chosen silently.</p>
+<p><code>agencyFeePerSeatSum</code> charges an agency exactly what the same agents would have cost minted one at a time — a property a participant can check for themselves, which matters more than four wei.</p>
+<h2 id="the-fibonacci-ladder">The Fibonacci ladder</h2>
+<p>The rate is φ/10. The <strong>ladder</strong> is how agency size enters:</p>
+<pre><code>k   = fibIndex(n)          // largest k with F(k) ≤ n:  1→2, 5→5, 13→7, 55→10
+fee = fibLadder(agencyFee(seatCost, seats), k, k+1)</code></pre>
+<p><code>fibLadder(fee, k, k+1)</code> is a per-seat volume <strong>discount</strong> converging to 1/φ = 0.618; <code>fibLadder(fee, k+1, k)</code> is a <strong>surcharge</strong> converging to φ. The direction is a parameter, not a baked-in constant, because it is an operator decision and a library is the wrong place to make one silently. Fibonacci and φ are the same curve — the ratio of consecutive Fibonacci numbers converges to φ — sampled discretely rather than continuously.</p>
+<h2 id="what-is-not-here">What is not here</h2>
+<p>Recipients, the OVERLORD 61.8 / OVERSEER 38.2 split, per-chain minimum floors, and any treasury state. A library holds no funds and knows no addresses. <code>OVERSEER_BPS</code> is present as a constant so callers do not re-derive it, and <code>atLeast(fee, minWei)</code> is provided so a floor is one call away — but choosing the floor per chain, and paying anyone, belongs to the contract that has the money.</p>
+<h2 id="test-vectors">Test vectors</h2>
+<p>Asserted in <code>test/Fee.t.sol</code>, and matching values already passing elsewhere in the tree (<code>test/cp2048/gas_service_test.sol</code>, <code>BankonBatchWrapper.t.sol</code>) — those vectors are at 0.001 ether, a power of ten, so the leading-digit rule leaves them unchanged:</p>
+<pre><code>goldenFee(0.001 ether)                   == 161803398874989
+goldenFee(0.0013 ether)                  == 161803398874989      (same leading place, same fee)
+goldenTotal(0.0013 ether)                == 1461803398874989
+goldenFee(0.0001 ether)                  == 16180339887498
+goldenFee(0.01 ether)                    == 1618033988749894     (one place up, ten times)
+goldenTotal(0.001 ether)                 == 1161803398874989
+goldenFeeSides(0.001 ether, 2)           == 323606797749978
+legacyPhiFee(0.001 ether)                == 161800000000000      (0.0001618 ether, frozen, NOT the rule)</code></pre>
+<p>Run: <code>FOUNDRY_PROFILE=fee forge test -vv</code></p>
+<nav class="pager" aria-label="Previous and next"><a href="Agency.html"><small>Previous</small>Agency</a><a href="interfaces/IIdentityAdapter.html"><small>Next</small>IIdentityAdapter</a></nav></main></div>
+<script src="../../../../ap-login.js"></script>
+</body>
+</html>

@@ -206,7 +206,7 @@ Logs (`test/logs/2026-12-04/`): `drawbridge-hardening.log`, `drawbridge-hitl-own
 
 ## 12. Deployed (testnet, 2026-12-04) and the first live crossings
 
-Every deployed contract, from its blockchain address to its source file and line, with its deploy transaction and verified source: **[deployments/README.md](deployments/README.md)** (machine-readable: [deployments/testnet.json](deployments/testnet.json); raw Foundry broadcast records: [deployments/tx-records/](deployments/tx-records/)). All nine contracts are exact matches on Sourcify (runtime and creation), so Blockscout (Base) and HashScan (Hedera) show the source. `testnet/proof.json` re-checks every address and transaction live (`docs/TESTNET_PROOF.md`).
+Every deployed contract, from its blockchain address to its source file and line, with its deploy transaction and verified source: **[deployments/README.md](deployments/README.md)** (machine-readable: [deployments/testnet.json](deployments/testnet.json); raw Foundry broadcast records: [deployments/tx-records/](deployments/tx-records/)). All nine contracts are exact matches on Sourcify (runtime and creation), so Blockscout (Base) and HashScan (Hedera) show the source. `testnet/proof.json` re-checks every address and transaction live (`docs/status/TESTNET_PROOF.md`).
 
 | | Base Sepolia | Hedera testnet |
 |---|---|---|
@@ -329,7 +329,7 @@ The gas a crossing needs changes on the live chains, so the page watches it and 
 - **Per lane:** the delivery gas the bridge enforces (`enforcedOptions`), what recent deliveries on the destination actually used (`Lowered` events, their receipts), confirmations' gas against `ACK_GAS` (150,000, a contract constant), the LayerZero fee for a crossing now, the return fare and the moat's fares left (`ackFee`, `ackCapacity`), and a crossing's all-in cost now in native and USD.
 - **Adapting:** recommended delivery gas = the largest recent delivery × 1.25, rounded up to 10,000. If that exceeds the enforced minimum, the Bridge card adds the difference to every crossing (`adaptiveExtraGas`, a floor under each speed's headroom) and the panel tells the owner the minimum to set (`setEnforcedOptions`, a governed change). On 2026-12-04 both lanes were covered: 1,099,793 × 1.25 < 1,400,000 into Hedera; 372,276 × 1.25 < 700,000 into Base.
 - **The scan pages:** each chain card links to its explorer's view, Blockscout's gas tracker for Base and the Drawbridge on HashScan for Hedera. The Hedera mirror refuses a topic filter without a timestamp range, so the page reads the newest 100 logs and filters them itself.
-- **A storm raises the toll:** in the 10,000-transaction hammer ([docs/TPS.md](../../docs/TPS.md)), back-to-back full blocks raised Base's base fee 12.5 % a block, and raises sent with a fixed value began reverting `TollUnpaid`. The page and the agent are safe: the page budgets the toll at maxFeePerGas (2 × base fee + tip), the agent sends its 0.02 ETH cap; both are refunded the rest in the same transaction.
+- **A storm raises the toll:** in the 10,000-transaction hammer ([docs/status/TPS.md](../../docs/status/TPS.md)), back-to-back full blocks raised Base's base fee 12.5 % a block, and raises sent with a fixed value began reverting `TollUnpaid`. The page and the agent are safe: the page budgets the toll at maxFeePerGas (2 × base fee + tip), the agent sends its 0.02 ETH cap; both are refunded the rest in the same transaction.
 
 
 ### Second live round: the prepaid return fare works (2026-12-04)

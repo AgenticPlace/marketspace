@@ -3,113 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roadmap · AgenticPlace × ETHGlobal Agentic Markets 2026</title>
-<meta name="generator" content="docs/review/build.py from docs/ROADMAP.md">
-<style>:root{--bg:#0d1117;--panel:#151b23;--line:#2a3340;--ink:#e6edf3;--mute:#9aa7b4;--acc:#7aa2ff;--ok:#3fb950;--warn:#d29922;--lock:#f0883e;--code:#1c2430;color-scheme:dark light}
-@media (prefers-color-scheme:light){:root{--bg:#fbfbfa;--panel:#fff;--line:#e3e6ea;--ink:#1d232b;--mute:#5d6875;--acc:#2f5bd3;--ok:#1a7f37;--warn:#9a6700;--lock:#bc4c00;--code:#f3f4f6}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:1rem}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
-code{font:0.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.08em .35em;border-radius:4px;word-break:break-word}
-pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;overflow:auto;line-height:1.35}
-pre code{background:none;padding:0;font-size:.82em;word-break:normal}
-.wrap{max-width:1180px;margin:0 auto;padding:0 1.25rem}
-.top{border-bottom:1px solid var(--line);background:var(--panel);padding:1.4rem 0 1rem}
-.top h1{margin:.2rem 0 .3rem;font-size:1.75rem;letter-spacing:-.01em}
-.crumb{font-size:.9rem}
-.sub{margin:0 0 1rem;color:var(--mute)}
-.pill{display:inline-block;padding:.05rem .6rem;border:1px solid var(--line);border-radius:999px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.2rem;margin:.6rem 0 1rem}
-@media (max-width:820px){.stats{grid-template-columns:1fr}}
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
-.kpis div{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:var(--bg)}
-.kpis b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
-.kpis span{color:var(--mute);font-size:.85rem}
-.phases{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
-.phases li{display:grid;grid-template-columns:minmax(0,1fr) 110px 3.2rem;gap:.6rem;align-items:center;font-size:.88rem}
-.phases a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar span{display:block;height:100%;background:var(--ok);border-radius:99px}
-.num{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
-.tools{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
-.tools button{font:inherit;font-size:.85rem;padding:.25rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.tools button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.tools input{flex:1;min-width:200px;font:inherit;padding:.3rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:2rem;padding-top:1.2rem}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{display:none}}
-.toc{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow:auto;font-size:.85rem;border-right:1px solid var(--line);padding-right:.8rem}
-.toc a{display:block;padding:.18rem 0;color:var(--mute)}.toc a:hover{color:var(--ink)}
-.toc .l3{padding-left:.9rem;font-size:.8rem}
-.toc .head{font-weight:600;color:var(--ink);margin:.8rem 0 .2rem;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em}
-.doc h2{margin-top:2.2rem;padding-top:.4rem;border-top:1px solid var(--line);font-size:1.35rem}
-.doc h3{margin-top:1.5rem;font-size:1.08rem}
-.doc ul,.doc ol{padding-left:1.3rem}
-.doc li{margin:.22rem 0}
-.doc li.task{list-style:none;margin-left:-1.3rem;padding-left:1.7rem;position:relative}
-.box{position:absolute;left:0;top:.28em;width:1.05em;height:1.05em;border:1.5px solid var(--mute);border-radius:4px;font-size:.85em;line-height:.95em;text-align:center;color:#fff}
-li.done>.box{background:var(--ok);border-color:var(--ok)}
-li.done{color:var(--mute)}li.done strong,li.done code{color:var(--ink)}
-li.open.needs-ok>.box{border-color:var(--lock)}
-.lock{font-size:.9em}
-.table{overflow:auto;margin:.8rem 0}
-table{border-collapse:collapse;width:100%;font-size:.9rem}
-th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
-th{background:var(--panel)}
-hr{border:0;border-top:1px solid var(--line);margin:1.5rem 0}
-.foot{color:var(--mute);font-size:.85rem;padding:2rem 1.25rem 3rem}
-/* FAQ page */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin:1rem 0}
-.card{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;background:var(--panel)}
-.card h3{margin:.1rem 0 .3rem;font-size:1rem}
-.card p{margin:.2rem 0;color:var(--mute);font-size:.9rem}
-.tag{display:inline-block;font-size:.72rem;padding:.02rem .5rem;border-radius:999px;border:1px solid var(--line);margin-right:.25rem;color:var(--mute)}
-.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.lock{color:var(--lock);border-color:var(--lock)}
-details{border:1px solid var(--line);border-radius:10px;margin:.5rem 0;background:var(--panel)}
-details>summary{cursor:pointer;padding:.65rem 1rem;font-weight:600;list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details>summary::before{content:"▸";display:inline-block;width:1.1rem;color:var(--mute);transition:transform .15s}
-details[open]>summary::before{transform:rotate(90deg)}
-details>div{padding:0 1rem .8rem 2.1rem}
-details>div p:first-child{margin-top:0}
-.doclist{width:100%}
-.doclist td:first-child{white-space:nowrap}
-.cta{display:inline-block;margin:.4rem .4rem 0 0;padding:.45rem 1rem;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
-.cta.alt{background:transparent;border:1px solid var(--acc);color:var(--acc)}
-.cta:hover{text-decoration:none;opacity:.9}
-</style>
+<title>Roadmap · AgenticPlace</title>
+<meta name="generator" content="docs/review/build.py from docs/status/ROADMAP.md; edit the source, not this file">
+<link rel="stylesheet" href="ap.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="crumb" href="faq.html">← FAQ &amp; doc summary</a>
-    <h1>Roadmap: TODO to submission</h1>
-    <p class="sub">Generated from <a href="../docs/ROADMAP.md">docs/ROADMAP.md</a> · <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
-    <div class="stats"><div class="kpis"><div><b>72%</b><span>of roadmap items done</span></div><div><b>126</b><span>done and verified</span></div><div><b>49</b><span>open</span></div><div><b>24</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="17 of 17 done"><span style="width:100%"></span></span><span class="num">17/17</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="17 of 27 done"><span style="width:63%"></span></span><span class="num">17/27</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="79 of 111 done"><span style="width:71%"></span></span><span class="num">79/111</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 10 done"><span style="width:30%"></span></span><span class="num">3/10</span></li></ul></div>
-    <div class="tools" role="toolbar" aria-label="Filter roadmap items">
-      <button data-f="all" aria-pressed="true">All</button>
-      <button data-f="open" aria-pressed="false">Open</button>
-      <button data-f="done" aria-pressed="false">Done</button>
-      <button data-f="ok" aria-pressed="false">Needs your OK 🔒</button>
-      <button data-f="op" aria-pressed="false">Yours (OP)</button>
-      <input id="q" type="search" placeholder="Search the roadmap…" aria-label="Search the roadmap">
-    </div>
+<script src="ap-shell.js" data-root="" data-page="roadmap"></script>
+<header class="top"><div class="wrap">
+  <h1>Roadmap: TODO to submission</h1>
+  <p class="sub">Every item with its proof. Generated from <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/status/ROADMAP.md" rel="noopener" target="_blank"><code>docs/status/ROADMAP.md</code></a>; part of <a href="docs/index.html">the documentation</a>. <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
+  <div class="stats"><div class="kpis"><div><b>72%</b><span>of roadmap items done</span></div><div><b>126</b><span>done and verified</span></div><div><b>49</b><span>open</span></div><div><b>24</b><span>open items needing your OK 🔒</span></div></div><ul class="phases"><li><a href="roadmap.html#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><span class="bar" role="img" aria-label="10 of 10 done"><span style="width:100%"></span></span><span class="num">10/10</span></li><li><a href="roadmap.html#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><span class="bar" role="img" aria-label="17 of 17 done"><span style="width:100%"></span></span><span class="num">17/17</span></li><li><a href="roadmap.html#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><span class="bar" role="img" aria-label="17 of 27 done"><span style="width:63%"></span></span><span class="num">17/27</span></li><li><a href="roadmap.html#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><span class="bar" role="img" aria-label="79 of 111 done"><span style="width:71%"></span></span><span class="num">79/111</span></li><li><a href="roadmap.html#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><span class="bar" role="img" aria-label="3 of 10 done"><span style="width:30%"></span></span><span class="num">3/10</span></li></ul></div>
+  <div class="tools" role="toolbar" aria-label="Filter roadmap items">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="open" aria-pressed="false">Open</button>
+    <button data-f="done" aria-pressed="false">Done</button>
+    <button data-f="ok" aria-pressed="false">Needs your OK 🔒</button>
+    <button data-f="op" aria-pressed="false">Yours (OP)</button>
+    <input id="q" type="search" placeholder="Search the roadmap…" aria-label="Search the roadmap">
   </div>
-</header>
-<div class="wrap layout">
-  <nav class="toc" aria-label="Sections"><a class="l2" href="#status-at-a-glance">Status at a glance</a><a class="l2" href="#blocked-on-you-op">Blocked on you (OP)</a><a class="l2" href="#next-up-claude-no-approval-needed">Next up (Claude, no approval needed)</a><a class="l2" href="#critical-path">Critical path</a><a class="l2" href="#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><a class="l2" href="#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><a class="l3" href="#11-agent-key">1.1 Agent key</a><a class="l3" href="#12-contracts-on-hedera-testnet-296">1.2 Contracts on Hedera testnet (296)</a><a class="l3" href="#13-agent-identity-on-hedera">1.3 Agent identity on Hedera</a><a class="l2" href="#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><a class="l3" href="#21-run-it">2.1 Run it</a><a class="l3" href="#22-endpoints-other-agents-can-find">2.2 Endpoints other agents can find</a><a class="l3" href="#23-revenue-from-third-parties-required-self-payments-dont-count">2.3 Revenue from third parties (required: self-payments don't count)</a><a class="l3" href="#24-paying-for-its-own-inputs">2.4 Paying for its own inputs</a><a class="l3" href="#25-base-rail-for-x402-buyers-pay-usdc-on-base">2.5 Base rail for x402 (buyers pay USDC on Base)</a><a class="l3" href="#26-smartest-defi-agent-hbarpai--hbar-on-saucerswap-same-agent">2.6 Smartest DeFi Agent: hbarPAI → HBAR on SaucerSwap (same agent)</a><a class="l2" href="#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><a class="l3" href="#31-ens-ai-agents-with-ensv2-on-sepolia">3.1 ENS (AI Agents with ENSv2) on Sepolia</a><a class="l3" href="#32-uniswap-build-with-uniswap">3.2 Uniswap (Build with Uniswap)</a><a class="l3" href="#33-bridge-base--hedera-plus-the-0g-branch-bridgedesignmdbridgedesignmd">3.3 Bridge: Base → Hedera, plus the 0G branch (bridge/DESIGN.md)</a><a class="l3" href="#27-agent-accounts-hederas-work-recognised-docsagent_accountsmd">2.7 Agent accounts: Hedera's work recognised (<code>docs/AGENT_ACCOUNTS.md</code>)</a><a class="l3" href="#34-markets-live-the-ens-prize-requires-a-live-demo-link">3.4 <code>/markets/</code> live (the ENS prize requires a live demo link)</a><a class="l3" href="#35-governed-treasury-on-bloxchain-particlecs-candidate-partner-prizesmdprizesmdparticlecs-1750--best-governed-agentic-app-with-bloxchain-protocol-1k--500--250">3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; PRIZES.md)</a><a class="l2" href="#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><a class="l3" href="#41-mainnet-bonus-only-each-tx-asked-for-separately">4.1 Mainnet (bonus only; each tx asked for separately)</a><a class="l3" href="#42-submission-package">4.2 Submission package</a><a class="l2" href="#funding">Funding</a><a class="l2" href="#standing-tasks">Standing tasks</a><a class="l2" href="#cut-list-in-this-order-if-time-runs-short">Cut list (in this order, if time runs short)</a><a class="l2" href="#open-risks">Open risks</a></nav>
-  <main class="doc">
+</div></header>
+<div class="wrap layout"><nav class="toc" aria-label="Sections"><a class="l2" href="#status-at-a-glance">Status at a glance</a><a class="l2" href="#blocked-on-you-op">Blocked on you (OP)</a><a class="l2" href="#next-up-claude-no-approval-needed">Next up (Claude, no approval needed)</a><a class="l2" href="#critical-path">Critical path</a><a class="l2" href="#phase-0-done-before-and-on-dec-3-verified">Phase 0: done before and on Dec 3 (verified)</a><a class="l2" href="#phase-1-keys-and-the-hedera-testnet-deploy">Phase 1: keys and the Hedera testnet deploy</a><a class="l3" href="#11-agent-key">1.1 Agent key</a><a class="l3" href="#12-contracts-on-hedera-testnet-296">1.2 Contracts on Hedera testnet (296)</a><a class="l3" href="#13-agent-identity-on-hedera">1.3 Agent identity on Hedera</a><a class="l2" href="#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent">Phase 2: the agent economy is live (Hedera: Most Profitable Agent, Smartest DeFi Agent)</a><a class="l3" href="#21-run-it">2.1 Run it</a><a class="l3" href="#22-endpoints-other-agents-can-find">2.2 Endpoints other agents can find</a><a class="l3" href="#23-revenue-from-third-parties-required-self-payments-dont-count">2.3 Revenue from third parties (required: self-payments don't count)</a><a class="l3" href="#24-paying-for-its-own-inputs">2.4 Paying for its own inputs</a><a class="l3" href="#25-base-rail-for-x402-buyers-pay-usdc-on-base">2.5 Base rail for x402 (buyers pay USDC on Base)</a><a class="l3" href="#26-smartest-defi-agent-hbarpai--hbar-on-saucerswap-same-agent">2.6 Smartest DeFi Agent: hbarPAI → HBAR on SaucerSwap (same agent)</a><a class="l2" href="#phase-3-ens-uniswap-the-bridge-and-the-live-page">Phase 3: ENS, Uniswap, the bridge and the live page</a><a class="l3" href="#31-ens-ai-agents-with-ensv2-on-sepolia">3.1 ENS (AI Agents with ENSv2) on Sepolia</a><a class="l3" href="#32-uniswap-build-with-uniswap">3.2 Uniswap (Build with Uniswap)</a><a class="l3" href="#33-bridge-base--hedera-plus-the-0g-branch-bridgedesignmdbridgedesignmd">3.3 Bridge: Base → Hedera, plus the 0G branch (bridge/DESIGN.md)</a><a class="l3" href="#27-agent-accounts-hederas-work-recognised-docsprojectagent_accountsmd">2.7 Agent accounts: Hedera's work recognised (docs/project/AGENT_ACCOUNTS.md)</a><a class="l3" href="#34-markets-live-the-ens-prize-requires-a-live-demo-link">3.4 /markets/ live (the ENS prize requires a live demo link)</a><a class="l3" href="#35-governed-treasury-on-bloxchain-particlecs-candidate-partner-prizesmdprojectprizesmdparticlecs-1750--best-governed-agentic-app-with-bloxchain-protocol-1k--500--250">3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; PRIZES.md)</a><a class="l2" href="#phase-4-dec-6-morning-mainnet-bonus-and-submission">Phase 4: Dec 6 morning, mainnet bonus and submission</a><a class="l3" href="#41-mainnet-bonus-only-each-tx-asked-for-separately">4.1 Mainnet (bonus only; each tx asked for separately)</a><a class="l3" href="#42-submission-package">4.2 Submission package</a><a class="l2" href="#funding">Funding</a><a class="l2" href="#standing-tasks">Standing tasks</a><a class="l2" href="#cut-list-in-this-order-if-time-runs-short">Cut list (in this order, if time runs short)</a><a class="l2" href="#open-risks">Open risks</a></nav><main class="doc">
 <p><strong>Deadline: Sun Dec 6 2026, 12:00 EST (17:00 UTC).</strong> Updated 2026-12-03 07:30 UTC: about <strong>3 days 9 hours</strong> left. Stop building at <strong>Dec 6 14:00 UTC</strong>; submit by <strong>16:00 UTC</strong> (one hour of buffer).</p>
 <p>Track: Ship a Feature (Continuity). Partners: <strong>Hedera, ENS, Uniswap</strong>. Chains: <strong>Hedera</strong> (home), <strong>Base</strong> (the x402 USDC rail, bridged to Hedera), <strong>0G</strong> (the iNFT's home, a bridge branch).</p>
 <p><strong>Read with:</strong></p>
 <ul>
-<li><a href="../bridge/DESIGN.md">bridge/DESIGN.md</a>: the bridge and the basePAI / hbarPAI / gPAI / xPAI naming.
+<li><a href="docs/bridge/DESIGN.html">bridge/DESIGN.md</a>: the bridge and the basePAI / hbarPAI / gPAI / xPAI naming.
 </li>
-<li><a href="../bridge/SAUCERSWAP.md">bridge/SAUCERSWAP.md</a>: the Hedera swap leg.
+<li><a href="docs/bridge/SAUCERSWAP.html">bridge/SAUCERSWAP.md</a>: the Hedera swap leg.
 </li>
-<li><a href="../docs/PRIZES.md">PRIZES.md</a>: what each prize asks for.
+<li><a href="docs/docs/project/PRIZES.html">PRIZES.md</a>: what each prize asks for.
 </li>
-<li><a href="../docs/plan.md">plan.md</a>: the first plan.
+<li><a href="docs/docs/project/plan.html">plan.md</a>: the first plan.
 </li>
 <li>Browsable: <a href="faq.html">www/faq.html</a> and <a href="roadmap.html">www/roadmap.html</a>.
 </li></ul>
@@ -124,7 +48,7 @@ details>div p:first-child{margin-top:0}
 <li>An item names the proof that closes it, and is ticked only with that proof (a tx id, a test count or a URL).
 </li></ul>
 <h2 id="status-at-a-glance">Status at a glance</h2>
-<p>Updated 2026-12-04. Every on-chain claim is re-checked live in <a href="../docs/TESTNET_PROOF.md">TESTNET_PROOF.md</a>. What the operator must do, step by step: <a href="../operator_todo.md">operator_todo.md</a>.</p>
+<p>Updated 2026-12-04. Every on-chain claim is re-checked live in <a href="docs/docs/status/TESTNET_PROOF.html">TESTNET_PROOF.md</a>. What the operator must do, step by step: <a href="docs/operator_todo.html">operator_todo.md</a>.</p>
 <div class="table"><table><thead><tr><th>Area</th><th>State</th><th>Evidence</th><th>Next step</th></tr></thead><tbody>
 <tr><td>agent-8004 on Hedera testnet</td><td>✅ live: 0.0.11711769, 974.83 HBAR, ledger topic 0.0.11711903</td><td>TESTNET_PROOF.md</td><td>ERC-8004 register (1.3)</td></tr>
 <tr><td>iNFT4 suite + Create3d + ERC-6551</td><td>✅ <strong>deployed on 296</strong>, verified; agent-8004 owns <strong>iNFT #1</strong>, bound to agentId 222; TBA <code>0x023E…1459</code></td><td><code>296.json</code>, <code>296-agent-inft.json</code></td><td>ENSIP-28 consent for the TBA (3.1)</td></tr>
@@ -140,15 +64,15 @@ details>div p:first-child{margin-top:0}
 <tr><td>Submission (README, video, form)</td><td>🟡 README sections in place</td><td>README</td><td>Phase 4</td></tr>
 </tbody></table></div>
 <h2 id="blocked-on-you-op">Blocked on you (OP)</h2>
-<p>All of it, with commands and links, in <a href="../operator_todo.md">operator_todo.md</a>. In short:</p>
+<p>All of it, with commands and links, in <a href="docs/operator_todo.html">operator_todo.md</a>. In short:</p>
 <ol>
-<li>~~Testnet HBAR~~ done: 998.96 HBAR received 2026-12-03.
+<li><del>Testnet HBAR</del> done: 998.96 HBAR received 2026-12-03.
 </li>
-<li>~~ERC-8004 registration~~ done: agentId 222 (2026-12-03, 2.62 HBAR).
+<li><del>ERC-8004 registration</del> done: agentId 222 (2026-12-03, 2.62 HBAR).
 </li>
-<li>~~Mint agent-8004's iNFT~~ done 2026-12-03: iNFT #1, TBA <code>0x023E…1459</code>, bound to agentId 222. (Was: OK to mint with <code>hedera/agentmint.py mint --broadcast</code>.) <code>Agency.createAgency</code> has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: <code>test/logs/2026-12-03/agentmint-dryrun.log</code>.
+<li><del>Mint agent-8004's iNFT</del> done 2026-12-03: iNFT #1, TBA <code>0x023E…1459</code>, bound to agentId 222. (Was: OK to mint with <code>hedera/agentmint.py mint --broadcast</code>.) <code>Agency.createAgency</code> has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: <code>test/logs/2026-12-03/agentmint-dryrun.log</code>.
 </li>
-<li>~~Sepolia ETH~~ done: 1 ETH from bankon.eth, tx <code>0x0f13…db6d</code> (2026-12-03). agenticplace.eth and <strong>agent-8004.agenticplace.eth</strong> live 2026-12-03. The TBA's ENSIP-28 consent is signed and written too (valid through ERC-1271).
+<li><del>Sepolia ETH</del> done: 1 ETH from bankon.eth, tx <code>0x0f13…db6d</code> (2026-12-03). agenticplace.eth and <strong>agent-8004.agenticplace.eth</strong> live 2026-12-03. The TBA's ENSIP-28 consent is signed and written too (valid through ERC-1271).
 </li>
 <li><strong>Base Sepolia ETH + Circle USDC</strong>, <strong>0G Galileo gas</strong>: the Base rail and the bridge.
 </li>
@@ -160,9 +84,9 @@ details>div p:first-child{margin-top:0}
 </li></ol>
 <h2 id="next-up-claude-no-approval-needed">Next up (Claude, no approval needed)</h2>
 <ol>
-<li>~~Everything in the earlier list~~ done (see the phases).
+<li><del>Everything in the earlier list</del> done (see the phases).
 </li>
-<li>~~Keyless server against the live chain~~ done 2026-12-03 (8/8, read-only).
+<li><del>Keyless server against the live chain</del> done 2026-12-03 (8/8, read-only).
 </li>
 <li>After each operator step: record it in <code>testnet/proof.json</code>, fill the config/ENS values it unlocks, update the docs.
 </li></ol>
@@ -214,13 +138,13 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 <ul>
 <li class="task done"><span class="box" aria-hidden="true">✓</span><code>hedera/scripts/deploy-testnet.sh</code> dry run (C), 2026-12-03: preflight against Hashio, then the full deploy rehearsed on an anvil <strong>fork of Hedera testnet</strong> as agent-8004 (impersonated, no key). Create3d lands at <code>0xa5A2…320A</code> with the Ethereum/Base code hash; iNFT_7857 <code>0xb2fb…A953</code>, THOT_v1 <code>0xD29e…9Aa6</code>, Agency <code>0x7Da6…f4DD</code>; all 8 stages pass, bankon.eth holds every role. 20 transactions, 11.43M gas, largest 7.78M (cap 15M), about 10–20 HBAR. <strong>Proof:</strong> <code>test/logs/2026-12-03/deploy-dryrun-296.log</code>, <code>hedera/deployments/rehearsals/296-fork-agent-8004-impersonated.json (re-run with the ERC-6551 stage, below)</code>
 </li>
-<li class="task done op"><span class="box" aria-hidden="true">✓</span><code>deploy-testnet.sh --broadcast</code> (C→OP, OK given 2026-12-03), signed by agent-8004: Create3d <code>0xa5A2…320A</code> (0.0.11718620, Ethereum/Base code hash), iNFT_7857 <code>0xb2fb…A953</code> (0.0.11718625), THOT_v1 <code>0xD29e…9Aa6</code> (0.0.11718627), Agency <code>0x7Da6…f4DD</code> (0.0.11718629), ERC6551Registry <code>0xB326…b788</code> (0.0.11718632), iNFTAccount <code>0x9f8D…1678</code> (0.0.11718634). 22 transactions, all <code>SUCCESS</code>; 23.72 HBAR. Read back: bankon.eth is admin of all three, the deployer holds no role. All marked <code>deployed</code> in <code>testnet/proof.json</code>. <strong>Proof:</strong> <code>hedera/deployments/296.json</code>, <code>docs/TESTNET_PROOF.md</code> (38 ✅, 2 ⏳ Base Sepolia, 0 ❌), <code>test/logs/2026-12-03/deploy-broadcast-296.log</code>
+<li class="task done op"><span class="box" aria-hidden="true">✓</span><code>deploy-testnet.sh --broadcast</code> (C→OP, OK given 2026-12-03), signed by agent-8004: Create3d <code>0xa5A2…320A</code> (0.0.11718620, Ethereum/Base code hash), iNFT_7857 <code>0xb2fb…A953</code> (0.0.11718625), THOT_v1 <code>0xD29e…9Aa6</code> (0.0.11718627), Agency <code>0x7Da6…f4DD</code> (0.0.11718629), ERC6551Registry <code>0xB326…b788</code> (0.0.11718632), iNFTAccount <code>0x9f8D…1678</code> (0.0.11718634). 22 transactions, all <code>SUCCESS</code>; 23.72 HBAR. Read back: bankon.eth is admin of all three, the deployer holds no role. All marked <code>deployed</code> in <code>testnet/proof.json</code>. <strong>Proof:</strong> <code>hedera/deployments/296.json</code>, <code>docs/status/TESTNET_PROOF.md</code> (38 ✅, 2 ⏳ Base Sepolia, 0 ❌), <code>test/logs/2026-12-03/deploy-broadcast-296.log</code>
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>ERC-6551 stage added to <code>DeployINFT4.s.sol</code> (opt-in by <code>ERC6551_REGISTRY_SALT</code> + <code>INFT_ACCOUNT_SALT</code>, which <code>deploy-testnet.sh</code> sets): ERC6551Registry and iNFTAccount through Create3d, predicted in stage 1, code-checked, plus a registry read-back. Neither has an owner or a role. Rehearsed on the Hedera testnet fork with <code>hedera/scripts/rehearse-fork.sh</code>: Registry <code>0xB326…b788</code>, iNFTAccount <code>0x9f8D…1678</code>, 22 txs, 14.04M gas, about 12–25 HBAR (C). <strong>Proof:</strong> <code>contracts/inft4/test/DeployTba.t.sol</code> 3/3, iNFT4 412/412, <code>test/logs/2026-12-03/deploy-dryrun-296-erc6551.log</code>
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Proof of testnet: <code>testnet/proof.json</code> + <code>docs/review/testnet_proof.py</code> check every account, topic, transaction and contract live, and write <code>docs/TESTNET_PROOF.md</code> (18 entries: 10 ✅, 8 ⏳ planned; five forged entries all rejected); after the broadcast 40 entries: 38 ✅, 2 ⏳ (C)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Proof of testnet: <code>testnet/proof.json</code> + <code>docs/review/testnet_proof.py</code> check every account, topic, transaction and contract live, and write <code>docs/status/TESTNET_PROOF.md</code> (18 entries: 10 ✅, 8 ⏳ planned; five forged entries all rejected); after the broadcast 40 entries: 38 ✅, 2 ⏳ (C)
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Verify the contracts on HashScan (Sourcify) (C), 2026-12-03, through the Sourcify v2 API (forge 0.3.0's v1 call is retired): Create3d, THOT_v1, Agency, ERC6551Registry, iNFTAccount exact match; iNFT_7857 match (bytecode matches; metadata hash not reproduced by Sourcify). <code>testnet_proof.py</code> re-checks each status live. <strong>Proof:</strong> <code>docs/TESTNET_PROOF.md</code>, <code>test/logs/2026-12-03/agentdeploy-fork-and-verify.log</code>
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Verify the contracts on HashScan (Sourcify) (C), 2026-12-03, through the Sourcify v2 API (forge 0.3.0's v1 call is retired): Create3d, THOT_v1, Agency, ERC6551Registry, iNFTAccount exact match; iNFT_7857 match (bytecode matches; metadata hash not reproduced by Sourcify). <code>testnet_proof.py</code> re-checks each status live. <strong>Proof:</strong> <code>docs/status/TESTNET_PROOF.md</code>, <code>test/logs/2026-12-03/agentdeploy-fork-and-verify.log</code>
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>agent-8004's own deploy lane, <code>hedera/agentdeploy.py</code> (C): Hedera testnet only, vault-held key, Create3d with testnet labels, gas/HBAR/24 h/floor limits from <code>hedera/agentdeploy.json</code>, dry run by default; after a broadcast it writes the receipt and the proof entry and verifies on Sourcify. <strong>Proof:</strong> <code>test/run/agentdeploy.sh</code> 17/17, a signed broadcast rehearsed on a fork
 </li>
@@ -267,7 +191,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li></ul>
 <h3 id="23-revenue-from-third-parties-required-self-payments-dont-count">2.3 Revenue from third parties (required: self-payments don't count)</h3>
 <ul>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Write the announcement: <a href="../docs/ANNOUNCEMENT.md">docs/ANNOUNCEMENT.md</a> (prices on both rails, HTTP/MCP/A2A examples; the URL and topic are filled in once the agent is live) (C)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Write the announcement: <a href="docs/docs/project/ANNOUNCEMENT.html">docs/project/ANNOUNCEMENT.md</a> (prices on both rails, HTTP/MCP/A2A examples; the URL and topic are filled in once the agent is live) (C)
 </li>
 <li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Post it in the ETHGlobal Discord, the partner channels and the agent directory (<strong>OP</strong>)
 </li>
@@ -295,7 +219,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li></ul>
 <h3 id="26-smartest-defi-agent-hbarpai--hbar-on-saucerswap-same-agent">2.6 Smartest DeFi Agent: hbarPAI → HBAR on SaucerSwap (same agent)</h3>
 <ul>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>RTFM: SaucerSwap docs, the chain and the BlockyDevs plugin, written up in <a href="../bridge/SAUCERSWAP.md">bridge/SAUCERSWAP.md</a>. Findings: pools are HTS-only; the plugin's testnet config is wrong in 3 places; <code>poolCreateFee</code> is $10 and missing from the docs (C)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>RTFM: SaucerSwap docs, the chain and the BlockyDevs plugin, written up in <a href="docs/bridge/SAUCERSWAP.html">bridge/SAUCERSWAP.md</a>. Findings: pools are HTS-only; the plugin's testnet config is wrong in 3 places; <code>poolCreateFee</code> is $10 and missing from the docs (C)
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>Pool setup tool, <code>agent/src/tools/pool-setup.ts</code>: dry run by default; <code>multicall[createAndInitialize, refundETH]</code>, an exact-amount allowance, <code>multicall[mint, refundETH]</code>. Seed price 1 hPAI = $1 at the network rate. Proved with a dry run and a fee differential on testnet (C)
 </li>
@@ -335,14 +259,11 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 <li class="task open"><span class="box" aria-hidden="true"></span>Spawn and prune demo: <code>agent-2</code>, then <code>prune</code>, recorded for the video (C)
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>ERC-1271 check of the ERC-6551 consent on 296 via Hashio (C), 2026-12-03: <code>isValidSignature</code> returns <code>0x1626ba7e</code> for the consent and <code>0xffffffff</code> for a wrong signature; <code>agentens.sh verify</code> reports both accounts valid (TBA by ERC-1271, EOA by ecrecover). <strong>Proof:</strong> <code>test/logs/2026-12-03/ens-agent-verify.log</code>
-</li></ul>
-<ul>
+</li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>Builder payments are tests, not revenue (C, 2026-12-03). An x402 payer listed in <code>agent/market.json</code> <code>builderAccounts</code> (0.0.11597507, bankon.eth's 0.0.11711689 / 0x10f7…D169, and 0x5416…2A99) is booked as kind <code>test</code>. <code>/markets/</code> applies the same rule from <code>markets/config.json</code>, and also shows <code>test</code> and <code>decision</code> lines (including sweep's <code>defi.decision</code>) without counting them. <strong>Proof:</strong> <code>agent/test/books.test.ts</code>, <code>test/logs/2026-12-03/agent-tests-books.log</code>
-</li></ul>
-<ul>
+</li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>x402 Bazaar discovery on both paid routes (C, 2026-12-03). Blocky402 testnet runs a Bazaar catalog (<code>GET https://api.testnet.blocky402.com/discovery/resources</code>, 10 hedera:testnet sellers from other teams on Dec 3). The 402 for <code>/signal</code> and <code>/research</code> now carries <code>extensions.bazaar</code>, <code>serviceName</code> and tags, so the first settled payment can list the agent there. <strong>Proof:</strong> <code>agent/test/bazaar.test.ts</code>, <code>test/logs/2026-12-03/agent-server-smoke-bazaar.log</code>. <strong>Left:</strong> a settled payment through Blocky402 (needs hosting), then <code>GET …/discovery/search?query=agenticplace</code>
-</li></ul>
-<ul>
+</li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>UCP business profile at <code>GET /.well-known/ucp</code> (C, 2026-12-03), for Hedera's "discoverable through UCP" bonus. Written against the Universal Commerce Protocol release <strong>v2026-08-25</strong> (github.com/Universal-Commerce-Protocol/ucp, Apache-2.0; the research's "2026-04-08" was an older release). It lists the MCP and A2A doors under <code>net.pythai.agenticplace.market</code>, and one x402 payment handler per rail. <strong>Proof:</strong> <code>agent/test/ucp.test.ts</code>, <code>test/logs/2026-12-03/agent-server-smoke-ucp.log</code>. <em>That "UCP" in the bonus means this protocol is an inference; nothing official says so.</em>
 </li></ul>
 <h3 id="32-uniswap-build-with-uniswap">3.2 Uniswap (Build with Uniswap)</h3>
@@ -369,7 +290,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>README links to the exact contract lines used: permalinks for the Uniswap hook and router, the Hedera x402, HCS, fee, price and SaucerSwap code, and the ENS record builder; every range checked (C)
 </li></ul>
-<h3 id="33-bridge-base--hedera-plus-the-0g-branch-bridgedesignmdbridgedesignmd">3.3 Bridge: Base → Hedera, plus the 0G branch (<a href="../bridge/DESIGN.md">bridge/DESIGN.md</a>)</h3>
+<h3 id="33-bridge-base--hedera-plus-the-0g-branch-bridgedesignmdbridgedesignmd">3.3 Bridge: Base → Hedera, plus the 0G branch (<a href="docs/bridge/DESIGN.html">bridge/DESIGN.md</a>)</h3>
 <p>Done:</p>
 <ul>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>LayerZero V2 endpoints checked on chain: Base Sepolia eid 40245, Hedera testnet 40285, <strong>0G Galileo 40428 (chain 16602; not 40419)</strong> (C)
@@ -422,7 +343,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task done needs-ok op"><span class="box" aria-hidden="true">✓</span><span class="lock" title="needs your explicit OK">🔒</span> Base handoff step 2: relayer K funded 0.01 ETH on Base Sepolia (OK given 2026-12-04), <a href="https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c" rel="noopener" target="_blank">tx 0x9066…464c</a>, verified live (C→OP)
 </li>
-<li class="task done needs-ok"><span class="box" aria-hidden="true">✓</span><span class="lock" title="needs your explicit OK">🔒</span> ~~Base handoff steps 3–7~~ (split: steps 3–5 done 2026-12-04, steps 6 and 7 are their own items below): guard batch (the Drawbridge's seven owner functions), role batch, <code>transferOwnership</code> to the account, bankon.eth's request, the approval (TECHNICAL.md §13; OK each, step 6 OP signs) (OP + C)
+<li class="task done needs-ok"><span class="box" aria-hidden="true">✓</span><span class="lock" title="needs your explicit OK">🔒</span> <del>Base handoff steps 3–7</del> (split: steps 3–5 done 2026-12-04, steps 6 and 7 are their own items below): guard batch (the Drawbridge's seven owner functions), role batch, <code>transferOwnership</code> to the account, bankon.eth's request, the approval (TECHNICAL.md §13; OK each, step 6 OP signs) (OP + C)
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>Governance and handoff panel on the Drawbridge page (C): roles on both chains, the account, each handoff step ticked from chain, and every governance and crossing event decoded (Blockscout for Base, the mirror node for Hedera). TECHNICAL.md §13
 </li>
@@ -432,7 +353,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>Gas settings on the Bridge card (C, operator 2026-12-04): Standard / Fast / Priority; low traffic sends all at the minimum tip, busy blocks order Priority &gt; Fast &gt; Standard by fee-history percentiles; delivery-gas headroom by tier. TECHNICAL.md §14
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>TPS hammer (C, operator 2026-12-04): Foundry anvil, 10,000 raises + limiter burst + 10,000 slams on the deployed contracts' state, automine and Base-shaped blocks, books checked; saved for reference in <code>docs/TPS.md</code>, <code>test/run/drawbridge-tps.sh</code>, <code>test/tps/</code>. Found: a fixed raise value reverts <code>TollUnpaid</code> once a storm lifts the base fee (FINDINGS 32; page and agent already safe)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>TPS hammer (C, operator 2026-12-04): Foundry anvil, 10,000 raises + limiter burst + 10,000 slams on the deployed contracts' state, automine and Base-shaped blocks, books checked; saved for reference in <code>docs/status/TPS.md</code>, <code>test/run/drawbridge-tps.sh</code>, <code>test/tps/</code>. Found: a fixed raise value reverts <code>TollUnpaid</code> once a storm lifts the base fee (FINDINGS 32; page and agent already safe)
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>gas.station (C, operator 2026-12-04): live gas per chain (Blockscout gas tracker, Hedera mirror) and per lane (enforced vs used delivery gas, LayerZero fee, return fare, moat, all-in cost); the Bridge card adds delivery gas automatically when deliveries outgrow the enforced minimum (TECHNICAL §14)
 </li>
@@ -460,7 +381,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Bootstrap Create3d on 0G Galileo and deploy the bridge there (C→OP)
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Deploy on Base Sepolia and Hedera testnet (hbarPAI = HTS 0.0.11725983 via <code>init()</code>), activate the Base ↔ Hedera lanes; source verified (Sourcify 9/9 exact, Blockscout 5/5) (C, 2026-12-04, <a href="../bridge/drawbridge/deployments/README.md">deployments</a>, <code>test/logs/2026-12-04/drawbridge-deploy-testnet.log</code>)
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Deploy on Base Sepolia and Hedera testnet (hbarPAI = HTS 0.0.11725983 via <code>init()</code>), activate the Base ↔ Hedera lanes; source verified (Sourcify 9/9 exact, Blockscout 5/5) (C, 2026-12-04, <a href="docs/bridge/drawbridge/deployments/README.html">deployments</a>, <code>test/logs/2026-12-04/drawbridge-deploy-testnet.log</code>)
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>Live crossings both ways: Base → Hedera and Hedera → Base, then redeemed to USDC; delivered in 47 s, closed, backing exact (C, 2026-12-04, <code>test/logs/2026-12-04/drawbridge-live-crossings.log</code>)
 </li>
@@ -476,13 +397,13 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li>Later, after the event: a LockRelease adapter, a v1 payload with a <code>bytes32</code> recipient, and per-chain fee units
 </li></ul>
-<h3 id="27-agent-accounts-hederas-work-recognised-docsagent_accountsmd">2.7 Agent accounts: Hedera's work recognised (<code>docs/AGENT_ACCOUNTS.md</code>)</h3>
+<h3 id="27-agent-accounts-hederas-work-recognised-docsprojectagent_accountsmd">2.7 Agent accounts: Hedera's work recognised (<code>docs/project/AGENT_ACCOUNTS.md</code>)</h3>
 <ul>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>Read Hedera Agent Accounts (blog, 2026-10-08) and hedera-skills <code>8b1fccd</code>; compared part by part. Kept ours where it is stronger today (keys never in argv or output, rules in a separate keyed process); adopted the owner-held budget via native HBAR allowances and <code>hcli</code> for the owner's side (C)
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span><code>agent/src/tools/agent-account.ts status</code>: account, hollow or complete, key type, balance, the owner's allowance, from the mirror node (C). <strong>Proof:</strong> <code>agent/test/agent-account.test.ts</code> 2/2, <code>test/logs/2026-12-03/agent-account-status-live.log</code>
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Every Hedera doc mapped from URL to local file and line: 620 docs.hedera.com pages, all ranges checked (C). <strong>File:</strong> <code>docs/HEDERA_DOCS_MAP.md</code>
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Every Hedera doc mapped from URL to local file and line: 620 docs.hedera.com pages, all ranges checked (C). <strong>File:</strong> <code>docs/reference/HEDERA_DOCS_MAP.md</code>
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span><code>signerd</code> draws from an owner's HBAR allowance: approved transfer owner → agent, the agent as spender and fee payer (<code>llms-full.txt:30881</code>), caps per draw, per 24 h and a float ceiling, frozen bytes inspected before sending; the keyless server decides when; booked as <code>fund</code>, never revenue (C). <strong>Proof:</strong> <code>agent/test/allowance.test.ts</code> 5/5, <code>agent-signerd.sh</code> 24/24. x402 can't spend an allowance directly (its facilitator pays the fee): that waits for <code>transferExecutor</code> or Agent Accounts
 </li>
@@ -501,7 +422,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 <li class="task open"><span class="box" aria-hidden="true"></span>The page shows the ENS name and records, the HCS ledger lines (earn, spend, defi, bridge), the HashScan balance, the contract links and the hook pool (C)
 </li></ul>
 <hr>
-<h3 id="35-governed-treasury-on-bloxchain-particlecs-candidate-partner-prizesmdprizesmdparticlecs-1750--best-governed-agentic-app-with-bloxchain-protocol-1k--500--250">3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; <a href="../docs/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250">PRIZES.md</a>)</h3>
+<h3 id="35-governed-treasury-on-bloxchain-particlecs-candidate-partner-prizesmdprojectprizesmdparticlecs-1750--best-governed-agentic-app-with-bloxchain-protocol-1k--500--250">3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; <a href="docs/docs/project/PRIZES.html#particlecs-1750--best-governed-agentic-app-with-bloxchain-protocol-1k--500--250">PRIZES.md</a>)</h3>
 <ul>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>Read the prize section, the official addresses and the integrator docs (C), 2026-12-03. Official networks include Sepolia and Base Sepolia; the catalog's code was read live on both; Hedera isn't official. <strong>Proof:</strong> PRIZES.md
 </li>
@@ -509,7 +430,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task done needs-ok"><span class="box" aria-hidden="true">✓</span><span class="lock" title="needs your explicit OK">🔒</span> Install <code>@bloxchain/sdk</code> 2.0.2 + <code>@bloxchain/contracts</code> 2.0.0 (OK given 2026-12-03), pinned, <code>--ignore-scripts</code>, in their own <code>bloxchain/</code> folder because npm can't modify <code>agent/</code>'s pnpm tree (<code>70c2f43</code>)
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Design, read from the SDK and contract source, then checked by two adversarial verifiers (C), 2026-12-03. <strong>File:</strong> <a href="../bloxchain/DESIGN.md">bloxchain/DESIGN.md</a>.
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Design, read from the SDK and contract source, then checked by two adversarial verifiers (C), 2026-12-03. <strong>File:</strong> <a href="docs/bloxchain/DESIGN.html">bloxchain/DESIGN.md</a>.
 <ul>
 <li>Roles: agent-8004 mints as owner (the self-owner rule); relayer K is broadcaster; bankon.eth is recovery and becomes owner by an immediate meta-approved handover.
 </li>
@@ -608,7 +529,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 <ul>
 <li class="task open needs-ok op"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> Hedera mainnet: agent account, HCS topic, a Create3d deploy of the suite (C→OP)
 </li>
-<li class="task open needs-ok"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> bankon.eth subnames and subname minting as a service (operator decision 2026-12-03): the facts read live and the 7 operator steps are in <a href="../ens/PLAN.md">ens/PLAN.md §6a</a>. The holder wallet is <code>0x5416…2A99</code>. The name is Emancipated but not Locked, and registration ends ~2027-01-20. Pre-existing <code>BankonSubnameRegistrar</code> and <code>BankonDomainHosting</code> do the minting (OP signs; C prepares and rehearses on a mainnet fork)
+<li class="task open needs-ok"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> bankon.eth subnames and subname minting as a service (operator decision 2026-12-03): the facts read live and the 7 operator steps are in <a href="docs/ens/PLAN.html">ens/PLAN.md §6a</a>. The holder wallet is <code>0x5416…2A99</code>. The name is Emancipated but not Locked, and registration ends ~2027-01-20. Pre-existing <code>BankonSubnameRegistrar</code> and <code>BankonDomainHosting</code> do the minting (OP signs; C prepares and rehearses on a mainnet fork)
 </li>
 <li class="task open needs-ok"><span class="box" aria-hidden="true"></span><span class="lock" title="needs your explicit OK">🔒</span> <code>&lt;agent&gt;.bankon.eth</code>. <strong>Not written yet:</strong> the existing-name path for ENSv2 (ens/PLAN §6). The operator signs, since Claude never holds bankon.eth. Do it only if Phase 3 finished by Dec 5 night; otherwise Sepolia stands
 </li></ul>
@@ -620,7 +541,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 </li>
 <li class="task done"><span class="box" aria-hidden="true">✓</span>The test README's final results table: a final run of every fast suite, 163 passed, 0 failed, per suite and per file, plus the failures kept on purpose (C). <strong>Proof:</strong> <code>test/logs/2026-12-03/final/</code>
 </li>
-<li class="task done"><span class="box" aria-hidden="true">✓</span>Video script, 3:45: the problem, the agent earning live, the ledger, the sweep swap, ENS resolution, the hook swap, the vault's no-key signing, each with a fallback shot that is true before the deploys (C). <strong>File:</strong> <code>docs/VIDEO_SCRIPT.md</code>
+<li class="task done"><span class="box" aria-hidden="true">✓</span>Video script, 3:45: the problem, the agent earning live, the ledger, the sweep swap, ENS resolution, the hook swap, the vault's no-key signing, each with a fallback shot that is true before the deploys (C). <strong>File:</strong> <code>docs/project/VIDEO_SCRIPT.md</code>
 </li>
 <li class="task open op"><span class="box" aria-hidden="true"></span>Record the video <strong>in your own voice</strong> (no TTS) and upload it (<strong>OP</strong>)
 </li>
@@ -682,11 +603,10 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 <tr><td>Hedera fee units (tinybar vs weibar)</td><td>Wire values in weibars, the EVM sees tinybars; written into the configs and the script</td></tr>
 <tr><td>Memory (5.8 GB)</td><td>One forge compile at a time, per-file sparse runs</td></tr>
 </tbody></table></div>
-  </main>
-</div>
-<footer class="wrap foot">Regenerate with <code>python3 docs/review/build.py</code> after editing ROADMAP.md. · <a href="faq.html">FAQ &amp; doc summary</a></footer>
+</main></div>
+<script src="ap-login.js"></script>
 <script>
-(function(){var end=Date.UTC(2026,11,6,17,0,0),el=document.getElementById('countdown');
+(function(){var end=Date.UTC(2026,11,6,17,0,0),el=document.getElementById('countdown');if(!el)return;
 function tick(){var ms=end-Date.now();if(ms<=0){el.textContent='deadline passed';return}
 var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
 el.textContent=d+'d '+h+'h '+m+'m left';}tick();setInterval(tick,30000);})();

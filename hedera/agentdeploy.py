@@ -106,7 +106,7 @@ def code_at(addr):
 
 
 def wait_for_code(addr, tries=20, pause=3):
-    for _ in range(tries):  # Hashio returned 0x for a few seconds after a receipt on 2026-12-03 (docs/HEDERA_DEPLOY.md §0.1 row 7)
+    for _ in range(tries):  # Hashio returned 0x for a few seconds after a receipt on 2026-12-03 (docs/reference/HEDERA_DEPLOY.md §0.1 row 7)
         c = code_at(addr)
         if c not in ("0x", "0x0"):
             return c

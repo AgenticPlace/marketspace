@@ -56,7 +56,7 @@ curl -X POST http://127.0.0.1:8403/buy -d '{"url":"https://<another agent>/data/
 | **Inference** | With `market.inference.enabled`, each research note buys its analysis from an x402 endpoint through the same buy path, so the cost is a normal spend line (`resource: "inference:<url>"`). It is paused in conserve mode. Off until an endpoint is chosen; until then notes are built from mirror-node data only, and nothing is claimed | `server.ts` → `research`, `buy` |
 
 ## The agent's account
-How the account was created and funded on testnet: [docs/HEDERA_DEPLOY.md §0.1](../docs/HEDERA_DEPLOY.md). How our method compares with Hedera Agent Accounts and hedera-skills: [docs/AGENT_ACCOUNTS.md](../docs/AGENT_ACCOUNTS.md).
+How the account was created and funded on testnet: [docs/reference/HEDERA_DEPLOY.md §0.1](../docs/reference/HEDERA_DEPLOY.md). How our method compares with Hedera Agent Accounts and hedera-skills: [docs/project/AGENT_ACCOUNTS.md](../docs/project/AGENT_ACCOUNTS.md).
 ```bash
 node --import tsx src/tools/agent-account.ts status [0x… | 0.0.N] [--owner 0.0.M]   # read-only, from the mirror node
 ```
@@ -65,7 +65,7 @@ agent-8004 is **0.0.11711769** (998.55 HBAR on testnet). Its account was complet
 ## The owner's budget (allowance draws)
 The owner keeps the agent's budget in their own account behind a native HBAR allowance. They grant and revoke it with Hedera's `hcli` and their own key.
 When the agent's balance falls below `drawBelowTinybar`, the server asks `signerd` to draw enough to reach `drawToTinybar`. `signerd` checks the caps per draw, per 24 h and the float ceiling, builds the approved transfer owner → agent, inspects the frozen bytes and sends it. The agent is the spender and pays the fee, as Hedera requires.
-Each draw is booked as `kind: "fund"`, never as earnings. It is off until `policy.allowance.owner` is set. Design and why: [docs/AGENT_ACCOUNTS.md §4](../docs/AGENT_ACCOUNTS.md).
+Each draw is booked as `kind: "fund"`, never as earnings. It is off until `policy.allowance.owner` is set. Design and why: [docs/project/AGENT_ACCOUNTS.md §4](../docs/project/AGENT_ACCOUNTS.md).
 ```bash
 curl --unix-socket bankon-vault/run/hedera-signerd.sock -X POST http://x/allowance/draw -d '{"amountTinybar":"2000000000"}'
 ```

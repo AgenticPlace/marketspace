@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-8004&#x27;s governed account on Bloxchain (Sepolia) · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from bloxchain/DESIGN.md; edit the source, not this file">
+<link rel="stylesheet" href="../../ap.css">
+</head>
+<body>
+<script src="../../ap-shell.js" data-root="../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../README.html">README</a><a href="../PREEXISTING.html">Pre-existing work</a><a href="../AI_ATTRIBUTION.html">AI attribution</a><a href="../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../agent/README.html">The agent runtime</a><a href="../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../docs/reference/X402.html">x402 on Base</a><a href="../vault/AGENTICPLACE.html">The agent vault</a><a href="../keycreator/README.html">keycreator</a><a href="../markets/README.html">The markets page</a></div></details><details open><summary>3. The bridge</summary><div><a href="../bridge/DESIGN.html">Bridge design</a><a href="../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../docs/status/TPS.html">The bridge under load</a><a href="../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="DESIGN.html" aria-current=page>The governed account</a><a href="README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../contracts/inft4/src/Agency.html">Agency</a><a href="../contracts/inft4/src/Fee.html">Fee</a><a href="../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../ens/README.html">ENS</a><a href="../ens/PLAN.html">ENS plan</a><a href="../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../hedera/README.html">Hedera</a><a href="../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../uniswap/README.html">Uniswap</a><a href="../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../FEEDBACK.html">Uniswap developer feedback</a><a href="../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../operator_todo.html">The operator&#x27;s to-do</a><a href="../../roadmap.html">Roadmap</a><a href="../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../test/README.html">Tests and logs</a><a href="../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../docs/reference/REFERENCES.html">References</a><a href="../docs/reference/X402_MAP.html">x402 URL map</a><a href="../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../bridge/drawbridge/IMPORT.html">Import record</a><a href="../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../docs/project/plan.html">The original plan</a><a href="../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>agent-8004&#x27;s governed account on Bloxchain (Sepolia)</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bloxchain/DESIGN.md" rel="noopener" target="_blank"><code>bloxchain/DESIGN.md</code></a></p><p class="muted">On this page: <a href="#the-idea-in-one-paragraph">The idea in one paragraph</a> · <a href="#actors-and-roles">Actors and roles</a> · <a href="#facts-the-design-rests-on-each-read-from-source">Facts the design rests on (each read from source)</a> · <a href="#transactions-in-order-each-one-needs-an-ok">Transactions, in order (each one needs an OK)</a> · <a href="#demos-all-after-step-8-bankoneth-owns-agent-8004-holds-only-agent_role">Demos (all after step 8: bankon.eth owns, agent-8004 holds only AGENT_ROLE)</a> · <a href="#rehearsal-done-6161-npm-run-rehearsefork-log-testlogs2026-12-03bloxchain-forklog">Rehearsal: done, 61/61 (npm run rehearse:fork, log test/logs/2026-12-03/bloxchain-fork.log)</a> · <a href="#console-wwwhitlhtml">Console: www/hitl.html</a> · <a href="#operator-decisions-before-the-real-run">Operator decisions before the real run</a> · <a href="#base-sepolia-the-same-account-owning-the-drawbridge-operators-decision-2026-12-04">Base Sepolia: the same account, owning the Drawbridge (operator's decision 2026-12-04)</a></p>
+<p>Written 2026-12-03, for ParticleCS "Best Governed Agentic App". It began as a design; <strong>since then the Sepolia account is live through step 6 of 8 and the Base Sepolia account owns the Drawbridge (steps 1–5 of 7), each transaction sent on the operator's OK</strong> (status is marked on each step below).</p>
+<p><strong>How it was made:</strong> five readers went over <code>@bloxchain/sdk</code> 2.0.2, <code>@bloxchain/contracts</code> 2.0.0 and the upstream docs and source. Then came one design, and two adversarial verifiers. Their corrections are folded in below; the original notes are in the session scratchpad.</p>
+<h2 id="the-idea-in-one-paragraph">The idea in one paragraph</h2>
+<p>agent-8004 gets a non-custodial smart account on Sepolia, where rules are enforced on chain:</p>
+<ul>
+<li>The <strong>agent</strong> may update one ENS text record on its own resolver, and may only <em>request</em> ETH transfers.
+</li>
+<li>A <strong>relayer</strong> key submits its signed intents.
+</li>
+<li>The <strong>operator</strong> (bankon.eth) owns the account and is its recovery address. It is the human who approves or vetoes every held transfer.
+</li></ul>
+<p>After the handover the agent cannot change the rules. Anything outside the whitelist reverts on chain.</p>
+<h2 id="actors-and-roles">Actors and roles</h2>
+<div class="table"><table><thead><tr><th>Actor</th><th>Address</th><th>Protected role</th><th>Can</th></tr></thead><tbody>
+<tr><td>Operator</td><td>bankon.eth <code>0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</code> (EOA on Sepolia, 4.5 ETH)</td><td>RECOVERY from the mint; OWNER after the handover</td><td>approve or cancel held transfers; change policy; take the account back</td></tr>
+<tr><td>Agent</td><td>agent-8004 <code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code></td><td>OWNER until the handover, then only <code>AGENT_ROLE</code></td><td>sign <code>setText</code> on its resolver (instant), request ETH transfers (time-locked)</td></tr>
+<tr><td>Relayer K</td><td><code>blox-relayer</code> <code>0xB10cB75dF2287a56a2811F7fDB196e7860463F80</code> (created 2026-12-03 on the operator's OK; keystore in the vault, password sealed; funded 0.05 ETH)</td><td>BROADCASTER</td><td>submit signed meta-transactions; it cannot authorise anything itself</td></tr>
+<tr><td>BasicFactory</td><td><code>0xd0b7fb73518a6f02a06213c909ecb9f410c48da8</code></td><td>event forwarder</td><td>—</td></tr>
+</tbody></table></div>
+<p><strong>The self-owner rule:</strong> the minter must be the owner (<code>BasicFactory.cloneBlox</code> throws unless <code>from == initialOwner</code>). So agent-8004 mints, configures, and then hands ownership to bankon.eth.</p>
+<h2 id="facts-the-design-rests-on-each-read-from-source">Facts the design rests on (each read from source)</h2>
+<ul>
+<li><strong>The guard sees only (target, selector), never the payee.</strong> Native ETH is never whitelist-gated (EngineBlox.sol:1483-1485). So "pay only this payee" can't be a whitelist rule; it is the human review on the timelock. BasicAccount exposes no hooks (BaseStateMachine.sol:302-304), so that route is out.
+</li>
+<li><strong>The agent's resolver</strong> <code>0xadfF…D9eF</code> is an ENSv2 PermissionedResolver. Its <code>setText</code> is <code>setText(bytes,string,string)</code> = <code>0xc7279f88</code>, gated by setter roles granted through <code>grantSetterRoles</code>, and agent-8004 is admin.
+</li>
+<li><strong>Errors:</strong> TargetNotWhitelisted <code>0x1fe7e0ac</code>, SignerNotAuthorized <code>0x3b94fe24</code>, BeforeReleaseTime <code>0xee142cd7</code>, NoPermission <code>0xf37a3442</code>.
+</li>
+<li><strong>A policy rejection is a mined status-0 transaction</strong>, linkable on Etherscan. The protocol keeps no record of it. A <strong>cancel by the owner is recorded</strong> (status CANCELLED).
+</li>
+<li><strong>The account</strong> (deterministic, index 0, salt 0): <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code>, minted 2026-12-03.
+</li>
+<li><strong>Gas:</strong>
+<ul>
+<li>The mint uses about 76.74M gas on Sepolia (SDK <code>sendWithGasLimit</code> 100M). The base fee was 22 wei on Dec 3, so the cost is negligible.
+</li>
+<li>publicnode caps <code>eth_call</code> gas at 2²⁴. So the SDK's strict mint pre-flight fails there even though a real send succeeds: send the mint with <code>simulationMode: &#x27;skip&#x27;</code>.
+</li>
+<li>Fork gas is about 4.6× low for the mint; use the fork for logic only.
+</li></ul>
+</li></ul>
+<h2 id="transactions-in-order-each-one-needs-an-ok">Transactions, in order (each one needs an OK)</h2>
+<ol>
+<li>✅ <strong>agent-8004 → K:</strong> 0.05 ETH for gas. Done 2026-12-03 on the operator's OK, <a href="https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253" rel="noopener" target="_blank">tx 0xe529…7253</a>, verified in TESTNET_PROOF.md.
+</li>
+<li>✅ <strong>agent-8004 → BasicFactory:</strong> done 2026-12-03 on the operator's OK, <a href="https://sepolia.etherscan.io/tx/0x75f78208e74cdccb60f7af02bdaa3790685a5a44444be7768d51ebdc2e61709a" rel="noopener" target="_blank">tx 0x75f7…709a</a>, block 12266236, 76,742,283 gas. The account is at <code>0x2B18…cBa2</code> as predicted; <code>isClone</code> is true; owner agent-8004, recovery bankon.eth, broadcaster K, timelock 86400. Verified in TESTNET_PROOF.md.
+<ul>
+<li><code>cloneBloxDeterministic(owner=agent-8004, broadcaster=K, recovery=bankon.eth, timelock=86400, index=0, salt=0)</code>, gas limit 100M, <code>simulationMode: &#x27;skip&#x27;</code>.
+</li>
+<li>Check <code>isClone(predicted)</code> first.
+</li>
+<li>After it lands, the receipt's clone must equal <code>0x2B18…cBa2</code>, and <code>assertOwnedAccount</code> must pass.
+</li></ul>
+</li>
+<li>✅ <strong>agent-8004 → account:</strong> 0.01 ETH, with normal gas. Done 2026-12-03 on the operator's OK, <a href="https://sepolia.etherscan.io/tx/0x66d48869546e5728198cc28e61e0de7d58195a8671054ba1c70ecc7d76047aa5" rel="noopener" target="_blank">tx 0x66d4…7aa5</a>, 25,536 gas. The <code>receive()</code> is a cold delegatecall, so not <code>transfer</code>.
+</li>
+<li>✅ <strong>Guard batch</strong> (agent-8004 signs as owner, K submits). Done 2026-12-03 on the operator's OK, <a href="https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17" rel="noopener" target="_blank">tx 0xedd8…dd17</a>, 5,205,443 gas, inner record COMPLETED; whitelist for setText = [agent resolver]. Script <code>bloxchain/live-step4.ts</code> (holds no key):
+<ul>
+<li><code>REGISTER_FUNCTION(&quot;setText(bytes,string,string)&quot;, &quot;AGENT_ENS_TEXT&quot;, [sign, execute meta request-and-approve])</code>.
+</li>
+<li><code>ADD_TARGET_TO_WHITELIST(0xc7279f88, 0xadfF…D9eF)</code>.
+</li></ul>
+</li>
+<li>✅ <strong>Role batch</strong> (same signers). Done 2026-12-03 on the operator's OK, <a href="https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff" rel="noopener" target="_blank">tx 0xbf6e…3cff</a>, 16,667,738 gas, inner record COMPLETED; agent-8004 holds AGENT_ROLE. Script <code>bloxchain/live-step5.ts</code> (holds no key):
+<ul>
+<li><code>CREATE_ROLE(&quot;AGENT_ROLE&quot;)</code>, then <code>ADD_WALLET(agent-8004)</code>.
+</li>
+<li>AGENT_ROLE gets:
+<ul>
+<li>sign-meta-request-and-approve on <code>0xde0df793</code> and on <code>0xc7279f88</code>;
+</li>
+<li>execute-time-delay-request on <code>0xe85b3c5e</code> and on native <code>0xd8cb519d</code>.
+</li></ul>
+</li>
+<li>BROADCASTER gets:
+<ul>
+<li>execute-meta on <code>0xc7279f88</code> (bit 6);
+</li>
+<li>bits 6 and 7 on native. Bit 7 is needed for the meta-approve in demo 3.
+</li></ul>
+</li>
+<li>OWNER gets approve, cancel and sign-meta-approve on native (bits 1, 2, 4).
+</li></ul>
+</li>
+<li>✅ (done 2026-12-03 on the operator's OK, <a href="https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86" rel="noopener" target="_blank">tx 0x770f…8f86</a>, 258,628 gas; checked: the account may write <code>agent-status</code> only, K may not) <strong>agent-8004 → resolver:</strong> <code>grantSetterRoles(&lt;setText(name, &quot;agent-status&quot;, &quot;&quot;)&gt;, account)</code>. Key name <code>agent-status</code>, confirmed by the operator 2026-12-03.
+</li>
+<li><strong>bankon.eth → account:</strong> <code>transferOwnershipRequest()</code>. <strong>The operator signs this one</strong>, from <code>www/hitl.html</code> (CONNECT, then <em>Request ownership handover</em>) or any wallet: to the account, data <code>0x538cdba8</code>, value 0. Rehearsed on a fork 2026-12-03: 416,092 gas, request #3 (<code>test/logs/2026-12-03/bloxchain-handover-fork.log</code>).
+</li>
+<li><strong>Handover, immediately:</strong> agent-8004 signs SIGN_META_APPROVE over the request, and K submits <code>transferOwnershipApprovalWithMetaTx</code>. Keyless script <code>bloxchain/live-step8.ts</code> (prepare / submit / verify); rehearsed on the fork: 298,869 gas, inner COMPLETED, owner = recovery = bankon.eth.
+<ul>
+<li>bankon.eth is owner at once, and stays recovery.
+</li>
+<li>Doing it immediately closes the window where the agent could cancel the handover (verifier E2), and removes the 24-hour deadline risk.
+</li></ul>
+</li></ol>
+<h2 id="demos-all-after-step-8-bankoneth-owns-agent-8004-holds-only-agent_role">Demos (all after step 8: bankon.eth owns, agent-8004 holds only AGENT_ROLE)</h2>
+<div class="table"><table><thead><tr><th>#</th><th>What</th><th>Expected on chain</th></tr></thead><tbody>
+<tr><td>1 ✅ allowed</td><td>Agent signs <code>setText(agent-8004.agenticplace.eth, &quot;agent-status&quot;, …)</code> on its resolver; K submits <code>requestAndApproveExecution</code></td><td>Record COMPLETED; the resolver emits <code>TextUpdated</code></td></tr>
+<tr><td>2 ❌ policy</td><td>The same intent aimed at the parent resolver <code>0xd8b7…bE31</code></td><td>Mined revert <strong>TargetNotWhitelisted(0xd8b7…, 0xc7279f88)</strong></td></tr>
+<tr><td>2b ❌ permission</td><td>Agent signs an <em>instant</em> native transfer</td><td>Mined revert <strong>SignerNotAuthorized(agent-8004)</strong>: the agent may only request through the timelock</td></tr>
+<tr><td>3 ⏳ review before settle</td><td>Agent requests two 0.001 ETH transfers to bankon.eth (<code>executeWithTimeLock</code>, S1 and S2)</td><td>S1: bankon.eth cancels → <strong>CANCELLED</strong>. S2: an early approve fails with <strong>BeforeReleaseTime</strong>; after 24h bankon.eth approves → <strong>COMPLETED</strong> (or bankon.eth signs a meta-approve and K submits it at once)</td></tr>
+</tbody></table></div>
+<p><strong>Rules for the demos:</strong></p>
+<ul>
+<li>Build each rejection only after the previous transaction is mined. The signer's nonce is checked first, so a stale nonce would revert as InvalidNonce instead (verifier E4).
+</li>
+<li><code>eth_call</code> each rejection first and confirm the decoded error.
+</li>
+<li>Send the rejections with <code>simulationMode: &#x27;skip&#x27;</code> and an explicit gas value.
+</li>
+<li>Prove each one with <code>cast run &lt;hash&gt;</code>. The clone is unverified, so Etherscan may not decode the error.
+</li></ul>
+<p><strong>Signing:</strong> EIP-712 typed data (domain "Bloxchain", version 1.1.0, verifyingContract = the account) through <code>signMetaTransactionWithWallet</code>. Or, from a keystore: <code>buildMetaTxTypedData</code>, then <code>cast wallet sign --data</code>, then <code>createSignedMetaTransactionWithSignature</code>. Never <code>signMessage</code>, whose EIP-191 prefix gives InvalidSignature.</p>
+<h2 id="rehearsal-done-6161-npm-run-rehearsefork-log-testlogs2026-12-03bloxchain-forklog">Rehearsal: done, 61/61 (<code>npm run rehearse:fork</code>, log <code>test/logs/2026-12-03/bloxchain-fork.log</code>)</h2>
+<p>Beyond the demos table, the rehearsal proves the headline claim. After the handover, the agent's attempts to approve or cancel its own S2 revert <code>NoPermission</code>, and its signed guard batch reverts <code>SignerNotAuthorized</code>. Afterwards the whitelist and S2 are unchanged. The meta-approve path is untested on the fork, because the owner is then the real bankon.eth, so <strong>the real run settles S2 with bankon.eth's plain <code>approveTimeLockExecution</code></strong>.</p>
+<p>How the rehearsal is set up:</p>
+<ul>
+<li><strong>Fork:</strong> an anvil fork of Sepolia with <code>--gas-limit 200000000</code>.
+</li>
+<li><strong>EIP-712 signers</strong> for the owner and agent are anvil test keys standing in for agent-8004. Anvil can't sign for an impersonated address.
+</li>
+<li><strong>Plain transactions</strong> from the real bankon.eth and agent-8004 addresses are impersonated: the handover request, cancel, approve, and <code>grantSetterRoles</code> on the real resolver.
+</li>
+<li><strong>Time:</strong> <code>evm_increaseTime 86401</code> for the BeforeReleaseTime → approve path.
+</li>
+<li><strong>Pass criteria:</strong> each demo's inner status and decoded error as in the table, and the repo untouched.
+</li></ul>
+<h2 id="console-wwwhitlhtml">Console: <code>www/hitl.html</code></h2>
+<p>The console reads the account live and lets bankon.eth sign its three plain transactions from any wallet. Login is EIP-6963 or WalletConnect, followed by SIWE. Each write is simulated before it is sent.</p>
+<p><code>getPendingTransactions</code>, <code>getTransaction</code> and <code>getFunctionWhitelistTargets</code> revert <code>NoPermission(0x0)</code> for a caller with no role. The console therefore eth_calls them from the owner. The records are public storage, and nothing is signed.</p>
+<h2 id="operator-decisions-before-the-real-run">Operator decisions before the real run</h2>
+<ol>
+<li><del>Relayer key K</del> <strong>done 2026-12-03:</strong> <code>blox-relayer</code> <code>0xB10cB75dF2287a56a2811F7fDB196e7860463F80</code>, made with <code>keycreator.sh --agent</code>. The key was never shown; the password is sealed in the vault, with no plaintext file.
+</li>
+<li><del>Confirm bankon.eth can sign</del> <strong>confirmed by the operator 2026-12-03.</strong> You sign plain transactions from bankon.eth <code>0x10f7…</code> on Sepolia: step 7, and the cancel and approve in demo 3.
+</li>
+<li><del>The resolver key name</del> <strong>done:</strong> <code>agent-status</code>.
+</li>
+<li><strong>Which partner gets the third slot</strong> (Uniswap or ParticleCS) is still your call at submission. This work keeps ParticleCS open.
+</li></ol>
+<h2 id="base-sepolia-the-same-account-owning-the-drawbridge-operators-decision-2026-12-04">Base Sepolia: the same account, owning the Drawbridge (operator's decision 2026-12-04)</h2>
+<p>The same deterministic account <code>0x2B18…cBa2</code> exists on Base Sepolia (same factory, same implementation, same arguments). There its job is to own <strong>DrawbridgeV2</strong>: every owner call (lanes, limits, guardian, enforced options, ownership) is requested by agent-8004, waits the 24 h timelock, and is approved or cancelled by bankon.eth.</p>
+<ol>
+<li>✅ <strong>Mint:</strong> done 2026-12-04 on the operator's "OK, mint the Base governed account", <a href="https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad" rel="noopener" target="_blank">tx 0xfe0e…9dad</a>, block 67277091, 16,156,001 gas (Base caps a transaction at 16,777,216; sent with exactly that limit). <code>isClone</code> true; owner agent-8004, recovery bankon.eth, broadcaster K, timelock 86400. Log <code>test/logs/2026-12-04/bloxchain-base-mint.log</code>.
+</li>
+<li>✅ <strong>Fund K:</strong> done 2026-12-04 on the operator's "OK, fund K on Base", 0.01 ETH, <a href="https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c" rel="noopener" target="_blank">tx 0x9066…464c</a> (the two batches used about 22M gas on Sepolia, about 0.00013 ETH at Base's gas price).
+</li>
+<li>✅ <strong>Guard batch:</strong> done 2026-12-04 in 3 meta-transactions (the seven Drawbridge owner functions registered under <code>DRAWBRIDGE_OWNER</code>, each whitelisted for DrawbridgeV2 only). <code>base-handoff.ts</code>; txs in TECHNICAL §13.
+</li>
+<li>✅ <strong>Role batch:</strong> done 2026-12-04 in 5 meta-transactions: AGENT_ROLE (agent-8004) may request them (time-delay request), OWNER approves and cancels, K executes signed approvals.
+</li>
+<li>✅ <strong><code>DrawbridgeV2.transferOwnership(account)</code></strong> by agent-8004, 2026-12-04, <a href="https://base-sepolia.blockscout.com/tx/0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1" rel="noopener" target="_blank">tx 0xd497…18c1</a>: owner and LayerZero delegate = the account. Rehearsed first on a fork, steps 3–7 plus a timelocked Drawbridge call: 15/15 (<code>test/run/bloxchain-base-fork.sh</code>). First live request pending: lowerLimits(0G, 0, 0), txId 9, releasable 2026-12-05 12:19 UTC.
+</li>
+<li>bankon.eth: <code>transferOwnershipRequest()</code>. 7. agent-8004 approves at once via K: bankon.eth owns the account.
+</li></ol>
+<p>Each of 2–7 needs its own OK (6 is bankon.eth's signature). The Drawbridge page shows each step ticking from chain state: <code>www/drawbridge/</code> → <em>Governance and handoff</em>.</p>
+<nav class="pager" aria-label="Previous and next"><a href="../www/drawbridge/README.html"><small>Previous</small>The Drawbridge page&#x27;s files</a><a href="README.html"><small>Next</small>bloxchain folder</a></nav></main></div>
+<script src="../../ap-login.js"></script>
+</body>
+</html>

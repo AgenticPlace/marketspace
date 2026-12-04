@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENS plan: agent names on ENSv2 Sepolia with ENSIP-25/26/28/31 records · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from ens/PLAN.md; edit the source, not this file">
+<link rel="stylesheet" href="../../ap.css">
+</head>
+<body>
+<script src="../../ap-shell.js" data-root="../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../README.html">README</a><a href="../PREEXISTING.html">Pre-existing work</a><a href="../AI_ATTRIBUTION.html">AI attribution</a><a href="../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../agent/README.html">The agent runtime</a><a href="../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../docs/reference/X402.html">x402 on Base</a><a href="../vault/AGENTICPLACE.html">The agent vault</a><a href="../keycreator/README.html">keycreator</a><a href="../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../bridge/DESIGN.html">Bridge design</a><a href="../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../docs/status/TPS.html">The bridge under load</a><a href="../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../bloxchain/DESIGN.html">The governed account</a><a href="../bloxchain/README.html">bloxchain folder</a></div></details><details open><summary>4. Identity and contracts</summary><div><a href="../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../contracts/inft4/src/Agency.html">Agency</a><a href="../contracts/inft4/src/Fee.html">Fee</a><a href="../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="README.html">ENS</a><a href="PLAN.html" aria-current=page>ENS plan</a><a href="agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../hedera/README.html">Hedera</a><a href="../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../uniswap/README.html">Uniswap</a><a href="../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../FEEDBACK.html">Uniswap developer feedback</a><a href="../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../operator_todo.html">The operator&#x27;s to-do</a><a href="../../roadmap.html">Roadmap</a><a href="../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../test/README.html">Tests and logs</a><a href="../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../docs/reference/REFERENCES.html">References</a><a href="../docs/reference/X402_MAP.html">x402 URL map</a><a href="../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../bridge/drawbridge/IMPORT.html">Import record</a><a href="../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../docs/project/plan.html">The original plan</a><a href="../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>ENS plan: agent names on ENSv2 Sepolia with ENSIP-25/26/28/31 records</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/PLAN.md" rel="noopener" target="_blank"><code>ens/PLAN.md</code></a></p><p class="muted">On this page: <a href="#1-sepolia-contracts-and-how-each-was-verified">1. Sepolia contracts and how each was verified</a> · <a href="#2-registering-agenticplaceeth-ensv2-commitreveal-paid-in-erc-20">2. Registering agenticplace.eth (ENSv2 commit/reveal, paid in ERC-20)</a> · <a href="#3-creating-each-agent-subname-one-resolver-per-agent">3. Creating each agent subname (one resolver per agent)</a> · <a href="#4-record-keys-and-value-encodings">4. Record keys and value encodings</a> · <a href="#5-operator-runbook">5. Operator runbook</a> · <a href="#6-mainnet-bonus-bankoneth">6. Mainnet (bonus): &lt;agent&gt;.bankon.eth</a> · <a href="#6a-bankoneth-subnames-and-subname-minting-as-a-service-operator-decision-2026-12-03">6a. bankon.eth subnames, and subname minting as a service (operator decision, 2026-12-03)</a> · <a href="#7-still-unverified-said-plainly">7. Still unverified, said plainly</a></p>
+<p><strong>Status on 2026-12-03: live.</strong> <code>agenticplace.eth</code> and <code>agent-8004.agenticplace.eth</code> are registered on Sepolia with their records verified and linked both ways with ERC-8004 agentId 222 (transactions in <a href="../../roadmap.html">docs/status/ROADMAP.md</a> and <a href="../docs/status/TESTNET_PROOF.html">docs/status/TESTNET_PROOF.md</a>). What follows is the plan as written on 2026-12-02, when nothing had been sent. The contracts are verified on-chain, the price was read on-chain, and the whole flow was dry-run against Sepolia with <code>eth_call</code>. The parts that are still unverified are listed in section 7.</p>
+<p>Tool: <a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/scripts/agentens.sh" rel="noopener" target="_blank"><code>scripts/agentens.sh</code></a>, a bash script built on <code>cast</code> and <code>jq</code>. Inputs: <a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/config/sepolia.json" rel="noopener" target="_blank"><code>config/sepolia.json</code></a> for protocol addresses, and <a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/agents/agent-8004.json" rel="noopener" target="_blank"><code>agents/&lt;agent&gt;.json</code></a> for every record value.</p>
+<p>Sources are cited by file:line. "deploy branch" means <code>~/ethglobal-refs/src/ensdomains_contracts-v2@deploy-mainnet-v2-20261002/contracts/</code> (ensdomains/contracts-v2 <code>deploy/mainnet-v2-20261002</code> @ 0f10caf). That branch matches the deployed Sepolia bytecode; <code>main</code> is stale. "ensips" means <code>~/ethglobal-refs/src/ensdomains_ensips/ensips/</code>. "docs" means <code>~/ethglobal-refs/docs/docs.ens.domains/llms-full.txt</code>.</p>
+<h2 id="1-sepolia-contracts-and-how-each-was-verified">1. Sepolia contracts and how each was verified</h2>
+<p>Every address below appears in both places:</p>
+<ul>
+<li>the ENS docs deployments table (<code>docs/docs.ens.domains/learn/deployments.html</code>, "Sepolia (ENSv2)");
+</li>
+<li>the deploy branch's <code>deployments/sepolia/addresses.md</code> (deployed 2026-10-01).
+</li></ul>
+<p>I checked them on 2026-12-02 against <code>https://ethereum-sepolia-rpc.publicnode.com</code> (chain id 11155111) in two ways:</p>
+<ul>
+<li><strong>Bytecode:</strong> <code>cast code</code> returned code at every address. For each contract, I compared the runtime bytecode with the <code>deployedBytecode</code> in the deploy branch's <code>deployments/sepolia/&lt;Contract&gt;.json</code>. The lengths are equal. Every byte that differs is a zero placeholder in the artifact, which is an immutable slot. There were 0 non-placeholder differences, so the deployed code is the source I read.
+</li>
+<li><strong>Function reads:</strong> the <code>cast call</code> results are in the table.
+</li></ul>
+<div class="table"><table><thead><tr><th>Contract</th><th>Address</th><th>On-chain check</th></tr></thead><tbody>
+<tr><td>UpgradableUniversalResolverProxy</td><td><code>0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe</code></td><td><code>implementation()</code> = ManagedUniversalResolverProxy <code>0x6d80F2172CFdEc5730fE683860C33d26fC42e6F1</code>, whose <code>implementation()</code> = UniversalResolverV2 <code>0x24e1d8e0…2d72</code> (bytecode matched). <code>isENSv2()</code> = true. The docs say to use only this proxy (docs:10012).</td></tr>
+<tr><td>RootRegistry</td><td><code>0xB458D6a3a77919449d03e7A6903C26827c1eC43f</code></td><td><strong>Discovered</strong> from <code>ManagedUniversalResolverProxy.ROOT_REGISTRY()</code>.</td></tr>
+<tr><td>ETHRegistry (.eth PermissionedRegistry)</td><td><code>0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4</code></td><td><strong>Discovered</strong> from <code>RootRegistry.getSubregistry(&quot;eth&quot;)</code>. It equals <code>ETHRegistrar.ETH_REGISTRY()</code>. Bytecode matched.</td></tr>
+<tr><td>ETHRegistrar</td><td><code>0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3</code></td><td>Bytecode matched. <code>supportsInterface(0xc1401b80)</code> (IETHRegistrar) = true. <code>ETHRegistry.hasRoles(0, ROLE_REGISTRAR=1, registrar)</code> = true. <code>MIN_COMMITMENT_AGE</code> = 60, <code>MAX_COMMITMENT_AGE</code> = 86400, <code>MIN_REGISTER_DURATION</code> = 2419200, <code>GRACE_PERIOD</code> = 2419200. <code>owner()</code> = <code>BENEFICIARY()</code> = <code>0x84D3…39D3</code>.</td></tr>
+<tr><td>StandardRentPriceOracle</td><td><code>0x8196665D4ca7488B6474a9EC8E7d2719FB42263A</code></td><td><strong>Discovered</strong> from <code>ETHRegistrar.rentPriceOracle()</code>. Bytecode matched. <code>isPaymentToken(MockUSDC)</code> = true, with ratio (1, 1000000).</td></tr>
+<tr><td>MockUSDC (payment token)</td><td><code>0x240b0316df57887dbbe58b586508b19e633a14aa</code></td><td>Bytecode matched <code>test/mocks/MockERC20.sol</code>, whose <code>mint(address,uint256)</code> is open to anyone (:26). <code>decimals()</code> = 6. An <code>eth_call</code> of <code>mint</code> succeeds.</td></tr>
+<tr><td>VerifiableFactory</td><td><code>0xda70306c98e97ece36f997a21368e53298572991</code></td><td>Bytecode matched. <code>proxyLogic()</code> = <code>0xC41576B4B809B99CF0fF2e5B41b4F147cd9b6BDd</code>. The CREATE2 formula in the script reproduced a real <code>ProxyDeployed</code> event: sender <code>0xb60e…20a9</code> with salt <code>keccak256(abi.encode(keccak256(&quot;OwnedResolver&quot;), sender, 0))</code> gives proxy <code>0xfe2308bf…08fc8</code>. So the ENS app uses the documented salt scheme (docs:11730).</td></tr>
+<tr><td>PermissionedResolverImpl</td><td><code>0x115eb53f0c60696633855f90b138178fb40b2b2c</code></td><td>Bytecode matched (this was already settled in docs/reference/REFERENCES.md).</td></tr>
+<tr><td>UserRegistryImpl</td><td><code>0x9bd8a88719068d09ecee662f36c0e3856708366a</code></td><td>Bytecode matched.</td></tr>
+</tbody></table></div>
+<p><strong>Price, read on-chain (open item #7 in docs/project/ARCHITECTURE.md is now answered).</strong></p>
+<ul>
+<li><code>ETHRegistrar.isAvailable(&quot;agenticplace&quot;)</code> = <strong>true</strong>. The name is not on v2 and was not pre-migrated from v1.
+</li>
+<li><code>getRegisterPrice(&quot;agenticplace&quot;, 31536000, MockUSDC)</code> = <strong>base 8000021, premium 0</strong>, which is 8.000021 MockUSDC for one year.
+</li>
+<li>The same call with MockDAI gives 8.000020944e18.
+</li>
+<li>This matches the documented $8/yr for names of 5 or more characters (docs:5943 and following).
+</li>
+<li><code>isAvailable(&quot;bankon&quot;)</code> on Sepolia = true. <code>isAvailable(&quot;agentic&quot;)</code> = false.
+</li></ul>
+<p><code>agentens.sh check</code> repeats all of these checks every time it runs. The script hard-codes no protocol address: the six it needs are in <code>config/sepolia.json</code>, and it derives the rest (RootRegistry, ETHRegistry, oracle) on-chain.</p>
+<h2 id="2-registering-agenticplaceeth-ensv2-commitreveal-paid-in-erc-20">2. Registering agenticplace.eth (ENSv2 commit/reveal, paid in ERC-20)</h2>
+<p><strong>Done 2026-12-03:</strong> owner agent-8004, expiry 2027-12-03, 7 transactions (<code>test/logs/2026-12-03/ens-parent-broadcast*.log</code>).</p>
+<p>ENSv2 keeps commit/reveal, but payment is an ERC-20 pulled with <code>safeTransferFrom</code>, not ETH:</p>
+<ul>
+<li><code>register()</code>: ETHRegistrar.sol:123-171.
+</li>
+<li>Payment: :150.
+</li>
+<li>Docs: docs:5943 and following.
+</li></ul>
+<p>Registration takes the subregistry and the resolver as arguments, so the parent's resolver and subname registry are deployed first, at deterministic addresses, and wired in at registration.</p>
+<p><code>agentens.sh parent --sender &lt;OPERATOR&gt; [--mint-mock]</code> produces these steps:</p>
+<div class="table"><table><thead><tr><th>#</th><th>Call</th><th>Source</th></tr></thead><tbody>
+<tr><td>1</td><td><code>VerifiableFactory.deployProxy(PermissionedResolverImpl, salt, initialize([(operator, ALL_ROLES)], []))</code>. Salt = <code>keccak256(abi.encode(keccak256(&quot;OwnedResolver&quot;), operator, 0))</code>, the ENS app's own convention, so the parent resolver is the operator's normal one.</td><td>docs:11652-11900, PermissionedResolver.sol:119-126</td></tr>
+<tr><td>2</td><td><code>VerifiableFactory.deployProxy(UserRegistryImpl, keccak256(abi.encode(keccak256(&quot;UserRegistry&quot;), namehash(&quot;agenticplace.eth&quot;), 0)), initialize([(operator, ALL_ROLES)]))</code></td><td>docs:11730, UserRegistry.sol:59-70</td></tr>
+<tr><td>3</td><td>(testnet, <code>--mint-mock</code>) <code>MockUSDC.mint(operator, price)</code> if the balance is short</td><td>MockERC20.sol:26</td></tr>
+<tr><td>4</td><td><code>MockUSDC.approve(ETHRegistrar, base+premium)</code>, with the price read live from <code>getRegisterPrice</code></td><td>ETHRegistrar.sol:179-191</td></tr>
+<tr><td>5</td><td><code>ETHRegistrar.commit(keccak256(abi.encode(label, owner, secret, subregistry, resolver, duration, referrer)))</code>. The script checks its local hash against the on-chain <code>makeCommitment</code>. The secret comes from <code>openssl rand -hex 32</code> and is stored at <code>ens/state/&lt;name&gt;.commit.json</code> (0600, git-ignored) before the commit is sent.</td><td>ETHRegistrar.sol:114-120, :205-221</td></tr>
+<tr><td>6</td><td>Wait at least <code>MIN_COMMITMENT_AGE</code> (60 s) and less than <code>MAX_COMMITMENT_AGE</code> (86400 s). The script reads both on-chain and sleeps.</td><td>ETHRegistrar.sol:230-242</td></tr>
+<tr><td>7</td><td><code>ETHRegistrar.register(&quot;agenticplace&quot;, operator, secret, userRegistry, parentResolver, 31536000, MockUSDC, 0x0)</code>. The owner receives <code>REGISTRATION_ROLE_BITMAP</code>: set-subregistry and set-resolver (each with its admin variant), plus <code>CAN_TRANSFER_ADMIN</code>.</td><td>ETHRegistrar.sol:18-23, :123-171</td></tr>
+<tr><td>8</td><td><code>UserRegistry.setParent(ETHRegistry, &quot;agenticplace&quot;)</code>. This makes the registry canonical: <code>LibResolution.findCanonicalName</code> walks <code>getParent()</code>. Resolution does not need it, but indexers and explorers do.</td><td>PermissionedRegistry.sol:175-182, universalResolver/libraries/LibResolution.sol:169-192</td></tr>
+</tbody></table></div>
+<p>Dry-run result against live Sepolia, using <code>--simulate</code> from a placeholder sender:</p>
+<ul>
+<li>Steps 1, 2, 4 and 5 succeed under <code>eth_call</code>.
+</li>
+<li>Step 7 reverts with <code>CommitmentTooOld</code> (selector 0x0cb9df3f), as it must when there is no commit.
+</li>
+<li>Step 8 is skipped, because its target does not exist until step 2.
+</li></ul>
+<p>Gas, from <code>cast estimate</code>: step 1 is 817k, step 2 is 934k, step 5 is 129k. Step 7 cannot be estimated before a real commit.</p>
+<p>Every step is idempotent: on a re-run, the script skips any proxy that is already deployed, a name the sender already owns, a sufficient allowance, a live commitment, and a parent that is already set.</p>
+<h2 id="3-creating-each-agent-subname-one-resolver-per-agent">3. Creating each agent subname (one resolver per agent)</h2>
+<p><strong>Done for agent-8004 2026-12-03:</strong> resolver <code>0xadfF8632E1632E985C42488881caa235DB88D9eF</code>, 10 records, 4 delegated keys. <code>verify</code> passes (<code>test/logs/2026-12-03/ens-agent-verify.log</code>).</p>
+<p>The settled design calls for <code>grantSetterRoles</code> and one resolver per agent (docs/reference/REFERENCES.md, ENS section).</p>
+<ul>
+<li><strong>Why one resolver per agent:</strong> a setter role covers its key on every name the resolver serves (decodeSetter, PermissionedResolver.sol:307-338). The docs give the same pattern: "point those names at a separate resolver instance" (docs:9919).
+</li>
+<li><strong>Why a UserRegistry:</strong> each subname then has its own resolver pointer and an owned ERC-1155 token (docs:9864-9878).
+</li></ul>
+<p><code>agentens.sh agent --sender &lt;OPERATOR&gt;</code>, with records from <code>agents/&lt;agent&gt;.json</code>:</p>
+<div class="table"><table><thead><tr><th>#</th><th>Call</th><th>Source</th></tr></thead><tbody>
+<tr><td>1</td><td><code>VerifiableFactory.deployProxy(PermissionedResolverImpl, keccak256(abi.encode(keccak256(&quot;AgentResolver&quot;), agentSigner, 0)), initialize([(operator, ALL_ROLES)], [setText…, setData…, setAddress…]))</code>. The salt domain is <code>AgentResolver</code>, not the app's <code>OwnedResolver</code>: with one key as both operator and agent signer (agent-8004 on Sepolia), <code>OwnedResolver</code> gave the parent and the agent the same address (found by <code>--simulate</code>, 2026-12-03; the script now refuses a match). <strong>All records are written in this same transaction:</strong> <code>initialize</code> multicalls the setters, and role checks are skipped while initializing.</td><td>PermissionedResolver.sol:119-126, :370-379; AbstractRecordResolver.sol:95-106</td></tr>
+<tr><td>2</td><td><code>UserRegistry.register(label, owner, 0x0, agentResolver, tokenRoleBitmap, expiry)</code>. The operator holds ROLE_REGISTRAR at the registry root. The expiry is the parent's expiry, read on-chain from <code>ETHRegistry.getExpiry(labelhash)</code>.</td><td>PermissionedRegistry.sol:210-223, :448-514</td></tr>
+<tr><td>3</td><td><code>agentResolver.multicall([grantSetterRoles(setText(name, key, &quot;&quot;), agentSigner) …])</code> for each key in <code>.delegate</code>. <code>multicall</code> uses delegatecall, so <code>msg.sender</code> stays the operator, who holds the admin roles.</td><td>PermissionedResolver.sol:254-261; AbstractRecordResolver.sol:95</td></tr>
+</tbody></table></div>
+<p>Dry-run against live Sepolia used a test JSON with nine records: context, two endpoints, ENSIP-25, coin-60 address, ENSIP-28 listing + proof + chains, and ENSIP-31.</p>
+<ul>
+<li>Step 1 succeeds under <code>eth_call</code>. Estimated gas: 5.22M, most of it the <code>agent-context</code> text.
+</li>
+<li>Decoding its calldata gives back exactly the records listed in section 4.
+</li></ul>
+<p>The other commands:</p>
+<ul>
+<li><code>records</code>: rewrites records later, in one <code>multicall</code>, on the resolver that the registry points to.
+</li>
+<li><code>prune</code>: <code>UserRegistry.unregister(labelhash)</code> (PermissionedRegistry.sol:227-238).
+</li>
+<li><code>verify</code>: reads everything back through the Universal Resolver proxy with <code>resolve(dnsName, text|data|addr(...))</code> (AbstractRecordResolver.sol:110-159).
+</li></ul>
+<p>Names are DNS-encoded for the setters, which take <code>bytes name</code> (PermissionedResolver.sol:188, :221). The script accepts only plain lowercase <code>[a-z0-9-]</code> labels, which are already ENSIP-15 normal.</p>
+<h2 id="4-record-keys-and-value-encodings">4. Record keys and value encodings</h2>
+<p>All values come from <code>agents/&lt;agent&gt;.json</code>. A value that starts with <code>TODO</code> is skipped with a warning.</p>
+<h3 id="ensip-26-agent-text-records-ensips26md">ENSIP-26: agent text records (ensips/26.md)</h3>
+<div class="table"><table><thead><tr><th>Key</th><th>Value</th><th>Spec</th></tr></thead><tbody>
+<tr><td><code>agent-context</code></td><td>text: the Markdown in <code>.contextFile</code></td><td>26.md:31-34 (key, any format, published via <code>text()</code>)</td></tr>
+<tr><td><code>agent-endpoint[mcp]</code>, <code>agent-endpoint[a2a]</code>, <code>agent-endpoint[web]</code></td><td>text: a URL. The script requires <code>http(s)://</code> or <code>ipfs://</code>.</td><td>26.md:38-39, :43-47 (protocols), :57 (MUST be a valid URL)</td></tr>
+</tbody></table></div>
+<p>Written with <code>setText(bytes name, string key, string value)</code> (PermissionedResolver.sol:221).</p>
+<h3 id="ensip-25-agent-registry-verification-ensips25md">ENSIP-25: agent registry verification (ensips/25.md)</h3>
+<ul>
+<li><strong>Key:</strong> <code>agent-registration[&lt;registry&gt;][&lt;agentId&gt;]</code>, where <code>&lt;registry&gt;</code> is the ERC-7930 interoperable address as <code>0x</code> hex and <code>&lt;agentId&gt;</code> contains no <code>[</code> or <code>]</code> (25.md:32-38).
+</li>
+<li><strong>Value:</strong> <code>&quot;1&quot;</code>. Any non-empty value verifies; "1" is RECOMMENDED (25.md:42).
+</li>
+<li><strong>EVM registries:</strong> encoded with a 20-byte address (25.md:57), following the example at 25.md:65-74.
+</li>
+<li><strong>For the ERC-8004 IdentityRegistry on Hedera testnet (chain 296):</strong>
+<ul>
+<li>registry = <code>0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e</code>;
+</li>
+<li>so the key is <code>agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][&lt;agentId&gt;]</code>.
+</li>
+<li>The hex is lowercase, as in the spec example. A text key is an exact string, so verifiers must use the same case.
+</li></ul>
+</li>
+<li><strong>Reverse leg:</strong> the ERC-8004 registration file for the agentId should list <code>{&quot;name&quot;:&quot;ENS&quot;,&quot;endpoint&quot;:&quot;agent-8004.agenticplace.eth&quot;}</code> (ERC8004SPEC.md:85-88). ENSIP-25 also requires that clients can read the claimed name from the registry (25.md:48, :86).
+</li></ul>
+<h3 id="ensip-28-owned-accounts-ensips28md-stored-as-ensip-24-data-records">ENSIP-28: owned accounts (ensips/28.md), stored as ENSIP-24 data records</h3>
+<div class="table"><table><thead><tr><th>Key</th><th>Value</th><th>Spec</th></tr></thead><tbody>
+<tr><td><code>accounts[296]</code></td><td><code>abi.encode(address, address, …)</code>: 32-byte words, each address in the low 20 bytes</td><td>28.md:35-46 (chain id in base 10, no leading zeros)</td></tr>
+<tr><td><code>accounts[296][0x&lt;lowercase account&gt;]</code></td><td><code>abi.encode(uint256 expiresAt, bytes signature)</code></td><td>28.md:61-67</td></tr>
+<tr><td><code>accounts-chains</code> (optional)</td><td><code>abi.encode(uint256 chainId, …)</code></td><td>28.md:51-54</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Setter:</strong> <code>setData(bytes name, string key, bytes value)</code> (PermissionedResolver.sol:188). It is read back with <code>data(bytes32,string)</code> (24.md:44-47).
+</li>
+<li><strong><code>expiresAt</code>:</strong> must be non-zero and in the future, at most 2 years ahead (28.md:72). The script enforces both.
+</li>
+<li><strong>Consent signature:</strong> EIP-712 (28.md:80-93).
+<ul>
+<li>Domain: <code>{name:&quot;ENS Name Owned Accounts&quot;, version:&quot;1&quot;, chainId:&lt;chain of the name&#x27;s records = 11155111&gt;}</code>, with no verifyingContract.
+</li>
+<li>Struct: <code>Consent(bytes32 node, uint256 accountChainId, address account, uint256 expiresAt)</code>.
+</li>
+<li>Checked against the spec with <code>cast keccak</code>: Consent typehash <code>0x8dff32c1…a94d</code> and Sepolia domain separator <code>0x0e8de794…9cd6</code> (28.md:95-100).
+</li>
+<li><code>cast wallet sign --data --from-file</code> gives the same signature as signing the hand-computed digest. With a throwaway key, <code>ecrecover</code> returned the signer.
+</li></ul>
+</li>
+<li><strong>Who signs:</strong>
+<ul>
+<li>an EOA account signs for itself;
+</li>
+<li>for the agent's ERC-6551 account, the holder of the bound iNFT signs. The account validates through ERC-1271 (<code>iNFTAccount.sol:186-191</code>, which calls <code>SignatureChecker</code> on <code>owner()</code>; 28.md:113-115, :153). The TBA and its token must be on the same chain, Hedera testnet (28.md:166).
+</li></ul>
+</li>
+<li><strong>Producing the proofs:</strong> <code>agentens.sh consent</code> writes the typed-data JSON per account and, given <code>--keystore</code>/<code>--password-file</code>, signs it locally. <code>verify</code> checks each proof: by ERC-1271 on the chain's RPC (<code>config.accountRpcs</code>) if the account has code, otherwise by <code>ecrecover</code>.
+</li></ul>
+<h3 id="ensip-31-payment-preference-ensips31md-stored-as-an-ensip-24-data-record">ENSIP-31: payment preference (ensips/31.md), stored as an ENSIP-24 data record</h3>
+<ul>
+<li><strong>Key:</strong> <code>payment-preference</code> (31.md:38).
+</li>
+<li><strong>Value:</strong> ERC-7930 entries concatenated directly, with no delimiter (31.md:41-44). A token is an interoperable address. A native asset is a chain identifier with a zero-length address (31.md:53-57).
+</li>
+<li><strong>Native HBAR on Hedera testnet:</strong> <code>0x0001000002012800</code>. On Hedera mainnet (295) it would be <code>0x0001000002012700</code>.
+</li>
+<li><strong>Format check:</strong> <code>agentens.sh selftest</code> reproduces the spec's three-entry example byte for byte (31.md:85-92), and the ENSIP-25 example (25.md:68).
+</li></ul>
+<h3 id="ensip-9-address-optional">ENSIP-9 address (optional)</h3>
+<ul>
+<li><code>.addresses[]</code>: <code>setAddress(name, coinType, bytes)</code> (PermissionedResolver.sol:164).
+</li>
+<li>ENSIP-28 keeps payment addresses in address records, not in <code>accounts</code> (28.md:121, :127).
+</li></ul>
+<h2 id="5-operator-runbook">5. Operator runbook</h2>
+<pre><code class=language-bash>export RPC=https://ethereum-sepolia-rpc.publicnode.com NAME=agenticplace.eth AGENT=agent-8004
+ens/scripts/agentens.sh selftest
+ens/scripts/agentens.sh check  --sender $OPERATOR                     # read-only
+ens/scripts/agentens.sh parent --sender $OPERATOR --mint-mock --simulate   # dry-run
+ens/scripts/agentens.sh parent --sender $OPERATOR --mint-mock --broadcast --keystore $KS --password-file $PW
+# fill agents/agent-8004.json (signer, owner, endpoints, agentId, account addresses + expiresAt)
+ens/scripts/agentens.sh consent --keystore $HOLDER_KS --password-file $HOLDER_PW   # local signing only; paste signatures
+ens/scripts/agentens.sh agent  --sender $OPERATOR --simulate
+ens/scripts/agentens.sh agent  --sender $OPERATOR --broadcast --keystore $KS --password-file $PW
+ens/scripts/agentens.sh verify</code></pre>
+<ul>
+<li><strong>Password files:</strong> with the BANKON vault, pass the password through <code>keycreator/with-password.sh &lt;name&gt; -- ens/scripts/agentens.sh … --password-file {PW}</code>, so it lives only in a 0600 temp file.
+</li>
+<li><strong>Broadcast safety:</strong> <code>--broadcast</code> refuses to run unless all of <code>--keystore</code>, <code>--password-file</code> and <code>--sender</code> are given. It also checks that the keystore's address equals <code>--sender</code>.
+</li>
+<li><strong>No private keys:</strong> <code>--private-key</code> is rejected, and so is any <code>PRIVATE_KEY</code>/<code>ETH_PRIVATE_KEY</code> in the environment.
+</li>
+<li><strong>Log:</strong> every sent transaction is appended to <code>ens/state/txlog</code>.
+</li></ul>
+<h2 id="6-mainnet-bonus-bankoneth">6. Mainnet (bonus): &lt;agent&gt;.bankon.eth</h2>
+<ul>
+<li><strong>Addresses:</strong> the deploy branch lists mainnet ENSv2 at <code>deployments/mainnet/addresses.md</code>: ETHRegistrar <code>0xd6d8369e…cc81</code>, VerifiableFactory <code>0x77510ba1…30d2</code>, PermissionedResolverImpl <code>0x565b0f45…57c5</code>, UserRegistryImpl <code>0xfaa23592…8d72</code>. None of these were checked on-chain here.
+</li>
+<li><strong>Script support:</strong> a <code>config/mainnet.json</code> with these addresses and real USDC is enough for <code>check</code>/<code>agent</code>/<code>records</code>.
+</li>
+<li><strong>What differs:</strong> bankon.eth is an existing name. The <code>parent</code> path changes from register to "migrate or set subregistry/resolver on the existing name". That path is not written.
+</li></ul>
+<h2 id="6a-bankoneth-subnames-and-subname-minting-as-a-service-operator-decision-2026-12-03">6a. bankon.eth subnames, and subname minting as a service (operator decision, 2026-12-03)</h2>
+<p>The operator owns bankon.eth. It wants subdomain minting under bankon.eth, and subdomain minting offered as a service. Read live on Ethereum mainnet on 2026-12-03:</p>
+<div class="table"><table><thead><tr><th>fact</th><th>value</th><th>why it matters</th></tr></thead><tbody>
+<tr><td>ENS registry owner of <code>bankon.eth</code></td><td>NameWrapper <code>0xD4416b13…6401</code></td><td>the name is wrapped</td></tr>
+<tr><td>NameWrapper holder</td><td><code>0x54165AdA93FA752cfec95F3f3bAE2676D3752A99</code> (an EOA, nonce 1066)</td><td><strong>this wallet signs every parent-side step</strong>, not <code>0x10f7…D169</code></td></tr>
+<tr><td><code>addr(bankon.eth)</code></td><td><code>0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</code> (the OVERLORD address)</td><td></td></tr>
+<tr><td>fuses</td><td><code>PARENT_CANNOT_CONTROL</code>, <code>IS_DOT_ETH</code> = <strong>Emancipated, not Locked</strong></td><td><code>CANNOT_UNWRAP</code> is not burned</td></tr>
+<tr><td>wrapper expiry</td><td>2027-04-20, which includes the 90-day grace; registration ends ~<strong>2027-01-20</strong></td><td>a subname's expiry can't pass its parent's, so renew before selling long terms</td></tr>
+</tbody></table></div>
+<p><strong>The ENS docs say:</strong> a parent must be <strong>Locked</strong> before it can issue subnames with fuses burned, or Emancipated subnames (llms-full.txt:590, :808). Burning owner-controlled fuses on a subname needs both <code>PARENT_CANNOT_CONTROL</code> and <code>CANNOT_UNWRAP</code> at once (:494).</p>
+<p><strong>What exists already (pre-existing, <code>~/mindX/openagents/bankoneth/contracts/</code>):</strong></p>
+<ul>
+<li><code>BankonSubnameRegistrar</code> (Flow A) mints <code>&lt;label&gt;.bankon.eth</code> in three steps: temp-self-own, write records, then transfer with <code>DEFAULT_FUSES</code>. Those fuses are soulbound: <code>PARENT_CANNOT_CONTROL | CANNOT_UNWRAP | CANNOT_TRANSFER | CAN_EXTEND_EXPIRY</code>.
+<ul>
+<li>Payment is by EIP-712 gateway vouchers, with a reputation gate and length-tiered pricing.
+</li>
+<li>There is an optional ERC-8004 bundle.
+</li>
+<li><code>registerAgentSubname</code> is free for mindX agents.
+</li></ul>
+</li>
+<li><code>BankonDomainHosting</code> (Flow C) is <strong>subname minting as a service</strong> for <em>other</em> owners' wrapped <code>.eth</code> names. The parent must have <code>CANNOT_UNWRAP</code> burned. The parent owner gets <code>ownerShareBps</code> of each sale; the rest goes to <code>BankonPaymentRouter</code>.
+</li>
+<li><code>BankonInftAdapter</code> binds a subname to an iNFT and its ERC-6551 TBA, so the resolver's <code>addr</code> returns the TBA.
+</li></ul>
+<p><strong>Operator steps for bankon.eth, each signed by the holder wallet <code>0x5416…2A99</code>, each its own OK. None of these is done.</strong></p>
+<ol>
+<li><strong>Decide the subname mode.</strong>
+<ul>
+<li><em>Managed:</em> fuses 0. The parent keeps control and can revoke. No parent lock is needed.
+</li>
+<li><em>Soulbound/Emancipated:</em> the registrar default. Needs step 2.
+</li></ul>
+</li>
+<li><strong>(Soulbound only) Lock bankon.eth:</strong> <code>NameWrapper.setFuses(namehash(&quot;bankon.eth&quot;), CANNOT_UNWRAP)</code>. <strong>This is one-way:</strong> bankon.eth can never be unwrapped again. Once Locked, the name is lost at expiry plus grace if it isn't renewed (llms-full.txt:757).
+</li>
+<li><strong>Renew bankon.eth</strong> well past the subname terms you plan to sell.
+</li>
+<li><strong>Deploy</strong> <code>BankonSubnameRegistrar</code>, its resolver, the price oracle, the reputation gate and the payment router on mainnet. Claude prepares and rehearses this on a mainnet fork; the operator signs.
+</li>
+<li><strong>Authorise the registrar:</strong> <code>NameWrapper.setApprovalForAll(registrar, true)</code> from <code>0x5416…2A99</code>. Today no operator is approved (<code>isApprovedForAll(0x5416…, 0x10f7…) = false</code>).
+</li>
+<li><strong>Mint <code>agent-8004.bankon.eth</code>.</strong> The free path is <code>registerAgentSubname</code>. Point its records at the same ENSIP-25/26/28/31 values as the Sepolia name, then <code>setAgentURI</code> on ERC-8004 agentId 222 to add it.
+</li>
+<li><strong>The service:</strong> <code>BankonDomainHosting.enroll(...)</code> for each external parent; that parent must be Locked.
+</li></ol>
+<p><strong>ENSv2 vs this path:</strong> the ENS prize is judged on ENSv2. bankon.eth on mainnet today is a NameWrapper (v1) name, so this path is v1. The ENSv2 existing-name path (section 6) is still not written. The Sepolia name <code>agent-8004.agenticplace.eth</code> stays the ENSv2 demo.</p>
+<h2 id="7-still-unverified-said-plainly">7. Still unverified, said plainly</h2>
+<ol>
+<li><strong>No transaction has been sent.</strong> Registration, subname creation and record writes were checked only by <code>eth_call</code> simulation and calldata decoding. The <code>register</code> step, and every step after a deployment, cannot be simulated until the earlier steps are mined.
+</li>
+<li><strong>The full ERC-7930 text was not read.</strong> It is not in the local mirror, and I did not download it. The encoder is built from the ENSIP-25 and ENSIP-31 examples, which <code>selftest</code> reproduces. Its handling of a 2-byte chain reference (296 = <code>0x0128</code>) follows the Base example (8453 = <code>0x2105</code>, 31.md:86). Using EVM chain type <code>0x0000</code> for Hedera assumes Hedera's EIP-155 chain id 296 counts as an eip155 chain.
+</li>
+<li><strong>ENSIP-28 proofs on chain 296 are untested end to end.</strong> The ERC-6551 registry and iNFTAccount are on chain 296 (2026-12-03), but the agent's iNFT is not minted yet, so its TBA does not exist. ERC-1271 checks through <code>https://testnet.hashio.io/api</code> have not been tried.
+</li>
+<li><strong>ERC-8004 <code>agentId</code> does not exist yet.</strong> The ENSIP-25 record is skipped until the agent is registered on Hedera testnet. The registration file must carry the ENS service entry, which is the reverse leg.
+</li>
+<li><strong>Values still marked TODO in <code>agents/agent-8004.json</code></strong> (2026-12-03): only the ERC-8004 agentId and the ERC-6551 account with its consent. Owner and signer are agent-8004, the endpoints use the planned agent host, and the EOA account's ENSIP-28 consent is signed (ecrecover checked). <code>parent</code> and <code>agent</code> both simulate (<code>test/logs/2026-12-03/ens-sepolia-simulate.log</code>); the operator still needed Sepolia ETH at that point. I did not read the BANKON vault. <em>(Since then: agentId 222 and the ERC-6551 account are set, and the name is live.)</em>
+</li>
+<li><strong>Explorer display:</strong> whether the ENS app or explorer displays ENSIP-26/28/31 records, or finds per-agent resolvers, was not checked. The per-agent resolvers are salted with the agent's signer, not with the deployer, so the ENS app's "one resolver per owner" lookup will not find them. Resolution is not affected, because it follows the registry's resolver pointer.
+</li>
+<li><strong>Gas:</strong> the resolver deployment with records was estimated at 5.22M gas. Sepolia's base fee was 8 wei at the time. <code>register</code> itself has not been estimated.
+</li>
+<li><strong>Mainnet:</strong> the addresses were read from the deploy branch only, and the existing-name path for bankon.eth is not written (section 6).
+</li></ol>
+<nav class="pager" aria-label="Previous and next"><a href="README.html"><small>Previous</small>ENS</a><a href="agents/agent-8004.context.html"><small>Next</small>agent-8004&#x27;s context record</a></nav></main></div>
+<script src="../../ap-login.js"></script>
+</body>
+</html>

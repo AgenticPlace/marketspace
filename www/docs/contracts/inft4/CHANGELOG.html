@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iNFT4 — changelog · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from contracts/inft4/CHANGELOG.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="../../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="../../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../../docs/reference/X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../../bridge/DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../../docs/status/TPS.html">The bridge under load</a><a href="../../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="README.html">iNFT4, the contract suite</a><a href="src/iNFT_7857.html">iNFT_7857</a><a href="src/THOT_v1.html">THOT_v1</a><a href="src/Agency.html">Agency</a><a href="src/Fee.html">Fee</a><a href="src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="../../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="../../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="../../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details open><summary>7. Proof and tests</summary><div><a href="../../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="test/README.html">iNFT4 tests</a><a href="test/vendor/mindX/README.html">The vendored THOT registry</a><a href="AUDIT.html">iNFT4 audit package</a><a href="RED_TEAM.html">iNFT4 red-team pass</a><a href="test/hostile/A_REPORT.html">Hostile report A</a><a href="test/hostile/B_REPORT.html">Hostile report B</a><a href="test/hostile/C_REPORT.html">Hostile report C</a><a href="CHANGELOG.html" aria-current=page>iNFT4 changelog</a><a href="CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../../docs/reference/REFERENCES.html">References</a><a href="../../docs/reference/X402_MAP.html">x402 URL map</a><a href="../../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../../bridge/drawbridge/IMPORT.html">Import record</a><a href="../../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="script/DeployINFT4.html">DeployINFT4 script</a><a href="script/DeployOps.html">DeployOps</a><a href="preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../../docs/project/plan.html">The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>iNFT4 — changelog</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/CHANGELOG.md" rel="noopener" target="_blank"><code>contracts/inft4/CHANGELOG.md</code></a></p><p class="muted">On this page: <a href="#unreleased--2026-12-01--the-φ-fee-follows-the-leading-digit-rule-operator-decision">Unreleased — 2026-12-01 — the φ fee follows the leading-digit rule (operator decision)</a> · <a href="#v430--2026-11-28--hostile-red-team-fixes-machine-review-not-independent">v4.3.0 — 2026-11-28 — hostile red-team fixes (machine review, not independent)</a> · <a href="#v422--2026-11-27--final-pre-production-audit-pass-machine-review-not-independent">v4.2.2 — 2026-11-27 — final pre-production audit pass (machine review, not independent)</a> · <a href="#v421--2026-11-03--creation_gas_units-measured">v4.2.1 — 2026-11-03 — CREATION_GAS_UNITS measured</a> · <a href="#v420--2026-11-02--optional-hard-enforced-royalty-from-the-original-and-the-factory">v4.2.0 — 2026-11-02 — optional hard-enforced royalty, from the original and the factory</a> · <a href="#v410--2026-10-02--both-kinds-from-one-factory-dnft-and-overlord-direct-custody">v4.1.0 — 2026-10-02 — both kinds from one factory, dNFT, and OVERLORD-direct custody</a> · <a href="#v401--2026-09-14--the-ceremony-addresses-by-create3d-never-by-nonce">v4.0.1 — 2026-09-14 — the ceremony addresses by create3d, never by nonce</a> · <a href="#v400--2026-09-12--thot-and-the-extensions-join-the-token">v4.0.0 — 2026-09-12 — THOT and the extensions join the token</a></p>
+<p>One row per behavioural change. A row here means a deployed ABI, a storage layout, or a security invariant moved; anything smaller belongs in the diff.</p>
+<h2 id="unreleased--2026-12-01--the-φ-fee-follows-the-leading-digit-rule-operator-decision">Unreleased — 2026-12-01 — the φ fee follows the leading-digit rule (operator decision)</h2>
+<p>Every BANKON φ fee now uses the <strong>leading-digit rule</strong>: φ's digits start one decimal place after the FIRST digit of the cost. <code>Fee.goldenFee(cost)</code> was <code>cost × φ/10</code>; it is now <code>place × φ/10</code>, where <code>place</code> is the largest power of ten ≤ <code>cost</code> (new helper <code>Fee.leadingPlace</code>; zero cost → zero fee). Same leading place → same fee; one place up → ten times. 0.0013 ether → fee 161803398874989 wei (total 0.001461803398874989); 0.0001 ether → 16180339887498. On an exact power of ten the old and new fee are identical to the wei; between powers of ten the new fee is smaller. <code>src/</code> changed in the <code>Fee</code> library only (Agency's NatSpec reworded); <strong>no selector, no storage, no event changed</strong>; create3d addresses do not depend on bytecode.</p>
+<div class="table"><table><thead><tr><th>path</th><th>change</th></tr></thead><tbody>
+<tr><td><code>Fee.goldenFee</code>, <code>goldenTotal</code>, <code>goldenFeeWithRemainder</code></td><td>the rule; remainder is now over <code>PHI_WAD × place</code></td></tr>
+<tr><td><code>Fee.goldenFeeSides</code>, <code>agencyFee</code></td><td>the rule on the PER-SIDE cost, × sides, floored once (not the rule on <code>cost × sides</code>)</td></tr>
+<tr><td><code>Fee.agencyFeePerSeatSum</code></td><td><code>seats × goldenFee(seatCost)</code> — unchanged in form, follows the rule through <code>goldenFee</code></td></tr>
+<tr><td><code>Fee.goldenTotalMultiplicativeForm</code></td><td><code>cost + place × φ/10</code> as one expression (display/quote only, as before)</td></tr>
+<tr><td><code>Fee.legacyPhiFee</code></td><td><strong>unchanged</strong> — frozen for bit-exact parity with the deployed CREATE2 <code>BankonBatchWrapper</code></td></tr>
+<tr><td><code>Agency.quote</code> / <code>createAgency</code></td><td>creation fee and per-seat fee follow the rule via <code>goldenFee</code> / <code>agencyFeePerSeatSum</code>; still zero only at gas price 0</td></tr>
+<tr><td>overflow boundary</td><td><code>goldenFee</code> reverts for a cost ≥ 1e59 wei (was ≈ 7.156e58); <code>quote</code> reverts above gas price ≈ 3.2e53 wei/gas (was ≈ 2.3e53)</td></tr>
+</tbody></table></div>
+<p>Tests: <code>Fee.t.sol</code> +6 (the two operator examples, same-place/one-place-up, <code>leadingPlace</code> edges, per-side application, a fuzz of the rule); <code>hostile/B_FeeFuzz.t.sol</code> boundary, remainder and quote assertions rewritten for the rule. <strong>349 tests, all passing</strong> (343 + 6; 245 core + 104 hostile). Runtime: Agency 15,155 B (was 15,059, +96); iNFT_7857 24,076 B unchanged (it does not use <code>Fee</code>; 500 B under EIP-170); THOT_v1 5,255 B unchanged.</p>
+<h2 id="v430--2026-11-28--hostile-red-team-fixes-machine-review-not-independent">v4.3.0 — 2026-11-28 — hostile red-team fixes (machine review, not independent)</h2>
+<p>Three parallel attackers (user/contract, invariants/economics, keys/deploy) found 39 issues; the full record is <a href="RED_TEAM.html"><code>RED_TEAM.md</code></a>. <code>src/</code> changed: new appended storage, new events and errors, and several security invariants; <strong>no selector changed</strong>. create3d addresses do not depend on bytecode, so the recorded vanity addresses hold. <strong>343 tests, all passing</strong> (239 core + 104 hostile). iNFT_7857 24,076 B (500 B under EIP-170). <code>cleared</code> stays false.</p>
+<div class="table"><table><thead><tr><th>path</th><th>change</th><th>finding</th></tr></thead><tbody>
+<tr><td>usage grants</td><td>bound to an ownership epoch; a round trip no longer revives a grant</td><td>A2, B1</td></tr>
+<tr><td><code>cloneAgent</code></td><td>the child inherits the parent's THOT root</td><td>A3</td></tr>
+<tr><td><code>cloneAgent</code></td><td>a soulbound parent clones only to its own holder (<code>Soulbound</code>)</td><td>A5</td></tr>
+<tr><td><code>cloneAgent</code></td><td>the fee must be exact: <code>msg.value == cloneFeeWei + fixedWei</code> (<code>CloneFeeUnderpaid</code> reads "mismatch")</td><td>B3, C5</td></tr>
+<tr><td><code>payRoyalty</code> / transfers</td><td>a paid clearance is spent only by whoever paid it</td><td>A6</td></tr>
+<tr><td>transfers</td><td><code>agenticPlaceFor</code>, <code>bankonVaultFor</code>, <code>bankonVaultRef</code> cleared on change of owner</td><td>A7</td></tr>
+<tr><td><code>burn</code></td><td>not pause-gated: a holder can always leave</td><td>C1</td></tr>
+<tr><td><code>attachThotRoot</code></td><td>needs the holder's consent (owner or approved), besides <code>MINTER_ROLE</code></td><td>C2, C6</td></tr>
+<tr><td>events</td><td><code>DefaultRoyaltyUpdated</code>, <code>TokenRoyaltyUpdated</code>, <code>EthSwept</code></td><td>C11b</td></tr>
+<tr><td><code>Agency.releaseAgent</code></td><td>refused while the parent carries a single-token approval (<code>ParentListed</code>); removes the agent from <code>agentsOf</code> and <code>agencyOfAgent</code></td><td>A1</td></tr>
+<tr><td><code>Agency</code></td><td><code>getAgency().owner</code> live; <code>contentsHash(agencyId)</code>; <code>MAX_LABEL_LENGTH = 64</code> (<code>LabelTooLong</code>)</td><td>A1, B4, B5</td></tr>
+<tr><td><code>DeployINFT4</code></td><td>refuses 33 published test accounts; requires <code>EXPECTED_CHAIN_ID</code> off local chains; refuses an oracle on the deployer's or OVERLORD's key; receipt records <code>oracle</code>, <code>treasury</code>, <code>feeRecipient</code>, <code>broadcast</code></td><td>C14, C16, C13, C23</td></tr>
+</tbody></table></div>
+<p>Behaviour a client must update for: exact clone fee; attach consent; soulbound clones to the holder only; paid clearance bound to its payer; release refused while the parent is approved; <code>agentsOf</code> shrinks; label ≤ 64 bytes. Open, with reasons in RED_TEAM.md: custody of the single key (C1 freeze, C2b, C3, C9, C15, C21, C24), N-3/B6, N-6/B7, B-4/C22, A4, A8, C4, C8, C12, C17–C20, C10.</p>
+<h2 id="v422--2026-11-27--final-pre-production-audit-pass-machine-review-not-independent">v4.2.2 — 2026-11-27 — final pre-production audit pass (machine review, not independent)</h2>
+<p><code>src/</code> changed: one appended mapping and two security invariants; <strong>no selector changed</strong>. create3d addresses do not depend on bytecode, so the recorded vanity addresses still hold. <strong>238 tests, all passing</strong> (185 before, plus <code>test/THOT_v1.t.sol</code> 26, <code>test/FinalPass.t.sol</code> 26, one more in <code>DeployGuards.t.sol</code>). Full record in <code>AUDIT.md</code> ("Final pre-production pass") and <code>audit.json</code>; <code>cleared</code> stays false.</p>
+<div class="table"><table><thead><tr><th>path</th><th>change</th><th>audit</th></tr></thead><tbody>
+<tr><td><code>cloneAgent</code></td><td>refuses a parent whose attached THOT root is revoked, like <code>transferWithSealedKey</code></td><td>N-1</td></tr>
+<tr><td><code>authorizeUsage</code> / <code>isUsageAuthorized</code> / <code>getUsageGrant</code> / <code>revokeUsage</code></td><td>a grant is bound to the owner it was made under and ends at the next transfer or burn (<code>_grantOwner</code>, appended)</td><td>N-2</td></tr>
+<tr><td><code>DeployINFT4</code></td><td>off 31337/1337, refuses the ten published anvil/hardhat accounts as any privileged address unless <code>ALLOW_PUBLIC_TEST_KEYS=1</code> (recorded in the receipt)</td><td>N-4</td></tr>
+<tr><td>CI Slither</td><td>compiles with solc so Slither can parse the AST; a parse failure fails the job</td><td>N-5</td></tr>
+</tbody></table></div>
+<p>Open from this pass: N-3 (<code>contentRoot</code> squatting through the permissionless Agency: an operator decision) and N-6 (zero quote at zero gas price, no floor: a pricing decision).</p>
+<h2 id="v421--2026-11-03--creation_gas_units-measured">v4.2.1 — 2026-11-03 — <code>CREATION_GAS_UNITS</code> measured</h2>
+<p><code>CREATION_GAS_UNITS</code> goes from 120,000 to 222,400, measured on anvil, so <code>quote()</code> and every agency's creation fee rise. It had never been measured and was 46% too low. <code>SEAT_GAS_UNITS</code> stays at 310,000, which still matches a seat with short URIs. Longer URIs and enforced-royalty seats cost more than it prices, by choice: figures and reasoning in <code>src/Agency.md</code>. Measured on anvil only, so audit item B-4 stays open.</p>
+<h2 id="v420--2026-11-02--optional-hard-enforced-royalty-from-the-original-and-the-factory">v4.2.0 — 2026-11-02 — optional hard-enforced royalty, from the original and the factory</h2>
+<p><code>src/</code> changed: new functions and appended storage on iNFT_7857 and Agency. <strong>Every existing selector is unchanged</strong> and the 130 tests that predate this pass unmodified. create3d addresses do not depend on bytecode, so the recorded vanity addresses still hold. <strong>185 tests, all passing</strong> (<code>forge test</code>, 2026-11-02): those 130 plus <code>test/iNFT_7857_royalty.t.sol</code> (55). Not independently audited; <code>audit.json</code> stays <code>cleared: false</code>.</p>
+<p><strong>Per token, chosen at mint, fixed for life.</strong> A token with terms cannot move until its royalty is paid. Paying buys one move, and the token locks again for the next owner. A token without terms behaves as before.</p>
+<ul>
+<li><strong>Original:</strong> <code>mintAgentWithRoyalty</code> and <code>mintOpenAgentWithRoyalty</code> take `RoyaltyTerms {receiver, fixedWei, bps}<code>. </code>bps<code> is capped at </code>MAX_ROYALTY_BPS`. No role can change the terms afterwards.
+</li>
+<li><strong>Factory:</strong> <code>Agency.createAgencyWithRoyalty</code> takes one <code>RoyaltyTerms</code> per agent; a zero receiver leaves that agent without one. <code>createAgency</code> is unchanged. Delivery through <code>releaseAgent</code> is free and locks the agent in the participant's hands.
+</li>
+<li><strong>Paying:</strong> <code>payRoyalty(tokenId, declaredPrice)</code> from the owner or an approved operator, then any transfer. A sealed token still needs its sealed-key handoff. Receivers collect with <code>withdrawRoyalty(to)</code>, which a pause does not block.
+</li>
+<li><strong><code>locked()</code></strong> is now also true while an enforced royalty is unpaid, and <code>Unlocked</code> is emitted when one is paid.
+</li></ul>
+<p>Existing behaviour that had to change for enforced tokens, so that none becomes a way out:</p>
+<div class="table"><table><thead><tr><th>path</th><th>change</th></tr></thead><tbody>
+<tr><td><code>cloneAgent</code></td><td>an enforced parent charges <code>fixedWei</code> on top of the clone fee; the child inherits the terms and starts locked</td></tr>
+<tr><td><code>Agency</code> parent transfer</td><td>reverts while the agency still holds enforced agents, because selling it would change who controls them unpaid</td></tr>
+<tr><td><code>royaltyInfo</code></td><td>reports zero for an enforced token, so a venue reading ERC-2981 does not charge a second royalty</td></tr>
+<tr><td><code>sweepEth</code> (<strong>all tokens</strong>)</td><td>can only take the balance above <code>totalRoyaltyHeld</code>; an over-limit sweep now reverts <code>SweepExceedsSurplus</code> instead of <code>EthTransferFailed</code></td></tr>
+</tbody></table></div>
+<p>Known limits, each deliberate:</p>
+<ul>
+<li><strong>A low declared price dodges the percentage.</strong> <code>fixedWei</code> is the only floor that always holds.
+</li>
+<li><strong><code>authorizeUsage</code> still works on a locked token.</strong> A usage grant is not a transfer, so it can hand over use without a royalty.
+</li>
+<li><strong>The factory refuses sealed enforced agents</strong> (<code>SealedRoyaltyNotDeliverable</code>). <code>Agency</code> never performs a sealed-key handoff, so they could never be released and the parent could never be sold. Mint those from the original.
+</li>
+<li><strong>No listing or broker in the token.</strong> That stays with AgenticPlace, per the layer doctrine.
+</li>
+<li><strong>An enforced seat costs about 70,700 gas more than an open one</strong>, which the quote doesn't price (see v4.2.1).
+</li></ul>
+<h2 id="v410--2026-10-02--both-kinds-from-one-factory-dnft-and-overlord-direct-custody">v4.1.0 — 2026-10-02 — both kinds from one factory, dNFT, and OVERLORD-direct custody</h2>
+<p><code>src/</code> changed: the iNFT_7857 and Agency ABIs moved. create3d addresses do not depend on bytecode, so the recorded vanity addresses (<code>0x7857…5d88</code>, <code>0x8887…b888</code>) are unchanged. <strong>126 tests in eight suites, all passing</strong> (<code>forge test</code>, 2026-10-02): the 115 below plus <code>test/iNFT_7857_bond.t.sol</code> (11).</p>
+<ul>
+<li><strong>Transferable or soulbound, per token (operator decision 2026-10-02: "both").</strong> A new bond, ERC-5192 (<code>locked(uint256)</code>, <code>Locked</code>, interface <code>0xb45a3c0e</code>): <code>bind(tokenId)</code>, <code>bondOf(tokenId)</code> (0 transferable · 1 bound on delivery · 2 locked). Only the owner binds, and the bond is one-way.
+<ul>
+<li>A MINTER_ROLE holder binds <strong>on delivery</strong>: the token makes one more move and locks where it lands.
+</li>
+<li>Any other holder binds the token to themselves immediately.
+</li>
+<li>A locked token does not move on any path, the sealed-key handoff included. Burning stays open.
+</li>
+<li>A clone of a locked token is locked to its receiver.
+</li></ul>
+</li>
+<li><strong>Agency mints both kinds.</strong> <code>AgentSpec.soulbound</code> (new, last field): a soulbound agent is bound on delivery and locks to the participant at <code>releaseAgent</code>. One agency can hold both kinds.
+</li>
+<li><strong>dNFT (ERC-4906).</strong> <code>setTokenURI(tokenId, uri)</code>: the holder or an approved operator updates the presentation metadata. <code>contentRoot</code> and <code>storageURI</code> do not move. ERC721URIStorage emits <code>MetadataUpdate</code> and answers <code>0x49064906</code>.
+</li>
+<li>**OVERLORD-direct custody (operator decision 2026-10-02: "bankon.eth is OVERLORD"; docs/HIERARCHY.md, docs/GOVERNANCE.md).** With <code>OVERLORD == deployer</code>:
+<ul>
+<li>Stage 6 grants the OVERLORD any role a constructor left out (THOT_v1 <code>PILLAR_ROLE</code>) and renounces nothing.
+</li>
+<li>Stage 7 asserts the OVERLORD holds every role.
+</li>
+<li>The receipt records <code>custody: &quot;overlord-direct&quot;</code> and <code>deployer_holds_none: false</code>.
+</li>
+<li>Off 31337/1337 the mode is bankon.eth's alone.
+</li>
+<li>The separate-target handoff is unchanged and still refuses <code>OVERLORD == deployer</code> inside <code>stage6Handoff</code>. Devolution to a DAIO later is that same grant-then-renounce, signed by the OVERLORD.
+</li>
+<li>Rehearsed on anvil 2026-10-02 (<code>deployments/31337/inft4-overlord-direct.json</code>). Running it there found that THOT_v1's constructor never grants <code>PILLAR_ROLE</code>; the stage-7 custody assertion caught it.
+</li></ul>
+</li></ul>
+<h2 id="v401--2026-09-14--the-ceremony-addresses-by-create3d-never-by-nonce">v4.0.1 — 2026-09-14 — the ceremony addresses by create3d, never by nonce</h2>
+<p>No contract changed: <code>src/</code> is byte-for-byte v4.0.0 and, when this entry was written (2026-09-14, before the additions below), all 105 tests passed unmodified. What moved is a <strong>deployment invariant</strong> — where the suite lands, and whether it may claim cypherpunk4096 C1.</p>
+<ul>
+<li><strong>Stage 1 no longer predicts <code>computeCreateAddress(deployer, nonce)</code>.</strong> Every contract deploys through the create3d factory <code>0xa5A2581d564248801cc5e06DbB764c99c170320A</code>, so <code>address = f(factory, deployer, salt)</code> on every chain. A nonce-derived address differs wherever the deployer's history differs, and C1 says such a deployment MUST NOT claim the mark.
+</li>
+<li><strong>Salts are recorded labels</strong> (<code>INFT_SALT</code>, <code>THOT_SALT</code>, <code>AGENCY_SALT</code>; salt = <code>keccak256(label)</code>), defaulting to <code>deploy/inft7857-salt.json</code> and <code>deploy/thot-salt.json</code>. The Agency label is new, not ground, and not yet recorded.
+</li>
+<li><strong>Two implementations must agree before signing:</strong> the Solidity <code>create3dAddress</code> and <code>factory.addressOf</code>. The rehearsal also recomputed every address with <code>cast</code> from the receipt alone.
+</li>
+<li><strong>Two new refusals.</strong> A predicted address that already holds code stops the run at stage 1. An absent factory on any chain but 31337/1337 stops it too: bootstrapping the factory is its own one-way door and belongs to <code>scripts/deploy-create3d.mjs bootstrap</code>, never to a side effect of a suite deploy.
+</li>
+<li><strong>The receipt records how to re-derive the addresses:</strong> <code>addressing</code>, <code>create3dFactory</code>, and the three salt labels.
+</li>
+<li><code>foundry.toml</code> grants read access to <code>../artifacts/create3d</code>, and only that, so a local rehearsal places the factory from the published bytes rather than a via_ir recompile, which would land elsewhere.
+</li></ul>
+<h3 id="added-2026-09-14-and-2026-09-15-after-the-audit">Added 2026-09-14 and 2026-09-15, after the audit</h3>
+<p><code>src/</code> is still byte-for-byte v4.0.0. <strong>115 tests in six suites, all passing</strong> (<code>forge test</code>, 2026-09-15): the 105 above, plus <code>test/iNFT_7857_attach.t.sol</code> (5) and <code>test/DeployGuards.t.sol</code> (5).</p>
+<ul>
+<li><strong>Three more stage-1 refusals, all before anything is signed.</strong>
+<ul>
+<li>An empty salt label (<code>INFT_SALT=</code> set but empty) is refused in <code>DeployOps.stage1Predict</code> (audit U14).
+</li>
+<li>Duplicate labels across the suite are refused in <code>DeployINFT4.run</code> after its three predictions (U21).
+</li>
+<li>A recorded vanity label (<code>deltaverse.inft7857.pisfuu8j</code>, <code>deltaverse.thot.pisd1vol</code>) with a deployer other than bankon.eth <code>0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</code> is refused on any chain except 31337/1337, unless <code>ALLOW_NONVANITY=1</code>. With the override the receipt carries <code>allow_nonvanity: true</code> (O1; operator decision 2026-09-14: bankon.eth deploys). On 31337/1337 it only warns, so the anvil rehearsal and the local-chain predicate are unchanged.
+</li>
+<li>Stage 6 still refuses <code>OVERLORD == deployer</code>, so a live run needs a separate, named handoff target. The operator has not named it yet. There is no "deployer is OVERLORD" mode.
+</li></ul>
+</li>
+<li><strong><code>attachThotRoot</code> tests</strong> (<code>test/iNFT_7857_attach.t.sol</code>) run against the real mindX <code>THOTCommitmentRegistry</code>, vendored unedited in <code>test/vendor/mindX</code> (mindX <code>56fa394</code>).
+</li>
+<li><strong>A local genesis rehearsal on chain 1337</strong> (<code>script/genesis_rehearsal.py</code>, receipt <code>deployments/1337/genesis-rehearsal.json</code>): an open mint with <code>sealedKeyHash == 0</code> and savante's <code>merkle.root</code> attached. It is a local rehearsal, not a deployment. The Savante mint stays DEFER.
+</li>
+<li><strong>Docs only.</strong>
+<ul>
+<li>F-5 and <code>DeployOps.md</code>: <code>runtimeHash</code> is fixed per (build, chain, deployer, salt), re-run on 31337 and 1337.
+</li>
+<li><code>src/iNFT_7857.md</code>: contentRoot is the <code>keccak256</code> of the canonical manifest bytes and is one-shot per deployment, burned tokens included. <code>attachThotRoot</code> takes <code>merkle.root</code>.
+</li>
+<li><code>OVERLORD_HANDOFF.md</code> and <code>README.md</code> cite the create3d rehearsal and name bankon.eth as the deployer of record. The 2026-09-12 nonce rehearsal is superseded.
+</li>
+<li><code>THOT_INFT_CEREMONY.md</code> is pending and no longer linked.
+</li></ul>
+</li></ul>
+<h2 id="v400--2026-09-12--thot-and-the-extensions-join-the-token">v4.0.0 — 2026-09-12 — THOT and the extensions join the token</h2>
+<p>Ported from mindX <code>daio/contracts/iNFT2/</code> (itself forked from the frozen <code>inft/</code> template), plus <code>THOT/v1</code>, and extended with the fee library, the agency, and the two extension interfaces.</p>
+<h3 id="inherited-from-inft2--the-open-unsealed-mint">Inherited from iNFT2 — the open (unsealed) mint</h3>
+<div class="table"><table><thead><tr><th>#</th><th>change</th><th>kind</th></tr></thead><tbody>
+<tr><td>1</td><td><code>mintOpenAgent(to, contentRoot, storageURI, metadataRoot, dimensions, parallelUnits, tokenURI_)</code></td><td><strong>ABI</strong> — new external function</td></tr>
+<tr><td>2</td><td><code>mintAgent</code> unchanged; both paths delegate to internal <code>_mintCore</code></td><td>refactor, no ABI change</td></tr>
+<tr><td>3</td><td><code>error TokenIsOpen(uint256)</code> · <code>event OpenAgentMinted(uint256,bytes32,address)</code></td><td><strong>ABI</strong> — an open mint is visible in logs, not only in storage</td></tr>
+<tr><td>4</td><td><code>mapping(uint256 =&gt; bool) public openMint</code></td><td><strong>storage</strong> — appended; every slot the template used keeps its meaning</td></tr>
+<tr><td>5</td><td><code>transferWithSealedKey</code> reverts <code>TokenIsOpen</code> on an open token</td><td><strong>security invariant</strong></td></tr>
+<tr><td>6</td><td><code>_update</code> exempts open tokens from the sealed-key gate</td><td><strong>security invariant</strong></td></tr>
+<tr><td>7</td><td><code>cloneAgent</code> reverts <code>TokenIsOpen</code> on an open token</td><td><strong>security invariant</strong> — cloning is the other sealed-key door; without this, change 5 is cosmetic</td></tr>
+</tbody></table></div>
+<h3 id="new-in-inft4">New in iNFT4</h3>
+<div class="table"><table><thead><tr><th>#</th><th>change</th><th>kind</th></tr></thead><tbody>
+<tr><td>8</td><td><code>THOT_v1</code> joins the suite — pillar-gated <code>commit()</code>, idempotent by <code>keccak(author, rootHash, chatID)</code>, parent DAG</td><td>new contract</td></tr>
+<tr><td>9</td><td><code>Fee</code> library — <code>goldenFee</code> (φ/10, 18 dp), <code>goldenTotal</code>, <code>agencyFee</code> / <code>agencyFeePerSeatSum</code>, <code>legacyPhiFee</code>, the Fibonacci ladder helpers</td><td>new library</td></tr>
+<tr><td>10</td><td><code>Agency</code> — one parent token owning N agents; <code>quote()</code> before signing; 100% of the fee to bankon.eth; overpayment refunded</td><td>new contract</td></tr>
+<tr><td>11</td><td><code>IIdentityAdapter</code> — optional BANKON identity; <code>address(0)</code> means none, and adapter failure is non-fatal</td><td>new interface</td></tr>
+<tr><td>12</td><td><code>IRoyaltyPolicy</code> — the platform-cut slot ERC-2981 cannot express</td><td>new interface</td></tr>
+<tr><td>13</td><td><code>DeployOps</code> + <code>DeployINFT4</code> — eight stages ending in the OVERLORD handoff, with stage 7 failing the run if the deployer kept a role</td><td>new scripts</td></tr>
+<tr><td>14</td><td><code>dimensions</code> fixed at <strong>uint256</strong> across the suite</td><td><strong>ABI</strong> — aligns the source with the artifact already salted for 0G; supersedes the <code>uint32</code> <code>cognition-inft</code> fork</td></tr>
+</tbody></table></div>
+<h3 id="deliberately-not-done">Deliberately not done</h3>
+<ul>
+<li><strong>No <code>sealOpenAgent</code></strong> and <strong>no <code>cloneOpenAgent</code>.</strong> Open → sealed changes what a holder bought. If it is ever wanted, it earns a new folder, not an edit.
+</li>
+<li><strong><code>IntelligencePayload</code> untouched</strong> — changing that struct would break <code>getPayload</code>'s ABI for every existing consumer.
+</li>
+<li><strong>No platform-royalty implementation.</strong> Only the interface. The bps, the recipient, and on-chain-splitter-vs-off-chain are policy, and policy belongs to whoever runs the bazaar.
+</li>
+<li><strong>No fee-ladder direction baked in.</strong> <code>fibLadder(fee, k, k+1)</code> discounts toward <code>1/φ</code>; <code>(k+1, k)</code> surcharges toward <code>φ</code>. The library exposes both and chooses neither.
+</li>
+<li><strong><code>contracts-evm/cognition-inft/</code> not rewritten.</strong> It is a downstream fork pinned to 0G 16661 and is deployment-adjacent; iNFT4 supersedes it rather than editing it.
+</li></ul>
+<h3 id="open-and-not-closable-by-code">Open, and not closable by code</h3>
+<p>Transferable vs soulbound. An open token is plainly transferable by ordinary <code>transferFrom</code>, which makes the question more urgent, not less. It is an operator signature.</p>
+<nav class="pager" aria-label="Previous and next"><a href="test/hostile/C_REPORT.html"><small>Previous</small>Hostile report C</a><a href="CARRIED_FORWARD.html"><small>Next</small>Carried forward</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

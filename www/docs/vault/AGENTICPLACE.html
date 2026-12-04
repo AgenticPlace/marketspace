@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The AgenticPlace vault · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from vault/AGENTICPLACE.md; edit the source, not this file">
+<link rel="stylesheet" href="../../ap.css">
+</head>
+<body>
+<script src="../../ap-shell.js" data-root="../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../README.html">README</a><a href="../PREEXISTING.html">Pre-existing work</a><a href="../AI_ATTRIBUTION.html">AI attribution</a><a href="../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details open><summary>2. The agent</summary><div><a href="../agent/README.html">The agent runtime</a><a href="../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../docs/reference/X402.html">x402 on Base</a><a href="AGENTICPLACE.html" aria-current=page>The agent vault</a><a href="../keycreator/README.html">keycreator</a><a href="../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../bridge/DESIGN.html">Bridge design</a><a href="../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../docs/status/TPS.html">The bridge under load</a><a href="../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../bloxchain/DESIGN.html">The governed account</a><a href="../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../contracts/inft4/src/Agency.html">Agency</a><a href="../contracts/inft4/src/Fee.html">Fee</a><a href="../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../ens/README.html">ENS</a><a href="../ens/PLAN.html">ENS plan</a><a href="../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../hedera/README.html">Hedera</a><a href="../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../uniswap/README.html">Uniswap</a><a href="../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../FEEDBACK.html">Uniswap developer feedback</a><a href="../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../operator_todo.html">The operator&#x27;s to-do</a><a href="../../roadmap.html">Roadmap</a><a href="../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../test/README.html">Tests and logs</a><a href="../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../docs/reference/REFERENCES.html">References</a><a href="../docs/reference/X402_MAP.html">x402 URL map</a><a href="../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../bridge/drawbridge/IMPORT.html">Import record</a><a href="../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../docs/project/plan.html">The original plan</a><a href="../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>The AgenticPlace vault</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/vault/AGENTICPLACE.md" rel="noopener" target="_blank"><code>vault/AGENTICPLACE.md</code></a></p><p class="muted">On this page: <a href="#how-the-vault-works">How the vault works</a> · <a href="#what-an-agent-looks-like-in-the-vault">What an agent looks like in the vault</a> · <a href="#make-an-agent-signer">Make an agent signer</a> · <a href="#sign">Sign</a> · <a href="#signing-without-holding-the-key-authoragents-method">Signing without holding the key (AuthorAgent's method)</a> · <a href="#other-commands">Other commands</a> · <a href="#what-it-protects-against-and-what-it-does-not">What it protects against, and what it does not</a> · <a href="#changes-from-the-upstream-copy">Changes from the upstream copy</a> · <a href="#in-the-vault-now">In the vault now</a> · <a href="#tested-2026-12-03">Tested (2026-12-03)</a></p>
+<p>AgenticPlace runs its <strong>own instance</strong> of the in-house BANKON credential vault. It holds the keys of the agents that sign for AgenticPlace on testnet, such as <code>agent-8004</code>, the Hedera testnet deployer.</p>
+<p><strong>It never holds bankon.eth.</strong> The bankon.eth key is reserved for the OVERLORD handoff, and the operator signs every bankon.eth transaction outside this vault.</p>
+<div class="table"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td>Code</td><td><code>bankon_vault/</code>, copied code-only from the in-house vault (<code>~/BANKON/bankon_vault/bankon_vault_py</code>, itself extracted from mindX). <strong>The vault code is in-house and private: only this layer is published here.</strong> On the operator's machine <code>vault/</code> also holds the package, its tests and its docs (gitignored). <a href="https://github.com/AgenticPlace/marketspace/blob/main/vault/PROVENANCE.sha256" rel="noopener" target="_blank"><code>PROVENANCE.sha256</code></a> pins the exact files used</td></tr>
+<tr><td>Store</td><td><code>bankon-vault/store/</code> at the repo root: its own <code>.salt</code>, <code>.master.key</code> and <code>entries.json</code>. It is gitignored and never copied. <strong>Nothing comes from the mindX or BANKON live vaults</strong>, and its secrets are stored here one at a time</td></tr>
+<tr><td>CLI</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/vault/agentvault.py" rel="noopener" target="_blank"><code>agentvault.py</code></a>: the AgenticPlace layer over <code>BankonVault</code></td></tr>
+<tr><td>Key maker</td><td><a href="https://github.com/AgenticPlace/marketspace/tree/main/keycreator" rel="noopener" target="_blank"><code>../keycreator/</code></a> with <code>--agent</code>: grinds a vanity key, seals a Foundry keystore, and puts the key and password into this vault</td></tr>
+<tr><td>Tests</td><td>the upstream suite, <strong>46/46</strong>, plus the AgenticPlace end-to-end tests below</td></tr>
+</tbody></table></div>
+<h2 id="how-the-vault-works">How the vault works</h2>
+<pre><code> .master.key (64 random bytes, mode 0400)         later: an overseer signature (the operator&#x27;s wallet)
+          │                                                 │
+          └──────── HKDF-SHA512, salt = .salt (32 B) ───────┘
+                                  │
+                          vault key (32 B, memory only, dropped on lock)
+                                  │
+            HKDF-SHA512(info = &quot;bankon-entry:&lt;id&gt;:&lt;context&gt;&quot;)  ← one key per entry
+                                  │
+            AES-256-GCM, random 12-byte IV per write, AAD = the entry id
+                                  │
+                         entries.json (ciphertext only, mode 0600)</code></pre>
+<ul>
+<li><strong>One key per entry.</strong> Each secret is encrypted under its own key, derived from the vault key, the entry id and its context. A ciphertext copied to another entry id fails authentication, because the id is the AAD.
+</li>
+<li><strong>Locked by default.</strong> <code>agentvault.py</code> unlocks for a single command and locks again before it prints anything. No process holds the vault key between commands.
+</li>
+<li><strong>No silent re-keying.</strong> If <code>.master.key</code> is missing while ciphertext exists, the vault refuses to make a new key, because that would orphan every entry. The upstream hardening of 2026-08-17 covers this.
+</li>
+<li><strong>Custody can move.</strong> <code>manage_custody.py</code> (preflight → challenge → dry-run → commit) can move the root of trust from the machine key file to a wallet (the Human overseer). After that move, unlocking needs the operator's signature, and a missing key file can never regenerate machine control. The procedure is in <code>docs/BANKON_VAULT_HANDOFF.md</code>.
+</li></ul>
+<p>The details are in the in-house <code>technical.md</code> §2–3 (local, not published).</p>
+<h2 id="what-an-agent-looks-like-in-the-vault">What an agent looks like in the vault</h2>
+<div class="table"><table><thead><tr><th>Entry</th><th>Holds</th><th>Written by</th></tr></thead><tbody>
+<tr><td><code>&lt;agent&gt;:pk</code></td><td>the private key</td><td><code>keycreator.sh --agent</code> (from the grind file, before it is shredded)</td></tr>
+<tr><td><code>&lt;agent&gt;:address</code></td><td>its address, so it can be checked against the key</td><td>same</td></tr>
+<tr><td><code>&lt;agent&gt;:keystore_password</code></td><td>the password of <code>bankon-vault/keystore/&lt;agent&gt;</code></td><td>same; the plaintext password file is then shredded</td></tr>
+</tbody></table></div>
+<p>Every entry uses the context <code>agenticplace</code>. The <code>&lt;agent&gt;:pk</code> naming is the one the vault's signing oracle (<code>POST /vault/sign/&lt;agent&gt;</code>) already reads, so the same agents can later sign over HTTP without a migration.</p>
+<h2 id="make-an-agent-signer">Make an agent signer</h2>
+<pre><code class=language-bash>python3 -m venv vault/.venv &amp;&amp; vault/.venv/bin/pip install -r vault/requirements.txt   # once
+keycreator/keycreator.sh agent-8004 --agent --starts-with 8004 --ends-with 777        # grind, seal, vault
+keycreator/keycreator.sh agent-8004 --agent --from bankon-vault/grind.json            # seal a key ground earlier
+vault/.venv/bin/python vault/agentvault.py import-keystore --agent oracle-0ac1e \
+  --keystore bankon-vault/keystore/oracle-0ac1e --password-file bankon-vault/oracle-0ac1e.password   # an existing keystore</code></pre>
+<p><code>import-keystore</code> decrypts the keystore in memory, without writing a plaintext key file. It stores the key, address and password, and checks that the vault's copy of the password re-opens the keystore and gives the same key. Only then does it shred the password file. Afterwards, <code>bankon-vault/</code> holds only:</p>
+<ul>
+<li><code>keystore/&lt;agent&gt;</code>: encrypted (scrypt + AES-128-CTR), mode 0600;
+</li>
+<li><code>&lt;agent&gt;.address</code>: public;
+</li>
+<li><code>store/</code>: the vault (<code>.master.key</code> 0400, <code>.salt</code> and <code>entries.json</code> 0600).
+</li></ul>
+<p>No plaintext key or password is left on disk.</p>
+<h2 id="sign">Sign</h2>
+<div class="table"><table><thead><tr><th>What</th><th>How</th></tr></thead><tbody>
+<tr><td>A transaction (forge, cast)</td><td><code>keycreator/with-password.sh &lt;agent&gt; -- forge script … --keystore bankon-vault/keystore/&lt;agent&gt; --password-file {PW} --sender &lt;addr&gt;</code>. The password goes to a 0600 temp file for that one command and is shredded when the command exits</td></tr>
+<tr><td>The Hedera testnet deploy</td><td><code>hedera/scripts/deploy-testnet.sh</code> does the above by itself when <code>bankon-vault/&lt;agent&gt;.password</code> is absent</td></tr>
+<tr><td>An EIP-191 message, offline</td><td><code>vault/.venv/bin/python vault/agentvault.py sign-message --agent &lt;agent&gt; --message &quot;…&quot;</code></td></tr>
+<tr><td>Over HTTP (not running yet)</td><td><code>uvicorn app:app --host 127.0.0.1 --port 8800</code>, then <code>POST /vault/sign/&lt;agent&gt;</code>. Each request needs a fresh challenge signed by <code>SHADOW_OVERLORD_ADDRESS</code>, a single-use nonce, and a JWT. The server recomputes the message hash, so a stolen JWT cannot redirect it. See the in-house <code>usage.md</code></td></tr>
+</tbody></table></div>
+<h2 id="signing-without-holding-the-key-authoragents-method">Signing without holding the key (AuthorAgent's method)</h2>
+<p>mindX's AuthorAgent signs every article it publishes, yet never holds a key. <code>agents/wordpress_agent/vault_creds.py</code> opens the vault for each request, decrypts <code>&lt;agent&gt;:pk</code>, locks the vault again before signing, and hands back only <code>(signature, address)</code>. AgenticPlace has the same mechanism:</p>
+<div class="table"><table><thead><tr><th>mindX</th><th>AgenticPlace</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>vault_creds.sign_as(agent, msg)</code></td><td><code>agentsign.sign_as(agent, msg)</code></td><td>Decrypt on demand, re-lock, sign; <code>None</code> if the agent has no key, so a chain of custody degrades link by link</td></tr>
+<tr><td>the <code>wordpress.agent.keys</code> context</td><td><code>agenticplace/&lt;agent&gt;</code></td><td>One HKDF namespace per agent</td></tr>
+<tr><td>key file, then the Human-overseer proof</td><td><code>agentsign.open_unlocked_vault()</code></td><td>The unlock chain after a custody handoff</td></tr>
+<tr><td>the publication footer <code>mindX AuthorAgent publication | slug | sha256</code></td><td><code>agentsign.provenance()</code> / <code>verify()</code></td><td>Anyone can recover who wrote a body; changing one byte breaks it</td></tr>
+<tr><td>WordPress credentials decrypted per publish</td><td><code>agentsign.secret(agent, name)</code></td><td>API keys decrypted per call, never in env</td></tr>
+<tr><td>wordpress.agent loopback service (127.0.0.1:8765)</td><td><code>vault/signd.py</code> on <code>bankon-vault/run/signd.sock</code></td><td>Agents ask for signatures over an owner-only Unix socket, scoped to <code>AgenticPlace &lt;agent&gt; …</code> messages, rate-limited, with each message's sha256 in an audit log</td></tr>
+</tbody></table></div>
+<p>Hedera transactions (x402 payments, HCS) cannot be signed by an EIP-191 service, so they go to <code>agent/src/signerd.ts</code>. It receives the key from <code>agentvault.py run-with-key</code> on an inherited pipe and enforces the spend policy. The process that decides still never holds the key. See <a href="../agent/README.html"><code>../agent/README.md</code></a>.</p>
+<h2 id="other-commands">Other commands</h2>
+<pre><code class=language-bash>A=&quot;vault/.venv/bin/python vault/agentvault.py&quot;
+$A init                      # create the store (first use), print vault info
+$A list                      # entry ids and metadata, never values
+$A address --agent agent-8004
+$A verify  --agent agent-8004 # decrypt, re-derive the address from the key, compare
+$A run-with-key --agent agent-8004 -- CMD   # CMD reads the key once from the pipe fd in $AGENT_KEY_FD</code></pre>
+<p>No command prints a private key or a password. <code>BANKON_VAULT_DIR</code> and <code>BANKON_DATA_DIR</code> move the store elsewhere.</p>
+<h2 id="what-it-protects-against-and-what-it-does-not">What it protects against, and what it does not</h2>
+<p><strong>It protects against:</strong></p>
+<ul>
+<li>plaintext keys or passwords on disk;
+</li>
+<li>a secret committed by accident (the store is gitignored, and is ciphertext anyway);
+</li>
+<li>a copied <code>entries.json</code> without its key file;
+</li>
+<li>swapping ciphertexts between entries.
+</li></ul>
+<p><strong>It does not protect against</strong> (the in-house <code>technical.md</code> §5):</p>
+<ul>
+<li><strong>The same user or root on this machine.</strong> While custody is the machine key file, <code>.master.key</code> sits beside the ciphertext. Anyone who can read the account's files can decrypt. Moving custody to the operator's wallet (the Human overseer) closes this for unattended reads.
+</li>
+<li><strong>Memory.</strong> Python cannot guarantee that a decrypted value is wiped from memory.
+</li>
+<li><strong>The signing moment.</strong> <code>cast</code>/<code>forge</code> receive the keystore password through a temp file. The key itself is decrypted inside Foundry.
+</li></ul>
+<p>This is why the vault holds <strong>testnet and agent keys only</strong>. Mainnet value is signed by the operator as bankon.eth, with a hardware wallet or the operator's own key.</p>
+<h2 id="changes-from-the-upstream-copy">Changes from the upstream copy</h2>
+<ol>
+<li><code>agentvault.py</code> added (this layer).
+</li>
+<li><code>requirements.txt</code>: <code>pytest-asyncio</code> added. <code>tests/test_reunlock_endpoint.py</code> is async, and without it 4 of the 46 tests could not run.
+</li>
+<li><code>.gitignore</code>: <code>.venv/</code> added.
+</li></ol>
+<p>The vault package <code>bankon_vault/</code> itself is unchanged. To check it, run <code>(cd vault &amp;&amp; sha256sum -c PROVENANCE.sha256)</code>. Every line matches except <code>requirements.txt</code> and <code>.gitignore</code>, the two deliberate changes (checked 2026-12-03, and upstream still matches all 29).</p>
+<h2 id="in-the-vault-now">In the vault now</h2>
+<div class="table"><table><thead><tr><th>Agent</th><th>Address</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>oracle-0ac1e</code></td><td><code>0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1</code></td><td>The iNFT oracle on Hedera testnet. A separate signer from the deployer and the OVERLORD. Imported 2026-12-03; the password file has been shredded</td></tr>
+</tbody></table></div>
+<h2 id="tested-2026-12-03">Tested (2026-12-03)</h2>
+<div class="table"><table><thead><tr><th>Test</th><th>Result</th></tr></thead><tbody>
+<tr><td>Upstream suite, <code>vault/.venv/bin/python -m pytest vault/tests -q</code></td><td>46 passed</td></tr>
+<tr><td><code>agentvault.py</code> on a throwaway store</td><td>It stored a key, refused a duplicate, verified the address, stored a password (the file was shredded), handed it back as a 0600 file, and signed EIP-191 (<code>cast wallet verify</code>: valid). It refused a bad agent id. The key appeared nowhere in plaintext in the store</td></tr>
+<tr><td><code>keycreator.sh demo --agent</code> on a throwaway vault</td><td>The key was ground, stored, sealed and verified. Only the keystore (0600), the address and the store were left. A re-run was refused before grinding. <code>with-password.sh … cast wallet sign</code> signed, and the signature verified</td></tr>
+<tr><td><code>import-keystore</code> on a throwaway keystore, then on <code>oracle-0ac1e</code></td><td>The address was kept, and the password file was shredded only after the vault copy re-opened the keystore. <code>verify</code> passed and <code>with-password.sh … cast wallet address</code> returned the same address. A wrong password was refused (MAC mismatch) and nothing was stored</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Previous and next"><a href="../docs/reference/X402.html"><small>Previous</small>x402 on Base</a><a href="../keycreator/README.html"><small>Next</small>keycreator</a></nav></main></div>
+<script src="../../ap-login.js"></script>
+</body>
+</html>
