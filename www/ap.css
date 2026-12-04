@@ -246,3 +246,16 @@ ol.steps li.ok{opacity:.85}
 .land.simple .scene{max-width:440px}
 .land.simple .gate-state{justify-content:center}
 .quiet-links{text-align:center;margin:1.2rem 0 2.5rem;color:var(--mute)}
+
+/* ---- OVERLORD: numbers first, then tables ---- */
+.kpis.six{grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));margin:1rem 0}
+.kpis.six b{font-size:1.35rem;font-family:var(--serif)}
+.kpis b.ok{color:var(--ok)}.kpis b.warn{color:var(--timber)}.kpis b.bad{color:var(--bad,#c0453a)}
+table.data{width:100%;border-collapse:collapse}
+table.data th{text-align:left;font-weight:600;font-size:.82rem;color:var(--mute);white-space:nowrap}
+table.data td,table.data th{padding:.4rem .6rem;border-bottom:1px solid var(--line);vertical-align:middle}
+table.data td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.data .row{flex-wrap:nowrap;gap:.3rem;margin:0}
+table.data input{width:5.5rem;padding:.2rem .4rem}
+#duties output{display:block;font-size:.9rem;margin-top:.45rem}
+details.card>summary{cursor:pointer;font-weight:600}

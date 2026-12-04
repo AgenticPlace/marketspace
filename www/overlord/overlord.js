@@ -58,7 +58,7 @@ const OWNER_FNS = parseAbi([
 const OWNERSHIP_TRANSFER = keccak256(toHex('OWNERSHIP_TRANSFER'));
 const STATUS = ['undefined', 'pending', 'executing', 'processing payment', 'cancelled', 'completed', 'failed', 'rejected'];
 
-const S = { out: {}, me: null, provider: null, abi: null, acct: {}, pending: [], pendingErr: '', bridge: {}, now: Date.now(), skew: 0 };
+const S = { armed: null, out: {}, me: null, provider: null, abi: null, acct: {}, pending: [], pendingErr: '', bridge: {}, now: Date.now(), skew: 0 };
 const $ = (id) => document.getElementById(id);
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -188,106 +188,125 @@ function describe(p) {
     return f;
   } catch { return `Call ${p.executionSelector} on ${WHO[p.target.toLowerCase()] || short(p.target)}`; }
 }
-function countdown(release) {
+// ---------------------------------------------------------------- drawing: data as tables, one line of words at most
+const th = (...h) => el('thead', {}, el('tr', {}, h.map((x) => el('th', {}, x))));
+const tile = (value, label, cls) => el('div', {}, el('b', { class: cls || '' }, value), el('span', {}, label));
+function until(release) {
   const ms = Number(release) * 1000 - (Date.now() + S.skew);
-  if (ms <= 0) return 'released: it can be approved now';
+  if (ms <= 0) return 'now';
   const h = Math.floor(ms / 36e5), m = Math.floor((ms % 36e5) / 6e4);
-  return `releases in ${h} h ${m} min (${new Date(Number(release) * 1000).toLocaleString()})`;
+  return h ? `${h} h ${m} min` : `${m} min`;
 }
-
-// ---------------------------------------------------------------- drawing
 function draw() {
   const c = CHAINS.base, a = S.acct, abi = S.abi?.account;
   const iOwn = same(S.me, a.owner), iRecover = same(S.me, a.recovery);
+  const handed = same(a.owner, a.recovery), requested = S.pending.some((t) => t.params.operationType === OWNERSHIP_TRANSFER);
   if ($('me')) {
-    const roles = [iOwn && 'owner of the governed account', iRecover && 'its recovery address', ...Object.values(CHAINS).flatMap((x) => [same(S.me, S.bridge[x.key]?.guardian) && `guardian of the bridge on ${x.name}`, same(S.me, S.bridge[x.key]?.owner) && `owner of the bridge on ${x.name}`])].filter(Boolean);
-    put($('me'), S.me ? el('span', {}, 'Connected as ', el('b', {}, WHO[S.me.toLowerCase()] || 'a wallet'), ' ', el('span', { class: 'mono' }, short(S.me)), roles.length ? `: ${roles.join(', ')}.` : ': this wallet holds no role here, so every button stays off. You can still read everything.')
-      : 'Not connected. Anyone can read this page; connect the wallet that holds a role (top right) to act.');
+    const roles = [iOwn && 'account owner', iRecover && 'account recovery', ...Object.values(CHAINS).flatMap((x) => [same(S.me, S.bridge[x.key]?.guardian) && `guardian (${x.name})`, same(S.me, S.bridge[x.key]?.owner) && `bridge owner (${x.name})`])].filter(Boolean);
+    put($('me'), S.me ? [el('b', {}, WHO[S.me.toLowerCase()] || 'Wallet'), ' ', el('span', { class: 'mono' }, short(S.me)), ' · ', roles.length ? roles.join(' · ') : 'no role: read-only']
+      : 'Read-only. Connect the wallet that holds a role (top right) to act.');
+  }
+  // the numbers that matter, first
+  if ($('kpi') && a.owner) {
+    const lanes = Object.values(S.bridge).flatMap((b) => b.lanes || []).filter((l) => l.proposed);
+    const open = lanes.filter((l) => l.active && !l.frozen).length, frozen = lanes.filter((l) => l.frozen).length;
+    const next = S.pending.length ? S.pending.reduce((m, t) => (t.releaseTime < m ? t.releaseTime : m), S.pending[0].releaseTime) : null;
+    put($('kpi'),
+      tile(WHO[a.owner.toLowerCase()] || short(a.owner), 'owns the governed account', handed ? 'ok' : 'warn'),
+      tile(handed ? '7 / 7' : requested ? '6 / 7' : '5 / 7', handed ? 'handoff steps done' : requested ? 'handoff: step 7 is next' : 'handoff: step 6 is next (bankon.eth)', handed ? 'ok' : 'warn'),
+      tile(String(S.pending.length), S.pending.length === 1 ? 'request waiting' : 'requests waiting', S.pending.length ? 'warn' : 'ok'),
+      tile(next === null ? 'none' : until(next), next === null ? 'next release' : Number(next) * 1000 <= Date.now() + S.skew ? 'next release: can be approved' : 'until the next release'),
+      tile(`${open} open`, frozen ? `lanes · ${frozen} frozen` : 'lanes · none frozen', frozen ? 'bad' : 'ok'),
+      tile(`${a.timelock / 3600} h`, 'timelock on every request'));
   }
   // handoff step 6
   if ($('step6') && a.owner) {
-    const done = same(a.owner, a.recovery), requested = S.pending.some((t) => t.params.operationType === OWNERSHIP_TRANSFER);
-    put($('step6'), 
-      done ? el('p', { class: 'ok' }, '✓ Done: bankon.eth owns the governed account.')
-        : requested ? el('p', { class: 'ok' }, '✓ Requested. Step 7 is next: agent-8004 approves it at once through relayer K. It is listed under pending requests below.')
-        : [el('p', {}, 'The account is owned by ', who(c, a.owner), ' until this is done. The request comes from the recovery address, ', who(c, a.recovery), '.'),
-          el('div', { class: 'row' }, el('button', { class: 'primary', disabled: !iRecover, title: iRecover ? '' : 'Only the recovery address (bankon.eth) can request it', on: { click: () => write(c, 'step6out', ACCOUNT, abi, 'transferOwnershipRequest', [], 'ownership request') } }, 'Request the account\'s ownership'),
-            !iRecover ? el('span', { class: 'muted small' }, 'Connect bankon.eth to enable this.') : null),
-          el('output', { id: 'step6out' }),
-          rawCall(c, ACCOUNT, abi, 'transferOwnershipRequest', [])]);
+    put($('step6'), handed ? el('span', { class: 'ok' }, '✓ Step 6 and 7 done')
+      : requested ? el('span', { class: 'ok' }, '✓ Step 6 requested. Step 7 (agent-8004, through relayer K) is next.')
+      : [el('div', { class: 'row' }, el('button', { class: 'primary', disabled: !iRecover, title: iRecover ? '' : 'Only the recovery address (bankon.eth)', on: { click: () => write(c, 'step6out', ACCOUNT, abi, 'transferOwnershipRequest', [], 'ownership request') } }, 'Step 6: request ownership'),
+          el('span', { class: 'muted small' }, iRecover ? 'Dry-run first, then your wallet.' : 'Needs bankon.eth.')),
+        el('output', { id: 'step6out' }), rawCall(c, ACCOUNT, abi, 'transferOwnershipRequest', [])]);
   }
-  // pending governed requests
+  // requests waiting for a decision
   if ($('pending')) {
-    put($('pending'), S.pendingErr ? el('p', { class: 'bad' }, `Could not read the requests: ${S.pendingErr}`)
-      : !S.pending.length ? el('p', { class: 'muted' }, 'Nothing is waiting. A rule change requested by agent-8004 appears here for 24 hours before it can be approved.')
-      : S.pending.map((t) => {
-        const p = t.params, id = t.txId, hand = p.operationType === OWNERSHIP_TRANSFER, out = `req${id}`;
-        const released = Number(t.releaseTime) * 1000 <= Date.now() + S.skew;
-        const mayApprove = hand ? (iOwn || iRecover) : iOwn, mayCancel = hand ? iRecover : iOwn;
-        return el('div', { class: 'duty' },
-          el('h3', {}, `Request ${id}: ${describe(p)}`),
-          el('div', { class: 'who' }, 'Asked by ', who(c, p.requester), ' · on ', who(c, hand ? ACCOUNT : p.target), ` · ${STATUS[Number(t.status)] || t.status} · ${countdown(t.releaseTime)}`),
-          el('div', { class: 'row' },
-            el('button', { class: released ? 'primary' : '', disabled: !mayApprove || !released, title: !mayApprove ? `Only ${hand ? 'the owner or recovery' : 'the account\'s owner'} can approve` : released ? '' : 'Still inside the timelock', on: { click: () => write(c, out, ACCOUNT, abi, hand ? 'transferOwnershipDelayedApproval' : 'approveTimeLockExecution', [id], `approve request ${id}`) } }, released ? 'Approve' : 'Approve (after the timelock)'),
-            el('button', { class: 'danger', disabled: !mayCancel, title: mayCancel ? '' : `Only ${hand ? 'the recovery address' : 'the account\'s owner'} can cancel`, on: { click: () => write(c, out, ACCOUNT, abi, hand ? 'transferOwnershipCancellation' : 'cancelTimeLockExecution', [id], `cancel request ${id}`) } }, 'Cancel'),
-            !mayApprove && !mayCancel ? el('span', { class: 'muted small' }, hand ? 'Recovery (bankon.eth) can cancel; owner or recovery can approve after the timelock.' : ['Only the account\'s owner, ', who(c, a.owner), ', can decide this.']) : null),
-          el('output', { id: out }),
-          rawCall(c, ACCOUNT, abi, hand ? 'transferOwnershipDelayedApproval' : 'approveTimeLockExecution', [id]));
-      }));
+    put($('pending'), S.pendingErr ? el('p', { class: 'bad' }, `Not read: ${S.pendingErr}`)
+      : !S.pending.length ? el('p', { class: 'muted' }, 'None.')
+      : [el('div', { class: 'table' }, el('table', { class: 'data' }, th('#', 'Call', 'Asked by', 'On', 'Status', 'Release', 'Decide'),
+          el('tbody', {}, S.pending.map((t) => {
+            const p = t.params, id = t.txId, hand = p.operationType === OWNERSHIP_TRANSFER, out = `req${id}`;
+            const released = Number(t.releaseTime) * 1000 <= Date.now() + S.skew;
+            const mayApprove = hand ? (iOwn || iRecover) : iOwn, mayCancel = hand ? iRecover : iOwn, need = hand ? 'owner or recovery' : 'account owner';
+            return el('tr', {}, el('td', { class: 'num' }, String(id)), el('td', {}, describe(p)), el('td', {}, who(c, p.requester)), el('td', {}, who(c, hand ? ACCOUNT : p.target)),
+              el('td', {}, STATUS[Number(t.status)] || String(t.status)),
+              el('td', { class: released ? 'ok' : '', title: new Date(Number(t.releaseTime) * 1000).toLocaleString() }, released ? 'released' : `in ${until(t.releaseTime)}`),
+              el('td', {}, el('div', { class: 'row' },
+                el('button', { class: `mini${released ? ' primary' : ''}`, disabled: !mayApprove || !released, title: !mayApprove ? `Needs the ${need}` : released ? '' : 'Inside the timelock', on: { click: () => write(c, out, ACCOUNT, abi, hand ? 'transferOwnershipDelayedApproval' : 'approveTimeLockExecution', [id], `approve request ${id}`) } }, 'Approve'),
+                el('button', { class: 'mini danger', disabled: !mayCancel, title: mayCancel ? '' : `Needs the ${hand ? 'recovery address' : need}`, on: { click: () => write(c, out, ACCOUNT, abi, hand ? 'transferOwnershipCancellation' : 'cancelTimeLockExecution', [id], `cancel request ${id}`) } }, 'Cancel'))));
+          })))),
+        S.pending.map((t) => el('output', { id: `req${t.txId}` })),
+        el('p', { class: 'muted small' }, 'Decided by ', who(c, a.owner), ', the account\'s owner. A handover is approved by owner or recovery and cancelled by recovery.')]);
   }
-  // the brake
+  // the brake: one row per lane
   if ($('brake')) {
-    put($('brake'), Object.values(CHAINS).map((x) => {
+    const rows = [], outs = [];
+    for (const x of Object.values(CHAINS)) {
       const b = S.bridge[x.key] || {};
-      if (b.err || !b.lanes) return el('p', { class: 'bad' }, `${x.name}: could not read the bridge${b.err ? ` (${b.err})` : ''}.`);
+      if (b.err || !b.lanes) { rows.push(el('tr', {}, el('td', {}, x.name), el('td', { colspan: '7', class: 'bad' }, `not read${b.err ? `: ${b.err}` : ''}`))); continue; }
       const may = same(S.me, b.guardian) || same(S.me, b.owner);
-      return el('div', {}, el('h3', {}, `The bridge on ${x.name}`),
-        el('p', { class: 'muted small' }, 'Owner ', who(x, b.owner), ' · guardian ', who(x, b.guardian), may ? ' · your wallet may use the brake here.' : ' · the brake here is off for your wallet.'),
-        b.lanes.map((l) => {
-          const out = `brk-${x.key}-${l.eid}`, io = `brk-o-${x.key}-${l.eid}`, ii = `brk-i-${x.key}-${l.eid}`, fz = `brk-f-${x.key}-${l.eid}`;
-          const state = !l.proposed ? 'not set up' : l.frozen ? 'frozen' : l.active ? 'active' : 'proposed, not active';
-          const amounts = () => { try { return [parseUnits(($(io).value || '0').trim(), 18), parseUnits(($(ii).value || '0').trim(), 18)]; } catch { return null; } };
-          return el('div', { class: 'duty' },
-            el('h3', {}, `Lane to ${EID[l.eid]}: ${state}`),
-            el('div', { class: 'who' }, l.proposed ? `Limits now: ${pai(l.out)} PAI out, ${pai(l.in)} PAI in, per ${l.window / 3600} h` : 'No lane to this chain has been proposed.'),
-            l.active && !l.frozen ? [
-              el('div', { class: 'row' },
-                el('label', { class: 'small' }, 'Out ', el('input', { id: io, value: formatUnits(l.out, 18), inputmode: 'decimal', size: 9, 'aria-label': 'New outbound limit in PAI' })),
-                el('label', { class: 'small' }, 'In ', el('input', { id: ii, value: formatUnits(l.in, 18), inputmode: 'decimal', size: 9, 'aria-label': 'New inbound limit in PAI' })),
-                el('button', { disabled: !may, title: may ? '' : 'Only the bridge\'s owner or guardian', on: { click: () => {
-                  const v = amounts(); if (!v) return say(out, 'e', '✗ Enter the two limits as numbers of PAI.');
-                  if (v[0] > l.out || v[1] > l.in) return say(out, 'e', '✗ The brake can only lower limits. Raising them is a governed request with a delay.');
-                  if (v[0] === l.out && v[1] === l.in) return say(out, 'e', '✗ These are the limits already in force.');
-                  write(x, out, DRAW, DRAW_ABI, 'lowerLimits', [l.eid, v[0], v[1]], `lower limits to ${EID[l.eid]}`);
-                } } }, 'Lower the limits')),
-              el('div', { class: 'row' },
-                el('label', { class: 'small' }, 'Type FREEZE ', el('input', { id: fz, size: 8, autocomplete: 'off', 'aria-label': 'Type FREEZE to confirm' })),
-                el('button', { class: 'danger', disabled: !may, title: may ? '' : 'Only the bridge\'s owner or guardian', on: { click: () => {
-                  if (($(fz).value || '').trim() !== 'FREEZE') return say(out, 'e', '✗ Type FREEZE in the box to confirm. A freeze cannot be undone.');
-                  write(x, out, DRAW, DRAW_ABI, 'freezeLane', [l.eid], `freeze the lane to ${EID[l.eid]}`);
-                } } }, 'Freeze this lane for good'),
-                el('span', { class: 'muted small' }, 'One way: no new crossings, ever. Crossings already in flight still settle.')),
-              el('output', { id: out })] : null);
-        }));
-    }));
+      for (const l of b.lanes) {
+        const out = `brk-${x.key}-${l.eid}`, io = `brk-o-${x.key}-${l.eid}`, ii = `brk-i-${x.key}-${l.eid}`; outs.push(el('output', { id: out }));
+        const state = !l.proposed ? ['not set up', 'muted'] : l.frozen ? ['frozen', 'bad'] : l.active ? ['open', 'ok'] : ['proposed', 'muted'];
+        const live = l.active && !l.frozen;
+        const amounts = () => { try { return [parseUnits(($(io).value || '0').trim(), 18), parseUnits(($(ii).value || '0').trim(), 18)]; } catch { return null; } };
+        rows.push(el('tr', {}, el('td', {}, x.name), el('td', {}, `→ ${EID[l.eid]}`), el('td', { class: state[1] }, state[0]),
+          el('td', { class: 'num' }, l.proposed ? pai(l.out) : '—'), el('td', { class: 'num' }, l.proposed ? pai(l.in) : '—'), el('td', { class: 'num' }, l.proposed && l.window ? `${l.window / 3600} h` : '—'),
+          el('td', {}, live ? el('div', { class: 'row' },
+            el('input', { id: io, value: formatUnits(l.out, 18), inputmode: 'decimal', size: 6, 'aria-label': `New outbound limit, ${x.name} to ${EID[l.eid]}, PAI` }),
+            el('input', { id: ii, value: formatUnits(l.in, 18), inputmode: 'decimal', size: 6, 'aria-label': `New inbound limit, ${x.name} to ${EID[l.eid]}, PAI` }),
+            el('button', { class: 'mini', disabled: !may, title: may ? 'New out and in limits, PAI. Lower only.' : 'Needs the bridge\'s owner or guardian', on: { click: () => {
+              const v = amounts(); if (!v) return say(out, 'e', '✗ Enter both limits as numbers of PAI.');
+              if (v[0] > l.out || v[1] > l.in) return say(out, 'e', '✗ The brake only lowers limits. A raise is a governed request.');
+              if (v[0] === l.out && v[1] === l.in) return say(out, 'e', '✗ Those are the limits in force.');
+              write(x, out, DRAW, DRAW_ABI, 'lowerLimits', [l.eid, v[0], v[1]], `lower limits, ${x.name} → ${EID[l.eid]}`);
+            } } }, 'Lower')) : '—'),
+          el('td', {}, live ? el('button', { class: 'mini danger', disabled: !may, title: may ? 'One way: it cannot be undone' : 'Needs the bridge\'s owner or guardian', on: { click: () => {
+            if (S.armed !== out) { S.armed = out; draw(); return say(out, '', `Press "Confirm freeze" to freeze ${x.name} → ${EID[l.eid]} for good. No new crossings, ever; ones in flight still settle.`); }
+            S.armed = null; write(x, out, DRAW, DRAW_ABI, 'freezeLane', [l.eid], `freeze ${x.name} → ${EID[l.eid]}`);
+          } } }, S.armed === out ? 'Confirm freeze' : 'Freeze') : '—')));
+      }
+    }
+    put($('brake'), el('div', { class: 'table' }, el('table', { class: 'data' }, th('Bridge on', 'Lane', 'State', 'Out, PAI', 'In, PAI', 'Per', 'New out / in', 'Freeze'), el('tbody', {}, rows))), outs,
+      el('p', { class: 'muted small' }, 'Guardian or owner, at once, no timelock. Lower only; a freeze is one way.'));
   }
   Object.keys(S.out).forEach(showOut);
 }
 
 // ---------------------------------------------------------------- the operator's open items (built from the roadmap)
+// Shown only after a sign-in that login333 recognises as OVERLORD (rung 7) or above. The same items are in the public
+// docs (operator_todo.md, the roadmap); this gate keeps them off the page for everyone else, it is not secrecy.
+const isOverlord = () => { const r = window.APLogin?.state?.()?.rung; return !!r && (Number(r.rank) >= 7 || /OVERLORD|MASTERMIND/i.test(r.label || '')); };
+let todoLoaded = false;
 async function todo() {
   const box = $('todo'); if (!box) return;
+  if (!isOverlord()) {
+    todoLoaded = false;
+    return put(box, el('span', { class: 'tag lock' }, 'OVERLORD only'), ' ', window.APLogin?.state?.() ? 'This sign-in is not recognised as OVERLORD.' : 'Sign in as OVERLORD (top right) to open the list here.',
+      ' The same items are public in ', el('a', { href: '../docs/operator_todo.html' }, 'the operator\'s to-do'), ' and ', el('a', { href: '../roadmap.html' }, 'the roadmap'), '.');
+  }
+  if (todoLoaded) return;
   try {
     const j = await (await fetch('todo.json', { cache: 'no-cache' })).json();
-    const groups = new Map();
+    const mine = j.items.filter((it) => it.yours).length, groups = new Map();
     for (const it of j.items) { if (!groups.has(it.section)) groups.set(it.section, []); groups.get(it.section).push(it); }
-    box.replaceChildren(...[...groups].map(([name, items]) => el('div', {}, el('h3', {}, name), el('ul', {}, items.map((it) => { const li = el('li', {}); li.innerHTML = it.html; if (it.yours) li.prepend(el('span', { class: 'tag lock' }, 'yours')); return li; })))));
-  } catch (e) { box.textContent = 'Could not load the list. It is in the roadmap.'; }
+    todoLoaded = true;
+    put(box, el('details', {}, el('summary', {}, `Open items: ${j.items.length}, ${mine} yours`), el('div', {},
+      [...groups].map(([name, items]) => el('div', {}, el('h3', {}, name), el('ul', {}, items.map((it) => { const li = el('li', {}); li.innerHTML = it.html; if (it.yours) li.prepend(el('span', { class: 'tag lock' }, 'yours'), ' '); return li; })))))));
+  } catch (e) { box.textContent = 'Not loaded. It is in the roadmap.'; }
 }
 
 // ---------------------------------------------------------------- start
 function setMe(d) { S.me = d?.address ? getAddress(d.address) : null; S.provider = d?.provider || window.APLogin?.provider?.() || null; draw(); }
-document.addEventListener('aplogin', (e) => setMe(e.detail));
+document.addEventListener('aplogin', (e) => { setMe(e.detail); todo(); });
 (async () => {
   try { S.abi = await (await fetch('../hitl-abi.json')).json(); } catch (e) { return say('acct', 'e', `Could not load the account's ABI: ${explain(e)}`); }
   const st = window.APLogin?.state?.(); if (st?.address) { S.me = getAddress(st.address); S.provider = window.APLogin.provider?.() || null; }
