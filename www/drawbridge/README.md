@@ -4,8 +4,8 @@ The client page for the bridge, with the scripts the Diagnostics and OVERLORD pa
 
 | File | What it is |
 |---|---|
-| `index.html` | the client page: the Bridge card, your account, find and reclaim a crossing |
-| `drawbridge-cross.js` | wallet actions: quote, cross (to your own or another address), send, redeem, track (viem 2.58.8 pinned on esm.sh; the wallet signs; no key is here) |
+| `index.html` | the client page: the Bridge card (connect, cost, progress, result), then balances and recent crossings, find and reclaim a crossing, and the log |
+| `drawbridge-cross.js` | connects a wallet directly (EIP-6963, no server needed); wallet actions: quote, cross (to your own or another address), send, redeem, track (viem 2.58.8 pinned on esm.sh; the wallet signs; no key is here) |
 | `drawbridge.js` | read-only panels: lanes, contracts checked live, recent crossings, the agent's limits (zero dependencies). Used by `../diagnostics/` and `../overlord/` |
 | `governance.js` | read-only panels: who holds each role, the handoff steps, bridge and governance events. Used by `../diagnostics/` and `../overlord/` |
 | `gasstation.js` | the gas station panel on `../diagnostics/` |

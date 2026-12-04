@@ -201,7 +201,8 @@ ens/scripts/agentens.sh verify
   3. use the handover request, Cancel and Approve buttons.
 
   For WalletConnect it needs a free Reown project ID in `www/hitl.config.json` (`{"walletConnectProjectId": "…"}`). It's public, and creating the Reown account is up to you. Browser wallets work without it.
-- **Sign-in and recognition:** `www/index.html`, `registry.html`, `drawbridge.html` and `hitl.html` share one Sign in button (login333). It recognises bankon.eth from ENS for both your wallets: `0x5416…` owns the name, and `0x10f7…` has it as its primary name.
+- **The site, since 2026-12-04:** the landing (`www/index.html`) is the drawbridge and one button; `www/drawbridge/` is the bridge alone (Connect wallet on the card, no sign-in needed); `www/diagnostics/` has the live checks; **`www/overlord/` is your page**: roles, the handoff with a button for step 6, pending requests with Approve and Cancel, and the guardian brake. Buttons enable only for the wallet that holds the role.
+- **Sign-in and recognition:** every page shares one CONNECT button in the header (login333); the bridge does not need it. It recognises bankon.eth from ENS for both your wallets: `0x5416…` owns the name, and `0x10f7…` has it as its primary name.
   - **To go live:**
     1. **pick the host for login333.** It runs on the agent server, or on its own as `npx tsx src/login-server.ts`; set `LOGIN333_DOMAIN` and `LOGIN333_SECRET`;
     2. **OK an upload** of `www/` to `public_html/marketspace/`, and **not** to the site root, where the live `/register` is a different page;
@@ -224,7 +225,7 @@ ens/scripts/agentens.sh verify
 
 ### H3-Base. The governed Drawbridge on Base Sepolia: your signature is next (step 6)
 Steps 1–5 are done (2026-12-04): the account `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2` owns DrawbridgeV2 on Base Sepolia (and is its LayerZero delegate). Rehearsed on a fork first, 15/15.
-- **Step 6 (you, bankon.eth):** on **Base Sepolia** (chain 84532), send a transaction from bankon.eth `0x10f7…D169` **to** `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, value 0, **data `0x538cdba8`** (`transferOwnershipRequest()`). Any wallet with a custom-data field works (`www/hitl.html` is Sepolia-only). Needs a little Base Sepolia ETH on bankon.eth.
+- **Step 6 (you, bankon.eth):** easiest from `www/overlord/index.html`: connect bankon.eth and press *Request the account's ownership* (it is dry-run first). Or by hand: on **Base Sepolia** (chain 84532), send a transaction from bankon.eth `0x10f7…D169` **to** `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, value 0, **data `0x538cdba8`** (`transferOwnershipRequest()`). Any wallet with a custom-data field works (`www/hitl.html` is Sepolia-only). Needs a little Base Sepolia ETH on bankon.eth.
 - **Step 7 (Claude, after your step 6):** agent-8004 meta-approves via relayer K at once; then you own the account and agent-8004 keeps only AGENT_ROLE.
 - **Then:** a governed request is already waiting, txId 9, `lowerLimits(0G lane, 0, 0)`, releasable 2026-12-05 12:19 UTC. Approve it from bankon.eth with `approveTimeLockExecution(9)` on the account (or cancel with `cancelTimeLockExecution(9)`). The Drawbridge page's *Governance and handoff* panel ticks each step from chain state.
 

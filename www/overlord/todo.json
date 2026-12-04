@@ -73,6 +73,11 @@
   },
   {
    "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "Try the Bridge card with a real wallet extension and watch one live crossing reach Completed (C→OP: the send needs the operator's OK)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
    "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> A live crossing to a recipient that is not the sender, recorded in the proof (C→OP: needs the operator's OK for the send)",
    "yours": true
   },

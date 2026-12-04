@@ -293,7 +293,9 @@ cd ~/mindX/AgenticPlace &amp;&amp; python3 live-sync/tools/hpanel.py put agentic
 <li>use the handover request, Cancel and Approve buttons. For WalletConnect it needs a free Reown project ID in <code>www/hitl.config.json</code> (<code>{&quot;walletConnectProjectId&quot;: &quot;…&quot;}</code>). It's public, and creating the Reown account is up to you. Browser wallets work without it.
 </li></ol>
 </li>
-<li><strong>Sign-in and recognition:</strong> <code>www/index.html</code>, <code>registry.html</code>, <code>drawbridge.html</code> and <code>hitl.html</code> share one Sign in button (login333). It recognises bankon.eth from ENS for both your wallets: <code>0x5416…</code> owns the name, and <code>0x10f7…</code> has it as its primary name.
+<li><strong>The site, since 2026-12-04:</strong> the landing (<code>www/index.html</code>) is the drawbridge and one button; <code>www/drawbridge/</code> is the bridge alone (Connect wallet on the card, no sign-in needed); <code>www/diagnostics/</code> has the live checks; <strong><code>www/overlord/</code> is your page</strong>: roles, the handoff with a button for step 6, pending requests with Approve and Cancel, and the guardian brake. Buttons enable only for the wallet that holds the role.
+</li>
+<li><strong>Sign-in and recognition:</strong> every page shares one CONNECT button in the header (login333); the bridge does not need it. It recognises bankon.eth from ENS for both your wallets: <code>0x5416…</code> owns the name, and <code>0x10f7…</code> has it as its primary name.
 <ul>
 <li><strong>To go live:</strong>
 <ol>
@@ -340,7 +342,7 @@ cd ~/mindX/AgenticPlace &amp;&amp; python3 live-sync/tools/hpanel.py put agentic
 <h3 id="h3-base-the-governed-drawbridge-on-base-sepolia-your-signature-is-next-step-6">H3-Base. The governed Drawbridge on Base Sepolia: your signature is next (step 6)</h3>
 <p>Steps 1–5 are done (2026-12-04): the account <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code> owns DrawbridgeV2 on Base Sepolia (and is its LayerZero delegate). Rehearsed on a fork first, 15/15.</p>
 <ul>
-<li><strong>Step 6 (you, bankon.eth):</strong> on <strong>Base Sepolia</strong> (chain 84532), send a transaction from bankon.eth <code>0x10f7…D169</code> <strong>to</strong> <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code>, value 0, <strong>data <code>0x538cdba8</code></strong> (<code>transferOwnershipRequest()</code>). Any wallet with a custom-data field works (<code>www/hitl.html</code> is Sepolia-only). Needs a little Base Sepolia ETH on bankon.eth.
+<li><strong>Step 6 (you, bankon.eth):</strong> easiest from <code>www/overlord/index.html</code>: connect bankon.eth and press <em>Request the account's ownership</em> (it is dry-run first). Or by hand: on <strong>Base Sepolia</strong> (chain 84532), send a transaction from bankon.eth <code>0x10f7…D169</code> <strong>to</strong> <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code>, value 0, <strong>data <code>0x538cdba8</code></strong> (<code>transferOwnershipRequest()</code>). Any wallet with a custom-data field works (<code>www/hitl.html</code> is Sepolia-only). Needs a little Base Sepolia ETH on bankon.eth.
 </li>
 <li><strong>Step 7 (Claude, after your step 6):</strong> agent-8004 meta-approves via relayer K at once; then you own the account and agent-8004 keeps only AGENT_ROLE.
 </li>

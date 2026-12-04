@@ -125,7 +125,7 @@ Permalinks to commit `0be6dff`.
 | [`vault/`](vault/) | AgenticPlace's own instance of the in-house BANKON credential vault (AES-256-GCM, a key per entry, custody that can move to the operator's wallet) for agent signers. [How it works](vault/AGENTICPLACE.md) |
 | [`test/`](test/) | Logs of every test and rehearsal run this week, plus scripts that reproduce each one |
 | [`markets/`](markets/) | The live page at agenticplace.pythai.net/markets/ (static, reads ENS, the mirror node and each chain's bridge: crossings OPEN or CLOSED) |
-| [`www/`](www/) | Review pages: [FAQ and doc summary](www/faq.html), [roadmap](www/roadmap.html) |
+| [`www/`](www/) | The site: [landing](www/index.html), the [Drawbridge](www/drawbridge/index.html) (connect a wallet on the card, see the cost, follow each transaction, get a result), [Diagnostics](www/diagnostics/index.html) (the bridge read live), [OVERLORD](www/overlord/index.html) (who controls it, pending requests, the brake), the [FAQ](www/faq.html), the [roadmap](www/roadmap.html) and [the documentation as a book](www/docs/index.html), built from [docs/index.md](docs/index.md) |
 | [`docs/`](docs/) | Plan, roadmap, architecture, prize requirements, Hedera deploy guide, x402 map, RTFM reference index |
 
 ## Technology
