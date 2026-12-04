@@ -17,7 +17,7 @@ After the handover the agent cannot change the rules. Anything outside the white
 |---|---|---|---|
 | Operator | bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` (EOA on Sepolia, 4.5 ETH) | RECOVERY from the mint; OWNER after the handover | approve or cancel held transfers; change policy; take the account back |
 | Agent | agent-8004 `0x80040C8C06B886654bCc48fFf648514b7A2dC9F0` | OWNER until the handover, then only `AGENT_ROLE` | sign `setText` on its resolver (instant), request ETH transfers (time-locked) |
-| Relayer K | `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80` (created 2026-12-03 on the operator's OK; keystore in the vault, password sealed, 0 ETH) | BROADCASTER | submit signed meta-transactions; it cannot authorise anything itself |
+| Relayer K | `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80` (created 2026-12-03 on the operator's OK; keystore in the vault, password sealed; funded 0.05 ETH) | BROADCASTER | submit signed meta-transactions; it cannot authorise anything itself |
 | BasicFactory | `0xd0b7fb73518a6f02a06213c909ecb9f410c48da8` | event forwarder | — |
 
 **The self-owner rule:** the minter must be the owner (`BasicFactory.cloneBlox` throws unless `from == initialOwner`). So agent-8004 mints, configures, and then hands ownership to bankon.eth.
@@ -34,7 +34,7 @@ After the handover the agent cannot change the rules. Anything outside the white
   - Fork gas is about 4.6× low for the mint; use the fork for logic only.
 
 ## Transactions, in order (each one needs an OK)
-1. **agent-8004 → K:** 0.05 ETH for gas.
+1. ✅ **agent-8004 → K:** 0.05 ETH for gas. Done 2026-12-03 on the operator's OK, [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253), verified in TESTNET_PROOF.md.
 2. **agent-8004 → BasicFactory:**
    - `cloneBloxDeterministic(owner=agent-8004, broadcaster=K, recovery=bankon.eth, timelock=86400, index=0, salt=0)`, gas limit 100M, `simulationMode: 'skip'`.
    - Check `isClone(predicted)` first.
@@ -83,6 +83,6 @@ After the handover the agent cannot change the rules. Anything outside the white
 
 ## Operator decisions before the real run
 1. ~~Relayer key K~~ **done 2026-12-03:** `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80`, made with `keycreator.sh --agent`. The key was never shown; the password is sealed in the vault, with no plaintext file.
-2. **Confirm you can sign plain transactions from bankon.eth `0x10f7…`** on Sepolia: step 7, and the cancel and approve in demo 3.
+2. ~~Confirm bankon.eth can sign~~ **confirmed by the operator 2026-12-03.** You sign plain transactions from bankon.eth `0x10f7…` on Sepolia: step 7, and the cancel and approve in demo 3.
 3. ~~The resolver key name~~ **done:** `agent-status`.
 4. **Which partner gets the third slot** (Uniswap or ParticleCS) is still your call at submission. This work keeps ParticleCS open.

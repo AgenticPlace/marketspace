@@ -1,0 +1,5 @@
+2026-12-03 fund relayer K (operator OK: 'fund K')
+tx 0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253 status 0x1 block 12266120 gasUsed 204600
+from agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 to blox-relayer 0xB10cB75dF2287a56a2811F7fDB196e7860463F80 value 0.05 ETH
+signed: keycreator/with-password.sh agent-8004 -- cast send ... --keystore bankon-vault/keystore/agent-8004 --password-file {PW} (temp file, shredded)
+K balance after: 0.050000000000000000 ETH

@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).
-Last checked: **2026-12-03 23:27 UTC**. All entries agree with the chain.
+Last checked: **2026-12-04 00:01 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -69,6 +69,7 @@ Last checked: **2026-12-03 23:27 UTC**. All entries agree with the chain.
 | [`0xa0baf564eada1ba0840426501d58ea49ed7630621a95712360a4f2ed27b04bd9`](https://sepolia.etherscan.io/tx/0xa0baf564eada1ba0840426501d58ea49ed7630621a95712360a4f2ed27b04bd9) | ENS agent-8004.agenticplace.eth, signed by agent-8004 on the operator's OK: grantSetterRoles to the agent signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 4 key(s) (multicall) | status 0x1, block 12265708, 0 ETH 0x80040c… → 0xadff86… | ✅ verified | `test/logs/2026-12-03/ens-agent-broadcast.log` |
 | [`0x486f53c3de91cb5fa7abc13a22e38a8a7fe763678a738e51c5b0c27a37978d11`](https://sepolia.etherscan.io/tx/0x486f53c3de91cb5fa7abc13a22e38a8a7fe763678a738e51c5b0c27a37978d11) | ENS agent-8004.agenticplace.eth: records rewritten (11), adding the ERC-6551 TBA account with its ERC-1271-valid consent; signed by agent-8004 on the operator's OK | status 0x1, block 12265721, 0 ETH 0x80040c… → 0xadff86… | ✅ verified | `test/logs/2026-12-03/ens-records-broadcast.log` |
 | [`0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f`](https://unichain-sepolia.blockscout.com/tx/0xb640bcc956fdbc4bdcc08ea556f51c95fd7e70f8542005008e0be891c72b817f) | bankon.eth funds agent-8004 with 0.0666 Unichain Sepolia ETH (gas for the Uniswap v4 hook on Uniswap's own chain), 2026-12-03, signed by the operator | status 0x1, block 69487916, 0.0666 ETH 0x10f7ee… → 0x80040c… | ✅ verified | `testnet/proof.json (checked live by docs/review/testnet_proof.py)` |
+| [`0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253`](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253) | agent-8004 funds Bloxchain relayer K (blox-relayer, the governed account's broadcaster) with 0.05 Sepolia ETH, 2026-12-03, on the operator's OK; signed from the vault | status 0x1, block 12266120, 0.05 ETH 0x80040c… → 0xb10cb7… | ✅ verified | `test/logs/2026-12-03/bloxchain-fund-k.log` |
 
 ## Contracts
 

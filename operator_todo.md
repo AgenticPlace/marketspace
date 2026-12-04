@@ -23,7 +23,7 @@ Key addresses
 | bankon.eth NameWrapper holder (mainnet) | `0x54165AdA93FA752cfec95F3f3bAE2676D3752A99` | signs every parent-side ENS step for bankon.eth ([ens/PLAN.md §6a](ens/PLAN.md)) |
 | agent-8004's ERC-8004 identity | **agentId 222** | `ownerOf(222)` = agent-8004 |
 | agent-8004's iNFT / TBA | iNFT_7857 **#1** / `0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459` | [token](https://hashscan.io/testnet/contract/0.0.11718625) · bound to agentId 222 |
-| Bloxchain relayer K (broadcaster) | `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80` | created 2026-12-03 on your OK; vault keystore, password sealed; 0 ETH until step 1 of [bloxchain/DESIGN.md](bloxchain/DESIGN.md) |
+| Bloxchain relayer K (broadcaster) | `blox-relayer` `0xB10cB75dF2287a56a2811F7fDB196e7860463F80` | created 2026-12-03 on your OK; vault keystore, password sealed; funded 0.05 ETH, [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253) |
 | iNFT_7857 / Agency | `0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953` / `0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD` | [iNFT](https://hashscan.io/testnet/contract/0.0.11718625) · [Agency](https://hashscan.io/testnet/contract/0.0.11718629) |
 | ERC-8004 IdentityRegistry (296) | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | [HashScan](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
 | Everything on chain, checked live | [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) | `python3 docs/review/testnet_proof.py` |
@@ -182,7 +182,7 @@ ens/scripts/agentens.sh verify
   - relayer key K `blox-relayer` `0xB10c…3F80` created;
   - resolver key name `agent-status` chosen.
 - **Rehearsal:** running on an anvil fork of Sepolia, with no key loaded.
-- **You, before the real run:** confirm you can sign plain Sepolia transactions from bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`. You sign three of them:
+- ✅ **Confirmed 2026-12-03:** you sign plain Sepolia transactions from bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`. ✅ **K funded**, [tx 0xe529…7253](https://sepolia.etherscan.io/tx/0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253). You sign three of them:
   - step 7, `transferOwnershipRequest()` on the account;
   - demo 3, `cancelTimeLockExecution(S1)`;
   - demo 3, `approveTimeLockExecution(S2)`, after 24 h.

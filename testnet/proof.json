@@ -423,6 +423,17 @@
         "value": "66600000000000000"
       },
       "evidence": "testnet/proof.json (checked live by docs/review/testnet_proof.py)"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xe529e1e35968690bc8745e344503624a1b948e9790fa5756ffd0806e06407253",
+      "what": "agent-8004 funds Bloxchain relayer K (blox-relayer, the governed account's broadcaster) with 0.05 Sepolia ETH, 2026-12-03, on the operator's OK; signed from the vault",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+        "value": "50000000000000000"
+      },
+      "evidence": "test/logs/2026-12-03/bloxchain-fund-k.log"
     }
   ],
   "contracts": [
