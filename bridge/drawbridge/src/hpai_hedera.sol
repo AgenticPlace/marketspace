@@ -42,15 +42,28 @@ contract HPAI {
     error Dust(uint256 amt);
     error TooLarge(uint256 amt);
     error HTSFailed(bytes4 op, int64 responseCode);
+    error BadText();
 
     constructor(address _drawbridge, string memory _name, string memory _symbol) {
         require(_drawbridge != address(0), "hPAI/zero");
+        // HTS token name and symbol: UTF-8, no NUL byte, "Maximum of 100 characters"
+        // (docs.hedera.com/learn/core-concepts/tokens/properties, read 2026-12-03). Checked here, at no cost, so a bad
+        // value fails at deploy and not inside the payable init() after the HBAR is sent. Bytes are a stricter bound.
+        _checkText(_name);
+        _checkText(_symbol);
         drawbridge = _drawbridge;
         name = _name;
         symbol = _symbol;
     }
 
-    /// HBAR for auto-renewal: the token's auto-renew account is this contract.
+    function _checkText(string memory s) internal pure {
+        bytes memory b = bytes(s);
+        if (b.length == 0 || b.length > 100) revert BadText();
+        for (uint256 i; i < b.length; ++i) if (b[i] == 0) revert BadText();
+    }
+
+    /// HBAR for auto-renewal: the token's auto-renew account is this contract. Only an EVM call runs receive(): HBAR
+    /// sent to this contract with a native CryptoTransfer does not (docs.hedera.com/evm/differences/native-token-transfers).
     receive() external payable {}
 
     /// Create the HTS token. msg.value pays Hedera's creation fee; whoever calls pays it.

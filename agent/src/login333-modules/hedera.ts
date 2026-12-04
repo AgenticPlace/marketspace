@@ -90,7 +90,11 @@ export const hedera: LoginModule = {
         }
         if (!sigs.length) return { ok: false, reason: `no ${type} signature for this account's key` };
         const evm = (acct.evm_address ?? undefined) as `0x${string}` | undefined;
-        for (const [label, text] of [["hedera-prefixed", hederaPrefixed(message)], ["plain", message]] as const) {
+        // the Hedera Wallet Snap signs ECDSA accounts as EIP-191 personal_sign and ED25519 over the plain text
+        // (drafts/wallet-providers-review.md §6), so ECDSA also tries the "\x19Ethereum Signed Message:\n" form
+        const forms: [string, string][] = [["hedera-prefixed", hederaPrefixed(message)], ["plain", message]];
+        if (type === "ECDSA_SECP256K1") forms.push(["eip191", "\x19Ethereum Signed Message:\n" + Buffer.byteLength(message, "utf8") + message]);
+        for (const [label, text] of forms) {
             const bytes = Buffer.from(text, "utf8");
             for (const s of sigs) {
                 const ok = type === "ED25519" ? verifyEd25519(key, bytes, s) : await verifyEcdsaKeccak(key, bytes, s);

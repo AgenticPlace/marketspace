@@ -1,0 +1,12 @@
+2026-12-03 step 5: role batch (operator OK: 'OK step 5, role batch')
+script: bloxchain/live-step5.ts (holds no key; the same batch as rehearse.ts:252-270, fork 61/61)
+prepare: owner == agent-8004; step 4 whitelist in place; meta-tx deadline 1 h, message hash 0x24e064c9189ca6692d075fdd81ef4c7ffae2591d09f059665dee4a00ef40a0a6
+batch: CREATE_ROLE AGENT_ROLE (max wallets 1); ADD_WALLET agent-8004;
+  AGENT  0xde0df793 bit 3 (8) · 0xc7279f88 bit 3 (8) · 0xe85b3c5e bit 0 (1) · 0xd8cb519d bit 0 (1)
+  BROADCASTER 0xc7279f88 bit 6 (64) · 0xd8cb519d bits 6,7 (192)
+  OWNER  0xd8cb519d bits 1,2,4 (22)
+sign: keycreator/with-password.sh agent-8004 -- cast wallet sign --data --from-file typed.json (EIP-712, domain Bloxchain 1.1.0)
+submit check: signature recovers agent-8004; eth_call from K ok; estimateGas 16816427
+send: keycreator/with-password.sh blox-relayer -- cast send <account> <calldata> --gas-limit 20000000
+tx 0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff status 0x1
+verify: outer success block 12266628 gasUsed 16667738; inner [2:COMPLETED]; hasRole(AGENT_ROLE, agent-8004) = true; STEP 5 OK

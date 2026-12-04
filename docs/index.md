@@ -43,6 +43,8 @@ Every document in the repo, with one line on what it is for. Start with the firs
 | [keycreator/README.md](../keycreator/README.md) | Creating agent keys |
 | [test/README.md](../test/README.md) | Every test suite and log, with results |
 
+| [agent/src/login333.ts](../agent/src/login333.ts) · [login333-modules/](../agent/src/login333-modules/) · [login333-chains.json](../agent/login333-chains.json) | In-house wallet sign-in: chain modules (evm, hedera), the chains AgenticPlace services, holdings recognition ([recognition.json](../agent/recognition.json)) |
+
 ## ENS
 | Doc | What it is |
 |---|---|
@@ -62,6 +64,7 @@ Every document in the repo, with one line on what it is for. Start with the firs
 | [bridge/DESIGN.md](../bridge/DESIGN.md) | The bridge and the PAI / hPAI / gPAI / xPAI naming |
 | [bridge/drawbridge/README.md](../bridge/drawbridge/README.md) | DrawbridgeV2 and its contracts |
 | [bridge/drawbridge/FINDINGS.md](../bridge/drawbridge/FINDINGS.md) | Findings from testing and attacking it |
+| [bloxchain/DESIGN.md](../bloxchain/DESIGN.md) | agent-8004's governed account on Bloxchain: roles, the eight steps (1–5 done), demos, rehearsal |
 | [bridge/drawbridge/IMPORT.md](../bridge/drawbridge/IMPORT.md) | Where it was imported from |
 | [bridge/drawbridge/SALT_REGISTRY.md](../bridge/drawbridge/SALT_REGISTRY.md) | CREATE3 salts per contract |
 | [bridge/drawbridge/docs/](../bridge/drawbridge/docs/) | Design notes 02–05 (Spring, Troll gateway, salt conventions, v2 + RoyalT) |
@@ -84,6 +87,9 @@ Every document in the repo, with one line on what it is for. Start with the firs
 | [www/faq.html](../www/faq.html) | The FAQ: every doc summarised for reviewers |
 | [www/roadmap.html](../www/roadmap.html) | The roadmap as a page |
 | [www/register.html](../www/register.html) | ERC-8004 registration: agent-8004's live status, and a wallet form to register your own agent |
+| [www/index.html](../www/index.html) | The marketspace hub: registry, bridge, Unichain review, governed account; one CONNECT (login333) button |
+| [www/unichain.html](../www/unichain.html) | Unichain ↔ Ethereum canonical bridge, testnet review: contracts, test crossings, lookup, deposit / withdraw / prove / finalize |
+| [www/govern.html](../www/govern.html) | Console for agent-8004's governed account (Bloxchain, Sepolia) |
 | [markets/index.html](../markets/index.html) · [markets/README.md](../markets/README.md) | The `/markets/` page and its upload checklist |
 
 ## Not targeted

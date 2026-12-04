@@ -43,7 +43,7 @@ After the handover the agent cannot change the rules. Anything outside the white
 4. ✅ **Guard batch** (agent-8004 signs as owner, K submits). Done 2026-12-03 on the operator's OK, [tx 0xedd8…dd17](https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17), 5,205,443 gas, inner record COMPLETED; whitelist for setText = [agent resolver]. Script `bloxchain/live-step4.ts` (holds no key):
    - `REGISTER_FUNCTION("setText(bytes,string,string)", "AGENT_ENS_TEXT", [sign, execute meta request-and-approve])`.
    - `ADD_TARGET_TO_WHITELIST(0xc7279f88, 0xadfF…D9eF)`.
-5. **Role batch** (same signers):
+5. ✅ **Role batch** (same signers). Done 2026-12-03 on the operator's OK, [tx 0xbf6e…3cff](https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff), 16,667,738 gas, inner record COMPLETED; agent-8004 holds AGENT_ROLE. Script `bloxchain/live-step5.ts` (holds no key):
    - `CREATE_ROLE("AGENT_ROLE")`, then `ADD_WALLET(agent-8004)`.
    - AGENT_ROLE gets:
      - sign-meta-request-and-approve on `0xde0df793` and on `0xc7279f88`;

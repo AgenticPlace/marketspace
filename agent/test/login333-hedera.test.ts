@@ -81,3 +81,23 @@ test("refused: another key's signature, a key-list account, a pair for another k
     x = await go("0.0.9999", (m) => edSign(m).toString("hex"));
     assert.match(x.e.message, /no such Hedera account/);
 });
+
+// ── Hedera's EVM: the key must still be the account's (an alias outlives a key rotation) ──────────────────────────
+test("eip155:296: the alias's current key signs in; after a rotation the old key is refused; a non-account is a plain EOA", async () => {
+    const H = createLogin333({ domain: "agenticplace.pythai.net", secret: "t", chains: [{ id: "eip155:296", name: "Hedera EVM", module: "evm", rpc: "http://127.0.0.1:9", mirror: "http://mirror.test" }] });
+    ACCOUNTS[ec.address] = ACCOUNTS["0.0.1002"]; // the mirror answers by EVM address too; current key = anvil #0
+    let ch = H.challenge("296", ec.address);
+    let r = await H.verify({ nonce: ch.nonce, signature: await ec.signMessage({ message: ch.message }) }) as any;
+    assert.equal(r.mode, "eoa-hedera-current-key");
+    ACCOUNTS[ec.address] = { key: { _type: "ED25519", key: edPub.toString("hex") }, evm_address: ec.address.toLowerCase() }; // rotated
+    ch = H.challenge("296", ec.address);
+    await assert.rejects(H.verify({ nonce: ch.nonce, signature: await ec.signMessage({ message: ch.message }) }), /key has changed/);
+    const stranger = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a7d8cff6dfb3a3c2b2d"); // anvil #1, no Hedera account
+    ch = H.challenge("296", stranger.address);
+    r = await H.verify({ nonce: ch.nonce, signature: await stranger.signMessage({ message: ch.message }) }) as any;
+    assert.equal(r.mode, "eoa");
+});
+test("hedera ECDSA: the Hedera Wallet Snap's EIP-191 form signs in", async () => {
+    const { r } = await go("0.0.1002", (m) => ec.signMessage({ message: m }));
+    assert.equal(r.mode, "ecdsa-eip191");
+});

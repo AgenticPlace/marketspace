@@ -8,7 +8,7 @@ export type ChainRow = {
     name: string;
     module: string; // "evm" | "hedera" | …
     rpc?: string; // evm: the JSON-RPC used for ERC-1271 / ERC-6492 smart-wallet checks
-    mirror?: string; // hedera: the mirror node REST base, e.g. https://testnet.mirrornode.hedera.com
+    mirror?: string; // hedera, and evm rows on Hedera's EVM: the mirror node REST base, e.g. https://testnet.mirrornode.hedera.com
     testnet?: boolean;
 };
 export type VerifyResult =

@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](review/testnet_proof.py).
-Last checked: **2026-12-04 01:09 UTC**. All entries agree with the chain.
+Last checked: **2026-12-04 01:53 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -76,6 +76,7 @@ Last checked: **2026-12-04 01:09 UTC**. All entries agree with the chain.
 | [`0xf4ed664b297f587f4cc5f34eeb33d5d21e37c3a63babb8a40b2b3666979d5480`](https://unichain-sepolia.blockscout.com/tx/0xf4ed664b297f587f4cc5f34eeb33d5d21e37c3a63babb8a40b2b3666979d5480) | The deposit landing on Unichain Sepolia (type 0x7e deposit tx, derived with viem getL2TransactionHashes from the L1 receipt): from the aliased L1CrossDomainMessenger (0x448A…a381 + 0x1111…1111) to the L2CrossDomainMessenger, which credits agent-8004 0.001 ETH | status 0x1, block 69493629, 0.001 ETH 0x559b37… → 0x420000… | ✅ verified | `test/logs/2026-12-03/unichain-bridge.log` |
 | [`0x5a345e5706ba5c467353a57e2833e67ee9c9a950a3e96ae50c32fc1fbfcf098a`](https://unichain-sepolia.blockscout.com/tx/0x5a345e5706ba5c467353a57e2833e67ee9c9a950a3e96ae50c32fc1fbfcf098a) | Unichain canonical bridge test, withdrawal started: agent-8004 sends 0.001 ETH from Unichain Sepolia back to itself on Ethereum Sepolia via L2ToL1MessagePasser.initiateWithdrawal(agent, 100000, 0x); prove after a dispute game covers it, finalize after the 7-day proof maturity | status 0x1, block 69493575, 0.001 ETH 0x80040c… → 0x420000… | ✅ verified | `test/logs/2026-12-03/unichain-bridge.log` |
 | [`0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17`](https://sepolia.etherscan.io/tx/0xedd88b21ba22dd9aff72587921b84a6c0718a1af679a3b555e204a286e45dd17) | Bloxchain step 4, guard batch: agent-8004 (owner) signed EIP-712 off-chain from the vault; relayer K submitted guardConfigBatchRequestAndApprove. REGISTER_FUNCTION setText(bytes,string,string) as AGENT_ENS_TEXT + whitelist the agent's resolver 0xadfF…D9eF for 0xc7279f88. Inner tx 1 COMPLETED. 2026-12-03, on the operator's OK | status 0x1, block 12266427, 0 ETH 0xb10cb7… → 0x2b18f3… | ✅ verified | `test/logs/2026-12-03/bloxchain-guard-batch.log` |
+| [`0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff`](https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff) | Bloxchain step 5, role batch: agent-8004 (owner) signed EIP-712 off-chain from the vault; relayer K submitted roleConfigBatchRequestAndApprove. CREATE_ROLE AGENT_ROLE, ADD_WALLET agent-8004, and 7 grants (AGENT: sign request-and-approve on requestAndApproveExecution and setText, time-delay request on executeWithTimeLock and native; BROADCASTER: execute meta on setText, execute meta request-and-approve + meta-approve on native; OWNER: approve, cancel, sign meta-approve on native). Inner tx 2 COMPLETED. 2026-12-03, on the operator's OK | status 0x1, block 12266628, 0 ETH 0xb10cb7… → 0x2b18f3… | ✅ verified | `test/logs/2026-12-03/bloxchain-role-batch.log` |
 
 ## Contracts
 

@@ -500,6 +500,17 @@
         "value": "0"
       },
       "evidence": "test/logs/2026-12-03/bloxchain-guard-batch.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff",
+      "what": "Bloxchain step 5, role batch: agent-8004 (owner) signed EIP-712 off-chain from the vault; relayer K submitted roleConfigBatchRequestAndApprove. CREATE_ROLE AGENT_ROLE, ADD_WALLET agent-8004, and 7 grants (AGENT: sign request-and-approve on requestAndApproveExecution and setText, time-delay request on executeWithTimeLock and native; BROADCASTER: execute meta on setText, execute meta request-and-approve + meta-approve on native; OWNER: approve, cancel, sign meta-approve on native). Inner tx 2 COMPLETED. 2026-12-03, on the operator's OK",
+      "expect": {
+        "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+        "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2",
+        "value": "0"
+      },
+      "evidence": "test/logs/2026-12-03/bloxchain-role-batch.log"
     }
   ],
   "contracts": [

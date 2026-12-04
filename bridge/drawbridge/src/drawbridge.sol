@@ -154,6 +154,8 @@ contract DrawbridgeV2 is OApp {
     {
         uint256 g0 = gasleft();
         require(amt > 0, "DB/zero");
+        // no mint can ever land on address(0) (ERC-20 and HTS both refuse), so refuse it here before fees are spent
+        require(to != address(0), "DB/to-zero");
         // whole multiples of 1e12 only: hPAI on Hedera has 6 decimals (HTS int64), so no lane ever carries dust
         // (new work, 2026-12-03; bridge/DESIGN.md, Naming)
         require(amt % DUST_UNIT == 0, "DB/dust");

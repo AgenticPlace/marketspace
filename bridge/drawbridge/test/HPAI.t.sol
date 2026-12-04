@@ -15,7 +15,9 @@ import {IHTS} from "../src/hedera/IHTS.sol";
 import {MockUSDC} from "./mocks/MockUSDC.sol";
 import {MockHTS, MockHTSToken} from "./mocks/MockHTS.sol";
 
-/// A contract recipient on Hedera: unlike an EOA it must associate before it can hold an HTS token.
+/// A contract recipient on Hedera that must associate before it can hold an HTS token. The same holds for any account
+/// whose maxAutoAssociations is 0 (docs.hedera.com/learn/core-concepts/accounts/account-properties); accounts with
+/// free auto-association slots (-1 for auto-created and hollow accounts) take the first token without it.
 contract Holder {
     function associate(address token) external {
         MockHTS(address(0x167)).associate(token);
@@ -103,6 +105,21 @@ contract HPAITest is TestHelperOz5 {
         assertEq(treasury, address(hpai));
         assertEq(supplyKey, address(hpai));
         assertEq(wipeKey, address(hpai));
+    }
+
+    /// HTS token rules (docs.hedera.com/learn/core-concepts/tokens/properties): name and symbol 1..100, no NUL.
+    function test_constructor_refusesTextHTSWouldRefuse() public {
+        bytes memory long = new bytes(101);
+        for (uint256 i; i < 101; ++i) long[i] = "a";
+        vm.expectRevert(HPAI.BadText.selector);
+        new HPAI(address(db[HEDERA]), string(long), "hPAI");
+        vm.expectRevert(HPAI.BadText.selector);
+        new HPAI(address(db[HEDERA]), "PYTHAI hPAI (Hedera)", "");
+        vm.expectRevert(HPAI.BadText.selector);
+        new HPAI(address(db[HEDERA]), "PYTHAI hPAI (Hedera)", string(abi.encodePacked("hP", bytes1(0), "AI")));
+        bytes memory max = new bytes(100);
+        for (uint256 i; i < 100; ++i) max[i] = "a";
+        new HPAI(address(db[HEDERA]), string(max), "hPAI"); // exactly 100 fits
     }
 
     function test_init_isOneShot() public {

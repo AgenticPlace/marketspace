@@ -1,0 +1,48 @@
+2026-12-03 Hedera docs review: hPAI vs Hedera token docs; DrawbridgeV2 vs Hedera accounts/EVM docs; login333 key-rotation; gas
+
+bridge suites, one file at a time (forge test over all files was OOM-killed: solc SIGKILL on this 5.8 GB machine):
+  test/CreditWell.t.sol: ok. 8 passed; 0 failed; 0 skipped;
+  test/DrawbridgeV2.closure.t.sol: ok. 2 passed; 0 failed; 0 skipped;
+  test/DrawbridgeV2.hostile.t.sol: ok. 17 passed; 0 failed; 0 skipped;
+  test/DrawbridgeV2.lanes.t.sol: ok. 9 passed; 0 failed; 0 skipped;
+  test/DrawbridgeV2.lz.t.sol: ok. 6 passed; 0 failed; 0 skipped;
+  test/HPAI.t.sol: FAILED. 0 passed; 1 failed; 0 skipped;
+  test/Troll.t.sol: ok. 4 passed; 0 failed; 0 skipped;
+  test/HPAI.t.sol without --gas-report: ok. 11 passed; 0 failed (incl. test_constructor_refusesTextHTSWouldRefuse)
+  (HPAI under --gas-report fails in setUp only: gas-report isolates each call, which shifts the nonces setUp uses
+   with vm.computeCreateAddress. A harness effect; the suite passes without the flag.)
+  total 57/57
+
+login333 (agent/test/login333.test.ts + login333-hedera.test.ts): tsc ok; pass 13, fail 0
+
+gas (forge --gas-report, mock LayerZero endpoint and mock HTS; min/avg/median/max):
+  raise 656610 690810 690810 725010
+  mint 21814 21814 21814 21814
+  lzReceive 76105 330133 303627 637174
+  mint 67846 67846 67846 67846
+  raise 622286 654578 622346 724946
+  mint 50885 56589 50885 67997
+  raise 10031 416891 684960 823772
+  slam 2432 20350 30848 31600
+  lzReceive 75781 200774 87136 500618
+  lzReceive 24035 28384 27982 33957
+  raise 25155 615566 725208 725208
+  mint 67997 67997 67997 67997
+  lzReceive 90280 392439 587391 637966
+  raise 25131 434863 673732 725032
+  mint 67997 67997 67997 67997
+  lzReceive 89680 354174 344335 637053
+  lzReceive 26209 26209 26209 26209
+  raise 724966 724966 724966 724966
+  slam 29930 231796 231838 433580
+  mint 67997 67997 67997 67997
+  lzReceive 68212 327025 289139 636811
+
+gas assessment:
+  added code: raise's to != 0 check ~20 gas per call; hPAI _checkText runs once, in the constructor
+  forward delivery (mint + ACK send) peaks at ~637k; agent policy lzReceiveGas 1,000,000 (57% headroom)
+  ACK delivery (CONFIRM, cold delete) ~76-90k; ACK_GAS 150,000
+  LayerZero's executor charges for gas requested, so lzReceiveGas is the cost lever; it stays at 1,000,000 until
+  measured on Hedera testnet (real HTS mint + transfer + possible auto-association), then set to measured x1.25
+
+Bloxchain step 5 used 16,667,738 gas on Sepolia (one batch, 9 actions); splitting would only add per-tx overhead

@@ -103,3 +103,44 @@ Addresses for a real deploy from that key, the same on every chain once Create3d
 - **Caught:** removing `if (landed[id] == LANDED_MINTED) return;` makes `test_H12_replayedTransit_mintsOnce` fail (200 PAI minted instead of 100).
 - **Equivalent mutant:** removing the duplicate-CONFIRM guard (`if (c.gate != Gate.OPEN) return;`) breaks no test. A replayed CONFIRM finds a deleted record (amount 0), so `_close` subtracts 0 and deletes nothing new.
   - The guard is a backstop, not load-bearing. It stays in, because it documents intent and protects any future state where a CONFIRMED record outlives its transaction.
+
+## Hedera docs review: hPAI against HTS tokens, the drawbridge against Hedera accounts and the EVM (2026-12-03)
+The operator asked for hPAI to meet [Tokens](https://docs.hedera.com/learn/core-concepts/tokens/index), and for the drawbridge to be checked against [Smart contracts](https://docs.hedera.com/learn/core-concepts/services/smart-contracts), [Accounts and keys (EVM differences)](https://docs.hedera.com/evm/differences/accounts-and-keys) and [Accounts](https://docs.hedera.com/learn/core-concepts/accounts/index). Every page and child page was read on 2026-12-03; the map is in `drafts/hedera-docs-map.md` (local).
+
+**hPAI against the token docs** (`src/hpai_hedera.sol`)
+
+| Rule (docs) | hPAI | Status |
+|---|---|---|
+| Name, symbol: UTF-8, no NUL, at most 100 characters | "PYTHAI hPAI (Hedera)", "hPAI". Now checked in the constructor (1–100 bytes, no NUL) so a bad value fails at deploy, not inside the payable `init()` | ✅ **fixed** (`BadText`, test added) |
+| Decimals fixed at creation | 6, so the int64 supply bound is ~9.2e12 hPAI (18 would cap it at ~9.22) | ✅ |
+| Supply type INFINITE by default; maxSupply only with FINITE | INFINITE, maxSupply 0; every amount checked against int64 before the call, never cast raw | ✅ |
+| Treasury receives mints; the treasury and auto-renew account must sign | Both are hPAI itself. A `contractId` key means the calling contract "is authorized as if it had signed" on the child HTS transaction (system-contracts) | ✅ by the docs; **proved only by the real `init()` on testnet** (the rehearsal uses a mock 0x167) |
+| Auto-renew period 2,592,000–8,000,001 s; rent is not enforced today | 7,776,000 s (90 days) | ✅ |
+| Memo | 54 bytes ("PAI on Hedera; bridge-minted (AgenticPlace drawbridge)"); Hedera memos are capped at 100 bytes | ✅ |
+| No admin key ⇒ immutable | No admin key: nothing about the token can be changed, and nobody can delete it | ✅ intended |
+| KYC, freeze and pause keys; freezeDefault | None; freezeDefault false. No one can freeze, pause or gate holders | ✅ intended |
+| Supply key mints/burns; wipe key removes tokens from accounts | Both held by hPAI, used only by DrawbridgeV2: mint on a landed crossing, wipe only from `msg.sender` of `raise()`. HashScan will show a wipe key: the README must say what it is for | ✅ (disclose) |
+| Custom fees (≤10; fee schedule key) | None, so transfers and SaucerSwap pools carry no hidden fee | ✅ |
+| Metadata / metadata key (HIP-646) | None. The docs call metadata "particularly important for NFTs"; nothing requires it for a fungible token | ✅ not needed |
+| Recipients must be associated; maxAutoAssociations 0 = manual only, -1 = unlimited (default for auto-created and hollow accounts) | A mint that HTS refuses (unassociated, no free slot, receiverSigRequired) is caught and the crossing **bounces** to a refund (`test_unassociatedContractRecipient_bounces_thenWorksOnceAssociated`). The test comment said only contracts need this; corrected to "any account with no free slot" | ✅ (comment fixed) |
+
+**The drawbridge against Hedera accounts and the EVM** (`src/drawbridge.sol`, `src/troll.sol`)
+
+| # | Hedera difference (docs) | Effect on the drawbridge | Status |
+|---|---|---|---|
+| 16 | Two address forms per account: long-zero (from the account number) and the ECDSA alias; EVM transactions use the account's main address | All authority is `msg.sender` (raise burns from it; a bounce refunds `c.from`, recorded from the same `msg.sender`). No signature is verified on chain, so ED25519, ECDSA and contract accounts work alike | ✅ sound |
+| 17 | `ecrecover` cannot verify ED25519, key lists or threshold keys; an alias outlives a key rotation; HIP-632 `isAuthorized(Raw)` checks the current key | The drawbridge uses no `ecrecover`. **login333 did**: on Hedera's EVM (296) an old key could still recover the alias after a rotation. Fixed: the evm module now checks the recovered key against the account's current key on the mirror node (`agent/src/login333-modules/evm.ts`, test "after a rotation the old key is refused") | ✅ **fixed in login333** |
+| 18 | Value to an EVM address with no account creates a hollow account (unlimited auto-association; can receive, cannot send until its ECDSA key signs once); the sender pays creation | A crossing to such an address either mints into a new hollow account (the owner completes it with the key) or HTS refuses and it bounces. Either way nothing is lost. The extra creation gas is the executor's: keep `lzReceiveGas` calibrated on Hedera | ✅ (calibrate gas) |
+| 19 | `to` = address(0) can never receive | `raise` now refuses it (`DB/to-zero`) before fees are spent | ✅ **fixed** |
+| 20 | HBAR inside the EVM is tinybars (8 dp); JSON-RPC values are weibars (18 dp); `tx.gasprice` is tinybars/gas | All on-chain arithmetic (LZ quote, `msg.value`, toll from `tx.gasprice`) stays in one unit per chain (H14). **Off-chain:** a fee read with `eth_call quote()` on Hedera is tinybars and must be ×1e10 before it is sent as `value` over JSON-RPC. The agent raises only from Base (policy.json chainId 84532), so it is not exposed; any Hedera-side client must convert | ✅ on chain; ⚠ rule for Hedera clients |
+| 21 | A native CryptoTransfer of HBAR to a contract does **not** run `receive()` | LZ refunds and the moat's ACK funding are EVM calls, so they work. HBAR sent to Troll by a native transfer would not enter `moat` and could not be spent or withdrawn. **Fund the moat only with a contract call** (runbook), never a wallet's plain HBAR send | ⚠ runbook rule |
+| 22 | Gas: no minimum charge (HIP-1249), unused gas refunded; 15M gas per transaction; HTS calls cost USD fee × 1e6 gas × 1.2 | ACK_GAS 150,000 and the mint stay far below 15M; no change | ✅ |
+| 23 | A bounce refunds with `pai.mint(c.from, …)` outside a try | If the source is Hedera and `c.from` has since dissociated hPAI, the refund reverts and LayerZero stores the message: it can be retried once the account re-associates. Funds are not lost; the stuck case is documented | ✅ by design (retryable) |
+
+**Still to prove on testnet (needs the deploy OK):** hPAI `init()` creating the token with the contract as treasury and auto-renew account; one crossing into an account with free auto-association slots and one into an address with no account (hollow creation through the HTS system contract is not documented as supported; if it is refused, the crossing must bounce).
+
+### 24. Gas (2026-12-03, on the operator's request "ensure gas optimization")
+- What this review added costs almost nothing: `raise`'s `to != address(0)` check is about 20 gas per call, and hPAI's name/symbol check runs once at deploy.
+- The real cost lever is the destination gas each crossing buys from LayerZero, because the executor charges for gas *requested*. Measured on the mocks: forward delivery (mint + ACK send) peaks around 637k, against `lzReceiveGas` 1,000,000 in `agent/policy.json` (57% headroom). The ACK (CONFIRM, cold delete) costs about 76–90k against `ACK_GAS` 150,000.
+- Not lowered yet. The mocks do not price Hedera's token service; on Hedera, a mint plus a possible auto-association costs gas derived from USD fees. Rule: measure one real crossing on Hedera testnet, then set `lzReceiveGas` to the measured figure ×1.25. A delivery that runs out of gas is retryable, not lost, but it stalls the crossing until someone retries it.
+- Full figures: `test/logs/2026-12-03/hedera-docs-review.log`.

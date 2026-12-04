@@ -72,8 +72,21 @@
       }).catch(function () { return []; });
     })).then(function (a) { return [].concat.apply([], a); });
   }
+  // the mirror node pages at 100 messages; follow links.next (a path on the same host) up to `pages` pages, newest first
+  // (docs.hedera.com mirror REST: limit max 100, pagination through links.next; drafts/hederaapi.md)
+  function topicMessages(base, topic, pages) {
+    var origin = base.replace(/\/api\/v1\/?$/, ''), out = [];
+    function step(url, n) {
+      return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        out = out.concat(j.messages || []);
+        var next = j.links && j.links.next;
+        return next && n > 1 ? step(origin + next, n - 1) : { messages: out };
+      });
+    }
+    return step(base + '/topics/' + topic + '/messages?order=desc&limit=100', pages || 10).catch(function () { return { messages: out }; });
+  }
   function readLedger() {
-    return fetch(MIRROR + '/topics/' + TOPIC_ID + '/messages?order=desc&limit=100').then(function (r) { return r.json(); }).then(function (j) {
+    return topicMessages(MIRROR, TOPIC_ID, 10).then(function (j) {
       return (j.messages || []).map(function (m) { try { return JSON.parse(atob(m.message)); } catch (e) { return null; } })
         .filter(function (x) { return x && x.kind === 'bridge'; })
         .map(function (x) { return { where: 'HCS ledger', id: String(x.crossing || '').slice(0, 14) + '…', state: (Number(x.amount) / 1e6) + ' USDC → ' + (x.to || ''), tx: String(x.tx || '').slice(0, 14) + '…' }; });

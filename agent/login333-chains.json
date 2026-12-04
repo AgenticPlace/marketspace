@@ -1,13 +1,68 @@
 {
   "_comment": "The chains AgenticPlace services, and so the chains login333 signs in on. CAIP-2 ids. Expand by adding a row; a new family needs a module in src/login333-modules/. 2026-12-03.",
   "chains": [
-    { "id": "eip155:1", "name": "Ethereum", "module": "evm", "rpc": "https://ethereum-rpc.publicnode.com", "why": "ENS, bankon.eth" },
-    { "id": "eip155:11155111", "name": "Sepolia", "module": "evm", "rpc": "https://ethereum-sepolia-rpc.publicnode.com", "testnet": true, "why": "the governed account, ENS on Sepolia" },
-    { "id": "eip155:8453", "name": "Base", "module": "evm", "rpc": "https://mainnet.base.org", "why": "x402 revenue, SCIEN·TIFIC" },
-    { "id": "eip155:84532", "name": "Base Sepolia", "module": "evm", "rpc": "https://sepolia.base.org", "testnet": true, "why": "x402 and the bridge lane" },
-    { "id": "eip155:296", "name": "Hedera testnet (EVM)", "module": "evm", "rpc": "https://testnet.hashio.io/api", "testnet": true, "why": "agent-8004, iNFT, THOT, ERC-8004" },
-    { "id": "hedera:testnet", "name": "Hedera testnet", "module": "hedera", "mirror": "https://testnet.mirrornode.hedera.com", "testnet": true, "why": "native Hedera accounts (HashPack, Kabila)" },
-    { "id": "eip155:1301", "name": "Unichain Sepolia", "module": "evm", "rpc": "https://sepolia.unichain.org", "testnet": true, "why": "the canonical bridge test" },
-    { "id": "eip155:16602", "name": "0G Galileo", "module": "evm", "rpc": "https://evmrpc-testnet.0g.ai", "testnet": true, "why": "the iNFT's 0G lane" }
+    {
+      "id": "eip155:1",
+      "name": "Ethereum",
+      "module": "evm",
+      "rpc": "https://ethereum-rpc.publicnode.com",
+      "why": "ENS, bankon.eth"
+    },
+    {
+      "id": "eip155:11155111",
+      "name": "Sepolia",
+      "module": "evm",
+      "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+      "testnet": true,
+      "why": "the governed account, ENS on Sepolia"
+    },
+    {
+      "id": "eip155:8453",
+      "name": "Base",
+      "module": "evm",
+      "rpc": "https://mainnet.base.org",
+      "why": "x402 revenue, SCIEN·TIFIC"
+    },
+    {
+      "id": "eip155:84532",
+      "name": "Base Sepolia",
+      "module": "evm",
+      "rpc": "https://sepolia.base.org",
+      "testnet": true,
+      "why": "x402 and the bridge lane"
+    },
+    {
+      "id": "eip155:296",
+      "name": "Hedera testnet (EVM)",
+      "module": "evm",
+      "rpc": "https://testnet.hashio.io/api",
+      "testnet": true,
+      "why": "agent-8004, iNFT, THOT, ERC-8004",
+      "mirror": "https://testnet.mirrornode.hedera.com"
+    },
+    {
+      "id": "hedera:testnet",
+      "name": "Hedera testnet",
+      "module": "hedera",
+      "mirror": "https://testnet.mirrornode.hedera.com",
+      "testnet": true,
+      "why": "native Hedera accounts (HashPack, Kabila)"
+    },
+    {
+      "id": "eip155:1301",
+      "name": "Unichain Sepolia",
+      "module": "evm",
+      "rpc": "https://sepolia.unichain.org",
+      "testnet": true,
+      "why": "the canonical bridge test"
+    },
+    {
+      "id": "eip155:16602",
+      "name": "0G Galileo",
+      "module": "evm",
+      "rpc": "https://evmrpc-testnet.0g.ai",
+      "testnet": true,
+      "why": "the iNFT's 0G lane"
+    }
   ]
 }
