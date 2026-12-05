@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-// PAIZap against the LIVE Base Sepolia contracts on a fork (new work, 2026-12-05): the deployed CreditWell and basePAI,
+// swapPAI against the LIVE Base Sepolia contracts on a fork (new work, 2026-12-05): the deployed CreditWell and basePAI,
 // Circle's test USDC, and Uniswap v3 (SwapRouter02, QuoterV2, the USDC/WETH pools). Skipped when BASE_SEPOLIA_RPC is unset.
 import "forge-std/Test.sol";
 import {ERC20} from "solmate/tokens/ERC20.sol";
-import {PAIZap} from "../src/pai_zap.sol";
+import {swapPAI} from "../src/swap_pai.sol";
+import {Treasury} from "../src/treasury.sol";
 
 interface IQuoterV2 {
     function quoteExactInput(bytes memory path, uint256 amountIn) external returns (uint256, uint160[] memory, uint32[] memory, uint256);
@@ -16,10 +17,10 @@ interface IWellT {
 }
 
 contract Reenter {
-    PAIZap zap;
+    swapPAI zap;
     bytes path;
 
-    constructor(PAIZap z, bytes memory p) {
+    constructor(swapPAI z, bytes memory p) {
         zap = z;
         path = p;
     }
@@ -29,16 +30,20 @@ contract Reenter {
     }
 }
 
-contract PAIZapForkTest is Test {
+contract swapPAIForkTest is Test {
     address constant WELL = 0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d;
     address constant PAI = 0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3;
     address constant USDC = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
     address constant ROUTER = 0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4; // SwapRouter02
     address constant QUOTER = 0xC5290058841028F1614F3A6F0F5816cAd0df5E27; // QuoterV2
     address constant WETH = 0x4200000000000000000000000000000000000006;
+    address constant OVERLORD = 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169; // bankon.eth
+    Treasury treasury; // holds the phi fees; only the OVERLORD redeems
+    uint256 constant GP = 1 gwei; // the gas price the tests run at, so the phi fee is not zero
+    uint256 constant BUD = 0.001 ether; // sent for the phi fee; the rest comes back
     uint24 constant FEE = 3000; // the deepest USDC/WETH pool on Base Sepolia (read 2026-12-05)
 
-    PAIZap zap;
+    swapPAI zap;
     address me = makeAddr("me");
     address friend = makeAddr("friend");
     bytes outPath = abi.encodePacked(USDC, FEE, WETH);
@@ -50,7 +55,9 @@ contract PAIZapForkTest is Test {
         if (bytes(rpc).length == 0) return;
         vm.createSelectFork(rpc);
         on = true;
-        zap = new PAIZap(WELL, ROUTER, WETH);
+        treasury = new Treasury(OVERLORD);
+        zap = new swapPAI(WELL, ROUTER, WETH, payable(address(treasury)));
+        vm.txGasPrice(GP);
         deal(USDC, me, 100e6);
         vm.deal(me, 1 ether);
         vm.startPrank(me);
@@ -84,7 +91,7 @@ contract PAIZapForkTest is Test {
         uint256 supply = ERC20(PAI).totalSupply();
         uint256 ethBefore = friend.balance;
         vm.prank(me);
-        uint256 out = zap.redeemAs(2e18, outPath, q, friend, true, block.timestamp);
+        uint256 out = zap.redeemAs{value: BUD}(2e18, outPath, q, friend, true, block.timestamp);
         assertEq(out, q, "received exactly the market quote for 2 USDC");
         assertEq(friend.balance - ethBefore, q);
         assertEq(ERC20(PAI).totalSupply(), supply - 2e18, "2 PAI burned");
@@ -94,7 +101,7 @@ contract PAIZapForkTest is Test {
     function test_redeemAs_weth_token() public forked {
         uint256 q = _quote(outPath, 1e6);
         vm.prank(me);
-        zap.redeemAs(1e18, outPath, q, friend, false, block.timestamp);
+        zap.redeemAs{value: BUD}(1e18, outPath, q, friend, false, block.timestamp);
         assertEq(ERC20(WETH).balanceOf(friend), q);
         _backed();
     }
@@ -104,7 +111,7 @@ contract PAIZapForkTest is Test {
         uint256 bal = ERC20(PAI).balanceOf(me);
         vm.prank(me);
         vm.expectRevert();
-        zap.redeemAs(1e18, outPath, q + 1, me, true, block.timestamp);
+        zap.redeemAs{value: BUD}(1e18, outPath, q + 1, me, true, block.timestamp);
         assertEq(ERC20(PAI).balanceOf(me), bal);
         _backed();
     }
@@ -113,7 +120,7 @@ contract PAIZapForkTest is Test {
         uint256 q = _quote(inPath, 0.001 ether); // USDC that 0.001 ETH buys
         uint256 before = ERC20(PAI).balanceOf(friend);
         vm.prank(me);
-        uint256 paiOut = zap.payWith{value: 0.001 ether}(inPath, 0.001 ether, q * 1e12, friend, block.timestamp);
+        uint256 paiOut = zap.payWith{value: 0.001 ether + BUD}(inPath, 0.001 ether, q * 1e12, friend, true, block.timestamp);
         assertEq(paiOut, q * 1e12, "1 PAI per USDC bought");
         assertEq(ERC20(PAI).balanceOf(friend) - before, q * 1e12);
         _backed();
@@ -124,7 +131,7 @@ contract PAIZapForkTest is Test {
         uint256 q = _quote(inPath, 0.001 ether);
         vm.startPrank(me);
         ERC20(WETH).approve(address(zap), 0.001 ether);
-        uint256 paiOut = zap.payWith(inPath, 0.001 ether, q * 1e12, me, block.timestamp);
+        uint256 paiOut = zap.payWith{value: BUD}(inPath, 0.001 ether, q * 1e12, me, false, block.timestamp);
         vm.stopPrank();
         assertEq(paiOut, q * 1e12);
         _backed();
@@ -134,30 +141,30 @@ contract PAIZapForkTest is Test {
         uint256 q = _quote(inPath, 0.001 ether);
         vm.prank(me);
         vm.expectRevert();
-        zap.payWith{value: 0.001 ether}(inPath, 0.001 ether, (q + 1) * 1e12, me, block.timestamp);
+        zap.payWith{value: 0.001 ether + BUD}(inPath, 0.001 ether, (q + 1) * 1e12, me, true, block.timestamp);
         _backed();
     }
 
     function test_refusals() public forked {
         vm.startPrank(me);
-        vm.expectRevert("ZAP/late");
-        zap.redeemAs(1e18, outPath, 0, me, true, block.timestamp - 1);
-        vm.expectRevert("ZAP/path-start");
-        zap.redeemAs(1e18, inPath, 0, me, false, block.timestamp); // does not start in USDC
-        vm.expectRevert("ZAP/path");
-        zap.redeemAs(1e18, abi.encodePacked(USDC, WETH), 0, me, false, block.timestamp); // malformed
-        vm.expectRevert("ZAP/bad-args");
-        zap.redeemAs(1e18 + 1, outPath, 0, me, true, block.timestamp); // finer than USDC
-        vm.expectRevert("ZAP/bad-args");
-        zap.redeemAs(1e18, outPath, 0, address(0), true, block.timestamp);
-        vm.expectRevert("ZAP/path-end");
-        zap.payWith{value: 1}(outPath, 1, 0, me, block.timestamp); // does not end in USDC
-        vm.expectRevert("ZAP/eth");
-        zap.payWith{value: 2}(inPath, 1, 0, me, block.timestamp); // value != amountIn
-        vm.expectRevert("ZAP/not-weth");
-        zap.redeemAs(1e18, abi.encodePacked(USDC, FEE, WETH, FEE, address(0xBEEF)), 0, me, true, block.timestamp);
+        vm.expectRevert("SWAP/late");
+        zap.redeemAs{value: BUD}(1e18, outPath, 0, me, true, block.timestamp - 1);
+        vm.expectRevert("SWAP/path-start");
+        zap.redeemAs{value: BUD}(1e18, inPath, 0, me, false, block.timestamp); // does not start in USDC
+        vm.expectRevert("SWAP/path");
+        zap.redeemAs{value: BUD}(1e18, abi.encodePacked(USDC, WETH), 0, me, false, block.timestamp); // malformed
+        vm.expectRevert("SWAP/bad-args");
+        zap.redeemAs{value: BUD}(1e18 + 1, outPath, 0, me, true, block.timestamp); // finer than USDC
+        vm.expectRevert("SWAP/bad-args");
+        zap.redeemAs{value: BUD}(1e18, outPath, 0, address(0), true, block.timestamp);
+        vm.expectRevert("SWAP/path-end");
+        zap.payWith{value: 1 + BUD}(outPath, 1, 0, me, true, block.timestamp); // does not end in USDC
+        vm.expectRevert("SWAP/eth");
+        zap.payWith{value: 0}(inPath, 1, 0, me, true, block.timestamp); // less than amountIn sent
+        vm.expectRevert("SWAP/not-weth");
+        zap.redeemAs{value: BUD}(1e18, abi.encodePacked(USDC, FEE, WETH, FEE, address(0xBEEF)), 0, me, true, block.timestamp);
         vm.stopPrank();
-        vm.expectRevert("ZAP/only-weth");
+        vm.expectRevert("SWAP/only-weth");
         payable(address(zap)).transfer(1); // plain ETH is refused
         _backed();
     }
@@ -165,14 +172,14 @@ contract PAIZapForkTest is Test {
     function test_redeemAs_needs_the_callers_own_pai() public forked {
         vm.prank(friend); // holds no PAI, approved nothing
         vm.expectRevert();
-        zap.redeemAs(1e18, outPath, 0, friend, true, block.timestamp);
+        zap.redeemAs{value: BUD}(1e18, outPath, 0, friend, true, block.timestamp);
     }
 
     function test_reentry_from_the_eth_recipient_is_refused() public forked {
         Reenter r = new Reenter(zap, outPath);
         vm.prank(me);
         vm.expectRevert(); // the recipient re-enters on receiving ETH; the lock refuses, so the whole redeem reverts
-        zap.redeemAs(1e18, outPath, 0, address(r), true, block.timestamp);
+        zap.redeemAs{value: BUD}(1e18, outPath, 0, address(r), true, block.timestamp);
         _backed();
     }
 
@@ -180,8 +187,44 @@ contract PAIZapForkTest is Test {
         paiUnits = bound(paiUnits, 1, 10e6); // up to the 10 PAI held, in USDC units
         ethIn = bound(ethIn, 1e12, 0.01 ether);
         vm.startPrank(me);
-        zap.redeemAs(paiUnits * 1e12, outPath, 0, me, true, block.timestamp);
-        zap.payWith{value: ethIn}(inPath, ethIn, 0, me, block.timestamp);
+        zap.redeemAs{value: BUD}(paiUnits * 1e12, outPath, 0, me, true, block.timestamp);
+        zap.payWith{value: ethIn + BUD}(inPath, ethIn, 0, me, true, block.timestamp);
+        vm.stopPrank();
+        _backed();
+    }
+
+    function test_phi_fee_goes_to_the_treasury_and_the_rest_comes_back() public forked {
+        uint256 held = address(treasury).balance;
+        uint256 mine = me.balance;
+        vm.recordLogs();
+        vm.prank(me);
+        zap.redeemAs{value: BUD}(1e18, outPath, 0, friend, true, block.timestamp);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        uint256 gasFee;
+        uint256 fee;
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].topics[0] == keccak256("PhiFee(address,uint256,uint256)")) (gasFee, fee) = abi.decode(logs[i].data, (uint256, uint256));
+        }
+        assertGt(fee, 0, "a fee was charged");
+        assertEq(fee, gasFee * 161803398874989485 / 1e18, "phi/10 of the gas fee");
+        assertEq(address(treasury).balance - held, fee, "all of it is in the treasury contract");
+        assertEq(treasury.received(), fee, "and the treasury counted it");
+        vm.prank(me);
+        vm.expectRevert(Treasury.NotOverlord.selector);
+        treasury.redeem(payable(me), fee); // the payer cannot take it back
+        vm.prank(OVERLORD);
+        treasury.redeem(payable(friend), fee); // only the OVERLORD redeems
+        assertEq(address(treasury).balance, 0);
+        assertEq(mine - me.balance, fee, "the caller paid the fee and got the rest of the budget back");
+        _backed();
+    }
+
+    function test_no_fee_sent_is_refused() public forked {
+        vm.startPrank(me);
+        vm.expectRevert("SWAP/fee");
+        zap.redeemAs(1e18, outPath, 0, me, true, block.timestamp);
+        vm.expectRevert("SWAP/fee");
+        zap.payWith{value: 0.001 ether}(inPath, 0.001 ether, 0, me, true, block.timestamp); // the amount, but nothing for the fee
         vm.stopPrank();
         _backed();
     }
@@ -192,5 +235,6 @@ contract PAIZapForkTest is Test {
         assertEq(address(zap.well()), WELL);
         assertEq(address(zap.pai()), PAI);
         assertEq(address(zap.usdc()), USDC);
+        assertEq(zap.treasury(), address(treasury));
     }
 }

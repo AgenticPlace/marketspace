@@ -9,7 +9,7 @@
 ## What we are building with Uniswap
 1. **A v4 hook** built on OpenZeppelin's [`BaseHook`](https://github.com/OpenZeppelin/uniswap-hooks/blob/master/src/base/BaseHook.sol), the base the official [v4-template](https://github.com/uniswapfoundation/v4-template) uses. Swappers who hold an AgenticPlace iNFT or THOT get a lower fee. It ports the pre-event `BonaFideGateHook` draft, which did not yet inherit `BaseHook`.
 2. **An agent treasury sweep.** The agent swaps its earnings through that pool on an EVM testnet with an official PoolManager, within its ERC-6551 module permissions.
-3. **Redeem PAI as ETH, pay for PAI with ETH.** [`PAIZap`](../bridge/drawbridge/src/pai_zap.sol) joins the CreditWell to Uniswap v3 (SwapRouter02 `exactInput`, quotes from QuoterV2) so PAI leaves and enters in other coins at the market price while the well stays USDC-only. Built and tested on a fork of Base Sepolia; not deployed.
+3. **Redeem PAI as ETH, pay for PAI with ETH.** [`swapPAI`](../bridge/drawbridge/src/swap_pai.sol) joins the CreditWell to Uniswap v3 (SwapRouter02 `exactInput`, quotes from QuoterV2) so PAI leaves and enters in other coins at the market price while the well stays USDC-only. Built and tested on a fork of Base Sepolia; not deployed.
 4. **Developer feedback.** [FEEDBACK.md](../FEEDBACK.md) is written as we build, and linked from the [Uniswap hackathon feedback form](https://developers.uniswap.org/hackathon-feedback).
 
 ## Where to verify the integration

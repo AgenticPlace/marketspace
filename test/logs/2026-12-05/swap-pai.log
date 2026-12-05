@@ -1,0 +1,67 @@
+# swap-pai.log · 2026-12-05 UTC · swapPAI (src/swap_pai.sol) and the Treasury (src/treasury.sol)
+# swapPAI: redeem PAI as ETH, pay for PAI with ETH, through Uniswap v3; the phi fee goes to the Treasury. Treasury: only the OVERLORD redeems.
+# NOT deployed on any live chain. Everything below ran on forks of Base Sepolia or in a local EVM.
+
+## 1. forge test (swapPAIForkTest on a fork of Base Sepolia: the live CreditWell, basePAI, USDC, SwapRouter02, QuoterV2; TreasuryTest locally)
+[PASS] testFuzz_books_balance(uint96,uint96) (runs: 257, μ: 106637, ~: 108543)
+[PASS] test_a_recipient_cannot_take_more_by_reentering() (gas: 153868)
+[PASS] test_anyone_pays_in_and_it_is_counted() (gas: 41643)
+[PASS] test_cannot_redeem_more_than_is_held() (gas: 101177)
+[PASS] test_no_way_to_change_the_overlord() (gas: 14230)
+[PASS] test_only_the_overlord_redeems() (gas: 108627)
+[PASS] test_tokens_only_the_overlord() (gas: 752858)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 86.89ms (87.27ms CPU time)
+[PASS] testFuzz_round_trip_keeps_the_well_whole(uint256,uint256) (runs: 257, μ: 419948, ~: 420422)
+[PASS] test_no_fee_sent_is_refused() (gas: 435271)
+[PASS] test_no_owner_no_setter() (gas: 13248)
+[PASS] test_payWith_eth_mints_exactly_the_usdc_bought() (gas: 363671)
+[PASS] test_payWith_reverts_below_minPai() (gas: 339787)
+[PASS] test_payWith_weth_token() (gas: 519832)
+[PASS] test_phi_fee_goes_to_the_treasury_and_the_rest_comes_back() (gas: 326614)
+[PASS] test_redeemAs_eth_matches_the_market_quote() (gas: 381154)
+[PASS] test_redeemAs_needs_the_callers_own_pai() (gas: 27185)
+[PASS] test_redeemAs_reverts_below_minOut_and_nothing_moves() (gas: 355171)
+[PASS] test_redeemAs_weth_token() (gas: 340316)
+[PASS] test_reentry_from_the_eth_recipient_is_refused() (gas: 424323)
+[PASS] test_refusals() (gas: 175350)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 5.62s (7.93s CPU time)
+Ran 2 test suites in 5.63s (5.71s CPU time): 20 tests passed, 0 failed, 0 skipped (20 total tests)
+
+## 2. the page on an anvil fork, both contracts deployed through Create3d at their predicted addresses, a stand-in wallet
+Treasury through Create3d on the fork: status               1 (success)
+deploy through Create3d on the fork: status               1 (success)
+Treasury before the page run: 0 wei
+card ready: Connect wallet
+
+[connected]
+ balances: You 0x8004…C9F0 USDC 0 base PAI 0 ETH (fees) 0
+ redeem  : 1 PAI = 1 USDC from the CreditWell | button: Redeem
+ pay     : ETH is sold for USDC on Uniswap, and each USDC makes 1 PAI . Enter an amount to see it.
+
+[redeem 1 PAI as ETH: the quote]
+ balances: You 0x8004…C9F0 USDC 27.999 base PAI 2 ETH (fees) 0.384472713749913216
+ redeem  : ≈ 0.00027748 ETH for 1 PAI : 1 PAI = 1 USDC, then sold on Uniswap (pool fee 0.01%, paid by you). At least 0.00027609 ETH or nothing moves. Plus the φ fee, about 3.48e-7 ETH (16.18% of the gas fee), which goes to the treasury. | button: Redeem as ETH
+ pay     : ETH is sold for USDC on Uniswap, and each USDC makes 1 PAI . Enter an amount to see it.
+
+[after redeem as ETH]
+ balances: You 0x8004…C9F0 USDC 27.999 base PAI 1 ETH (fees) 0.384748816527159315
+ redeem  : ≈ 0.00027748 ETH for 1 PAI : 1 PAI = 1 USDC, then sold on Uniswap (pool fee 0.01%, paid by you). At least 0.00027609 ETH or nothing moves. Plus the φ fee, about 3.48e-7 ETH (16.18% of the gas fee), which goes to the treasury. | button: Redeem as ETH
+ pay     : ETH is sold for USDC on Uniswap, and each USDC makes 1 PAI . Enter an amount to see it.
+
+[pay with 0.001 ETH: the quote]
+ balances: You 0x8004…C9F0 USDC 27.999 base PAI 1 ETH (fees) 0.384748816527159315
+ redeem  : ≈ 0.00027518 ETH for 1 PAI : 1 PAI = 1 USDC, then sold on Uniswap (pool fee 0.05%, paid by you). At least 0.00027380 ETH or nothing moves. Plus the φ fee, about 2.85e-7 ETH (16.18% of the gas fee), which goes to the treasury. | button: Redeem as ETH
+ pay     : ≈ 4.016272 PAI for 0.001 ETH: sold for USDC on Uniswap (pool fee 0.3%, paid by you), then 1 USDC = 1 PAI . At least 3.99619 PAI or nothing moves. Plus the φ fee, about 2.85e-7 ETH (16.18% of the gas fee), which goes to the treasury.
+
+[after pay with ETH]
+ balances: You 0x8004…C9F0 USDC 27.999 base PAI 5.016272 ETH (fees) 0.383747837578842042
+ redeem  : ≈ 0.00027518 ETH for 1 PAI : 1 PAI = 1 USDC, then sold on Uniswap (pool fee 0.05%, paid by you). At least 0.00027380 ETH or nothing moves. Plus the φ fee, about 2.85e-7 ETH (16.18% of the gas fee), which goes to the treasury. | button: Redeem as ETH
+ pay     : ≈ 4.016272 PAI for 0.001 ETH: sold for USDC on Uniswap (pool fee 0.3%, paid by you), then 1 USDC = 1 PAI . At least 3.99619 PAI or nothing moves. Plus the φ fee, about 2.85e-7 ETH (16.18% of the gas fee), which goes to the treasury.
+
+log: 21:12:47 pay 0.001 ETH → ≈ 4.016272 PAI (at least 3.99619), φ fee to the treasury confirmed in block 67610302 0x4610…acd7 21:12:47 pay 0.001 ETH → ≈ 4.016272 PAI (at least 3.99619), φ fee to the treasury sent, waiting 0x4610…acd7 21:12:35 redeem 1 PAI → ≈ 0.00027748 ETH (at least 0.00027609), φ fee to the treasury confirmed in block 67610301 0x9d78…6f85 21:12:35 redeem 1 PAI → ≈ 0.00027748 ETH (at least 0.00027609), φ fee to the treasury sent, waiting 0x9d78…6f85 21:12:34 1/2 approve 1 PAI to swapPAI confirmed in block 67610300 0xb885…340c 21:12:34 1/2 approve 1 PAI to swapPAI sent, waiting 0xb885…340c 21:12:27 connected 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 with Browser wallet
+transactions sent: 3 
+exceptions: none
+Treasury after: 341659942274 wei · swapPAI holds 0 wei
+redeem from the Treasury by an ordinary account: 0x35d76422 (NotOverlord() is 0x35d76422)
+redeem all of it by the OVERLORD (impersonated on the fork): status               1 (success)
+Treasury after the OVERLORD redeemed: 0 wei

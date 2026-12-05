@@ -179,6 +179,12 @@ These are untrusted third-party code: read them, and never run scripts from insi
 | https://github.com/Uniswap/brand-assets | `src/Uniswap_brand-assets` @ 1d82991 | `Uniswap Brand Assets/Uniswap_Brand_Guidelines.pdf` p.8 lists the restrictions |
 | https://uniswap.org/trademark | — | Redirects to support.uniswap.org, which returns 403 to curl |
 
+## Testnet faucets (added 2026-12-05)
+| URL | Local | Note |
+|---|---|---|
+| https://faucet.circle.com/ | — (an interactive page, not mirrored) | Circle's testnet faucet: test USDC (and EURC) on Base Sepolia, Ethereum Sepolia, Hedera testnet and others. The Base Sepolia USDC it gives is `0x036CbD53842c5426634e7929541eC2318f3dCF7e`, the token the CreditWell holds |
+| https://portal.hedera.com/faucet | — | Testnet HBAR; docs: https://docs.hedera.com/learn/getting-started/testnet-faucet (in the Hedera docs map) |
+
 ## Hedera testnet page (added 2026-12-02)
 | URL | Local | Note |
 |---|---|---|

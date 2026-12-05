@@ -40,10 +40,10 @@ const SOURCES = {
     explorer: 'https://base-sepolia.blockscout.com', txPath: '/tx/', addrPath: '/address/', asset: 'basePAI',
     usdc: '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
     well: '0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d', // predicted (Create3d), agent/policy.json bridge._predicted
-    // PAIZap (bridge/drawbridge/src/pai_zap.sol): redeem PAI as ETH, or pay for PAI with ETH, through Uniswap v3.
-    // The address is Create3d's for agent-8004 and the salt "agenticplace/drawbridge/paizap/v1"; the page offers it
+    // swapPAI (bridge/drawbridge/src/swap_pai.sol): redeem PAI as ETH, or pay for PAI with ETH, through Uniswap v3.
+    // The address is Create3d's for agent-8004 and the salt "agenticplace/drawbridge/swappai/v1"; the page offers it
     // only when code is there. Uniswap v3 on Base Sepolia, read on chain 2026-12-05 (router.factory() = quoter.factory()).
-    zap: '0xe8422384d1942eDa70e89f2B92CD0461F7109483',
+    zap: '0x38885F729880F5485B9325B4d5eb05e7Fe326fB3',
     quoter: '0xC5290058841028F1614F3A6F0F5816cAd0df5E27', weth: '0x4200000000000000000000000000000000000006', poolFees: [3000, 500, 100, 10000],
     draw: DRAW, endpoint: '0x6EDCE65403992e310A62460808c4b910D972f10f', toWire: 1n, logChunk: 200n,
     dests: [HEDERA, ZG],
@@ -98,8 +98,8 @@ const ABI = parseAbi([
   'event GateClosed(bytes32 indexed id, uint256 inFlightAfter)',
   'event Slammed(bytes32 indexed id, address to, uint256 amt)',
   'error NotEnoughNative(uint256)',
-  'function redeemAs(uint256 paiIn, bytes path, uint256 minOut, address to, bool asEth, uint256 deadline) returns (uint256)',
-  'function payWith(bytes path, uint256 amountIn, uint256 minPai, address to, uint256 deadline) payable returns (uint256)',
+  'function redeemAs(uint256 paiIn, bytes path, uint256 minOut, address to, bool asEth, uint256 deadline) payable returns (uint256)',
+  'function payWith(bytes path, uint256 amountIn, uint256 minPai, address to, bool withEth, uint256 deadline) payable returns (uint256)',
   'function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 ticksCrossed, uint256 gasEstimate)',
 ]);
 
@@ -142,7 +142,7 @@ const priceStr = (k, p) => (k === 'hedera' ? `${num(p / 10n ** 10n)} tinybar` : 
 const usd = (x) => formatUnits(x, 6), pai = (x) => formatUnits(x, 18), nat = (x) => `${formatEther(x)} ${SRC.native}`; // wire units: 18 dp on both chains
 
 // ---------------------------------------------------------------- state
-const S = { msg: null, recv: { custom: false, to: null, note: '', err: '', warn: false }, footOpen: false, gas: { on: false, pick: 'few', custom: '' }, zapLive: false, zq: { out: null, in: null }, track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', ras: '', pamt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
+const S = { msg: null, recv: { custom: false, to: null, note: '', err: '', warn: false }, footOpen: false, gas: { on: false, pick: 'few', custom: '' }, zapLive: false, zq: { out: null, in: null, phi: null }, track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', ras: '', pamt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
 
 async function readChain() {
   const code = await pub.getCode({ address: SRC.draw }).catch(() => null);
@@ -521,9 +521,14 @@ async function cross() {
   } catch (e) { log(explain(e), 'e'); }
   finally { S.busy = false; await refresh(); }
 }
-// ---------------------------------------------------------------- redeem as ETH, pay with ETH (PAIZap + Uniswap v3)
+// ---------------------------------------------------------------- redeem as ETH, pay with ETH (swapPAI + Uniswap v3)
 // Redeeming is always 1 PAI = 1 USDC at the CreditWell. "As ETH" swaps that USDC on Uniswap in the same transaction, so
 // the redeemer gets the market price and pays the pool's fee (operator, 2026-12-05). The best of the fee tiers is used.
+// The phi fee (swap_pai.sol): 16.18 % of the call's gas fee, paid on top of gas, all of it to the treasury contract
+// (RoyalT). The page sends twice the expected fee at the max gas price; the contract returns what it does not take.
+const PHI_GAS = 450000n + 42000n, PHI_WAD = 161803398874989485n;
+async function phiBudget() { const f = await feesFor(); return { fee: PHI_GAS * f.eff * PHI_WAD / 10n ** 18n, send: PHI_GAS * f.maxFee * PHI_WAD / 10n ** 18n * 2n }; }
+const phiNote = (b) => ` Plus the φ fee, about ${Number(formatEther(b.fee)).toPrecision(3)} ETH (16.18% of the gas fee), which goes to the treasury.`;
 const SLIP = 995n; // accept no less than 99.5 % of the quote; below it the transaction reverts and nothing moves
 const v3path = (a, fee, b) => `0x${a.slice(2)}${fee.toString(16).padStart(6, '0')}${b.slice(2)}`.toLowerCase();
 async function bestPool(tokenIn, tokenOut, amountIn) { // { out, fee } across the fee tiers, or null
@@ -541,6 +546,7 @@ function zapQuote() { // refresh both hints under the redeem and pay forms
     const r = amtOf(S.form.ramt, 6), p = amtOf(S.form.pamt, 18);
     S.zq.out = S.zapLive && S.form.ras === 'eth' && r > 0n ? await bestPool(SRC.usdc, SRC.weth, r).then((q) => q && { ...q, amt: r }) : null;
     S.zq.in = S.zapLive && p > 0n ? await bestPool(SRC.weth, SRC.usdc, p).then((q) => q && { ...q, amt: p }) : null;
+    S.zq.phi = S.zapLive ? await phiBudget().catch(() => null) : null;
     drawZapHints();
   }, 350);
 }
@@ -550,12 +556,12 @@ function drawZapHints() {
   if (a) {
     const q = S.zq.out;
     a.replaceChildren(!asEth ? ' 1 PAI = 1 USDC from the CreditWell'
-      : q ? ` ≈ ${Number(formatEther(q.out)).toPrecision(5)} ETH for ${usd(q.amt)} PAI: 1 PAI = 1 USDC, then sold on Uniswap (pool fee ${feePct(q.fee)}, paid by you). At least ${Number(formatEther(q.out * SLIP / 1000n)).toPrecision(5)} ETH or nothing moves.`
+      : q ? ` ≈ ${Number(formatEther(q.out)).toPrecision(5)} ETH for ${usd(q.amt)} PAI: 1 PAI = 1 USDC, then sold on Uniswap (pool fee ${feePct(q.fee)}, paid by you). At least ${Number(formatEther(q.out * SLIP / 1000n)).toPrecision(5)} ETH or nothing moves.${S.zq.phi ? phiNote(S.zq.phi) : ''}`
         : ' 1 PAI = 1 USDC, then sold for ETH on Uniswap at the market price. You pay the pool fee. Enter an amount to see it.');
   }
   if (b) {
     const q = S.zq.in;
-    b.replaceChildren(q ? ` ≈ ${usd(q.out)} PAI for ${formatEther(q.amt)} ETH: sold for USDC on Uniswap (pool fee ${feePct(q.fee)}, paid by you), then 1 USDC = 1 PAI. At least ${usd(q.out * SLIP / 1000n)} PAI or nothing moves.`
+    b.replaceChildren(q ? ` ≈ ${usd(q.out)} PAI for ${formatEther(q.amt)} ETH: sold for USDC on Uniswap (pool fee ${feePct(q.fee)}, paid by you), then 1 USDC = 1 PAI. At least ${usd(q.out * SLIP / 1000n)} PAI or nothing moves.${S.zq.phi ? phiNote(S.zq.phi) : ''}`
       : ' ETH is sold for USDC on Uniswap, and each USDC makes 1 PAI. Enter an amount to see it.');
   }
 }
@@ -572,9 +578,9 @@ async function redeem() {
     const q = await bestPool(SRC.usdc, SRC.weth, amt);
     if (!q) return log('no Uniswap pool answered for USDC → ETH; redeem to USDC instead', 'e');
     const allowed = await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: 'allowance', args: [S.me, SRC.zap] });
-    if (allowed < amt * SCALE && !(await send(`1/2 approve ${usd(amt)} PAI to PAIZap`, S.paiAddr, 'approve', [SRC.zap, amt * SCALE]))) return;
-    const min = q.out * SLIP / 1000n, deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
-    await send(`redeem ${usd(amt)} PAI → ≈ ${Number(formatEther(q.out)).toPrecision(5)} ETH (at least ${Number(formatEther(min)).toPrecision(5)})`, SRC.zap, 'redeemAs', [amt * SCALE, v3path(SRC.usdc, q.fee, SRC.weth), min, S.me, true, deadline]);
+    if (allowed < amt * SCALE && !(await send(`1/2 approve ${usd(amt)} PAI to swapPAI`, S.paiAddr, 'approve', [SRC.zap, amt * SCALE]))) return;
+    const min = q.out * SLIP / 1000n, deadline = BigInt(Math.floor(Date.now() / 1000) + 600), phi = await phiBudget();
+    await send(`redeem ${usd(amt)} PAI → ≈ ${Number(formatEther(q.out)).toPrecision(5)} ETH (at least ${Number(formatEther(min)).toPrecision(5)}), φ fee to the treasury`, SRC.zap, 'redeemAs', [amt * SCALE, v3path(SRC.usdc, q.fee, SRC.weth), min, S.me, true, deadline], phi.send);
   } finally { S.busy = false; refresh(); }
 }
 async function payWithEth() {
@@ -587,8 +593,8 @@ async function payWithEth() {
   try {
     const q = await bestPool(SRC.weth, SRC.usdc, amt);
     if (!q || q.out === 0n) return log('that much ETH buys less than one millionth of a USDC', 'e');
-    const min = q.out * SLIP / 1000n, deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
-    await send(`pay ${formatEther(amt)} ETH → ≈ ${usd(q.out)} PAI (at least ${usd(min)})`, SRC.zap, 'payWith', [v3path(SRC.weth, q.fee, SRC.usdc), amt, min * SCALE, S.me, deadline], amt);
+    const min = q.out * SLIP / 1000n, deadline = BigInt(Math.floor(Date.now() / 1000) + 600), phi = await phiBudget();
+    await send(`pay ${formatEther(amt)} ETH → ≈ ${usd(q.out)} PAI (at least ${usd(min)}), φ fee to the treasury`, SRC.zap, 'payWith', [v3path(SRC.weth, q.fee, SRC.usdc), amt, min * SCALE, S.me, true, deadline], amt + phi.send);
   } finally { S.busy = false; refresh(); }
 }
 // ---------------------------------------------------------------- send on the same chain (client asset transfer)
@@ -785,7 +791,7 @@ function requote() {
     const amt = swapAmt(); const dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
     S.swapQuote = null;
     if (S.live && dest && S.lanes[dest.eid]?.active && amt > 0n) {
-      S.gasErr = '';
+      S.gasErr = ''; await hederaRate();
       try { S.swapQuote = await quote(dest, (S.recv.custom && S.recv.to) || S.me || SRC.draw, amt * SCALE); }
       catch (e) { S.swapQuote = null; if (e?.gasArrival) S.gasErr = e.message; }
       drawGas();
@@ -833,6 +839,23 @@ function speedPicker() {
       : S.traffic ? (S.traffic.busy ? `Busy (blocks ${Math.round(S.traffic.ratio * 100)} % full): ${SPEEDS[cur].note}. ` : `Low traffic (blocks ${Math.round(S.traffic.ratio * 100)} % full): every speed goes in the next block at the minimum tip. ${cur === 'standard' ? '' : `${SPEEDS[cur].label} still adds delivery gas headroom. `}`) : '')
       + 'LayerZero has no paid queue: verification and delivery run in order after your block.'));
 }
+// Hedera's own HBAR/USD rate: the exchange-rate system contract at 0x168 (hedera-code-snippets
+// convert-usd-hbar-system-contract). It is the rate the network prices its fees with, a weighted median of exchanges,
+// and Hedera says it is NOT a live price oracle: used here only to show roughly what a cost is in dollars.
+const RATE_ABI = parseAbi(['function tinybarsToTinycents(uint256 tinybars) returns (uint256)']);
+let hbarRate = { at: 0, centsPerHbar: null }; // tinycents per tinybar = cents per HBAR
+async function hederaRate() {
+  if (SRC.key !== 'hedera') return null;
+  if (Date.now() - hbarRate.at < 300000) return hbarRate.centsPerHbar;
+  hbarRate.at = Date.now();
+  hbarRate.centsPerHbar = await pub.simulateContract({ address: '0x0000000000000000000000000000000000000168', abi: RATE_ABI, functionName: 'tinybarsToTinycents', args: [100000000n] })
+    .then((r) => Number(r.result) / 1e8).catch(() => null);
+  return hbarRate.centsPerHbar;
+}
+const dollars = (wei) => { // HBAR amount in wire units (18 dp) -> "$0.38", or '' when the rate is unknown
+  const c = SRC.key === 'hedera' ? hbarRate.centsPerHbar : null; if (!c) return '';
+  const d = Number(formatEther(wei)) * c / 100; return ` (about $${d < 0.01 ? d.toFixed(4) : d.toFixed(2)})`;
+};
 function costBox(q, amt, dest) { // what this crossing costs, part by part, before the wallet opens
   const need = amt * SCALE, pre = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? ['deposit'] : ['approve', 'deposit']) : [];
   const gasCost = (pre.reduce((a, k) => a + GAS_TYPICAL[k], 0n) + q.gas) * q.gasPrice, total = gasCost + q.lzFee + q.tollExpected;
@@ -841,8 +864,8 @@ function costBox(q, amt, dest) { // what this crossing costs, part by part, befo
     row('You send', [`${usd(amt)} `, SRC.usdc ? 'USDC' : tk(SRC.asset, false)]), row('Recipient gets', [`${usd(amt)} `, tk(dest ? dest.asset : 'PAI', false)]),
     row(`Network gas (${pre.length + 1} transaction${pre.length ? 's' : ''})`, `≈ ${natShort(gasCost)}`), row('LayerZero delivery', natShort(q.lzFee)),
     q.gasOn ? row(`of which gas on arrival: ${q.gasOn.text} ${q.gasOn.unit} to the recipient`, q.gasOn.cost != null ? `≈ ${natShort(q.gasOn.cost)}` : 'included', 'sub') : [], row('Bridge toll', `≈ ${natShort(q.tollExpected)}`),
-    row('Total cost', `≈ ${natShort(total)}`, 'total')),
-    el('div', { class: 'muted small' }, `Paid in ${SRC.native} on ${SRC.name}, on top of the amount. Your wallet shows ≈ ${natShort(q.value)} on the last step; the unused part is refunded in the same transaction.`));
+    row('Total cost', `≈ ${natShort(total)}${dollars(total)}`, 'total')),
+    el('div', { class: 'muted small' }, `Paid in ${SRC.native} on ${SRC.name}, on top of the amount. Your wallet shows ≈ ${natShort(q.value)} on the last step; the unused part is refunded in the same transaction.${dollars(total) ? ' The dollar figure uses the rate Hedera prices its own fees with; it is a guide, not a market price.' : ''}`));
 }
 function costEstimate(q) {
   const need = swapAmt() > 0n ? swapAmt() * SCALE : 0n;

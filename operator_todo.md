@@ -163,8 +163,11 @@ ens/scripts/agentens.sh verify
    - one real sweep, `cd agent && node --import tsx src/tools/sweep.ts --execute`.
 - **Docs:** [bridge/DESIGN.md](bridge/DESIGN.md) · [bridge/SAUCERSWAP.md](bridge/SAUCERSWAP.md) · [docs/reference/HEDERA_DEPLOY.md](docs/reference/HEDERA_DEPLOY.md).
 
-## F1. PAIZap on Base Sepolia (one OK)
-- **OK needed:** deploy `PAIZap` through Create3d from agent-8004 (salt `agenticplace/drawbridge/paizap/v1`, lands at `0xe8422384d1942eDa70e89f2B92CD0461F7109483`), about 1,150,000 gas. Then one test: redeem 1 PAI as ETH and pay 0.0005 ETH for PAI, both into `testnet/proof.json`. The page turns the option on by itself when the code is there.
+## F1. swapPAI and the Treasury on Base Sepolia (one OK for the two deploys)
+- **What they are:** [`swap_pai.sol`](bridge/drawbridge/src/swap_pai.sol): redeem PAI as ETH, or pay for PAI with ETH, through Uniswap; the φ fee (16.18% of the gas fee) goes to [`treasury.sol`](bridge/drawbridge/src/treasury.sol). The peg and the CreditWell are not changed.
+- **OK needed:** from agent-8004 through Create3d: `Treasury` (salt `agenticplace/drawbridge/treasury/v1`, lands at `0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5`, constructor: bankon.eth), then `swapPAI` (salt `agenticplace/drawbridge/swappai/v1`, lands at `0x38885F729880F5485B9325B4d5eb05e7Fe326fB3`; constructor: CreditWell, SwapRouter02, WETH, the Treasury). About 1,600,000 gas in all. Then one test: redeem 1 PAI as ETH and pay 0.0005 ETH for PAI, into `testnet/proof.json`. The page turns the option on by itself when the code is there.
+- **Yours afterwards:** only bankon.eth can take fees out: `Treasury.redeem(<to>, <amount>)`. Nobody else can, and that right cannot be moved. If the bankon.eth key is lost, the fees stay there.
+- **Still open:** the bridge's own toll goes to the deployed RoyalT, whose `CROWN` is the `0x…dEaD` placeholder and which anyone can `render()`. For mainnet, pin `CROWN` to the Treasury (section F, item 1).
 
 ## F2. PAI on a live network (mainnet): how the peg starts
 

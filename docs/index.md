@@ -88,6 +88,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [References](reference/REFERENCES.md): the primary sources, as a map of the local mirror.
 - [x402 URL map](reference/X402_MAP.md): the x402 documentation mapped to the mirror.
 - [Hedera docs map](reference/HEDERA_DOCS_MAP.md): the Hedera documentation mapped to the mirror (generated).
+- [Our contracts against Hedera's code snippets](reference/HEDERA_SNIPPETS_REVIEW.md): what we took from Hedera's examples, where ours is stricter, and what is worth doing next.
 - [Branding](project/BRANDING.md): each sponsor's brand terms, and where logos may appear.
 
 ## 9. Imported design notes and deploy material
