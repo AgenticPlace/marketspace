@@ -80,7 +80,6 @@
     list.forEach(tint);
   }
   function colours() {
-    if (!{ home: 1, faq: 1, bridge: 1, diagnostics: 1 }[page]) return;
     tintAll(document.body);
     new MutationObserver(function (ms) {
       ms.forEach(function (mu) {

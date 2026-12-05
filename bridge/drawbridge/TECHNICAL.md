@@ -145,7 +145,7 @@ Since 2026-12-04 the site is split by audience, with one header, footer and styl
 
 **Token colours.** A token's name is drawn in two colours: the chain's prefix in that chain's colour (base in Base blue `#0052FF`, hbar in Hedera's ultraviolet `#8259EF`, each lightened or darkened for contrast in the two themes), and PAI in the green of paper money. A small coin beside it has a green centre and a ring in the chain's colour. Only colours are used: no partner logo appears on the card (`docs/project/BRANDING.md`).
 
-The same colours are applied to token names in the text of the landing, both FAQs, the technical page and Diagnostics by `www/ap-shell.js`, which wraps the names as the page is drawn and as it changes; code, form controls, buttons and drawings are left alone.
+The same colours are applied to token names in the text of every page (the landing, the FAQs, Diagnostics, OVERLORD, the docs book and the roadmap) by `www/ap-shell.js`, which wraps the names as the page is drawn and as it changes; code, form controls, buttons and drawings are left alone.
 
 **Open and closed.** The client pages say *Bridge open* or *Bridge closed: reason*, with the contract's reason in words. They are the contract's `down` and `up` (`gate()`); the technical pages keep those names.
 
