@@ -42,7 +42,7 @@
 <p>An internal audit of the bridge as deployed on Base Sepolia and Hedera testnet on 2026-12-05 (<a href="deployments/README.html">deployments</a>). It is not an independent audit, and one is still needed before mainnet.</p>
 <p><strong>Scope:</strong> <code>src/drawbridge.sol</code>, <code>troll.sol</code>, <code>treasury.sol</code>, <code>pai.sol</code>, <code>hbar_pai.sol</code>, <code>credit_well.sol</code>, <code>swap_pai.sol</code>, the deploy script, and the live configuration of both chains.</p>
 <p><strong>Method:</strong> a line-by-line read of each contract; Slither; the test suites (98 tests, 15 of them on forks of the live chains); every fee event on both chains reconciled against the live balances; the live settings read from the chains; Hedera's own documentation for the Hedera-specific behaviour.</p>
-<p><strong>Result:</strong> no way was found to take, mint or lose value. The Treasury collects exactly what the code says. Two settings must change before a live network (findings 1 and 2). The contract code can save about 5% of a crossing's gas, which needs a new deployment; the large cost is the delivery gas prepaid into Hedera, which is a setting (see Gas).</p>
+<p><strong>Result:</strong> no way was found to take, mint or lose value. The Treasury collects exactly what the code says. Two settings must change before a live network (findings 1 and 2). The contract code can save about 5% of a crossing's gas, which needs a new deployment. The delivery gas each lane prepays is sized for the heaviest delivery, by decision (see Gas).</p>
 <p>Record: <code>test/logs/2026-12-05/bridge-audit.log</code>.</p>
 <h2 id="1-the-treasury-collects-correctly">1. The Treasury collects correctly</h2>
 <p>Every <code>TollTaken</code>, <code>PhiFee</code>, <code>Paid</code> and <code>AckFunded</code> event since deployment, summed and compared with the chain:</p>
@@ -128,14 +128,12 @@
 </li>
 <li><strong>The cost that matters is the delivery gas prepaid into Hedera.</strong> LayerZero charges the sender for the gas a lane requires, used or not, and that is most of a crossing's LayerZero fee. The lane requires 1,500,000 so that a recipient's first hbarPAI always arrives; a recipient who already holds hbarPAI uses 361,577.
 <ul>
-<li><strong>Option, not taken:</strong> require 500,000, and have the page and the agent add 1,000,000 when the recipient does not hold hbarPAI yet (the page already checks this). That cuts the LayerZero fee of a repeat crossing into Hedera by roughly two thirds. It is how LayerZero applications handle a recipient's first token account on Solana.
+<li><strong>Decided (operator, 2026-12-05): the gas limit is sized for the costly moment, not the usual one.</strong> The lane keeps 1,500,000, which covers the heaviest delivery seen (1,090,006) with 38% to spare, so a delivery never waits for a retry. The alternative was to require 500,000 and have the page add gas for a first-time recipient; it would cut the fee of a repeat crossing by roughly two thirds, and it was turned down because a caller who skips the check gets a delivery that waits, as happened on 2026-12-05.
 </li>
-<li><strong>Its cost:</strong> a caller who skips the check and sends to a first-time recipient gets a delivery that waits until someone retries it with more gas. Nothing is lost, but it is the failure met on 2026-12-05.
-</li>
-<li>It is one owner transaction on Base and a change to the page and the agent. It is the operator's decision.
+<li><strong>What traffic changes is the price, not the amount of gas.</strong> The page budgets the toll at the highest gas price the transaction can pay and gets the rest back; LayerZero's fee is quoted at the moment of the crossing; and Hedera's gas price is set by the network. The rule for the limit stays: the heaviest delivery seen × 1.25 or more, raised by the owner if deliveries grow (the gas.station panel reports it).
 </li></ul>
 </li>
-<li><strong>Base's 700,000 could be 500,000</strong>, saving less than a hundredth of a cent a crossing. Not worth a transaction.
+<li><strong>Base's 700,000 stays</strong> for the same reason; lowering it would save less than a hundredth of a cent a crossing.
 </li>
 <li><strong>Hedera prices token-service calls in dollars</strong> and converts to gas with a 20% surcharge (Hedera docs), so the 1,090,006 figure does not move with the price of HBAR.
 </li></ul>

@@ -241,8 +241,8 @@ function gasArrival(dest) { // { amount, unit, text } | { err } | null (off or n
 //    Fast outbids Standard, Priority outbids both (and most of the queue). Percentiles over 10 blocks plus a hard ceiling,
 //    never the node's "suggested" tip: on a quiet chain that echoes our own last tip, and a multiplier on it compounds
 //    (seen on a fork, 2026-12-04: 4, 16, then 64 gwei). Hedera has a fixed gas price and consensus order: no tip there;
-//  - delivery-gas headroom on top of the bridge's enforced minimum (Base -> Hedera 1,400,000, Hedera -> Base 700,000;
-//    used 1,099,793 and 372,276). The executor charges for the gas requested; headroom keeps a delivery from running out
+//  - delivery-gas headroom on top of the bridge's enforced minimum (Base -> Hedera 1,500,000, Hedera -> Base 700,000,
+//    sized for the heaviest delivery: 1,090,006 for a recipient's first hbarPAI, and 372,276). The executor charges for the gas requested; headroom keeps a delivery from running out
 //    of gas, which is the slow path (it waits for a manual retry).
 // LayerZero itself has no paid queue: after the source block, DVNs verify (about 6 s on these pathways) and the executor
 // delivers in order, whatever the bid. The Troll fee scales with the source gas price, so a bigger tip raises it too.

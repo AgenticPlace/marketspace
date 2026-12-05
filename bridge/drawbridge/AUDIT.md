@@ -12,7 +12,7 @@ Hedera's own documentation for the Hedera-specific behaviour.
 
 **Result:** no way was found to take, mint or lose value. The Treasury collects exactly what the code says. Two settings
 must change before a live network (findings 1 and 2). The contract code can save about 5% of a crossing's gas, which
-needs a new deployment; the large cost is the delivery gas prepaid into Hedera, which is a setting (see Gas).
+needs a new deployment. The delivery gas each lane prepays is sized for the heaviest delivery, by decision (see Gas).
 
 Record: `test/logs/2026-12-05/bridge-audit.log`.
 
@@ -116,13 +116,16 @@ What each live call used:
 - **The cost that matters is the delivery gas prepaid into Hedera.** LayerZero charges the sender for the gas a lane
   requires, used or not, and that is most of a crossing's LayerZero fee. The lane requires 1,500,000 so that a
   recipient's first hbarPAI always arrives; a recipient who already holds hbarPAI uses 361,577.
-  - **Option, not taken:** require 500,000, and have the page and the agent add 1,000,000 when the recipient does
-    not hold hbarPAI yet (the page already checks this). That cuts the LayerZero fee of a repeat crossing into Hedera
-    by roughly two thirds. It is how LayerZero applications handle a recipient's first token account on Solana.
-  - **Its cost:** a caller who skips the check and sends to a first-time recipient gets a delivery that waits until
-    someone retries it with more gas. Nothing is lost, but it is the failure met on 2026-12-05.
-  - It is one owner transaction on Base and a change to the page and the agent. It is the operator's decision.
-- **Base's 700,000 could be 500,000**, saving less than a hundredth of a cent a crossing. Not worth a transaction.
+  - **Decided (operator, 2026-12-05): the gas limit is sized for the costly moment, not the usual one.** The lane
+    keeps 1,500,000, which covers the heaviest delivery seen (1,090,006) with 38% to spare, so a delivery never
+    waits for a retry. The alternative was to require 500,000 and have the page add gas for a first-time recipient;
+    it would cut the fee of a repeat crossing by roughly two thirds, and it was turned down because a caller who
+    skips the check gets a delivery that waits, as happened on 2026-12-05.
+  - **What traffic changes is the price, not the amount of gas.** The page budgets the toll at the highest gas price
+    the transaction can pay and gets the rest back; LayerZero's fee is quoted at the moment of the crossing; and
+    Hedera's gas price is set by the network. The rule for the limit stays: the heaviest delivery seen × 1.25 or
+    more, raised by the owner if deliveries grow (the gas.station panel reports it).
+- **Base's 700,000 stays** for the same reason; lowering it would save less than a hundredth of a cent a crossing.
 - **Hedera prices token-service calls in dollars** and converts to gas with a 20% surcharge (Hedera docs), so the
   1,090,006 figure does not move with the price of HBAR.
 
