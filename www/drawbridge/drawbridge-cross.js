@@ -433,7 +433,7 @@ async function cross() {
     const amtPai = amt * SCALE;
     if (amtPai % DUST) return log('amount has more than 6 decimals', 'e');
     const st = await drawbridgeState(dest).catch(() => null);
-    if (st && !st.down) return log(`the drawbridge to ${dest.name} is up: ${st.reason}. Nothing was sent.`, 'e');
+    if (st && !st.down) return log(`The bridge to ${dest.name} is closed: ${why(st.reason)}. Nothing was sent.`, 'e');
     await readChain();
     const needPai = S.paiBal < amtPai && SRC.usdc;
     const needUsdc = needPai ? (amtPai - S.paiBal + SCALE - 1n) / SCALE : 0n;
@@ -684,6 +684,9 @@ function flip() {
   const other = SRC.key === 'base' ? 'hedera' : 'base', back = String(SRC_EID[SRC.key]);
   keepForm(); switchSource(other); S.form.xdest = back;
 }
+// the contract's reason for a closed bridge, in words
+const WHY = { 'UP:FROZEN': 'this lane is frozen', 'UP:NO_LANE': 'this lane is not open yet', 'UP:NO_LIMIT': 'no limit is set yet', 'UP:WINDOW_FULL': 'the current limit is used up and is refilling', 'UP:MOAT_DRY': 'the bridge cannot pay for the confirmation yet' };
+const why = (r) => WHY[r] || (/^UP:FAR_MOAT_DRY/.test(r) ? 'the far side cannot pay for the return message yet' : String(r).replace(/^UP:/, '').replace(/_/g, ' ').toLowerCase());
 function swapButton() {
   const amt = swapAmt(), dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
   const b = dest && S.lanes[dest.eid]?.bridge, need = amt > 0n ? amt * SCALE : 0n;
@@ -692,7 +695,7 @@ function swapButton() {
   if (wrongNet()) return [S.switching ? 'Approve the switch in your wallet…' : `Switch wallet to ${SRC.name}`, !!S.switching];
   if (!Object.keys(S.lanes).length) return [`Reading the bridge on ${SRC.name}…`, true];
   if (!dest) return ['No open lane', true];
-  if (b && !b.down) return [`Drawbridge up: ${b.reason}`, true];
+  if (b && !b.down) return [`Bridge closed: ${why(b.reason)}`, true];
   if (amt < 0n) return ['Enter a number', true];
   if (amt === 0n) return ['Enter an amount', true];
   if (S.recv.custom && !($('xto')?.value || '').trim()) return ['Enter the receive address', true];
@@ -748,12 +751,12 @@ function drawSwapFoot() {
   const total = q ? (() => { const need = amt > 0n ? amt * SCALE : 0n; const pre = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? ['deposit'] : ['approve', 'deposit']) : []; return (pre.reduce((a, k) => a + GAS_TYPICAL[k], 0n) + q.gas) * q.gasPrice + q.lzFee + q.tollExpected; })() : null;
   f.replaceChildren(...[
     el('div', { class: 'swapline' },
-      b ? el('span', { class: b.down ? 'ok' : 'bad' }, b.down ? '▬ Drawbridge down: open' : `▲ Drawbridge up: ${b.reason}`) : el('span', { class: 'muted' }, S.live ? 'Reading the drawbridge…' : ''),
+      b ? el('span', { class: b.down ? 'ok' : 'bad' }, b.down ? '● Bridge open' : `✕ Bridge closed: ${why(b.reason)}`) : el('span', { class: 'muted' }, S.live ? 'Reading the bridge…' : ''),
       el('span', { class: 'muted' }, total != null ? 'Arrives in 1–5 min' : amt > 0n ? 'Pricing…' : '1 PAI in, 1 PAI out · 1–5 min')),
     q && amt > 0n ? costBox(q, amt, dest) : null,
     to && amt > 0n ? el('div', { class: 'swapline small' }, el('span', { class: 'muted' }, `${dest ? dest.asset : 'PAI'} lands at`), el('span', { class: 'mono', style: 'word-break:break-all;text-align:right' }, to, S.me && to.toLowerCase() === S.me.toLowerCase() ? ' (you)' : '')) : null,
     el('details', { class: 'swapmore', ...(S.footOpen ? { open: '' } : {}), on: { toggle: (e) => { S.footOpen = e.target.open; } } }, el('summary', {}, 'Cost, limits and speed'), el('div', {}, speedPicker(), el('dl', { class: 'kv swapkv' },
-    b ? [el('dt', {}, 'Drawbridge'), el('dd', {}, el('b', { class: b.down ? 'ok' : 'bad' }, b.down ? 'DOWN' : 'UP'), b.down ? el('span', { class: 'muted' }, ` · return fares ${b.returnFaresHere > 10n ** 9n ? 'plenty' : String(b.returnFaresHere)} here, ${b.returnFaresFar === null ? 'n/a' : String(b.returnFaresFar)} there`) : ` ${b.reason}`)] : null,
+    b ? [el('dt', {}, 'Bridge'), el('dd', {}, el('b', { class: b.down ? 'ok' : 'bad' }, b.down ? 'Open' : 'Closed'), b.down ? el('span', { class: 'muted' }, ` · return fares ${b.returnFaresHere > 10n ** 9n ? 'plenty' : String(b.returnFaresHere)} here, ${b.returnFaresFar === null ? 'n/a' : String(b.returnFaresFar)} there`) : ` ${b.reason}`)] : null,
     dest && S.lanes[dest.eid]?.canSend != null ? [el('dt', {}, 'Can cross now'), el('dd', {}, `${pai(S.lanes[dest.eid].canSend)} PAI (daily limit)`)] : null,
     [el('dt', {}, 'Rate'), el('dd', {}, `1 ${SRC.usdc ? 'USDC' : SRC.asset} = 1 ${dest ? dest.asset : ''} = 1 PAI = 1 USDC`)],
     q ? costEstimate(q) : null,

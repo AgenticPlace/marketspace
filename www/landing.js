@@ -28,8 +28,8 @@
     if (!read.length) { line.textContent = 'The chains did not answer just now, so the bridge\'s state is not shown.'; return; }
     scene.classList.toggle('up', up.length > 0);
     line.replaceChildren();
-    var b = document.createElement('b'); b.textContent = up.length ? 'The drawbridge is up.' : 'The drawbridge is down.'; line.append(b, ' ');
+    var b = document.createElement('b'); b.textContent = up.length ? 'The bridge is closed.' : 'The bridge is open.'; line.append(b, ' ');
     line.append(up.length ? 'No new crossings from ' + up.map(function (x) { return x.name + ' (' + words(x.reason) + ')'; }).join(' or ') + '. Crossings already on their way still settle.'
-      : 'Crossings are open both ways' + (read.length === 2 ? ': up to ' + read.map(function (x) { return x.canSend.toLocaleString('en-US') + ' PAI from ' + x.name; }).join(' and ') + ' right now.' : '.'));
+      : 'You can cross both ways' + (read.length === 2 ? ': up to ' + read.map(function (x) { return x.canSend.toLocaleString('en-US') + ' PAI from ' + x.name; }).join(' and ') + ' right now.' : '.'));
   });
 })();
