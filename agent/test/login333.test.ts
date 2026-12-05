@@ -77,3 +77,26 @@ test("unknown chains and non-addresses are 4xx; CORS answers only listed origins
     assert.equal(no.headers.get("access-control-allow-origin"), null);
     assert.equal((await req("/recognize")).status, 401);
 });
+
+test("a local server answers a page on any local port and names that page; a public server does not", async () => {
+    // public domain: a local page is not let in
+    const pub = await req("/health", { headers: { origin: "http://127.0.0.1:8790" } });
+    assert.equal(pub.headers.get("access-control-allow-origin"), null);
+    // local domain: any loopback port is let in, nothing else
+    const D = createLogin333({ domain: "127.0.0.1:8090", uri: "http://127.0.0.1:8090", secret: "s", now: () => clock,
+        chains: [{ id: "eip155:11155111", name: "Sepolia", module: "evm", rpc: "http://127.0.0.1:9" }], origins: ["http://127.0.0.1:8090"] });
+    const dreq = (path: string, origin?: string) => D.app.request(path, origin ? { headers: { origin } } : {});
+    assert.equal((await dreq("/health", "http://127.0.0.1:8790")).headers.get("access-control-allow-origin"), "http://127.0.0.1:8790");
+    assert.equal((await dreq("/health", "http://localhost:5173")).headers.get("access-control-allow-origin"), "http://localhost:5173");
+    assert.equal((await dreq("/health", "https://evil.example")).headers.get("access-control-allow-origin"), null);
+    assert.equal((await dreq("/health", "http://127.0.0.1.evil.example")).headers.get("access-control-allow-origin"), null);
+    // the message names the page the user is on, and still verifies
+    const ch = await (await dreq(`/challenge?chain=11155111&address=${A.address}`, "http://127.0.0.1:8790")).json() as any;
+    assert.match(ch.message, /^127\.0\.0\.1:8790 wants you to sign in/);
+    assert.match(ch.message, /URI: http:\/\/127\.0\.0\.1:8790\n/);
+    const v = await D.verify({ nonce: ch.nonce, signature: await A.signMessage({ message: ch.message }) });
+    assert.equal(v.ok, true);
+    // no origin (curl, the paste-a-signature path): the configured domain
+    const ch0 = await (await dreq(`/challenge?chain=11155111&address=${A.address}`)).json() as any;
+    assert.match(ch0.message, /^127\.0\.0\.1:8090 wants you to sign in/);
+});

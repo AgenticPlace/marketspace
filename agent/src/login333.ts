@@ -44,7 +44,7 @@ const err = (code: number, message: string) => Object.assign(new Error(message),
 
 export function createLogin333(o: Login333Options) {
     const now = o.now ?? Date.now;
-    const uri = o.uri ?? `https://${o.domain}`;
+    const defaultUri = o.uri ?? `https://${o.domain}`;
     const statement = o.statement ?? "Sign in to AgenticPlace. This proves you hold this wallet. It costs nothing and moves nothing.";
     const secret = o.secret ? Buffer.from(o.secret) : crypto.randomBytes(32);
     const nonceTtl = (o.nonceMinutes ?? 10) * 60e3, sessionTtl = (o.sessionHours ?? 12) * 3600e3;
@@ -56,11 +56,18 @@ export function createLogin333(o: Login333Options) {
     // a bare number is shorthand for an EVM chain: "11155111" → "eip155:11155111"
     const findChain = (q: string | null | undefined) => { const k = String(q ?? "").trim(); return chains.get(/^\d+$/.test(k) ? `eip155:${k}` : k); };
 
-    function message(chain: ChainRow, m: LoginModule, address: string, nonce: string, issued: Date, exp: Date): string {
-        return `${o.domain} wants you to sign in with your ${m.accountKind} account:\n${address}\n\n${statement}\n\n` +
+    // Local development: when this server's own domain is a loopback host, a page on any loopback port may call it,
+    // and the message names that page's host, so the wallet shows the address the user is really on.
+    const LOOPBACK = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/;
+    const devLocal = LOOPBACK.test(`http://${o.domain}`);
+    const localPage = (origin: string | undefined | null) => (devLocal && origin && LOOPBACK.test(origin) ? origin : null);
+
+    function message(chain: ChainRow, m: LoginModule, address: string, nonce: string, issued: Date, exp: Date, page?: string | null): string {
+        const domain = page ? page.replace(/^https?:\/\//, "") : o.domain, uri = page ?? defaultUri;
+        return `${domain} wants you to sign in with your ${m.accountKind} account:\n${address}\n\n${statement}\n\n` +
             `URI: ${uri}\nVersion: 1\nChain ID: ${m.chainLine(chain)}\nNonce: ${nonce}\nIssued At: ${issued.toISOString()}\nExpiration Time: ${exp.toISOString()}`;
     }
-    function challenge(chainQ: string | null | undefined, addressQ: string | null | undefined) {
+    function challenge(chainQ: string | null | undefined, addressQ: string | null | undefined, origin?: string | null) {
         sweep();
         const chain = findChain(chainQ);
         if (!chain) throw err(404, `Unknown chain: ${chainQ}. Signed in on: ${[...chains.keys()].join(", ")}`);
@@ -69,7 +76,7 @@ export function createLogin333(o: Login333Options) {
         if (!address) throw err(400, `That is not a ${chain.name} address.`);
         const nonce = crypto.randomBytes(12).toString("base64url");
         const issued = new Date(now()), exp = new Date(issued.getTime() + nonceTtl);
-        const msg = message(chain, m, address, nonce, issued, exp);
+        const msg = message(chain, m, address, nonce, issued, exp, localPage(origin));
         nonces.set(nonce, { chain: chain.id, address, message: msg, exp: exp.getTime() });
         return { nonce, message: msg, chain: { id: chain.id, name: chain.name, module: chain.module }, address, expires: exp.toISOString() };
     }
@@ -109,7 +116,7 @@ export function createLogin333(o: Login333Options) {
     const origins = o.origins ?? [];
     app.use("*", async (c, next) => {
         const origin = c.req.header("origin");
-        if (origin && (origins.includes("*") || origins.includes(origin))) {
+        if (origin && (origins.includes("*") || origins.includes(origin) || localPage(origin))) {
             c.header("Access-Control-Allow-Origin", origin); c.header("Vary", "Origin");
             c.header("Access-Control-Allow-Headers", "content-type, authorization"); c.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         }
@@ -121,7 +128,7 @@ export function createLogin333(o: Login333Options) {
     const listed = () => [...chains.values()].map((x) => ({ id: x.id, name: x.name, module: x.module, testnet: !!x.testnet }));
     app.get("/health", (c) => c.json({ ok: true, service: "login333", chains: listed(), modules: Object.keys(modules) }));
     app.get("/chains", (c) => c.json(listed()));
-    app.get("/challenge", (c) => { try { return c.json(challenge(c.req.query("chain"), c.req.query("address"))); } catch (e) { return fail(c, e); } });
+    app.get("/challenge", (c) => { try { return c.json(challenge(c.req.query("chain"), c.req.query("address"), c.req.header("origin"))); } catch (e) { return fail(c, e); } });
     app.post("/verify", async (c) => {
         const text = await c.req.text();
         if (text.length > 16384) return c.json({ error: "Request too large." }, 413);

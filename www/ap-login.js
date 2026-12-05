@@ -41,7 +41,10 @@
   var short = function (a) { return a.slice(0, 6) + '…' + a.slice(-4); };
   function hexUtf8(s) { return '0x' + Array.prototype.map.call(new TextEncoder().encode(s), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
   function api(path, init) {
-    return fetch(BASE + path, init).then(function (r) {
+    return fetch(BASE + path, init).catch(function () {
+      // the browser gives no reason: the server is down, or it does not allow this page to call it
+      throw new Error('the sign-in server (' + BASE.replace(/^https?:\/\//, '') + ') did not answer this page. Signing in is optional; a wallet can still connect on the page');
+    }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('login333 answered ' + r.status)); return j; });
     });
   }
@@ -191,7 +194,7 @@
     var sigVal = keepSig ? keepSig.value : '';
     var btn = current
       ? el('button', { class: 'on', on: { click: function () { open = !open; render(); } }, title: current.address }, short(current.address), current.rung ? el('span', { class: 'r' }, current.rung.label + ' · ' + current.rung.rank) : null)
-      : el('button', { on: { click: function () { open = !open; render(); } } }, 'Connect');
+      : el('button', { on: { click: function () { open = !open; render(); } } }, 'Sign in');
     var panel = null;
     if (open) {
       if (current) {

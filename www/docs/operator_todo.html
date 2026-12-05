@@ -295,7 +295,7 @@ cd ~/mindX/AgenticPlace &amp;&amp; python3 live-sync/tools/hpanel.py put agentic
 </li>
 <li><strong>The site, since 2026-12-04:</strong> the landing (<code>www/index.html</code>) is the drawbridge and one button; <code>www/drawbridge/</code> is the bridge alone (Connect wallet on the card, no sign-in needed); <code>www/diagnostics/</code> has the live checks; <strong><code>www/overlord/</code> is your page</strong>: roles, the handoff with a button for step 6, pending requests with Approve and Cancel, and the guardian brake. Buttons enable only for the wallet that holds the role.
 </li>
-<li><strong>Sign-in and recognition:</strong> every page shares one CONNECT button in the header (login333); the bridge does not need it. It recognises bankon.eth from ENS for both your wallets: <code>0x5416…</code> owns the name, and <code>0x10f7…</code> has it as its primary name.
+<li><strong>Sign-in and recognition:</strong> every page shares one <strong>Sign in</strong> button in the header (login333); the bridge does not need it. It recognises bankon.eth from ENS for both your wallets: <code>0x5416…</code> owns the name, and <code>0x10f7…</code> has it as its primary name.
 <ul>
 <li><strong>To go live:</strong>
 <ol>
@@ -323,7 +323,7 @@ cd ~/mindX/AgenticPlace &amp;&amp; python3 live-sync/tools/hpanel.py put agentic
 </li>
 <li>⏳ <strong>you sign: the handover request</strong> from bankon.eth. Ready now:
 <ul>
-<li><strong>console, locally:</strong> start the two servers (<code>cd agent &amp;&amp; LOGIN333_DOMAIN=127.0.0.1:8090 LOGIN333_URI=http://127.0.0.1:8090 npx tsx src/login-server.ts</code>, and <code>cd www &amp;&amp; python3 -m http.server 8090 --bind 127.0.0.1</code>), open <strong><a href="http://127.0.0.1:8090/hitl.html**" rel="noopener" target="_blank">http://127.0.0.1:8090/hitl.html</strong></a> (127.0.0.1, not localhost), CONNECT as bankon.eth, sign the free message, then <strong>Request ownership handover</strong> in section 3 and confirm in the wallet;
+<li><strong>console, locally:</strong> start the two servers (<code>cd agent &amp;&amp; LOGIN333_DOMAIN=127.0.0.1:8090 LOGIN333_URI=http://127.0.0.1:8090 npx tsx src/login-server.ts</code>, and <code>cd www &amp;&amp; python3 -m http.server 8090 --bind 127.0.0.1</code>), open <strong><a href="http://127.0.0.1:8090/hitl.html**" rel="noopener" target="_blank">http://127.0.0.1:8090/hitl.html</strong></a> (127.0.0.1, not localhost; a local login333 answers a page on any local port and names that port in the message, so the site may be served on another port than 8090), <strong>Sign in</strong> as bankon.eth, sign the free message, then <strong>Request ownership handover</strong> in section 3 and confirm in the wallet;
 </li>
 <li><strong>or any wallet:</strong> Sepolia, to <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code>, data <code>0x538cdba8</code>, value 0, gas limit 2,000,000 (the rehearsal used 416,092);
 </li>

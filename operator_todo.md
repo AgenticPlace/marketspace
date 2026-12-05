@@ -202,7 +202,7 @@ ens/scripts/agentens.sh verify
 
   For WalletConnect it needs a free Reown project ID in `www/hitl.config.json` (`{"walletConnectProjectId": "…"}`). It's public, and creating the Reown account is up to you. Browser wallets work without it.
 - **The site, since 2026-12-04:** the landing (`www/index.html`) is the drawbridge and one button; `www/drawbridge/` is the bridge alone (Connect wallet on the card, no sign-in needed); `www/diagnostics/` has the live checks; **`www/overlord/` is your page**: roles, the handoff with a button for step 6, pending requests with Approve and Cancel, and the guardian brake. Buttons enable only for the wallet that holds the role.
-- **Sign-in and recognition:** every page shares one CONNECT button in the header (login333); the bridge does not need it. It recognises bankon.eth from ENS for both your wallets: `0x5416…` owns the name, and `0x10f7…` has it as its primary name.
+- **Sign-in and recognition:** every page shares one **Sign in** button in the header (login333); the bridge does not need it. It recognises bankon.eth from ENS for both your wallets: `0x5416…` owns the name, and `0x10f7…` has it as its primary name.
   - **To go live:**
     1. **pick the host for login333.** It runs on the agent server, or on its own as `npx tsx src/login-server.ts`; set `LOGIN333_DOMAIN` and `LOGIN333_SECRET`;
     2. **OK an upload** of `www/` to `public_html/marketspace/`, and **not** to the site root, where the live `/register` is a different page;
@@ -215,7 +215,7 @@ ens/scripts/agentens.sh verify
   5. ✅ role batch (done, [tx 0xbf6e…3cff](https://sepolia.etherscan.io/tx/0xbf6e44b28b8146218792041da81522f0a47d083863191ef9f9738edcb3753cff));
   6. ✅ grantSetterRoles, the resolver grant (done, [tx 0x770f…8f86](https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86));
   7. ⏳ **you sign: the handover request** from bankon.eth. Ready now:
-     - **console, locally:** start the two servers (`cd agent && LOGIN333_DOMAIN=127.0.0.1:8090 LOGIN333_URI=http://127.0.0.1:8090 npx tsx src/login-server.ts`, and `cd www && python3 -m http.server 8090 --bind 127.0.0.1`), open **http://127.0.0.1:8090/hitl.html** (127.0.0.1, not localhost), CONNECT as bankon.eth, sign the free message, then **Request ownership handover** in section 3 and confirm in the wallet;
+     - **console, locally:** start the two servers (`cd agent && LOGIN333_DOMAIN=127.0.0.1:8090 LOGIN333_URI=http://127.0.0.1:8090 npx tsx src/login-server.ts`, and `cd www && python3 -m http.server 8090 --bind 127.0.0.1`), open **http://127.0.0.1:8090/hitl.html** (127.0.0.1, not localhost; a local login333 answers a page on any local port and names that port in the message, so the site may be served on another port than 8090), **Sign in** as bankon.eth, sign the free message, then **Request ownership handover** in section 3 and confirm in the wallet;
      - **or any wallet:** Sepolia, to `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, data `0x538cdba8`, value 0, gas limit 2,000,000 (the rehearsal used 416,092);
      - **or Foundry:** `cast send 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 "transferOwnershipRequest()" --rpc-url https://ethereum-sepolia-rpc.publicnode.com --gas-limit 2000000 --ledger` (or your own `--keystore`);
      - then tell Claude, who runs step 8 at once;

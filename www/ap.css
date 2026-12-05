@@ -9,7 +9,7 @@
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --r-s:8px;--r-m:14px;--r-l:22px;color-scheme:dark light}
 @media (prefers-color-scheme:light){:root{
-  --bg:#eef0ec;--panel:#fbfbf8;--sunk:#e6e9e3;--line:#cfd5cd;--ink:#1c2530;--mute:#566371;
+  --bg:#f5f6f2;--panel:#fdfdfb;--sunk:#e9ece6;--line:#d5dad2;--ink:#1c2530;--mute:#566371;
   --acc:#1c6f8c;--acc-ink:#fff;--timber:#8a531c;--ok:#22703f;--warn:#8a531c;--bad:#b3372f;--lock:#8a531c;--code:#e4e8e2}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:1rem}
@@ -259,3 +259,44 @@ table.data .row{flex-wrap:nowrap;gap:.3rem;margin:0}
 table.data input{width:5.5rem;padding:.2rem .4rem}
 #duties output{display:block;font-size:.9rem;margin-top:.45rem}
 details.card>summary{cursor:pointer;font-weight:600}
+
+/* ---- the bridge card, second pass: panes sit on the page; one outlined, one filled; one accent ---- */
+:root{--fill:#1b2838}
+@media (prefers-color-scheme:light){:root{--fill:#eaede7}}
+.swapcard{background:none;border:0;padding:0;gap:4px}
+.swapcard .pane{border-radius:20px;padding:1rem 1.1rem .9rem;transition:border-color .15s}
+.swapcard .pane.send{background:var(--bg);border:1px solid var(--line)}
+.swapcard .pane.send:focus-within{border-color:var(--acc)}
+.swapcard .pane.get{background:var(--fill);border:1px solid transparent}
+.swapcard .lbl{color:var(--mute);font-size:.92rem}
+.swapcard .row{margin:.35rem 0 .2rem}
+.swapcard .amt{font-size:2.25rem;font-weight:500}
+.swapcard .amt::placeholder{color:var(--mute);opacity:.6}
+.swapcard .recv{opacity:1}
+.swapcard .asset{display:inline-flex;align-items:center;gap:.15rem;flex:none;padding:.3rem .35rem .3rem .85rem;border-radius:999px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.06);white-space:nowrap}
+.swapcard .asset b{font-weight:650}
+.swapcard .asset select.chain{border:0;background:transparent;font-weight:500;color:var(--mute);padding:.1rem .2rem;border-radius:999px;max-width:9.5rem}
+.swapcard .asset>.muted{padding-right:.5rem;font-size:.88rem}
+.swapcard .sub{display:flex;gap:.6rem;align-items:baseline;color:var(--mute);font-size:.84rem;min-height:1.3rem}
+.swapcard .recv-row,.swapcard .recv-edit{border-top:0;margin-top:.15rem;padding-top:0}
+.swapcard .recv-row{gap:.45rem;min-height:1.3rem}
+.swapcard input.to{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.swapcard .flip{margin:-1.15rem 0;width:2.5rem;height:2.5rem;border-radius:14px;border:4px solid var(--bg);background:var(--fill);color:var(--ink);font-size:1.05rem;line-height:1;transition:transform .15s}
+.swapcard .flip:hover{transform:rotate(180deg)}
+.swapcard .go{border:0;border-radius:20px;padding:1.02rem;font-size:1.08rem;font-weight:650;margin-top:0;background:var(--acc);color:var(--acc-ink)}
+.swapcard .go:disabled{background:color-mix(in srgb,var(--acc) 14%,var(--bg));color:var(--acc);opacity:1;cursor:default}
+.swapcard .conn{padding:.1rem .4rem .45rem}
+.swapmsg,.trk-verdict{border:0;border-radius:14px;background:color-mix(in srgb,currentColor 11%,transparent)}
+.swapline{padding:.55rem .4rem .1rem}
+.costbox{border:0;border-radius:16px;background:var(--fill);padding:.75rem .9rem}
+.bridge.solo{gap:.5rem}
+.bridge.solo>details{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:.1rem .4rem}
+.bridge.solo>.bridge-links{margin:.5rem .4rem .9rem}
+.bridge.solo h1{margin:0 0 .5rem .4rem}
+/* the header sign-in button, in the site's own colours */
+body .apl>button{font:600 .9rem/1 var(--sans);letter-spacing:0;text-transform:none;padding:.55rem .95rem;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:none}
+body .apl>button:hover{background:var(--fill);border-color:var(--acc);box-shadow:none}
+body .apl .r{border-color:var(--acc);color:var(--acc);background:transparent}
+.swapcard .row{flex-wrap:nowrap}
+.swapcard .amt{flex:1 1 0;width:auto}
+.costbox dl.kv{column-gap:0}.costbox dd{padding-left:1rem}
