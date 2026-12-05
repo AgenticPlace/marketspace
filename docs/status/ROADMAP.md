@@ -60,7 +60,7 @@ Done earlier: testnet HBAR, the ERC-8004 registration, the iNFT mint, Sepolia ET
 ## Next up (Claude, no approval needed)
 1. ~~The submission package~~ done: [SUBMISSION.md](../project/SUBMISSION.md).
 2. ~~The new contracts tests~~ done: all pass; a RoyalT defect they found is fixed.
-3. The unfinished 2026-12-05 work: the roadmap broken into subcomponents (`ROADMAP_TASKS.md`), the test index, the track pages for ENS and Bloxchain, and the second-pass review.
+3. The unfinished 2026-12-05 work: the roadmap broken into subcomponents (`ROADMAP_TASKS.md`), the test index, and the second-pass review. (The track pages for ENS and Bloxchain are written.)
 4. After each operator step: record it in `testnet/proof.json`, fill the values it unlocks, update the docs.
 
 ---

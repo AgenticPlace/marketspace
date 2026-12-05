@@ -53,7 +53,7 @@ The operator submits; nothing here is sent by itself. Re-read the live prize pag
 | CreditWell and swapPAI (Base Sepolia) | `0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979`, `0x88695F29e3A56F38411C27b1a9b03eC9C6854797` |
 | Everything on testnet, re-checked live | [TESTNET_PROOF.md](../status/TESTNET_PROOF.md) |
 | Pre-existing and new work | [PREEXISTING.md](../../PREEXISTING.md), tag `pre-hackathon` |
-| Each prize, requirement by requirement | [Most Profitable Agent](TRACK_HEDERA_PROFITABLE.md), [Smartest DeFi Agent](TRACK_HEDERA_DEFI.md), [Continuity](TRACK_HEDERA_CONTINUITY.md), [Uniswap](TRACK_UNISWAP.md) |
+| Each prize, requirement by requirement | [Most Profitable Agent](TRACK_HEDERA_PROFITABLE.md), [Smartest DeFi Agent](TRACK_HEDERA_DEFI.md), [Continuity](TRACK_HEDERA_CONTINUITY.md), [Uniswap](TRACK_UNISWAP.md), [ENS](TRACK_ENS.md) |
 
 ## What is not true yet, and must not be claimed
 

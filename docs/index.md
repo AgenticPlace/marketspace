@@ -73,6 +73,8 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [Hedera, Most Profitable Agent](project/TRACK_HEDERA_PROFITABLE.md): each prize requirement, what is met, and how to recompute the agent's books.
 - [Hedera, Smartest DeFi Agent](project/TRACK_HEDERA_DEFI.md): the treasury rule, its guards, and a dry run to try.
 - [Uniswap, Build with Uniswap](project/TRACK_UNISWAP.md): the v4 hook and swapPAI against each prize requirement.
+- [ENS, AI Agents with ENSv2](project/TRACK_ENS.md): each requirement and feature, what is live on Sepolia and what is only rehearsed.
+- [ParticleCS, Bloxchain](project/TRACK_BLOXCHAIN.md): not one of the three prizes entered; where the governed account stands.
 - [Built on Hedera, the Continuity track](project/TRACK_HEDERA_CONTINUITY.md): what existed before the event, what is new with its commits, and each rule of the track beside its evidence.
 
 ## 6. Operations
