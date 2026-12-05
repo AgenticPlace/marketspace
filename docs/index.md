@@ -69,6 +69,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [AgentHolderFeeHook](../uniswap/hook/README.md): the v4 hook that gives agent holders a lower fee.
 - [Uniswap developer feedback](../FEEDBACK.md): the feedback the Uniswap prize asks for.
 - [What each prize asks for](project/PRIZES.md): the partner prizes, their requirements, and how each is met.
+- [Submission package](project/SUBMISSION.md): every field of the form drafted, what must not be claimed, and the operator's checklist.
 - [Hedera, Most Profitable Agent](project/TRACK_HEDERA_PROFITABLE.md): each prize requirement, what is met, and how to recompute the agent's books.
 - [Hedera, Smartest DeFi Agent](project/TRACK_HEDERA_DEFI.md): the treasury rule, its guards, and a dry run to try.
 - [Uniswap, Build with Uniswap](project/TRACK_UNISWAP.md): the v4 hook and swapPAI against each prize requirement.
