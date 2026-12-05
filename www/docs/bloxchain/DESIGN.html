@@ -125,7 +125,7 @@
 </li>
 <li>✅ (done 2026-12-03 on the operator's OK, <a href="https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86" rel="noopener" target="_blank">tx 0x770f…8f86</a>, 258,628 gas; checked: the account may write <code>agent-status</code> only, K may not) <strong>agent-8004 → resolver:</strong> <code>grantSetterRoles(&lt;setText(name, &quot;agent-status&quot;, &quot;&quot;)&gt;, account)</code>. Key name <code>agent-status</code>, confirmed by the operator 2026-12-03.
 </li>
-<li><strong>bankon.eth → account:</strong> <code>transferOwnershipRequest()</code>. <strong>The operator signs this one</strong>, from <code>www/hitl.html</code> (Sign in, then <em>Request ownership handover</em>) or any wallet: to the account, data <code>0x538cdba8</code>, value 0. Rehearsed on a fork 2026-12-03: 416,092 gas, request #3 (<code>test/logs/2026-12-03/bloxchain-handover-fork.log</code>).
+<li><strong>bankon.eth → account:</strong> <code>transferOwnershipRequest()</code>. <strong>The operator signs this one</strong>, from <code>www/hitl.html</code> (CONNECT, then <em>Request ownership handover</em>) or any wallet: to the account, data <code>0x538cdba8</code>, value 0. Rehearsed on a fork 2026-12-03: 416,092 gas, request #3 (<code>test/logs/2026-12-03/bloxchain-handover-fork.log</code>).
 </li>
 <li><strong>Handover, immediately:</strong> agent-8004 signs SIGN_META_APPROVE over the request, and K submits <code>transferOwnershipApprovalWithMetaTx</code>. Keyless script <code>bloxchain/live-step8.ts</code> (prepare / submit / verify); rehearsed on the fork: 298,869 gas, inner COMPLETED, owner = recovery = bankon.eth.
 <ul>

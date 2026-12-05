@@ -194,7 +194,7 @@
     var sigVal = keepSig ? keepSig.value : '';
     var btn = current
       ? el('button', { class: 'on', on: { click: function () { open = !open; render(); } }, title: current.address }, short(current.address), current.rung ? el('span', { class: 'r' }, current.rung.label + ' · ' + current.rung.rank) : null)
-      : el('button', { on: { click: function () { open = !open; render(); } } }, 'Sign in');
+      : el('button', { on: { click: function () { open = !open; render(); } } }, 'CONNECT');
     var panel = null;
     if (open) {
       if (current) {

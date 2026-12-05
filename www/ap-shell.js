@@ -48,5 +48,46 @@
       FOOT.map(function (l) { return '<a href="' + esc(href(l[0])) + '">' + esc(l[1]) + '</a>'; }).join('') + '</nav></div>';
     document.body.appendChild(f);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', foot); else foot();
+  // Token names in their colours wherever they are written: the chain's prefix in the chain's colour, PAI in money green
+  // (the classes are in ap.css). Text is left alone inside code, form controls, buttons, links' titles and drawings.
+  var TOKENS = /(^|[^A-Za-z0-9_])((base|hbar|g|x|eth|pol|BTC)?PAI)(?![A-Za-z0-9_])/g;
+  var SKIP = { CODE: 1, PRE: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, BUTTON: 1, TITLE: 1, NOSCRIPT: 1 };
+  function skipped(n) {
+    for (var e = n.parentNode; e && e.nodeType === 1; e = e.parentNode) {
+      if (SKIP[e.tagName] || e.namespaceURI !== 'http://www.w3.org/1999/xhtml' || (e.classList && (e.classList.contains('tk') || e.classList.contains('mono') || e.classList.contains('cta')))) return true;
+    }
+    return false;
+  }
+  function tint(node) {
+    var t = node.nodeValue; if (t.indexOf('PAI') < 0 || skipped(node)) return;
+    TOKENS.lastIndex = 0; var m, last = 0, frag = null;
+    while ((m = TOKENS.exec(t))) {
+      frag = frag || document.createDocumentFragment();
+      var at = m.index + m[1].length;
+      frag.append(t.slice(last, at));
+      var w = document.createElement('span'); w.className = 'tk tk-' + (m[3] ? m[3].toLowerCase() : 'pai');
+      if (m[3]) { var pre = document.createElement('span'); pre.className = 'pre'; pre.textContent = m[3]; w.append(pre); }
+      var pai = document.createElement('span'); pai.className = 'pai'; pai.textContent = 'PAI'; w.append(pai);
+      frag.append(w); last = at + m[2].length;
+    }
+    if (frag) { frag.append(t.slice(last)); node.parentNode.replaceChild(frag, node); }
+  }
+  function tintAll(root) {
+    if (root.nodeType === 3) return tint(root);
+    if (root.nodeType !== 1) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf('PAI') >= 0) list.push(n);
+    list.forEach(tint);
+  }
+  function colours() {
+    if (!{ home: 1, faq: 1, bridge: 1, diagnostics: 1 }[page]) return;
+    tintAll(document.body);
+    new MutationObserver(function (ms) {
+      ms.forEach(function (mu) {
+        if (mu.type === 'characterData') tint(mu.target); else mu.addedNodes.forEach(tintAll);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  function ready() { foot(); colours(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();

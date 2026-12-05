@@ -336,3 +336,18 @@ body .apl .r{border-color:var(--acc);color:var(--acc);background:transparent}
 .tk-hbar .coin{--ring:var(--c-hbar);background:var(--c-pai)}
 .tk-usdc .coin{background:var(--c-usdc);--ring:var(--c-usdc)}
 .swapcard .asset{padding-left:.55rem}
+.tk .pre{color:var(--mute)}
+.tk-base .pre{color:var(--c-base)}.tk-hbar .pre{color:var(--c-hbar)}.tk-usdc .pre{color:var(--ink)}
+h1 .tk,h2 .tk,h3 .tk,summary .tk,b .tk,strong .tk{font-weight:inherit}
+p .tk,li .tk,td .tk,dd .tk,span .tk{font-weight:600}
+.swapcard .asset .tk{font-weight:650}
+
+/* ---- the header CONNECT button: a slow green sheen at rest, candle green on hover ---- */
+:root{--candle:#0ecb81;--candle-2:#26a69a}
+body .apl>button:not(.on){text-transform:uppercase;letter-spacing:.09em;font-weight:700;font-size:.84rem;padding:.6rem 1.15rem;border-color:color-mix(in srgb,var(--candle) 55%,var(--line));
+  background:linear-gradient(90deg,var(--panel) 0%,var(--panel) 35%,color-mix(in srgb,var(--candle) 34%,var(--panel)) 50%,var(--panel) 65%,var(--panel) 100%) 0 0/300% 100%;
+  animation:apl-sheen 6s linear infinite;transition:color .2s,box-shadow .2s,border-color .2s}
+body .apl>button:not(.on):hover,body .apl>button:not(.on):focus-visible{animation:none;color:#04261a;border-color:var(--candle);
+  background:linear-gradient(90deg,var(--candle) 0%,#3fe0a2 50%,var(--candle-2) 100%);box-shadow:0 0 0 3px color-mix(in srgb,var(--candle) 28%,transparent),0 6px 16px -6px var(--candle-2)}
+@keyframes apl-sheen{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){body .apl>button:not(.on){animation:none;background:color-mix(in srgb,var(--candle) 12%,var(--panel))}}

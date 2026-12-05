@@ -145,6 +145,8 @@ Since 2026-12-04 the site is split by audience, with one header, footer and styl
 
 **Token colours.** A token's name is drawn in two colours: the chain's prefix in that chain's colour (base in Base blue `#0052FF`, hbar in Hedera's ultraviolet `#8259EF`, each lightened or darkened for contrast in the two themes), and PAI in the green of paper money. A small coin beside it has a green centre and a ring in the chain's colour. Only colours are used: no partner logo appears on the card (`docs/project/BRANDING.md`).
 
+The same colours are applied to token names in the text of the landing, both FAQs, the technical page and Diagnostics by `www/ap-shell.js`, which wraps the names as the page is drawn and as it changes; code, form controls, buttons and drawings are left alone.
+
 **Open and closed.** The client pages say *Bridge open* or *Bridge closed: reason*, with the contract's reason in words. They are the contract's `down` and `up` (`gate()`); the technical pages keep those names.
 
 **The wallet's network.** Once connected, the top of the card shows the address and a pill with the network the wallet is on. The pill is a menu: choosing Base Sepolia or Hedera testnet asks the wallet to switch (`wallet_switchEthereumChain`, then `wallet_addEthereumChain` if the wallet does not know the chain) and sets the send side to it. Choosing a send chain in the pane asks the wallet to follow. When the wallet is on any other network than the send side, the pill turns amber, a line says which network it is on, and both that line's button and the main button read "Switch wallet to …"; nothing can be sent until they match. A declined switch is reported in the card. Checked in `test/logs/2026-12-05/drawbridge-network-pill.log`.
@@ -153,7 +155,7 @@ Since 2026-12-04 the site is split by audience, with one header, footer and styl
 
 **Search and sharing.** Every page carries a generated block of search and sharing tags, and the site has a sitemap, a web manifest and the DeltaVerse $ icon; see `www/drawbridge/README.md` and `docs/review/seo.py`.
 
-**Sign in is separate.** The header's *Sign in* button is login333 and is optional here; the card's *Connect wallet* is all a crossing needs. A login333 server whose own domain is a loopback host answers pages on any loopback port and writes that page's host into the message (`agent/src/login333.ts`, tested in `agent/test/login333.test.ts`); a server on a public domain answers only its listed origins. If the server does not answer, the button says so in words.
+**Sign in is separate.** The header's *CONNECT* button is login333 (sign in with a wallet) and is optional here. It carries a slow green sheen so it is noticed, and turns candle green on hover; the card's *Connect wallet* is all a crossing needs. A login333 server whose own domain is a loopback host answers pages on any loopback port and writes that page's host into the message (`agent/src/login333.ts`, tested in `agent/test/login333.test.ts`); a server on a public domain answers only its listed origins. If the server does not answer, the button says so in words.
 
 **Connecting.** The card connects a wallet directly (EIP-6963 discovery, `window.ethereum` as the fallback, `eth_requestAccounts`); it needs no server and no sign-in, so any client with a wallet can use the bridge. It shows *Connected*, the address and whether the wallet is on the source network, and follows `accountsChanged` and `chainChanged`. A login333 session from the header is used when there is one.
 

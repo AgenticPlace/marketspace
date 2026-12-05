@@ -53,7 +53,7 @@ After the handover the agent cannot change the rules. Anything outside the white
      - bits 6 and 7 on native. Bit 7 is needed for the meta-approve in demo 3.
    - OWNER gets approve, cancel and sign-meta-approve on native (bits 1, 2, 4).
 6. ✅ (done 2026-12-03 on the operator's OK, [tx 0x770f…8f86](https://sepolia.etherscan.io/tx/0x770f987e663cec331da9552516afc97fd0ef55011d6a961af2607e1f7cb18f86), 258,628 gas; checked: the account may write `agent-status` only, K may not) **agent-8004 → resolver:** `grantSetterRoles(<setText(name, "agent-status", "")>, account)`. Key name `agent-status`, confirmed by the operator 2026-12-03.
-7. **bankon.eth → account:** `transferOwnershipRequest()`. **The operator signs this one**, from `www/hitl.html` (Sign in, then *Request ownership handover*) or any wallet: to the account, data `0x538cdba8`, value 0. Rehearsed on a fork 2026-12-03: 416,092 gas, request #3 (`test/logs/2026-12-03/bloxchain-handover-fork.log`).
+7. **bankon.eth → account:** `transferOwnershipRequest()`. **The operator signs this one**, from `www/hitl.html` (CONNECT, then *Request ownership handover*) or any wallet: to the account, data `0x538cdba8`, value 0. Rehearsed on a fork 2026-12-03: 416,092 gas, request #3 (`test/logs/2026-12-03/bloxchain-handover-fork.log`).
 8. **Handover, immediately:** agent-8004 signs SIGN_META_APPROVE over the request, and K submits `transferOwnershipApprovalWithMetaTx`. Keyless script `bloxchain/live-step8.ts` (prepare / submit / verify); rehearsed on the fork: 298,869 gas, inner COMPLETED, owner = recovery = bankon.eth.
    - bankon.eth is owner at once, and stays recovery.
    - Doing it immediately closes the window where the agent could cancel the handover (verifier E2), and removes the 24-hour deadline risk.
