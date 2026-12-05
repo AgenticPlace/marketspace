@@ -55,6 +55,40 @@
 <p class="muted small" id="live-note">These four figures are read from the chains when you open the page. PAI that is mid-crossing is burned on one side and not yet minted on the other, so for a few minutes the USDC can exceed the PAI you can see.</p>
 </section>
 
+<section class="card wide" id="peg"><h2>How the peg is made and kept</h2>
+<p>There is no price to defend and no one sets a rate. One contract, the <b>CreditWell</b> on Base, is the only place PAI is made from money, and it does exactly two things at a fixed rate written in the code (<a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/credit_well.sol#L44" target="_blank" rel="noopener">credit_well.sol</a>):</p>
+<div style="overflow-x:auto"><table class="data">
+<thead><tr><th>Call</th><th>What goes in</th><th>What comes out</th><th>The line that fixes the rate</th></tr></thead>
+<tbody>
+<tr><td><code>deposit</code></td><td>USDC, any amount above zero</td><td>the same number of PAI, newly minted</td><td><code>paiOut = usdcIn * 1e12</code></td></tr>
+<tr><td><code>redeem</code></td><td>PAI, which is burned</td><td>the same number of USDC, from the well</td><td><code>usdcOut = paiIn / 1e12</code></td></tr>
+</tbody></table></div>
+<p class="muted small">The factor 1e12 is only decimals: USDC counts in millionths (6 decimals), PAI in 18. One whole USDC is 1,000,000 units; one whole PAI is 1,000,000,000,000,000,000 units; 1,000,000 × 1e12 is exactly that.</p>
+<p><b>Why it stays 1:1.</b> PAI comes into being only when USDC enters the well, and USDC leaves the well only when PAI is burned. So the USDC in the well always equals all PAI in existence. Crossing the bridge burns PAI on one chain and mints the same amount on the other, so the total does not change. Nothing else can mint: the token has no owner and its two minters (the well and the bridge) are fixed when it is deployed. The well has no owner, no fee and no pause, so no one can take the USDC out except by burning PAI.</p>
+<p><b>If PAI ever traded away from 1 USDC</b>, anyone could close the gap for a profit: below 1, buy PAI and redeem it for 1 USDC; above 1, deposit 1 USDC and sell the PAI. That is the only "maintenance" there is.</p>
+<h3>Shown step by step</h3>
+<p class="muted small">A copy of Base Sepolia on 2026-12-05, raw units. Full record: <a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-05/pai-peg-fork.log" target="_blank" rel="noopener">pai-peg-fork.log</a>. The four figures at the top of this page are the same check, live.</p>
+<div style="overflow-x:auto"><table class="data">
+<thead><tr><th>Step</th><th>USDC in the well</th><th>PAI in existence</th><th>Ratio</th></tr></thead>
+<tbody>
+<tr><td>Start</td><td>2.000000</td><td>2.0</td><td>1 : 1</td></tr>
+<tr><td>Deposit 1 USDC</td><td>3.000000</td><td>3.0</td><td>1 : 1</td></tr>
+<tr><td>Redeem 0.5 PAI</td><td>2.500000</td><td>2.5</td><td>1 : 1</td></tr>
+<tr><td>Redeem 0.5 PAI</td><td>2.000000</td><td>2.0</td><td>1 : 1</td></tr>
+<tr><td>Mint PAI without depositing</td><td colspan="3">refused (<code>NotMinter</code>)</td></tr>
+<tr><td>Redeem PAI you do not hold</td><td colspan="3">refused</td></tr>
+<tr><td>Redeem less than one millionth of a PAI</td><td colspan="3">refused (<code>WELL/bad-args</code>): USDC cannot hold it</td></tr>
+<tr><td>Ask the well or the token for an owner, a fee or a pause</td><td colspan="3">none exists</td></tr>
+</tbody></table></div>
+<h3>What the peg does not cover</h3>
+<ul>
+<li><b>It is a peg to USDC, not to the dollar.</b> If USDC loses its own peg, PAI follows it. Circle can freeze USDC at any address, including the well.</li>
+<li><b>hbarPAI is redeemed on Base.</b> There is no well on Hedera: you cross back first, so redeeming depends on the bridge being open.</li>
+<li><b>The bridge is the second minter.</b> A fault in the bridge or in its LayerZero settings could mint PAI with no USDC behind it. The daily limits, the delay on new lanes and the guardian's freeze bound that; the contracts have had in-house tests and attacks, not an outside audit.</li>
+</ul>
+<h3>Starting it on a live network</h3>
+<p><b>No starting deposit is needed.</b> A new well holds 0 USDC and 0 PAI exist, which is already 1:1. The first person to deposit makes the first PAI; 1 USDC makes 1 PAI, and the smallest deposit is one millionth of a USDC. What a live network does need is the contracts deployed there with Circle's real USDC address, which is fixed forever at deployment. The steps are in <a href="docs/operator_todo.html">the operator's to-do</a>, section F2.</p>
+</section>
 <section class="card wide" id="contracts"><h2>Contracts and addresses</h2>
 <div style="overflow-x:auto"><table class="data">
 <thead><tr><th>Chain</th><th>Contract</th><th>Address</th><th>Source</th><th>Proof</th></tr></thead>

@@ -1,0 +1,28 @@
+# pai-peg-fork.log · 2026-12-05 UTC · an anvil fork of Base Sepolia, agent-8004 impersonated (no key used); raw units: USDC has 6 decimals, PAI 18
+# CreditWell 0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d · basePAI 0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3 · USDC 0x036CbD53842c5426634e7929541eC2318f3dCF7e
+  start                              USDC in the well 2000000 · PAI supply 2000000000000000000 · my USDC 7999000 · my PAI 2000000000000000000
+1. deposit 1 USDC (1000000 units): approve, then CreditWell.deposit(1000000, me)
+     status               1 (success)
+     status               1 (success)
+  after deposit                      USDC in the well 3000000 · PAI supply 3000000000000000000 · my USDC 6999000 · my PAI 3000000000000000000
+2. redeem half a PAI (500000000000000000 units): CreditWell.redeem(5e17, me)
+     status               1 (success)
+  after redeem 0.5                   USDC in the well 2500000 · PAI supply 2500000000000000000 · my USDC 7499000 · my PAI 2500000000000000000
+3. try to redeem a fraction finer than USDC can hold (1 unit of PAI): refused
+     execution reverted: revert: WELL/bad-args, data: 
+4. try to mint PAI without the well (PAI.mint called by an ordinary account): refused
+     execution reverted: custom error 0xf8d2906c, data: 
+   (selector of NotMinter(): 0xf8d2906c)
+5. try to redeem PAI you do not hold (another account, 1 PAI): refused
+     Error: server returned an error response: error code 3: execution reverted: panic: arithmetic underflow or overflow (0x1
+6. redeem the other half
+     status               1 (success)
+  after redeem 0.5 more              USDC in the well 2000000 · PAI supply 2000000000000000000 · my USDC 7999000 · my PAI 2000000000000000000
+7. owner, fee or pause on the CreditWell or the token? (calls that would exist if there were one)
+     owner()(address) on the well: execution reverted
+     owner()(address) on the token: execution reverted
+     paused()(bool) on the well: execution reverted
+     paused()(bool) on the token: execution reverted
+     fee()(uint256) on the well: execution reverted
+     fee()(uint256) on the token: execution reverted
+   the token's two minters, fixed at deployment: gate 0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d (the CreditWell) · drawbridge 0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39

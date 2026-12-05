@@ -163,6 +163,32 @@ ens/scripts/agentens.sh verify
    - one real sweep, `cd agent && node --import tsx src/tools/sweep.ts --execute`.
 - **Docs:** [bridge/DESIGN.md](bridge/DESIGN.md) · [bridge/SAUCERSWAP.md](bridge/SAUCERSWAP.md) · [docs/reference/HEDERA_DEPLOY.md](docs/reference/HEDERA_DEPLOY.md).
 
+## F2. PAI on a live network (mainnet): how the peg starts
+
+**You do not need to put in 1 USDC to start it.** A new CreditWell holds 0 USDC and 0 PAI exist; that is already 1:1. The peg is two lines of code ([`credit_well.sol`](bridge/drawbridge/src/credit_well.sol)): `deposit` takes USDC and mints `usdcIn × 1e12` PAI; `redeem` burns PAI and pays `paiIn ÷ 1e12` USDC. Nothing else mints except the bridge, which burns the same amount on the other chain. The well has no owner, no fee and no pause. Shown step by step in `test/logs/2026-12-05/pai-peg-fork.log` and on the site's PAI page.
+
+A first deposit of 1 USDC is still worth doing, as a test that the live deployment works. It is not a requirement, and it is yours to redeem.
+
+**Nothing below is deployed.** Each step is its own OK and its own signature.
+
+1. **Decide first (one-way):**
+   - **The USDC address.** It is written into the CreditWell at deployment and can never be changed. Use Circle's native USDC on Base, `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. **Check it yourself against Circle's own page** before signing; a wrong address makes a well that is worthless forever.
+   - **`RoyalT.CROWN`** (section F, item 1): still the `0x…dEaD` placeholder; pin it before any mainnet step.
+   - **Who deploys.** The addresses depend on the deployer through Create3d. If bankon.eth deploys, the mainnet addresses differ from the testnet ones.
+   - **Audit.** The bridge has in-house tests and attacks only. Real money behind the bridge is your call.
+2. **Write `bridge/drawbridge/config/mainnet.json`** (Claude; copied from `config/testnet.json`): Base 8453 with the USDC above, Hedera 295 with no well, the LayerZero mainnet endpoints and DVNs read from LayerZero's own deployment list, the lane limits, the lane delay.
+3. **Rehearse on forks** of Base and Hedera mainnet (Claude, no key): the whole deploy with `BRIDGE_CONFIG=config/mainnet.json`, then deposit, cross, cross back, redeem. The predicted addresses are recorded.
+4. **Deploy on Base** (you sign): `forge script script/DeployDrawbridge.s.sol` with `BRIDGE_CONFIG=config/mainnet.json`, from a Ledger or keystore. The script refuses if there is no code at the USDC address and checks the well's wiring after.
+5. **Deploy on Hedera** (you sign): the same script on chain 295. The HPAI adapter creates the hbarPAI token; that costs HBAR.
+6. **Open the lanes** (you sign, both chains): peers, enforced options, limits. A new lane waits out the lane delay before it carries anything.
+7. **Fill both moats** (you): ETH to the Troll on Base, HBAR to the Troll on Hedera, so the bridge can pay for confirmations.
+8. **Verify the source** on BaseScan, HashScan and Sourcify (Claude).
+9. **First deposit, as the test** (you sign, two transactions on Base): `USDC.approve(<CreditWell>, 1000000)`, then `CreditWell.deposit(1000000, <your address>)`. 1,000,000 units is 1 USDC. Then read: `USDC.balanceOf(<CreditWell>)` = 1000000 and `PAI.totalSupply()` = 1000000000000000000. That is 1:1.
+10. **Prove the way out:** `CreditWell.redeem(1000000000000000000, <your address>)` returns the 1 USDC and both figures go back to 0. Or cross it to Hedera and back first.
+11. **Point the site at mainnet** (Claude, then an upload OK): the addresses in the bridge page, the PAI page and `deployments/`.
+
+**What the peg does not protect against:** USDC itself (Circle can freeze an address; USDC can lose its own peg), and a fault in the bridge, which is the token's second minter. hbarPAI is redeemed only by crossing back to Base.
+
 ## G. Web uploads (OK each, Hostinger shared hosting)
 - **Upload `/markets/`** once A1 and A2 have filled `markets/config.json`. See [markets/README.md](markets/README.md#upload-checklist-operator-approves-each-upload-nothing-here-uploads-by-itself).
   ```sh
