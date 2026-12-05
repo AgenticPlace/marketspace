@@ -129,10 +129,55 @@ What each live call used:
 - **Hedera prices token-service calls in dollars** and converts to gas with a 20% surcharge (Hedera docs), so the
   1,090,006 figure does not move with the price of HBAR.
 
-## 4. Before mainnet
+## 4. The owner, and what the owner can give up
+
+Asked for by the operator on 2026-12-05: the production bridge has to be safe from its own owner, and the owner has to
+be able to give up anything that could compromise it. The change is on the branch `bridge-production`
+(`src/drawbridge.sol`, `test/Drawbridge.powers.t.sol`, 17 tests). **It is not deployed:** the live testnet bridge is the
+code on `main`, where the owner can only give up everything at once.
+
+What the owner can do, what it could do with it, and how it is given up:
+
+| Power | The harm it could do | Given up with |
+|---|---|---|
+| Add a lane (`proposeLane`) | Name a contract it controls as a peer and mint through it, up to the lane's limit, after the delay | `renounce(POWER_LANES)` |
+| Raise a limit (`setLimits`, `applyLimits`) | Widen how much a lane can mint per day | `renounce(POWER_LIMITS)`; limits can then only fall |
+| LayerZero settings (libraries, verifiers) | Name a verifier it controls and forge a message that mints. **The most dangerous power.** On the branch it can no longer be done at once: a settings call is proposed, waits the lane delay in public, and the guardian can drop it | `renounce(POWER_VERIFIERS)`; the settings then stay as they are |
+| Minimum delivery gas (`setEnforcedOptions`) | Set it too low, so deliveries fail until someone retries them. Nothing is taken | `renounce(POWER_OPTIONS)` |
+| Name the guardian (`setGuardian`) | Remove the guardian, and with it the brake | `renounce(POWER_GUARDIAN)` |
+| Everything | | `renounceOwnership()`: every power, and the delegate, in one call |
+
+- A power given up is gone for every later owner, and there is no way to take it back.
+- The brake stays whatever is given up: the owner or the guardian can still freeze a lane and lower its limits.
+- The owner now changes in two steps (`transferOwnership`, then `acceptOwnership` by the new owner), which closes
+  finding 3.
+- **Found while doing this:** LayerZero's own `setDelegate` is owner-only and cannot be overridden, so on the live
+  bridge the owner can name any address as delegate at any time, and a delegate changes the verifiers at once. The
+  branch no longer inherits LayerZero's contracts: it has no delegate and no function that could name one.
+- The branch imports nothing: LayerZero's, OpenZeppelin's and solmate's code is replaced by four short files under
+  `src/base/` (see [CYPHERPUNK4096.md](CYPHERPUNK4096.md)). All 100 tests pass on it.
+
+What the owner never could do, on either version: mint, move anyone's PAI or USDC, change a peer once a lane is
+active, take coin from the moat or the Treasury, or pause the well.
+
+**In what order to give powers up on mainnet:**
+1. Pin the LayerZero libraries and verifiers on every lane (`proposeConfig`, then `applyConfig` after the delay), then
+   decide whether to give up `POWER_VERIFIERS`: keeping it is what lets a verifier be replaced later, behind the delay. A lane left on LayerZero's
+   defaults keeps following them afterwards, and no one could then change that.
+2. Give up `POWER_GUARDIAN` once the guardian is the address that should hold the brake for good.
+3. Give up `POWER_LANES` and `POWER_LIMITS` when no more chains are to be added to that bridge. Until then the lane
+   delay is the protection: a new lane or a higher limit is public for at least a day before it can be used.
+4. Keep `POWER_OPTIONS` unless delivery costs are settled: if a chain's gas costs rise and the minimum cannot be
+   raised, every caller has to add the gas themselves.
+
+**One risk the locks do not remove:** a freeze is for good, and the owner or the guardian can freeze any lane. Where a
+chain has no well of its own, freezing its lane to Base leaves its PAI with no way to be redeemed. A well on each chain
+removes that; until then the guardian's key is as sensitive as the owner's.
+
+## 5. Before mainnet
 
 1. An independent audit.
 2. Findings 1 (done in the script) and 2 (verifiers and libraries).
-3. One new deployment that carries findings 3 and 4 and the two-slot crossing record.
+3. One new deployment from the branch `bridge-production` (the owner's powers and the two-step owner change are done there), which should also carry finding 4 and the two-slot crossing record.
 4. Hand the bridge to its owners: the governed account on Base, bankon.eth on Hedera.
 5. A watch on both moats, with a top-up when `gate()` reports fewer than a set number of return fares.
