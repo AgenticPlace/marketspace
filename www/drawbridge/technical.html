@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drawbridge technical reference · AgenticPlace</title>
+<title>DRAWBRIDGE technical reference · AgenticPlace</title>
 <meta name="generator" content="docs/review/build.py from bridge/drawbridge/TECHNICAL.md; edit the source, not this file">
 <link rel="stylesheet" href="../ap.css">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
@@ -18,8 +18,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../gfx/fav/apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AgenticPlace Marketspace">
-<meta property="og:title" content="Drawbridge technical reference · AgenticPlace">
+<meta property="og:site_name" content="DRAWBRIDGE">
+<meta property="og:title" content="DRAWBRIDGE technical reference · AgenticPlace">
 <meta property="og:description" content="Generated from bridge/drawbridge/TECHNICAL.md ; part of the documentation . Links to code open on GitHub.">
 <meta property="og:url" content="https://agenticplace.pythai.net/marketspace/drawbridge/technical.html">
 <meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
@@ -29,15 +29,15 @@
 <meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Drawbridge technical reference · AgenticPlace">
+<meta name="twitter:title" content="DRAWBRIDGE technical reference · AgenticPlace">
 <meta name="twitter:description" content="Generated from bridge/drawbridge/TECHNICAL.md ; part of the documentation . Links to code open on GitHub.">
 <meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
 <meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Drawbridge","item":"https://agenticplace.pythai.net/marketspace/drawbridge/"},{"@type":"ListItem","position":3,"name":"Drawbridge technical reference · AgenticPlace","item":"https://agenticplace.pythai.net/marketspace/drawbridge/technical.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Drawbridge","item":"https://agenticplace.pythai.net/marketspace/drawbridge/"},{"@type":"ListItem","position":3,"name":"DRAWBRIDGE technical reference · AgenticPlace","item":"https://agenticplace.pythai.net/marketspace/drawbridge/technical.html"}]}</script>
 <!-- /seo -->
 </head>
 <body>
-<script src="../ap-shell.js" data-root="../" data-page="bridge"></script>
+<script src="../ap-shell.js" data-root="../" data-page="bridge-tech"></script>
 <header class="top"><div class="wrap">
   <p class="crumb"><span><a href="index.html">Bridge</a> / <a href="faq.html">Bridge FAQ</a> / Technical reference</span></p>
   <h1>Drawbridge: full technical reference</h1>
@@ -175,6 +175,7 @@
 <p><strong>Token colours.</strong> A token's name is drawn in two colours: the chain's prefix in that chain's colour (base in Base blue <code>#0052FF</code>, hbar in Hedera's ultraviolet <code>#8259EF</code>, each lightened or darkened for contrast in the two themes), and PAI in the green of paper money. A small coin beside it has a green centre and a ring in the chain's colour. Only colours are used: no partner logo appears on the card (<code>docs/project/BRANDING.md</code>).</p>
 <p>The same colours are applied to token names in the text of every page (the landing, the FAQs, Diagnostics, OVERLORD, the docs book and the roadmap) by <code>www/ap-shell.js</code>, which wraps the names as the page is drawn and as it changes; code, form controls, buttons and drawings are left alone.</p>
 <p><strong>Open and closed.</strong> The client pages say <em>Bridge open</em> or <em>Bridge closed: reason</em>, with the contract's reason in words. They are the contract's <code>down</code> and <code>up</code> (<code>gate()</code>); the technical pages keep those names.</p>
+<p><strong>DRAWBRIDGE as its own product.</strong> The bridge's pages (the bridge, its FAQ and this reference) carry the DRAWBRIDGE name in the header and footer and a short menu of their own (Bridge, How it works, Technical, Status), with one link back, <em>by AgenticPlace</em>. The bridge page has its own backdrop (a water tone, clearly darker or lighter than the card) and the card has a wider frame at the sides (26 px) and a 2 px edge. <code>www/ap-shell.js</code> does this for any page whose <code>data-page</code> starts with <code>bridge</code>. On every page the footer is short and sits at the bottom of the window when the page is shorter than the window.</p>
 <p><strong>Alignment.</strong> Everything in the bridge column sits on one vertical line, 32 px in from the card's edge (12 px card padding + 20 px pane padding): the heading, the connection row, the labels and amounts, the status line, the cost list, and the links and sections under the card. Inner corners are concentric with the card's (28 px outside, 16 px inside). Each pane has the same three rows (label, amount with the token pill, one small line), and vertical steps are 4, 8 and 12 px.</p>
 <p><strong>The wallet's network.</strong> Once connected, the top of the card shows the address and a pill with the network the wallet is on. The pill is a menu: choosing Base Sepolia or Hedera testnet asks the wallet to switch (<code>wallet_switchEthereumChain</code>, then <code>wallet_addEthereumChain</code> if the wallet does not know the chain) and sets the send side to it. Choosing a send chain in the pane asks the wallet to follow. When the wallet is on any other network than the send side, the pill turns amber, a line says which network it is on, and both that line's button and the main button read "Switch wallet to …"; nothing can be sent until they match. A declined switch is reported in the card. Checked in <code>test/logs/2026-12-05/drawbridge-network-pill.log</code>.</p>
 <p><strong>The amount field</strong> takes digits and one decimal point. A typed letter is refused; pasted text is reduced to its digits (a comma becomes the point).</p>

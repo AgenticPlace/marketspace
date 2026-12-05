@@ -76,7 +76,7 @@ def block(rel: str, doc: str) -> tuple[str, str]:
         ld.append({"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE, "description": desc})
         ld.append({"@context": "https://schema.org", "@type": "Organization", "name": "AgenticPlace", "url": "https://agenticplace.pythai.net/", "logo": SITE + "gfx/fav/icon-512.png", "sameAs": ["https://github.com/AgenticPlace/marketspace"]})
     elif rel == "drawbridge/index.html":
-        ld.append({"@context": "https://schema.org", "@type": "WebApplication", "name": "Drawbridge", "url": url, "description": desc, "applicationCategory": "FinanceApplication",
+        ld.append({"@context": "https://schema.org", "@type": "WebApplication", "name": "DRAWBRIDGE", "alternateName": "Drawbridge", "url": url, "description": desc, "applicationCategory": "FinanceApplication",
                    "operatingSystem": "Any (a web browser with a wallet)", "browserRequirements": "Requires JavaScript and an EVM wallet", "isAccessibleForFree": True,
                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": SITE + IMAGE, "publisher": {"@type": "Organization", "name": "AgenticPlace", "url": "https://agenticplace.pythai.net/"}})
     if rel in ("faq.html", "drawbridge/faq.html"):
@@ -95,7 +95,7 @@ def block(rel: str, doc: str) -> tuple[str, str]:
         f'<link rel="apple-touch-icon" sizes="180x180" href="{up}gfx/fav/apple-touch-icon.png">',
         f'<link rel="manifest" href="{up}site.webmanifest">',
         '<meta property="og:type" content="website">',
-        f'<meta property="og:site_name" content="{esc(NAME)}">',
+        f'<meta property="og:site_name" content="{esc("DRAWBRIDGE" if rel.startswith("drawbridge/") else NAME)}">',
         f'<meta property="og:title" content="{esc(title)}">',
         f'<meta property="og:description" content="{esc(desc)}">',
         f'<meta property="og:url" content="{esc(url)}">',
@@ -146,7 +146,7 @@ def main() -> int:
         "# /robots.txt needs the Sitemap line below for it to take effect.\n"
         f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
     open(os.path.join(WWW, "site.webmanifest"), "w", encoding="utf-8").write(json.dumps({
-        "name": "Drawbridge · AgenticPlace", "short_name": "Drawbridge", "description": DESCRIPTIONS["drawbridge/index.html"],
+        "name": "DRAWBRIDGE", "short_name": "DRAWBRIDGE", "description": DESCRIPTIONS["drawbridge/index.html"],
         "start_url": "drawbridge/index.html", "scope": "./", "display": "standalone", "background_color": "#0f1722", "theme_color": "#0f1722",
         "categories": ["finance", "utilities"],
         "icons": [{"src": "gfx/fav/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},

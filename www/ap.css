@@ -401,3 +401,25 @@ body .apl>button:not(.on){font-size:1.02rem;letter-spacing:.1em;padding:.5rem .9
 .swapcard #track li{align-items:flex-start;gap:8px;margin:6px 0}
 .swapcard #track li .ico{flex:none;width:18px;text-align:center;line-height:inherit}
 .swapcard #track li>div,.swapcard #track li>span:not(.ico){min-width:0;flex:1 1 auto}
+
+/* ---- DRAWBRIDGE as its own product: wordmark, its own water behind the card, a wider frame ---- */
+.brand.wordmark{font:800 1.08rem/1 var(--sans);letter-spacing:.2em}
+.nav.ops a.by{font-size:.84rem;color:var(--mute)}
+:root{--water:#070c13;--water-2:#0c1622;--card:#1c2b45}
+@media (prefers-color-scheme:light){:root{--water:#c9d8e0;--water-2:#dfe8ec;--card:#ffffff}}
+html[data-page="bridge"] body{background:linear-gradient(180deg,var(--water-2) 0,var(--water) 60%) fixed var(--water)}
+html[data-page="bridge"] .shell{background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(8px)}
+html[data-page="bridge"] .foot{border-top-color:color-mix(in srgb,var(--edge) 60%,transparent)}
+.bridge.solo{--cp:14px;--cx:26px;--edge-x:calc(var(--cx) + var(--pp) + 1.5px);grid-template-columns:minmax(0,600px);margin-top:1.6rem}
+.swapcard{max-width:600px;padding:var(--cp) var(--cx);border-width:2px;box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 2px 4px rgba(10,25,40,.18),0 26px 50px -18px rgba(10,25,40,.5)}
+.bridge.solo .bridge-head{padding:0 var(--edge-x);margin:0 0 18px}
+.bridge.solo .bridge-head h1{padding:0;margin:0;font:800 1.9rem/1.1 var(--sans);letter-spacing:.22em}
+.bridge.solo .bridge-head p{margin:.35rem 0 0;color:var(--mute);font-size:.98rem}
+html[data-page="bridge"] .bridge.solo>details{border-top-color:color-mix(in srgb,var(--edge) 55%,transparent)}
+/* ---- the footer: at the bottom of the window on short pages, and shorter ---- */
+body{min-height:100vh;display:flex;flex-direction:column}
+body>.foot{margin-top:auto;padding:.85rem 1.25rem 1rem;font-size:.84rem}
+body>main,body>.wrap{width:100%}
+main{margin-bottom:1.5rem}
+.bridge.solo #swap>p{padding:0 var(--edge-x);margin:.4rem 0}
+.gate-state{display:block}.gate-state b{margin-right:.35rem}

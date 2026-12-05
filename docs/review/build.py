@@ -527,7 +527,7 @@ def build_technical(site: Site) -> None:
 </div></header>
 """
     wide = '<div class="wrap layout"><nav class="toc" aria-label="Sections">' + section_nav(toc, (2,)) + '</nav><main class="doc full">\n' + strip_h1(body) + "\n</main></div>"
-    (WWW / out).write_text(page(out, "bridge", "Drawbridge technical reference · AgenticPlace", wide, head, generator=TECHNICAL))
+    (WWW / out).write_text(page(out, "bridge-tech", "DRAWBRIDGE technical reference · AgenticPlace", wide, head, generator=TECHNICAL))
 
 
 def build_todo(md: str) -> int:
