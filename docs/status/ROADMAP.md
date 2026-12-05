@@ -42,7 +42,7 @@ Updated 2026-12-05 13:30 UTC. Every on-chain claim is re-checked live in [TESTNE
 | `/markets/` and `www/` | 🟡 current in the repo, not uploaded | `markets/README.md` upload checklist | 🔒 upload (3.4) |
 | Submission (README, video, form) | 🟡 README current; [SUBMISSION.md](../project/SUBMISSION.md) drafted; video not recorded | README | Phase 4 |
 
-**Not independently checked.** The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. Re-run on the merged `main` on 2026-12-05: the ten bridge suites (100 tests) and the three Uniswap hook suites (66 tests) all pass. The new contracts tests pass too (Create3d 20, ERC-6551 registry 11, RoyalT 21).
+**Not independently checked.** The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. Reviewed since, by reading the diff: the signer, the swap, transfer and bridge policy code and `agent/policy.json`. Every change there tightens a check or is a comment; none loosens one. The rest is still unreviewed. Re-run on the merged `main` on 2026-12-05: the ten bridge suites (100 tests) and the three Uniswap hook suites (66 tests) all pass. The new contracts tests pass too (Create3d 20, ERC-6551 registry 11, RoyalT 21).
 
 ## Blocked on you (OP)
 All of it, with commands and links, in [operator_todo.md](../../operator_todo.md). In order of urgency:
