@@ -1,0 +1,6 @@
+# Served from the site's folder. Crawlers read robots.txt only at the host's root, so the host's own
+# /robots.txt needs the Sitemap line below for it to take effect.
+User-agent: *
+Allow: /
+
+Sitemap: https://agenticplace.pythai.net/marketspace/sitemap.xml

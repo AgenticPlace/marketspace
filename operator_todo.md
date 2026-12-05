@@ -206,6 +206,7 @@ ens/scripts/agentens.sh verify
   - **To go live:**
     1. **pick the host for login333.** It runs on the agent server, or on its own as `npx tsx src/login-server.ts`; set `LOGIN333_DOMAIN` and `LOGIN333_SECRET`;
     2. **OK an upload** of `www/` to `public_html/marketspace/`, and **not** to the site root, where the live `/register` is a different page;
+       - after the upload, add `Sitemap: https://agenticplace.pythai.net/marketspace/sitemap.xml` to the host's own `/robots.txt` (crawlers read robots.txt only at the root), and check a shared link with a card preview tool. If the site is served anywhere else, change `SITE` in `docs/review/seo.py` and rebuild;
     3. on the pages, set `<meta name="login333">` to the host from step 1.
 - **Then OK each real transaction in turn:**
   1. ✅ fund K, 0.05 ETH from agent-8004 (done);

@@ -628,6 +628,8 @@ def main() -> int:
         faq_p.write_text(faq[: faq.index(a) + len(a)] + stats_html(s) + faq[faq.index(b):])
         print(f"book: {n} chapters + contents in www/docs/ ({len(site.assets)} images); roadmap.html: {s['done']} done, {s['open']} open, "
               f"{s['ok']} open needing OK; drawbridge/technical.html; overlord/todo.json: {todo} items; faq.html stats refreshed")
+        import seo  # docs/review/seo.py: search and sharing tags, sitemap.xml, robots.txt, site.webmanifest
+        seo.main()
     errs = check(site)
     for e in errs:
         print("CHECK", e, file=sys.stderr)

@@ -147,6 +147,8 @@ Since 2026-12-04 the site is split by audience, with one header, footer and styl
 
 **The amount field** takes digits and one decimal point. A typed letter is refused; pasted text is reduced to its digits (a comma becomes the point).
 
+**Search and sharing.** Every page carries a generated block of search and sharing tags, and the site has a sitemap, a web manifest and the DeltaVerse $ icon; see `www/drawbridge/README.md` and `docs/review/seo.py`.
+
 **Sign in is separate.** The header's *Sign in* button is login333 and is optional here; the card's *Connect wallet* is all a crossing needs. A login333 server whose own domain is a loopback host answers pages on any loopback port and writes that page's host into the message (`agent/src/login333.ts`, tested in `agent/test/login333.test.ts`); a server on a public domain answers only its listed origins. If the server does not answer, the button says so in words.
 
 **Connecting.** The card connects a wallet directly (EIP-6963 discovery, `window.ethereum` as the fallback, `eth_requestAccounts`); it needs no server and no sign-in, so any client with a wallet can use the bridge. It shows *Connected*, the address and whether the wallet is on the source network, and follows `accountsChanged` and `chainChanged`. A login333 session from the header is used when there is one.
