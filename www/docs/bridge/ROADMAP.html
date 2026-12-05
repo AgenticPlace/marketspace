@@ -44,12 +44,10 @@
 <ul>
 <li><strong>On testnet:</strong> the second deployment is live on Base Sepolia and Hedera testnet at the same addresses (<a href="drawbridge/deployments/README.html">deployments</a>). The Treasury is reconciled to the unit on both chains. The first deployment is wound down. The owner is agent-8004 and the guardian is bankon.eth. Its source is on the branch <code>testnet</code>.
 </li>
-<li><strong>For production:</strong> the contracts on <code>main</code> are the next deployment and are not deployed. They import nothing, every harmful owner power can be given up for good, the bridge has no LayerZero delegate, and LayerZero settings change only behind a public delay. 100 tests passed before the merge into <code>main</code>; they have not been re-run since.
+<li><strong>For production:</strong> the contracts on <code>main</code> are the next deployment and are not deployed. They import nothing, every harmful owner power can be given up for good, the bridge has no LayerZero delegate, and LayerZero settings change only behind a public delay. All ten suites (100 tests) pass on <code>main</code> (2026-12-05).
 </li></ul>
 <h2 id="before-the-hackathon-deadline">Before the hackathon deadline</h2>
 <ul>
-<li>Re-run the ten bridge suites on <code>main</code>, one file at a time.
-</li>
 <li>The pages in a browser against the second deployment's addresses.
 </li></ul>
 <h2 id="before-a-live-network">Before a live network</h2>

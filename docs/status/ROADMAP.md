@@ -32,17 +32,17 @@ Updated 2026-12-05 13:30 UTC. Every on-chain claim is re-checked live in [TESTNE
 | Agent runtime (x402 + HCS) | ✅ 136 tests (133 pass, 3 need a live network), earn and spend tested end to end | `agent/test/earn-spend-e2e.test.ts` | 🔒 host it publicly (2.1) |
 | ERC-8004 registration | ✅ agentId 222 on Hedera testnet | `erc8004-register-send.log` | nothing |
 | Bridge on testnet (second deployment, 2026-12-05) | ✅ live on Base Sepolia and Hedera testnet at the same addresses; Treasury reconciled to the unit; first deployment wound down. Owner: agent-8004, guardian bankon.eth | [deployments](../../bridge/drawbridge/deployments/README.md), [AUDIT.md](../../bridge/drawbridge/AUDIT.md) | 🔒 hand it to its owners when the operator says |
-| Bridge for production (`main`) | 🟡 built, not deployed: no imported code, owner powers that can be given up, no LayerZero delegate, settings behind the delay. 100 tests passed before the merge | [CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md) | after the hackathon: per-lane cap, a well per chain, pinned verifiers, then deploy (🔒, funding) |
+| Bridge for production (`main`) | 🟡 built, not deployed: no imported code, owner powers that can be given up, no LayerZero delegate, settings behind the delay. 100 tests pass on `main` | [CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md) | after the hackathon: per-lane cap, a well per chain, pinned verifiers, then deploy (🔒, funding) |
 | hbarPAI | ✅ live: HTS token 0.0.11740529 | testnet.json | nothing |
 | SaucerSwap pool + treasury rule | ✅ pool 0.0.11740619; the floor rule has swapped twice | ledger lines 2 and 3; [TRACK_HEDERA_DEFI.md](../project/TRACK_HEDERA_DEFI.md) | the pool is ours and tiny: a demonstration, not a market |
 | ENS (ENSv2 Sepolia) | ✅ agent-8004.agenticplace.eth live with 11 records. Built and rehearsed on forks, not sent: a second agent (spawn and prune), minting as a service, the bankon.eth move to ENSv2 | `ens/PLAN.md` section 8; `ens/test/` 28 offline, forks 34 and 26 | 🔒 the spawn and prune demo on Sepolia; decide bankon.eth (see below) |
-| Uniswap v4 hook | 🟡 tested and fork-rehearsed, not deployed; new lookup and router tests added, not yet re-run on `main` | [TRACK_UNISWAP.md](../project/TRACK_UNISWAP.md) | decide the hook chain (3.2); 🔒 deploy |
+| Uniswap v4 hook | 🟡 tested and fork-rehearsed, not deployed; 66 tests pass on `main` (hook 24, lookups 28, router 14) | [TRACK_UNISWAP.md](../project/TRACK_UNISWAP.md) | decide the hook chain (3.2); 🔒 deploy |
 | swapPAI (Uniswap v3 route) | ✅ live on Base Sepolia `0x8869…4797` | testnet.json | nothing |
 | Governed account (Bloxchain) | 🟡 scripts updated for the redeployed bridge; the handoff must be repeated for it | `bloxchain/README.md` | 🔒 bankon.eth's steps |
 | `/markets/` and `www/` | 🟡 current in the repo, not uploaded | `markets/README.md` upload checklist | 🔒 upload (3.4) |
-| Submission (README, video, form) | 🟡 README current; no `SUBMISSION.md` yet; video not recorded | README | Phase 4 |
+| Submission (README, video, form) | 🟡 README current; [SUBMISSION.md](../project/SUBMISSION.md) drafted; video not recorded | README | Phase 4 |
 
-**Not independently checked.** The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. The Uniswap, contracts and bridge Foundry suites have not been re-run on the merged `main`.
+**Not independently checked.** The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. Re-run on the merged `main` on 2026-12-05: the ten bridge suites (100 tests) and the three Uniswap hook suites (66 tests) all pass. The new contracts tests have not been run.
 
 ## Blocked on you (OP)
 All of it, with commands and links, in [operator_todo.md](../../operator_todo.md). In order of urgency:
@@ -58,8 +58,8 @@ All of it, with commands and links, in [operator_todo.md](../../operator_todo.md
 Done earlier: testnet HBAR, the ERC-8004 registration, the iNFT mint, Sepolia ETH, Base Sepolia ETH and USDC.
 
 ## Next up (Claude, no approval needed)
-1. `docs/project/SUBMISSION.md`: every field of the ETHGlobal form drafted from the repository, and a shot list for the video that matches what works today.
-2. Re-run the Uniswap, contracts and bridge suites on `main`; fix what fails.
+1. ~~The submission package~~ done: [SUBMISSION.md](../project/SUBMISSION.md).
+2. Run the new contracts tests on `main`; fix what fails.
 3. The unfinished 2026-12-05 work: the roadmap broken into subcomponents (`ROADMAP_TASKS.md`), the test index, the track pages for ENS and Bloxchain, and the second-pass review.
 4. After each operator step: record it in `testnet/proof.json`, fill the values it unlocks, update the docs.
 

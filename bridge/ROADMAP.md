@@ -12,11 +12,10 @@ Written 2026-12-05 (UTC). The project roadmap is [docs/status/ROADMAP.md](../doc
   `testnet`.
 - **For production:** the contracts on `main` are the next deployment and are not deployed. They import nothing, every
   harmful owner power can be given up for good, the bridge has no LayerZero delegate, and LayerZero settings change only
-  behind a public delay. 100 tests passed before the merge into `main`; they have not been re-run since.
+  behind a public delay. All ten suites (100 tests) pass on `main` (2026-12-05).
 
 ## Before the hackathon deadline
 
-- Re-run the ten bridge suites on `main`, one file at a time.
 - The pages in a browser against the second deployment's addresses.
 
 ## Before a live network

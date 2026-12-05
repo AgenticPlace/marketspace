@@ -86,17 +86,17 @@
 <tr><td>Agent runtime (x402 + HCS)</td><td>✅ 136 tests (133 pass, 3 need a live network), earn and spend tested end to end</td><td><code>agent/test/earn-spend-e2e.test.ts</code></td><td><span class="lock" title="needs your explicit OK">🔒</span> host it publicly (2.1)</td></tr>
 <tr><td>ERC-8004 registration</td><td>✅ agentId 222 on Hedera testnet</td><td><code>erc8004-register-send.log</code></td><td>nothing</td></tr>
 <tr><td>Bridge on testnet (second deployment, 2026-12-05)</td><td>✅ live on Base Sepolia and Hedera testnet at the same addresses; Treasury reconciled to the unit; first deployment wound down. Owner: agent-8004, guardian bankon.eth</td><td><a href="docs/bridge/drawbridge/deployments/README.html">deployments</a>, <a href="docs/bridge/drawbridge/AUDIT.html">AUDIT.md</a></td><td><span class="lock" title="needs your explicit OK">🔒</span> hand it to its owners when the operator says</td></tr>
-<tr><td>Bridge for production (<code>main</code>)</td><td>🟡 built, not deployed: no imported code, owner powers that can be given up, no LayerZero delegate, settings behind the delay. 100 tests passed before the merge</td><td><a href="docs/bridge/drawbridge/CYPHERPUNK4096.html">CYPHERPUNK4096.md</a></td><td>after the hackathon: per-lane cap, a well per chain, pinned verifiers, then deploy (<span class="lock" title="needs your explicit OK">🔒</span>, funding)</td></tr>
+<tr><td>Bridge for production (<code>main</code>)</td><td>🟡 built, not deployed: no imported code, owner powers that can be given up, no LayerZero delegate, settings behind the delay. 100 tests pass on <code>main</code></td><td><a href="docs/bridge/drawbridge/CYPHERPUNK4096.html">CYPHERPUNK4096.md</a></td><td>after the hackathon: per-lane cap, a well per chain, pinned verifiers, then deploy (<span class="lock" title="needs your explicit OK">🔒</span>, funding)</td></tr>
 <tr><td>hbarPAI</td><td>✅ live: HTS token 0.0.11740529</td><td>testnet.json</td><td>nothing</td></tr>
 <tr><td>SaucerSwap pool + treasury rule</td><td>✅ pool 0.0.11740619; the floor rule has swapped twice</td><td>ledger lines 2 and 3; <a href="docs/docs/project/TRACK_HEDERA_DEFI.html">TRACK_HEDERA_DEFI.md</a></td><td>the pool is ours and tiny: a demonstration, not a market</td></tr>
 <tr><td>ENS (ENSv2 Sepolia)</td><td>✅ agent-8004.agenticplace.eth live with 11 records. Built and rehearsed on forks, not sent: a second agent (spawn and prune), minting as a service, the bankon.eth move to ENSv2</td><td><code>ens/PLAN.md</code> section 8; <code>ens/test/</code> 28 offline, forks 34 and 26</td><td><span class="lock" title="needs your explicit OK">🔒</span> the spawn and prune demo on Sepolia; decide bankon.eth (see below)</td></tr>
-<tr><td>Uniswap v4 hook</td><td>🟡 tested and fork-rehearsed, not deployed; new lookup and router tests added, not yet re-run on <code>main</code></td><td><a href="docs/docs/project/TRACK_UNISWAP.html">TRACK_UNISWAP.md</a></td><td>decide the hook chain (3.2); <span class="lock" title="needs your explicit OK">🔒</span> deploy</td></tr>
+<tr><td>Uniswap v4 hook</td><td>🟡 tested and fork-rehearsed, not deployed; 66 tests pass on <code>main</code> (hook 24, lookups 28, router 14)</td><td><a href="docs/docs/project/TRACK_UNISWAP.html">TRACK_UNISWAP.md</a></td><td>decide the hook chain (3.2); <span class="lock" title="needs your explicit OK">🔒</span> deploy</td></tr>
 <tr><td>swapPAI (Uniswap v3 route)</td><td>✅ live on Base Sepolia <code>0x8869…4797</code></td><td>testnet.json</td><td>nothing</td></tr>
 <tr><td>Governed account (Bloxchain)</td><td>🟡 scripts updated for the redeployed bridge; the handoff must be repeated for it</td><td><code>bloxchain/README.md</code></td><td><span class="lock" title="needs your explicit OK">🔒</span> bankon.eth's steps</td></tr>
 <tr><td><code>/markets/</code> and <code>www/</code></td><td>🟡 current in the repo, not uploaded</td><td><code>markets/README.md</code> upload checklist</td><td><span class="lock" title="needs your explicit OK">🔒</span> upload (3.4)</td></tr>
-<tr><td>Submission (README, video, form)</td><td>🟡 README current; no <code>SUBMISSION.md</code> yet; video not recorded</td><td>README</td><td>Phase 4</td></tr>
+<tr><td>Submission (README, video, form)</td><td>🟡 README current; <a href="docs/docs/project/SUBMISSION.html">SUBMISSION.md</a> drafted; video not recorded</td><td>README</td><td>Phase 4</td></tr>
 </tbody></table></div>
-<p><strong>Not independently checked.</strong> The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. The Uniswap, contracts and bridge Foundry suites have not been re-run on the merged <code>main</code>.</p>
+<p><strong>Not independently checked.</strong> The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. Re-run on the merged <code>main</code> on 2026-12-05: the ten bridge suites (100 tests) and the three Uniswap hook suites (66 tests) all pass. The new contracts tests have not been run.</p>
 <h2 id="blocked-on-you-op">Blocked on you (OP)</h2>
 <p>All of it, with commands and links, in <a href="docs/operator_todo.html">operator_todo.md</a>. In order of urgency:</p>
 <ol>
@@ -120,9 +120,9 @@
 <p>Done earlier: testnet HBAR, the ERC-8004 registration, the iNFT mint, Sepolia ETH, Base Sepolia ETH and USDC.</p>
 <h2 id="next-up-claude-no-approval-needed">Next up (Claude, no approval needed)</h2>
 <ol>
-<li><code>docs/project/SUBMISSION.md</code>: every field of the ETHGlobal form drafted from the repository, and a shot list for the video that matches what works today.
+<li><del>The submission package</del> done: <a href="docs/docs/project/SUBMISSION.html">SUBMISSION.md</a>.
 </li>
-<li>Re-run the Uniswap, contracts and bridge suites on <code>main</code>; fix what fails.
+<li>Run the new contracts tests on <code>main</code>; fix what fails.
 </li>
 <li>The unfinished 2026-12-05 work: the roadmap broken into subcomponents (<code>ROADMAP_TASKS.md</code>), the test index, the track pages for ENS and Bloxchain, and the second-pass review.
 </li>
