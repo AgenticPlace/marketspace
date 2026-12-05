@@ -324,3 +324,15 @@ body .apl .r{border-color:var(--acc);color:var(--acc);background:transparent}
 .netask .mini{font-weight:650;white-space:nowrap}
 .costbox{border:1.5px solid var(--edge)}
 .netask{margin-bottom:.35rem}
+
+/* ---- token colours: the chain's prefix in the chain's colour, PAI in the green of paper money ---- */
+:root{--c-base:#5b8dff;--c-hbar:#a68bff;--c-pai:#85bb65;--c-usdc:#6aa5ee}
+@media (prefers-color-scheme:light){:root{--c-base:#0052ff;--c-hbar:#6b3fe0;--c-pai:#2e6b3e;--c-usdc:#2775ca}}
+.tk{display:inline-flex;align-items:center;white-space:nowrap;font-weight:650}
+.tk .pai{color:var(--c-pai)}
+.tk-base .pre{color:var(--c-base)}.tk-hbar .pre{color:var(--c-hbar)}.tk-g .pre{color:var(--mute)}.tk-usdc .pre{color:var(--ink)}
+.tk .coin{width:1.15em;height:1.15em;border-radius:50%;margin-right:.4em;flex:none;background:var(--c-pai);box-shadow:inset 0 0 0 .2em var(--ring,var(--c-pai)),inset 0 0 0 .26em rgba(255,255,255,.55)}
+.tk-base .coin{--ring:var(--c-base)}
+.tk-hbar .coin{--ring:var(--c-hbar);background:var(--c-pai)}
+.tk-usdc .coin{background:var(--c-usdc);--ring:var(--c-usdc)}
+.swapcard .asset{padding-left:.55rem}

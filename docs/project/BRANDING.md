@@ -20,5 +20,7 @@ Taken from each sponsor's own guide. Use them only to refer to that sponsor, nev
 | ENS | ENS Blue `#0080BC` · Light Blue `#CEE1E8` · Dark Blue `#011A25` · White `#F6F6F6` |
 | Uniswap | Pink `#FC72FF` · Accessible Pink `#F50DB4` |
 
+**Where they are used.** On the Drawbridge card a token's chain prefix takes its chain's colour, to say which chain the token is on: *hbar* in Hedera's ultraviolet, *base* in Base blue (`#0052FF`; Base is not a sponsor, and this value was not checked against Base's own brand guide), and *PAI* in the green of paper money. Colours only, no logos.
+
 ## Statement
 Hedera, ENS and Uniswap are trademarks of their respective owners. AgenticPlace Marketspace is an independent ETHGlobal Agentic Markets 2026 entry and is not affiliated with, sponsored by or endorsed by any of them. Names appear here only to describe which technology the project uses.

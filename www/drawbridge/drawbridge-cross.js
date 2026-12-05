@@ -106,6 +106,12 @@ function el(tag, attrs = {}, ...kids) {
   for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) n.append(k instanceof Node ? k : String(k));
   return n;
 }
+// a token's name in its colours: the chain's prefix in the chain's colour, PAI in money green, with a coin beside it
+function tk(name, coin = true) {
+  const m = /^(base|hbar|g)?PAI$/.exec(name), chain = m ? (m[1] || 'pai') : name.toLowerCase();
+  return el('span', { class: `tk tk-${chain}` }, coin ? el('span', { class: 'coin', 'aria-hidden': 'true' }) : null,
+    m ? [m[1] ? el('span', { class: 'pre' }, m[1]) : null, el('span', { class: 'pai' }, 'PAI')] : el('span', { class: 'pre' }, name));
+}
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const link = (path, text) => el('a', { href: `${SRC.explorer}${path}`, target: '_blank', rel: 'noopener', class: 'mono' }, text);
 const txLink = (h) => link(`${SRC.txPath}${h}`, short(h)), addrLink = (a) => link(`${SRC.addrPath}${a}`, short(a));
@@ -724,7 +730,7 @@ function costBox(q, amt, dest) { // what this crossing costs, part by part, befo
   const gasCost = (pre.reduce((a, k) => a + GAS_TYPICAL[k], 0n) + q.gas) * q.gasPrice, total = gasCost + q.lzFee + q.tollExpected;
   const row = (k, v, cls) => [el('dt', { class: cls || '' }, k), el('dd', { class: cls || '' }, v)];
   return el('div', { class: 'costbox' }, el('dl', { class: 'kv' },
-    row('You send', `${usd(amt)} ${SRC.usdc ? 'USDC' : SRC.asset}`), row('Recipient gets', `${usd(amt)} ${dest ? dest.asset : 'PAI'}`),
+    row('You send', [`${usd(amt)} `, SRC.usdc ? 'USDC' : tk(SRC.asset, false)]), row('Recipient gets', [`${usd(amt)} `, tk(dest ? dest.asset : 'PAI', false)]),
     row(`Network gas (${pre.length + 1} transaction${pre.length ? 's' : ''})`, `≈ ${natShort(gasCost)}`), row('LayerZero delivery', natShort(q.lzFee)), row('Bridge toll', `≈ ${natShort(q.tollExpected)}`),
     row('Total cost', `≈ ${natShort(total)}`, 'total')),
     el('div', { class: 'muted small' }, `Paid in ${SRC.native} on ${SRC.name}, on top of the amount. Your wallet shows ≈ ${natShort(q.value)} on the last step; the unused part is refunded in the same transaction.`));
@@ -773,20 +779,20 @@ function drawSwap() {
   const box = $('swap'); if (!box) return;
   const hed = SRC.key === 'hedera';
   const lanesOpen = SRC.dests.filter((d) => S.lanes[d.eid]?.active && !S.lanes[d.eid]?.frozen);
-  const bal = S.me ? (hed ? `${pai(S.paiBal)} hbarPAI` : `${usd(S.usdcBal)} USDC · ${pai(S.paiBal)} basePAI`) : '—';
+  const bal = S.me ? (hed ? [`${pai(S.paiBal)} `, tk('hbarPAI', false)] : [`${usd(S.usdcBal)} USDC · ${pai(S.paiBal)} `, tk('basePAI', false)]) : '—';
   box.replaceChildren(el('div', { class: 'swapcard' },
     el('div', { id: 'conn', class: 'conn', role: 'status' }),
     el('div', { class: 'pane send' },
       el('div', { class: 'lbl' }, 'You send'),
       el('div', { class: 'row' }, el('input', { id: 'xamt', class: 'amt', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', 'aria-label': 'Amount to send', pattern: '[0-9]*[.]?[0-9]*', on: { beforeinput: (e) => { if (e.data && e.data.length === 1 && /[^0-9.,]/.test(e.data)) e.preventDefault(); }, input: (e) => { numbersOnly(e.target); clearMsg(); drawSwapFoot(); requote(); } } }),
-        el('span', { class: 'asset' }, el('b', {}, hed ? 'hbarPAI' : 'USDC'),
+        el('span', { class: 'asset' }, el('b', {}, tk(hed ? 'hbarPAI' : 'USDC')),
           el('select', { class: 'chain', 'aria-label': 'Send from', on: { change: (e) => switchSource(e.target.value) } }, Object.values(SOURCES).map((x) => el('option', { value: x.key, selected: x.key === SRC.key }, x.name))))),
-      el('div', { class: 'sub' }, `Balance: ${bal}`, S.me ? el('button', { class: 'link', on: { click: () => { $('xamt').value = hed ? pai(S.paiBal) : usd(S.usdcBal + S.paiBal / SCALE); drawSwapFoot(); requote(); } } }, 'Max') : null)),
+      el('div', { class: 'sub' }, el('span', {}, 'Balance: ', bal), S.me ? el('button', { class: 'link', on: { click: () => { $('xamt').value = hed ? pai(S.paiBal) : usd(S.usdcBal + S.paiBal / SCALE); drawSwapFoot(); requote(); } } }, 'Max') : null)),
     el('button', { class: 'flip', title: 'Swap direction', 'aria-label': 'Swap direction', on: { click: flip } }, '↓'),
     el('div', { class: 'pane get' },
       el('div', { class: 'lbl' }, 'You receive'),
       el('div', { class: 'row' }, el('span', { id: 'xrecv', class: 'amt recv' }, '0'),
-        el('span', { class: 'asset' }, el('b', {}, hed ? 'basePAI' : 'hbarPAI'),
+        el('span', { class: 'asset' }, el('b', {}, tk(hed ? 'basePAI' : 'hbarPAI')),
           lanesOpen.length ? el('select', { id: 'xdest', class: 'chain', 'aria-label': 'Receive on', on: { change: () => { checkRecv(); drawSwapFoot(); requote(); } } }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, d.name)))
             : el('span', { class: 'muted' }, S.live ? 'no open lane' : 'not deployed'))),
       recvRow(lanesOpen.find((d) => String(d.eid) === S.form.xdest) || lanesOpen[0])),
