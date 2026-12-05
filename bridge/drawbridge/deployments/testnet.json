@@ -235,6 +235,28 @@
      "basescan": "https://sepolia.basescan.org/address/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
      "sourceLine": "src/drawbridge.sol:29",
      "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol#L29"
+    },
+    "Treasury": {
+     "address": "0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5",
+     "source": "src/treasury.sol",
+     "deployTx": "0x981d7baea8d865792b14d374cf8ad659318cff2de5b39c84ced8ad1c431dbea2",
+     "block": 67611653,
+     "constructorArgs": "0x00000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d169",
+     "explorer": "https://base-sepolia.blockscout.com/address/0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5?tab=contract",
+     "sourcify": "https://repo.sourcify.dev/84532/0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5",
+     "verified": "match (runtime + creation): Sourcify v2, 2026-12-05",
+     "salt": "keccak256(\"agenticplace/drawbridge/treasury/v1\")"
+    },
+    "swapPAI": {
+     "address": "0x38885F729880F5485B9325B4d5eb05e7Fe326fB3",
+     "source": "src/swap_pai.sol",
+     "deployTx": "0xacb2512cbefa6c28960980d8082fc33fe3446e93ae90c1651ac4eeb4b1306cb1",
+     "block": 67611738,
+     "constructorArgs": "CreditWell, SwapRouter02 0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4, WETH 0x4200000000000000000000000000000000000006, Treasury",
+     "explorer": "https://base-sepolia.blockscout.com/address/0x38885F729880F5485B9325B4d5eb05e7Fe326fB3?tab=contract",
+     "sourcify": "https://repo.sourcify.dev/84532/0x38885F729880F5485B9325B4d5eb05e7Fe326fB3",
+     "verified": "match (runtime + creation): Sourcify v2, 2026-12-05",
+     "salt": "keccak256(\"agenticplace/drawbridge/swappai/v1\")"
     }
    },
    "transactions": [

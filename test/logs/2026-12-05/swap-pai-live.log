@@ -1,0 +1,33 @@
+# swap-pai-live.log · 2026-12-05 UTC · Base Sepolia, LIVE: the Treasury and swapPAI deployed from agent-8004 through Create3d, then one test each way
+# operator's OK: "deploy" (2026-12-05). Signed from the vault keystore; no key on a command line.
+
+## Treasury 0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5 (constructor: bankon.eth)
+blockNumber          67611653
+gasUsed              288292
+status               1 (success)
+transactionHash      0x981d7baea8d865792b14d374cf8ad659318cff2de5b39c84ced8ad1c431dbea2
+
+## swapPAI 0x38885F729880F5485B9325B4d5eb05e7Fe326fB3 (constructor: CreditWell, SwapRouter02, WETH, the Treasury)
+blockNumber          67611738
+gasUsed              1288549
+status               1 (success)
+transactionHash      0xacb2512cbefa6c28960980d8082fc33fe3446e93ae90c1651ac4eeb4b1306cb1
+
+## the test, raw units (USDC 6 decimals, PAI and ETH 18)
+  [start] well USDC 2000000 · PAI supply 2000000000000000000 · my PAI 2000000000000000000 · my ETH 384471035187094472 · Treasury 0 wei · swapPAI holds 0 wei
+1. approve 1 PAI to swapPAI
+    gasUsed              45937
+    status               1 (success)
+    transactionHash      0x8a110fdcb949909dbb9a896bab411e3e415e328fd0d898204bd919c8b6b1a723
+2. redeemAs 1 PAI -> ETH: quote 277479464406809 wei through the 100 pool, least accepted 276092067084774, 0.00001 ETH sent for the phi fee
+    gasUsed              251757
+    status               1 (success)
+    transactionHash      0xcf3581d3e9402887ba486ace45d236e0edd74fe6b660b1f41e1c89b54347a091
+  [after redeem as ETH] well USDC 1000000 · PAI supply 1000000000000000000 · my PAI 1000000000000000000 · my ETH 384746621106818997 · Treasury 254730310736 wei · swapPAI holds 0 wei
+3. payWith 0.0005 ETH -> PAI: quote 2008252 USDC units through the 3000 pool, least accepted 1998210000000000000 PAI units, 0.00001 ETH more for the phi fee
+    gasUsed              229870
+    status               1 (success)
+    transactionHash      0x948ef75fc56b009b94ba0693c59a8ba9321b489accb7bc3dfecbd8b84bc35c29
+  [after pay with ETH] well USDC 3008252 · PAI supply 3008252000000000000 · my PAI 3008252000000000000 · my ETH 384244974274179786 · Treasury 522337922955 wei · swapPAI holds 0 wei
+
+## source verified on Sourcify (v2 API): Treasury match (runtime and creation); swapPAI match (runtime and creation)
