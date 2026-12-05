@@ -25,9 +25,12 @@
     put('k-base', base.err ? 'no answer' : fmt(base.v, 18));
     put('k-usdc', usdc.err ? 'no answer' : fmt(usdc.v, 6));
     put('k-hbar', hbar.err ? 'no answer' : fmt(hbar.v, 6));
-    if (base.err || usdc.err || hbar.err) { put('k-back', 'not checked'); put('k-back-l', 'a chain did not answer just now'); return; }
+    if (base.err || usdc.err || hbar.err) { put('k-price', 'not measured'); put('k-back', 'not checked'); put('k-back-l', 'a chain did not answer just now'); return; }
     // everything in PAI's 18 decimals: USDC and hbarPAI have 6
     var held = usdc.v * 10n ** 12n, out = base.v + hbar.v * 10n ** 12n;
+    // the measured value of 1 PAI: USDC held ÷ PAI in existence, to 6 places (BigInt, no rounding up)
+    var per = out === 0n ? null : held * 1000000n / out, perText = per === null ? '1.000000' : (per / 1000000n) + '.' + String(per % 1000000n).padStart(6, '0');
+    put('k-price', perText + ' USDC'); put('k-price-l', out === 0n ? 'behind each PAI (none exists yet; the rate is fixed in the code)' : 'behind each PAI right now: USDC held ÷ PAI in existence');
     if (held === out) { put('k-back', '1 : 1'); put('k-back-l', 'USDC held equals PAI on both chains'); }
     else if (held > out) { put('k-back', '1 : 1'); put('k-back-l', fmt(held - out, 18) + ' PAI is crossing right now (USDC held covers it)'); }
     else { put('k-back', 'short'); put('k-back-l', 'PAI exceeds USDC held by ' + fmt(out - held, 18) + ': this should never happen'); $('k-back').className = 'bad'; }

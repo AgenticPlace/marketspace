@@ -50,9 +50,10 @@
   <div><b id="k-base">…</b><span>basePAI in existence (Base Sepolia)</span></div>
   <div><b id="k-hbar">…</b><span>hbarPAI in existence (Hedera testnet)</span></div>
   <div><b id="k-usdc">…</b><span>USDC held by the CreditWell</span></div>
+  <div><b id="k-price">…</b><span id="k-price-l">behind each PAI</span></div>
   <div><b id="k-back">…</b><span id="k-back-l">backing check</span></div>
 </div>
-<p class="muted small" id="live-note">These four figures are read from the chains when you open the page. PAI that is mid-crossing is burned on one side and not yet minted on the other, so for a few minutes the USDC can exceed the PAI you can see.</p>
+<p class="muted small" id="live-note">These five figures are read from the chains when you open the page. PAI that is mid-crossing is burned on one side and not yet minted on the other, so for a few minutes the USDC can exceed the PAI you can see.</p>
 </section>
 
 <section class="card wide" id="peg"><h2>How the peg is made and kept</h2>
@@ -66,6 +67,13 @@
 <p class="muted small">The factor 1e12 is only decimals: USDC counts in millionths (6 decimals), PAI in 18. One whole USDC is 1,000,000 units; one whole PAI is 1,000,000,000,000,000,000 units; 1,000,000 × 1e12 is exactly that.</p>
 <p><b>Why it stays 1:1.</b> PAI comes into being only when USDC enters the well, and USDC leaves the well only when PAI is burned. So the USDC in the well always equals all PAI in existence. Crossing the bridge burns PAI on one chain and mints the same amount on the other, so the total does not change. Nothing else can mint: the token has no owner and its two minters (the well and the bridge) are fixed when it is deployed. The well has no owner, no fee and no pause, so no one can take the USDC out except by burning PAI.</p>
 <p><b>If PAI ever traded away from 1 USDC</b>, anyone could close the gap for a profit: below 1, buy PAI and redeem it for 1 USDC; above 1, deposit 1 USDC and sell the PAI. That is the only "maintenance" there is.</p>
+<h3>How the value of 1 PAI is measured</h3>
+<p>Not from a market and not from a price feed. Two things can be read from the chains, and both are on this page:</p>
+<ul>
+<li><b>The rate</b> is a constant in the CreditWell's code: 1 PAI redeems for 1 USDC. It cannot move, so there is nothing to feed in.</li>
+<li><b>The backing</b> is a measurement: USDC held by the well ÷ all PAI in existence on every chain. The figure at the top of this page is that division, done when you open it. It reads 1.000000 as long as the rule holds; it can read slightly above 1 for a few minutes while PAI is crossing.</li>
+</ul>
+<p>A <b>market price</b> exists only where PAI trades in a pool. There is no PAI/USDC pool today. If one opens, its price can drift a little from 1, and the well pulls it back, because anyone can redeem or deposit at exactly 1. A price oracle such as Pyth is not needed for PAI itself; it has no PAI feed, and the well does not ask for one.</p>
 <h3>Shown step by step</h3>
 <p class="muted small">A copy of Base Sepolia on 2026-12-05, raw units. Full record: <a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-05/pai-peg-fork.log" target="_blank" rel="noopener">pai-peg-fork.log</a>. The four figures at the top of this page are the same check, live.</p>
 <div style="overflow-x:auto"><table class="data">
