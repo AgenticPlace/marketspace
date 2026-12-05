@@ -1,7 +1,10 @@
-// overlord-fork.ts: every action on www/overlord/ rehearsed on an anvil fork of Base Sepolia. New work, 2026-12-04.
+// overlord-fork.ts: every action on www/overlord/ rehearsed on an anvil fork of Base Sepolia.
 // Each call is built from the same ABI the page uses (www/hitl-abi.json and the Drawbridge signatures in
 // www/overlord/overlord.js), dry-run with eth_call from the right and the wrong wallet, then sent by impersonation.
 // No key is used. Run by test/run/overlord-fork.sh (RPC_URL must be a local fork).
+// The fork must be taken after the account whitelists DRAW (base-handoff.ts batches w1..), because a whitelist change
+// needs the account owner's signature and cannot be impersonated. The two plain transactions that may still be
+// missing are made here on the fork: the Drawbridge handed to the account, and one governed request by agent-8004.
 import { readFileSync } from 'node:fs';
 import { createPublicClient, createTestClient, createWalletClient, http, parseAbi, encodeFunctionData, keccak256, toHex, parseUnits, hexToString, BaseError, ContractFunctionRevertedError, type Hex, type Address } from 'viem';
 import { baseSepolia } from 'viem/chains';
@@ -20,7 +23,10 @@ const DRAW_ABI = parseAbi([
   'function gate(uint32) view returns (bool down, bytes32 reason, uint256 canSend, uint256 returnFares)',
   'function freezeLane(uint32 eid)', 'function lowerLimits(uint32 eid, uint128 outLimit, uint128 inLimit)',
 ]);
-const OWNERSHIP_TRANSFER = keccak256(toHex('OWNERSHIP_TRANSFER'));
+const REQUEST_ABI = parseAbi(['function executeWithTimeLock(address target, uint256 value, bytes4 functionSelector, bytes params, uint256 gasLimit, bytes32 operationType) returns (uint256 txId)']);
+const LOWER_LIMITS = '0x2d86127d', OG = 40428;
+const OWNERSHIP_TRANSFER = keccak256(toHex('OWNERSHIP_TRANSFER')), DRAWBRIDGE_OWNER = keccak256(toHex('DRAWBRIDGE_OWNER'));
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const pub = createPublicClient({ chain: baseSepolia, transport: http(RPC) });
 const test = createTestClient({ chain: baseSepolia, mode: 'anvil', transport: http(RPC) });
 let pass = 0, fail = 0;
@@ -43,16 +49,31 @@ const refused = async (from: Address, address: Address, abi: any, fn: string, ar
   const r = await act(from, address, abi, fn, args); ok(!r.ok && expect.test(r.why || ''), `${what}: refused in the dry run (${r.why})`);
 };
 const rd = (functionName: string, args: any[] = [], account?: Address) => pub.readContract({ address: ACCOUNT, abi: ABI, functionName, args, account }) as Promise<any>;
-const dr = (functionName: string, args: any[] = []) => pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName, args }) as Promise<any>;
+const dr = (functionName: string, args: any[] = []) => pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName, args } as any) as Promise<any>;
 const pending = async () => (await rd('getPendingTransactions', [], BANKON)) as bigint[];
 
 console.log(`fork ${RPC} · block ${await pub.getBlockNumber()} · account owner ${await rd('owner')} · pending ${await pending()}`);
 ok((await rd('owner')).toLowerCase() === AGENT.toLowerCase(), 'start: the account is owned by agent-8004');
 let anon = false; try { await rd('getPendingTransactions'); } catch { anon = true; }
 ok(anon, 'pending requests cannot be read anonymously; the page reads them from the recovery address');
-const first = (await pending())[0];
-ok(first !== undefined, `a governed request is pending (txId ${first})`);
-const t = await rd('getTransaction', [first], BANKON);
+
+// ── what the fork must already hold, and the two plain transactions made here if they are missing ──────────────
+const listed = ((await rd('getFunctionWhitelistTargets', [LOWER_LIMITS], BANKON)) as Address[]).some((x) => same(x, DRAW));
+if (!listed) { console.log(`STOP  the account does not whitelist the Drawbridge ${DRAW} yet: run base-handoff.ts batches w1.. first (bloxchain/DESIGN.md, "Base Sepolia")`); process.exit(1); }
+if (!same(await dr('owner'), ACCOUNT)) {
+  const h = await act(await dr('owner'), DRAW, parseAbi(['function transferOwnership(address)']), 'transferOwnership', [ACCOUNT]);
+  ok(h.ok && same(await dr('owner'), ACCOUNT), 'on the fork: the Drawbridge handed to the governed account by its owner (handoff step 5)');
+}
+const onBridge = async () => (await Promise.all((await pending()).map((id) => rd('getTransaction', [id], BANKON)))).find((x: any) => same(x.params.target, DRAW) && x.params.executionSelector === LOWER_LIMITS);
+if (!(await onBridge())) {
+  const lower = encodeFunctionData({ abi: DRAW_ABI, functionName: 'lowerLimits', args: [OG, 0n, 0n] });
+  const q = await act(AGENT, ACCOUNT, REQUEST_ABI, 'executeWithTimeLock', [DRAW, 0n, LOWER_LIMITS, ('0x' + lower.slice(10)) as Hex, 0n, DRAWBRIDGE_OWNER]);
+  ok(q.ok, `on the fork: agent-8004 requests lowerLimits(0G, 0, 0) on the Drawbridge through the account${q.why ? ' (' + q.why + ')' : ''}`);
+}
+const t = await onBridge();
+const first: bigint = t?.txId;
+ok(first !== undefined, `a governed request on the Drawbridge is pending (txId ${first})`);
+if (first === undefined) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); }
 console.log(`      request ${first}: selector ${t.params.executionSelector} on ${t.params.target}, releases ${new Date(Number(t.releaseTime) * 1000).toISOString()}`);
 
 // ── approve / cancel a governed request ─────────────────────────────────────────────────────────
@@ -84,10 +105,10 @@ const ha = await act(BANKON, ACCOUNT, ABI, 'transferOwnershipDelayedApproval', [
 ok(ha.ok && (await rd('owner')).toLowerCase() === BANKON.toLowerCase(), 'after 24 h: handover approved, bankon.eth owns the account');
 
 // ── the new owner approves the governed request; it executes on the bridge ──────────────────────
-const before = await dr('outLimits', [40428]);
+const before = await dr('outLimits', [OG]);
 await refused(AGENT, ACCOUNT, ABI, 'approveTimeLockExecution', [first], /NoPermission/, 'approve from agent-8004, no longer the owner');
 const ap = await act(BANKON, ACCOUNT, ABI, 'approveTimeLockExecution', [first]);
-const lim = await dr('outLimits', [40428]);
+const lim = await dr('outLimits', [OG]);
 ok(ap.ok && lim[0] === 0n && !(await pending()).includes(first), `request ${first} approved by bankon.eth and executed: 0G lane limit ${before[0]} -> ${lim[0]}`);
 
 // ── the guardian brake on the Hedera lane ───────────────────────────────────────────────────────
@@ -103,7 +124,7 @@ await refused(STRANGER, DRAW, DRAW_ABI, 'freezeLane', [E], /DB\/not-brake/, 'fre
 const fz = await act(BANKON, DRAW, DRAW_ABI, 'freezeLane', [E]);
 const lane = await dr('lanes', [E]), gate = await dr('gate', [E]);
 ok(fz.ok && lane[3] === true && gate[0] === false, `lane frozen by the guardian: gate ${hexToString(gate[1], { size: 32 })}`);
-await refused(BANKON, DRAW, DRAW_ABI, 'freezeLane', [40428], /DB\/not-active/, 'freeze the 0G lane, which was proposed but never active');
+await refused(BANKON, DRAW, DRAW_ABI, 'freezeLane', [OG], /DB\/not-active/, 'freeze the 0G lane, which was proposed but never active');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

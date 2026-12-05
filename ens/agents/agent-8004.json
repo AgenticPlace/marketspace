@@ -4,7 +4,7 @@
   "$label": "Must equal $AGENT. Plain lowercase ASCII [a-z0-9-] (already ENSIP-15 normalized).",
   "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
   "signer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
-  "$signer": "Gets per-key setter roles (grantSetterRoles) on this agent's own resolver, so the agent can update its own endpoints and context. Also salts the resolver address: keccak256(abi.encode(keccak256(\"AgentResolver\"), signer, resolverSaltVersion)) (a separate domain from the parent's \"OwnedResolver\", 2026-12-03).",
+  "$signer": "Gets per-key setter roles (grantSetterRoles) on this agent's own resolver, so the agent can update its own endpoints and context. Also salts the address of a resolver that is not deployed yet: keccak256(abi.encode(keccak256(\"AgentResolver\"), signer, resolverSaltVersion, namehash(name))), a separate domain from the parent's \"OwnedResolver\". A resolver that exists is found through the registry's pointer.",
   "tokenRoleBitmap": "0x0",
   "$tokenRoleBitmap": "Roles given to the owner on the subname token. 0 = managed: the operator keeps control through its root roles on the UserRegistry. RegistryRolesLib: ROLE_RENEW 1<<16, ROLE_SET_SUBREGISTRY 1<<20, ROLE_SET_RESOLVER 1<<24, ROLE_CAN_TRANSFER_ADMIN (1<<28)<<128.",
   "contextFile": "agent-8004.context.md",

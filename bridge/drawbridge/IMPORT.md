@@ -1,7 +1,7 @@
 # Import record: DrawbridgeV2 (pre-existing)
 
 - **Origin:** `~/DeltaVerse`, `contracts-evm/drawbridge`, at commit **`a26e000`** (2026-07-18). The later commit `a9f58ed`, which touched that path, only added `index.html` files.
-- **Method:** `git archive a26e000` of 21 named files, so the bytes are exact. `PROVENANCE.sha256` lists every file's hash at import. `IMPORT.md`, `.gitignore` and `PROVENANCE.sha256` are the only files added.
+- **Method:** `git archive a26e000` of 20 named files, so the bytes are exact. `PROVENANCE.sha256` lists every file's hash at import (its 21st line is the list's own entry, which cannot match itself). `IMPORT.md`, `.gitignore` and `PROVENANCE.sha256` are the only files added.
 - **Left out:** the CDP stack (vat, abacus, four_bucks_oracle, collateral_factory), spring, toll_dial, canonical `pai.sol` (Arc), and their tests. The bridge doesn't import them.
 
 ## State at import, tested 2026-12-03

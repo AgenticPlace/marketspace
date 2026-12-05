@@ -9,6 +9,7 @@
   },
   "scripts": {
     "server": "tsx src/server.ts",
+    "books": "tsx src/tools/books.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

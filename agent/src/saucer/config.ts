@@ -24,5 +24,5 @@ export const SAUCER_TESTNET = {
     },
 } as const;
 
-export const HPAI_DECIMALS = 6;
+export const HBARPAI_DECIMALS = 6;
 export const longZeroAddress = longZero;

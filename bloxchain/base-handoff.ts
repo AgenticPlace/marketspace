@@ -1,17 +1,24 @@
 /**
- * base-handoff.ts: bloxchain/DESIGN.md "Base Sepolia" steps 3-5, the governed account 0x2B18…cBa2 taking ownership of Drawbridge.
- * New work, 2026-12-04 (operator: "go ahead ... use the tokens"). Adapted from live-step4.ts / live-step5.ts (Sepolia) for
- * Base Sepolia and the Drawbridge's seven owner functions. This script holds NO key: it builds data and checks it; agent-8004
- * signs the EIP-712 typed data with keycreator/with-password.sh ... cast wallet sign --data; relayer K submits.
+ * base-handoff.ts: bloxchain/DESIGN.md "Base Sepolia", the governed account 0x2B18…cBa2 taking ownership of the Drawbridge.
+ * This script holds NO key: it builds data and checks it; agent-8004 signs the EIP-712 typed data with
+ * keycreator/with-password.sh ... cast wallet sign --data; relayer K submits.
  *
- *   npx tsx base-handoff.ts plan                     → the batches and their actions (no network writes)
- *   npx tsx base-handoff.ts prepare <batch> <dir>    → <dir>/unsigned.json + <dir>/typed.json for batch g1, g2, r1, r2, ...
+ *   npx tsx base-handoff.ts plan                     → the batches and their actions (no network access)
+ *   npx tsx base-handoff.ts prepare <batch> <dir>    → <dir>/unsigned.json + <dir>/typed.json for one batch
  *   npx tsx base-handoff.ts submit  <batch> <dir>    → checks <dir>/sig.txt recovers agent-8004; eth_call + estimate from K; <dir>/calldata.txt
  *   npx tsx base-handoff.ts verify  <hash>           → every inner outcome COMPLETED
- *   npx tsx base-handoff.ts state                    → registered functions, whitelist, AGENT_ROLE, Drawbridge owner/delegate
- *   RPC_URL=<fork> npx tsx base-handoff.ts drill     → FORK ONLY (refuses a non-local RPC): after the batches and step 5 on the fork,
- *        agent-8004 requests a timelocked lowerLimits through the account; approval before 24 h and approval by the agent must
+ *   npx tsx base-handoff.ts state                    → whitelist per function, AGENT_ROLE, Drawbridge owner/delegate, and what is left to do
+ *   RPC_URL=<fork> npx tsx base-handoff.ts drill     → FORK ONLY (refuses a non-local RPC): after the batches, step 5 on the fork,
+ *        then agent-8004 requests a timelocked lowerLimits through the account; approval before 24 h and approval by the agent must
  *        fail; after 24 h the owner approves and the Drawbridge's limit changes. Plain txs are impersonated.
+ *
+ * Batches:
+ *   g1.. r1..  a new account: register the seven owner functions, whitelist DRAW for each, create AGENT_ROLE and grant the roles.
+ *   w1..       an account that already has the functions and roles (they are keyed by selector, not by bridge address):
+ *              whitelist DRAW for each of the seven functions. This is what a redeployed bridge needs.
+ *   x1..       remove PREVIOUS_DRAW, the bridge this account owned before, from the seven whitelists.
+ * `prepare` reads the account and refuses a batch that does not fit its state, because a refused inner action is recorded as
+ * FAILED after the gas is spent.
  *
  * Gas: Base caps a transaction at 16,777,216 gas (EIP-7825). Sepolia's 9-action role batch used 16.67M, so the actions are
  * split into batches of at most MAX_ACTIONS; `submit` refuses an estimate above 15.5M.
@@ -20,7 +27,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createPublicClient, createWalletClient, http, getAddress, encodeFunctionData, decodeFunctionResult, recoverTypedDataAddress, keccak256, toHex, parseAbi, type Address, type Hex, type PublicClient } from 'viem';
 import { baseSepolia } from 'viem/chains';
 import {
-  GuardController, MetaTransactionSigner, guardConfigBatchExecutionParams, encodeRegisterFunction, encodeAddTargetToWhitelist,
+  GuardController, MetaTransactionSigner, guardConfigBatchExecutionParams, encodeRegisterFunction, encodeAddTargetToWhitelist, encodeRemoveTargetFromWhitelist,
   roleConfigBatchExecutionParams, encodeCreateRole, encodeAddWallet, encodeAddFunctionToRole,
   GuardConfigActionType, RoleConfigActionType, GUARD_CONTROLLER_OPERATION_TYPES, GUARD_CONTROLLER_FUNCTION_SELECTORS,
   RUNTIME_RBAC_OPERATION_TYPES, RUNTIME_RBAC_FUNCTION_SELECTORS, TxAction, TxStatus,
@@ -31,7 +38,8 @@ const ACCT: Address = '0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2';
 const AGENT: Address = '0x80040C8C06B886654bCc48fFf648514b7A2dC9F0';
 const K: Address = '0xB10cB75dF2287a56a2811F7fDB196e7860463F80';
 const BANKON: Address = '0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169';
-const DRAW: Address = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa';
+const DRAW: Address = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa'; // the Drawbridge on Base Sepolia (bridge/drawbridge/deployments/testnet.json)
+const PREVIOUS_DRAW: Address = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39'; // the first deployment (deployments/testnet-v1.json), still owned by the account
 const ENDPOINT: Address = '0x6EDCE65403992e310A62460808c4b910D972f10f';
 const OPNAME = 'DRAWBRIDGE_OWNER', OPTYPE = keccak256(toHex(OPNAME));
 const FNS: [string, Hex][] = [ // the seven owner functions (bridge/drawbridge/TECHNICAL.md §13), checked with cast sig
@@ -65,6 +73,10 @@ const guardActions = () => [
     data: encodeRegisterFunction(pub, ACCT, sig, OPNAME, [TxAction.EXECUTE_TIME_DELAY_REQUEST, TxAction.EXECUTE_TIME_DELAY_APPROVE, TxAction.EXECUTE_TIME_DELAY_CANCEL, TxAction.SIGN_META_APPROVE, TxAction.EXECUTE_META_APPROVE]) })),
   ...FNS.map(([sig, sel]) => ({ label: `whitelist Drawbridge for ${sig}`, actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(pub, ACCT, sel, DRAW) })),
 ];
+const whitelistActions = () => FNS.map(([sig, sel]) => ({ label: `whitelist Drawbridge ${DRAW} for ${sig}`, sel, target: DRAW, want: false,
+  actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(pub, ACCT, sel, DRAW) }));
+const unlistActions = () => FNS.map(([sig, sel]) => ({ label: `remove the previous bridge ${PREVIOUS_DRAW} from ${sig}`, sel, target: PREVIOUS_DRAW, want: true,
+  actionType: GuardConfigActionType.REMOVE_TARGET_FROM_WHITELIST, data: encodeRemoveTargetFromWhitelist(pub, ACCT, sel, PREVIOUS_DRAW) }));
 const grant = (label: string, role: Hex, functionSelector: Hex, grantedActionsBitmap: number) =>
   ({ label, actionType: RoleConfigActionType.ADD_FUNCTION_TO_ROLE, data: encodeAddFunctionToRole(pub, ACCT, role, { functionSelector, grantedActionsBitmap, handlerForSelectors: [functionSelector] }) });
 const roleActions = () => [
@@ -80,6 +92,8 @@ function batches() {
   const out: Record<string, { kind: 'guard' | 'role'; actions: ReturnType<typeof guardActions> }> = {};
   chunk(guardActions(), MAX_ACTIONS).forEach((a, i) => (out[`g${i + 1}`] = { kind: 'guard', actions: a }));
   chunk(roleActions(), MAX_ACTIONS).forEach((a, i) => (out[`r${i + 1}`] = { kind: 'role', actions: a as any }));
+  chunk(whitelistActions(), MAX_ACTIONS).forEach((a, i) => (out[`w${i + 1}`] = { kind: 'guard', actions: a }));
+  chunk(unlistActions(), MAX_ACTIONS).forEach((a, i) => (out[`x${i + 1}`] = { kind: 'guard', actions: a }));
   return out;
 }
 async function unsignedFor(name: string) {
@@ -93,19 +107,35 @@ async function unsignedFor(name: string) {
   const mtp = await gc.createMetaTxParams(ACCT, SEL.roleMeta, TxAction.SIGN_META_REQUEST_AND_APPROVE as any, await metaTxDeadlineFor(pub, 3600n), 0n, AGENT);
   return { b, mtp, u: await gc.generateUnsignedMetaTransactionForNew(AGENT, ACCT, 0n, 0n, RUNTIME_RBAC_OPERATION_TYPES.ROLE_CONFIG_BATCH as Hex, SEL.roleExec, params, mtp) };
 }
-const DRAW_ABI = parseAbi(['function owner() view returns (address)', 'function outLimits(uint32) view returns (uint128 limit, uint128 used, uint64 at, uint64 window)',
-  'function lowerLimits(uint32,uint128,uint128)', 'function transferOwnership(address)', 'function inLimits(uint32) view returns (uint128 limit, uint128 used, uint64 at, uint64 window)']);
+const DRAW_ABI = parseAbi(['function owner() view returns (address)', 'function outLimits(uint32) view returns (uint128 limit, uint64 window, uint128 used, uint64 at)',
+  'function lowerLimits(uint32,uint128,uint128)', 'function transferOwnership(address)', 'function inLimits(uint32) view returns (uint128 limit, uint64 window, uint128 used, uint64 at)']);
 const EP_ABI = parseAbi(['function delegates(address) view returns (address)']);
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+// the whitelist of each owner function, in FNS order; a function that is not registered reads as an empty list
+const whitelists = () => Promise.all(FNS.map(([, s]) => gc.getFunctionWhitelistTargets(s).catch(() => [] as Address[])));
+// A batch fits the account when none of its actions would be refused: a function is registered once, a target is
+// added once, and only a listed target can be removed.
+async function assertFits(name: string) {
+  const wl = await whitelists(), listed = (sel: Hex, t: Address) => wl[FNS.findIndex(([, s]) => s === sel)].some((x) => same(x, t));
+  if (/^[gr]\d+$/.test(name)) {
+    if (wl.some((l) => l.length > 0)) throw new Error(`${name} is for a new account, and this account already has the owner functions registered: use the w batches to whitelist ${DRAW}`);
+    return;
+  }
+  for (const x of (batches()[name]?.actions ?? []) as ReturnType<typeof whitelistActions>) {
+    if (listed(x.sel, x.target) !== x.want) throw new Error(`${name}: "${x.label}" would be refused, ${x.target} is ${x.want ? 'not on' : 'already on'} that whitelist`);
+  }
+}
 
 const [cmd, a1, a2] = process.argv.slice(2);
 if (cmd === 'plan') {
   for (const [n, b] of Object.entries(batches())) { console.log(`${n} (${b.kind}, ${b.actions.length} actions)`); for (const x of b.actions) console.log(`   ${x.label}`); }
 } else if (cmd === 'prepare') {
   if ((await gc.owner()) !== AGENT) throw new Error('account owner is not agent-8004: these batches are not for this state');
+  await assertFits(a1);
   const { b, mtp, u } = await unsignedFor(a1);
   writeFileSync(`${a2}/unsigned.json`, JSON.stringify({ batch: a1, kind: b.kind, u }, big));
   writeFileSync(`${a2}/typed.json`, JSON.stringify(buildMetaTxTypedData(u, ACCT, baseSepolia.id), (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
-  console.log(`prepared ${a1} (${b.kind}, ${b.actions.length} actions): signer ${AGENT}, nonce ${mtp.nonce}, deadline ${new Date(Number(mtp.deadline) * 1000).toISOString()}, message ${u.message}`);
+  console.log(`prepared ${a1} (${b.kind}, ${b.actions.length} actions): signer ${AGENT}, nonce ${u.params.nonce}, deadline ${new Date(Number(mtp.deadline) * 1000).toISOString()}, message ${u.message}`);
 } else if (cmd === 'submit') {
   const { kind, u } = JSON.parse(readFileSync(`${a2}/unsigned.json`, 'utf8'), unbig) as { kind: string; u: MetaTransaction };
   const sig = readFileSync(`${a2}/sig.txt`, 'utf8').trim() as Hex;
@@ -125,20 +155,35 @@ if (cmd === 'plan') {
   const ok = rec.status === 'success' && outs.length > 0 && outs.every((o) => o.status === TxStatus.COMPLETED);
   console.log(ok ? 'OK' : 'NOT OK'); process.exit(ok ? 0 : 1);
 } else if (cmd === 'state') {
-  const wl = await Promise.all(FNS.map(([, s]) => gc.getFunctionWhitelistTargets(s).catch(() => [] as Address[])));
+  const wl = await whitelists();
   const agentRole = await pub.readContract({ address: ACCT, abi: ABIS.BasicAccount as any, functionName: 'hasRole', args: [ROLE.AGENT, AGENT], account: AGENT }).catch(() => false);
   console.log(`account owner ${await gc.owner()}; recovery ${await gc.getRecovery()}; AGENT_ROLE(agent-8004) ${agentRole}`);
   FNS.forEach(([sig], i) => console.log(`  whitelist ${sig.padEnd(44)} [${wl[i].join(', ')}]`));
-  console.log(`Drawbridge owner ${await pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName: 'owner' })}; endpoint delegate ${await pub.readContract({ address: ENDPOINT, abi: EP_ABI, functionName: 'delegates', args: [DRAW] })}`);
+  const acctOwner = await gc.owner(), drawOwner = await pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName: 'owner' });
+  console.log(`Drawbridge ${DRAW} owner ${drawOwner}; endpoint delegate ${await pub.readContract({ address: ENDPOINT, abi: EP_ABI, functionName: 'delegates', args: [DRAW] })}`);
+  const missing = FNS.filter((_, i) => !wl[i].some((x) => same(x, DRAW))).length, stale = FNS.filter((_, i) => wl[i].some((x) => same(x, PREVIOUS_DRAW))).length;
+  const todo: string[] = [];
+  if (wl.every((l) => l.length === 0)) todo.push('batches g1.. and r1..: register the owner functions and grant the roles');
+  else if (missing) todo.push(`batches w1..: whitelist the Drawbridge for ${missing} of ${FNS.length} functions${same(acctOwner, AGENT) ? '' : ' (the account owner signs them, and that is no longer agent-8004)'}`);
+  if (!same(drawOwner, ACCT)) todo.push(`Drawbridge.transferOwnership(${ACCT}) by ${drawOwner}${missing ? ', after the whitelist' : ''}`);
+  if (stale) todo.push(`optional, batches x1..: remove the previous bridge ${PREVIOUS_DRAW} from ${stale} whitelists`);
+  if (!same(acctOwner, BANKON)) todo.push('bankon.eth transferOwnershipRequest() on the account, then the approval (steps 6 and 7)');
+  console.log(todo.length ? `left to do:\n${todo.map((t, i) => `  ${i + 1}. ${t}`).join('\n')}` : 'nothing left: the account owns the Drawbridge and bankon.eth owns the account');
 } else if (cmd === 'drill') {
   if (!/^http:\/\/127\.0\.0\.1:\d+/.test(RPC)) throw new Error('drill is fork-only: RPC_URL must be http://127.0.0.1:<port>');
   const rpc = (m: string, p: unknown[]) => pub.request({ method: m as any, params: p as any });
   const send = async (from: Address, to: Address, data: Hex) => { await rpc('anvil_impersonateAccount', [from]); const w = createWalletClient({ chain: baseSepolia, transport: http(RPC) }); const h = await w.sendTransaction({ account: from, to, data, gas: 3_000_000n, chain: baseSepolia } as any); return pub.waitForTransactionReceipt({ hash: h }); };
   const inner = (rec: any) => readInnerOutcomes(rec, { address: ACCT, abi: ALL_ERROR_ABI as any });
   let pass = 0, fail = 0; const check = (name: string, ok: boolean, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`); ok ? pass++ : fail++; };
+  const wl = await whitelists();
+  check('the account whitelists the Drawbridge for all seven owner functions', wl.every((l) => l.some((x) => same(x, DRAW))), wl.map((l) => l.length).join(','));
   // step 5 on the fork: agent-8004 transfers the Drawbridge to the account
-  let rec = await send(AGENT, DRAW, encodeFunctionData({ abi: DRAW_ABI, functionName: 'transferOwnership', args: [ACCT] }));
-  check('step 5: Drawbridge.transferOwnership(account) by agent-8004', rec.status === 'success');
+  let rec: Awaited<ReturnType<typeof send>>;
+  if (same(await pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName: 'owner' }), ACCT)) console.log('      step 5 is already done on this chain: the account owns the Drawbridge');
+  else {
+    rec = await send(AGENT, DRAW, encodeFunctionData({ abi: DRAW_ABI, functionName: 'transferOwnership', args: [ACCT] }));
+    check('step 5: Drawbridge.transferOwnership(account) by agent-8004', rec.status === 'success');
+  }
   check('owner() = the account', getAddress(await pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName: 'owner' })) === ACCT);
   check('EndpointV2.delegates(bridge) = the account', getAddress(await pub.readContract({ address: ENDPOINT, abi: EP_ABI, functionName: 'delegates', args: [DRAW] })) === ACCT);
   // agent-8004 can no longer call the bridge directly
@@ -193,4 +238,7 @@ if (cmd === 'plan') {
   const lim1 = await pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName: 'outLimits', args: [HED] });
   check(`the Drawbridge applied it: Hedera out limit ${lim0[0]} → ${lim1[0]}`, lim1[0] === 900n * 10n ** 18n);
   console.log(`drill: ${pass} pass, ${fail} fail`); process.exit(fail ? 1 : 0);
+} else {
+  console.error('usage: npx tsx base-handoff.ts plan | prepare <batch> <dir> | submit <batch> <dir> | verify <txhash> | state | drill');
+  process.exitCode = 2;
 }

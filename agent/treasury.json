@@ -1,0 +1,17 @@
+{
+  "_comment": "The agent's priced treasury decision (src/treasury.ts, run with src/tools/treasury.ts). Tinybars (1 HBAR = 100000000); hbarPAI units (1 hbarPAI = 1000000); costs in basis points of fair value, network fees included. Testnet values, chosen for a demonstration pool that holds about 2 hbarPAI. floor and critical match market.json pricing (prices rise under the floor; discretionary spending pauses under critical). The signer's caps (policy.json defi) apply on top.",
+  "floorTinybar": "2000000000",
+  "targetTinybar": "4000000000",
+  "criticalTinybar": "500000000",
+  "minSwapUnits": "100000",
+  "reserveUnits": "0",
+  "calmCostBps": 500,
+  "urgentCostBps": 4000,
+  "opportunityPremiumBps": 200,
+  "bindBps": 100,
+  "spotProbeUnits": "1000",
+  "fees": {
+    "_comment": "Network fees of one swap, estimated before deciding: the HTS allowance (a fixed USD price, in tinycents: 1 USD = 10000000000) plus the router call at the relay's gas price times the gas limit signerd sets. The agent's recorded swap of 2026-12-05 paid 1.137 HBAR and 1.795 HBAR for the two.",
+    "approveTinycent": "500000000"
+  }
+}

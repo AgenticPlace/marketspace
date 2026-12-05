@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hedera track: Smartest DeFi Agent · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from docs/project/TRACK_HEDERA_DEFI.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="On this page: What the agent is deciding · How it decides · See it decide (no key, nothing signed) · Guardrails · Tests · The prize requirements, one by one…">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_DEFI.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Hedera track: Smartest DeFi Agent · AgenticPlace documentation">
+<meta property="og:description" content="On this page: What the agent is deciding · How it decides · See it decide (no key, nothing signed) · Guardrails · Tests · The prize requirements, one by one…">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_DEFI.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hedera track: Smartest DeFi Agent · AgenticPlace documentation">
+<meta name="twitter:description" content="On this page: What the agent is deciding · How it decides · See it decide (no key, nothing signed) · Guardrails · Tests · The prize requirements, one by one…">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://agenticplace.pythai.net/marketspace/docs/"},{"@type":"ListItem","position":3,"name":"Hedera track: Smartest DeFi Agent · AgenticPlace documentation","item":"https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_DEFI.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../reference/X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../../bridge/DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../../bridge/drawbridge/deployments/README-v1.html">Deployments, first</a><a href="../../bridge/drawbridge/AUDIT.html">Audit, 2026-12-05</a><a href="../../bridge/drawbridge/CYPHERPUNK4096.html">Against the cypherpunk4096 standard</a><a href="../../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../status/TPS.html">The bridge under load</a><a href="../../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../contracts/inft4/src/Agency.html">Agency</a><a href="../../contracts/inft4/src/Fee.html">Fee</a><a href="../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details open><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="../reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="PRIZES.html">What each prize asks for</a><a href="TRACK_HEDERA_PROFITABLE.html">Hedera, Most Profitable Agent</a><a href="TRACK_HEDERA_DEFI.html" aria-current=page>Hedera, Smartest DeFi Agent</a><a href="TRACK_UNISWAP.html">Uniswap, Build with Uniswap</a><a href="TRACK_HEDERA_CONTINUITY.html">Built on Hedera, the Continuity track</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="VIDEO_SCRIPT.html">Demo video script</a><a href="ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../reference/REFERENCES.html">References</a><a href="../reference/X402_MAP.html">x402 URL map</a><a href="../reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../reference/HEDERA_SNIPPETS_REVIEW.html">Our contracts against Hedera&#x27;s code snippets</a><a href="BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../../bridge/drawbridge/IMPORT.html">Import record</a><a href="../../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="plan.html">The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>Hedera track: Smartest DeFi Agent</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/project/TRACK_HEDERA_DEFI.md" rel="noopener" target="_blank"><code>docs/project/TRACK_HEDERA_DEFI.md</code></a></p><p class="muted">On this page: <a href="#what-the-agent-is-deciding">What the agent is deciding</a> · <a href="#how-it-decides">How it decides</a> · <a href="#see-it-decide-no-key-nothing-signed">See it decide (no key, nothing signed)</a> · <a href="#guardrails">Guardrails</a> · <a href="#tests">Tests</a> · <a href="#the-prize-requirements-one-by-one">The prize requirements, one by one</a> · <a href="#operator-steps">Operator steps</a> · <a href="#what-is-not-done">What is not done</a></p>
+<p>A page for the judges of this track. It says what the agent decides, how to watch it decide in two minutes without a key, what is on Hedera testnet today, and what is not done. Written 2026-12-05 (UTC). Every on-chain statement below was read from the Hedera testnet mirror node or the JSON-RPC relay on that day, and the command or address to check it is given.</p>
+<h2 id="what-the-agent-is-deciding">What the agent is deciding</h2>
+<p>agent-8004 is a Hedera account (<a href="https://hashscan.io/testnet/account/0.0.11711769" rel="noopener" target="_blank"><code>0.0.11711769</code></a>) that sells signals and research over x402 and pays its own Hedera fees. Its income arrives on Base as USDC, becomes basePAI in the CreditWell one for one, and crosses the Drawbridge to Hedera as <strong>hbarPAI</strong>, an HTS token (<a href="https://hashscan.io/testnet/token/0.0.11740529" rel="noopener" target="_blank"><code>0.0.11740529</code></a>). Everything it spends on Hedera is HBAR. So it holds one asset and owes its costs in another, and it has to decide when to sell hbarPAI for HBAR on SaucerSwap V2, how much, and whether the price is worth taking.</p>
+<p>The pool is <a href="https://hashscan.io/testnet/contract/0.0.11740619" rel="noopener" target="_blank"><code>0.0.11740619</code></a> (hbarPAI against WHBAR, 0.3% fee). The agent created and seeded it itself with 2 hbarPAI and about 29 HBAR. It is a demonstration pool, not a market, and that thinness is what makes the decision interesting: a careless sale loses a third of its value.</p>
+<h2 id="how-it-decides">How it decides</h2>
+<p>The decision is a pure function, <code>decideTreasury</code> in <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/treasury.ts" rel="noopener" target="_blank"><code>agent/src/treasury.ts</code></a>. It takes four live readings and returns an action with every check it made.</p>
+<div class="table"><table><thead><tr><th>Reading</th><th>Where it comes from</th></tr></thead><tbody>
+<tr><td>HBAR and hbarPAI balances</td><td>mirror node</td></tr>
+<tr><td>Fair value of hbarPAI in HBAR</td><td>the network's own HBAR/USD exchange rate (mirror node <code>network/exchangerate</code>). hbarPAI is redeemable one for one for USDC on Base, so 1 hbarPAI is worth 1 USD of HBAR</td></tr>
+<tr><td>What the pool pays at each size</td><td>SaucerSwap QuoterV2, one quote per candidate size plus a small probe for the spot price</td></tr>
+<tr><td>What the swap itself costs</td><td>the relay's gas price times the gas limit the signer sets, plus the HTS allowance at its USD price</td></tr>
+</tbody></table></div>
+<p>The steps:</p>
+<ol>
+<li><strong>Urgency.</strong> Zero at the floor (20 HBAR), 10000 at the critical balance (5 HBAR), linear between. At or above the target (40 HBAR) the agent holds without looking further.
+</li>
+<li><strong>All-in cost of each size,</strong> in basis points of fair value: one minus (quoted HBAR less network fees) over fair HBAR. Small sales are eaten by the fixed fees; large ones by price impact. The cost has a minimum between them, and the agent finds it from real quotes instead of assuming one.
+</li>
+<li><strong>Tolerance moves with urgency.</strong> At the floor the agent accepts an all-in cost of 5%. At the critical balance it accepts 40%, because an agent that cannot pay fees stops earning. Between the two it is linear.
+</li>
+<li><strong>Between the floor and the target the agent is an opportunist.</strong> It sells only if the pool pays at least 2% more than fair value after fees.
+</li>
+<li><strong>Size.</strong> It starts at the smallest size within tolerance and steps up through the larger quotes while the target is unmet and the added slice, priced on its own, is also within tolerance. So it stops where the pool thins out. A size past the pool's depth (more hbarPAI in, no more HBAR out) is never chosen.
+</li>
+<li><strong>Without the exchange rate it does not sell blind.</strong> It holds, except at full urgency, where it judges sizes against the pool's own spot price.
+</li>
+<li><strong>Limits it cannot exceed:</strong> its balance less a reserve, the signer's per-swap cap, what is left of the signer's 24 hour cap, and a minimum size.
+</li>
+<li><strong>It binds the signer to what it saw.</strong> The request carries a minimum (the quote less 1%). The signer quotes for itself and refuses if its quote is under that minimum, so a pool that moved between the decision and the signature is decided again instead of traded.
+</li></ol>
+<p>The thresholds are in <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/treasury.json" rel="noopener" target="_blank"><code>agent/treasury.json</code></a>. They are testnet values chosen for a pool of 2 hbarPAI.</p>
+<h3 id="what-it-found-on-the-live-pool">What it found on the live pool</h3>
+<p>Read on 2026-12-05 at 11:07 UTC (<a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-05/treasury-decision-dryrun.log" rel="noopener" target="_blank"><code>test/logs/2026-12-05/treasury-decision-dryrun.log</code></a>). Fair value was 22.41 HBAR per hbarPAI; the pool's spot price was 20.79, which is 7.26% under; one swap was estimated to cost 3.12 HBAR in fees.</p>
+<div class="table"><table><thead><tr><th>hbarPAI sold</th><th>HBAR quoted</th><th>HBAR after fees</th><th>All-in cost</th></tr></thead><tbody>
+<tr><td>0.212087</td><td>4.2820</td><td>1.1614</td><td>75.57%</td></tr>
+<tr><td>0.424174</td><td>8.3241</td><td>5.2035</td><td>45.27%</td></tr>
+<tr><td>0.636261</td><td>12.1459</td><td>9.0252</td><td>36.72%</td></tr>
+<tr><td>0.848348</td><td>15.7647</td><td>12.6441</td><td>33.51%</td></tr>
+<tr><td>1.060435</td><td>19.1965</td><td>16.0759</td><td>32.37%</td></tr>
+<tr><td>1.272522</td><td>22.1489</td><td>19.0282</td><td>33.29%</td></tr>
+<tr><td>1.484609</td><td>22.1489</td><td>19.0282</td><td>past the pool's depth</td></tr>
+</tbody></table></div>
+<p>With these numbers the agent holds at 18 HBAR (tolerance 9.66%), sells 1.06 hbarPAI at 8 HBAR (tolerance 33%), and at 4 HBAR sells up to the edge of the pool's depth and no further.</p>
+<p>The agent's earlier swap is the reason this was built. On 2026-12-05 the first rule (<code>agent/src/defi.ts</code>: below the floor, swap toward the target, sized from a quote of 1 hbarPAI) sold 0.303303 hbarPAI for 6.58513342 HBAR. The mirror node shows that swap paid 1.794707 HBAR for the router call and 1.13712170 HBAR for the allowance: 2.93 HBAR of fees on 6.59 HBAR of proceeds. The first rule could not see that. At the readings above, the priced decision refuses a sale of that size at any urgency: its all-in cost is over 50%.</p>
+<h2 id="see-it-decide-no-key-nothing-signed">See it decide (no key, nothing signed)</h2>
+<p>Requirements: Node 22.18 or later and the installed dependencies of <code>agent/</code> (<code>pnpm install</code> in <code>agent/</code>).</p>
+<pre><code class=language-bash>cd agent
+
+# Offline: nine scenarios replayed over quotes recorded from the live pool. No network.
+node --import tsx src/tools/treasury.ts --scenario all
+
+# Live, read-only: the agent&#x27;s real balances, the live rate, live quotes.
+node --import tsx src/tools/treasury.ts
+
+# Live pool and rate, but as if the agent held 8 HBAR, then 4 HBAR.
+node --import tsx src/tools/treasury.ts --hbar 800000000
+node --import tsx src/tools/treasury.ts --hbar 400000000
+
+# The tests: the decision, and the signer&#x27;s side of it.
+node --import tsx --test test/treasury.test.ts test/saucer.test.ts</code></pre>
+<p>Each run prints the readings, each check with its numbers, a row per size considered with its verdict, and the decision. <code>--json</code> prints the same as JSON. The scenarios are in <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/test/fixtures/treasury-scenarios.json" rel="noopener" target="_blank"><code>agent/test/fixtures/treasury-scenarios.json</code></a>: the agent's real balances, a balance between floor and target, mild, pressing and critical shortages, the exchange rate missing at two urgencies, the daily cap spent, and too little hbarPAI to be worth selling.</p>
+<h2 id="guardrails">Guardrails</h2>
+<p>The process that decides holds no key. A swap is a request over a Unix socket to <code>signerd</code>, the only process with the key, which checks everything again for itself (<a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/saucer/execute.ts" rel="noopener" target="_blank"><code>agent/src/saucer/execute.ts</code></a>, <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/saucer/swap.ts" rel="noopener" target="_blank"><code>agent/src/saucer/swap.ts</code></a>).</p>
+<div class="table"><table><thead><tr><th>Guardrail</th><th>Where</th><th>Value on testnet</th></tr></thead><tbody>
+<tr><td>Per-swap cap</td><td><code>policy.json</code>, <code>defi.maxInPerSwap</code></td><td>5 hbarPAI</td></tr>
+<tr><td>Rolling 24 hour cap, reserved before the swap is sent</td><td><code>defi.maxInPerDay</code></td><td>20 hbarPAI</td></tr>
+<tr><td>The signer quotes for itself and sets the on-chain minimum to its quote less the slippage bound. The caller cannot lower it</td><td><code>defi.maxSlippageBps</code></td><td>1%</td></tr>
+<tr><td>The caller's minimum: a signer quote under it is refused before anything is signed; it can raise the on-chain minimum, never lower it</td><td><code>executeSwap</code>, <code>opts.minOut</code></td><td>sent by the decision</td></tr>
+<tr><td>Oracle backstop: the signer reads the exchange rate itself and refuses a quote too far under fair value. It refuses when the rate cannot be read</td><td><code>defi.maxOracleShortfallBps</code></td><td>not set, so off (operator step 2)</td></tr>
+<tr><td>The exact bytes are decoded before signing: route, fee tier, router as swap recipient, the agent as HBAR recipient, amounts, deadline</td><td><code>inspectSwapCall</code></td><td>one tamper test per field</td></tr>
+<tr><td>The HTS allowance is exactly the amount of the swap</td><td><code>executeSwap</code></td><td></td></tr>
+<tr><td>Deadline window</td><td><code>defi.maxDeadlineSec</code></td><td>300 s</td></tr>
+</tbody></table></div>
+<h2 id="tests">Tests</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it covers</th><th>Result on 2026-12-05</th></tr></thead><tbody>
+<tr><td><code>node --import tsx --test test/treasury.test.ts</code></td><td>fair value, urgency, all-in cost and its rounding, probe sizes, every branch of the decision, a sweep of 920 inputs checking that a chosen size is always a quoted size within every cap, bad configuration, the ledger line under 1 KB, the caller's minimum, the oracle backstop, the decision and the signer end to end, and the recorded scenarios</td><td>21 of 21 pass</td></tr>
+<tr><td><code>node --import tsx --test test/saucer.test.ts</code></td><td>ABI coding equal to <code>cast calldata</code>, the byte guard, pool math, the first rule, the swap sequence</td><td>12 of 12 pass</td></tr>
+<tr><td><code>npx tsc --noEmit</code></td><td>types across <code>agent/</code></td><td>clean</td></tr>
+</tbody></table></div>
+<h2 id="the-prize-requirements-one-by-one">The prize requirements, one by one</h2>
+<div class="table"><table><thead><tr><th>Requirement or extra</th><th>State</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>An AI agent decides on and executes at least one DeFi action on Hedera testnet or mainnet</td><td>Met, with the first rule</td><td>Swap <a href="https://hashscan.io/testnet/transaction/0.0.11711769@1796450132.012454776" rel="noopener" target="_blank"><code>0.0.11711769@1796450132.012454776</code></a>: 0.303303 hbarPAI for 6.58513342 HBAR on pool 0.0.11740619, result SUCCESS on the mirror node. Its decision is line 3 of the ledger topic. An earlier swap on the first pool is line 2. Both are in <code>testnet/proof.json</code></td></tr>
+<tr><td>The same, decided by the priced decision described on this page</td><td>Not met</td><td>The priced decision has run only as a dry run. Running it for real is operator step 1</td></tr>
+<tr><td>Public repo whose README covers setup, architecture and how the agent decides</td><td>Met</td><td><a href="../../agent/README.html"><code>agent/README.md</code></a>, section "Treasury", and this page</td></tr>
+<tr><td>Video of 5 minutes or less showing a decision being made and acted on</td><td>Not met</td><td>Operator step 3</td></tr>
+<tr><td>Extra: reacting to live data</td><td>Met</td><td>Exchange rate, quotes, balances and gas price are read at decision time; the log above shows them</td></tr>
+<tr><td>Extra: guardrails such as spending limits</td><td>Met</td><td>The table above; <code>agent/policy.json</code></td></tr>
+<tr><td>Extra: a decision audit trail on HCS</td><td>Met for the first rule; built for the priced decision</td><td>Topic <a href="https://hashscan.io/testnet/topic/0.0.11711903" rel="noopener" target="_blank"><code>0.0.11711903</code></a> holds 3 lines; lines 2 and 3 are <code>defi.swap</code> with the reason, quote, floor and transaction ids. <code>curl https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11711903/messages</code>. The priced decision writes a <code>defi.decision</code>, <code>defi.swap</code> or <code>defi.refused</code> line (<code>ledgerLine</code> in <code>treasury.ts</code>), holds included; none is on the topic yet</td></tr>
+<tr><td>Extra: on-chain identity via ERC-8004</td><td>Met</td><td><code>ownerOf(222)</code> on the IdentityRegistry <code>0x8004A818BFB912233c491871b3d84c89A494BD9e</code> (Hedera testnet) returns the agent's address <code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code></td></tr>
+<tr><td>Extra: paying for its own data via x402</td><td>Partly met</td><td>The agent can buy from other agents over x402 (<code>POST /buy</code>, <code>agent/README.md</code>). The treasury decision's own inputs are free public reads, so it pays for none of them</td></tr>
+<tr><td>Extra: multiple agents coordinating or competing</td><td>Not met</td><td>One agent</td></tr>
+</tbody></table></div>
+<h2 id="operator-steps">Operator steps</h2>
+<p>These need the key, funds or a decision, so they were not attempted.</p>
+<ol>
+<li><strong>Run the priced decision for real and put it on the ledger.</strong> Restart <code>signerd</code> first so that it runs the code that accepts the caller's minimum. Then, in <code>agent/</code>:
+<ul>
+<li><code>node --import tsx src/tools/treasury.ts --execute</code> writes one <code>defi.decision</code> line. With about 194 HBAR in the account the decision is a hold, and the hold is what gets recorded.
+</li>
+<li>To show a swap, <code>AGENT_TREASURY=treasury.demo.json node --import tsx src/tools/treasury.ts</code> first as a dry run, then add <code>--execute</code>. <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/treasury.demo.json" rel="noopener" target="_blank"><code>agent/treasury.demo.json</code></a> sets the floor, target and critical balance above what the agent holds; the ledger line records the floor it used. The dry run of 2026-12-05 chose 0.722016 hbarPAI for 13.63 HBAR, 10.51 after fees. This sells about four tenths of the agent's hbarPAI and uses about six tenths of the demonstration pool's remaining depth.
+</li></ul>
+</li>
+<li><strong>Decide whether to turn the oracle backstop on.</strong> Add <code>&quot;maxOracleShortfallBps&quot;: 2500</code> to <code>defi</code> in <code>agent/policy.json</code> and restart <code>signerd</code>. On the live pool a sale of 1.2 hbarPAI is quoted about 20.6% under fair value before fees, so 2000 would refuse it and 2500 would allow it.
+</li>
+<li><strong>Record the video</strong> (5 minutes or less): the dry run at two balances, the <code>--execute</code> run, the swap on HashScan, and its line on the topic.
+</li>
+<li><strong>Look at the swap gas limit.</strong> Both recorded swaps used about 929,900 of the 1,000,000 gas limit (<code>gas_consumed</code> on the mirror node). That is 7% of headroom. Whether to raise <code>SAUCER_TESTNET.gas.swap</code> in <code>agent/src/saucer/config.ts</code> is a cost decision, since Hedera charges for at least 80% of the limit, and it was left unchanged.
+</li></ol>
+<h2 id="what-is-not-done">What is not done</h2>
+<ul>
+<li>No transaction was sent for this work. The priced decision has not executed a swap or written a ledger line.
+</li>
+<li>The agent does not run the decision on a timer. It runs when <code>src/tools/treasury.ts</code> is run.
+</li>
+<li>The decision sells hbarPAI for HBAR only. It does not buy hbarPAI back, manage the liquidity position, or start a crossing from Base. When hbarPAI is what limits a refill it says so, and the Base leg is a separate decision (<code>agent/src/bridge.ts</code>, <code>agent/src/tools/bridge.ts</code>), which is switched off in <code>policy.json</code>.
+</li>
+<li>Fair value assumes 1 hbarPAI is worth 1 USD. That holds through redemption on Base, which costs a crossing; the decision does not price that crossing.
+</li>
+<li>The fee estimate uses the gas limit, not the gas a swap will use, so it overstates the cost slightly (3.12 HBAR estimated against 2.93 HBAR paid by the recorded swap).
+</li>
+<li>The pool is on testnet, seeded by the agent, and its price is the agent's own. Nothing here is a claim about a real market.
+</li></ul>
+<nav class="pager" aria-label="Previous and next"><a href="TRACK_HEDERA_PROFITABLE.html"><small>Previous</small>Hedera, Most Profitable Agent</a><a href="TRACK_UNISWAP.html"><small>Next</small>Uniswap, Build with Uniswap</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

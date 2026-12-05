@@ -39,10 +39,10 @@ export function sqrtPriceX96(num: bigint, den: bigint): bigint {
  *   1 HBAR = cent_eq / hbar_eq cents = (cent_eq / hbar_eq) / 100 hbarPAI.
  *   raw (hbarPAI units per WHBAR unit) = (cent_eq / (hbar_eq * 100)) * 1e6 / 1e8 = cent_eq / (hbar_eq * 1e4).
  */
-export function seedPriceRaw(rate: ExchangeRate, hpaiIsToken0: boolean): { num: bigint; den: bigint } {
+export function seedPriceRaw(rate: ExchangeRate, hbarPaiIsToken0: boolean): { num: bigint; den: bigint } {
     const c = BigInt(rate.cent_equivalent);
     const h = BigInt(rate.hbar_equivalent) * 10_000n;
-    return hpaiIsToken0 ? { num: h, den: c } : { num: c, den: h };
+    return hbarPaiIsToken0 ? { num: h, den: c } : { num: c, den: h };
 }
 
 export const MIN_TICK = -887272;

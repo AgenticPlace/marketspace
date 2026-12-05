@@ -1,0 +1,38 @@
+{
+  "$what": "Records for agent-2.<NAME>, the name used by the spawn and prune demo (docs/status/ROADMAP.md section 3.1). Same format as agent-8004.json. It is not registered on-chain until `agentens.sh agent --broadcast` is run with AGENT=agent-2.",
+  "label": "agent-2",
+  "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "$owner": "agent-8004, the operator account on Sepolia that holds agenticplace.eth. No separate key exists for agent-2.",
+  "signer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "$signer": "The same key as agent-8004. The resolver salt carries the name's namehash, so agent-2 still gets its own resolver.",
+  "tokenRoleBitmap": "0x0",
+  "contextFile": "agent-2.context.md",
+  "endpoints": {
+    "web": "https://agenticplace.pythai.net/markets/"
+  },
+  "registrations": [],
+  "$registrations": "Empty: agent-2 has no ERC-8004 agentId, so no ENSIP-25 record is written.",
+  "addresses": [
+    {
+      "coinType": 60,
+      "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+    }
+  ],
+  "accounts": [],
+  "$accounts": "Empty: an ENSIP-28 entry needs a consent signed for this name's node, and none has been signed.",
+  "publishAccountChains": false,
+  "paymentPreference": [
+    {
+      "chainId": 296,
+      "token": null,
+      "$note": "native HBAR on Hedera testnet"
+    }
+  ],
+  "delegate": {
+    "text": [
+      "agent-context",
+      "agent-endpoint[web]"
+    ],
+    "data": []
+  }
+}

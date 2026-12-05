@@ -7,7 +7,8 @@
 // The daemon refuses anything outside policy (agent/policy.json): the wrong network or asset, over a cap, a denied
 // payee, a topic it was not configured for.
 //
-//   GET  /status                       account, network, 24 h spend, caps, ledger topic
+//   GET  /status                       account, network, 24 h spend, caps, ledger topic, and for each enabled part
+//                                          (base, bridge, transfer, allowance) its caps and what was used in 24 h
 //   POST /x402/pay   {paymentRequired}  -> {paymentSignature}   (base64 header values, x402 v2)
 //   POST /hcs/submit {line}             -> {transactionId, sequence} on the configured ledger topic (JSON line <= 1 KB)
 //   POST /hcs/create-topic {memo}       -> {topicId}  only if no topic is configured yet; written to agent/state/topic.json
@@ -23,8 +24,11 @@
 //                                          only a data: registration-v1 file naming this agent's wallet; refused once the
 //                                          agent owns an agentId; gas capped; the exact calldata decoded first (src/erc8004.ts)
 //   POST /erc8004/set-uri {agentId, agentURI} -> {transactionHash} the same checks, for an agentId this agent owns
-//   POST /defi/swap  {amountIn}         -> hbarPAI -> HBAR on SaucerSwap V2 within policy.defi (2026-12-03): signerd quotes
-//                                          for itself, sets the floor, checks the exact bytes, approves exactly amountIn
+//   POST /defi/swap  {amountIn, minOut?} -> hbarPAI -> HBAR on SaucerSwap V2 within policy.defi (2026-12-03): signerd quotes
+//                                          for itself, sets the floor, checks the exact bytes, approves exactly amountIn.
+//                                          minOut is the caller's own minimum: a quote under it is refused, and it can
+//                                          raise the floor, never lower it. policy.defi.maxOracleShortfallBps, when set,
+//                                          refuses a quote that far under fair value at the network exchange rate
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
@@ -37,7 +41,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { createPublicClient, createWalletClient, getAddress, http, keccak256, parseAbi, toBytes } from "viem";
 import { baseSepolia, hederaTestnet } from "viem/chains";
 import { bridgeGas, bridgePolicyFrom, buildBridgeTxs, inspectBridgeTxs } from "./bridge.js";
-import { buildTransfer, inspectTransfer, intentFrom, transferPolicyFrom } from "./transfer.js";
+import { buildTransfer, CHAIN_EID, chainOfEid, inspectTransfer, intentFrom, returnFareDrop, transferPolicyFrom } from "./transfer.js";
 import {
     AccountAllowanceApproveTransaction,
     AccountId,
@@ -50,7 +54,8 @@ import {
     TopicId,
     TopicMessageSubmitTransaction,
 } from "@hiero-ledger/sdk";
-import { quoteExactInput } from "./saucer/rpc.js";
+import { exchangeRate, quoteExactInput } from "./saucer/rpc.js";
+import { fairTinybarPerHbarPai } from "./treasury.js";
 import { SwapPolicy } from "./saucer/swap.js";
 import { executeSwap } from "./saucer/execute.js";
 import { SAUCER_TESTNET } from "./saucer/config.js";
@@ -87,7 +92,7 @@ const policy = new SpendPolicy(
 const signer = guardedSigner(accountId, key, cfg.network, policy, (r) =>
     console.log(`signed x402 payment ${r.amount} ${r.asset} -> ${r.payTo} (${r.tx})`),
 );
-// hbarPAI -> HBAR swaps (policy.defi). Disabled until defi.tokenIn (hbarPAI's HTS token id) is set.
+// hbarPAI -> HBAR swaps (policy.defi). Refused while defi.tokenIn (hbarPAI's HTS token id) is empty.
 const defi = cfg.defi;
 const toEvm = (id: string) => "0x" + TokenId.fromString(id).toSolidityAddress();
 const swapPolicy =
@@ -102,6 +107,7 @@ const swapPolicy =
                   maxInPerDay: BigInt(defi.maxInPerDay),
                   maxSlippageBps: Number(defi.maxSlippageBps),
                   maxDeadlineSec: Number(defi.maxDeadlineSec),
+                  maxOracleShortfallBps: defi.maxOracleShortfallBps === undefined ? undefined : Number(defi.maxOracleShortfallBps),
               },
               join(STATE, "swaps.jsonl"),
           )
@@ -130,7 +136,7 @@ if (base) {
     );
     x402.register(base.network, new ExactEvmScheme(evmSigner));
 }
-// Bridge (policy.bridge): off unless enabled and the deployed addresses are filled in (after the Base deploy).
+// Bridge (policy.bridge): off unless enabled is true and the well and drawbridge addresses are present.
 const bcfg = cfg.bridge;
 const bridgeOn = !!(bcfg?.enabled && bcfg.well && bcfg.drawbridge);
 const bridgePolicy = bridgeOn ? bridgePolicyFrom(bcfg) : undefined;
@@ -179,6 +185,7 @@ const srv = createServer(async (req, res) => {
         if (req.method === "GET" && req.url === "/status") {
             return send(res, 200, {
                 accountId, evm, network: cfg.network, topicId, bridge: bridgeSpend ? { dstEid: bridgePolicy!.dstEid, bridged24h: bridgeSpend.spentLast24h(bcfg.usdc.toLowerCase()).toString(), maxPerCrossingUsdc: bcfg.maxPerCrossingUsdc, maxPerDayUsdc: bcfg.maxPerDayUsdc } : undefined, base: basePolicy ? { network: base.network, spent24h: basePolicy.spentLast24h(base.assets[0].toLowerCase()).toString(), maxPerPayment: base.maxPerPayment, maxPerDay: base.maxPerDay } : undefined,
+                transfer: transferPolicy && transferSpend ? { chains: Object.keys(transferPolicy.chains), payees: transferPolicy.payees, moved24hPai: transferSpend.spentLast24h("pai").toString(), maxPerTransferPai: transferPolicy.maxPerTransferPai.toString(), maxPerDayPai: transferPolicy.maxPerDayPai.toString() } : undefined,
                 allowance: allowance && drawLog ? { owner: allowance.owner, drawn24h: drawLog.spentLast24h("0.0.0").toString(), maxPerDrawTinybar: allowance.maxPerDraw.toString(), maxPerDayTinybar: allowance.maxPerDay.toString(), floatCeilingTinybar: allowance.floatCeiling.toString(), drawBelowTinybar: allowance.drawBelow.toString(), drawToTinybar: allowance.drawTo.toString() } : undefined,
                 spent24h: policy.spentLast24h("0.0.0").toString(),
                 maxPerPayment: cfg.maxPerPayment, maxPerDay: cfg.maxPerDay,
@@ -231,13 +238,12 @@ const srv = createServer(async (req, res) => {
             let drop: bigint | undefined;
             const src0 = transferPolicy.chains[intent.chain];
             if (intent.kind === "cross" && src0?.prepayReturn) {
-                const EID0: Record<string, number> = { base: 40245, hedera: 40285 };
-                const fk = (Object.keys(EID0) as ("base" | "hedera")[]).find((k) => EID0[k] === intent.dstEid);
+                const fk = chainOfEid(intent.dstEid);
                 const fc = fk ? transferPolicy.chains[fk] : undefined;
                 if (!fk || !fc) return send(res, 409, { error: "transfer: this route prepays the return fare, but the destination chain is not configured" });
                 const farPub0 = createPublicClient({ chain: fk === "hedera" ? hederaTestnet : baseSepolia, transport: http(fc.rpc) });
-                const fare = await farPub0.readContract({ address: getAddress(fc.drawbridge), abi: parseAbi(["function ackFee(uint32) view returns (uint256)"]), functionName: "ackFee", args: [EID0[intent.chain]] });
-                drop = fare + fare / 10n;
+                const fare = await farPub0.readContract({ address: getAddress(fc.drawbridge), abi: parseAbi(["function ackFee(uint32) view returns (uint256)"]), functionName: "ackFee", args: [CHAIN_EID[intent.chain]] });
+                drop = returnFareDrop(fare);
             }
             const txs = buildTransfer(intent, transferPolicy, evm, drop);
             inspectTransfer(txs, intent, transferPolicy, evm, spent, drop); // throws with the reason: nothing is signed
@@ -254,12 +260,11 @@ const srv = createServer(async (req, res) => {
                 const g = await pub.readContract({ address: getAddress(c.drawbridge), abi: GATE_ABI, functionName: "gate", args: [intent.dstEid] });
                 const why = Buffer.from(g[1].slice(2), "hex").toString("utf8").replace(/\0+$/, "");
                 if (!g[0]) return send(res, 409, { error: `transfer: the drawbridge is up on ${intent.chain}: ${why}` });
-                const EID: Record<string, number> = { base: 40245, hedera: 40285 };
-                const farKey = (Object.keys(EID) as ("base" | "hedera")[]).find((k) => EID[k] === intent.dstEid);
+                const farKey = chainOfEid(intent.dstEid);
                 const far = farKey ? transferPolicy.chains[farKey] : undefined;
                 if (far) {
                     const farPub = createPublicClient({ chain: farKey === "hedera" ? hederaTestnet : baseSepolia, transport: http(far.rpc) });
-                    const fares = await farPub.readContract({ address: getAddress(far.drawbridge), abi: GATE_ABI, functionName: "ackCapacity", args: [EID[intent.chain]] });
+                    const fares = await farPub.readContract({ address: getAddress(far.drawbridge), abi: GATE_ABI, functionName: "ackCapacity", args: [CHAIN_EID[intent.chain]] });
                     if (fares === 0n) return send(res, 409, { error: `transfer: the drawbridge is up: ${farKey}'s moat can't pay the return message yet (UP:FAR_MOAT_DRY)` });
                 }
             }
@@ -309,10 +314,11 @@ const srv = createServer(async (req, res) => {
             return send(res, 200, { amountTinybar: amount.toString(), owner: allowance.owner, transactionId: resp.transactionId.toString(), allowanceLeftBefore: left.toString() });
         }
         if (req.url === "/defi/swap") {
-            if (!swapPolicy) return send(res, 409, { error: "defi disabled: set policy.defi.tokenIn (hbarPAI's HTS token id) after hbarPAI.init()" });
+            if (!swapPolicy) return send(res, 409, { error: "defi disabled: set policy.defi.tokenIn to hbarPAI's HTS token id" });
             const c = swapPolicy.cfg;
             const out = await executeSwap(swapPolicy, evm, String(b.amountIn ?? ""), {
                 now: () => Date.now(),
+                fairOut: async (amt) => (amt * fairTinybarPerHbarPai(await exchangeRate(defi.mirror ?? SAUCER_TESTNET.mirror))) / 1_000_000n,
                 quote: (amt) => quoteExactInput(defi.rpc ?? SAUCER_TESTNET.rpc, toEvm(defi.quoter), [c.tokenIn, c.tokenOut], [c.fee], amt),
                 approve: async (amt) => {
                     const tx = await new AccountAllowanceApproveTransaction()
@@ -332,7 +338,7 @@ const srv = createServer(async (req, res) => {
                     if (rc.status !== Status.Success) throw new Error(`swap: ${rc.status}`);
                     return tx.transactionId.toString();
                 },
-            });
+            }, { minOut: b.minOut === undefined ? undefined : String(b.minOut) });
             console.log(`swapped ${out.amountIn} hbarPAI units, floor ${out.minOut} tinybar (quoted ${out.quoted}) (${out.transactionId})`);
             return send(res, 200, out);
         }

@@ -13,19 +13,28 @@ Every agent gets a name that others can find, verify and pay, and every record i
 | Accounts it operates | [ENSIP-28](https://docs.ens.domains/ensip/28) | `accounts[296]` plus EIP-712 consent proofs per account |
 | How it wants to be paid | [ENSIP-31](https://docs.ens.domains/ensip/31) | `payment-preference` = HBAR on Hedera |
 | The agent edits its own records | ENSv2 Enhanced Access Control | `PermissionedResolver.grantSetterRoles`, one resolver per agent |
+| Minting as a service | ENSv2 Enhanced Access Control | `UserRegistry.grantRootRoles`: a service account may register and prune subnames of a name, and nothing else |
+
+## Where it stands (2026-12-05)
+- **Live on Sepolia since 2026-12-03:** `agenticplace.eth` and `agent-8004.agenticplace.eth`, 11 records, linked both ways with ERC-8004 agentId 222 on Hedera testnet. `agentens.sh verify` read all of it back on 2026-12-05 ([test/logs/2026-12-05/sepolia-verify.log](test/logs/2026-12-05/sepolia-verify.log)).
+- **Rehearsed on a fork, not sent:** the spawn and prune of `agent-2.agenticplace.eth`, and the minting service.
+- **Written, simulated on mainnet and rehearsed on a mainnet fork, not sent:** moving `bankon.eth` from ENSv1 to ENSv2 and creating `agent-8004.bankon.eth`. This is one-way and is the operator's decision.
+- **What still needs a signature:** [PLAN.md section 8](PLAN.md#8-what-is-left-as-exact-operator-steps).
 
 ## ENSv2 facts this design depends on
 Verified against the deployed Sepolia bytecode and the `deploy/mainnet-v2-20261002` branch of [ensdomains/contracts-v2](https://github.com/ensdomains/contracts-v2). Full details and file:line citations are in **[PLAN.md](PLAN.md)**; see also [docs/reference/REFERENCES.md](../docs/reference/REFERENCES.md).
 - **Resolution:** Sepolia resolves through ENSv2. Every read goes through the Universal Resolver proxy `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe`, which forwards to ManagedUniversalResolverProxy and then UniversalResolverV2 `0x24e1…2d72`. The RootRegistry and the `.eth` registry are discovered from it on-chain.
 - **Registration:** ETHRegistrar `0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3` uses commit/reveal: wait 60 s, and register within 86400 s of the commit. Payment is an **ERC-20**, not ETH.
-- **Price and availability:** `agenticplace.eth` is available. One year costs **8.000021 MockUSDC** (base 8000021, premium 0), read on-chain 2026-12-02. MockUSDC can be minted by anyone on Sepolia.
+- **Price:** one year of `agenticplace.eth` cost **8.000021 MockUSDC** (base 8000021, premium 0), read on-chain 2026-12-02 before it was registered. MockUSDC can be minted by anyone on Sepolia.
 - **Setters:** `setText(bytes name, string key, string value)` and `setData(bytes name, string key, bytes value)` take DNS-encoded names.
 - **One resolver per agent:** a delegated setter role covers its key on **every** name the resolver serves.
 - **Deployment:** each agent's resolver is a VerifiableFactory proxy whose `initialize` writes all of its records in the same transaction. The agent's subname is a token in the parent's UserRegistry.
+- **Mainnet:** ENSv2 is live there too (read 2026-12-05). An ENSv1 name such as `bankon.eth` holds a reserved slot in ENSv2 and moves over when its holder transfers the v1 token to a migration controller.
 
-## Plan in one paragraph
-- **Parent name:** `scripts/agentens.sh parent` deploys `agenticplace.eth`'s resolver and subname UserRegistry at predicted CREATE2 addresses. It then approves MockUSDC for the price read on-chain, commits, waits, registers the name with both addresses wired in, and calls `setParent`.
+## How it works
+- **Parent name:** `scripts/agentens.sh parent` deploys the name's resolver and subname UserRegistry at predicted CREATE2 addresses. For a free name it then approves the payment token for the price read on-chain, commits, waits, registers the name with both addresses wired in, and calls `setParent`. For an ENSv1 name the sender holds unlocked in the NameWrapper, it migrates the name to ENSv2 with both addresses in the transfer data.
 - **Each agent:** `agentens.sh agent` deploys the agent's own PermissionedResolver with every ENSIP-25/26/28/31 record from `agents/<agent>.json`. It registers `<agent>.agenticplace.eth` in the UserRegistry, then calls `grantSetterRoles` so the agent's signer can edit its own context and endpoints.
+- **Fleet:** `agent` with another records file adds a name; `prune` removes one. `service-grant` lets another account do both for the name's holder.
 - **Checks:** `verify` reads everything back through the Universal Resolver and checks each ENSIP-28 consent proof, by ecrecover or by ERC-1271 on Hedera.
 - **Safety:** every command is a **dry-run by default**. It sends only with `--broadcast --keystore --password-file --sender`; private keys are refused.
 
@@ -42,28 +51,43 @@ Verified against the deployed Sepolia bytecode and the `deploy/mainnet-v2-202610
 ## Usage
 ```bash
 export RPC=https://ethereum-sepolia-rpc.publicnode.com NAME=agenticplace.eth AGENT=agent-8004
-ens/scripts/agentens.sh selftest                       # encodings vs the ENSIP examples
+ens/scripts/agentens.sh selftest                       # offline: encodings, hashes and CREATE2 addresses
 ens/scripts/agentens.sh check --sender $OPERATOR       # read-only: contracts, availability, price, predicted addresses
 ens/scripts/agentens.sh parent --sender $OPERATOR --mint-mock --simulate                 # dry-run
 ens/scripts/agentens.sh parent --sender $OPERATOR --mint-mock --broadcast --keystore $KS --password-file $PW
 ens/scripts/agentens.sh agent  --sender $OPERATOR --broadcast --keystore $KS --password-file $PW
 ens/scripts/agentens.sh verify
+AGENT=agent-2 ens/scripts/agentens.sh agent --sender $OPERATOR --simulate                # spawn a second agent (dry-run)
+AGENT=agent-2 ens/scripts/agentens.sh prune --sender $OPERATOR                           # and remove it (dry-run)
+ens/scripts/agentens.sh service-grant --service $SERVICE --sender $OPERATOR --simulate   # minting as a service (dry-run)
 ```
+
+## Tests
+```bash
+ens/test/run.sh                                        # offline: 28 checks, no RPC and no key
+flock <heavy.lock> ens/test/rehearse-fork.sh           # anvil fork of Sepolia: spawn, prune, minting service (34 checks)
+flock <heavy.lock> ens/test/rehearse-mainnet-fork.sh   # anvil fork of mainnet: bankon.eth to ENSv2, agent-8004.bankon.eth (26 checks)
+```
+The rehearsals send the calldata that the dry run prints, from an impersonated account, to a local fork only. Results of 2026-12-05 are in [`test/logs/2026-12-05/`](test/logs/2026-12-05/).
 
 ## Layout
 | Path | Contents |
 |---|---|
 | [`PLAN.md`](PLAN.md) | Verified contracts, registration and subname flow, record encodings with spec citations, open items |
-| [`scripts/agentens.sh`](scripts/agentens.sh) | `check` · `parent` · `agent` · `records` · `delegate` · `consent` · `verify` · `prune` · `selftest` |
+| [`scripts/agentens.sh`](scripts/agentens.sh) | `check` · `parent` · `agent` · `records` · `delegate` · `consent` · `verify` · `prune` · `service-grant` · `service-revoke` · `service-status` · `selftest` |
 | [`config/sepolia.json`](config/sepolia.json) | ENSv2 Sepolia protocol addresses (each re-checked on-chain by `check`) |
-| [`agents/`](agents/) | One JSON per agent holding every record value (`TODO` values are skipped), plus its `agent-context` Markdown |
+| [`config/mainnet.json`](config/mainnet.json) | ENSv2 mainnet protocol addresses and the two ENSv1 contracts the migration uses (`CONFIG=ens/config/mainnet.json`) |
+| [`agents/`](agents/) | One JSON per agent holding every record value (`TODO` values are skipped), plus its `agent-context` Markdown. `agent-8004` is live; `agent-2` is the spawn and prune demo |
+| [`agents/mainnet/`](agents/mainnet/) | Records for `bankon.eth` itself and for `agent-8004.bankon.eth`; nothing here is on-chain |
+| [`test/`](test/) | `run.sh` (offline), `abi-check.sh`, `vectors.json`, the two fork rehearsals with `lib-fork.sh`, and `logs/` |
 | `state/` | Commit secrets and the tx log (git-ignored) |
 
 ## Technology
 [ENS](https://ens.domains) · [ENSv2](https://docs.ens.domains/ensv2/overview) · [ENSIPs](https://github.com/ensdomains/ensips) · [ens-cli](https://github.com/ensdomains/ens-cli) · [EIP-712](https://eips.ethereum.org/EIPS/eip-712) · [ERC-7930](https://eips.ethereum.org/EIPS/eip-7930) · [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) · [Foundry](https://getfoundry.sh) · Ethereum Sepolia
 
 ## Requirement checklist
-- [ ] ENS clearly improves identity and discovery
-- [ ] Agent names registered on Sepolia (mainnet as a bonus) and resolving
-- [ ] Demo reads every value live
-- [ ] Live demo link: agenticplace.pythai.net/markets/ (a video alone does not qualify)
+- [x] ENS clearly improves identity and discovery: the name carries the agent's context, endpoints, registry proof, accounts and payment preference, and `verify` checks each one
+- [x] Agent name registered on Sepolia and resolving: `agent-8004.agenticplace.eth` (2026-12-03, read back 2026-12-05). Mainnet is not done; the path is rehearsed (PLAN.md section 6)
+- [ ] Spawn and prune shown on Sepolia: rehearsed on a fork, waits for the operator's OK (PLAN.md section 8, S1 and S2)
+- [ ] Demo reads every value live: `agentens.sh verify` does. Whether the page at agenticplace.pythai.net/markets/ does is outside this folder and was not checked here
+- [ ] Live demo link: agenticplace.pythai.net/markets/ (a video alone does not qualify). The `mcp` and `a2a` endpoints in the records name a host that is not live yet

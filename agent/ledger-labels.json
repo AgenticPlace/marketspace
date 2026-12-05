@@ -1,0 +1,9 @@
+{
+  "$what": "Names for the accounts that appear in the agent's Hedera account history, shown by src/tools/books.ts next to each account id. A label is a reading aid only: no total depends on it. Sources: agent/market.json (builder accounts), agent/src/saucer/config.ts and bridge/SAUCERSWAP.md (SaucerSwap), docs/status/TESTNET_PROOF.md (Troll), bridge/drawbridge/TECHNICAL.md (LayerZero send library).",
+  "0.0.11597507": "the operator's testnet account, a builder account",
+  "0.0.1197038": "SaucerSwap V2 factory, which takes the pool creation fee",
+  "0.0.15057": "WHBAR wrapper contract used by SaucerSwap",
+  "0.0.11725974": "Troll of the first bridge deployment, superseded 2026-12-05",
+  "0.0.11740522": "Troll of the current bridge deployment",
+  "0.0.4339816": "LayerZero send library on Hedera testnet, which charges the messaging fee"
+}

@@ -9,7 +9,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 PORT=8553
 RPC=http://127.0.0.1:$PORT
 FORK_URL=https://ethereum-sepolia-rpc.publicnode.com
-LOG_DIR=$ROOT/test/logs/2026-12-03
+LOG_DIR=$ROOT/test/logs/$(date -u +%F)   # the day of this run, so an earlier day's record is never overwritten
 LOG=$LOG_DIR/bloxchain-fork.log
 ANVIL_LOG=$(mktemp -t bloxchain-anvil.XXXXXX.log)
 mkdir -p "$LOG_DIR"

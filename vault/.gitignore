@@ -16,7 +16,8 @@ __pycache__/
 .pytest_cache/
 .venv/
 # AgenticPlace: the in-house vault code stays private (its source of truth is a private repo).
-# Only the AgenticPlace layer is published: AGENTICPLACE.md, agentvault.py, requirements.txt, PROVENANCE.sha256, .gitignore.
+# Only the AgenticPlace layer is published: AGENTICPLACE.md, agentvault.py, agentsign.py, signd.py,
+# test_signd_requests.py, requirements.txt, PROVENANCE.sha256, .gitignore.
 bankon_vault/
 tests/
 docs/

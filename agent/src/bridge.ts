@@ -29,7 +29,7 @@ export type BridgePolicy = {
     maxPerCrossingUsdc: bigint;
     maxPerDayUsdc: bigint;
     maxNativeWei: bigint; // LayerZero fee + toll ceiling; raise() refunds the excess
-    lzReceiveGas: bigint; // destination executor gas (mint + ACK); calibrate on Hedera
+    lzReceiveGas: bigint; // executor gas the agent adds on top of the lane's enforced minimum; 0 adds none
 };
 
 export type BridgeTx = { to: `0x${string}`; data: `0x${string}`; value: bigint };
@@ -39,7 +39,6 @@ export function bridgeGas(estimate: bigint): bigint {
     return (estimate * 13n) / 10n + 50_000n;
 }
 
-/** LayerZero type-3 options with one executor lzReceive option (OptionsBuilder.addExecutorLzReceiveOption(gas, 0)). */
 /** LayerZero executor native-drop option (worker 1, size 49, type 2: uint128 amount, bytes32 receiver), to append to a type-3
  *  options string. The executor sends `amount` (the destination's own unit) to `receiver` before lzReceive. Used to prepay a
  *  crossing's return fare into the destination Troll's moat (2026-12-04, bridge/drawbridge/FINDINGS.md 31). */
@@ -49,8 +48,13 @@ export function nativeDropOption(amount: bigint, receiver: string): string {
     return `01003102${amount.toString(16).padStart(32, "0")}${receiver.slice(2).toLowerCase().padStart(64, "0")}`;
 }
 
+/** The caller's LayerZero options for a crossing: type-3 options with one executor lzReceive option
+ *  (OptionsBuilder.addExecutorLzReceiveOption(gas, 0)). Drawbridge.raise adds them to the minimum the owner enforces for
+ *  the lane (OAppOptionsType3.combineOptions), and the executor charges for the sum. Gas 0 returns empty options: the
+ *  crossing is then delivered on the lane's enforced minimum alone. */
 export function lzReceiveOptions(gas: bigint): `0x${string}` {
-    if (gas <= 0n || gas >= 2n ** 128n) throw new Error("lzReceive gas out of range");
+    if (gas < 0n || gas >= 2n ** 128n) throw new Error("lzReceive gas out of range");
+    if (gas === 0n) return "0x";
     return `0x0003010011${"01"}${gas.toString(16).padStart(32, "0")}`;
 }
 

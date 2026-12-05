@@ -8,7 +8,7 @@
 // Phases (each tx sent with explicit gas and fees, so anvil does no per-tx estimate):
 //   setup   : PAI minted to every sender by impersonating the CreditWell (PAI's gate) on the fork; ETH by anvil_setBalance
 //   raise   : n × raise(40285 Hedera, sender, 0.05 PAI, enforced options) round-robin over the senders
-//   limit   : 100 × raise of 10 PAI: the lane's 1,000 PAI / 24 h limit must stop them once it is used up
+//   limit   : 150 × raise of 10 PAI: the lane's 1,000 PAI / 24 h limit must stop them once it is used up
 //   slam    : 30 days later (evm_increaseTime), n × slam(id): the reclaim storm (on a fork nothing is ever delivered)
 //   books   : inFlight rose by exactly the PAI burned; PAI supply fell by the same; GateOpened = successful raises;
 //             ReclaimRequested = successful slams
@@ -152,8 +152,9 @@ if ((await waitReceipts(setup.hashes, 300)).some((r) => r.status !== '0x1')) thr
 await rpc('anvil_stopImpersonatingAccount', [WELL]);
 const inFlight0 = BigInt(await call(DRAW, '0x388b170b')), supply0 = BigInt(await call(PAI, '0x18160ddd'));
 const out0 = await call(DRAW, '0xeec613cd' + h(HEDERA));
-report.limitBefore = { limitPai: Number(BigInt('0x' + out0.slice(2, 66))) / 1e18, usedPai: Number(BigInt('0x' + out0.slice(66, 130))) / 1e18 };
-console.log(`setup: ${NS} senders × ${Number(perSender) / 1e18} PAI; lane limit ${report.limitBefore.limitPai} PAI / window, used ${report.limitBefore.usedPai}`);
+// outLimits(eid) returns (limit, window, used, at): drawbridge.sol, struct Limit
+report.limitBefore = { limitPai: Number(BigInt('0x' + out0.slice(2, 66))) / 1e18, windowSeconds: Number(BigInt('0x' + out0.slice(66, 130))), usedPai: Number(BigInt('0x' + out0.slice(130, 194))) / 1e18 };
+console.log(`setup: ${NS} senders × ${Number(perSender) / 1e18} PAI; lane limit ${report.limitBefore.limitPai} PAI per ${report.limitBefore.windowSeconds} s, used ${report.limitBefore.usedPai} at the last update`);
 // warm the fork's state cache (remote reads) so the timed phases measure anvil, not the upstream RPC
 const warm = await sendAll('warm', [{ from: accounts[0], to: DRAW, data: raiseData(accounts[0], SMALL), value: 10n ** 15n, gas: 700000n }]);
 if (MODE !== 'blocks' || WARM_ONLY) await waitReceipts(warm.hashes);

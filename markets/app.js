@@ -7,6 +7,7 @@
  *   ENS:     Sepolia JSON-RPC, eth_call to the ENS Universal Resolver: resolve(dnsName, addr(node) | text(node, key))
  *   Hedera:  the public mirror node (account balance, HCS ledger topic messages) and the Hashio JSON-RPC relay
  *            (eth_getCode and the ERC-8004 / iNFT views)
+ *   Bridge:  eth_getLogs and eth_call on Drawbridge, on each chain listed under bridges in config.json
  * config.json holds only names, ids and addresses. A value that begins with "TODO" is a placeholder and is shown as
  * not yet deployed. No number on this page comes from anywhere but the chain.
  *
@@ -218,8 +219,9 @@
   }
   function b64utf8(s) { try { var bin = atob(s), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return null; } }
 
-  // One ledger line from one HCS message. Canonical fields: kind, amount (tinybars), counterparty, tx, thot.
-  // Accepted aliases: txId / thotCommitment. Anything else is reported as "not a ledger line", never coerced.
+  // One ledger line from one HCS message. Canonical fields: kind, amount (smallest units of its asset), counterparty,
+  // tx, thot. Accepted aliases: txId / thotCommitment. Anything else is reported as "not a ledger line", never coerced.
+  function wholeOrNull(v) { return (typeof v === 'string' && /^\d+$/.test(v)) || (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0) ? BigInt(v) : null; }
   function ledgerLine(m) {
     var text = b64utf8(m.message), line = { seq: m.sequence_number, ts: m.consensus_timestamp, raw: text, msgTx: null };
     var it = m.chunk_info && m.chunk_info.initial_transaction_id;
@@ -229,7 +231,15 @@
     var kind = j.kind, amt = j.amount;
     // A decision line (the agent's DeFi or payment verdict, allow or block) carries no money: shown, never totalled.
     if (kind === 'decision' || kind === 'defi.decision') { line.kind = 'decision'; line.amount = 0n; line.asset = '0.0.0'; line.unit = 'hbar'; line.rail = 'hedera';
-      line.resource = [j.verdict, j.action, j.rule, j.resource].filter(function (x) { return x != null; }).join(' · ') || null; line.tx = j.tx != null ? String(j.tx) : null; line.counterparty = null; line.thot = null; return line; }
+      line.resource = [j.verdict, j.action, j.rule, j.resource].filter(function (x) { return x != null; }).join(' · ') || null; line.tx = j.tx != null ? String(j.tx) : null; line.counterparty = null; line.thot = null;
+      line.action = j.action != null ? String(j.action) : j.verdict != null ? String(j.verdict) : null; line.note = j.reason != null ? String(j.reason) : null; return line; }
+    // A DeFi line (kind "defi.swap", written by agent/src/tools/sweep.ts) is the agent changing its own hbarPAI into
+    // HBAR on SaucerSwap. It is the agent's own money in another form: shown, never added to earned or spent.
+    // amountIn is hbarPAI in 6-decimal units; minOut is the least HBAR the swap could pay, in tinybars.
+    if (typeof kind === 'string' && /^defi\.[a-z]+$/.test(kind)) { line.kind = 'defi'; line.action = kind.slice(5); line.amount = 0n; line.asset = '0.0.0'; line.unit = 'hbar'; line.rail = 'hedera';
+      line.swapIn = wholeOrNull(j.amountIn); line.swapMin = wholeOrNull(j.minOut); line.swapQuoted = wholeOrNull(j.quoted);
+      line.note = j.reason != null ? String(j.reason) : null; line.resource = null; line.counterparty = null; line.thot = null;
+      line.tx = j.transactionId != null ? String(j.transactionId) : j.tx != null ? String(j.tx) : null; return line; }
     if (kind !== 'earn' && kind !== 'test' && kind !== 'spend' && kind !== 'bridge' && kind !== 'fund') { line.bad = 'no kind earn|test|spend|bridge|fund|decision'; return line; }
     if (!(typeof amt === 'string' && /^\d+$/.test(amt)) && !(typeof amt === 'number' && Number.isSafeInteger(amt) && amt >= 0)) { line.bad = 'amount is not a whole number of smallest units'; return line; }
     line.kind = kind; line.amount = BigInt(amt);
@@ -258,14 +268,20 @@
     var whole = s.slice(0, -dp), frac = s.slice(-dp).replace(/0+$/, '');
     return (neg ? '−' : '') + BigInt(whole).toLocaleString('en-US') + (frac ? '.' + frac : '') + ' ' + sym;
   }
-  function amountOf(l) { return l.unit === 'hbar' ? hbar(l.amount) : l.unit === 'usdc' ? fixed(l.amount, 6, 'USDC') : l.amount.toString() + ' (' + short(l.asset) + ')'; }
-  // Totals per unit: earn and spend only. A bridge line moves the agent's own money between chains, and a fund line is
-  // the owner topping the agent up from its allowance (src/allowance.ts): neither is revenue or cost.
+  function amountOf(l) {
+    if (l.kind === 'decision') return '—';
+    if (l.kind === 'defi') return l.swapIn == null ? '—' : fixed(l.swapIn, 6, 'hbarPAI') + (l.swapMin != null ? ' for at least ' + hbar(l.swapMin) : '');
+    return l.unit === 'hbar' ? hbar(l.amount) : l.unit === 'usdc' ? fixed(l.amount, 6, 'USDC') : l.amount.toString() + ' (' + short(l.asset) + ')';
+  }
+  // Totals per unit: earn and spend only. A bridge line moves the agent's own money between chains, a defi line
+  // changes it from one coin into another, and a fund line is the owner topping the agent up from its allowance
+  // (agent/src/allowance.ts): none of them is revenue or cost.
   function ledgerTotals(lines) {
-    var t = { hbar: { earned: 0n, spent: 0n }, usdc: { earned: 0n, spent: 0n }, bridged: 0, funded: 0n, raw: 0, tests: 0, decisions: 0 };
+    var t = { hbar: { earned: 0n, spent: 0n }, usdc: { earned: 0n, spent: 0n }, bridged: 0, funded: 0n, raw: 0, tests: 0, decisions: 0, defi: 0 };
     lines.forEach(function (l) {
       if (l.bad) return;
       if (l.kind === 'decision') { t.decisions++; return; }
+      if (l.kind === 'defi') { t.defi++; return; }
       if (l.kind === 'test') { t.tests++; return; }
       if (l.kind === 'bridge') { t.bridged++; return; }
       if (l.kind === 'fund') { if (l.unit === 'hbar') t.funded += l.amount; else t.raw++; return; }
@@ -277,6 +293,23 @@
   // "0.0.5@1700000000.123456789" -> "0.0.5-1700000000-123456789" (the form HashScan and the mirror node use)
   function txPath(id) {
     var m = /^(\d+\.\d+\.\d+)[@-](\d+)[.-](\d+)$/.exec(id || ''); return m ? m[1] + '-' + m[2] + '-' + m[3] : null;
+  }
+  // HashScan opens a transaction by its consensus timestamp or its hash, not by its id, so a payment's id is looked up
+  // on the mirror node first. At most four lookups run at once; each id is asked once.
+  var TXTS = {}, txQueue = [], txBusy = 0;
+  function consensusOf(n, tp) {
+    if (!TXTS[tp]) TXTS[tp] = new Promise(function (res) { txQueue.push([n, tp, res]); txPump(); });
+    return TXTS[tp];
+  }
+  function txPump() {
+    while (txBusy < 4 && txQueue.length) (function (job) {
+      txBusy++;
+      getJson(job[0].mirror + '/transactions/' + job[1]).then(function (r) {
+        var list = (r.ok && r.ok.transactions) || [], t = list.filter(function (x) { return !x.nonce; })[0] || list[0];
+        job[2](t && /^\d+\.\d+$/.test(t.consensus_timestamp || '') ? t.consensus_timestamp : null);
+        txBusy--; txPump();
+      });
+    })(txQueue.shift());
   }
   function hbar(tinybars) {
     if (tinybars == null) return '—';
@@ -351,21 +384,23 @@
 
   var CFG = null, BYID = {};
   function net(k) { return CFG.networks[k]; }
-  function explorerFor(chain, addr) {
-    return chain === 'hedera' ? net('hedera').hashscan + '/contract/' + addr : net('sepolia').explorer + '/address/' + addr;
-  }
+  // HashScan names its pages contract, account, token and transaction; the EVM explorers use address and tx.
+  function addrUrl(chain, addr) { var n = net(chain); return !n ? null : n.explorer + (chain === 'hedera' ? '/contract/' : '/address/') + addr; }
+  function txUrl(chain, hash) { var n = net(chain); return !n ? null : n.explorer + (chain === 'hedera' ? '/transaction/' : '/tx/') + hash; }
+  function contractUrl(c) { return c.chain === 'hedera' && isHederaId(c.hederaToken) ? net('hedera').explorer + '/token/' + c.hederaToken : addrUrl(c.chain, c.address); }
 
   // ── contracts table ─────────────────────────────────────────────────────────────────────────────────────────────────
   function renderContracts() {
     var body = document.getElementById('contracts-body'); body.replaceChildren();
-    var byChain = { hedera: [], sepolia: [] };
-    CFG.contracts.forEach(function (c) {
+    var byChain = {};
+    (CFG.contracts || []).forEach(function (c) {
       var tr = el('tr');
       tr.appendChild(el('th', null, c.name)).setAttribute('scope', 'row');
       tr.appendChild(el('td', null, net(c.chain) ? net(c.chain).name : c.chain));
       var tdA = el('td', 'mono'), tdS = el('td');
       if (isTodo(c.address) || !isAddr(c.address)) { tdA.appendChild(todoNode(c.address)); tdS.appendChild(el('span', 'dim', 'no address yet')); }
-      else { tdA.appendChild(link(explorerFor(c.chain, c.address), c.address)); tdS.appendChild(el('span', 'dim', 'reading…')); byChain[c.chain] && byChain[c.chain].push({ a: c.address, td: tdS }); }
+      else if (!net(c.chain)) { tdA.textContent = c.address; tdS.appendChild(el('span', 'warn', 'no network "' + c.chain + '" in config.json: not read')); }
+      else { tdA.appendChild(link(contractUrl(c), c.address)); tdS.appendChild(el('span', 'dim', 'reading…')); (byChain[c.chain] = byChain[c.chain] || []).push({ a: c.address, td: tdS }); }
       tr.appendChild(tdA); tr.appendChild(tdS);
       var tdN = el('td', 'dim', c.note || ''); tr.appendChild(tdN);
       body.appendChild(tr);
@@ -446,22 +481,22 @@
     if (isTodo(a.agentId)) row(id, 'ERC-8004 agentId', todoNode(a.agentId));
     else if (!regC || !isAddr(regC.address)) row(id, 'ERC-8004', todoNode('IdentityRegistry address'));
     else {
-      row(id, 'ERC-8004 agentId', link(H.hashscan + '/contract/' + regC.address, '#' + a.agentId));
+      row(id, 'ERC-8004 agentId', link(H.explorer + '/contract/' + regC.address, '#' + a.agentId));
       var w1 = pending(id, 'reading the registry…');
       readRegistry(H, regC.address, a.agentId).then(function (r) {
-        w1('owner', stateNode(r.owner, function (v) { return link(H.hashscan + '/account/' + v, short(v)); }));
+        w1('owner', stateNode(r.owner, function (v) { return link(H.explorer + '/account/' + v, short(v)); }));
         w1('agentURI', stateNode(r.uri, function (v) { var u = safeUrl(v); return u ? link(u, short(v)) : el('span', 'mono', short(v)); }));
-        w1('agent wallet', stateNode(r.wallet, function (v) { return link(H.hashscan + '/account/' + v, short(v)); }));
+        w1('agent wallet', stateNode(r.wallet, function (v) { return link(H.explorer + '/account/' + v, short(v)); }));
         w1.done();
       });
     }
     if (isTodo(a.tokenId)) row(id, 'iNFT_7857 token', todoNode(a.tokenId));
     else if (!inftC || isTodo(inftC.address) || !isAddr(inftC.address)) row(id, 'iNFT_7857 #' + a.tokenId, todoNode(inftC ? inftC.address : 'iNFT_7857 address'));
     else {
-      row(id, 'iNFT_7857', link(H.hashscan + '/contract/' + inftC.address, '#' + a.tokenId));
+      row(id, 'iNFT_7857', link(H.explorer + '/contract/' + inftC.address, '#' + a.tokenId));
       var w2 = pending(id, 'reading the token…');
       readInft(H, inftC.address, a.tokenId).then(function (r) {
-        w2('token owner', stateNode(r.owner, function (v) { return link(H.hashscan + '/account/' + v, short(v)); }));
+        w2('token owner', stateNode(r.owner, function (v) { return link(H.explorer + '/account/' + v, short(v)); }));
         w2('bound agentId', stateNode(r.agentId, function (v) { return el('span', !isTodo(a.agentId) && v === String(a.agentId) ? 'ok' : 'warn', v + (!isTodo(a.agentId) && v === String(a.agentId) ? ' (matches)' : ' (does not match config)')); }));
         w2.done();
       });
@@ -478,7 +513,7 @@
         if (r.notFound) { s.appendChild(el('span', 'warn', 'no such account on ' + H.name + ' (not yet created or funded)')); s.appendChild(document.createTextNode(' · ' + v)); }
         else if (!r.ok) s.appendChild(el('span', 'warn', 'mirror node unreachable (not a verdict)'));
         else {
-          s.appendChild(link(H.hashscan + '/account/' + r.account, r.account));
+          s.appendChild(link(H.explorer + '/account/' + r.account, r.account));
           s.appendChild(document.createTextNode(' · '));
           s.appendChild(el('strong', null, hbar(r.tinybars)));
           if (r.deleted) s.appendChild(el('span', 'warn', ' · deleted'));
@@ -498,7 +533,7 @@
 
   function ledger(box, topic) {
     var H = net('hedera'), max = (CFG.ledger && CFG.ledger.maxMessages) || 200;
-    var p = el('p', 'dim'); p.appendChild(document.createTextNode('topic ')); p.appendChild(link(H.hashscan + '/topic/' + topic, topic)); p.appendChild(document.createTextNode(' · reading…'));
+    var p = el('p', 'dim'); p.appendChild(document.createTextNode('topic ')); p.appendChild(link(H.explorer + '/topic/' + topic, topic)); p.appendChild(document.createTextNode(' · reading…'));
     box.appendChild(p);
     readTopic(H, topic, max).then(function (r) {
       p.lastChild.textContent = '';
@@ -515,20 +550,21 @@
       if (!good.length) box.appendChild(el('p', 'dim', 'no ledger lines on this topic yet, so there are no totals'));
       else {
         var sum = el('dl', 'totals');
-      row(sum, 'earned', hbar(earned), 'ok'); row(sum, 'spent', hbar(spent)); row(sum, 'net', hbar(earned - spent), earned >= spent ? 'ok' : 'warn');
+        row(sum, 'earned', hbar(earned), 'ok'); row(sum, 'spent', hbar(spent)); row(sum, 'net', hbar(earned - spent), earned >= spent ? 'ok' : 'warn');
         var u = tot.usdc;
         if (u.earned || u.spent) { row(sum, 'earned (Base USDC)', fixed(u.earned, 6, 'USDC'), 'ok'); row(sum, 'spent (Base USDC)', fixed(u.spent, 6, 'USDC')); row(sum, 'net (Base USDC)', fixed(u.earned - u.spent, 6, 'USDC'), u.earned >= u.spent ? 'ok' : 'warn'); }
         if (tot.funded) row(sum, 'funded by the owner', hbar(tot.funded) + ' drawn from the owner\'s allowance (not revenue)');
         if (tot.tests) row(sum, 'test payments', tot.tests + ' from the builder\'s own accounts (not revenue)');
-        if (tot.decisions) row(sum, 'decisions', tot.decisions + ' allow/block verdicts logged (no money moved by the line itself)');
+        if (tot.decisions) row(sum, 'decisions', tot.decisions + (tot.decisions === 1 ? ' verdict' : ' verdicts') + ' logged with the reason (no money moved by the line itself)');
+        if (tot.defi) row(sum, 'DeFi lines', tot.defi + ' (the agent\'s own hbarPAI changed into HBAR on a pool: not revenue, not cost)');
         if (tot.bridged) row(sum, 'bridge lines', tot.bridged + ' (own money moved between chains: not revenue, not cost)');
         if (tot.raw) row(sum, 'other assets', tot.raw + ' line' + (tot.raw === 1 ? '' : 's') + ' in an asset this page does not total', 'warn');
         box.appendChild(sum);
       }
-      if (bad) box.appendChild(el('p', 'warn', bad + ' message' + (bad === 1 ? ' is' : 's are') + ' not ledger lines; shown as such, not counted.'));
+      if (bad) box.appendChild(el('p', 'warn', (bad === 1 ? '1 message is not a ledger line' : bad + ' messages are not ledger lines') + '; shown as such, not counted.'));
 
       var wrap = el('div', 'tablewrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'ledger lines for topic ' + topic);
-      var t = el('table', 'ledger-t'), cap = el('caption', null, 'Revenue, cost and bridge lines on HCS topic ' + topic + ', newest first. HBAR amounts in ℏ (1 ℏ = 100,000,000 tinybars); Base amounts in USDC (6 decimals).');
+      var t = el('table', 'ledger-t'), cap = el('caption', null, 'Every line on HCS topic ' + topic + ', newest first. HBAR amounts in ℏ (1 ℏ = 100,000,000 tinybars); Base amounts in USDC (6 decimals); hbarPAI in 6 decimals.');
       t.appendChild(cap);
       var thead = el('thead'), hr = el('tr');
       ['#', 'consensus time', 'kind', 'amount', 'counterparty', 'payment tx', 'THOT commitment', 'HCS message'].forEach(function (c) { var th = el('th', null, c); th.scope = 'col'; hr.appendChild(th); });
@@ -543,18 +579,30 @@
           if (l.raw) { td.appendChild(document.createElement('br')); td.appendChild(el('span', 'mono small dim', l.raw.length > 140 ? l.raw.slice(0, 140) + '…' : l.raw)); }
           tr.appendChild(td);
         } else {
-          tr.appendChild(el('td', l.kind === 'earn' ? 'ok' : null, l.kind + (l.rail === 'base' ? ' · Base' : '') + (l.resource === 'hedera:fees' ? ' · fees' : '') + (l.kind === 'fund' ? ' · owner allowance' : '')));
-          tr.appendChild(el('td', 'mono num', (l.kind === 'spend' ? '−' : l.kind === 'bridge' ? '⇄ ' : l.kind === 'fund' ? '⇢ ' : '+') + amountOf(l)));
-          var cp = el('td', 'mono'); if (l.counterparty == null) cp.textContent = '—'; else if (isHederaId(l.counterparty) || isAddr(l.counterparty)) cp.appendChild(link(H.hashscan + '/account/' + l.counterparty, short(l.counterparty))); else cp.textContent = short(l.counterparty);
+          var kc = el('td', l.kind === 'earn' ? 'ok' : null, l.kind + (l.action ? ' · ' + l.action : '') + (l.rail === 'base' ? ' · Base' : '') + (l.resource === 'hedera:fees' ? ' · fees' : '') + (l.kind === 'fund' ? ' · owner allowance' : ''));
+          if (l.note) { kc.appendChild(document.createElement('br')); var nt = el('span', 'small dim', l.note.length > 140 ? l.note.slice(0, 140) + '…' : l.note); nt.title = l.note; kc.appendChild(nt); }
+          tr.appendChild(kc);
+          var moves = l.kind === 'decision' || l.kind === 'defi';
+          tr.appendChild(el('td', 'mono num', (moves ? '' : l.kind === 'spend' ? '−' : l.kind === 'bridge' ? '⇄ ' : l.kind === 'fund' ? '⇢ ' : '+') + amountOf(l)));
+          var cp = el('td', 'mono'), B = net('base');
+          if (l.counterparty == null) cp.textContent = '—';
+          else if (l.rail === 'base' && isAddr(l.counterparty) && B) cp.appendChild(link(addrUrl('base', l.counterparty), short(l.counterparty)));
+          else if (isHederaId(l.counterparty) || isAddr(l.counterparty)) cp.appendChild(link(H.explorer + '/account/' + l.counterparty, short(l.counterparty)));
+          else cp.textContent = short(l.counterparty);
           tr.appendChild(cp);
-          var tx = el('td', 'mono small'), tp = txPath(l.tx), B = net('base');
-          if (tp) tx.appendChild(link(H.hashscan + '/transaction/' + tp, short(tp)));
-          else if (l.rail === 'base' && /^0x[0-9a-fA-F]{64}$/.test(l.tx || '') && B) tx.appendChild(link(B.explorer + '/tx/' + l.tx, short(l.tx)));
+          var tx = el('td', 'mono small'), tp = txPath(l.tx);
+          if (tp) {
+            var idText = el('span', null, short(tp)); idText.title = l.tx; tx.appendChild(idText);
+            consensusOf(H, tp).then(function (ts) { if (ts) idText.replaceWith(link(H.explorer + '/transaction/' + ts, short(tp))); else idText.title = l.tx + ' (the mirror node did not return this transaction, so there is no link)'; });
+          }
+          else if (l.rail === 'base' && /^0x[0-9a-fA-F]{64}$/.test(l.tx || '') && B) tx.appendChild(link(txUrl('base', l.tx), short(l.tx)));
+          else if (l.rail !== 'base' && /^0x[0-9a-fA-F]{64}$/.test(l.tx || '')) tx.appendChild(link(txUrl('hedera', l.tx), short(l.tx)));
           else tx.textContent = l.tx ? short(l.tx) + ' (unrecognised id)' : '—';
           tr.appendChild(tx);
           var th = el('td', 'mono small', l.thot ? short(l.thot) : '—'); if (l.thot) th.title = l.thot; tr.appendChild(th);
         }
-        var mt = el('td', 'mono small'); if (l.msgTx) mt.appendChild(link(H.hashscan + '/transaction/' + l.msgTx, 'submit tx')); else mt.textContent = '—';
+        // The message's consensus timestamp is also its submit transaction's, which is how HashScan finds it.
+        var mt = el('td', 'mono small'); if (/^\d+\.\d+$/.test(String(l.ts || ''))) mt.appendChild(link(H.explorer + '/transaction/' + l.ts, 'submit tx')); else mt.textContent = '—';
         tr.appendChild(mt);
         tb.appendChild(tr);
       });
@@ -644,11 +692,12 @@
     if (!bridges.length) { box.appendChild(el('p', 'dim', 'No bridges in config.json yet.')); return; }
     bridges.forEach(function (b) { byEid[b.eid] = b; });
     bridges.forEach(function (b) {
-      var n = net(b.chain), card = el('article', 'card crossings-card'), h = el('h3', null, b.name + ' · ' + n.name + ' (eid ' + b.eid + ')');
+      var n = net(b.chain), card = el('article', 'card crossings-card'), h = el('h3', null, b.name + ' · ' + (n ? n.name : b.chain) + ' (eid ' + b.eid + ')');
       card.appendChild(h); box.appendChild(card);
       var meta = el('p', 'dim'); card.appendChild(meta);
-      if (isTodo(b.address)) { meta.appendChild(todoNode(b.address)); return; }
-      meta.appendChild(link(n.explorer + '/address/' + b.address, short(b.address))); meta.appendChild(document.createTextNode(' · checking code…'));
+      if (!n) { meta.appendChild(el('span', 'warn', 'no network "' + b.chain + '" in config.json: not read')); return; }
+      if (isTodo(b.address) || !isAddr(b.address)) { meta.appendChild(todoNode(b.address)); return; }
+      meta.appendChild(link(addrUrl(b.chain, b.address), short(b.address))); meta.appendChild(document.createTextNode(' · checking code…'));
       codeCheck(n, [b.address]).then(function (cc) {
         var st = cc[0];
         if (st.state === 'down') { meta.lastChild.textContent = ' · node unreachable (not a verdict)'; return; }
@@ -675,13 +724,13 @@
             tr.appendChild(el('td', 'mono small', c.to ? short(c.to) : '—'));
             var dc = el('td', 'small', c.dstEid != null ? 'eid ' + c.dstEid : '—'); tr.appendChild(dc);
             if (c.dstEid != null) (destCells[c.dstEid] = destCells[c.dstEid] || []).push({ c: c, td: dc });
-            var oc = el('td', 'mono small'); if (c.openTx) oc.appendChild(link(n.explorer + '/tx/' + c.openTx, short(c.openTx))); else oc.textContent = 'before the scanned blocks'; tr.appendChild(oc);
-            var ec = el('td', 'mono small'); if (c.endTx) ec.appendChild(link(n.explorer + '/tx/' + c.endTx, short(c.endTx))); else ec.textContent = '—'; tr.appendChild(ec);
+            var oc = el('td', 'mono small'); if (c.openTx) oc.appendChild(link(txUrl(b.chain, c.openTx), short(c.openTx))); else oc.textContent = 'before the scanned blocks'; tr.appendChild(oc);
+            var ec = el('td', 'mono small'); if (c.endTx) ec.appendChild(link(txUrl(b.chain, c.endTx), short(c.endTx))); else ec.textContent = '—'; tr.appendChild(ec);
             tb.appendChild(tr);
           });
           t.appendChild(tb); wrap.appendChild(t); card.appendChild(wrap);
           Object.keys(destCells).forEach(function (eid) {             // the other side: did it land?
-            var d = byEid[eid], cells = destCells[eid]; if (!d || isTodo(d.address)) return;
+            var d = byEid[eid], cells = destCells[eid]; if (!d || !net(d.chain) || !isAddr(d.address)) return;
             readLanded(net(d.chain), d.address, cells.map(function (x) { return x.c.id; })).then(function (res) {
               cells.forEach(function (x, i) {
                 var v = res[i], label = v === 1 ? 'minted' : v === 2 ? 'cancelled' : v === 0 ? 'not landed' : 'no answer';
@@ -709,7 +758,9 @@
   // ── boot ────────────────────────────────────────────────────────────────────────────────────────────────────────────
   function start(cfg) {
     CFG = cfg; BYID = {}; (cfg.contracts || []).forEach(function (c) { BYID[c.id] = c; });
-    document.getElementById('cfg-state').replaceChildren(el('span', 'dim', 'config.json loaded · ' + cfg.agents.length + ' agent' + (cfg.agents.length === 1 ? '' : 's') + ' · ' + cfg.contracts.filter(function (c) { return isTodo(c.address); }).length + ' contract addresses still TODO'));
+    cfg.agents = cfg.agents || []; cfg.contracts = cfg.contracts || [];
+    var todo = cfg.contracts.filter(function (c) { return isTodo(c.address); }).length;
+    document.getElementById('cfg-state').replaceChildren(el('span', 'dim', 'config.json loaded · ' + cfg.agents.length + ' agent' + (cfg.agents.length === 1 ? '' : 's') + ' · ' + cfg.contracts.length + ' contracts' + (todo ? ' · ' + todo + ' not yet deployed' : '')));
     renderContracts();
     renderNamespace();
     renderCrossings();
@@ -747,7 +798,7 @@
   global.Markets = { keccak256: keccak256, hex: hex, namehash: namehash, dnsEncode: dnsEncode, erc7930: erc7930, readEns: readEns,
                      readAccount: readAccount, readTopic: readTopic, ledgerLine: ledgerLine, codeCheck: codeCheck, readRegistry: readRegistry,
                      txPath: txPath, hbar: hbar, abiStringArg: abiStringArg, SEL: SEL,
-                     fixed: fixed, ledgerTotals: ledgerTotals, isBuilder: isBuilder, setConfigForTest: function (c) { CFG = c; }, EV: EV, CSEL: CSEL, decodeCrossingLogs: decodeCrossingLogs, crossingState: crossingState,
-                     readCrossings: readCrossings, readLanded: readLanded };
+                     fixed: fixed, ledgerTotals: ledgerTotals, amountOf: amountOf, consensusOf: consensusOf, isBuilder: isBuilder, setConfigForTest: function (c) { CFG = c; }, EV: EV, CSEL: CSEL, decodeCrossingLogs: decodeCrossingLogs, crossingState: crossingState,
+                     readCrossings: readCrossings, readLanded: readLanded, start: start };
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot(); }
 })(typeof window !== 'undefined' ? window : globalThis);

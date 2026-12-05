@@ -1,0 +1,42 @@
+# RoyalT: the royalty collector, an extension of the iNFT. One source file, one test file.
+#
+# forge-std is the copy in contracts/lib. solmate is not vendored in contracts/lib; the remapping
+# below borrows the copy that comes with the Uniswap hook's libraries (uniswap/hook/lib/uniswap-hooks,
+# a git submodule of that project; the bridge project links to the same folder). On a clone without
+# that submodule this project does not resolve until the remapping is pointed at another copy of
+# solmate. See README.md.
+#
+# solc 0.8.26 is the version royalt.sol pins. Run one test file at a time:
+#   FOUNDRY_SPARSE_MODE=true forge test --match-path "test/RoyalT.t.sol"
+[profile.default]
+src                    = "."
+test                   = "test"
+out                    = "out"
+cache_path             = "cache"
+libs                   = []
+auto_detect_remappings = false
+remappings = [
+    "forge-std/=../lib/forge-std/src/",
+    "solmate/=../../uniswap/hook/lib/uniswap-hooks/lib/v4-core/lib/solmate/src/",
+]
+allow_paths    = ["../lib", "../../uniswap/hook/lib/uniswap-hooks/lib/v4-core/lib/solmate"]
+solc           = "0.8.26"
+evm_version    = "cancun"
+optimizer      = true
+optimizer_runs = 200
+
+# RoyalT next to the iNFT it extends. This profile compiles iNFT_7857 from ../inft4 (which needs the IR
+# pipeline and OpenZeppelin 5.0.2) with the compiler royalt.sol pins, and runs the one file in test-inft/.
+#   FOUNDRY_PROFILE=inft FOUNDRY_SPARSE_MODE=true forge test --match-path "test-inft/RoyalT_iNFT.t.sol"
+[profile.inft]
+test       = "test-inft"
+out        = "out-inft"
+cache_path = "cache-inft"
+via_ir     = true
+remappings = [
+    "forge-std/=../lib/forge-std/src/",
+    "solmate/=../../uniswap/hook/lib/uniswap-hooks/lib/v4-core/lib/solmate/src/",
+    "@openzeppelin/contracts/=../lib/openzeppelin-contracts/contracts/",
+    "inft4/=../inft4/src/",
+]
+allow_paths = ["../lib", "../inft4/src", "../../uniswap/hook/lib/uniswap-hooks/lib/v4-core/lib/solmate"]

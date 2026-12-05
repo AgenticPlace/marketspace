@@ -14,7 +14,18 @@ const p: BridgePolicy = {
 test("options: LayerZero type-3 executor lzReceive, equal to OptionsBuilder's known encoding", () => {
     assert.equal(lzReceiveOptions(200_000n), "0x00030100110100000000000000000000000000030d40");
     assert.equal(lzReceiveOptions(1_000_000n), "0x000301001101000000000000000000000000000f4240");
-    assert.throws(() => lzReceiveOptions(0n), /range/);
+    assert.equal(lzReceiveOptions(0n), "0x", "no added gas: empty options, the lane's enforced minimum alone");
+    assert.throws(() => lzReceiveOptions(-1n), /range/);
+    assert.throws(() => lzReceiveOptions(2n ** 128n), /range/);
+});
+
+test("no added gas: the raise carries empty options, and the guard refuses any that are slipped in", () => {
+    const q = { ...p, lzReceiveGas: 0n };
+    const txs = buildBridgeTxs(q, AGENT, 7_000_000n);
+    assert.equal(txs[2].data, encodeFunctionData({ abi: BRIDGE_ABI, functionName: "raise", args: [40285, AGENT, 7_000_000n * SCALE, "0x"] }));
+    assert.doesNotThrow(() => inspectBridgeTxs(txs, q, AGENT, 7_000_000n, 0n));
+    assert.throws(() => inspectBridgeTxs(buildBridgeTxs(p, AGENT, 7_000_000n), q, AGENT, 7_000_000n, 0n), /options/);
+    assert.throws(() => inspectBridgeTxs(txs, p, AGENT, 7_000_000n, 0n), /options/);
 });
 
 test("decide: hold under the threshold; bridge balance - keep, capped per crossing and by the daily cap left", () => {

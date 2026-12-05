@@ -196,7 +196,7 @@ A first deposit of 1 USDC is still worth doing, as a test that the live deployme
 **What the peg does not protect against:** USDC itself (Circle can freeze an address; USDC can lose its own peg), and a fault in the bridge, which is the token's second minter. hbarPAI is redeemed only by crossing back to Base.
 
 ## G. Web uploads (OK each, Hostinger shared hosting)
-- **Upload `/markets/`** once A1 and A2 have filled `markets/config.json`. See [markets/README.md](markets/README.md#upload-checklist-operator-approves-each-upload-nothing-here-uploads-by-itself).
+- **Upload `/markets/`** once A1 and A2 have filled `markets/config.json`. See [markets/README.md](markets/README.md#upload-checklist-the-operator-approves-each-upload-nothing-here-uploads-by-itself).
   ```sh
   cd markets && sha256sum index.html app.js style.css config.json | tee /tmp/markets.sha256
   cd ~/mindX/AgenticPlace && python3 live-sync/tools/hpanel.py put agenticplace.pythai.net \

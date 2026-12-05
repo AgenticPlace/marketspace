@@ -7,13 +7,21 @@
 #
 # Commands
 #   check     read-only: discover and verify the ENSv2 contracts, availability, price, predicted addresses
-#   parent    register NAME: deploy its resolver + subname UserRegistry, approve, commit, wait, register, setParent
+#   parent    make NAME ready for subnames: deploy its resolver + subname UserRegistry, then one of
+#               a free name:              approve, commit, wait, register
+#               a v2 name the sender has: fill an empty subregistry or resolver pointer
+#               an unmigrated v1 name the sender holds in the NameWrapper, unlocked (config .v1): migrate it to ENSv2
+#             and setParent. PARENT_RECORDS=<json> writes NAME's own records when its resolver is deployed.
 #   agent     create AGENT.NAME: deploy the agent's own resolver with all records, register the subname, delegate keys
 #   records   rewrite the records on the agent's resolver (one multicall)
 #   delegate  grantSetterRoles for the keys in .delegate (one multicall)
 #   consent   write the ENSIP-28 EIP-712 Consent typed data per account; with --keystore, sign it locally
 #   verify    read every record back through the Universal Resolver and check the encodings and proofs
 #   prune     unregister AGENT from the parent's UserRegistry
+#   service-grant   let --service ADDR mint and prune subnames of NAME (root roles on NAME's UserRegistry)
+#   service-revoke  take those roles back from --service ADDR
+#   service-status  read-only: which of those roles --service ADDR holds
+#   selftest  offline: encodings, hashes and CREATE2 addresses against the ENSIP examples and test/vectors.json
 #
 # Safety
 #   DRY-RUN is the default: every step prints its target, calldata and the matching `cast send` line,
@@ -22,10 +30,11 @@
 #   --simulate eth_calls each step from --sender (later steps revert until earlier ones are mined).
 #
 # Inputs (no record value lives in this file)
-#   RPC      Sepolia JSON-RPC URL (required)
-#   NAME     parent name, e.g. agenticplace.eth (required)
+#   RPC      Sepolia JSON-RPC URL (required, except for selftest)
+#   NAME     parent name, e.g. agenticplace.eth (required, except for selftest)
 #   AGENT    agent label, e.g. agent-8004 (required for agent/records/delegate/consent/verify/prune)
 #   RECORDS  agent JSON (default: ens/agents/$AGENT.json)
+#   PARENT_RECORDS  optional JSON in the same format with the records of NAME itself (used by parent)
 #   CONFIG   protocol addresses (default: ens/config/sepolia.json)
 #   STATE    where commit secrets are kept (default: ens/state, git-ignored)
 set -euo pipefail
@@ -40,11 +49,11 @@ die()  { echo "error: $*" >&2; exit 1; }
 warn() { echo "warning: $*" >&2; }
 note() { echo "   # $*"; }
 need() { command -v "$1" >/dev/null || die "$1 not found"; }
-need cast; need jq; need xxd
+need cast; need jq; need xxd; need python3
 
 # ---------------------------------------------------------------- arguments
-CMD=${1:-}; [[ -n $CMD ]] || { sed -n '2,30p' "$0"; exit 1; }; shift
-BROADCAST=0 SIMULATE=0 KEYSTORE="" PWFILE="" SENDER="" MINT_MOCK=0
+CMD=${1:-}; [[ -n $CMD ]] || { sed -n '2,39p' "$0"; exit 1; }; shift
+BROADCAST=0 SIMULATE=0 KEYSTORE="" PWFILE="" SENDER="" MINT_MOCK=0 SERVICE=""
 while (($#)); do
   case $1 in
     --broadcast)     BROADCAST=1 ;;
@@ -53,6 +62,7 @@ while (($#)); do
     --password-file) PWFILE=${2:?}; shift ;;
     --sender)        SENDER=${2:?}; shift ;;
     --mint-mock)     MINT_MOCK=1 ;;
+    --service)       SERVICE=${2:?}; shift ;;
     --private-key|--mnemonic|--interactive) die "$1 is not accepted; use --keystore and --password-file" ;;
     *) die "unknown flag $1" ;;
   esac; shift
@@ -65,10 +75,13 @@ if ((BROADCAST)); then
   [[ ${KS_ADDR,,} == "${SENDER,,}" ]] || die "keystore address $KS_ADDR is not --sender $SENDER"
 fi
 [[ -z $SENDER ]] || SENDER=$(cast to-check-sum-address "$SENDER")
+[[ -z $SERVICE ]] || SERVICE=$(cast to-check-sum-address "$SERVICE")
 
-: "${RPC:?set RPC to a Sepolia JSON-RPC URL}"
-: "${NAME:?set NAME to the parent name, e.g. agenticplace.eth}"
 [[ -r $CONFIG ]] || die "config $CONFIG not found"
+if [[ $CMD != selftest ]]; then
+  : "${RPC:?set RPC to a Sepolia JSON-RPC URL}"
+  : "${NAME:?set NAME to the parent name, e.g. agenticplace.eth}"
+fi
 
 cfg() { jq -er "$1" "$CONFIG" 2>/dev/null || die "config: $1 missing"; }
 call() { cast call --rpc-url "$RPC" "$@"; }
@@ -114,10 +127,13 @@ predict_proxy() { # factory proxyLogic deployer salt
   cast to-check-sum-address "0x${h:26}"
 }
 resolver_salt() { cast keccak "$(cast abi-encode 'f(bytes32,address,uint256)' "$(cast keccak OwnedResolver)" "$1" "$2")"; }
-# Agent resolvers get their own salt domain. With "OwnedResolver" for both, an operator that is also the agent's signer
-# (agent-8004 on Sepolia, 2026-12-03) predicted the SAME address for the parent's and the agent's resolver, and the
-# second deployProxy would have failed. "AgentResolver" can never meet a parent's "OwnedResolver" salt.
-agent_resolver_salt() { cast keccak "$(cast abi-encode 'f(bytes32,address,uint256)' "$(cast keccak AgentResolver)" "$1" "$2")"; }
+# Agent resolvers get their own salt domain, "AgentResolver", so an operator that is also the agent's signer never
+# predicts the parent's "OwnedResolver" address for the agent. The salt also carries the agent name's namehash, so
+# two agents that share one signer still get one resolver each. A resolver that is already on-chain is found
+# through the registry's pointer (agent_resolver), never by recomputing this salt.
+agent_resolver_salt() { # signer version node
+  cast keccak "$(cast abi-encode 'f(bytes32,address,uint256,bytes32)' "$(cast keccak AgentResolver)" "$1" "$2" "$3")"
+}
 registry_salt() { cast keccak "$(cast abi-encode 'f(bytes32,bytes32,uint256)' "$(cast keccak UserRegistry)" "$1" "$2")"; }
 has_code() { local c; c=$(cast code --rpc-url "$RPC" "$1"); [[ $c != 0x && -n $c ]]; }
 
@@ -159,12 +175,15 @@ RES_IMPL=$(cfg .permissionedResolverImpl); REG_IMPL=$(cfg .userRegistryImpl); TO
 DURATION=$(cfg .registration.durationSeconds); REFERRER=$(cfg .registration.referrer)
 OP_ROLES=$(cfg .operatorRoleBitmap); RES_V=$(cfg .resolverSaltVersion); REG_V=$(cfg .registrySaltVersion)
 
-CHAIN=$(cast chain-id --rpc-url "$RPC")
-[[ $CHAIN == "$(cfg .chainId)" ]] || die "RPC chain id $CHAIN != config chainId $(cfg .chainId)"
-
-[[ $NAME == *.eth && $NAME != *.*.eth ]] || die "NAME must be a second-level .eth name (got $NAME)"
-PLABEL=${NAME%.eth}
-PDNS=$(dns_encode "$NAME"); PNODE=$(cast namehash "$NAME"); PLABELID=$(cast keccak "$PLABEL")
+if [[ $CMD == selftest ]]; then
+  CHAIN=$(cfg .chainId)
+else
+  CHAIN=$(cast chain-id --rpc-url "$RPC")
+  [[ $CHAIN == "$(cfg .chainId)" ]] || die "RPC chain id $CHAIN != config chainId $(cfg .chainId)"
+  [[ $NAME == *.eth && $NAME != *.*.eth ]] || die "NAME must be a second-level .eth name (got $NAME)"
+  PLABEL=${NAME%.eth}
+  PDNS=$(dns_encode "$NAME"); PNODE=$(cast namehash "$NAME"); PLABELID=$(cast keccak "$PLABEL")
+fi
 
 discover() {
   local impl
@@ -220,6 +239,12 @@ build_record_calls() {
     [[ $v =~ ^(https?|ipfs):// ]] || die "agent-endpoint[$k] must be a URL (ENSIP-26): $v"
     cast calldata 'setText(bytes,string,string)' "$ADNS" "agent-endpoint[$k]" "$v"
   done < <(jq -r '.endpoints // {} | to_entries[] | [.key, .value] | @tsv' "$RECORDS")
+  # plain text records (ENSIP-5), e.g. avatar or com.twitter
+  for k in $(jq -r '.texts // {} | keys[] | @base64' "$RECORDS"); do
+    k=$(base64 -d <<<"$k"); v=$(jq -r --arg k "$k" '.texts[$k]' "$RECORDS")
+    if is_todo "$v"; then warn "skipping text record $k: $v"; continue; fi
+    cast calldata 'setText(bytes,string,string)' "$ADNS" "$k" "$v"
+  done
   # ENSIP-25 agent-registration[<ERC-7930 registry>][<agentId>] = "1"
   while IFS=$'\t' read -r cid reg aid; do
     [[ -z $cid ]] && continue
@@ -267,15 +292,28 @@ build_record_calls() {
   fi
 }
 
+# Emits one grantSetterRoles calldata per line for every key in .delegate that the signer does not hold yet.
+# The resolver names the resource and the role of a setter itself (decodeSetter, PermissionedResolver.sol:307-338);
+# roles(resource, account) is then read to skip a key that is already granted.
+delegate_call() { # setter-calldata
+  local d held=0 res bit
+  if has_code "$ARES"; then
+    d=$(call "$ARES" 'decodeSetter(bytes)(bytes,uint256,uint256)' "$1")
+    res=$(sed -n 2p <<<"$d" | first); bit=$(sed -n 3p <<<"$d" | first)
+    held=$(call "$ARES" 'roles(uint256,address)(uint256)' "$res" "$SIGNER" | first)
+    [[ $(python3 -c "print(int('$held') & int('$bit') == int('$bit'))") == True ]] && return 0
+  fi
+  cast calldata 'grantSetterRoles(bytes,address)' "$1" "$SIGNER"
+}
 build_delegate_calls() {
   local k
   for k in $(jq -r '.delegate.text // [] | .[] | @base64' "$RECORDS"); do
     k=$(base64 -d <<<"$k")
-    cast calldata 'grantSetterRoles(bytes,address)' "$(cast calldata 'setText(bytes,string,string)' "$ADNS" "$k" "")" "$SIGNER"
+    delegate_call "$(cast calldata 'setText(bytes,string,string)' "$ADNS" "$k" "")"
   done
   for k in $(jq -r '.delegate.data // [] | .[] | @base64' "$RECORDS"); do
     k=$(base64 -d <<<"$k")
-    cast calldata 'grantSetterRoles(bytes,address)' "$(cast calldata 'setData(bytes,string,bytes)' "$ADNS" "$k" 0x)" "$SIGNER"
+    delegate_call "$(cast calldata 'setData(bytes,string,bytes)' "$ADNS" "$k" 0x)"
   done
 }
 
@@ -299,7 +337,7 @@ agent_resolver() {
   if [[ $onchain != "$ZERO" ]]; then ARES=$onchain; return; fi
   is_todo "$SIGNER" && die "$RECORDS .signer is TODO: the agent resolver address is salted by the signer"
   [[ -n $SENDER ]] || die "--sender is needed (even in dry-run): CREATE2 addresses depend on the deployer"
-  ARES=$(predict_proxy "$FACTORY" "$PROXY_LOGIC" "$SENDER" "$(agent_resolver_salt "$SIGNER" "$RES_V")")
+  ARES=$(predict_proxy "$FACTORY" "$PROXY_LOGIC" "$SENDER" "$(agent_resolver_salt "$SIGNER" "$RES_V" "$ANODE")")
   [[ $(lower "$ARES") != $(lower "$(predict_proxy "$FACTORY" "$PROXY_LOGIC" "$SENDER" "$(resolver_salt "$SENDER" "$RES_V")")") ]] \
     || die "the agent resolver would land on the parent resolver's address $ARES: change resolverSaltVersion"
 }
@@ -333,16 +371,42 @@ cmd_check() {
 
 cmd_parent() {
   discover; parent_addresses
-  echo "# register $NAME on ENSv2 Sepolia (label '$PLABEL'), operator $SENDER"
+  echo "# make $NAME ready for subnames on ENSv2, chain $CHAIN (label '$PLABEL'), operator $SENDER"
   echo "# parent resolver $PRES  subname registry $PREG"
   local avail owner
   avail=$(call "$REGISTRAR" 'isAvailable(string)(bool)' "$PLABEL")
   owner=$(call "$ETHREG" 'findOwner(string)(address)' "$PLABEL")
 
-  if has_code "$PRES"; then note "parent resolver already deployed"; else
+  # A name the sender already holds keeps whatever subregistry and resolver it has. Only an empty pointer is
+  # filled in, with the predicted proxy, so that an existing name's records are never replaced by this command.
+  local owned=0 cursub=$ZERO curres=$ZERO
+  if [[ $(lower "$owner") == "$(lower "$SENDER")" ]]; then
+    owned=1
+    cursub=$(call "$ETHREG" 'getSubregistry(string)(address)' "$PLABEL")
+    curres=$(call "$ETHREG" 'getResolver(string)(address)' "$PLABEL")
+    if [[ $cursub != "$ZERO" && $(lower "$cursub") != "$(lower "$PREG")" ]]; then
+      note "$NAME already has subregistry $cursub; it is kept (predicted $PREG is not deployed)"; PREG=$cursub
+    fi
+    if [[ $curres != "$ZERO" && $(lower "$curres") != "$(lower "$PRES")" ]]; then
+      note "$NAME already has resolver $curres; it is kept (predicted $PRES is not deployed)"; PRES=$curres
+    fi
+  fi
+
+  # NAME's own records, if PARENT_RECORDS is given, are written by the resolver's initialize().
+  local pcalls=()
+  if [[ -n ${PARENT_RECORDS:-} ]]; then
+    [[ -r $PARENT_RECORDS ]] || die "PARENT_RECORDS $PARENT_RECORDS not found"
+    [[ $(jq -r .label "$PARENT_RECORDS") == "$NAME" ]] || die "$PARENT_RECORDS .label is not $NAME"
+    ADNS=$PDNS RECORDS=$PARENT_RECORDS; collect build_record_calls; pcalls=("${CALLS[@]}"); unset RECORDS
+  fi
+  if has_code "$PRES"; then
+    note "parent resolver already deployed"
+    ((${#pcalls[@]} == 0)) || note "PARENT_RECORDS is not written to a resolver that already exists"
+  else
+    ((${#pcalls[@]} == 0)) || note "${#pcalls[@]} record setter(s) for $NAME go into the resolver's initialize()"
     step "deploy $NAME's PermissionedResolver (salt OwnedResolver/$SENDER/v$RES_V)" "$FACTORY" \
       "$(cast calldata 'deployProxy(address,uint256,bytes)' "$RES_IMPL" "$(resolver_salt "$SENDER" "$RES_V")" \
-        "$(cast calldata 'initialize((address,uint256)[],bytes[])' "[($SENDER,$OP_ROLES)]" '[]')")"
+        "$(cast calldata 'initialize((address,uint256)[],bytes[])' "[($SENDER,$OP_ROLES)]" "$(as_array "${pcalls[@]}")")")"
   fi
   if has_code "$PREG"; then note "subname UserRegistry already deployed"; else
     step "deploy the UserRegistry for subnames of $NAME (salt UserRegistry/namehash/v$REG_V)" "$FACTORY" \
@@ -350,8 +414,26 @@ cmd_parent() {
         "$(cast calldata 'initialize((address,uint256)[])' "[($SENDER,$OP_ROLES)]")")"
   fi
 
-  if [[ $(lower "$owner") == "$(lower "$SENDER")" ]]; then
+  if ((owned)); then
     note "$NAME is already registered to $SENDER"
+    if [[ $cursub == "$ZERO" ]]; then
+      step "point $NAME at its subname UserRegistry $PREG (existing name, empty subregistry)" "$ETHREG" \
+        "$(cast calldata 'setSubregistry(uint256,address)' "$PLABELID" "$PREG")"
+    fi
+    if [[ $curres == "$ZERO" ]]; then
+      step "point $NAME at its resolver $PRES (existing name, empty resolver)" "$ETHREG" \
+        "$(cast calldata 'setResolver(uint256,address)' "$PLABELID" "$PRES")"
+    fi
+  elif [[ $avail != true ]] && v1_holder_is_sender; then
+    # An unmigrated v1 name: the v2 slot is RESERVED with no owner. Transferring the NameWrapper token to the
+    # UnlockedMigrationController registers NAME in ENSv2 with the owner, subregistry and resolver in the transfer
+    # data, keeps the reserved expiry, clears the v1 resolver and sends the v1 token to the Graveyard
+    # (UnlockedMigrationController.sol:132-166). It cannot be undone.
+    note "$NAME is an unmigrated ENSv1 name held by $SENDER in the NameWrapper (fuses $V1_FUSES, not locked)"
+    note "migration is one-way: the v1 token goes to the Graveyard and the v1 resolver is cleared"
+    step "migrate $NAME to ENSv2: NameWrapper.safeTransferFrom to the UnlockedMigrationController, owner $SENDER, subregistry $PREG, resolver $PRES" "$V1_WRAPPER" \
+      "$(cast calldata 'safeTransferFrom(address,address,uint256,uint256,bytes)' "$SENDER" "$V1_CONTROLLER" "$PNODE" 1 \
+        "$(cast abi-encode 'f((string,address,address,address))' "($PLABEL,$SENDER,$PREG,$PRES)")")"
   else
     [[ $avail == true ]] || die "$NAME is not available (owner $owner)"
     local price base prem secret commitment onchain at now
@@ -404,6 +486,22 @@ cmd_parent() {
   fi
 }
 
+# True when NAME is an ENSv1 name that SENDER holds in the NameWrapper without CANNOT_UNWRAP, and the config names
+# the v1 contracts. A locked name stops here: it migrates through the LockedMigrationController, which ignores the
+# subregistry in the transfer data, and that path is not written.
+v1_holder_is_sender() {
+  V1_WRAPPER=$(jq -r '.v1.nameWrapper // empty' "$CONFIG"); V1_CONTROLLER=$(jq -r '.v1.unlockedMigrationController // empty' "$CONFIG")
+  [[ -n $V1_WRAPPER && -n $V1_CONTROLLER ]] || return 1
+  local d h
+  d=$(call "$V1_WRAPPER" 'getData(uint256)(address,uint32,uint64)' "$PNODE" 2>/dev/null) || return 1
+  h=$(sed -n 1p <<<"$d"); V1_FUSES=$(sed -n 2p <<<"$d" | first)
+  [[ $(lower "$h") == "$(lower "$SENDER")" ]] || return 1
+  (( (V1_FUSES & 1) == 0 )) || die "$NAME is Locked in the NameWrapper (CANNOT_UNWRAP): it migrates through the LockedMigrationController, which this script does not write"
+  has_code "$V1_CONTROLLER" || die "no code at the UnlockedMigrationController $V1_CONTROLLER"
+  [[ $(lower "$(call "$V1_CONTROLLER" 'ETH_REGISTRY()(address)')") == "$(lower "$ETHREG")" ]] || die "the migration controller does not serve this .eth registry"
+  [[ $(lower "$(call "$V1_CONTROLLER" 'NAME_WRAPPER()(address)')") == "$(lower "$V1_WRAPPER")" ]] || die "the migration controller does not serve this NameWrapper"
+}
+
 subname_expiry() {
   local e; e=$(call "$ETHREG" 'getExpiry(uint256)(uint64)' "$PLABELID" | first)
   if ((e == 0)); then
@@ -415,12 +513,12 @@ subname_expiry() {
 cmd_agent() {
   discover; parent_addresses; parent_registry; load_agent; agent_resolver
   is_todo "$OWNER" && die "$RECORDS .owner is TODO"
-  echo "# create $FULL: resolver $ARES (deployer $SENDER, salt AgentResolver/$SIGNER/v$RES_V), registry $PREG"
+  echo "# create $FULL: resolver $ARES (deployer $SENDER, salt AgentResolver/$SIGNER/v$RES_V/namehash), registry $PREG"
   collect build_record_calls; local calls=("${CALLS[@]}")
   note "${#calls[@]} record setters go into the resolver's initialize() (no role checks while initializing)"
   if has_code "$ARES"; then note "agent resolver already deployed; use 'records' to update it"; else
     step "deploy $FULL's PermissionedResolver with its records" "$FACTORY" \
-      "$(cast calldata 'deployProxy(address,uint256,bytes)' "$RES_IMPL" "$(agent_resolver_salt "$SIGNER" "$RES_V")" \
+      "$(cast calldata 'deployProxy(address,uint256,bytes)' "$RES_IMPL" "$(agent_resolver_salt "$SIGNER" "$RES_V" "$ANODE")" \
         "$(cast calldata 'initialize((address,uint256)[],bytes[])' "[($SENDER,$OP_ROLES)]" "$(as_array "${calls[@]}")")")"
   fi
   local cur=""; has_code "$PREG" && cur=$(call "$PREG" 'findOwner(string)(address)' "$AGENT" 2>/dev/null || true)
@@ -434,7 +532,7 @@ cmd_agent() {
 cmd_delegate_steps() {
   is_todo "$SIGNER" && { warn "signer is TODO: no setter roles delegated"; return; }
   collect build_delegate_calls; local d=("${CALLS[@]}")
-  ((${#d[@]})) || { note "no keys to delegate"; return; }
+  ((${#d[@]})) || { note "no keys left to delegate (none listed, or the signer already holds them)"; return; }
   step "grantSetterRoles to the agent signer $SIGNER for ${#d[@]} key(s) (multicall)" "$ARES" \
     "$(cast calldata 'multicall(bytes[])' "$(as_array "${d[@]}")")"
 }
@@ -485,13 +583,22 @@ ur_resolve() { call "$UR" 'resolve(bytes,bytes)(bytes,address)' "$ADNS" "$1" 2>/
 ur_text() { local r; r=$(ur_resolve "$(cast calldata 'text(bytes32,string)' "$ANODE" "$1")"); [[ -z $r ]] || cast abi-decode 'f()(string)' "$r" || true; }
 ur_data() { local r; r=$(ur_resolve "$(cast calldata 'data(bytes32,string)' "$ANODE" "$1")"); [[ -z $r ]] || cast abi-decode 'f()(bytes)' "$r" || true; }
 
-verify_consent() { # accountChainId account expiresAt signature -> prints result
-  local cid=$1 acct=$2 exp=$3 sig=$4 sh dg rpc code r s v rec
+# ENSIP-28 EIP-712 hashes (28.md:80-100).
+consent_domain() { # domainChainId
+  cast keccak "$(cast abi-encode 'f(bytes32,bytes32,bytes32,uint256)' \
+    "$(cast keccak 'EIP712Domain(string name,string version,uint256 chainId)')" "$(cast keccak 'ENS Name Owned Accounts')" "$(cast keccak 1)" "$1")"
+}
+consent_digest() { # domainChainId node accountChainId account expiresAt
+  local sh ds
   sh=$(cast keccak "$(cast abi-encode 'f(bytes32,bytes32,uint256,address,uint256)' \
-    "$(cast keccak 'Consent(bytes32 node,uint256 accountChainId,address account,uint256 expiresAt)')" "$ANODE" "$cid" "$acct" "$exp")")
-  local ds; ds=$(cast keccak "$(cast abi-encode 'f(bytes32,bytes32,bytes32,uint256)' \
-    "$(cast keccak 'EIP712Domain(string name,string version,uint256 chainId)')" "$(cast keccak 'ENS Name Owned Accounts')" "$(cast keccak 1)" "$CHAIN")")
-  dg=$(cast keccak "0x1901${ds#0x}${sh#0x}")
+    "$(cast keccak 'Consent(bytes32 node,uint256 accountChainId,address account,uint256 expiresAt)')" "$2" "$3" "$4" "$5")")
+  ds=$(consent_domain "$1")
+  cast keccak "0x1901${ds#0x}${sh#0x}"
+}
+
+verify_consent() { # accountChainId account expiresAt signature -> prints result
+  local cid=$1 acct=$2 exp=$3 sig=$4 dg rpc code r s v rec
+  dg=$(consent_digest "$CHAIN" "$ANODE" "$cid" "$acct" "$exp")
   rpc=$(jq -r --arg c "$cid" '.accountRpcs[$c] // empty' "$CONFIG")
   [[ -n $rpc ]] || { echo "unverified (no RPC for chain $cid in config .accountRpcs)"; return; }
   code=$(cast code --rpc-url "$rpc" "$acct")
@@ -516,6 +623,7 @@ cmd_verify() {
   local k v cid reg aid key d n i addr exp sig
   echo "agent-context: $(ur_text agent-context | head -c 200)"
   for k in $(jq -r '.endpoints // {} | keys[]' "$RECORDS"); do echo "agent-endpoint[$k]: $(ur_text "agent-endpoint[$k]")"; done
+  for k in $(jq -r '.texts // {} | keys[] | @base64' "$RECORDS"); do k=$(base64 -d <<<"$k"); echo "text $k: $(ur_text "$k")"; done
   while IFS=$'\t' read -r cid reg aid; do
     is_todo "$aid" && { echo "agent-registration (chain $cid): agentId TODO"; continue; }
     key="agent-registration[$(erc7930 "$cid" "$reg")][$aid]"; v=$(ur_text "$key")
@@ -541,28 +649,105 @@ cmd_verify() {
 
 cmd_prune() {
   discover; parent_registry; load_agent
+  local cur=$ZERO; has_code "$PREG" && cur=$(call "$PREG" 'findOwner(string)(address)' "$AGENT" 2>/dev/null || echo "$ZERO")
+  [[ $cur != "$ZERO" ]] || note "$FULL is not registered now: this step reverts with LabelExpired (0xc44e2374) until 'agent' has run"
   step "unregister '$AGENT' from $NAME's UserRegistry $PREG" "$PREG" "$(cast calldata 'unregister(uint256)' "$ALABELID")"
 }
 
-cmd_selftest() { # encodings against the spec examples; no RPC writes
-  local e
+# Subname minting as a service. The holder of NAME grants a service account two root roles on NAME's UserRegistry:
+# ROLE_REGISTRAR (register a subname) and ROLE_UNREGISTER (prune one), read from config .serviceRoleBitmap. The grant
+# carries no admin role, so the service cannot pass the roles on, change the parent or touch NAME itself. The service
+# then runs `agent` and `prune` with its own --sender. ROLE_UNREGISTER at the root covers every subname of NAME.
+service_setup() {
+  [[ -n $SERVICE ]] || die "--service ADDR is needed"
+  discover; parent_registry_onchain
+  SVC_ROLES=$(cfg .serviceRoleBitmap)
+}
+parent_registry_onchain() {
+  PREG=$(call "$ETHREG" 'getSubregistry(string)(address)' "$PLABEL")
+  [[ $PREG != "$ZERO" ]] || die "$NAME has no subname registry on-chain; run 'parent' first"
+}
+cmd_service_status() {
+  service_setup
+  local bit name
+  echo "# $NAME subname registry $PREG, service account $SERVICE"
+  for bit in 0x1:ROLE_REGISTRAR 0x1000:ROLE_UNREGISTER 0x100000000000000000000000000000000:ROLE_REGISTRAR_ADMIN 0x1000000000000000000000000000000000000:ROLE_UNREGISTER_ADMIN; do
+    name=${bit#*:}; bit=${bit%%:*}
+    echo "$name: $(call "$PREG" 'hasRootRoles(uint256,address)(bool)' "$bit" "$SERVICE")"
+  done
+  echo "all of serviceRoleBitmap $SVC_ROLES: $(call "$PREG" 'hasRootRoles(uint256,address)(bool)' "$SVC_ROLES" "$SERVICE")"
+}
+cmd_service_grant() {
+  service_setup
+  if [[ $(call "$PREG" 'hasRootRoles(uint256,address)(bool)' "$SVC_ROLES" "$SERVICE") == true ]]; then
+    note "$SERVICE already holds $SVC_ROLES on $PREG"; return
+  fi
+  step "grant root roles $SVC_ROLES (register and prune subnames of $NAME) to the service account $SERVICE" "$PREG" \
+    "$(cast calldata 'grantRootRoles(uint256,address)' "$SVC_ROLES" "$SERVICE")"
+}
+cmd_service_revoke() {
+  service_setup
+  step "revoke root roles $SVC_ROLES on $NAME's subname registry from $SERVICE" "$PREG" \
+    "$(cast calldata 'revokeRootRoles(uint256,address)' "$SVC_ROLES" "$SERVICE")"
+}
+
+# Offline checks: no RPC is used. Spec examples first, then test/vectors.json, which holds values read on Sepolia.
+cmd_selftest() {
+  local e V=$ENSDIR/test/vectors.json n=0 i name want got
+  ok() { echo "ok $*"; n=$((n + 1)); }
   e=$(erc7930 1 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432)
-  [[ $e == 0x000100000101148004a169fb4a3325136eb29fa0ceb6d2e539a432 ]] && echo "ok ENSIP-25 example (25.md:68)" || die "ERC-7930 mismatch $e"
+  [[ $e == 0x000100000101148004a169fb4a3325136eb29fa0ceb6d2e539a432 ]] && ok "ENSIP-25 example (25.md:68)" || die "ERC-7930 mismatch $e"
   e=$(erc7930 1 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48)$(erc7930 8453 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913)$(erc7930 1)
   e=0x$(sed 's/0x//g' <<<"$e")
   [[ $e == 0x00010000010114a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480001000002210514833589fcd6edb6e08f4c7c32d4f71b54bda0291300010000010100 ]] \
-    && echo "ok ENSIP-31 example (31.md:92)" || die "ENSIP-31 mismatch $e"
+    && ok "ENSIP-31 example (31.md:92)" || die "ENSIP-31 mismatch $e"
   [[ $(cast keccak 'Consent(bytes32 node,uint256 accountChainId,address account,uint256 expiresAt)') == 0x8dff32c14409d396587044aa7663b77f60b1d374ec13710f3f0acdc3a810a94d ]] \
-    && echo "ok ENSIP-28 Consent type hash (28.md:95)" || die "Consent typehash mismatch"
-  echo "HBAR on Hedera testnet (296): $(erc7930 296)   Hedera mainnet (295): $(erc7930 295)"
-  echo "ERC-8004 IdentityRegistry on 296: $(erc7930 296 0x8004A818BFB912233c491871b3d84c89A494BD9e)"
-  echo "dns($NAME) = $PDNS"
+    && ok "ENSIP-28 Consent type hash (28.md:95)" || die "Consent typehash mismatch"
+  [[ $(consent_domain 1) == 0xefbd5fd6831eeaf1b039217878898cb25c5afb12a1789321e1e4b870d56bdab0 ]] \
+    && ok "ENSIP-28 domain separator, mainnet (28.md:99)" || die "mainnet domain separator mismatch"
+  [[ $(consent_domain 11155111) == 0x0e8de794261382cbb6e04b05bebc36d7e32e3461ee7f992d81fb7236a1419cd6 ]] \
+    && ok "ENSIP-28 domain separator, Sepolia (28.md:100)" || die "Sepolia domain separator mismatch"
+  [[ $(erc7930 296) == 0x0001000002012800 ]] && ok "native HBAR on Hedera testnet 296" || die "erc7930 296"
+  [[ $(erc7930 295) == 0x0001000002012700 ]] && ok "native HBAR on Hedera mainnet 295" || die "erc7930 295"
+  [[ $(dns_encode agenticplace.eth) == 0x0c6167656e746963706c6163650365746800 ]] && ok "DNS encoding of agenticplace.eth" || die "dns_encode"
+  (dns_encode Bad.eth >/dev/null 2>&1) && die "dns_encode accepted an upper-case label" || ok "an upper-case label is refused"
+  lt 9 10 && lt 99999999999999999999 100000000000000000000 && ! lt 10 9 && ! lt 7 7 && ok "uint256 comparison" || die "lt"
+  is_todo "TODO: later" && is_todo "" && is_todo null && ! is_todo 0x12 && ok "TODO detection" || die "is_todo"
+
+  [[ -r $V ]] || die "$V not found"
+  local f l; f=$(jq -r .factory "$V"); l=$(jq -r .proxyLogic "$V")
+  for ((i = 0; i < $(jq '.proxies | length' "$V"); i++)); do
+    name=$(jq -r ".proxies[$i].what" "$V"); want=$(jq -r ".proxies[$i].address" "$V")
+    case $(jq -r ".proxies[$i].salt.kind" "$V") in
+      OwnedResolver) got=$(resolver_salt "$(jq -r ".proxies[$i].salt.owner" "$V")" "$(jq -r ".proxies[$i].salt.version" "$V")") ;;
+      UserRegistry)  got=$(registry_salt "$(cast namehash "$(jq -r ".proxies[$i].salt.name" "$V")")" "$(jq -r ".proxies[$i].salt.version" "$V")") ;;
+      AgentResolver) got=$(agent_resolver_salt "$(jq -r ".proxies[$i].salt.signer" "$V")" "$(jq -r ".proxies[$i].salt.version" "$V")" "$(cast namehash "$(jq -r ".proxies[$i].salt.name" "$V")")") ;;
+      *) die "vectors: unknown salt kind" ;;
+    esac
+    got=$(predict_proxy "$f" "$l" "$(jq -r ".proxies[$i].deployer" "$V")" "$got")
+    [[ $(lower "$got") == "$(lower "$want")" ]] && ok "CREATE2 address of $name = $want" || die "CREATE2 mismatch for $name: got $got, want $want"
+  done
+  for ((i = 0; i < $(jq '.consents | length' "$V"); i++)); do
+    name=$(jq -r ".consents[$i].name" "$V"); want=$(jq -r ".consents[$i].digest" "$V")
+    got=$(consent_digest "$(jq -r ".consents[$i].domainChainId" "$V")" "$(cast namehash "$name")" "$(jq -r ".consents[$i].accountChainId" "$V")" \
+      "$(jq -r ".consents[$i].account" "$V")" "$(jq -r ".consents[$i].expiresAt" "$V")")
+    [[ $got == "$want" ]] && ok "ENSIP-28 consent digest for $(jq -r ".consents[$i].account" "$V") on $name" || die "consent digest mismatch: got $got, want $want"
+  done
+  for ((i = 0; i < $(jq '.calldata | length' "$V"); i++)); do
+    name=$(jq -r ".calldata[$i].what" "$V"); want=$(jq -r ".calldata[$i].data" "$V")
+    mapfile -t e < <(jq -r ".calldata[$i].args[]" "$V")
+    got=$(cast calldata "$(jq -r ".calldata[$i].sig" "$V")" "${e[@]}")
+    [[ $got == "$want" ]] && ok "calldata: $name" || die "calldata mismatch for $name: got $got"
+  done
+  echo "selftest: $n checks passed"
 }
 
 case $CMD in
   check) cmd_check ;; parent) cmd_parent ;; agent) cmd_agent ;; records) cmd_records ;;
   delegate) cmd_delegate ;; consent) cmd_consent ;; verify) cmd_verify ;; prune) cmd_prune ;;
+  service-grant) cmd_service_grant ;; service-revoke) cmd_service_revoke ;; service-status) cmd_service_status ;;
   selftest) cmd_selftest ;;
   *) die "unknown command $CMD" ;;
 esac
+[[ $CMD == selftest || $CMD == check || $CMD == verify || $CMD == service-status ]] && exit 0
 ((BROADCAST)) || echo "# DRY-RUN: nothing was sent. Add --broadcast --keystore PATH --password-file PATH --sender ADDR to send."

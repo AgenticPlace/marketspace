@@ -19,7 +19,7 @@
     "denyPayTo": []
   },
   "defi": {
-    "_comment": "hbarPAI -> HBAR swaps on SaucerSwap V2, enforced inside signerd. tokenIn is hbarPAI's HTS token id, known only after hbarPAI.init() on Hedera: until set, signerd refuses every swap. Amounts in hbarPAI smallest units (6 dp: 1000000 = 1 hbarPAI). signerd quotes for itself and sets amountOutMinimum = quote less maxSlippageBps; the caller can't choose the floor.",
+    "_comment": "hbarPAI -> HBAR swaps on SaucerSwap V2, enforced inside signerd. tokenIn is hbarPAI's HTS token id (bridge/drawbridge/deployments/testnet.json, chain 296): while it is empty signerd refuses every swap. Amounts in hbarPAI smallest units (6 dp: 1000000 = 1 hbarPAI). signerd quotes for itself and sets amountOutMinimum = quote less maxSlippageBps; the caller can't choose the floor.",
     "router": "0.0.1414040",
     "quoter": "0.0.1390002",
     "rpc": "https://testnet.hashio.io/api",
@@ -32,14 +32,14 @@
     "maxDeadlineSec": 300
   },
   "bridge": {
-    "_comment": "Base USDC revenue -> PAI (CreditWell) -> Drawbridge.raise -> hbarPAI to the agent on Hedera, enforced inside signerd (src/bridge.ts). Off until enabled AND the deployed well/drawbridge addresses are filled in (the predicted Create3d addresses are below; confirm with cast code after the Base deploy). USDC units (6 dp). maxNativeWei caps the LayerZero fee + toll sent; raise() refunds the excess. lzReceiveGas: destination mint + ACK, calibrate on Hedera.",
+    "_comment": "Base USDC revenue -> PAI (CreditWell) -> Drawbridge.raise -> hbarPAI to the agent on Hedera, enforced inside signerd (src/bridge.ts). Off until enabled is true; the well and drawbridge addresses are the deployed ones (bridge/drawbridge/deployments/testnet.json, checked by test/policy-deployment.test.ts). USDC units (6 dp). maxNativeWei caps the LayerZero fee + toll sent; raise() refunds the excess. lzReceiveGas is executor gas the agent adds on top of the minimum the bridge owner enforces for the lane (1,500,000 into Hedera); the executor charges for the sum, and 0 adds none.",
     "enabled": false,
     "chainId": 84532,
     "rpc": "https://sepolia.base.org",
     "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
     "well": "0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979",
     "drawbridge": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
-    "_predicted": "deployed 2026-12-04 at the predicted addresses: bridge/drawbridge/deployments/testnet.json",
+    "_deployed": "second deployment, 2026-12-05: bridge/drawbridge/deployments/testnet.json",
     "dstEid": 40285,
     "thresholdUsdc": "5000000",
     "keepUsdc": "0",
@@ -59,7 +59,7 @@
     "drawToTinybar": "6000000000"
   },
   "transfer": {
-    "_comment": "Programmable PAI transfers for the agent (src/transfer.ts, signerd POST /transfer {intent}): send, cross (both directions), redeem. Off until enabled; a chain is usable once drawbridge and token are filled after its deploy (Base token = PAI; Hedera token = hbarPAI.token(), 6 decimals). Amounts in 18-dp PAI units. Recipients: the agent itself or payees. maxNativeWire: fee + toll ceiling per crossing in wire units (wei on Base, weibars on Hedera), refunded above cost.",
+    "_comment": "Programmable PAI transfers for the agent (src/transfer.ts, signerd POST /transfer {intent}): send, cross (both directions), redeem. Off until enabled; a chain is usable once drawbridge and token are filled after its deploy (Base token = PAI; Hedera token = hbarPAI.token(), 6 decimals). Amounts in 18-dp PAI units. Recipients: the agent itself or payees. maxNativeWire: fee + toll ceiling per crossing in wire units (wei on Base, weibars on Hedera), refunded above cost. lzReceiveGas: executor gas added on top of each lane's enforced minimum (1,500,000 into Hedera, 700,000 into Base); 0 adds none.",
     "enabled": false,
     "payees": [],
     "maxPerTransferPai": "20000000000000000000",
@@ -77,7 +77,7 @@
           40285
         ],
         "maxNativeWire": "20000000000000000",
-        "_predicted": "redeployed 2026-12-05 (basePAI, on-chain symbol basePAI; Solidity contract PAI)"
+        "_deployed": "second deployment, 2026-12-05 (basePAI, on-chain symbol basePAI; Solidity contract PAI)"
       },
       "hedera": {
         "chainId": 296,
@@ -94,7 +94,7 @@
           "maxDrop": "500000000000000",
           "_comment": "Hedera -> Base crossings prepay Base's return fare: a LayerZero native drop of Base's ackFee(40285) + 10 % to Base's Troll (its moat), at most 0.0005 ETH (Base's unit). Base -> Hedera can't: the executor caps drops into Hedera at 0.01 HBAR (bridge/drawbridge/FINDINGS.md 31)."
         },
-        "_predicted": "deployed 2026-12-04 (hbarPAI = HTS token 0.0.11740529, on-chain symbol hbarPAI)"
+        "_deployed": "second deployment, 2026-12-05 (hbarPAI = HTS token 0.0.11740529, on-chain symbol hbarPAI)"
       }
     }
   }

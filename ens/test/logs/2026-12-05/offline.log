@@ -1,0 +1,53 @@
+# 2026-12-05T10:51:34Z  ens/test/run.sh
+## selftest (encodings, hashes, CREATE2 addresses)
+   ok ENSIP-25 example (25.md:68)
+   ok ENSIP-31 example (31.md:92)
+   ok ENSIP-28 Consent type hash (28.md:95)
+   ok ENSIP-28 domain separator, mainnet (28.md:99)
+   ok ENSIP-28 domain separator, Sepolia (28.md:100)
+   ok native HBAR on Hedera testnet 296
+   ok native HBAR on Hedera mainnet 295
+   ok DNS encoding of agenticplace.eth
+   ok an upper-case label is refused
+   ok uint256 comparison
+   ok TODO detection
+   ok CREATE2 address of agenticplace.eth's resolver = 0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31
+   ok CREATE2 address of agenticplace.eth's subname UserRegistry = 0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2
+   ok ENSIP-28 consent digest for 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 on agent-8004.agenticplace.eth
+   ok ENSIP-28 consent digest for 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459 on agent-8004.agenticplace.eth
+   ok calldata: prune agent-2 (unregister its labelhash)
+   ok calldata: service-grant of 0x1001 to bankon.eth's address
+   selftest: 17 checks passed
+ok   selftest without RPC or NAME
+## function signatures against the deployed ABIs
+ok   abi-check: 44 signatures match the deployed ABIs
+## the script refuses unsafe use before it reads any RPC
+ok   --private-key is refused
+ok   --mnemonic is refused
+ok   --interactive is refused
+ok   PRIVATE_KEY in the environment
+ok   ETH_PRIVATE_KEY in the environment
+ok   --broadcast without a keystore
+ok   --broadcast without --sender
+ok   an unknown flag
+ok   a missing config file
+## records files
+ok   valid JSON: agents/agent-2.json
+ok   valid JSON: agents/agent-8004.json
+ok   valid JSON: agents/mainnet/agent-8004.json
+ok   valid JSON: agents/mainnet/bankon.eth.json
+ok   valid JSON: config/mainnet.json
+ok   valid JSON: config/sepolia.json
+ok   valid JSON: /home/hacker/agenticplace/ens/test/vectors.json
+ok   contextFile of agent-2.json exists
+ok   agent-context of agent-2.json is 525 bytes (limit kept here: 1024)
+ok   contextFile of agent-8004.json exists
+ok   agent-context of agent-8004.json is 508 bytes (limit kept here: 1024)
+ok   contextFile of agent-8004.json exists
+ok   agent-context of agent-8004.json is 508 bytes (limit kept here: 1024)
+ok   ENSIP-28 expiresAt for 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459 in agents/agent-8004.json is more than 30 days ahead (2027-12-03)
+ok   ENSIP-28 expiresAt for 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 in agents/agent-8004.json is more than 30 days ahead (2027-12-03)
+ok   ENSIP-28 expiresAt for 0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459 in agents/mainnet/agent-8004.json is more than 30 days ahead (2027-12-03)
+ok   ENSIP-28 expiresAt for 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 in agents/mainnet/agent-8004.json is more than 30 days ahead (2027-12-03)
+
+ens offline tests: 28 passed, 0 failed

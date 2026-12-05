@@ -9,13 +9,13 @@ const AGENT = "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0";
 const FRIEND = "0x000000000000000000000000000000000000bEEF";
 const STRANGER = "0x000000000000000000000000000000000000dEaD";
 const DRAW = "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa";
-const PAIM = "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE";
+const BASE_PAI = "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE";
 const HTOKEN = "0x0000000000000000000000000000000000abcdef";
 const WELL = "0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979";
 const E = 10n ** 18n;
 const p: TransferPolicy = {
     chains: {
-        base: { chainId: 84532, rpc: "", drawbridge: DRAW, token: PAIM, tokenDecimals: 18, well: WELL, dstEids: [40285], maxNativeWire: 2n * 10n ** 16n },
+        base: { chainId: 84532, rpc: "", drawbridge: DRAW, token: BASE_PAI, tokenDecimals: 18, well: WELL, dstEids: [40285], maxNativeWire: 2n * 10n ** 16n },
         hedera: { chainId: 296, rpc: "", drawbridge: DRAW, token: HTOKEN, tokenDecimals: 6, dstEids: [40245], maxNativeWire: 20n * E },
     },
     payees: [FRIEND],
@@ -26,7 +26,7 @@ const p: TransferPolicy = {
 
 test("send: PAI on Base moves 18-dp units; hbarPAI on Hedera moves 6-dp units", () => {
     const b = buildTransfer({ kind: "send", chain: "base", to: FRIEND, amountPai: 3n * E }, p, AGENT);
-    assert.equal(b[0].to, PAIM);
+    assert.equal(b[0].to, BASE_PAI);
     assert.equal(b[0].data, encodeFunctionData({ abi: TRANSFER_ABI, functionName: "transfer", args: [FRIEND, 3n * E] }));
     const h = buildTransfer({ kind: "send", chain: "hedera", to: FRIEND, amountPai: 3n * E }, p, AGENT);
     assert.equal(h[0].to.toLowerCase(), HTOKEN);
@@ -74,7 +74,7 @@ test("guard: refuses each tampered field", () => {
     assert.throws(() => inspectTransfer([{ ...t(cross)[0], value: 10n ** 17n }], cross, p, AGENT, 0n), /maxNativeWire/);
     assert.throws(() => inspectTransfer([{ ...t(cross)[0], data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [40285, FRIEND, E, lzReceiveOptions(1_000_000n)] }) }], cross, p, AGENT, 0n), /differ from the intent/);
     assert.throws(() => inspectTransfer([{ ...t(cross)[0], data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [40285, AGENT, E, lzReceiveOptions(50_000n)] }) }], cross, p, AGENT, 0n), /options/);
-    assert.throws(() => inspectTransfer([{ ...t(cross)[0], to: PAIM as any }], cross, p, AGENT, 0n), /Drawbridge/);
+    assert.throws(() => inspectTransfer([{ ...t(cross)[0], to: BASE_PAI as any }], cross, p, AGENT, 0n), /Drawbridge/);
 });
 
 test("JSON: intents parse; the policy is off unless enabled and per-chain addresses are filled", () => {
@@ -105,4 +105,30 @@ test("prepaid return fare (FINDINGS 31): Hedera -> Base carries exactly one nati
     const up = { kind: "cross", chain: "base", dstEid: 40285, to: AGENT, amountPai: E } as const;
     assert.doesNotThrow(() => inspectTransfer(buildTransfer(up, pp, AGENT), up, pp, AGENT, 0n));
     assert.equal(nativeDropOption(1000000n, TROLL).length, 2 + 4 + 2 + 32 + 64);
+});
+
+test("no added gas: a crossing carries empty options, and a prepaid return fare is a type-3 header plus the drop alone", async () => {
+    const { nativeDropOption } = await import("../src/bridge.js");
+    const { crossOptions } = await import("../src/transfer.js");
+    const TROLL = "0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0";
+    const z: TransferPolicy = { ...p, lzReceiveGas: 0n, chains: { ...p.chains, hedera: { ...p.chains.hedera!, prepayReturn: { troll: TROLL, maxDrop: 5n * 10n ** 14n } } } };
+    const drop = 125109883051690n;
+    assert.equal(crossOptions(z.chains.base!, z), "0x");
+    assert.equal(crossOptions(z.chains.hedera!, z, drop), `0x0003${nativeDropOption(drop, TROLL)}`);
+    const up = { kind: "cross", chain: "base", dstEid: 40285, to: AGENT, amountPai: E } as const;
+    const down = { kind: "cross", chain: "hedera", dstEid: 40245, to: AGENT, amountPai: E } as const;
+    assert.doesNotThrow(() => inspectTransfer(buildTransfer(up, z, AGENT), up, z, AGENT, 0n));
+    assert.doesNotThrow(() => inspectTransfer(buildTransfer(down, z, AGENT, drop), down, z, AGENT, 0n, drop));
+    // options built for one setting never pass the guard of the other
+    assert.throws(() => inspectTransfer(buildTransfer(up, p, AGENT), up, z, AGENT, 0n), /options/);
+    assert.throws(() => inspectTransfer(buildTransfer(up, z, AGENT), up, p, AGENT, 0n), /options/);
+});
+
+test("routes and the return fare: endpoint ids name the two chains; the fare is the far ackFee plus 10 %", async () => {
+    const { CHAIN_EID, chainOfEid, returnFareDrop } = await import("../src/transfer.js");
+    assert.deepEqual(CHAIN_EID, { base: 40245, hedera: 40285 });
+    assert.deepEqual([chainOfEid(40245), chainOfEid(40285), chainOfEid(40428)], ["base", "hedera", undefined]);
+    assert.equal(returnFareDrop(113736257319719n), 125109883051690n, "the drop recorded for the first return-fare crossing");
+    assert.equal(returnFareDrop(9n), 9n, "integer division: under 10 units the margin rounds to nothing");
+    assert.throws(() => returnFareDrop(0n), /no return fare/);
 });

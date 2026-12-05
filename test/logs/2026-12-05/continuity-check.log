@@ -1,0 +1,64 @@
+Continuity check of agenticplace at 8eb251c
+Run 2026-12-05 11:19:50 UTC
+1. The tag pre-hackathon
+        3624ad7  2026-12-02 08:08:32 UTC  import pre-existing iNFT4, THOT, Create3d and ERC-8004 registries (verbatim)
+        86df1ff  2026-12-03 01:47:42 UTC  baseline build plumbing: pinned OZ 5.0.2 + forge-std v1.16.2, repointed remappings, PREEXISTING.md
+  ok    the tag holds 2 commits; the last one is dated 2026-12-03 01:47:42 UTC
+2. Commits after the tag
+  ok    163 commits after the tag, by codephreak (163)
+        2026-12-03   98 commits
+        2026-12-04   37 commits
+        2026-12-05   28 commits
+        largest commits by lines added (of 72839 added in all):
+         12290  16.9%  85d1913 docs(book): the documentation as one book from docs/index.md; loose files moved into pro
+          4241   5.8%  c81894f feat(agent): x402 agent runtime whose deciding process never holds a key; AuthorAgent's 
+          3226   4.4%  9637f05 feat(drawbridge): deployed on Base Sepolia and Hedera testnet, verified, first live cros
+          2938   4.0%  b43cf13 feat(drawbridge): Base HITL governed account minted; governance and handoff panel with l
+          2850   3.9%  7c56ac8 feat(bridge): redeployed with clean names; the Tfee goes to the Treasury; contract comme
+  ok    no single commit adds more than half of the new lines
+  ok    163 of 163 commit messages carry the team's footer
+3. The baseline folders since the tag
+  note  contracts/inft4: 8 files changed or added after the tag (new work on old code)
+          M  contracts/inft4/CARRIED_FORWARD.md
+          M  contracts/inft4/OVERLORD_HANDOFF.md
+          A  contracts/inft4/deployments/296/hedera-testnet.json
+          M  contracts/inft4/script/DeployINFT4.md
+          M  contracts/inft4/script/DeployINFT4.s.sol
+          M  contracts/inft4/script/DeployOps.sol
+          M  contracts/inft4/test/DeployGuards.t.sol
+          A  contracts/inft4/test/DeployTba.t.sol
+  ok    contracts/artifacts/create3d: unchanged since the tag
+  ok    contracts/create3d: unchanged since the tag
+  ok    contracts/erc8004-legacy: unchanged since the tag
+  ok    no contract source under contracts/inft4/src or contracts/create3d/src changed after the tag
+4. The bridge import commit 38cb090
+  note  the commit also touches, outside bridge/drawbridge: PREEXISTING.md, test/logs/2026-12-03/drawbridge-import-tests.log
+  ok    20 imported files equal their recorded sha256 at the import commit
+  note  files in the import that are not from the origin: .gitignore, IMPORT.md, PROVENANCE.sha256
+  ok    the 20 imported files equal contracts-evm/drawbridge at a26e000
+  note  51 later commits change bridge/drawbridge; each is new work
+5. The baseline against its origin commits (only where the origin repository is on this machine)
+  ok    contracts/inft4: all 89 files equal deploy/iNFT4 at 1e483d9 (15 origin files were left out)
+  ok    contracts/artifacts/create3d: all 1 files equal deploy/artifacts/create3d at 1e483d9 (1 origin files were left out)
+  ok    contracts/create3d: all 4 files equal contracts-evm/create3d at 5adc91d (3 origin files were left out)
+  ok    contracts/erc8004-legacy: all 13 files equal daio/contracts/agenticplace/evm at 2e60dd9 (23 origin files were left out)
+6. Commit hashes cited in the Continuity documents
+  ok    PREEXISTING.md: 2 cited commits are after the tag, 2 are in the baseline, 8 are origin commits of other repositories
+  ok    AI_ATTRIBUTION.md: 3 cited commits are after the tag, 0 are in the baseline, 1 are origin commits of other repositories
+  ok    docs/project/TRACK_HEDERA_CONTINUITY.md: 163 cited commits are after the tag, 2 are in the baseline, 5 are origin commits of other repositories
+  ok    README.md: 17 cited commits are after the tag, 0 are in the baseline, 0 are origin commits of other repositories
+7. Hedera testnet: created after the tag commit (read from the mirror node)
+  ok    agent-8004's account, 0.0.11711769: created 2026-12-03 09:27:50 UTC
+  ok    the agent's ledger topic (Consensus Service), 0.0.11711903: created 2026-12-03 09:43:25 UTC
+  ok    hbarPAI (Token Service), 0.0.11740529: created 2026-12-05 05:48:10 UTC
+  ok    Create3d, 0.0.11718620: created 2026-12-03 20:32:34 UTC
+  ok    iNFT_7857, 0.0.11718625: created 2026-12-03 20:33:17 UTC
+  ok    THOT_v1, 0.0.11718627: created 2026-12-03 20:33:21 UTC
+  ok    Agency, 0.0.11718629: created 2026-12-03 20:33:26 UTC
+  ok    ERC6551Registry, 0.0.11718632: created 2026-12-03 20:33:29 UTC
+  ok    iNFTAccount, 0.0.11718634: created 2026-12-03 20:33:33 UTC
+  ok    Drawbridge, 0.0.11740526: created 2026-12-05 05:47:57 UTC
+  ok    hbarPAI adapter contract, 0.0.11740524: created 2026-12-05 05:47:52 UTC
+  ok    SaucerSwap V2 pool hbarPAI/WHBAR, 0.0.11740619: created 2026-12-05 05:55:03 UTC
+
+RESULT: every check passed

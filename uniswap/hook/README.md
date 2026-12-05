@@ -1,8 +1,8 @@
 # AgentHolderFeeHook
 
-A Uniswap v4 hook that charges a lower swap fee to AgenticPlace agents and their holders. It is built on OpenZeppelin's `BaseHook` through `BaseOverrideFee`, and it is the pool the agent treasury sweeps its earnings through.
+A Uniswap v4 hook that charges a lower swap fee to AgenticPlace agents and their holders. It is built on OpenZeppelin's `BaseHook` through `BaseOverrideFee`. The pool it guards is a market for agents and holders on the hook's chain. It is not where this project's own agent swaps its treasury: that happens on SaucerSwap V2 on Hedera, where the agent's money is.
 
-> Status (2026-12-03): **compiled and tested, 24/24** with `forge test`, including a 256-run fuzz test (see "Tested" at the end). **Not deployed yet.**
+> Status (2026-12-05): **66 tests pass** in three files, including three 256-run fuzz tests (see "Tested" at the end). The deploy, pool and swap path has been **rehearsed on forks** of Sepolia and Unichain Sepolia against the official PoolManager (2026-12-03). **Not deployed on any chain.** Deployment waits on the operator's choice of chain and on a holder token existing there.
 
 ## What it does
 
@@ -28,10 +28,13 @@ Proposed defaults: `baseFee = 1618` (0.1618%) and `holderFee = 618` (0.0618%), t
 | Swapper resolution (trusted router → `msgSender()`) | [`src/AgentHolderFeeHook.sol:169-179`](src/AgentHolderFeeHook.sol#L169-L179), [`:204-219`](src/AgentHolderFeeHook.sol#L204-L219) |
 | Holder check (iNFT, THOT, ERC-6551 account) | [`src/AgentHolderFeeHook.sol:181-201`](src/AgentHolderFeeHook.sol#L181-L201), [`:224-256`](src/AgentHolderFeeHook.sol#L224-L256) |
 | Router that reports its caller | [`src/HolderSwapRouter.sol:40-99`](src/HolderSwapRouter.sol#L40-L99) |
-| Pool + swap tests on a real v4 `PoolManager` (v4-core `Deployers`) | [`test/AgentHolderFeeHook.t.sol`](test/AgentHolderFeeHook.t.sol) |
+| Fees through a real v4 `PoolManager` (v4-core `Deployers`): configuration, holders, routers, the ERC-6551 account | [`test/AgentHolderFeeHook.t.sol`](test/AgentHolderFeeHook.t.sol) |
+| The lookups at their edges: tokens and routers that revert, burn gas or answer in the wrong shape; unset options; near-miss accounts; wrong address flags | [`test/AgentHolderFeeHookLookups.t.sol`](test/AgentHolderFeeHookLookups.t.sol) |
+| The router alone: who pays and receives, what it refuses, reentrancy, what `msgSender()` reports | [`test/HolderSwapRouter.t.sol`](test/HolderSwapRouter.t.sol) |
 | Flag mining and deployment | [`script/DeployAgentHolderFeeHook.s.sol`](script/DeployAgentHolderFeeHook.s.sol) |
+| Pool creation and a swap that prints the fee | [`script/PoolAndSwap.s.sol`](script/PoolAndSwap.s.sol) |
 
-How v4 applies the fee: the PoolManager reads the hook's third return value only when the pool's fee is `DYNAMIC_FEE_FLAG` (v4-core `src/libraries/Hooks.sol:263`), and `Pool.swap` uses it when the override bit is set (`src/libraries/Pool.sol:303-304`). Line numbers are from v4-core `bea7f6d`, the mirrored copy.
+How v4 applies the fee: the PoolManager reads the hook's third return value only when the pool's fee is `DYNAMIC_FEE_FLAG` (v4-core `src/libraries/Hooks.sol:263`), and `Pool.swap` uses it when the override bit is set (`src/libraries/Pool.sol:303-304`). Those lines are the same in v4-core `bea7f6d` (the mirrored copy) and in `d153b04` (the commit the hook compiles against).
 
 ## Who is the swapper?
 
@@ -49,11 +52,13 @@ The hook resolves the swapper like this:
 1. If `sender` is one of up to three `trustedRouter`s fixed in the constructor, the hook asks it `msgSender()` and judges that address. This follows v4-periphery's convention (`src/interfaces/IMsgSender.sol:6`, implemented by `PositionManager.sol:191` and `BaseActionsRouter.sol:58`).
 2. Otherwise, `sender` is judged as itself. A contract that unlocks the PoolManager and swaps directly gets the discount if it holds the token. An untrusted router is never asked about its caller, so it cannot claim a holder's identity.
 
-`HolderSwapRouter` is the trusted router we ship. It is about 100 lines and exact-input ERC-20 only. The caller always pays and always receives, and `msgSender()` returns address(0) outside a swap. Universal Router could be added as a second trusted router, but its testnet addresses are not in our mirror and we have not checked them on chain (see Risks).
+`HolderSwapRouter` is the trusted router we ship. It is about 100 lines and exact-input ERC-20 only. The caller always pays and always receives, and `msgSender()` returns address(0) outside a swap. It refuses a pool whose currency0 is the native coin, a zero amount, a passed deadline, an output below the caller's minimum, and a second swap started from inside the first. If the price limit is reached before the whole input is spent, the caller pays only what the pool took. Tokens that charge a fee on transfer are not supported, because the settle helper it uses (OpenZeppelin `CurrencySettler`) works in nominal amounts.
+
+A trusted router that does not implement `msgSender()` resolves to address(0), so nobody swapping through it gets the discount (`test_trustedRouterWithoutMsgSender_resolvesToNobody_baseFee`). Universal Router could be added as a second trusted router, but its testnet addresses are not in our mirror and we have not checked them on chain (see Risks).
 
 ### The agent treasury (ERC-6551)
 
-The agent's earnings sit in its `iNFTAccount` (`contracts/inft4/src/iNFTAccount.sol`). That account does not hold the iNFT: the iNFT's holder controls the account. So the hook also counts as a holder any address that is the ERC-6551 account of an iNFT or THOT token on this chain. To check, it reads the salt, chainId, token contract and tokenId from the account's own 128-byte code footer, then recomputes the registry's CREATE2 address using the trusted `accountImplementation` (`src/AgentHolderFeeHook.sol:224-256`). The two addresses match only if the registry deployed exactly that proxy for that implementation. A copycat contract, a different implementation, or a token from another collection all fail the check. The layout is the same as `contracts/inft4/src/ERC6551Registry.sol:49-68`.
+An agent's earnings sit in its `iNFTAccount` (`contracts/inft4/src/iNFTAccount.sol`). That account does not hold the iNFT: the iNFT's holder controls the account. So the hook also counts as a holder any address that is the ERC-6551 account of an iNFT or THOT token on this chain. To check, it reads the salt, chainId, token contract and tokenId from the account's own 128-byte code footer, then recomputes the registry's CREATE2 address using the trusted `accountImplementation` (`src/AgentHolderFeeHook.sol:224-256`). The two addresses match only if the registry deployed exactly that proxy for that implementation. A copy of an account's code at another address, an account from a different registry, a different implementation, an account made for another chain id, and a token from another collection all fail the check (each has a test in `test/AgentHolderFeeHookLookups.t.sol` or `test/AgentHolderFeeHook.t.sol`). The check proves which token an account is bound to. It does not ask whether that token has been minted: the account of a token nobody holds counts as a holder, but it has no holder to act for it, so nobody can swap from it. The layout is the same as `contracts/inft4/src/ERC6551Registry.sol:49-68`.
 
 ## Hook address flags (HookMiner step)
 
@@ -83,11 +88,9 @@ How each was checked (no transactions):
 - `PositionManager.poolManager()` and `PoolSwapTest.manager()` each return that chain's PoolManager. PoolModifyLiquidityTest (6,050 bytes) and StateView (3,531 bytes) have code.
 - Permit2 `0x000000000022D473030F116dDEE9F6B43aC78BA3` and the CREATE2 proxy `0x4e59…956C` have code on all three chains.
 
-### Rehearsed on a Sepolia fork (2026-12-03)
+### Rehearsed on forks of Sepolia and Unichain Sepolia (2026-12-03)
 
-The same run passes on Unichain Sepolia with `HOOK_CHAIN=unichain-sepolia` (12/12, `hook-fork-unichain.log`).
-
-`test/run/hook-fork.sh` runs steps 4–6 below end to end on an anvil fork of Sepolia, against the official PoolManager `0xE03A…3543`, with agent-8004 impersonated. No key is loaded, and forge's broadcast files go to a temp directory. Result: **12/12**, log `test/logs/2026-12-03/hook-fork.log`.
+`test/run/hook-fork.sh` runs steps 4–6 below end to end on an anvil fork of Sepolia, against the official PoolManager `0xE03A…3543`, with agent-8004 impersonated. No key is loaded, and forge's broadcast files go to a temp directory. Result: **12/12**, log `test/logs/2026-12-03/hook-fork.log`. The same run passes on a fork of Unichain Sepolia with `HOOK_CHAIN=unichain-sepolia` (12/12, `test/logs/2026-12-03/hook-fork-unichain.log`). `hook-fork.sh` accepts only those two chains; Base Sepolia is covered by the dry run in the next section.
 
 | Step | Script | Fork result |
 |---|---|---|
@@ -98,57 +101,80 @@ The same run passes on Unichain Sepolia with `HOOK_CHAIN=unichain-sepolia` (12/1
 
 On the fork, the "iNFT" is `script/rehearsal/RehearsalNFT.sol`, a stand-in that exists only there, because iNFT_7857 isn't on Sepolia. The real deploy needs a real holder token on the chain (step 2).
 
+### Dry run of the operator scripts on all three chains (2026-12-05)
+
+`script/rehearsal/DryRun.s.sol` runs the three operator scripts, unchanged, one after another in a single `forge script` simulation against the live state of a chain: `DeployAgentHolderFeeHook`, then `CreatePool`, then `Swap` twice (before and after the sender is given the stand-in holder token). It checks the hook's address flags, its PoolManager, its trusted router, and the fee in the official PoolManager's `Swap` event for each swap. It needs no anvil and no key, sends nothing, and refuses to start if forge is given `--broadcast`. `script/rehearsal/dry-run.sh` runs it for each chain:
+
+```sh
+script/rehearsal/dry-run.sh                 # sepolia, base-sepolia, unichain-sepolia
+script/rehearsal/dry-run.sh base-sepolia    # one chain
+```
+
+Result on 2026-12-05, simulated as agent-8004 (`0x8004…C9F0`), log [`logs/2026-12-05-dry-run.log`](logs/2026-12-05-dry-run.log): **3 passed, 0 failed**. This is the first run against Base Sepolia.
+
+| Chain | Block | Hook address in the simulation | Non-holder fee | Holder fee | Gas for all steps |
+|---|---|---|---|---|---|
+| Sepolia | 12275611 | `0xded6253D93028C30cFE52a2Bd01aA9670EceD080` | 1618 pips | 618 pips | 6,546,613 |
+| Base Sepolia | 67737285 | `0x479a1dD0Df98fE149793987F3Fba7C2cF6D5D080` | 1618 pips | 618 pips | 6,458,045 |
+| Unichain Sepolia | 69616903 | `0x233A6D2917b136143eFfC3124A0417fC1c805080` | 1618 pips | 618 pips | 6,450,509 |
+
+Every hook address ends in `…080` with low 14 bits `0x1080`. These addresses are not the ones a real deployment will have: the holder token's address is part of the hook's init code, and here it is the stand-in `RehearsalNFT`. The gas figure is forge's estimate for the stand-in, the router, the hook, two test tokens, the pool, the liquidity and two swaps together. The ERC-6551 account path is left unset in this run; it is covered by the unit tests.
+
 ### Order of operations (per chain, operator-run)
 
-1. **Choose the chain.** Unichain Sepolia is Uniswap's own chain. Base Sepolia or Sepolia are also fine; the hook's code is the same everywhere.
-2. **Deploy or locate iNFT_7857 (and THOT) on that chain.** `contracts/inft4/deployments/` only has local chains (1337, 31337) today. The hook stores these addresses as immutables, so they must exist first.
+1. **Choose the chain** (the operator's decision, roadmap 3.2). Unichain Sepolia is Uniswap's own chain; Sepolia is where the ENS names are. Both are funded and rehearsed. The hook's code is the same everywhere.
+2. **Deploy or locate iNFT_7857 (and THOT) on that chain.** `contracts/inft4/deployments/` has Hedera testnet (296) and two local chains (1337, 31337). None of them has an official v4 PoolManager, so a holder token must be deployed on the hook's chain first, or a stand-in ERC-721 used and labelled as a stand-in. The hook stores these addresses as immutables, so they must exist before the salt is mined.
 3. **For the treasury discount**, deploy or locate the ERC-6551 registry and the `iNFTAccount` implementation on that chain. Otherwise leave both unset (zero).
 4. **Dry-run** `INFT=… [THOT=…] [ACCOUNT_REGISTRY=… ACCOUNT_IMPLEMENTATION=…] forge script script/DeployAgentHolderFeeHook.s.sol --rpc-url <rpc>`. The script deploys `HolderSwapRouter`, mines the salt, and deploys the hook through the CREATE2 proxy. Add `--broadcast` only when the operator chooses to.
 5. **Create the pool** with `fee = LPFeeLibrary.DYNAMIC_FEE_FLAG` (`0x800000`), `hooks = <hook>`, and a tick spacing such as 60. Add liquidity through PositionManager, or PoolModifyLiquidityTest on a testnet.
-6. **Treasury sweep.** From the iNFTAccount (holder-signed `execute`, or an ERC-6551 module with permission for exactly `HolderSwapRouter.swapExactIn`), approve the router and call `swapExactIn`. The PoolManager's `Swap` event records the fee charged as its last field.
+6. **A swap from an agent's account.** From the iNFTAccount (holder-signed `execute`, or an ERC-6551 module with permission for exactly `HolderSwapRouter.swapExactIn`), approve the router and call `swapExactIn`. The PoolManager's `Swap` event records the fee charged as its last field.
 
-## Dependencies (not fetched; operator approval needed)
+## Dependencies
 
-None of these is in the repo. Under `~/ethglobal-refs/src`, every repo's `lib/` submodule folder is empty.
+The dependencies are not committed: `lib/` is gitignored and about 420 MB. `./fetch-deps.sh` clones OpenZeppelin uniswap-hooks at the pinned commit and initialises the three submodules the hook needs. On this machine they are present, at these commits (read with `git submodule status` on 2026-12-05):
 
-| Needed as | Repo | Commit | Local copy |
+| Path | Repo | Commit | Used for |
 |---|---|---|---|
-| `lib/uniswap-hooks` (BaseHook, BaseOverrideFee, CurrencySettler) | https://github.com/OpenZeppelin/uniswap-hooks | `b5f10574f943911635754dd76ed6ce95858b7d93` (v1.3.0 headers) | **Yes, source only**: `~/ethglobal-refs/src/OpenZeppelin_uniswap-hooks` (its `lib/` is empty) |
-| `lib/uniswap-hooks/lib/v4-core` (PoolManager, Hooks, Deployers, PoolSwapTest) | https://github.com/Uniswap/v4-core | `d153b048868a60c2403a3ef5b2301bb247884d46` (uniswap-hooks' pin) | No. The mirror has `bea7f6d` instead, a different commit. |
-| `…/v4-core/lib/solmate` (`MockERC20` for Deployers, `Owned` for PoolManager) | https://github.com/transmissions11/solmate | whatever v4-core `d153b04` pins | No |
-| `…/v4-core/lib/forge-std`, `…/lib/openzeppelin-contracts` | v4-core's own submodules | v4-core `d153b04` pins | No |
-| `lib/uniswap-hooks/lib/openzeppelin-contracts` (SafeERC20 for CurrencySettler) | https://github.com/OpenZeppelin/openzeppelin-contracts | `fcbae5394ae8ad52d8e580a3477db99814b9d565` | No. `contracts/lib/openzeppelin-contracts` (5.x) would also satisfy the imports. |
-| `lib/uniswap-hooks/lib/forge-std` | https://github.com/foundry-rs/forge-std | `a6d71da563bbb8d6eef8fbec3a16c61c603d2764` | No. `contracts/lib/forge-std` v1.16.2 is a drop-in (point the `forge-std/` remapping at it). |
-| `lib/uniswap-hooks/lib/v4-periphery` | https://github.com/Uniswap/v4-periphery | `7ebd04b161745b75ed0c24ba2df3bc7c25f65606` | **Not needed**: no file here imports periphery. `IMsgSender` is declared inline and HookMiner's loop is inlined. |
+| `lib/uniswap-hooks` | https://github.com/OpenZeppelin/uniswap-hooks | `b5f10574f943911635754dd76ed6ce95858b7d93` (v1.3.0 headers) | `BaseHook`, `BaseOverrideFee`, `CurrencySettler` |
+| `lib/uniswap-hooks/lib/v4-core` | https://github.com/Uniswap/v4-core | `d153b048868a60c2403a3ef5b2301bb247884d46` | `PoolManager`, `Hooks`, `LPFeeLibrary`, and the `Deployers` test harness |
+| `…/v4-core/lib/solmate` | https://github.com/transmissions11/solmate | v4-core's pin | `MockERC20` in tests and in `CreatePool`; `Owned` for PoolManager |
+| `lib/uniswap-hooks/lib/openzeppelin-contracts` | https://github.com/OpenZeppelin/openzeppelin-contracts | `fcbae5394ae8ad52d8e580a3477db99814b9d565` | `SafeERC20` for `CurrencySettler` |
+| `lib/uniswap-hooks/lib/forge-std` | https://github.com/foundry-rs/forge-std | `a6d71da563bbb8d6eef8fbec3a16c61c603d2764` | Tests and scripts |
+| `lib/uniswap-hooks/lib/v4-periphery` | https://github.com/Uniswap/v4-periphery | `7ebd04b161745b75ed0c24ba2df3bc7c25f65606` | **Not used.** No file here imports periphery: `IMsgSender` is declared in the hook's source and the HookMiner loop is written into the deploy script. `fetch-deps.sh` does not initialise it. |
 
-One command does all of it, once approved:
+`remappings.txt` points at these paths. The compiler is solc 0.8.26, which v4-core's `PoolManager.sol` requires exactly (`pragma solidity 0.8.26`).
 
-```sh
-cd uniswap/hook
-./fetch-deps.sh    # or by hand:
-git clone https://github.com/OpenZeppelin/uniswap-hooks lib/uniswap-hooks
-git -C lib/uniswap-hooks checkout b5f10574f943911635754dd76ed6ce95858b7d93
-git -C lib/uniswap-hooks submodule update --init --recursive   # v4-core (+solmate, forge-std, OZ), v4-periphery, OZ, forge-std
-```
-
-As a git submodule in this repo instead: `git submodule add https://github.com/OpenZeppelin/uniswap-hooks uniswap/hook/lib/uniswap-hooks`, then the same checkout and recursive update. `remappings.txt` already points at these paths. Compiler: solc 0.8.26, already installed under `~/.local/share/svm/0.8.26`. It is required because v4-core's `PoolManager.sol` has `pragma solidity 0.8.26` exactly.
-
-## Verification so far
-
-- `solc 0.8.26 --stop-after parsing` passes on all four files.
-- `solc 0.8.26 --ast-compact-json` (the full type checker, no code generation, memory capped) passes on the hook, router and script. It ran against the mirrored uniswap-hooks `b5f1057`, v4-core `bea7f6d` (not the pinned `d153b04`), local OpenZeppelin 5.x and forge-std 1.16.2. The test also type-checks against the same sources with small API-shaped stubs standing in for solmate's `MockERC20` and `Owned`. The stubs live only in the scratchpad and are not committed.
-- **Since done:** code generation and `forge test` (24/24; see "Tested" below). **Still not done:** any deployment.
+The source mirror under `~/ethglobal-refs/src` was used for reading only. Its v4-core is at `bea7f6d` and its v4-periphery at `c6e4754`, which are not the commits the hook compiles against; where this README cites a line from the mirror, it says so.
 
 ## Risks
 
 - **Holders can share the discount.** A holder can route other people's swaps through a contract that holds an iNFT or THOT, since an untrusted `sender` is judged as itself (`test_untrustedSender_isJudgedAsItself`). The same happens if a holder signs for others under any signature scheme. iNFTs are mostly soulbound (`iNFT_7857.sol:207`, ERC-5192), which limits renting them out. THOT is more open: THOT_v1 transfers freely (`THOT_v1.sol:167-180`), and THOT_v2 blocks a transfer only once a token is bound (`THOT_v2.sol:259-263`). Configuring THOT_v2 narrows this, but the hook does not check `bound`.
 - **Flash-borrowed THOT.** If THOT can be transferred and borrowed within one transaction, a non-holder can hold one for the length of a swap. The discount is bounded at `baseFee - holderFee` per swap, and LPs bear the cost. A minimum holding period would need state and a snapshot; out of scope for now.
-- **Trusted routers are trusted.** A trusted router that reports a false `msgSender()` grants the discount to anyone. The list is immutable: if a router turns out to be bad, the only fix is a new hook and a new pool (no owner exists to remove it). Universal Router is not on the list: its testnet addresses are not in the mirror and are unverified.
+- **Trusted routers are trusted.** A trusted router that reports a false `msgSender()` grants the discount to anyone (`test_trustedRouterIsBelieved_whateverItReports` shows it). The list is immutable: if a router turns out to be bad, the only fix is a new hook and a new pool (no owner exists to remove it). Universal Router is not on the list: its testnet addresses are not in the mirror and are unverified.
 - **Quotes show the base fee.** The v4 Quoter and other simulators call the PoolManager themselves, so the hook judges the quoter and quotes `baseFee`. Agents should compute holder output off chain or use `feeForSwapper`.
-- **External calls.** Lookups are `staticcall`s capped at 50k gas that copy at most 32 bytes back. A token or router that reverts gives the base fee rather than reverting the swap. A token that makes `balanceOf` cost more than 50k gas would deny the discount, not block swaps.
-- **Version drift.** The testnet PoolManagers are the December 2024 v4 release. The hook compiles against uniswap-hooks' pinned v4-core `d153b04`. v4's `IHooks` ABI has not changed between them (only Solidity file locations moved), but the swap path has not been run against the live testnet PoolManager.
+- **External calls.** Lookups are `staticcall`s capped at 50k gas that copy at most 32 bytes back. A token or router that reverts gives the base fee rather than reverting the swap. A token that makes `balanceOf` cost more than 50k gas would deny the discount, not block swaps; the swapper then pays for the 50k gas the lookup burned. These cases are tested in `test/AgentHolderFeeHookLookups.t.sol`.
+- **Version drift.** The testnet PoolManagers are the December 2024 v4 release. The hook compiles against uniswap-hooks' pinned v4-core `d153b04`. v4's `IHooks` ABI has not changed between them (only Solidity file locations moved). The swap path has run against the official PoolManager's code on forks of Sepolia and Unichain Sepolia (12/12 each), but not yet in a real transaction on either chain.
 - **Deploy order.** The hook stores iNFT/THOT, registry, implementation and router addresses as immutables. All must exist, with final addresses, before mining, and any change means a new hook and a new pool.
+- **An account bound to a token that does not exist.** `isHolder` is true for the ERC-6551 account of any iNFT or THOT token id, minted or not. Nobody controls the account of an unminted token (`iNFTAccount.owner()` follows `ownerOf`), so there is no one to use the discount; if the token is minted later, its holder controls the account as intended.
+- **No fee-on-transfer tokens through `HolderSwapRouter`.** It settles and takes nominal amounts.
 - **Experimental base.** OpenZeppelin marks `BaseHook` "experimental software … as is" (`BaseHook.sol:31-34`). Neither this hook nor `HolderSwapRouter` has been audited.
 
-## Tested (2026-12-03)
-`./fetch-deps.sh && forge test -vv`: **24 passed, 0 failed**, including a 256-run fuzz test. That took 10.7 s, with a 263 MB peak, solc 0.8.26. The log is at `test/logs/2026-12-03/uniswap-hook-tests.log`. One fix was needed at first compile: `MockERC20.approve.selector` does not resolve, because `approve` is inherited from solmate's ERC20. The test now uses `abi.encodeWithSignature`.
+## Tested (2026-12-05)
+
+Run from this folder, one test file at a time (the build machine is small, so sparse mode compiles only what the file needs):
+
+```sh
+FOUNDRY_SPARSE_MODE=true forge test --match-path "test/AgentHolderFeeHook.t.sol"
+FOUNDRY_SPARSE_MODE=true forge test --match-path "test/HolderSwapRouter.t.sol"
+FOUNDRY_SPARSE_MODE=true forge test --match-path "test/AgentHolderFeeHookLookups.t.sol"
+```
+
+| File | Result | What it covers |
+|---|---|---|
+| `test/AgentHolderFeeHook.t.sol` | 24 passed, 0 failed | Permissions and address flags, constructor checks, base and holder fees read from the PoolManager's `Swap` event, trusted and untrusted routers, the ERC-6551 account of an iNFT; one fuzz test |
+| `test/HolderSwapRouter.t.sol` | 14 passed, 0 failed | Both swap directions, the caller pays and receives, the router keeps nothing, deadline, zero amount, native-currency pool, minimum output, missing approval, `unlockCallback` caller, a token that reenters during the swap; one fuzz test |
+| `test/AgentHolderFeeHookLookups.t.sol` | 28 passed, 0 failed | Holder tokens that revert, have no code, return too little, return too much or burn their gas; routers that lack `msgSender()`, return more than an address, or lie; THOT unset; the account path unset; accounts for a THOT, another salt, another chain, another registry, a copied bytecode, an unminted token; a zero holder fee; wrong address flags; one fuzz test |
+
+**66 passed, 0 failed.** Each fuzz test runs 256 times. The output is in [`logs/2026-12-05-forge-test.log`](logs/2026-12-05-forge-test.log); the first file's earlier run is in `test/logs/2026-12-03/uniswap-hook-tests.log` at the repository root. forge 0.3.0, solc 0.8.26.
+
+Not tested: a deployment or a swap in a real transaction on any chain; the hook together with Universal Router or PositionManager as a trusted router; exact-output swaps (the router has none).

@@ -26,26 +26,26 @@ if (!policy.defi?.tokenIn) throw new Error("policy.defi.tokenIn is empty: set hb
 const toEvm = (id: string) => "0x" + TokenId.fromString(id).toSolidityAddress();
 const acct = await accountInfo(S.mirror, evm);
 if (!acct) throw new Error(`no Hedera account for ${evm}: fund it first`);
-const hpai = (await tokenBalance(S.mirror, acct.account, policy.defi.tokenIn)) ?? 0n;
-let tinybarPerHpai = 0n;
+const hbarPai = (await tokenBalance(S.mirror, acct.account, policy.defi.tokenIn)) ?? 0n;
+let tinybarPerHbarPai = 0n;
 try {
-    tinybarPerHpai = await quoteExactInput(S.rpc, toEvm(policy.defi.quoter), [toEvm(policy.defi.tokenIn), toEvm(policy.defi.tokenOut)], [Number(policy.defi.fee)], 1_000_000n);
+    tinybarPerHbarPai = await quoteExactInput(S.rpc, toEvm(policy.defi.quoter), [toEvm(policy.defi.tokenIn), toEvm(policy.defi.tokenOut)], [Number(policy.defi.fee)], 1_000_000n);
 } catch (e) {
     console.error(`quote failed (treated as no liquidity): ${(e as Error).message}`);
 }
 const decision = decideSweep({
     hbar: acct.balance,
-    hpai,
-    tinybarPerHpai,
+    hbarPai,
+    tinybarPerHbarPai,
     floor: BigInt(sweep.floorTinybar),
     target: BigInt(sweep.targetTinybar),
     minSwap: BigInt(sweep.minSwapUnits),
     maxSwap: BigInt(policy.defi.maxInPerSwap),
 });
-console.log(JSON.stringify({ account: acct.account, hbar: acct.balance.toString(), hpai: hpai.toString(), tinybarPerHpai: tinybarPerHpai.toString(), decision }, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2));
+console.log(JSON.stringify({ account: acct.account, hbar: acct.balance.toString(), hbarPai: hbarPai.toString(), tinybarPerHbarPai: tinybarPerHbarPai.toString(), decision }, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2));
 
 if (process.argv.includes("--execute")) {
-    let line: Record<string, unknown> = { kind: "defi.decision", ts: Date.now(), action: decision.action, reason: decision.reason, quote1hPAI: tinybarPerHpai.toString() };
+    let line: Record<string, unknown> = { kind: "defi.decision", ts: Date.now(), action: decision.action, reason: decision.reason, quote1hbarPAI: tinybarPerHbarPai.toString() };
     if (decision.action === "swap") {
         const r = await uds(SOCK, "POST", "/defi/swap", { amountIn: decision.amountIn.toString() });
         if (r.status !== 200) throw new Error(`signerd refused: ${JSON.stringify(r.json)}`);

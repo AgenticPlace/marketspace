@@ -1,0 +1,26 @@
+# 2026-12-05T10:53:48Z  AGENT=agent-8004 agentens.sh verify   (Sepolia, read-only)
+# agent-8004.agenticplace.eth  node 0x4b81fbfc227d0d57318bad94f65466b99654533c4ef17ac8b1264d5aa57c2491
+resolver (UR.findResolver): 0xadfF8632E1632E985C42488881caa235DB88D9eF
+subname registry 0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2  owner of 'agent-8004': 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+agent-context: "# agent-8004\n\nAn AgenticPlace market agent. It sells research and signals for HBAR over x402 on Hedera testnet and keeps its books on a Hedera Consensus Service topic.\n\n- Identity: ERC-8004 Ident
+agent-endpoint[a2a]: "https://agents.agenticplace.pythai.net/.well-known/agent-card.json"
+agent-endpoint[mcp]: "https://agents.agenticplace.pythai.net/mcp"
+agent-endpoint[web]: "https://agenticplace.pythai.net/markets/"
+ENSIP-25 agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][222] = "1"  -> verified
+   # the reverse leg: the ERC-8004 registration file for agentId 222 should list {"name":"ENS","endpoint":"agent-8004.agenticplace.eth"}
+accounts[296]: 0x000000000000000000000000023e0cab9a34afec3e43569dbd31fc6d1823145900000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f0
+  0x023e0cab9a34afec3e43569dbd31fc6d18231459: expiresAt 1827868106 -> valid (ERC-1271 on chain 296)
+  0x80040c8c06b886654bcc48fff648514b7a2dc9f0: expiresAt 1827868106 -> valid (ecrecover)
+accounts-chains: 0x0000000000000000000000000000000000000000000000000000000000000128
+payment-preference: 0x0001000002012800
+addr(coinType 60): 0x80040c8c06b886654bcc48fff648514b7a2dc9f0
+# 2026-12-05T10:54:03Z  agentens.sh check --sender 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+chain            11155111
+UniversalResolver 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe -> RootRegistry 0xB458D6a3a77919449d03e7A6903C26827c1eC43f -> .eth registry 0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4
+ETHRegistrar     0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3 (ROLE_REGISTRAR on .eth: yes)  oracle 0x8196665D4ca7488B6474a9EC8E7d2719FB42263A
+commit age       min 60s max 86400s   min duration 2419200s
+VerifiableFactory 0xda70306c98e97ece36f997a21368e53298572991 proxyLogic 0xC41576B4B809B99CF0fF2e5B41b4F147cd9b6BDd
+agenticplace.eth available: false   owner: 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+expiry: 1827872772
+parent resolver (predicted)  0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31 deployed=yes
+parent registry (predicted)  0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2 deployed=yes

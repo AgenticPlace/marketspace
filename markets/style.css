@@ -102,3 +102,4 @@ tr.bridge td.num{color:var(--dim)}
 
 @media (max-width:560px){ .wrap{padding:14px} h1{font-size:22px} }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+tr.defi td.num,tr.decision td.num{color:var(--dim);white-space:normal}

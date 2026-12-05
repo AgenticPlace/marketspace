@@ -1,0 +1,63 @@
+# uniswap/hook dry run, 2026-12-05T11:14:36Z, forge 0.3.0 (70cd140 2025-01-09T00:22:40.739756632Z)
+# sender 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (simulated; no key loaded, nothing sent)
+## sepolia: forge script script/rehearsal/DryRun.s.sol --rpc-url https://ethereum-sepolia-rpc.publicnode.com --sender 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  --- dry run summary ---
+  chain id                     11155111
+  block                        12275611
+  sender                       0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  official PoolManager         0xE03A1074c86CFeDd5C142C4F04F1a1536e203543
+  HolderSwapRouter (simulated) 0x423A15FfDc89a5741445CcFaF2379641229476Fc
+  AgentHolderFeeHook (simulated) 0xded6253D93028C30cFE52a2Bd01aA9670EceD080
+  hook address low 14 bits     4224
+  pool id
+  0x0b52bb1bc6be1e31866401c39584c46116d9694854e6a8bfdc1ac640f5289482
+  non-holder swap: fee in the PoolManager Swap event (pips) 1618
+  non-holder swap: amount out  998282333288752650
+  holder swap:     fee in the PoolManager Swap event (pips) 618
+  holder swap:     amount out  999082640327332232
+  DRY RUN PASSED: nothing was sent to the chain
+Estimated gas price: 0.001057405 gwei
+Estimated total gas used for script: 6546613
+Estimated amount required: 0.000006922421319265 ETH
+PASS  sepolia
+## base-sepolia: forge script script/rehearsal/DryRun.s.sol --rpc-url https://sepolia.base.org --sender 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  --- dry run summary ---
+  chain id                     84532
+  block                        67737285
+  sender                       0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  official PoolManager         0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408
+  HolderSwapRouter (simulated) 0x5F703253C2002A239d4AE4121d287eD886a2A9FA
+  AgentHolderFeeHook (simulated) 0x479a1dD0Df98fE149793987F3Fba7C2cF6D5D080
+  hook address low 14 bits     4224
+  pool id
+  0xa3e5ca2132e489e822725ad5168b497908055e0b70b9479eaa6ee53915f574d0
+  non-holder swap: fee in the PoolManager Swap event (pips) 1618
+  non-holder swap: amount out  998282333288752650
+  holder swap:     fee in the PoolManager Swap event (pips) 618
+  holder swap:     amount out  999082640327332232
+  DRY RUN PASSED: nothing was sent to the chain
+Estimated gas price: 0.011 gwei
+Estimated total gas used for script: 6458045
+Estimated amount required: 0.000071038495 ETH
+PASS  base-sepolia
+## unichain-sepolia: forge script script/rehearsal/DryRun.s.sol --rpc-url https://sepolia.unichain.org --sender 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  --- dry run summary ---
+  chain id                     1301
+  block                        69616903
+  sender                       0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  official PoolManager         0x00B036B58a818B1BC34d502D3fE730Db729e62AC
+  HolderSwapRouter (simulated) 0x3baB97Cf0FdF447cD952e14F57B502F189edC221
+  AgentHolderFeeHook (simulated) 0x233A6D2917b136143eFfC3124A0417fC1c805080
+  hook address low 14 bits     4224
+  pool id
+  0x94d441ea421abeb42c024f49256eecd10e67d478e6b1b93a7d00ec2fa419bb0e
+  non-holder swap: fee in the PoolManager Swap event (pips) 1618
+  non-holder swap: amount out  998282333288752650
+  holder swap:     fee in the PoolManager Swap event (pips) 618
+  holder swap:     amount out  999082640327332232
+  DRY RUN PASSED: nothing was sent to the chain
+Estimated gas price: 0.001000001 gwei
+Estimated total gas used for script: 6450509
+Estimated amount required: 0.000006450515450509 ETH
+PASS  unichain-sepolia
+3 passed, 0 failed

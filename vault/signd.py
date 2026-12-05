@@ -17,7 +17,9 @@ listens on TCP, and no other user or remote host can reach it.
 Policy (bankon-vault/signd.json, optional): {"agents": {"<agent>": {"prefixes": ["..."], "per_minute": 60}}}.
 Without a policy file every agent gets one prefix, "AgenticPlace <agent> ", the provenance challenges. A raw
 /sign request for anything else (a login challenge for another site, a permit, a transaction hash) is refused.
-Every request is appended to bankon-vault/data/signd-audit.jsonl: agent, endpoint, the message's sha256, result.
+Every /provenance and /sign request that names a valid agent is appended to bankon-vault/data/signd-audit.jsonl
+(mode 0600): agent, endpoint, the message's sha256, result. The message itself and the key are never written.
+/address and /verify use no key and are not logged.
 """
 from __future__ import annotations
 
@@ -66,7 +68,8 @@ def rate_ok(agent: str, per_minute: int) -> bool:
 
 def audit(**kw) -> None:
     AUDIT.parent.mkdir(parents=True, exist_ok=True)
-    with open(AUDIT, "a") as f:
+    fd = os.open(AUDIT, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)  # owner-only from the moment it exists
+    with os.fdopen(fd, "a") as f:
         f.write(json.dumps({"ts": time.time(), **kw}) + "\n")
     os.chmod(AUDIT, 0o600)
 
@@ -96,17 +99,26 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_POST(self) -> None:
-        n = int(self.headers.get("content-length") or 0)
+        try:
+            n = int(self.headers.get("content-length") or 0)
+        except ValueError:
+            return self._send(400, {"error": "bad content-length"})
         if n <= 0 or n > MAX_BODY:
             return self._send(413, {"error": "body missing or too large"})
         try:
             req = json.loads(self.rfile.read(n))
-        except json.JSONDecodeError:
+        except ValueError:  # bad JSON or bytes that are not UTF-8
             return self._send(400, {"error": "bad json"})
+        if not isinstance(req, dict):
+            return self._send(400, {"error": "the body must be a JSON object"})
         ep = self.path.strip("/")
         if ep == "verify":
-            ok = agentsign.verify(req.get("record") or {}, req.get("body"))
-            return self._send(200, {"ok": ok})
+            record = req.get("record")
+            try:
+                ok = isinstance(record, dict) and agentsign.verify(record, req.get("body"))
+            except Exception:  # noqa: BLE001  a malformed record or signature is simply not valid
+                ok = False
+            return self._send(200, {"ok": bool(ok)})
         agent = self._agent(req.get("agent"))
         if not agent:
             return self._send(400, {"error": "bad agent id"})

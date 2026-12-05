@@ -6,6 +6,8 @@
 #   hedera/scripts/rehearse-fork.sh            # receipt -> hedera/deployments/rehearsals/296-fork-<signer>-impersonated.json
 #
 # Uses its own port (FORK_PORT, default 8551) and stops only the anvil it started. Never run two forge jobs at once.
+# The five salted addresses hold code on Hedera testnet since the live deploy (hedera/deployments/296.json), and Create3d
+# reverts on an occupied address, so a fork of the present chain can only rehearse a deploy under new salt labels.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SIGNER=${SIGNER:-agent-8004}

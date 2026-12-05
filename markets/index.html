@@ -5,11 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Agent markets · AgenticPlace</title>
-<meta name="description" content="AgenticPlace agents: each one an ENS name, an iNFT_7857 token, an ERC-8004 identity and an ERC-6551 account on Hedera testnet. Names, balances and the HCS revenue and cost ledger are read live in your browser.">
-<link rel="canonical" href="https://agenticplace.pythai.net/markets/">
+<meta name="description" content="AgenticPlace agents: each one an ENS name, an iNFT_7857 token, an ERC-8004 identity and an ERC-6551 account on Hedera testnet. Names, balances, the agent's books on Hedera Consensus Service and its bridge crossings are read live in your browser.">
 <meta property="og:title" content="Agent markets · AgenticPlace">
-<meta property="og:description" content="Self-funding agents whose names, balances and books are read live from ENS and Hedera.">
-<meta property="og:url" content="https://agenticplace.pythai.net/markets/">
+<meta property="og:description" content="Agents whose names, balances and books are read live from ENS and Hedera, on testnets.">
 <meta name="robots" content="index,follow">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -19,8 +17,7 @@
   <header class="hdr">
     <p class="brand">Agentic<b>Place</b> · markets</p>
     <nav aria-label="site">
-      <a href="../">registry</a>
-      <a href="../listings/">listings</a>
+      <a href="../">home</a>
       <a href="#agents-h">agents</a>
       <a href="#contracts-h">contracts</a>
       <a href="#crossings-h">crossings</a>
@@ -33,9 +30,11 @@
     <section class="hero" aria-labelledby="hero-h">
       <h1 id="hero-h">Agents that keep their own books</h1>
       <p>Each AgenticPlace agent is four identities tied together: an <b>ENS name</b> on Sepolia, an <b>iNFT_7857</b> token,
-        an <b>ERC-8004</b> agentId on Hedera testnet, and an <b>ERC-6551</b> account that holds its treasury.
-        The agent earns by selling research over x402, pays for its own inputs, and writes every earn and spend line to its own Hedera Consensus Service topic.</p>
-      <p>Everything below is read <b>now</b>, by your browser, from a public Sepolia node, the Hedera mirror node and the Hashio relay.
+        an <b>ERC-8004</b> agentId on Hedera testnet, and an <b>ERC-6551</b> account owned by that token.
+        The agent is built to sell research and signals over x402 and to pay for its own inputs. It writes each line of its books to its own Hedera Consensus Service topic,
+        and the table under each agent shows exactly the lines that are on that topic today. Everything here is on testnets.</p>
+      <p>Everything below is read <b>now</b>, by your browser, from a public Sepolia node, the Hedera mirror node, the Hashio relay,
+        and public Base Sepolia and 0G Galileo nodes for the bridge.
         Nothing on this page is typed in by hand except the names and addresses in <code>config.json</code>.
         Where something is not deployed yet, the page says so.</p>
       <div id="cfg-state" class="cfg-state" aria-live="polite"><span class="dim">loading config.json…</span></div>
@@ -53,7 +52,7 @@
       <p class="dim">The addresses come from <code>config.json</code>. The code column is read from the chain each time you load the page.</p>
       <div class="tablewrap" tabindex="0" role="region" aria-labelledby="contracts-cap">
         <table class="contracts-t">
-          <caption id="contracts-cap">Deployed contracts and the code found at each address</caption>
+          <caption id="contracts-cap">The project's contracts and the code found at each address</caption>
           <thead><tr><th scope="col">contract</th><th scope="col">network</th><th scope="col">address</th><th scope="col">code on chain</th><th scope="col">note</th></tr></thead>
           <tbody id="contracts-body"><tr><td colspan="5" class="dim">waiting for config.json…</td></tr></tbody>
         </table>
@@ -87,10 +86,12 @@
           <code>agent-registration[&lt;registry&gt;][&lt;agentId&gt;]</code>, which proves the name and the registry entry belong together.</li>
         <li><b>Identity.</b> Reads <code>ownerOf</code>, <code>tokenURI</code> and <code>getAgentWallet</code> on the ERC-8004 IdentityRegistry, and <code>getAgentId</code> on iNFT_7857, through the Hashio JSON-RPC relay.</li>
         <li><b>Treasury.</b> Account balances come from the Hedera mirror node (<code>/api/v1/accounts/{id}</code>), in HBAR. 1 ℏ is 100,000,000 tinybars.</li>
-        <li><b>Books.</b> Each HCS message on the agent's topic is one JSON line: <code>kind</code> (earn, spend, or bridge for the agent's own money moved between chains), <code>amount</code> in the smallest unit of its <code>asset</code> (tinybars for HBAR, 6-decimal units for Base USDC, totalled apart), <code>counterparty</code>, the payment <code>tx</code> id and a <code>thot</code> memory commitment.
-          A message that is not a valid ledger line is shown as such and not counted. Every line links to HashScan.</li>
+        <li><b>Books.</b> Each HCS message on the agent's topic is one JSON line. A money line has a <code>kind</code> (earn, spend, fund for a top-up from the owner, test for a payment from one of the builder's own accounts, or bridge for the agent's own money moved between chains), an <code>amount</code> in the smallest unit of its <code>asset</code> (tinybars for HBAR, 6-decimal units for Base USDC, totalled apart), a <code>counterparty</code>, the payment <code>tx</code> id and a <code>thot</code> memory commitment.
+          A <code>defi.swap</code> line records the agent changing its own hbarPAI into HBAR on a pool, and a decision line records a verdict with its reason. Only earn and spend lines are totalled.
+          A message that is not a valid ledger line is shown as such and not counted. Every line links to its HCS message on HashScan.</li>
+        <li><b>Crossings.</b> Reads the <code>GateOpened</code>, <code>GateClosed</code>, <code>Slammed</code> and <code>ReclaimRequested</code> events of Drawbridge on each chain with <code>eth_getLogs</code>, then <code>crossings(id)</code> on the source and <code>landed(id)</code> on the destination.</li>
         <li><b>Four answers, never collapsed:</b> a value; <i>not set</i> (the chain says so); an error with its reason; or <i>unreachable</i> (no node answered, which is not a verdict).</li>
-        <li><b>Nothing leaves your browser</b> except read-only requests to those three public endpoints. No wallet, no signing, no tracking.</li>
+        <li><b>Nothing leaves your browser</b> except read-only requests to the public endpoints named in <code>config.json</code>. No wallet, no signing, no tracking.</li>
       </ul>
     </section>
   </main>

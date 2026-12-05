@@ -12,8 +12,8 @@
 
 export type SweepInput = {
     hbar: bigint; // tinybars held
-    hpai: bigint; // hbarPAI smallest units held (6 dp)
-    tinybarPerHpai: bigint; // quote for 1 hbarPAI (1_000_000 units) -> tinybars
+    hbarPai: bigint; // hbarPAI smallest units held (6 dp)
+    tinybarPerHbarPai: bigint; // quote for 1 hbarPAI (1_000_000 units) -> tinybars
     floor: bigint; // tinybars
     target: bigint; // tinybars, > floor
     minSwap: bigint; // hbarPAI units
@@ -24,21 +24,21 @@ export type SweepDecision =
     | { action: "hold"; reason: string }
     | { action: "swap"; amountIn: bigint; expectOut: bigint; reason: string };
 
-const HPAI_UNIT = 1_000_000n;
+const HBARPAI_UNIT = 1_000_000n;
 
 export function decideSweep(i: SweepInput): SweepDecision {
     if (i.target <= i.floor) throw new Error("sweep: target must be above floor");
     if (i.hbar >= i.floor) return { action: "hold", reason: `HBAR ${i.hbar} is at or above the floor ${i.floor}` };
-    if (i.tinybarPerHpai <= 0n) return { action: "hold", reason: "no quote: the hbarPAI/HBAR pool has no liquidity" };
+    if (i.tinybarPerHbarPai <= 0n) return { action: "hold", reason: "no quote: the hbarPAI/HBAR pool has no liquidity" };
     const need = i.target - i.hbar;
-    let amountIn = (need * HPAI_UNIT + i.tinybarPerHpai - 1n) / i.tinybarPerHpai; // round up
-    const capped = [amountIn > i.maxSwap ? "maxSwap" : "", amountIn > i.hpai ? "balance" : ""].filter(Boolean);
+    let amountIn = (need * HBARPAI_UNIT + i.tinybarPerHbarPai - 1n) / i.tinybarPerHbarPai; // round up
+    const capped = [amountIn > i.maxSwap ? "maxSwap" : "", amountIn > i.hbarPai ? "balance" : ""].filter(Boolean);
     if (amountIn > i.maxSwap) amountIn = i.maxSwap;
-    if (amountIn > i.hpai) amountIn = i.hpai;
+    if (amountIn > i.hbarPai) amountIn = i.hbarPai;
     if (amountIn < i.minSwap) {
         return { action: "hold", reason: `HBAR ${i.hbar} is below the floor, but ${amountIn} hbarPAI units is under minSwap ${i.minSwap}` };
     }
-    const expectOut = (amountIn * i.tinybarPerHpai) / HPAI_UNIT;
+    const expectOut = (amountIn * i.tinybarPerHbarPai) / HBARPAI_UNIT;
     return {
         action: "swap",
         amountIn,

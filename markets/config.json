@@ -1,6 +1,6 @@
 {
-  "$what": "The whole configuration of agenticplace.pythai.net/markets/. The page reads every fact live, in the visitor's browser, from the endpoints below. Only names, ids and addresses live here; no balances, records or ledger lines.",
-  "$todo": "Any value that begins with \"TODO\" is a placeholder for something not yet deployed or registered. The page shows it as \"not yet deployed\" and never guesses. Replace it with the real value from hedera/deployments/296.json or the ENS scripts once that step has happened.",
+  "$what": "The whole configuration of the markets page. The page reads every fact live, in the visitor's browser, from the endpoints below. Only names, ids and addresses live here; no balances, records or ledger lines.",
+  "$todo": "Any address that begins with \"TODO\" is a placeholder for something not yet deployed. The page shows it as \"not yet deployed\" and never guesses. Replace it with the real value once the deployment is recorded in testnet/proof.json.",
   "networks": {
     "sepolia": {
       "chainId": 11155111,
@@ -15,7 +15,6 @@
       "name": "Hedera testnet",
       "rpc": "https://testnet.hashio.io/api",
       "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
-      "hashscan": "https://hashscan.io/testnet",
       "explorer": "https://hashscan.io/testnet"
     },
     "base": {
@@ -30,12 +29,12 @@
       "name": "0G Galileo",
       "rpc": "https://evmrpc-testnet.0g.ai",
       "explorer": "https://chainscan-galileo.0g.ai",
-      "$rpc": "chain id 16602, LayerZero eid 40428 (not 40419), checked 2026-12-03."
+      "$rpc": "chain id 16602, LayerZero eid 40428, checked 2026-12-03."
     }
   },
   "ens": {
     "namespace": "agenticplace.eth",
-    "$namespace": "Sepolia parent name for <agent>.agenticplace.eth. Not registered yet: the page resolves it live and says so.",
+    "$namespace": "Sepolia parent name for <agent>.agenticplace.eth. The page resolves it live and says whether it is registered.",
     "textKeys": [
       "agent-context",
       "agent-endpoint[mcp]",
@@ -49,7 +48,7 @@
       "chain": "hedera",
       "name": "Create3d",
       "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
-      "note": "Canonical deterministic deployer address. Placed on Hedera testnet only when the testnet deploy runs; the code check shows whether it is there."
+      "note": "Deterministic deployer, at the same address on Hedera testnet and Base Sepolia; every contract of the bridge is placed through it."
     },
     {
       "id": "identityRegistry",
@@ -69,31 +68,135 @@
       "id": "inft",
       "chain": "hedera",
       "name": "iNFT_7857",
-      "address": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953"
+      "address": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953",
+      "note": "The agent tokens (ERC-7857)."
     },
     {
       "id": "thot",
       "chain": "hedera",
       "name": "THOT",
-      "address": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6"
+      "address": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6",
+      "note": "Memory commitments."
     },
     {
       "id": "agency",
       "chain": "hedera",
       "name": "Agency",
-      "address": "0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD"
+      "address": "0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD",
+      "note": "The minting agency for iNFT_7857."
     },
     {
       "id": "tbaRegistry",
       "chain": "hedera",
       "name": "ERC6551Registry",
-      "address": "0xB326b72FCC6C241A80DB92B67DBe361E4858b788"
+      "address": "0xB326b72FCC6C241A80DB92B67DBe361E4858b788",
+      "note": "Token-bound account registry deployed by this project; the canonical ERC-6551 registry is not on Hedera testnet."
     },
     {
       "id": "tbaImpl",
       "chain": "hedera",
       "name": "iNFTAccount (ERC-6551 implementation)",
-      "address": "0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678"
+      "address": "0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678",
+      "note": "The account each agent token owns."
+    },
+    {
+      "id": "drawbridgeHedera",
+      "chain": "hedera",
+      "name": "Drawbridge",
+      "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
+      "note": "The bridge on Hedera (LayerZero V2). Its crossings are listed below."
+    },
+    {
+      "id": "hbarPaiAdapter",
+      "chain": "hedera",
+      "name": "hbarPAI (minting contract)",
+      "address": "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+      "note": "Created the hbarPAI token and mints and burns it for the Drawbridge."
+    },
+    {
+      "id": "hbarPaiToken",
+      "chain": "hedera",
+      "name": "hbarPAI (HTS token 0.0.11740529)",
+      "address": "0x0000000000000000000000000000000000B32571",
+      "hederaToken": "0.0.11740529",
+      "note": "PAI on Hedera, 6 decimals. Supply and wipe keys are held by the minting contract; there is no admin key."
+    },
+    {
+      "id": "trollHedera",
+      "chain": "hedera",
+      "name": "Troll",
+      "address": "0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
+      "note": "Takes the toll for a crossing, keeps the moat that pays return messages, and pays the Treasury its share of the Tfee."
+    },
+    {
+      "id": "treasuryHedera",
+      "chain": "hedera",
+      "name": "Treasury",
+      "address": "0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+      "note": "Holds the Treasury's share of each Tfee."
+    },
+    {
+      "id": "saucerPool",
+      "chain": "hedera",
+      "name": "SaucerSwap V2 pool hbarPAI/WHBAR (0.0.11740619)",
+      "address": "0x7c5219e87e50050cd9465ee0cb89697e95fc16f3",
+      "note": "Where the agent changes hbarPAI into HBAR; the defi lines in its books are swaps on this pool. Fee 0.3%."
+    },
+    {
+      "id": "create3dBase",
+      "chain": "base",
+      "name": "Create3d",
+      "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+      "note": "The same deterministic deployer, on Base Sepolia."
+    },
+    {
+      "id": "drawbridgeBase",
+      "chain": "base",
+      "name": "Drawbridge",
+      "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
+      "note": "The bridge on Base (LayerZero V2). Its crossings are listed below."
+    },
+    {
+      "id": "basePai",
+      "chain": "base",
+      "name": "basePAI (PAI token)",
+      "address": "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+      "note": "PAI on Base, ERC-20, 18 decimals. Minted by the CreditWell and the Drawbridge."
+    },
+    {
+      "id": "creditWell",
+      "chain": "base",
+      "name": "CreditWell",
+      "address": "0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979",
+      "note": "The peg: 1 USDC in, 1 basePAI out, and back."
+    },
+    {
+      "id": "trollBase",
+      "chain": "base",
+      "name": "Troll",
+      "address": "0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
+      "note": "Takes the toll for a crossing, keeps the moat that pays return messages, and pays the Treasury its share of the Tfee."
+    },
+    {
+      "id": "treasuryBase",
+      "chain": "base",
+      "name": "Treasury",
+      "address": "0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+      "note": "Holds the Treasury's share of each Tfee and swapPAI's fee."
+    },
+    {
+      "id": "swapPai",
+      "chain": "base",
+      "name": "swapPAI",
+      "address": "0x88695F29e3A56F38411C27b1a9b03eC9C6854797",
+      "note": "Redeems PAI as another coin, or pays for PAI with one, through the CreditWell and Uniswap v3."
+    },
+    {
+      "id": "holderFeeHook",
+      "chain": "not chosen yet",
+      "name": "AgentHolderFeeHook (Uniswap v4 hook)",
+      "address": "TODO: tested in uniswap/hook, not deployed on any network; the chain is the operator's choice",
+      "note": "A dynamic-fee hook for a pool where agent holders pay a lower fee. There is no hook pool yet."
     },
     {
       "id": "universalResolver",
@@ -106,7 +209,7 @@
   "agents": [
     {
       "ens": "agent-8004.agenticplace.eth",
-      "$ens": "The intended name. The page resolves it live and shows it as unregistered until ens/ registers it (roadmap 3.1).",
+      "$ens": "Registered on Sepolia by ens/scripts/agentens.sh. The page resolves it live.",
       "evm": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
       "agentId": "222",
       "tokenId": "1",
@@ -117,7 +220,7 @@
   ],
   "ledger": {
     "maxMessages": 200,
-    "$schema": "One HCS message per line of the books, UTF-8 JSON: {\"kind\":\"earn\"|\"spend\"|\"bridge\",\"amount\":\"<smallest units, decimal string>\",\"asset\":\"0.0.0 (HBAR, default) | eip155:84532/0x036C…CF7e (Base USDC)\",\"rail\":\"hedera\"|\"base\",\"counterparty\":\"0.0.N or 0x…\",\"tx\":\"<Hedera transaction id or Base tx hash>\",\"thot\":\"0x<32-byte THOT commitment>\"}. See markets/README.md."
+    "$schema": "One HCS message per line of the books, UTF-8 JSON. Money lines: {\"kind\":\"earn\"|\"test\"|\"spend\"|\"fund\"|\"bridge\",\"amount\":\"<smallest units, decimal string>\",\"asset\":\"0.0.0 (HBAR, default) | eip155:84532/0x036C…CF7e (Base USDC)\",\"rail\":\"hedera\"|\"base\",\"counterparty\":\"0.0.N or 0x…\",\"tx\":\"<Hedera transaction id or Base tx hash>\",\"thot\":\"0x<32-byte THOT commitment>\"}. Lines that move no revenue or cost: {\"kind\":\"defi.swap\",\"amountIn\":\"<hbarPAI units>\",\"minOut\":\"<tinybars>\",\"transactionId\":\"…\",\"reason\":\"…\"} and {\"kind\":\"defi.decision\"|\"decision\",\"action\":\"…\",\"reason\":\"…\"}. See markets/README.md."
   },
   "bridges": [
     {
@@ -125,16 +228,16 @@
       "name": "Drawbridge",
       "eid": 40245,
       "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
-      "fromBlock": 67265106,
-      "note": "deployed 2026-12-04 at the predicted Create3d address (bridge/drawbridge/deployments/testnet.json)"
+      "fromBlock": 67638890,
+      "note": "second deployment, 2026-12-05, placed through Create3d; fromBlock is the Drawbridge's deploy block (bridge/drawbridge/deployments/testnet.json)"
     },
     {
       "chain": "hedera",
       "name": "Drawbridge",
       "eid": 40285,
       "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
-      "fromBlock": 43914133,
-      "note": "deployed 2026-12-04 at the predicted Create3d address (bridge/drawbridge/deployments/testnet.json)"
+      "fromBlock": 43950535,
+      "note": "second deployment, 2026-12-05, placed through Create3d; fromBlock is the Drawbridge's deploy block (bridge/drawbridge/deployments/testnet.json)"
     },
     {
       "chain": "zg",
@@ -142,15 +245,16 @@
       "eid": 40428,
       "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
       "fromBlock": "TODO: the deploy block on 0G Galileo",
-      "note": "not deployed on 0G yet: predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
+      "note": "not deployed on 0G: this is the address Create3d would give it, the same as on the other chains"
     }
   ],
-  "$bridges": "Crossings view: each bridge is scanned from fromBlock (or the newest logChunk x maxChunks blocks, default 20,000 x 10, when fromBlock is TODO or older). Where a bridge is not deployed (0G today), the page finds no code at the address and says so.",
+  "$bridges": "Crossings view: each bridge is scanned from fromBlock, or from the newest logChunk x maxChunks blocks (default 20,000 x 10) when fromBlock is TODO or older than that. Where a bridge is not deployed (0G today), the page finds no code at the address and says so.",
   "builderAccounts": [
     "0.0.11597507",
     "0.0.11711689",
     "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
     "0x54165AdA93FA752cfec95F3f3bAE2676D3752A99"
   ],
-  "$builderAccounts": "The builder's own accounts. An earn line paid by one of them is shown as a test payment and left out of revenue, whatever the line says. Same list as agent/market.json builderAccounts."
+  "$builderAccounts": "The builder's own accounts. An earn line paid by one of them is shown as a test payment and left out of revenue, whatever the line says. Same list as agent/market.json builderAccounts.",
+  "$contracts": "Every address here is recorded in testnet/proof.json (the bridge stack also in bridge/drawbridge/deployments/testnet.json, second deployment, 2026-12-05). An optional hederaToken (0.0.N) makes the row link to HashScan's token page."
 }

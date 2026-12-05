@@ -55,6 +55,8 @@ Full design with source citations: [docs/project/ARCHITECTURE.md](docs/project/A
   - **Which pool:** the agent's own treasury swaps run on **SaucerSwap V2 on Hedera** (the hbarPAI/WHBAR pool, roadmap 2.6), because the agent's money lives on Hedera. The **Uniswap v4 pool** with the agent-holder fee hook is a market *for* agents on the hook chain: swappers who hold an iNFT or THOT, and the agents' own ERC-6551 accounts, pay the lower fee. The agent does not route its treasury through it.
 - **Books:** the ledger is the agent's profit and loss, readable by anyone. `/markets/` totals HBAR and Base USDC separately and counts `bridge` lines apart.
 
+  **Check the books yourself:** `cd agent && npx tsx src/tools/books.ts` rebuilds the account statement from the Hedera mirror node, checks every ledger line against its transaction and prints the profit and loss, with payments from the builder's own accounts left out. What the agent has and has not earned so far is on the [Most Profitable Agent page](docs/project/TRACK_HEDERA_PROFITABLE.md).
+
   **The agent's public ledger.** Each line is a message the agent writes to a Hedera Consensus Service topic. Only the agent's key can write to it, and no one can edit or delete it, the agent included. [Read the ledger on HashScan](https://hashscan.io/testnet/topic/0.0.11711903) (topic 0.0.11711903). The lines so far, with more to come once the agent is hosted (roadmap 2.1):
 
   | Line | Written (UTC) | Kind | Result for the agent | What happened | Transaction |
@@ -165,12 +167,24 @@ Every suite, one command each, and the latest results (163 passed, 0 failed in t
 Hedera deployment, step by step: [docs/reference/HEDERA_DEPLOY.md](docs/reference/HEDERA_DEPLOY.md).
 
 ## Pre-existing vs new (Continuity track)
-The baseline imported before the event is tagged **`pre-hackathon`**; origins and commit hashes are in [PREEXISTING.md](PREEXISTING.md). Everything after it is new work:
+The baseline imported before the event is tagged **`pre-hackathon`**; origins and commit hashes are in [PREEXISTING.md](PREEXISTING.md). Everything after it is new work, except one byte-exact import and the site icon, both listed there:
 ```bash
 git diff pre-hackathon..main
 git log  pre-hackathon..main --stat
+python3 -I hedera/scripts/check-continuity.py --live   # checks this section against git and the Hedera mirror node
 ```
-Milestones of the new work on Hedera testnet, 2026-12-03:
+
+| | Before the event (tag `pre-hackathon`, plus the import `38cb090`) | New in this event (163 commits after the tag) |
+|---|---|---|
+| Contracts | iNFT4 suite (iNFT_7857, THOT, Agency, ERC-6551 account), Create3d, legacy ERC-8004-style registries. A LayerZero bridge whose bridge contract did not compile as imported and whose invariant tests were a scaffold | The bridge made to work and hardened (lanes, limits, guardian, refunds), CreditWell, hbarPAI on the Hedera Token Service, swapPAI and the Treasury, the Uniswap v4 holder-fee hook. The iNFT4 contract sources are unchanged |
+| On Hedera | Nothing deployed, on testnet or mainnet | The agent's account, its ledger topic, Create3d and five iNFT4 contracts, the agent's own iNFT and ERC-6551 account, ERC-8004 identity 222, the bridge, the hbarPAI token and a SaucerSwap V2 pool with two swaps by the agent's rule, all on testnet |
+| Hedera services used | None | Smart Contract Service, Consensus Service, Token Service, the mirror node, source verification through Sourcify. Drawing on an owner's HBAR allowance is built in the signer and has not been used on testnet |
+| Agent | None | The whole runtime in `agent/`: x402 seller and buyer, MCP and A2A, the keyed signer and its limits, the books |
+| Names, site | The AgenticPlace site was live (its source is in another repository) | ENSv2 names and records on Sepolia, the governed account, the pages in `www/` and `markets/` |
+
+The full list with commits, and each requirement of Hedera's Continuity track with its evidence, is in [docs/project/TRACK_HEDERA_CONTINUITY.md](docs/project/TRACK_HEDERA_CONTINUITY.md).
+
+Milestones of the new work on Hedera testnet, 2026-12-03 to 2026-12-05:
 
 | Commit | What |
 |---|---|
@@ -182,6 +196,10 @@ Milestones of the new work on Hedera testnet, 2026-12-03:
 | [`4205e03`](https://github.com/AgenticPlace/marketspace/commit/4205e03) | All six contracts source-verified on Sourcify/HashScan; agent-8004's own guarded deploy lane |
 | [`ede7ca9`](https://github.com/AgenticPlace/marketspace/commit/ede7ca9) | ERC-8004 registration: signerd routes, CLI, and [`www/register.html`](www/register.html) |
 | [`1039ccd`](https://github.com/AgenticPlace/marketspace/commit/1039ccd) | ENS on Sepolia: check and simulations pass; resolver salt collision fixed |
+| [`ffa09cd`](https://github.com/AgenticPlace/marketspace/commit/ffa09cd) · [`4c11d81`](https://github.com/AgenticPlace/marketspace/commit/4c11d81) | agent-8004 registered as ERC-8004 agentId 222 on Hedera testnet, then minted its own iNFT_7857 #1 with an ERC-6551 account |
+| [`7ad3812`](https://github.com/AgenticPlace/marketspace/commit/7ad3812) · [`9637f05`](https://github.com/AgenticPlace/marketspace/commit/9637f05) | hbarPAI as a Hedera Token Service token; the bridge deployed on Base Sepolia and Hedera testnet, with the first crossings both ways |
+| [`7dfcce7`](https://github.com/AgenticPlace/marketspace/commit/7dfcce7) | The hbarPAI/WHBAR pool on SaucerSwap V2 and the agent's first swap under its floor rule |
+| [`7c56ac8`](https://github.com/AgenticPlace/marketspace/commit/7c56ac8) | The bridge redeployed on both testnets with the fee going to the Treasury |
 
 ## Status
 | Contribution | State |
@@ -206,7 +224,7 @@ Milestones of the new work on Hedera testnet, 2026-12-03:
 | Bridge under load, live gas, LayerZero cost | [docs/status/TPS.md](docs/status/TPS.md): 10,000 raises and 10,000 slams on Foundry anvil with the deployed contracts' state; the books held, the limiter held, and the ceiling is the block (1,465 raises/s on Base Sepolia). The **gas.station** panel adapts delivery gas to live chains ([TECHNICAL §14](bridge/drawbridge/TECHNICAL.md#gas-station)). How LayerZero is used and what each message cost, from the testnet receipts: [§15](bridge/drawbridge/TECHNICAL.md#15-how-layerzero-is-used-and-what-it-costs-evidence-from-testnet) |
 | SaucerSwap treasury | Live on testnet: the hbarPAI token (0.0.11740529) and its hbarPAI/WHBAR pool on SaucerSwap V2 (0.0.11740619). The agent's floor rule has swapped twice (ledger lines 2 and 3 above) ([SAUCERSWAP.md](bridge/SAUCERSWAP.md)) |
 | ENS names and records (Sepolia) | **agenticplace.eth registered 2026-12-03** to agent-8004 (register tx [`0x9503…b4dd`](https://sepolia.etherscan.io/tx/0x9503403159b9ee2b5ee5b43422fbc86449575ec558797b21d6d02889767eb4dd)); **agent-8004.agenticplace.eth** created the same day. It resolves through the ENSv2 Universal Resolver with 10 records: ENSIP-26 endpoints and context, ENSIP-25 linking agentId 222 (verified; the ERC-8004 file names the ENS name back), ENSIP-28 accounts for both agent-8004 and its iNFT's ERC-6551 account, each with a valid consent (the TBA's checked through ERC-1271 on Hedera), and the ENSIP-31 HBAR preference ([`ens-agent-verify.log`](test/logs/2026-12-03/ens-agent-verify.log)). [`ens/`](ens/): selftest and live check pass; `parent` and `agent` simulate against Sepolia from agent-8004, which operates its own name on testnet (a resolver-salt collision found by the simulation is fixed). The agent file is filled except the agentId and the ERC-6551 account; the EOA's ENSIP-28 consent is signed ([log](test/logs/2026-12-03/ens-sepolia-simulate.log)). Sending needs Sepolia ETH and your OK |
-| Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) compiles and passes **24/24** against uniswap-hooks `b5f1057`. Not deployed yet (the iNFT and THOT it reads are live on Hedera testnet; the hook's chain is still to be chosen) |
+| Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) passes **66 tests** in three files against uniswap-hooks `b5f1057`, and its deploy, pool and swap scripts pass a dry run against the official PoolManager on Sepolia, Base Sepolia and Unichain Sepolia ([`docs/project/TRACK_UNISWAP.md`](docs/project/TRACK_UNISWAP.md)). Not deployed yet (the iNFT and THOT it reads are live on Hedera testnet; the hook's chain is still to be chosen) |
 | Live page | [`markets/`](markets/): static, reads ENS, the Hedera mirror node and the bridge on each chain (crossings OPEN or CLOSED); the bridge entries in its config still to be switched from predicted to deployed |
 Day-by-day plan: [docs/project/plan.md](docs/project/plan.md). Live TODO to submission: [docs/status/ROADMAP.md](docs/status/ROADMAP.md). Operator steps: [operator_todo.md](operator_todo.md). Every doc: [docs/index.md](docs/index.md).
 

@@ -1,0 +1,316 @@
+# Priced treasury decision, dry runs. 2026-12-05T11:06:50Z. Read-only: nothing signed, nothing sent.
+
+$ node --import tsx src/tools/treasury.ts
+
+== 0.0.11711769 on Hedera testnet
+balances      193.7798 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  3.1206 HBAR per swap; signer caps: 5.000000 per swap, 19.431031 left today
+urgency       0 of 10000; tolerance none (at-target)
+  [ok] balance: HBAR 19377982618 is at or above the target 4000000000
+DECISION      HOLD: hold: HBAR 19377982618 is at or above the target 4000000000
+
+$ node --import tsx src/tools/treasury.ts --hbar 800000000
+
+== 0.0.11711769 on Hedera testnet (what-if balances; pool, rate and fees are live)
+balances      8.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  3.1206 HBAR per swap; signer caps: 5.000000 per swap, 19.431031 left today
+urgency       8000 of 10000; tolerance 33.00% all-in (refill)
+  [--] balance: HBAR 800000000 is below the floor 2000000000; urgency 8000 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 19431031: at most 1696697, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 8 sizes quoted, 1 within tolerance 3300 bps all-in
+  [ok] size: 1060435 units quoted at 1919657882 tinybar, 1607592136 after fees of 312065746; all-in cost 3237 bps against tolerance 3300
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.212087      4.2820      1.1614       75.57%        cost 7557 bps over tolerance 3300
+  0.424174      8.3241      5.2035       45.27%        cost 4527 bps over tolerance 3300
+  0.636261      12.1459     9.0252       36.72%        cost 3672 bps over tolerance 3300
+  0.848348      15.7647     12.6441      33.51%        cost 3351 bps over tolerance 3300
+  1.060435      19.1965     16.0759      32.37%        ok  <- chosen
+  1.272522      22.1489     19.0282      33.29%        cost 3329 bps over tolerance 3300
+  1.484609      22.1489     19.0282                    past the pool's depth: more in, no more out
+  1.696697      22.1489     19.0282                    past the pool's depth: more in, no more out
+DECISION      SWAP: swap 1060435 hbarPAI units for 1919657882 tinybar (1607592136 after fees): HBAR 800000000 is below the floor 2000000000, urgency 8000, all-in cost 3237 bps within 3300; 1592407864 tinybar still missing (limited by price)
+              signerd is asked for amountIn 1060435 with minOut 1900461303; it quotes for itself and refuses below that
+
+$ node --import tsx src/tools/treasury.ts --hbar 400000000
+
+== 0.0.11711769 on Hedera testnet (what-if balances; pool, rate and fees are live)
+balances      4.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  3.1206 HBAR per swap; signer caps: 5.000000 per swap, 19.431031 left today
+urgency       10000 of 10000; tolerance 40.00% all-in (refill)
+  [--] balance: HBAR 400000000 is below the floor 2000000000; urgency 10000 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 19431031: at most 1696697, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 8 sizes quoted, 4 within tolerance 4000 bps all-in
+  [ok] size: 1272522 units quoted at 2214891051 tinybar, 1902825305 after fees of 312065746; all-in cost 3329 bps against tolerance 4000
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.212087      4.2820      1.1614       75.57%        cost 7557 bps over tolerance 4000
+  0.424174      8.3241      5.2035       45.27%        cost 4527 bps over tolerance 4000
+  0.636261      12.1459     9.0252       36.72%        ok
+  0.848348      15.7647     12.6441      33.51%        ok
+  1.060435      19.1965     16.0759      32.37%        ok
+  1.272522      22.1489     19.0282      33.29%        ok  <- chosen
+  1.484609      22.1489     19.0282                    past the pool's depth: more in, no more out
+  1.696697      22.1489     19.0282                    past the pool's depth: more in, no more out
+DECISION      SWAP: swap 1272522 hbarPAI units for 2214891051 tinybar (1902825305 after fees): HBAR 400000000 is below the floor 2000000000, urgency 10000, all-in cost 3329 bps within 4000; 1697174695 tinybar still missing (limited by depth)
+              signerd is asked for amountIn 1272522 with minOut 2192742140; it quotes for itself and refuses below that
+
+$ node --import tsx src/tools/treasury.ts --hbar 400000000 --execute   (must refuse)
+if (whatIf && flag("execute")) throw new Error("--execute acts on the real balances only: drop --hbar and --hbarpai");
+
+$ node --import tsx src/tools/treasury.ts --scenario all
+
+== today: The agent's real balances on 2026-12-05: 193.78 HBAR, far above the target.
+balances      193.7798 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 20.000000 left today
+urgency       0 of 10000; tolerance none (at-target)
+  [ok] balance: HBAR 19377982618 is at or above the target 4000000000
+DECISION      HOLD: hold: HBAR 19377982618 is at or above the target 4000000000
+
+== between: 30 HBAR: between the floor and the target. The pool pays less than fair value, so there is no premium to sell into.
+balances      30.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 20.000000 left today
+urgency       0 of 10000; tolerance -2.00% all-in (opportunity)
+  [--] balance: HBAR 3000000000 is between the floor 2000000000 and the target 4000000000: sell only at a premium
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 20000000: at most 1696697, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 10 sizes quoted, 0 within tolerance -200 bps all-in
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.100000      2.0502      -0.8815      139.34%       fees exceed the proceeds
+  0.200000      4.0447      1.1128       75.18%        cost 7518 bps over tolerance -200
+  0.400000      7.8749      4.9431       44.87%        cost 4487 bps over tolerance -200
+  0.600000      11.5073     8.5755       36.24%        cost 3624 bps over tolerance -200
+  0.800000      14.9568     12.0250      32.94%        cost 3294 bps over tolerance -200
+  1.000000      18.2369     15.3050      31.72%        cost 3172 bps over tolerance -200
+  1.200000      21.3597     18.4278      31.49%        cost 3149 bps over tolerance -200
+  1.400000      22.1489     19.2170      38.76%        cost 3876 bps over tolerance -200
+  1.600000      22.1489     19.2170                    past the pool's depth: more in, no more out
+  1.696697      22.1489     19.2170                    past the pool's depth: more in, no more out
+DECISION      HOLD: hold: the cheapest size (1200000 units) costs 3149 bps all-in, over the tolerance -200 bps at urgency 0
+
+== mild: 18 HBAR: just under the floor. Every size costs far more than the calm tolerance on this thin pool.
+balances      18.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 20.000000 left today
+urgency       1333 of 10000; tolerance 9.66% all-in (refill)
+  [--] balance: HBAR 1800000000 is below the floor 2000000000; urgency 1333 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 20000000: at most 1696697, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 10 sizes quoted, 0 within tolerance 966 bps all-in
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.100000      2.0502      -0.8815      139.34%       fees exceed the proceeds
+  0.200000      4.0447      1.1128       75.18%        cost 7518 bps over tolerance 966
+  0.400000      7.8749      4.9431       44.87%        cost 4487 bps over tolerance 966
+  0.600000      11.5073     8.5755       36.24%        cost 3624 bps over tolerance 966
+  0.800000      14.9568     12.0250      32.94%        cost 3294 bps over tolerance 966
+  1.000000      18.2369     15.3050      31.72%        cost 3172 bps over tolerance 966
+  1.200000      21.3597     18.4278      31.49%        cost 3149 bps over tolerance 966
+  1.400000      22.1489     19.2170      38.76%        cost 3876 bps over tolerance 966
+  1.600000      22.1489     19.2170                    past the pool's depth: more in, no more out
+  1.696697      22.1489     19.2170                    past the pool's depth: more in, no more out
+DECISION      HOLD: hold: the cheapest size (1200000 units) costs 3149 bps all-in, over the tolerance 966 bps at urgency 1333
+
+== pressing: 8 HBAR: urgency 8000 of 10000. The sizes around 1 hbarPAI come within tolerance.
+balances      8.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 20.000000 left today
+urgency       8000 of 10000; tolerance 33.00% all-in (refill)
+  [--] balance: HBAR 800000000 is below the floor 2000000000; urgency 8000 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 20000000: at most 1696697, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 10 sizes quoted, 3 within tolerance 3300 bps all-in
+  [ok] size: 1200000 units quoted at 2135971567 tinybar, 1842788697 after fees of 293182870; all-in cost 3149 bps against tolerance 3300
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.100000      2.0502      -0.8815      139.34%       fees exceed the proceeds
+  0.200000      4.0447      1.1128       75.18%        cost 7518 bps over tolerance 3300
+  0.400000      7.8749      4.9431       44.87%        cost 4487 bps over tolerance 3300
+  0.600000      11.5073     8.5755       36.24%        cost 3624 bps over tolerance 3300
+  0.800000      14.9568     12.0250      32.94%        ok
+  1.000000      18.2369     15.3050      31.72%        ok
+  1.200000      21.3597     18.4278      31.49%        ok  <- chosen
+  1.400000      22.1489     19.2170      38.76%        cost 3876 bps over tolerance 3300
+  1.600000      22.1489     19.2170                    past the pool's depth: more in, no more out
+  1.696697      22.1489     19.2170                    past the pool's depth: more in, no more out
+DECISION      SWAP: swap 1200000 hbarPAI units for 2135971567 tinybar (1842788697 after fees): HBAR 800000000 is below the floor 2000000000, urgency 8000, all-in cost 3149 bps within 3300; 1357211303 tinybar still missing (limited by price)
+              signerd is asked for amountIn 1200000 with minOut 2114611851; it quotes for itself and refuses below that
+
+== critical: 4 HBAR: at full urgency.
+balances      4.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 20.000000 left today
+urgency       10000 of 10000; tolerance 40.00% all-in (refill)
+  [--] balance: HBAR 400000000 is below the floor 2000000000; urgency 10000 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 20000000: at most 1696697, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 10 sizes quoted, 5 within tolerance 4000 bps all-in
+  [ok] size: 1200000 units quoted at 2135971567 tinybar, 1842788697 after fees of 293182870; all-in cost 3149 bps against tolerance 4000
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.100000      2.0502      -0.8815      139.34%       fees exceed the proceeds
+  0.200000      4.0447      1.1128       75.18%        cost 7518 bps over tolerance 4000
+  0.400000      7.8749      4.9431       44.87%        cost 4487 bps over tolerance 4000
+  0.600000      11.5073     8.5755       36.24%        ok
+  0.800000      14.9568     12.0250      32.94%        ok
+  1.000000      18.2369     15.3050      31.72%        ok
+  1.200000      21.3597     18.4278      31.49%        ok  <- chosen
+  1.400000      22.1489     19.2170      38.76%        not taken: the added slice alone costs 8240 bps, over tolerance 4000
+  1.600000      22.1489     19.2170                    past the pool's depth: more in, no more out
+  1.696697      22.1489     19.2170                    past the pool's depth: more in, no more out
+DECISION      SWAP: swap 1200000 hbarPAI units for 2135971567 tinybar (1842788697 after fees): HBAR 400000000 is below the floor 2000000000, urgency 10000, all-in cost 3149 bps within 4000; 1757211303 tinybar still missing (limited by price)
+              signerd is asked for amountIn 1200000 with minOut 2114611851; it quotes for itself and refuses below that
+
+== critical-no-rate: 4 HBAR and the exchange rate cannot be read: sizes are judged against the pool's own spot price.
+balances      4.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    network rate unavailable
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 20.000000 left today
+urgency       10000 of 10000; tolerance 40.00% all-in (refill)
+  [--] balance: HBAR 400000000 is below the floor 2000000000; urgency 10000 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 20000000: at most 1696697, minSwap 100000
+  [ok] reference price: network rate unavailable at full urgency: judged against the pool's spot price, 2078682000 tinybar per hbarPAI
+  [ok] quotes: 10 sizes quoted, 5 within tolerance 4000 bps all-in
+  [ok] size: 1200000 units quoted at 2135971567 tinybar, 1842788697 after fees of 293182870; all-in cost 2613 bps against tolerance 4000
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.100000      2.0502      -0.8815      142.41%       fees exceed the proceeds
+  0.200000      4.0447      1.1128       73.24%        cost 7324 bps over tolerance 4000
+  0.400000      7.8749      4.9431       40.55%        cost 4055 bps over tolerance 4000
+  0.600000      11.5073     8.5755       31.25%        ok
+  0.800000      14.9568     12.0250      27.69%        ok
+  1.000000      18.2369     15.3050      26.38%        ok
+  1.200000      21.3597     18.4278      26.13%        ok  <- chosen
+  1.400000      22.1489     19.2170      33.97%        not taken: the added slice alone costs 8102 bps, over tolerance 4000
+  1.600000      22.1489     19.2170                    past the pool's depth: more in, no more out
+  1.696697      22.1489     19.2170                    past the pool's depth: more in, no more out
+DECISION      SWAP: swap 1200000 hbarPAI units for 2135971567 tinybar (1842788697 after fees): HBAR 400000000 is below the floor 2000000000, urgency 10000, all-in cost 2613 bps within 4000; 1757211303 tinybar still missing (limited by price)
+              signerd is asked for amountIn 1200000 with minOut 2114611851; it quotes for itself and refuses below that
+
+== pressing-no-rate: 8 HBAR and the exchange rate cannot be read: not critical, so the agent does not sell blind.
+balances      8.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    network rate unavailable
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 20.000000 left today
+urgency       8000 of 10000; tolerance none (refill)
+  [--] balance: HBAR 800000000 is below the floor 2000000000; urgency 8000 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 20000000: at most 1696697, minSwap 100000
+  [--] reference price: network rate unavailable: no size can be judged
+DECISION      HOLD: hold: the network exchange rate could not be read, and the balance is not critical
+
+== daily-cap-spent: 4 HBAR, but the signer's 24 hour cap has 0.05 hbarPAI left.
+balances      4.0000 HBAR, 1.696697 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 0.050000 left today
+urgency       10000 of 10000; tolerance none (refill)
+  [--] balance: HBAR 400000000 is below the floor 2000000000; urgency 10000 of 10000
+  [--] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 50000: at most 50000, minSwap 100000
+DECISION      HOLD: hold: at most 50000 hbarPAI units may be sold (limited by the daily cap), under minSwap 100000
+
+== little-hbarpai: 4 HBAR and only 0.4 hbarPAI held: the fees take most of what a small swap returns, and value has to cross the Drawbridge from Base first.
+balances      4.0000 HBAR, 0.400000 hbarPAI
+rule          floor 20.0000, target 40.0000, critical 5.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  2.9318 HBAR per swap; signer caps: 5.000000 per swap, 20.000000 left today
+urgency       10000 of 10000; tolerance 40.00% all-in (refill)
+  [--] balance: HBAR 400000000 is below the floor 2000000000; urgency 10000 of 10000
+  [ok] funds: spendable 400000 (balance 400000 less reserve 0), signer cap 5000000, daily cap left 20000000: at most 400000, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 10 sizes quoted, 0 within tolerance 4000 bps all-in
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.100000      2.0502      -0.8815      139.34%       fees exceed the proceeds
+  0.200000      4.0447      1.1128       75.18%        cost 7518 bps over tolerance 4000
+  0.400000      7.8749      4.9431       44.87%        cost 4487 bps over tolerance 4000
+  0.600000      11.5073     8.5755                     over the balance
+  0.800000      14.9568     12.0250                    over the balance
+  1.000000      18.2369     15.3050                    over the balance
+  1.200000      21.3597     18.4278                    over the balance
+  1.400000      22.1489     19.2170                    over the balance
+  1.600000      22.1489     19.2170                    over the balance
+  1.696697      22.1489     19.2170                    over the balance
+DECISION      HOLD: hold: the cheapest size (400000 units) costs 4487 bps all-in, over the tolerance 4000 bps at urgency 10000
+exit 0
+
+$ AGENT_TREASURY=treasury.demo.json node --import tsx src/tools/treasury.ts   (demonstration thresholds, real balances)
+
+== 0.0.11711769 on Hedera testnet
+balances      193.7798 HBAR, 1.696697 hbarPAI
+rule          floor 205.0000, target 225.0000, critical 195.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  3.1206 HBAR per swap; signer caps: 5.000000 per swap, 19.431031 left today
+urgency       10000 of 10000; tolerance 40.00% all-in (refill)
+  [--] balance: HBAR 19377982618 is below the floor 20500000000; urgency 10000 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 19431031: at most 1696697, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 8 sizes quoted, 4 within tolerance 4000 bps all-in
+  [ok] size: 1272522 units quoted at 2214891051 tinybar, 1902825305 after fees of 312065746; all-in cost 3329 bps against tolerance 4000
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.212087      4.2820      1.1614       75.57%        cost 7557 bps over tolerance 4000
+  0.424174      8.3241      5.2035       45.27%        cost 4527 bps over tolerance 4000
+  0.636261      12.1459     9.0252       36.72%        ok
+  0.848348      15.7647     12.6441      33.51%        ok
+  1.060435      19.1965     16.0759      32.37%        ok
+  1.272522      22.1489     19.0282      33.29%        ok  <- chosen
+  1.484609      22.1489     19.0282                    past the pool's depth: more in, no more out
+  1.696697      22.1489     19.0282                    past the pool's depth: more in, no more out
+DECISION      SWAP: swap 1272522 hbarPAI units for 2214891051 tinybar (1902825305 after fees): HBAR 19377982618 is below the floor 20500000000, urgency 10000, all-in cost 3329 bps within 4000; 1219192077 tinybar still missing (limited by depth)
+              signerd is asked for amountIn 1272522 with minOut 2192742140; it quotes for itself and refuses below that
+
+$ AGENT_TREASURY=treasury.demo.json node --import tsx src/tools/treasury.ts   (final demonstration thresholds: target about 10 HBAR above the balance)
+
+== 0.0.11711769 on Hedera testnet
+balances      193.7798 HBAR, 1.696697 hbarPAI
+rule          floor 203.0000, target 204.0000, critical 195.0000 HBAR
+fair value    22.4131 HBAR per hbarPAI (network rate)
+pool spot     20.7868 HBAR per hbarPAI (probe of 0.001000)
+fee estimate  3.1206 HBAR per swap; signer caps: 5.000000 per swap, 19.431031 left today
+urgency       10000 of 10000; tolerance 40.00% all-in (refill)
+  [--] balance: HBAR 19377982618 is below the floor 20300000000; urgency 10000 of 10000
+  [ok] funds: spendable 1696697 (balance 1696697 less reserve 0), signer cap 5000000, daily cap left 19431031: at most 1696697, minSwap 100000
+  [ok] reference price: network rate: 1 hbarPAI (1 USD) = 2241314904 tinybar
+  [ok] pool against the network rate: the pool's spot price is 726 bps under fair value, before fees and impact
+  [ok] quotes: 9 sizes quoted, 4 within tolerance 4000 bps all-in
+  [ok] size: 722016 units quoted at 1363266249 tinybar, 1051200503 after fees of 312065746; all-in cost 3505 bps against tolerance 4000
+  hbarPAI in    HBAR out    after fees   all-in cost   verdict
+  0.120336      2.4602      -0.6603      124.49%       fees exceed the proceeds
+  0.240672      4.8404      1.7197       68.12%        cost 6812 bps over tolerance 4000
+  0.361008      7.1442      4.0235       50.28%        cost 5028 bps over tolerance 4000
+  0.481344      9.3752      6.2546       42.03%        cost 4203 bps over tolerance 4000
+  0.601680      11.5370     8.4163       37.59%        ok
+  0.722016      13.6326     10.5120      35.05%        ok  <- chosen
+  0.842352      15.6651     12.5444      33.56%        ok
+  0.962689      17.6372     14.5165      32.73%        ok
+  1.696697      22.1489     19.0282      49.97%        cost 4997 bps over tolerance 4000
+DECISION      SWAP: swap 722016 hbarPAI units for 1363266249 tinybar (1051200503 after fees): HBAR 19377982618 is below the floor 20300000000, urgency 10000, all-in cost 3505 bps within 4000
+              signerd is asked for amountIn 722016 with minOut 1349633586; it quotes for itself and refuses below that

@@ -16,7 +16,7 @@ MINT_TX=$(python3 -c "import json;print(json.load(open('$ROOT/hedera/deployments
 FB=(); [[ -n $MINT_TX ]] && FB=(--fork-block-number $(( $(cast receipt $MINT_TX blockNumber --rpc-url $LIVE) - 1 )))
 anvil --fork-url "$LIVE" "${FB[@]}" --port $PORT --chain-id 296 --silent & AN=$!
 for i in $(seq 1 40); do cast chain-id --rpc-url $F >/dev/null 2>&1 && break; sleep 0.5; done
-ME=$(cat "$ROOT/bankon-vault/agent-8004.address"); B=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+ME=0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; B=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169   # agent-8004 and bankon.eth, public addresses
 N=0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953; AG=0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD; REG=0x8004A818BFB912233c491871b3d84c89A494BD9e
 cast rpc anvil_impersonateAccount "$ME" --rpc-url $F >/dev/null
 export HEDERA_RPC_URL=$F AGENTDEPLOY_OUT=$W AGENTMINT_FORK=1

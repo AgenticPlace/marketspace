@@ -44,7 +44,6 @@ from bankon_vault.vault import BankonVault  # noqa: E402
 from eth_account import Account  # noqa: E402
 from eth_account.messages import encode_defunct  # noqa: E402
 
-CONTEXT = "agenticplace"
 AGENT_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 
 
@@ -225,8 +224,7 @@ def cmd_run_with_key(a) -> None:
         p = subprocess.Popen(cmd, pass_fds=(r,), env=env)
     finally:
         os.close(r)
-    # Forward SIGTERM and SIGHUP to the child, so stopping the wrapper stops the key-holding process too. Before
-    # (found 2026-12-03), only Ctrl-C was forwarded: a plain `kill` left signerd running, orphaned, with the key.
+    # Forward SIGTERM and SIGHUP to the child, so stopping the wrapper also stops the process that holds the key.
     import signal
     def _forward(signum, _frame):
         p.send_signal(signum)

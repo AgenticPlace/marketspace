@@ -8,9 +8,9 @@
   python3 -I hedera/agentdeploy.py verify  --project contracts/inft4 --contract src/X.sol:X --address 0x.. [--args 0x..] [--tx 0x..]
   python3 -I hedera/agentdeploy.py verify-receipt hedera/deployments/296.json     # every contract of a forge-script receipt
 
-Why it exists (new work, 2026-12-03). The suite deploy (hedera/scripts/deploy-testnet.sh) was a one-off ceremony run on
-the operator's OK. After it, the agent needs to put its own small contracts on testnet (an executor, a test token, a
-fixture) without a ceremony each time, and to leave proof behind. This lane is that, and nothing more:
+Why it exists. The suite deploy (hedera/scripts/deploy-testnet.sh) is a one-off ceremony run on the operator's OK. The
+agent also needs to put its own small contracts on testnet (an executor, a test token, a fixture) without a ceremony
+each time, and to leave proof behind. This lane is that, and nothing more:
 
   network    Hedera testnet only: eth_chainId must be 0x128 (296), checked before anything else. There is no flag for
              another chain; mainnet stays a ceremony with the operator's OK each time.
@@ -106,7 +106,7 @@ def code_at(addr):
 
 
 def wait_for_code(addr, tries=20, pause=3):
-    for _ in range(tries):  # Hashio returned 0x for a few seconds after a receipt on 2026-12-03 (docs/reference/HEDERA_DEPLOY.md §0.1 row 7)
+    for _ in range(tries):  # Hashio can return 0x for a few seconds after a receipt (docs/reference/HEDERA_DEPLOY.md §0.1 row 7)
         c = code_at(addr)
         if c not in ("0x", "0x0"):
             return c

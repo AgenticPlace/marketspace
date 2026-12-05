@@ -2,7 +2,12 @@
 
 ETHGlobal requires disclosure of AI assistance. This project is built with **Claude Code (Claude Opus 5.5)**, directed
 by the team (Professor Codephreak / codephreak). Pre-existing code (see [PREEXISTING.md](PREEXISTING.md)) is not counted
-here: the baseline tagged `pre-hackathon`, and the byte-exact import of `bridge/drawbridge/` in its own commit `38cb090`.
+here: the baseline tagged `pre-hackathon`, the byte-exact import of `bridge/drawbridge/` in its own commit `38cb090`,
+and the site icon files under `www/gfx/fav/`, which were cropped and resized from the team's own earlier image.
+
+**Which model.** The work was done in Claude Code sessions. The team recorded the model as Claude Opus 5.5 on
+2026-12-03. On 2026-12-05 the per-track review and build sessions, this file's update among them, ran in Claude Code
+on the model `claude-fable-5-2`. All of it is Claude Code; no other AI coding tool was used.
 
 **In short: every file that is new work in this repository was written by Claude Code under the team's direction.**
 The team decides, reviews and approves. Claude drafts, implements, tests and documents. No line here was written by
@@ -18,8 +23,10 @@ another AI tool.
 | Records the demo video in their own voice (no TTS) and submits | Drafts the script (`docs/project/VIDEO_SCRIPT.md`) and the submission checklist |
 
 ## Per area
-Commit links show when each piece landed (`git log pre-hackathon..main`). All 65+ commits since the tag are new work,
-except `38cb090`.
+Commit links show when each piece landed (`git log pre-hackathon..main`). There are 163 commits after the tag as of
+`8eb251c` (2026-12-05 11:00 UTC). All of them are new work, except the import in `38cb090` and the icon files in
+`373ed70`. What each area added, with its commits, is in
+[docs/project/TRACK_HEDERA_CONTINUITY.md](docs/project/TRACK_HEDERA_CONTINUITY.md).
 
 | Area / files | Human | AI-assisted | Notes |
 |---|---|---|---|
@@ -39,8 +46,17 @@ except `38cb090`.
 | `markets/` (the live page) | approves each upload | written | Static, zero dependencies; reads every fact live |
 | `test/` (`run/*.sh`, `vault/`, `README.md`, `logs/`) | | written and run | Logs are verbatim apart from shortened paths |
 | `tachi/README.md` | | written | Notes only; not a targeted prize |
+| `agent/src/login333.ts`, `agent/src/login333-modules/`, `agent/src/recognition.ts`, `www/ap-login.js` | login333 is the team's earlier sign-in (its own repository, 2026-11-27) | written (the TypeScript port, the Hedera module, the recognition rules) | The design is the team's earlier work; see [PREEXISTING.md](PREEXISTING.md) |
+| `bloxchain/` (design, rehearsal, the keyless step scripts) | chose the governed account as the bridge's owner; approves and signs each step | written | Uses `@bloxchain/sdk` and `@bloxchain/contracts` as published |
+| `bridge/drawbridge/src/swap_pai.sol`, `treasury.sol`, `hbar_pai.sol`, `pai.sol`, `bridge/drawbridge/TECHNICAL.md`, `AUDIT.md`, `CYPHERPUNK4096.md`, `deployments/` | the naming, the Tfee and Treasury rule, the rule that the owner can give up each power | written | Deployed to testnet only on the operator's OK |
+| `www/` apart from `www/docs/` and `www/gfx/fav/` (the landing, Drawbridge, Diagnostics, OVERLORD, PAI, registry, register, HITL and Unichain pages, the shared shell and styles) | asked for each page; reviews; approves each upload | written | Static pages; `www/docs/` is generated from the Markdown by `docs/review/build.py` |
+| `docs/status/` (`ROADMAP.md`, `TESTNET_PROOF.md`, `TPS.md`), `testnet/proof.json`, `docs/review/testnet_proof.py`, `docs/review/seo.py`, `docs/review/hedera_docs_map.py` | review | written | `TESTNET_PROOF.md` is generated from `testnet/proof.json` and live reads |
+| `docs/project/TRACK_*.md`, `hedera/scripts/check-continuity.py`, `hedera/scripts/check-deployments.py`, `operator_todo.md`, `docs/project/AGENT_ACCOUNTS.md`, `docs/reference/` | review | written | The per-track pages state what is met and what is not |
+| `contracts/royalt/royalt.sol` | decided RoyalT belongs to the iNFT marketspace, not the bridge | moved and re-commented | The contract is pre-existing (it came with the bridge import); only its place and comments changed |
 
 ## How to check
 - Every commit is by the team's git identity, with the footer "Professor Codephreak". The work behind each commit was
   done in Claude Code sessions directed by the team.
 - `git diff pre-hackathon..main` is the new work; `git show 38cb090` is the bridge import and is not new work.
+- `python3 -I hedera/scripts/check-continuity.py` checks the tag, the import's hashes, the size and spread of the
+  commits and every commit this file cites.

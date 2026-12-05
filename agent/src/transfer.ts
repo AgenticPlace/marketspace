@@ -27,8 +27,10 @@ export const TRANSFER_ABI = parseAbi([
     "function redeem(uint256 paiIn, address to) returns (uint256)",
 ]);
 export const PAI_DUST = 10n ** 12n; // 18-dp PAI units per hbarPAI / USDC unit
+const TYPE3 = "0x0003"; // the LayerZero type-3 options header, for a native drop sent with no added delivery gas
 
 export type ChainKey = "base" | "hedera";
+export const CHAIN_EID: Record<ChainKey, number> = { base: 40245, hedera: 40285 }; // LayerZero V2 testnet endpoint ids
 export type ChainCfg = {
     chainId: number;
     rpc: string;
@@ -47,7 +49,7 @@ export type TransferPolicy = {
     payees: string[]; // besides the agent itself
     maxPerTransferPai: bigint;
     maxPerDayPai: bigint;
-    lzReceiveGas: bigint;
+    lzReceiveGas: bigint; // executor gas added on top of the lane's enforced minimum; 0 adds none
 };
 export type TransferIntent =
     | { kind: "send"; chain: ChainKey; to: string; amountPai: bigint }
@@ -88,7 +90,18 @@ export function crossOptions(c: ChainCfg, p: TransferPolicy, drop?: bigint): `0x
     if (!c.prepayReturn) return base;
     if (!drop || drop <= 0n) throw new Error("transfer guard: this route prepays the return fare; read the far ackFee first");
     if (drop > c.prepayReturn.maxDrop) throw new Error(`transfer guard: return-fare drop ${drop} exceeds maxDrop ${c.prepayReturn.maxDrop}`);
-    return `${base}${nativeDropOption(drop, c.prepayReturn.troll)}`;
+    return `${base === "0x" ? TYPE3 : base}${nativeDropOption(drop, c.prepayReturn.troll)}`;
+}
+
+/** The chain a LayerZero endpoint id names, among the two the agent is wired for. */
+export function chainOfEid(eid: number): ChainKey | undefined {
+    return (Object.keys(CHAIN_EID) as ChainKey[]).find((k) => CHAIN_EID[k] === eid);
+}
+
+/** The return fare a crossing prepays: the far chain's ackFee for answering, plus 10 % for a price move in flight. */
+export function returnFareDrop(farAckFee: bigint): bigint {
+    if (farAckFee <= 0n) throw new Error("transfer guard: the far chain quoted no return fare");
+    return farAckFee + farAckFee / 10n;
 }
 
 export function buildTransfer(i: TransferIntent, p: TransferPolicy, agent: string, drop?: bigint): Tx[] {

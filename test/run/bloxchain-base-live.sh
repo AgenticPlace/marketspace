@@ -2,6 +2,8 @@
 # bloxchain-base-live.sh: the Base handoff batches LIVE on Base Sepolia (bloxchain/DESIGN.md Base step 3 + 4), one batch at a
 # time: prepare -> agent-8004 signs (vault) -> check (signature, eth_call and estimate from K) -> K sends -> verify. Stops on any failure.
 # Rehearsed first: test/run/bloxchain-base-fork.sh (15/15). Operator's OK: "go ahead ... use the tokens" (2026-12-04).
+# These batches (g1-g3, r1-r5) were sent on 2026-12-04 (test/logs/2026-12-04/bloxchain-base-live.log) and cannot be sent
+# twice: base-handoff.ts refuses a batch the account already holds. For a redeployed bridge: bloxchain/base-rebind.sh live.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 RPC=https://sepolia.base.org; ACCT=0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2; W=$(mktemp -d); chmod 700 "$W"; trap 'rm -rf "$W"' EXIT

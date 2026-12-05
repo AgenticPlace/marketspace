@@ -1,0 +1,51 @@
+{
+  "$what": "Fixed values for `agentens.sh selftest`, which runs without an RPC. The proxy addresses and the consent digests were read on Sepolia: the two proxies hold code at these addresses (agentens.sh check, 2026-12-05), and both consent signatures verify against these digests (agentens.sh verify, 2026-12-05: ecrecover for the EOA, ERC-1271 on Hedera testnet for the ERC-6551 account). The calldata entries are regression values produced by cast; test/abi-check.sh checks their function signatures against the deployed ABIs.",
+  "factory": "0xda70306c98e97ece36f997a21368e53298572991",
+  "proxyLogic": "0xC41576B4B809B99CF0fF2e5B41b4F147cd9b6BDd",
+  "proxies": [
+    {
+      "what": "agenticplace.eth's resolver",
+      "deployer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+      "salt": { "kind": "OwnedResolver", "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0", "version": 0 },
+      "address": "0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31"
+    },
+    {
+      "what": "agenticplace.eth's subname UserRegistry",
+      "deployer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+      "salt": { "kind": "UserRegistry", "name": "agenticplace.eth", "version": 0 },
+      "address": "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2"
+    }
+  ],
+  "consents": [
+    {
+      "name": "agent-8004.agenticplace.eth",
+      "domainChainId": 11155111,
+      "accountChainId": 296,
+      "account": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+      "expiresAt": 1827868106,
+      "digest": "0xd04deec93620eb1083edad9af9310163daf17d38ffab757dca2b3a352af55bf2"
+    },
+    {
+      "name": "agent-8004.agenticplace.eth",
+      "domainChainId": 11155111,
+      "accountChainId": 296,
+      "account": "0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459",
+      "expiresAt": 1827868106,
+      "digest": "0x70683ac87607cdd6d4237b3135a3729fa25b9c200c6bbe11dbb733d5d28e6924"
+    }
+  ],
+  "calldata": [
+    {
+      "what": "prune agent-2 (unregister its labelhash)",
+      "sig": "unregister(uint256)",
+      "args": ["0x6ddae4ea86d8103e0d72eee1f602a5b5f7d665ceda43cec7c33b486fdd5819cc"],
+      "data": "0xa02b161e6ddae4ea86d8103e0d72eee1f602a5b5f7d665ceda43cec7c33b486fdd5819cc"
+    },
+    {
+      "what": "service-grant of 0x1001 to bankon.eth's address",
+      "sig": "grantRootRoles(uint256,address)",
+      "args": ["0x1001", "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169"],
+      "data": "0x072d5d77000000000000000000000000000000000000000000000000000000000000100100000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d169"
+    }
+  ]
+}

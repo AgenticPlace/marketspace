@@ -24,6 +24,9 @@
   "resolverSaltVersion": 0,
   "registrySaltVersion": 0,
 
+  "serviceRoleBitmap": "0x1001",
+  "$serviceRoleBitmap": "What `agentens.sh service-grant --service ADDR` gives a subname minting service on the root of NAME's UserRegistry: ROLE_REGISTRAR (1 << 0, register a subname) and ROLE_UNREGISTER (1 << 12, prune one), RegistryRolesLib.sol:9 and :24. No admin role is included, so the service cannot grant the roles onward. Use 0x1 for a service that may mint but not prune.",
+
   "accountRpcs": {
     "296": "https://testnet.hashio.io/api"
   },

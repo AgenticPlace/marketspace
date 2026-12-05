@@ -1,0 +1,34 @@
+{
+  "$what": "ENSv2 on Ethereum mainnet: the protocol addresses scripts/agentens.sh uses with CONFIG=ens/config/mainnet.json. Same shape as sepolia.json. Every address is re-checked on-chain by `agentens.sh check` before anything is sent, and the ETHRegistry, the RootRegistry and the rent price oracle are discovered on-chain.",
+  "$source": "ensdomains/contracts-v2@deploy/mainnet-v2-20261002 contracts/deployments/mainnet/addresses.md (first deployed 2026-10-02), mirrored under ~/ethglobal-refs. Read on mainnet 2026-12-05: `agentens.sh check` passes with these addresses (ens/test/logs/2026-12-05/mainnet-check.log).",
+
+  "chainId": 1,
+  "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+  "ethRegistrar": "0xd6d8369e55c94ae8afa714e6cf7ab5be54d5cc81",
+  "verifiableFactory": "0x77510ba162dfea3d8989e3f0928a691b345730d2",
+  "permissionedResolverImpl": "0x565b0f456a04ac9b48758190e90030623cff57c5",
+  "userRegistryImpl": "0xfaa23592aca10a6d8875b18ea86954e8eb6d8d72",
+
+  "paymentToken": "0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "$paymentToken": "USDC on Ethereum mainnet (6 decimals). `check` requires the registrar's price oracle to accept it. --mint-mock does nothing useful here: this token has no open mint.",
+
+  "registration": {
+    "durationSeconds": 31536000,
+    "referrer": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+
+  "operatorRoleBitmap": "0x1111111111111111111111111111111111111111111111111111111111111111",
+  "resolverSaltVersion": 0,
+  "registrySaltVersion": 0,
+  "serviceRoleBitmap": "0x1001",
+
+  "v1": {
+    "$what": "ENSv1 contracts used only by the migration branch of `agentens.sh parent`: an unmigrated .eth name that the sender holds in the NameWrapper without CANNOT_UNWRAP is moved to ENSv2 by transferring its wrapper token to the UnlockedMigrationController (docs.ens.domains ensv2/migration; contracts-v2 src/migration/UnlockedMigrationController.sol).",
+    "nameWrapper": "0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401",
+    "unlockedMigrationController": "0xab821ca676cf2e0790fa273526a165cfa86aeb64"
+  },
+
+  "accountRpcs": {
+    "296": "https://testnet.hashio.io/api"
+  }
+}

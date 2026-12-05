@@ -108,11 +108,11 @@ test("math: isqrt, sqrtPriceX96, fee conversion, ticks", () => {
 });
 
 // ── the treasury decision ───────────────────────────────────────────────────────────────────────────────────────
-const base = { hbar: 1_000_000_000n, hpai: 50_000_000n, tinybarPerHpai: 2_000_000_000n, floor: 2_000_000_000n, target: 4_000_000_000n, minSwap: 100_000n, maxSwap: 5_000_000n };
+const base = { hbar: 1_000_000_000n, hbarPai: 50_000_000n, tinybarPerHbarPai: 2_000_000_000n, floor: 2_000_000_000n, target: 4_000_000_000n, minSwap: 100_000n, maxSwap: 5_000_000n };
 
 test("decide: hold at or above the floor; hold with no liquidity", () => {
     assert.equal(decideSweep({ ...base, hbar: 2_000_000_000n }).action, "hold");
-    assert.match((decideSweep({ ...base, tinybarPerHpai: 0n }) as any).reason, /no liquidity/);
+    assert.match((decideSweep({ ...base, tinybarPerHbarPai: 0n }) as any).reason, /no liquidity/);
 });
 
 test("decide: below the floor, swap enough to reach the target, rounded up", () => {
@@ -123,13 +123,13 @@ test("decide: below the floor, swap enough to reach the target, rounded up", () 
 });
 
 test("decide: capped by maxSwap and by the balance; dust holds", () => {
-    const capped = decideSweep({ ...base, tinybarPerHpai: 100_000_000n }) as any; // 1 HBAR per hbarPAI: needs 30 hbarPAI
+    const capped = decideSweep({ ...base, tinybarPerHbarPai: 100_000_000n }) as any; // 1 HBAR per hbarPAI: needs 30 hbarPAI
     assert.equal(capped.amountIn, 5_000_000n);
     assert.match(capped.reason, /maxSwap/);
-    const poor = decideSweep({ ...base, hpai: 700_000n }) as any;
+    const poor = decideSweep({ ...base, hbarPai: 700_000n }) as any;
     assert.equal(poor.amountIn, 700_000n);
     assert.match(poor.reason, /balance/);
-    assert.equal(decideSweep({ ...base, hpai: 50_000n }).action, "hold");
+    assert.equal(decideSweep({ ...base, hbarPai: 50_000n }).action, "hold");
     assert.throws(() => decideSweep({ ...base, target: base.floor }), /target/);
 });
 

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hedera track: Built on Hedera (Continuity) · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from docs/project/TRACK_HEDERA_CONTINUITY.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="On this page: The short answer · The track&#x27;s rules, one by one · ETHGlobal&#x27;s rules for a Continuity entry (Ship a Feature) · Before the event · What is new …">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_CONTINUITY.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Hedera track: Built on Hedera (Continuity) · AgenticPlace documentation">
+<meta property="og:description" content="On this page: The short answer · The track&#x27;s rules, one by one · ETHGlobal&#x27;s rules for a Continuity entry (Ship a Feature) · Before the event · What is new …">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_CONTINUITY.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hedera track: Built on Hedera (Continuity) · AgenticPlace documentation">
+<meta name="twitter:description" content="On this page: The short answer · The track&#x27;s rules, one by one · ETHGlobal&#x27;s rules for a Continuity entry (Ship a Feature) · Before the event · What is new …">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://agenticplace.pythai.net/marketspace/docs/"},{"@type":"ListItem","position":3,"name":"Hedera track: Built on Hedera (Continuity) · AgenticPlace documentation","item":"https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_CONTINUITY.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../reference/X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../../bridge/DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../../bridge/drawbridge/deployments/README-v1.html">Deployments, first</a><a href="../../bridge/drawbridge/AUDIT.html">Audit, 2026-12-05</a><a href="../../bridge/drawbridge/CYPHERPUNK4096.html">Against the cypherpunk4096 standard</a><a href="../../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../status/TPS.html">The bridge under load</a><a href="../../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../contracts/inft4/src/Agency.html">Agency</a><a href="../../contracts/inft4/src/Fee.html">Fee</a><a href="../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details open><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="../reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="PRIZES.html">What each prize asks for</a><a href="TRACK_HEDERA_PROFITABLE.html">Hedera, Most Profitable Agent</a><a href="TRACK_HEDERA_DEFI.html">Hedera, Smartest DeFi Agent</a><a href="TRACK_UNISWAP.html">Uniswap, Build with Uniswap</a><a href="TRACK_HEDERA_CONTINUITY.html" aria-current=page>Built on Hedera, the Continuity track</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="VIDEO_SCRIPT.html">Demo video script</a><a href="ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../reference/REFERENCES.html">References</a><a href="../reference/X402_MAP.html">x402 URL map</a><a href="../reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../reference/HEDERA_SNIPPETS_REVIEW.html">Our contracts against Hedera&#x27;s code snippets</a><a href="BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../../bridge/drawbridge/IMPORT.html">Import record</a><a href="../../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="plan.html">The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>Hedera track: Built on Hedera (Continuity)</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/project/TRACK_HEDERA_CONTINUITY.md" rel="noopener" target="_blank"><code>docs/project/TRACK_HEDERA_CONTINUITY.md</code></a></p><p class="muted">On this page: <a href="#the-short-answer">The short answer</a> · <a href="#the-tracks-rules-one-by-one">The track's rules, one by one</a> · <a href="#ethglobals-rules-for-a-continuity-entry-ship-a-feature">ETHGlobal's rules for a Continuity entry (Ship a Feature)</a> · <a href="#before-the-event">Before the event</a> · <a href="#what-is-new">What is new</a> · <a href="#what-is-not-done">What is not done</a> · <a href="#after-the-event">After the event</a> · <a href="#shot-list-for-the-video-for-this-track">Shot list for the video, for this track</a> · <a href="#every-commit-after-the-tag">Every commit after the tag</a></p>
+<p>A page for the judges of this track. It sets each rule of the track beside the evidence for it, says plainly what existed before the event and what did not, and lists what is new with the commits. Written 2026-12-05 (UTC) against commit <code>8eb251c</code>. Every statement here that git or the Hedera mirror node can show is checked by one command, which reads only and needs no key:</p>
+<pre><code class=language-sh>python3 -I hedera/scripts/check-continuity.py --live</code></pre>
+<p>The run of 2026-12-05 passed every check; its output is in <a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-05/continuity-check.log" rel="noopener" target="_blank">test/logs/2026-12-05/continuity-check.log</a>.</p>
+<h2 id="the-short-answer">The short answer</h2>
+<ul>
+<li><strong>Before the event</strong> this project was a set of contracts and a website: the iNFT4 suite (the intelligent NFT, its memory commitments, its ERC-6551 account), the Create3d deployer, older ERC-8004-style registries, and a LayerZero bridge that had never been made to work. The contracts were imported into this repository unchanged and tagged <code>pre-hackathon</code>.
+</li>
+<li><strong>Nothing of it was on Hedera.</strong> No account, topic, token or contract of this project existed on Hedera testnet or mainnet before the event. The team's earlier Hedera work was one undeployed contract in another repository. A judge who reads "already exists on Hedera" strictly should know this before reading further.
+</li>
+<li><strong>During the event</strong> the project was taken to Hedera for the first time and an agent was built on top of it: 163 commits over three days, a Hedera account that signs for itself, a public ledger on the Consensus Service, six contracts deployed and verified, an ERC-8004 identity, a token on the Token Service, a bridge from Base, and a SaucerSwap pool the agent has swapped in twice under its own rule. All of it is on testnet.
+</li>
+<li><strong>Not done:</strong> the video is not recorded, the agent has not been paid by a third party, and nothing is on mainnet.
+</li></ul>
+<h2 id="the-tracks-rules-one-by-one">The track's rules, one by one</h2>
+<p>The rule text is from the sponsor's prize page as recorded in <a href="PRIZES.html">PRIZES.md</a>.</p>
+<div class="table"><table><thead><tr><th>Rule</th><th>State</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>The project was built for a previous hackathon or already exists on Hedera</td><td><strong>Partly met</strong></td><td>The project existed: 107 contract files imported unchanged in <code>3624ad7</code> and compared file by file with their origin commits by the check script (89 of 89 iNFT4 files, 4 of 4 Create3d files, 13 of 13 registry files are identical). It did <strong>not</strong> exist on Hedera: see "On Hedera before the event" below. Whether the earlier work was shown at a previous hackathon is not recorded in this repository; the team answers that at submission</td></tr>
+<tr><td>Substantive new work: new features, newly integrated Hedera services or a significant architecture change. Polish and bug fixes alone do not qualify</td><td><strong>Met</strong></td><td>163 commits after the tag, 514 files and 63,908 lines added (<code>git diff --shortstat pre-hackathon..8eb251c</code>), of which about 14,000 lines are generated HTML under <code>www/docs/</code> and 2,248 are the bridge import. Every Hedera service the project uses was integrated during the event. See "What is new" below</td></tr>
+<tr><td>Public repository whose README separates what existed before from what is new, ideally backed by commit history or a diff</td><td><strong>Met in the committed history</strong></td><td><a href="../../README.html#pre-existing-vs-new-continuity-track">README, "Pre-existing vs new"</a>: a before and new table, the tag, the diff commands and milestone commits. <a href="../../PREEXISTING.html">PREEXISTING.md</a>: each imported folder with its origin commit. The tag <code>pre-hackathon</code> is on the GitHub remote (AgenticPlace/marketspace). The corrections made on 2026-12-05 to those two files are in the working tree and still have to be committed and pushed</td></tr>
+<tr><td>Video of 5 minutes or less focused on the new work</td><td><strong>Not met</strong></td><td>Not recorded. The script is <a href="VIDEO_SCRIPT.html">VIDEO_SCRIPT.md</a>; the part that speaks to this track is its section from 3:15 to 3:45. A shot list for this track is at the end of this page. ETHGlobal's own rule is 2 to 4 minutes in a real voice, which is the tighter limit</td></tr>
+</tbody></table></div>
+<p><strong>Extra points</strong></p>
+<div class="table"><table><thead><tr><th>Item</th><th>State</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Real users, traction or deployment beyond the demo</td><td><strong>Not met</strong></td><td>Testnet only. No third party has paid the agent; the ledger topic holds three lines, none of them an <code>earn</code> line (<a href="TRACK_HEDERA_PROFITABLE.html">TRACK_HEDERA_PROFITABLE.md</a>)</td></tr>
+<tr><td>Hedera services not in the original build</td><td><strong>Met</strong></td><td>The original build used no Hedera service. The table "Hedera services integrated" below lists each one with the transaction or entity that shows it</td></tr>
+<tr><td>A clear post-hackathon roadmap</td><td><strong>Met on paper</strong></td><td>"After the event" below, drawn from <a href="../../../roadmap.html">ROADMAP.md</a> and <a href="../../operator_todo.html">operator_todo.md</a></td></tr>
+</tbody></table></div>
+<h2 id="ethglobals-rules-for-a-continuity-entry-ship-a-feature">ETHGlobal's rules for a Continuity entry (Ship a Feature)</h2>
+<p>These are the event rules as the team read them on ethglobal.com on 2026-12-02 and recorded in <a href="plan.html">plan.md</a>. The rules page is not mirrored in the repository, so re-read it before submitting.</p>
+<div class="table"><table><thead><tr><th>Rule</th><th>State</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>The README separates pre-existing work from new work</td><td>Met</td><td>As above</td></tr>
+<tr><td>A steady commit history; one large commit risks disqualification</td><td>Met</td><td>163 commits after the tag: 98 on 2026-12-03, 37 on 2026-12-04 and 28 on 2026-12-05 (UTC). The largest commit, <code>85d1913</code>, adds 16.9% of all new lines and is almost entirely generated HTML; the next largest is 5.8%</td></tr>
+<tr><td>AI attribution: which files or parts were AI-assisted</td><td>Met</td><td><a href="../../AI_ATTRIBUTION.html">AI_ATTRIBUTION.md</a>, per area, brought up to date on 2026-12-05 (the commit count, the areas added since 2026-12-03, the model used)</td></tr>
+<tr><td>Spec and plan files are committed</td><td>Met</td><td><a href="plan.html">plan.md</a>, committed in <code>caec4b0</code>, the first commit after the tag</td></tr>
+<tr><td>Demo video of 2 to 4 minutes in a real voice, with no text-to-speech</td><td>Not met</td><td>Not recorded. The operator records it</td></tr>
+<tr><td>At most three partner prizes; one partner's several tracks count once</td><td>For the operator</td><td>Chosen on the last step of the submission form. Hedera's three tracks count as one partner</td></tr>
+<tr><td>Every commit is the team's own</td><td>Met</td><td>All 163 commits are by one git identity and carry the team's footer</td></tr>
+</tbody></table></div>
+<p>One point the repository cannot settle: the first commit of new work, <code>caec4b0</code>, is dated 2026-12-03 01:47 UTC, the same minute as the tag. The event is recorded as running from 2026-12-03, but the hour it opened is not recorded here. If hacking officially opened later that day, the commits before that hour need a word from the operator.</p>
+<h2 id="before-the-event">Before the event</h2>
+<h3 id="in-this-repository-at-the-tag">In this repository at the tag</h3>
+<div class="table"><table><thead><tr><th>Folder</th><th>What it is</th><th>Origin commit</th><th>State at the tag</th></tr></thead><tbody>
+<tr><td><code>contracts/inft4/</code></td><td>iNFT_7857 (ERC-7857), THOT_v1 and v2, THOTRails, Agency, Fee, iNFTAccount (ERC-6551), ERC6551Registry, tests, deploy scripts</td><td><code>1e483d9</code> (2026-12-01)</td><td>Not deployed on any public chain</td></tr>
+<tr><td><code>contracts/create3d/</code>, <code>contracts/artifacts/create3d/</code></td><td>The Create3d deterministic deployer and its published bytecode</td><td><code>5adc91d</code> (2026-07-17), <code>1e483d9</code></td><td>Live on Ethereum, Optimism, Polygon, Arbitrum and Base; not on Hedera</td></tr>
+<tr><td><code>contracts/erc8004-legacy/</code></td><td>Earlier ERC-8004-style registries, kept for reference</td><td><code>2e60dd9</code> (2026-04-10)</td><td>Not used by the new work</td></tr>
+</tbody></table></div>
+<p>The tag also holds one build-plumbing commit, <code>86df1ff</code>: pinned libraries and repointed remappings, with no Solidity changed.</p>
+<h3 id="imported-during-the-event-and-not-new-work">Imported during the event, and not new work</h3>
+<div class="table"><table><thead><tr><th>What</th><th>Commit</th><th>How to tell it from new work</th></tr></thead><tbody>
+<tr><td><code>bridge/drawbridge/</code>: DrawbridgeV2 over LayerZero V2, the Troll toll keeper, RoyalT, a PAI token, a circuit breaker, their tests, deploy scripts and design documents. 20 files from origin commit <code>a26e000</code> (2026-07-18)</td><td><code>38cb090</code></td><td>The commit holds the import and nothing else of substance. Each file's sha256 is in <code>PROVENANCE.sha256</code>, and the check script compares all 20 with the origin commit. <a href="../../bridge/drawbridge/IMPORT.html">IMPORT.md</a> records the state on arrival: the bridge contract could not be compiled, one test failed on a test bug, and the five invariant tests were a scaffold that tested nothing</td></tr>
+<tr><td>The site icon files under <code>www/gfx/fav/</code>, cropped and resized from the team's own earlier image</td><td><code>373ed70</code></td><td>The rest of that commit is new work</td></tr>
+</tbody></table></div>
+<h3 id="older-work-that-new-code-follows-kept-elsewhere">Older work that new code follows, kept elsewhere</h3>
+<p>The wallet sign-in in <code>agent/src/login333.ts</code> is a TypeScript port of the team's login333 (2026-11-27). The three published files in <code>vault/</code> call the team's private BANKON vault package, which is not in this repository. The Uniswap hook took its idea, and no code, from two earlier drafts. <a href="../../PREEXISTING.html">PREEXISTING.md</a> has the table.</p>
+<h3 id="on-hedera-before-the-event">On Hedera before the event</h3>
+<p>Nothing was deployed. The team's Hedera work before the event was <code>BankonPAIHedera.sol</code>, a deploy script and six tests, written on 2026-11-30 in the team's DeltaVerse repository (commit <code>93cf215</code>) and recorded there as "not deployed". It is not imported here and the event's work does not build on it.</p>
+<p>The plan written on 2026-12-02 (<a href="plan.html">plan.md</a>) also names "the CCIP drawbridge" as earlier Hedera work. No such bridge was found in the origin repositories when this page was written. The only earlier bridge is the LayerZero one above, which had not been compiled, let alone connected to Hedera. The plan is kept as it was committed; this page and <a href="../../hedera/README.html">hedera/README.md</a> carry the corrected statement.</p>
+<p>The creation times below were read from the testnet mirror node on 2026-12-05. Each is after the tag commit (2026-12-03 01:47:42 UTC).</p>
+<div class="table"><table><thead><tr><th>On Hedera testnet</th><th>Id</th><th>Created (UTC)</th></tr></thead><tbody>
+<tr><td>agent-8004's account</td><td><a href="https://hashscan.io/testnet/account/0.0.11711769" rel="noopener" target="_blank"><code>0.0.11711769</code></a></td><td>2026-12-03 09:27:50</td></tr>
+<tr><td>The agent's ledger topic</td><td><a href="https://hashscan.io/testnet/topic/0.0.11711903" rel="noopener" target="_blank"><code>0.0.11711903</code></a></td><td>2026-12-03 09:43:25</td></tr>
+<tr><td>Create3d</td><td><a href="https://hashscan.io/testnet/contract/0.0.11718620" rel="noopener" target="_blank"><code>0.0.11718620</code></a></td><td>2026-12-03 20:32:34</td></tr>
+<tr><td>iNFT_7857</td><td><a href="https://hashscan.io/testnet/contract/0.0.11718625" rel="noopener" target="_blank"><code>0.0.11718625</code></a></td><td>2026-12-03 20:33:17</td></tr>
+<tr><td>THOT_v1</td><td><a href="https://hashscan.io/testnet/contract/0.0.11718627" rel="noopener" target="_blank"><code>0.0.11718627</code></a></td><td>2026-12-03 20:33:21</td></tr>
+<tr><td>Agency</td><td><a href="https://hashscan.io/testnet/contract/0.0.11718629" rel="noopener" target="_blank"><code>0.0.11718629</code></a></td><td>2026-12-03 20:33:26</td></tr>
+<tr><td>ERC6551Registry</td><td><a href="https://hashscan.io/testnet/contract/0.0.11718632" rel="noopener" target="_blank"><code>0.0.11718632</code></a></td><td>2026-12-03 20:33:29</td></tr>
+<tr><td>iNFTAccount</td><td><a href="https://hashscan.io/testnet/contract/0.0.11718634" rel="noopener" target="_blank"><code>0.0.11718634</code></a></td><td>2026-12-03 20:33:33</td></tr>
+<tr><td>hbarPAI adapter contract</td><td><a href="https://hashscan.io/testnet/contract/0.0.11740524" rel="noopener" target="_blank"><code>0.0.11740524</code></a></td><td>2026-12-05 05:47:52</td></tr>
+<tr><td>Drawbridge</td><td><a href="https://hashscan.io/testnet/contract/0.0.11740526" rel="noopener" target="_blank"><code>0.0.11740526</code></a></td><td>2026-12-05 05:47:57</td></tr>
+<tr><td>hbarPAI token</td><td><a href="https://hashscan.io/testnet/token/0.0.11740529" rel="noopener" target="_blank"><code>0.0.11740529</code></a></td><td>2026-12-05 05:48:10</td></tr>
+<tr><td>SaucerSwap V2 pool, hbarPAI against WHBAR</td><td><a href="https://hashscan.io/testnet/contract/0.0.11740619" rel="noopener" target="_blank"><code>0.0.11740619</code></a></td><td>2026-12-05 05:55:03</td></tr>
+</tbody></table></div>
+<p>The bridge, token and pool rows are the second deployment. The first, made on 2026-12-04, was wound down on 2026-12-05 (<code>a8b0eb7</code>) and is kept in <a href="https://github.com/AgenticPlace/marketspace/blob/main/testnet/proof.json" rel="noopener" target="_blank">testnet/proof.json</a> marked as superseded.</p>
+<h2 id="what-is-new">What is new</h2>
+<h3 id="hedera-services-integrated-during-the-event">Hedera services integrated during the event</h3>
+<p>The original build used none of them.</p>
+<div class="table"><table><thead><tr><th>Hedera service</th><th>What the project does with it</th><th>Shown by</th><th>Commits</th></tr></thead><tbody>
+<tr><td>Accounts</td><td>The agent has its own ECDSA account, created by a transfer to its EVM alias and completed by its first signed transaction. Its key is held only by the vault</td><td>Account <code>0.0.11711769</code></td><td><code>9d2172f</code>, <code>955ed3d</code></td></tr>
+<tr><td>Consensus Service</td><td>The agent's books: one JSON line per earning, cost, swap or crossing, on a topic only the agent's key can write to and no one can edit</td><td>Topic <code>0.0.11711903</code>, three messages</td><td><code>955ed3d</code>, <code>7dfcce7</code></td></tr>
+<tr><td>Smart Contract Service through the JSON-RPC relay</td><td>Create3d and five iNFT4 contracts deployed in 22 transactions signed by the agent; later the bridge, the toll keeper, the Treasury and the hbarPAI adapter</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/hedera/deployments/296.json" rel="noopener" target="_blank">hedera/deployments/296.json</a></td><td><code>3dc8460</code>, <code>9637f05</code>, <code>7c56ac8</code></td></tr>
+<tr><td>Token Service</td><td>hbarPAI is a native Hedera token with 6 decimals, created by the adapter contract through the system contract at <code>0x167</code>, which holds its supply and wipe keys</td><td>Token <code>0.0.11740529</code></td><td><code>7ad3812</code>, <code>9637f05</code>, <code>7c56ac8</code></td></tr>
+<tr><td>Mirror node</td><td>Balances for the price rule, the agent's own fees, the books tool, the sign-in's key lookup, the live pages and the proof map all read it</td><td><a href="../status/TESTNET_PROOF.html">docs/status/TESTNET_PROOF.md</a></td><td><code>ee00e64</code>, <code>9280e3b</code>, <code>9a182df</code></td></tr>
+<tr><td>Source verification (Sourcify, which HashScan reads)</td><td>The six contracts of the first deploy are verified, five exactly and iNFT_7857 as a partial match</td><td><code>hedera/deployments/296.json</code></td><td><code>4205e03</code></td></tr>
+<tr><td>ERC-8004 identity on Hedera</td><td>The agent registered itself as agentId 222 in the IdentityRegistry and set its own file</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/hedera/deployments/296-erc8004.json" rel="noopener" target="_blank">hedera/deployments/296-erc8004.json</a></td><td><code>ede7ca9</code>, <code>ffa09cd</code></td></tr>
+<tr><td>SaucerSwap V2</td><td>The agent created and seeded a pool and has swapped hbarPAI for HBAR twice under its floor rule; each swap is a ledger line</td><td>Pool <code>0.0.11740619</code>, ledger lines 2 and 3</td><td><code>5498fa3</code>, <code>7dfcce7</code></td></tr>
+<tr><td>LayerZero V2 endpoint on Hedera</td><td>Crossings between Base Sepolia and Hedera testnet in both directions</td><td><a href="../../bridge/drawbridge/deployments/README.html">bridge/drawbridge/deployments/README.md</a></td><td><code>9637f05</code>, <code>b9e5705</code></td></tr>
+<tr><td>x402 on Hedera through the Blocky402 facilitator</td><td>The seller and the guarded buyer are built and tested against fakes. <strong>No x402 payment has settled on Hedera yet</strong>, because the server is not hosted</td><td><code>agent/src/server.ts</code>, <code>agent/src/keyed.ts</code></td><td><code>c81894f</code>, <code>46604fc</code></td></tr>
+<tr><td>HBAR allowances</td><td>The signer can draw on an allowance the owner grants, within a cap, and books it as funding. <strong>Built and tested; not used on testnet</strong></td><td><code>agent/test/agent-account.test.ts</code></td><td><code>dabd3e3</code></td></tr>
+<tr><td>Native Hedera sign-in</td><td>A wallet signs in as <code>hedera:testnet:0.0.N</code>, with the account's key read from the mirror node</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-03/login333-modules.log" rel="noopener" target="_blank">test/logs/2026-12-03/login333-modules.log</a></td><td><code>9a182df</code></td></tr>
+</tbody></table></div>
+<h3 id="new-features-by-area">New features, by area</h3>
+<div class="table"><table><thead><tr><th>Area</th><th>What was built</th><th>Key commits</th></tr></thead><tbody>
+<tr><td>The agent (<code>agent/</code>)</td><td>A runtime whose deciding process holds no key, and a separate signer that enforces every limit. It sells two products over x402 on Hedera and on Base, through HTTP, MCP and A2A; buys within caps; writes its books to the Consensus Service; changes its prices with its balance; books its own fees</td><td><code>c81894f</code>, <code>46604fc</code>, <code>ccd70a2</code>, <code>ee00e64</code>, <code>5248bb9</code>, <code>c104c5b</code>, <code>ed704f3</code></td></tr>
+<tr><td>Hedera deployment (<code>hedera/</code>)</td><td>A testnet runbook rehearsed on a fork, the live deploy, the agent's own guarded deploy lane, and the agent minting its own iNFT with an ERC-6551 account bound to its ERC-8004 identity</td><td><code>20a6c34</code>, <code>eb4424f</code>, <code>3dc8460</code>, <code>4205e03</code>, <code>e821a87</code>, <code>4c11d81</code></td></tr>
+<tr><td>The bridge (<code>bridge/</code>)</td><td>The imported bridge made to compile and complete a crossing, then changed in 51 commits: a fix for a double payout, a lane registry, limits both ways with refunds, a guardian that can only stop, delayed loosening, enforced delivery gas, the CreditWell (1 USDC for 1 PAI), hbarPAI on the Token Service, swapPAI and the Treasury. Deployed on Base Sepolia and Hedera testnet and crossed both ways</td><td><code>7c2ff57</code>, <code>2d2fd5c</code>, <code>466bad5</code>, <code>3eb71fb</code>, <code>45a0ec1</code>, <code>7ad3812</code>, <code>b196024</code>, <code>9637f05</code>, <code>9d23de0</code>, <code>7c56ac8</code></td></tr>
+<tr><td>Treasury on SaucerSwap</td><td>The floor rule, the pool tools, the signer's swap endpoint with its own quote, and two live swaps</td><td><code>5498fa3</code>, <code>7dfcce7</code></td></tr>
+<tr><td>Fixes to the pre-existing code</td><td>The deploy tooling now pins the Create3d code hash, which closes an impostor-factory hole a hostile test found, and the deploy script signs from a keystore or a hardware wallet in place of a key in the environment. The iNFT4 contract sources themselves are unchanged since the tag</td><td><code>009fc9a</code>, <code>a35fb2a</code></td></tr>
+<tr><td>Keys (<code>keycreator/</code>, <code>vault/</code>)</td><td>Signer creation that never prints a key, and signing without holding the key</td><td><code>28a853d</code>, <code>204fd8e</code></td></tr>
+<tr><td>ENS (<code>ens/</code>)</td><td><code>agenticplace.eth</code> and <code>agent-8004.agenticplace.eth</code> on ENSv2 Sepolia with ENSIP-25, 26, 28 and 31 records, linked both ways with the Hedera ERC-8004 identity</td><td><code>c96b54c</code>, <code>e8b45b2</code>, <code>58a637a</code>, <code>b545be8</code></td></tr>
+<tr><td>Uniswap (<code>uniswap/</code>)</td><td>A v4 hook that gives holders of an iNFT or THOT a lower fee, with its router and tests. Not deployed</td><td><code>c96b54c</code>, <code>fb7f597</code>, <code>c379afd</code></td></tr>
+<tr><td>Governed account (<code>bloxchain/</code>)</td><td>The agent's treasury account on Sepolia under a timelock the owner reviews, and the bridge's owner on Base</td><td><code>cfbabeb</code>, <code>921c7d6</code>, <code>aa3d89f</code>, <code>b9e5705</code></td></tr>
+<tr><td>The site (<code>www/</code>, <code>markets/</code>)</td><td>The live ledger page, the bridge page any wallet can use, Diagnostics, the owner's console, the PAI page, the registration page and the documentation as a book</td><td><code>0cefae3</code>, <code>12701c0</code>, <code>4389f83</code>, <code>7dc0a67</code>, <code>25832e3</code>, <code>85d1913</code></td></tr>
+<tr><td>Proof and tests (<code>test/</code>, <code>testnet/</code>)</td><td>Every testnet action recorded in <code>testnet/proof.json</code> and re-checked live; logs of every test run</td><td><code>9280e3b</code>, <code>5e7a116</code>, <code>0be6dff</code></td></tr>
+</tbody></table></div>
+<h3 id="an-architecture-change-not-only-additions">An architecture change, not only additions</h3>
+<p>Before the event the contracts stood alone and were meant for EVM chains where the deployer is the owner's wallet. The event's work changed three things about how the project is put together:</p>
+<ol>
+<li><strong>Hedera became the home chain.</strong> Money, identity and the books live on Hedera; Base is a second payment rail whose income is bridged home.
+</li>
+<li><strong>The agent signs for itself, inside limits.</strong> The agent deployed the contracts, registered its identity, minted its own iNFT and runs its own treasury, with every signature passing a signer that decodes the transaction first. The owner (bankon.eth) holds the roles and signed none of those transactions.
+</li>
+<li><strong>The bridge gained a Hedera side.</strong> The imported bridge moved an ERC-20 between EVM chains. It now mints and burns a native Hedera token, refuses what a lane's limits do not allow, and refunds what cannot be delivered.
+</li></ol>
+<h2 id="what-is-not-done">What is not done</h2>
+<ul>
+<li>The video is not recorded.
+</li>
+<li>No third party has paid the agent, and the agent's server is not hosted at a public address. There are no users.
+</li>
+<li>Nothing is on Hedera mainnet.
+</li>
+<li>No x402 payment has settled on Hedera, and the HBAR allowance path has not been used on testnet.
+</li>
+<li>The Uniswap hook is not deployed.
+</li>
+<li>Work done on 2026-12-05 after <code>8eb251c</code> (the books and treasury tools, the per-track pages, this page and the corrections to PREEXISTING.md, AI_ATTRIBUTION.md and the README) is in the working tree and is not yet in the commit history. It should go in as several commits, one per piece of work, to keep the history steady.
+</li></ul>
+<h2 id="after-the-event">After the event</h2>
+<p>Taken from the open items in <a href="../../../roadmap.html">ROADMAP.md</a> and <a href="../../operator_todo.html">operator_todo.md</a>, in the order the team intends:</p>
+<ol>
+<li><strong>Host the agent</strong> so that other agents can pay it, and report real revenue on the ledger topic.
+</li>
+<li><strong>Hedera mainnet:</strong> the agent's account, the ledger topic and the iNFT4 suite through Create3d, each transaction on the owner's separate approval.
+</li>
+<li><strong>The bridge on mainnet</strong> from the production branch of the contracts, in which the owner can give up each power for good: a mainnet configuration with at least two LayerZero verifiers per route, a rehearsal on forks of Base and Hedera mainnet, then the deploy signed by the owner.
+</li>
+<li><strong>The bridge's next version:</strong> the toll sized on the destination's return fare so the reserves refill themselves, a lock-and-release adapter, and a 32-byte recipient in the payload.
+</li>
+<li><strong>More chains for PAI,</strong> one token per chain: ethPAI on Ethereum and injPAI on Injective, both deferred until after the event.
+</li>
+<li><strong>More agents</strong> under <code>agenticplace.eth</code>, and names under <code>bankon.eth</code> on mainnet with subname minting as a service.
+</li></ol>
+<h2 id="shot-list-for-the-video-for-this-track">Shot list for the video, for this track</h2>
+<p>The video has to be about the new work. These are the shots that show it, each a page anyone can open:</p>
+<ol>
+<li><code>git log --oneline pre-hackathon..main | wc -l</code>, then <code>python3 -I hedera/scripts/check-continuity.py --live</code> scrolling to "every check passed".
+</li>
+<li>The before and new table in the README.
+</li>
+<li>HashScan: the agent's account, created 2026-12-03, and the six contracts it deployed.
+</li>
+<li>HashScan: the ledger topic and its three lines.
+</li>
+<li>HashScan: the hbarPAI token and the swap transaction of ledger line 3.
+</li>
+<li>One sentence on what is not done: no revenue yet, testnet only.
+</li></ol>
+<h2 id="every-commit-after-the-tag">Every commit after the tag</h2>
+<p>All 163, oldest first, with the time in UTC. <code>38cb090</code> is the bridge import. The subjects are as written in git. Some carry names the contracts had at the time: PAIm is now the PAI contract (basePAI on Base), hPAI and HPAI are now hbarPAI, and PAIZap is now swapPAI.</p>
+<h3 id="2026-12-03">2026-12-03</h3>
+<div class="table"><table><thead><tr><th>Commit</th><th>UTC</th><th>Subject</th></tr></thead><tbody>
+<tr><td><code>caec4b0</code></td><td>01:47</td><td>hackathon start: plan, README, AI attribution, FEEDBACK scaffold</td></tr>
+<tr><td><code>d43ea7c</code></td><td>01:58</td><td>docs: sponsor prize requirements reference + Hedera testnet/mainnet deploy guide</td></tr>
+<tr><td><code>69d3fc2</code></td><td>02:05</td><td>docs: REFERENCES.md (RTFM URL→source map with pinned commits), sponsor GitHub orgs in PRIZES.md</td></tr>
+<tr><td><code>f962dae</code></td><td>02:10</td><td>docs(refs): resolve ENSv2 resolver API against deployed Sepolia bytecode</td></tr>
+<tr><td><code>c63ba62</code></td><td>02:14</td><td>docs: x402 URL map (Base/Coinbase → x402 Foundation), ARCHITECTURE with sourced answers</td></tr>
+<tr><td><code>ff7bc9e</code></td><td>02:31</td><td>docs: professional README with technology map; BRANDING.md with sponsor trademark terms</td></tr>
+<tr><td><code>b448f43</code></td><td>02:31</td><td>feat: per-sponsor contribution folders (hedera, ens, uniswap, tachi reference)</td></tr>
+<tr><td><code>dba6426</code></td><td>02:31</td><td>docs(refs): sponsor brand-kit sources</td></tr>
+<tr><td><code>96237b0</code></td><td>02:39</td><td>feat(hedera): official Hedera primary logo (unaltered, from brand.hedera.com)</td></tr>
+<tr><td><code>c445c86</code></td><td>02:39</td><td>feat(uniswap): official Uniswap logo (unaltered, from Uniswap/brand-assets); BRANDING.md records sources</td></tr>
+<tr><td><code>453ea35</code></td><td>02:41</td><td>chore: ignore local drafts/</td></tr>
+<tr><td><code>495d5e0</code></td><td>03:01</td><td>docs(hedera): guide re-checked against docs.hedera.com</td></tr>
+<tr><td><code>62af081</code></td><td>03:01</td><td>docs: contract sizes resolved; iNFT_7857 deploys via Create3d on Hedera (initcode &gt; creation payload cap)</td></tr>
+<tr><td><code>37a0d91</code></td><td>03:14</td><td>docs(hedera): where to access testnet (portal, faucet, RPC, mirror, HashScan, status), official reset policy, bankon.eth vanity addresses</td></tr>
+<tr><td><code>114a9c9</code></td><td>03:14</td><td>docs(refs): file the Hedera testnet page under its own heading</td></tr>
+<tr><td><code>ccb6514</code></td><td>03:18</td><td>chore: ignore local bankon-vault/ (encrypted signer keystore, never committed)</td></tr>
+<tr><td><code>bf6c33a</code></td><td>03:29</td><td>feat(scripts): vault-seal.sh seals a ground key into an encrypted Foundry keystore and shreds the plaintext</td></tr>
+<tr><td><code>28a853d</code></td><td>03:29</td><td>feat(keycreator): subproject for vanity signer creation (grind + seal into encrypted keystore, key never printed)</td></tr>
+<tr><td><code>7221c4a</code></td><td>03:30</td><td>fix(keycreator): parse cast vanity's {wallets:[…]} save format; record anvil end-to-end test</td></tr>
+<tr><td><code>a35fb2a</code></td><td>03:37</td><td>feat(inft4/script): sign from a forge wallet (--ledger/--account/--keystore), no key in env</td></tr>
+<tr><td><code>20a6c34</code></td><td>03:40</td><td>feat(hedera): testnet deploy runbook (agent keystore signer, bankon.eth OVERLORD, separate oracle), rehearsed on anvil chain 296</td></tr>
+<tr><td><code>e820584</code></td><td>03:42</td><td>docs: signer custody (agent keystore on testnet, bankon.eth by the operator on mainnet), rehearsal results, keycreator, status table</td></tr>
+<tr><td><code>5e7a116</code></td><td>03:50</td><td>test: logs of every run this week (Create3d 7/7, iNFT4 core 280/280 file-by-file, sizes, two deploy rehearsals, the OOM failure) plus reproduction scripts</td></tr>
+<tr><td><code>a0261be</code></td><td>03:50</td><td>docs: link test/ from README; core suite 280/280</td></tr>
+<tr><td><code>204fd8e</code></td><td>04:04</td><td>feat(vault): AgenticPlace runs its own BANKON vault for agent signers; keycreator --agent</td></tr>
+<tr><td><code>6970335</code></td><td>04:06</td><td>feat(vault): import-keystore; the oracle key and password now live in the BANKON vault</td></tr>
+<tr><td><code>c81894f</code></td><td>04:23</td><td>feat(agent): x402 agent runtime whose deciding process never holds a key; AuthorAgent's vault signing ported</td></tr>
+<tr><td><code>0cefae3</code></td><td>04:34</td><td>feat(markets): static live page for agenticplace.pythai.net/markets/ (not yet uploaded)</td></tr>
+<tr><td><code>c96b54c</code></td><td>04:40</td><td>feat(ens,uniswap): ENSv2 Sepolia agent names (dry-run scripts) and a v4 holder-fee hook on OZ BaseHook</td></tr>
+<tr><td><code>88c7e28</code></td><td>04:40</td><td>docs(feedback): fix relative links after moving FEEDBACK.md to the repo root</td></tr>
+<tr><td><code>fb7f597</code></td><td>04:43</td><td>test(uniswap): hook compiles and passes 24/24 against uniswap-hooks b5f1057 (v4-core d153b04)</td></tr>
+<tr><td><code>009fc9a</code></td><td>04:50</td><td>fix(inft4/script): pin the Create3d runtime codehash; found by hostile-env H1</td></tr>
+<tr><td><code>09a46b3</code></td><td>04:51</td><td>test: hostile-env 20/20 after the Create3d fix (H1-H10: deploy tooling, keycreator, BANKON vault)</td></tr>
+<tr><td><code>91dd6f0</code></td><td>04:52</td><td>docs: status after 2026-12-03 tests (hostile 114/114 + H1-H10 20/20, vault, agent, ENS dry-run, hook 24/24)</td></tr>
+<tr><td><code>70f3f48</code></td><td>04:54</td><td>docs: ROADMAP.md, a detailed TODO to submission (critical path, owners, approval gates, proofs, cut list)</td></tr>
+<tr><td><code>2fe795b</code></td><td>05:05</td><td>docs(bridge): Base -&gt; Hedera (HBAR) bridge for x402 revenue with a 0G branch; roadmap updated</td></tr>
+<tr><td><code>f79a1e7</code></td><td>05:07</td><td>build(agent): add @x402/evm 2.16.0 for the Base Sepolia USDC rail</td></tr>
+<tr><td><code>38cb090</code></td><td>05:09</td><td>import(bridge): DrawbridgeV2 + Troll/RoyalT/PAIm/breaker from DeltaVerse a26e000 (pre-existing, byte-exact)</td></tr>
+<tr><td><code>9b21ebd</code></td><td>05:10</td><td>fix(bridge/test): fund the caller in test_OnlyBridgeCollects so it reaches the onlyBridge guard</td></tr>
+<tr><td><code>10a5303</code></td><td>05:11</td><td>docs(bridge): record decisions D1=b (BurnMint + SaucerSwap), @x402/evm 2.16.0, drawbridge import; roadmap updated</td></tr>
+<tr><td><code>7c2ff57</code></td><td>05:29</td><td>test(bridge): DrawbridgeV2 against LayerZero mock endpoints; first compile; finds NotEnoughNative</td></tr>
+<tr><td><code>2d2fd5c</code></td><td>05:36</td><td>fix(bridge): crossings complete end to end on LayerZero mock endpoints (5/5, was 1/5)</td></tr>
+<tr><td><code>466bad5</code></td><td>05:51</td><td>fix(bridge): reclaim asks the destination (no double payout on a late CONFIRM); real closure invariants</td></tr>
+<tr><td><code>1841443</code></td><td>05:51</td><td>docs(roadmap): bridge tests and fixes done; CROWN pin added</td></tr>
+<tr><td><code>3eb71fb</code></td><td>06:02</td><td>feat(bridge): append-only lane registry; the endpoint delegate follows the owner</td></tr>
+<tr><td><code>42ec8c9</code></td><td>06:26</td><td>feat(bridge/script): DeployDrawbridge via Create3d, keystore-only, eid-checked, idempotent; rehearsed on a Base Sepolia fork</td></tr>
+<tr><td><code>45a0ec1</code></td><td>06:33</td><td>feat(bridge): CreditWell - USDC in, PAI credit out (option b); the deploy wires PAIm's gate to it</td></tr>
+<tr><td><code>620b2bf</code></td><td>06:33</td><td>docs(roadmap): deploy script, lane registry, credit token done; SaucerSwap leg and live deploy next</td></tr>
+<tr><td><code>59c4995</code></td><td>06:40</td><td>docs(bridge): SaucerSwap research for D1(b) - pools are HTS-only, so Hedera PAI becomes an HTS adapter (PAIh)</td></tr>
+<tr><td><code>4bc468e</code></td><td>06:48</td><td>feat(bridge): PAI naming - PAI on Base, hPAI on Hedera, gPAI on 0G, xPAI the intermediary</td></tr>
+<tr><td><code>7ad3812</code></td><td>07:10</td><td>feat(bridge): hPAI - PAI on Hedera as an HTS token, tested against a mock 0x167; failed destination mints now bounce</td></tr>
+<tr><td><code>5498fa3</code></td><td>07:24</td><td>feat(agent): SaucerSwap pool setup and hPAI -&gt; HBAR swap tool; signerd enforces the swap policy</td></tr>
+<tr><td><code>8df7610</code></td><td>07:32</td><td>docs: roadmap refresh, plus faq.html and roadmap.html for review</td></tr>
+<tr><td><code>1dcb042</code></td><td>07:33</td><td>docs: move the review pages to www/ (faq.html, roadmap.html)</td></tr>
+<tr><td><code>46604fc</code></td><td>07:41</td><td>feat(agent): Base Sepolia USDC rail - sell and buy over x402 on Hedera and Base</td></tr>
+<tr><td><code>ccd70a2</code></td><td>07:46</td><td>feat(agent): MCP and A2A front doors, paid with x402; announcement draft</td></tr>
+<tr><td><code>e151279</code></td><td>08:02</td><td>test(bridge): hostile scenarios H11-H14 - spoofed peers, replays, the stale 0G eid, fee units</td></tr>
+<tr><td><code>fa68b2a</code></td><td>08:04</td><td>feat(agent): ERC-8004 registration file, served and generated; markets config gets the agent's name</td></tr>
+<tr><td><code>c34ff9d</code></td><td>08:05</td><td>docs(readme): economic model and decision logic; layout, tech and status brought up to date</td></tr>
+<tr><td><code>e286808</code></td><td>08:05</td><td>docs(roadmap): next-up list refreshed after items 1-5</td></tr>
+<tr><td><code>42feee8</code></td><td>08:05</td><td>docs(www): FAQ numbers and next steps brought up to date</td></tr>
+<tr><td><code>ee00e64</code></td><td>08:11</td><td>feat(agent): adaptive prices, honest cost lines (Hedera fees, paid inference), earnings booked as signed</td></tr>
+<tr><td><code>5248bb9</code></td><td>08:15</td><td>feat(agent): signerd bridge policy: Base USDC revenue to Hedera under caps, every byte checked</td></tr>
+<tr><td><code>12701c0</code></td><td>08:23</td><td>feat(markets): crossings view, OPEN or CLOSED, read live from both ends; ledger totals per asset</td></tr>
+<tr><td><code>0be6dff</code></td><td>08:46</td><td>test: final run of every fast suite, saved with the results tables</td></tr>
+<tr><td><code>c8c6b83</code></td><td>08:50</td><td>docs: exact contract lines per partner, treasury pool stated, AI attribution per area, video script</td></tr>
+<tr><td><code>ed4576d</code></td><td>08:50</td><td>docs(www): FAQ cards for the video script, attribution and final results</td></tr>
+<tr><td><code>9d2172f</code></td><td>09:28</td><td>chore(hedera): agent-8004 funded on testnet: 0.0.11711769, 400 HBAR</td></tr>
+<tr><td><code>042ad5e</code></td><td>09:31</td><td>chore(hedera): exposed funder swept into agent-8004: 998.96 HBAR</td></tr>
+<tr><td><code>eae143f</code></td><td>09:38</td><td>docs+feat: testnet access recorded; Hedera Agent Accounts and hedera-skills recognised; every Hedera doc mapped</td></tr>
+<tr><td><code>955ed3d</code></td><td>09:47</td><td>feat(hedera): agent-8004 completed; ledger topic 0.0.11711903 live; vault wrapper forwards SIGTERM</td></tr>
+<tr><td><code>dabd3e3</code></td><td>10:01</td><td>feat(signerd): draw from the owner's HBAR allowance, capped and inspected; booked as funding, never revenue</td></tr>
+<tr><td><code>9280e3b</code></td><td>10:08</td><td>test(hedera): testnet deploy dry run on a fork of Hedera testnet; proof-of-testnet map, checked live</td></tr>
+<tr><td><code>eb4424f</code></td><td>10:45</td><td>feat(deploy): ERC-6551 stage (registry + iNFTAccount through Create3d); rehearsed on a Hedera testnet fork</td></tr>
+<tr><td><code>3dc8460</code></td><td>20:38</td><td>feat(hedera): iNFT4 suite live on Hedera testnet (296), signed by agent-8004</td></tr>
+<tr><td><code>4205e03</code></td><td>20:54</td><td>feat(hedera): testnet suite source-verified on Sourcify; agent-8004's own deploy lane</td></tr>
+<tr><td><code>ede7ca9</code></td><td>21:06</td><td>feat(erc8004): register agent-8004 in the IdentityRegistry; www/register.html</td></tr>
+<tr><td><code>1039ccd</code></td><td>21:12</td><td>feat(ens): Sepolia check + simulations from agent-8004; agent resolver salt fix; agent file filled</td></tr>
+<tr><td><code>6c14de0</code></td><td>21:12</td><td>docs(readme): live ledger table linked to HashScan; milestone commits of the new work</td></tr>
+<tr><td><code>2252b53</code></td><td>21:15</td><td>fix(docs): every tsx command runs from agent/ (it fails from the repo root); signerd ERC-8004 refusals checked live</td></tr>
+<tr><td><code>e821a87</code></td><td>21:29</td><td>feat(hedera): agentmint.py, agent-8004 mints its own iNFT via Agency + ERC-6551 account; live read-only server check 8/8</td></tr>
+<tr><td><code>a11a753</code></td><td>21:29</td><td>docs: operator_todo.md (every OVERLORD step, commands, links), docs/index.md, roadmap status refreshed</td></tr>
+<tr><td><code>eefa83c</code></td><td>21:43</td><td>docs(overlord): Hedera testnet handoff checked live; agent-8004's ERC-8004 registration and self-mint in the OVERLORD handoff</td></tr>
+<tr><td><code>4ba37ff</code></td><td>21:49</td><td>test(hedera): agentmint broadcast rehearsed on a fork of 296, agent impersonated, 15/15; Sepolia funding checked live</td></tr>
+<tr><td><code>ffa09cd</code></td><td>21:55</td><td>feat(erc8004): agent-8004 registered in the IdentityRegistry on Hedera testnet, agentId 222; bankon.eth subname plan</td></tr>
+<tr><td><code>4c11d81</code></td><td>22:17</td><td>feat(hedera): agent-8004 minted its own iNFT_7857 #1 on Hedera testnet, ERC-6551 account, bound to agentId 222</td></tr>
+<tr><td><code>e8b45b2</code></td><td>22:28</td><td>feat(ens): agenticplace.eth registered on ENSv2 Sepolia to agent-8004 (to 2027-12-03)</td></tr>
+<tr><td><code>58a637a</code></td><td>22:32</td><td>feat(ens): agent-8004.agenticplace.eth live on ENSv2 Sepolia, 10 records verified, linked both ways with ERC-8004 agentId 222</td></tr>
+<tr><td><code>b545be8</code></td><td>22:34</td><td>feat(ens): the iNFT's ERC-6551 account added to agent-8004.agenticplace.eth with an ERC-1271-valid ENSIP-28 consent</td></tr>
+<tr><td><code>c0ade1c</code></td><td>23:03</td><td>docs(prizes): live re-read of all six prize sections; ParticleCS (Bloxchain) is new; Tachi re-checked; the 3-partner decision</td></tr>
+<tr><td><code>70c2f43</code></td><td>23:15</td><td>chore(bloxchain): scaffold for agent-8004's governed treasury; @bloxchain/sdk 2.0.2 + contracts 2.0.0 pinned (scripts off)</td></tr>
+<tr><td><code>c379afd</code></td><td>23:21</td><td>feat(uniswap): hook path rehearsed on a Sepolia fork against the official PoolManager, 12/12</td></tr>
+<tr><td><code>a985d2c</code></td><td>23:28</td><td>feat(uniswap): Unichain Sepolia funded (bankon.eth -&gt; agent-8004, 0.0666 ETH) and the hook path rehearsed there, 12/12</td></tr>
+<tr><td><code>c104c5b</code></td><td>23:32</td><td>feat(agent): builder payments are booked as test, never earn; /markets/ applies the same rule</td></tr>
+<tr><td><code>4dd42a2</code></td><td>23:35</td><td>feat(agent): x402 Bazaar discovery on /signal and /research, so a cataloguing facilitator can list the agent</td></tr>
+<tr><td><code>ed704f3</code></td><td>23:39</td><td>feat(agent): UCP business profile at /.well-known/ucp (Universal Commerce Protocol v2026-08-25)</td></tr>
+<tr><td><code>cfbabeb</code></td><td>23:52</td><td>docs(bloxchain): governed-account design for agent-8004 on Sepolia, verified against SDK and contract source</td></tr>
+<tr><td><code>8a380c2</code></td><td>23:55</td><td>chore(bloxchain): relayer key K created (blox-relayer 0xB10c…3F80) and resolver key agent-status, both on the operator's OK</td></tr>
+</tbody></table></div>
+<h3 id="2026-12-04">2026-12-04</h3>
+<div class="table"><table><thead><tr><th>Commit</th><th>UTC</th><th>Subject</th></tr></thead><tbody>
+<tr><td><code>401d29f</code></td><td>00:01</td><td>feat(bloxchain): relayer K funded with 0.05 Sepolia ETH by agent-8004 (operator OK), verified live</td></tr>
+<tr><td><code>051baf4</code></td><td>00:03</td><td>test(bloxchain): governed-account rehearsal on a Sepolia fork, 61/61</td></tr>
+<tr><td><code>2539691</code></td><td>00:11</td><td>feat(www): governed-account console with wallet login (EIP-6963 + WalletConnect, SIWE)</td></tr>
+<tr><td><code>921c7d6</code></td><td>00:27</td><td>feat(bloxchain): step 2, agent-8004's governed account minted on Sepolia (operator OK)</td></tr>
+<tr><td><code>e5143ec</code></td><td>00:32</td><td>feat(agent): login333 wallet sign-in and holdings recognition (not mounted yet)</td></tr>
+<tr><td><code>b00d98a</code></td><td>00:47</td><td>feat: login333 sign-in with holdings recognition, and the marketspace pages (registry, bridge, hub)</td></tr>
+<tr><td><code>a80fd36</code></td><td>00:58</td><td>feat(bloxchain): step 3, governed account funded with 0.01 Sepolia ETH (operator OK)</td></tr>
+<tr><td><code>a108f16</code></td><td>01:04</td><td>feat: Unichain &lt;-&gt; Ethereum canonical bridge tested on testnet, with a review page</td></tr>
+<tr><td><code>98dc292</code></td><td>01:05</td><td>feat(www): login333 skinned as AgenticPlace's CONNECT button</td></tr>
+<tr><td><code>77ce233</code></td><td>01:09</td><td>feat(bloxchain): step 4, guard batch on Sepolia (operator OK)</td></tr>
+<tr><td><code>7a74904</code></td><td>01:10</td><td>fix(www): WalletConnect metadata icon points at the live site's PNG (/favicon.ico redirects)</td></tr>
+<tr><td><code>9a182df</code></td><td>01:20</td><td>feat(login333): chain modules, in-house sign-in for the chains we service (EVM + native Hedera)</td></tr>
+<tr><td><code>aa3d89f</code></td><td>02:06</td><td>feat: Bloxchain step 5 (role batch) live on Sepolia; Hedera docs review (hPAI, drawbridge, login333); gas assessment</td></tr>
+<tr><td><code>f6771cd</code></td><td>02:30</td><td>feat(bloxchain): step 6, resolver grant on Sepolia (operator OK); add Hedera's llms.txt to the drawbridge folder</td></tr>
+<tr><td><code>6fc7ef9</code></td><td>02:44</td><td>feat(govern): handover panel for step 7, keyless step-8 script, both rehearsed on a Sepolia fork</td></tr>
+<tr><td><code>70eac0b</code></td><td>03:00</td><td>docs(operator_todo): step 7 signing instructions (console locally, any wallet, Foundry); rehearsal marked done</td></tr>
+<tr><td><code>4389f83</code></td><td>03:28</td><td>feat(www): HITL and Drawbridge pages (renamed), the Drawbridge crossing desk, and a gas bug fixed in page and signer</td></tr>
+<tr><td><code>b196024</code></td><td>03:46</td><td>feat(drawbridge): hardened for a hostile environment: two-way lane limits with inbound bounce, guardian, delayed loosening, enforced gas</td></tr>
+<tr><td><code>30a1620</code></td><td>04:02</td><td>feat(drawbridge): owner is the HITL governed account; the page crosses from Hedera too</td></tr>
+<tr><td><code>06155ae</code></td><td>04:53</td><td>docs(drawbridge): guardian bankon.eth on every chain, Hedera owner bankon.eth; deploy allows a wallet owner only when named</td></tr>
+<tr><td><code>277b236</code></td><td>05:37</td><td>proof: Circle CCTP V2, 10 USDC Sepolia -&gt; Base Sepolia for agent-8004 (approve, burn, attest, mint; 9.999 USDC landed)</td></tr>
+<tr><td><code>7ea6bbe</code></td><td>06:14</td><td>feat(drawbridge): drawbridge DOWN/UP from the moat, client Send, programmable agent transfers, full technical reference</td></tr>
+<tr><td><code>d70cc7d</code></td><td>08:39</td><td>feat(www): the Drawbridge as a self-contained dapp folder with its FAQ and technical reference; x402-on-Base reference</td></tr>
+<tr><td><code>9637f05</code></td><td>09:36</td><td>feat(drawbridge): deployed on Base Sepolia and Hedera testnet, verified, first live crossings both ways; From/To bridge card with transaction tracker</td></tr>
+<tr><td><code>b43cf13</code></td><td>09:58</td><td>feat(drawbridge): Base HITL governed account minted; governance and handoff panel with live events; gas and cost of every hop, Troll fee included</td></tr>
+<tr><td><code>aa2168a</code></td><td>10:09</td><td>feat(drawbridge): relayer K funded on Base; prepaid return fare (Hedera -&gt; Base); gPAI for 0G; the 1:1 USDC peg and ethPAI = BANKON PAI</td></tr>
+<tr><td><code>82db45a</code></td><td>10:21</td><td>feat(drawbridge): enforced delivery gas into Hedera 1.4M; Standard / Fast / Priority gas settings by block fullness</td></tr>
+<tr><td><code>7cdaf3e</code></td><td>11:29</td><td>feat(drawbridge): TPS hammer on anvil (10,000 raises and slams); gas.station adapts delivery gas to live chains; LayerZero usage and cost from testnet receipts</td></tr>
+<tr><td><code>0b470a7</code></td><td>11:46</td><td>chore(drawbridge): Hedera moat topped up with 100 HBAR (18.66 -&gt; 118.66 HBAR; return fares to Base 8 -&gt; 55), on the operator's OK</td></tr>
+<tr><td><code>b9e5705</code></td><td>12:26</td><td>feat(drawbridge): second live round with the prepaid return fare; Base Drawbridge handed to the governed account (Bloxchain steps 3-5)</td></tr>
+<tr><td><code>86dcf65</code></td><td>22:05</td><td>docs(audit): stage 1, truth first: stale statements, old names and broken links corrected</td></tr>
+<tr><td><code>85d1913</code></td><td>22:22</td><td>docs(book): the documentation as one book from docs/index.md; loose files moved into project/, status/, reference/</td></tr>
+<tr><td><code>6a59bb9</code></td><td>22:22</td><td>feat(www): one shell and a new look; client Drawbridge, Diagnostics and OVERLORD split; client landing</td></tr>
+<tr><td><code>e648528</code></td><td>22:27</td><td>test(overlord): every OVERLORD page action rehearsed on a Base Sepolia fork (25 checks); FAQ and reference brought in line with the split</td></tr>
+<tr><td><code>7dc0a67</code></td><td>22:49</td><td>feat(drawbridge): a bridge any client can use: connect a wallet on the card, see the cost first, follow each transaction, get a result</td></tr>
+<tr><td><code>f24d0fc</code></td><td>23:25</td><td>docs: the site as it is now: the bridge any client can use, Diagnostics, OVERLORD and the book</td></tr>
+<tr><td><code>88493c9</code></td><td>23:35</td><td>feat(overlord): numbers first, then tables; the open-items list only after an OVERLORD-recognised sign-in</td></tr>
+</tbody></table></div>
+<h3 id="2026-12-05">2026-12-05</h3>
+<div class="table"><table><thead><tr><th>Commit</th><th>UTC</th><th>Subject</th></tr></thead><tbody>
+<tr><td><code>5fd9ba4</code></td><td>01:07</td><td>fix(login333): a local sign-in server answers a page on any local port; feat(drawbridge): the card with fewer borders and one accent</td></tr>
+<tr><td><code>53a9d36</code></td><td>01:24</td><td>feat(drawbridge): the wallet's network as a pill with a menu, a prompt to switch, a raised card, a digits-only amount</td></tr>
+<tr><td><code>373ed70</code></td><td>01:29</td><td>feat(www): the DeltaVerse $ icon, and search and sharing tags on every page</td></tr>
+<tr><td><code>63df471</code></td><td>01:31</td><td>fix(www): the bridge's state says one thing: open, or closed with the reason in words</td></tr>
+<tr><td><code>92696f5</code></td><td>01:34</td><td>feat(drawbridge): token names in their colours: base in Base blue, hbar in Hedera ultraviolet, PAI in money green</td></tr>
+<tr><td><code>74bbdfd</code></td><td>01:37</td><td>feat(www): token colours on the landing, FAQs, technical page and Diagnostics; the header button reads CONNECT, with a slow green sheen and a candle-green hover</td></tr>
+<tr><td><code>3cd5848</code></td><td>01:39</td><td>feat(www): token colours on every page: OVERLORD, the docs book and the roadmap too</td></tr>
+<tr><td><code>259d734</code></td><td>01:48</td><td>feat(drawbridge): one inset and one rhythm for the card; fix(login333 page): recover when the wallet has not authorised the account</td></tr>
+<tr><td><code>f240412</code></td><td>02:19</td><td>feat(drawbridge): DRAWBRIDGE as its own product: its own name, menu and backdrop; a wider card frame; a short footer at the bottom</td></tr>
+<tr><td><code>25832e3</code></td><td>02:24</td><td>feat(www): the PAI page: deployment status, every contract address, verified source, GitHub code and live backing figures; a thicker card outline</td></tr>
+<tr><td><code>51806ae</code></td><td>02:38</td><td>feat(drawbridge): gas on arrival: a switch that opens the amount, priced in the cost list before you send</td></tr>
+<tr><td><code>b6b3a77</code></td><td>03:17</td><td>docs(pai): how the 1:1 peg is made and kept, shown step by step; the mainnet start in the operator's list</td></tr>
+<tr><td><code>a76fee2</code></td><td>04:02</td><td>feat(pai): PAIZap: redeem PAI as ETH and pay for PAI with ETH through Uniswap v3; ethPAI in the names</td></tr>
+<tr><td><code>9d23de0</code></td><td>04:13</td><td>feat(pai): swapPAI (was PAIZap) with the phi fee to a Treasury only the OVERLORD redeems from; Hedera snippets review</td></tr>
+<tr><td><code>1f35019</code></td><td>04:22</td><td>feat(pai): swapPAI and the Treasury live on Base Sepolia, verified, tested each way</td></tr>
+<tr><td><code>95dee24</code></td><td>04:29</td><td>feat(pai page): the measured value of 1 PAI (USDC held ÷ PAI in existence), and how it is measured</td></tr>
+<tr><td><code>7dfcce7</code></td><td>04:53</td><td>feat(hedera): the hbarPAI/WHBAR pool is live on SaucerSwap, and the agent's first real swap</td></tr>
+<tr><td><code>7c56ac8</code></td><td>06:04</td><td>feat(bridge): redeployed with clean names; the Tfee goes to the Treasury; contract comments rewritten</td></tr>
+<tr><td><code>7f94aa6</code></td><td>06:15</td><td>audit(bridge): the Treasury reconciled to the unit on both chains; findings, measured gas, and what is left before mainnet</td></tr>
+<tr><td><code>68cfd39</code></td><td>06:17</td><td>audit(bridge): delivery gas stays sized for the heaviest delivery, by the operator's decision</td></tr>
+<tr><td><code>e2be01f</code></td><td>06:19</td><td>docs(pai): injPAI planned for Injective; the LayerZero routes it has, read on chain</td></tr>
+<tr><td><code>a8b0eb7</code></td><td>06:32</td><td>feat(agent): the first deployment wound down: position withdrawn, old hbarPAI crossed back, 3.00825 USDC redeemed</td></tr>
+<tr><td><code>3318625</code></td><td>07:10</td><td>feat(bridge, production branch): the owner can give up each power for good; the owner changes in two steps</td></tr>
+<tr><td><code>3882bac</code></td><td>10:34</td><td>feat(bridge, production branch): the contracts import nothing; no LayerZero delegate; settings only behind the delay</td></tr>
+<tr><td><code>e1bd176</code></td><td>10:35</td><td>docs(bridge): the bridge against the cypherpunk4096 standard; the owner's powers and how each is given up</td></tr>
+<tr><td><code>fe09086</code></td><td>10:37</td><td>docs(readme): the agent's public ledger named for what it is, three lines, and transaction links that resolve</td></tr>
+<tr><td><code>0a6b401</code></td><td>10:42</td><td>docs(readme): drop the WalletConnect remark from the sign-in row</td></tr>
+<tr><td><code>8eb251c</code></td><td>11:00</td><td>merge: the production bridge becomes main; the testnet code is kept on branch testnet</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Previous and next"><a href="TRACK_UNISWAP.html"><small>Previous</small>Uniswap, Build with Uniswap</a><a href="../../operator_todo.html"><small>Next</small>The operator&#x27;s to-do</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

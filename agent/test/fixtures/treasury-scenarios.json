@@ -1,0 +1,35 @@
+{
+  "_comment": "Offline scenarios for src/tools/treasury.ts --scenario and test/treasury.test.ts. `recorded` was read from Hedera testnet on 2026-12-05 at 11:01 UTC with no key: QuoterV2 0.0.1390002 quotes for hbarPAI 0.0.11740529 to WHBAR at fee 3000 (pool 0.0.11740619), the mirror node's exchange rate, and the fees the agent's own swap paid (mirror node, transaction 0.0.11711769-1796450132-012454776 and its allowance 0.0.11711769-1796450133-679186961). Scenarios change only the balances, the rate, or the caps; the quotes stay the recorded ones.",
+  "recorded": {
+    "rate": { "cent_equivalent": 133850, "hbar_equivalent": 30000 },
+    "spot": ["1000", "2078682"],
+    "quotes": [
+      ["100000", "205027352"],
+      ["200000", "404471005"],
+      ["400000", "787495417"],
+      ["600000", "1150734953"],
+      ["800000", "1495683977"],
+      ["1000000", "1823690061"],
+      ["1200000", "2135971567"],
+      ["1400000", "2214891051"],
+      ["1600000", "2214891051"],
+      ["1696697", "2214891051"]
+    ],
+    "feeTinybar": "293182870",
+    "hbar": "19377982618",
+    "hbarPai": "1696697",
+    "maxSwap": "5000000",
+    "dayRemaining": "20000000"
+  },
+  "scenarios": [
+    { "name": "today", "what": "The agent's real balances on 2026-12-05: 193.78 HBAR, far above the target.", "expect": "hold" },
+    { "name": "between", "what": "30 HBAR: between the floor and the target. The pool pays less than fair value, so there is no premium to sell into.", "set": { "hbar": "3000000000" }, "expect": "hold" },
+    { "name": "mild", "what": "18 HBAR: just under the floor. Every size costs far more than the calm tolerance on this thin pool.", "set": { "hbar": "1800000000" }, "expect": "hold" },
+    { "name": "pressing", "what": "8 HBAR: urgency 8000 of 10000. The sizes around 1 hbarPAI come within tolerance.", "set": { "hbar": "800000000" }, "expect": "swap" },
+    { "name": "critical", "what": "4 HBAR: at full urgency.", "set": { "hbar": "400000000" }, "expect": "swap" },
+    { "name": "critical-no-rate", "what": "4 HBAR and the exchange rate cannot be read: sizes are judged against the pool's own spot price.", "set": { "hbar": "400000000", "rate": null }, "expect": "swap" },
+    { "name": "pressing-no-rate", "what": "8 HBAR and the exchange rate cannot be read: not critical, so the agent does not sell blind.", "set": { "hbar": "800000000", "rate": null }, "expect": "hold" },
+    { "name": "daily-cap-spent", "what": "4 HBAR, but the signer's 24 hour cap has 0.05 hbarPAI left.", "set": { "hbar": "400000000", "dayRemaining": "50000" }, "expect": "hold" },
+    { "name": "little-hbarpai", "what": "4 HBAR and only 0.4 hbarPAI held: the fees take most of what a small swap returns, and value has to cross the Drawbridge from Base first.", "set": { "hbar": "400000000", "hbarPai": "400000" }, "expect": "hold" }
+  ]
+}

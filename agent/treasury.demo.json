@@ -1,0 +1,16 @@
+{
+  "_comment": "Demonstration thresholds only, for showing a swap decision on testnet while the agent holds about 194 HBAR: the floor, target and critical balance are set above what it holds, so the balance reads as critical, and the target is about 10 HBAR above it so that the sale stays well inside the demonstration pool's depth. Everything else equals treasury.json. Use with AGENT_TREASURY=treasury.demo.json; the ledger line records the floor it used.",
+  "floorTinybar": "20300000000",
+  "targetTinybar": "20400000000",
+  "criticalTinybar": "19500000000",
+  "minSwapUnits": "100000",
+  "reserveUnits": "0",
+  "calmCostBps": 500,
+  "urgentCostBps": 4000,
+  "opportunityPremiumBps": 200,
+  "bindBps": 100,
+  "spotProbeUnits": "1000",
+  "fees": {
+    "approveTinycent": "500000000"
+  }
+}

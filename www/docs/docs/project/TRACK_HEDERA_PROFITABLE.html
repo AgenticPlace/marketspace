@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hedera, Most Profitable Agent: the judges&#x27; page · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from docs/project/TRACK_HEDERA_PROFITABLE.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="On this page: The short answer · Where to look · Check the books yourself · The books today · The requirements · How the agent earns and spends · Tests …">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_PROFITABLE.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Hedera, Most Profitable Agent: the judges&#x27; page · AgenticPlace documentation">
+<meta property="og:description" content="On this page: The short answer · Where to look · Check the books yourself · The books today · The requirements · How the agent earns and spends · Tests …">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_PROFITABLE.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hedera, Most Profitable Agent: the judges&#x27; page · AgenticPlace documentation">
+<meta name="twitter:description" content="On this page: The short answer · Where to look · Check the books yourself · The books today · The requirements · How the agent earns and spends · Tests …">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://agenticplace.pythai.net/marketspace/docs/"},{"@type":"ListItem","position":3,"name":"Hedera, Most Profitable Agent: the judges' page · AgenticPlace documentation","item":"https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_HEDERA_PROFITABLE.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../reference/X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details><summary>3. The bridge</summary><div><a href="../../bridge/DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="../../bridge/drawbridge/deployments/README.html">Deployments</a><a href="../../bridge/drawbridge/deployments/README-v1.html">Deployments, first</a><a href="../../bridge/drawbridge/AUDIT.html">Audit, 2026-12-05</a><a href="../../bridge/drawbridge/CYPHERPUNK4096.html">Against the cypherpunk4096 standard</a><a href="../../bridge/drawbridge/FINDINGS.html">Findings and fixes</a><a href="../status/TPS.html">The bridge under load</a><a href="../../bridge/SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../contracts/inft4/src/Agency.html">Agency</a><a href="../../contracts/inft4/src/Fee.html">Fee</a><a href="../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details open><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="../reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="PRIZES.html">What each prize asks for</a><a href="TRACK_HEDERA_PROFITABLE.html" aria-current=page>Hedera, Most Profitable Agent</a><a href="TRACK_HEDERA_DEFI.html">Hedera, Smartest DeFi Agent</a><a href="TRACK_UNISWAP.html">Uniswap, Build with Uniswap</a><a href="TRACK_HEDERA_CONTINUITY.html">Built on Hedera, the Continuity track</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="VIDEO_SCRIPT.html">Demo video script</a><a href="ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../reference/REFERENCES.html">References</a><a href="../reference/X402_MAP.html">x402 URL map</a><a href="../reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../reference/HEDERA_SNIPPETS_REVIEW.html">Our contracts against Hedera&#x27;s code snippets</a><a href="BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../../bridge/drawbridge/README.html">Drawbridge, the imported README</a><a href="../../bridge/drawbridge/IMPORT.html">Import record</a><a href="../../bridge/drawbridge/SALT_REGISTRY.html">Salt registry</a><a href="../../bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../../bridge/drawbridge/docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../../bridge/drawbridge/docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../../bridge/drawbridge/docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="plan.html">The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>Hedera, Most Profitable Agent: the judges&#x27; page</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/project/TRACK_HEDERA_PROFITABLE.md" rel="noopener" target="_blank"><code>docs/project/TRACK_HEDERA_PROFITABLE.md</code></a></p><p class="muted">On this page: <a href="#the-short-answer">The short answer</a> · <a href="#where-to-look">Where to look</a> · <a href="#check-the-books-yourself">Check the books yourself</a> · <a href="#the-books-today">The books today</a> · <a href="#the-requirements">The requirements</a> · <a href="#how-the-agent-earns-and-spends">How the agent earns and spends</a> · <a href="#tests">Tests</a> · <a href="#what-the-operator-still-has-to-do">What the operator still has to do</a> · <a href="#known-limits">Known limits</a></p>
+<p>This page says what the prize asks for, what agent-8004 has today, and how to check every number yourself from public data. It was written on 2026-12-05 at 11:10 UTC. The figures below were read from the Hedera testnet mirror node at that time.</p>
+<h2 id="the-short-answer">The short answer</h2>
+<p>The agent has its own Hedera account, a public ledger on a Hedera Consensus Service topic, a working shop that sells over x402, a working wallet that buys over x402, and a tool that recomputes its books from the mirror node alone.</p>
+<p><strong>It has no revenue yet.</strong> No third party has paid it, because the server is not hosted at a public address yet. The owner has funded it with 998.96 HBAR, and it has spent 805.19 HBAR of that on network fees, contract deployments, bridge fees and its SaucerSwap pool. We state this plainly because the prize is for the healthiest books, and books are only healthy when they say what happened.</p>
+<p>What remains is listed under "What the operator still has to do". Each step needs a host, a signature or another team, so none of it could be done from the repository.</p>
+<h2 id="where-to-look">Where to look</h2>
+<div class="table"><table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody>
+<tr><td>The agent's account</td><td><a href="https://hashscan.io/testnet/account/0.0.11711769" rel="noopener" target="_blank">0.0.11711769</a> on Hedera testnet</td></tr>
+<tr><td>The agent's ledger</td><td>topic <a href="https://hashscan.io/testnet/topic/0.0.11711903" rel="noopener" target="_blank">0.0.11711903</a>; only the agent's key can write to it, and it has no admin key, so nobody can delete it</td></tr>
+<tr><td>On-chain identity</td><td>ERC-8004 agentId 222 in the IdentityRegistry <code>0x8004A818BFB912233c491871b3d84c89A494BD9e</code> on Hedera testnet. <code>ownerOf(222)</code> returns the agent's address <code>0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</code> (read through the Hashio relay on 2026-12-05)</td></tr>
+<tr><td>The shop and the wallet</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/server.ts" rel="noopener" target="_blank"><code>agent/src/server.ts</code></a></td></tr>
+<tr><td>The key holder and its limits</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/signerd.ts" rel="noopener" target="_blank"><code>agent/src/signerd.ts</code></a>, <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/policy.json" rel="noopener" target="_blank"><code>agent/policy.json</code></a></td></tr>
+<tr><td>The books, recomputed</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/ledger.ts" rel="noopener" target="_blank"><code>agent/src/ledger.ts</code></a>, <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/tools/books.ts" rel="noopener" target="_blank"><code>agent/src/tools/books.ts</code></a></td></tr>
+</tbody></table></div>
+<h2 id="check-the-books-yourself">Check the books yourself</h2>
+<p>You need Node 22 and the repository. Nothing is signed and nothing is written; the tool sends GET requests to the public mirror node and nothing else.</p>
+<pre><code class=language-bash>cd agent &amp;&amp; pnpm install
+npx tsx src/tools/books.ts                                  # the whole history
+npx tsx src/tools/books.ts --since 1796446000.000000000     # a period, for example the demo period
+npx tsx src/tools/books.ts --json                           # the same as JSON</code></pre>
+<p>The tool does three things.</p>
+<ol>
+<li><strong>It builds the account statement from the mirror node only.</strong> It reads every transaction of the account and sorts each movement of HBAR into owner funding (HBAR that came from one of the builder's accounts), money received from anyone else, money sent to others, and network fees. The four add up to the closing balance, and the tool compares that with the balance the mirror node reports. This part does not depend on anything the agent wrote.
+</li>
+<li><strong>It checks every ledger line against the transaction the line names.</strong> An <code>earn</code> line is confirmed only when its transaction succeeded, the account received exactly the stated amount, and the stated payer is on the sending side. A <code>spend</code> line is confirmed the same way in the other direction. A transaction can back one line only, so the proceeds of a swap cannot be booked again as revenue.
+</li>
+<li><strong>It computes profit and loss from confirmed lines only.</strong> Revenue is the sum of confirmed <code>earn</code> lines whose payer is not a builder account. Network fees are taken from the mirror node, never from the agent's own fee lines. A line that contradicts its transaction is reported as a mismatch, is not counted, and makes the tool exit with code 1.
+</li></ol>
+<p>Every line of the output carries a HashScan link.</p>
+<h3 id="what-counts-as-revenue">What counts as revenue</h3>
+<ul>
+<li>The payer must not be on the builder list in <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/market.json" rel="noopener" target="_blank"><code>agent/market.json</code></a> under <code>builderAccounts</code>. That list holds the operator's testnet account <code>0.0.11597507</code>, the bankon.eth account <code>0.0.11711689</code> and its two EVM addresses. A payment from any of them is booked as kind <code>test</code> by the server (<a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/books.ts" rel="noopener" target="_blank"><code>agent/src/books.ts</code></a>), shown as a test by the <code>/markets/</code> page, and counted as owner funding by the statement.
+</li>
+<li>A payment from the agent to itself is a test as well. The signer also refuses to pay the agent's own account in the first place (<a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/signerd.ts" rel="noopener" target="_blank"><code>agent/src/signerd.ts</code></a> line 88).
+</li>
+<li>Owner funding, draws from the owner's allowance (kind <code>fund</code>), swap proceeds and bridge crossings are never revenue.
+</li></ul>
+<p>One limit is worth stating. The tool knows a builder account only by that list. If you doubt a payer, open it on HashScan and look at who created and funded it.</p>
+<h2 id="the-books-today">The books today</h2>
+<p>Read on 2026-12-05 at 11:05 UTC with <code>npx tsx src/tools/books.ts</code>. The same history is saved in <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/test/fixtures/ledger-snapshot.json" rel="noopener" target="_blank"><code>agent/test/fixtures/ledger-snapshot.json</code></a> and the test suite checks these figures against it.</p>
+<div class="table"><table><thead><tr><th>Statement of account 0.0.11711769, 2026-12-03 09:27 UTC to 2026-12-05 06:30 UTC</th><th>HBAR</th></tr></thead><tbody>
+<tr><td>Opening balance</td><td>0</td></tr>
+<tr><td>Owner funding, three deposits from the operator's account 0.0.11597507</td><td>+ 998.96496637</td></tr>
+<tr><td>Received from others (all of it from SaucerSwap's WHBAR contract: two swaps and one withdrawal of liquidity)</td><td>+ 35.55520760</td></tr>
+<tr><td>Sent to others</td><td>− 690.22486234</td></tr>
+<tr><td>Network fees, 83 transactions</td><td>− 150.51548545</td></tr>
+<tr><td>Closing balance, equal to the balance on the mirror node</td><td>193.77982618</td></tr>
+</tbody></table></div>
+<p>The largest amounts sent to others are 456.33 HBAR to the SaucerSwap V2 factory for creating two pools (the second after the bridge was redeployed), 143.33 HBAR to the bridge's Troll contracts, and 57.70 HBAR of liquidity through the WHBAR contract. The tool lists every one with its HashScan link.</p>
+<div class="table"><table><thead><tr><th>Profit and loss</th><th>HBAR</th></tr></thead><tbody>
+<tr><td>Revenue from other parties</td><td>0</td></tr>
+<tr><td>Inputs bought over x402</td><td>0</td></tr>
+<tr><td>Network fees</td><td>− 150.51548545</td></tr>
+<tr><td>Operating result</td><td>− 150.51548545</td></tr>
+<tr><td>Change in balance apart from owner funding</td><td>− 805.18514019</td></tr>
+</tbody></table></div>
+<p>The ledger topic holds three lines, and all three are confirmed by their transactions:</p>
+<div class="table"><table><thead><tr><th>#</th><th>Line</th><th>Check</th></tr></thead><tbody>
+<tr><td>1</td><td>spend, 0.40837993 HBAR, the fee for creating the topic</td><td>equals the fee charged</td></tr>
+<tr><td>2</td><td>swap of hbarPAI for HBAR on SaucerSwap, decided by the floor rule</td><td>5.83643777 HBAR received</td></tr>
+<tr><td>3</td><td>swap of hbarPAI for HBAR on SaucerSwap, decided by the floor rule</td><td>6.58513342 HBAR received</td></tr>
+</tbody></table></div>
+<p>The ledger is incomplete, and the tool says so. The three owner deposits have no <code>fund</code> line, 150.11 HBAR of fees are not yet booked on the topic, and 15 movements to other parties (deployments, pool creation, bridge crossings) are named by no line. These transactions were sent by the operator with the agent's key before the server ran, so the server never booked them. The statement above includes them all the same, because it is built from the account history and not from the topic.</p>
+<h2 id="the-requirements">The requirements</h2>
+<div class="table"><table><thead><tr><th>Requirement</th><th>State</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>The agent has its own Hedera account</td><td>Met</td><td>Account <code>0.0.11711769</code>, key held in the vault and used only by <code>signerd</code></td></tr>
+<tr><td>It receives at least one payment for work done</td><td><strong>Not met</strong></td><td>No payment has arrived. The earn path is built and tested: <code>agent/src/server.ts</code> lines 201 to 213 book each settled x402 payment, and <code>agent/test/earn-spend-e2e.test.ts</code> runs the real server through a sale</td></tr>
+<tr><td>It pays for at least one of its own inputs</td><td>Partly met</td><td>It pays its own network fees (150.52 HBAR so far) and LayerZero messaging fees. It has not yet bought an input over x402. The spend path is built and tested: <code>agent/src/server.ts</code> lines 227 to 245, the same end-to-end test, and the signer's caps in <code>agent/test/guard.test.ts</code></td></tr>
+<tr><td>A revenue and cost ledger covers the demo period, with every transaction viewable on HashScan</td><td>Partly met</td><td>The topic exists and its three lines are confirmed. The full statement with a HashScan link per transaction comes from <code>books.ts</code>. The topic itself does not yet cover the deposits and most fees; <code>books.ts --catch-up</code> prints the lines that close that gap, for the operator to publish</td></tr>
+<tr><td>Revenue comes from counterparties other than the builder</td><td><strong>Not met</strong></td><td>Revenue is zero. The rule that keeps builder payments out is enforced in three places: the server's booking, the <code>/markets/</code> page, and <code>ledger.ts</code></td></tr>
+<tr><td>Public repository whose README covers setup, architecture and the economic model</td><td>Met</td><td><a href="../../README.html">README.md</a>, sections "Economic model" and "Build and test"; <a href="../../agent/README.html">agent/README.md</a></td></tr>
+<tr><td>Demo video of five minutes or less showing the agent earning and spending</td><td><strong>Not met</strong></td><td>Not recorded. Script: <a href="VIDEO_SCRIPT.html">VIDEO_SCRIPT.md</a>. It can only be recorded once the agent has earned and spent</td></tr>
+</tbody></table></div>
+<h3 id="what-the-prize-says-it-wants">What the prize says it wants</h3>
+<div class="table"><table><thead><tr><th>Wanted</th><th>State</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Earn from real counterparties</td><td>Not yet</td><td>As above</td></tr>
+<tr><td>Pay for its own inference, data and compute</td><td>Partly</td><td>Fees are paid and counted. Paid inference is built as a purchase through the same buy path, and is switched off in <code>agent/market.json</code> until an x402 inference endpoint is chosen</td></tr>
+<tr><td>Keep running without the builder topping it up</td><td>Built, not yet shown live</td><td>Prices rise by 50% under 20 HBAR and discretionary buying pauses under 5 HBAR (<code>agent/src/pricing.ts</code>). Under an HBAR floor the agent swaps hbarPAI for HBAR on SaucerSwap, which it has done twice on testnet (ledger lines 2 and 3). Any draw from the owner's allowance is booked as <code>fund</code>, never as revenue</td></tr>
+</tbody></table></div>
+<h3 id="extra-points">Extra points</h3>
+<div class="table"><table><thead><tr><th>Extra</th><th>State</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Running on mainnet with real revenue</td><td>Not met</td><td>Testnet only</td></tr>
+<tr><td>Earning from other teams' agents</td><td>Not met</td><td>No payment yet</td></tr>
+<tr><td>Publishing the ledger on HCS</td><td>Met</td><td>Topic <code>0.0.11711903</code></td></tr>
+<tr><td>Discoverable through UCP or a directory</td><td>Built, not yet reachable</td><td><code>GET /.well-known/ucp</code> (<code>agent/src/ucp.ts</code>, <code>agent/test/ucp.test.ts</code>), the A2A agent card and x402 Bazaar discovery are served by the server; they become reachable when the server is hosted</td></tr>
+<tr><td>On-chain identity through ERC-8004 or HCS-14</td><td>Met</td><td>ERC-8004 agentId 222 on Hedera testnet, owner read on chain as above</td></tr>
+</tbody></table></div>
+<h2 id="how-the-agent-earns-and-spends">How the agent earns and spends</h2>
+<p><strong>Earning.</strong> <code>GET /signal</code> and <code>GET /research</code> answer with HTTP 402 and x402 terms in HBAR on Hedera or USDC on Base Sepolia. The same two products are sold through MCP (<code>POST /mcp</code>) and A2A (<code>POST /a2a</code>). When a payment settles, the server writes one line to the topic with the amount the buyer signed, the payer, the settlement transaction and the price mode. If the payer is a builder account, the line's kind is <code>test</code>.</p>
+<p><strong>Spending.</strong> <code>POST /buy</code> on the loopback admin port pays another agent's x402 endpoint. The server holds no key: it relays the 402 terms to <code>signerd</code>, which decodes the transfer, checks it against the caps in <code>agent/policy.json</code> and only then signs. A settled purchase is written to the topic as a <code>spend</code> line with the payee and the transaction. The agent's own fees for writing to the topic are read from the mirror node and booked as batched <code>spend</code> lines with the resource <code>hedera:fees</code>.</p>
+<p><strong>Adapting.</strong> The agent reads its own balance from the mirror node. Selling never stops, prices rise when the balance is low, and buying pauses when it is very low.</p>
+<h2 id="tests">Tests</h2>
+<p>Run from <code>agent/</code>. All are offline.</p>
+<div class="table"><table><thead><tr><th>Test</th><th>What it shows</th><th>Result on 2026-12-05</th></tr></thead><tbody>
+<tr><td><code>npx tsx --test test/ledger.test.ts</code></td><td>The saved real history adds up to the reported balance; the three real lines are confirmed; inflated amounts, wrong payers, failed or foreign transactions, double booking and re-booked swap proceeds are all rejected; builder payments are tests; the catch-up lines, once on the topic, check out</td><td>10 pass</td></tr>
+<tr><td><code>npx tsx --test test/earn-spend-e2e.test.ts</code></td><td>The real server sells <code>/signal</code> to a third party and to a builder account, buys an input through <code>/buy</code> and flushes its fee line; the recorded lines and the matching account history give the third party's payment as the only revenue</td><td>1 pass</td></tr>
+<tr><td><code>npx tsx --test test/books.test.ts</code></td><td>The server's rule and the <code>/markets/</code> page's rule for builder payments agree</td><td>3 pass</td></tr>
+<tr><td><code>npm test</code></td><td>The whole agent suite</td><td>133 pass, 3 skipped (the three need <code>LIVE=1</code>), 0 fail</td></tr>
+<tr><td><code>npm run typecheck</code></td><td></td><td>clean</td></tr>
+</tbody></table></div>
+<h2 id="what-the-operator-still-has-to-do">What the operator still has to do</h2>
+<p>These are in the order that makes the claim true. Steps 1 to 4 are sections D1 to D5 of <a href="../../operator_todo.html">operator_todo.md</a>.</p>
+<ol>
+<li><strong>Host the server at a public address.</strong> Start <code>signerd</code> under the vault and <code>agent/src/server.ts</code> on the host, with <code>PUBLIC_URL</code> set to the public address. Proof: <code>curl -i &lt;public address&gt;/signal</code> returns <code>402</code> with a <code>payment-required</code> header.
+</li>
+<li><strong>Get paid by someone else.</strong> Post <a href="ANNOUNCEMENT.html">ANNOUNCEMENT.md</a> with the live address in the ETHGlobal channels, and ask other teams' agents to buy <code>/signal</code> (0.05 HBAR) or <code>/research</code> (0.2 HBAR). A payment from any account on the builder list will not count, and the tool will show it as a test.
+</li>
+<li><strong>Buy an input from another team.</strong> <code>curl -X POST 127.0.0.1:8403/buy -d &#x27;{&quot;url&quot;:&quot;&lt;their x402 endpoint&gt;&quot;}&#x27;</code>. The signer's caps apply. This writes a <code>spend</code> line.
+</li>
+<li><strong>Decide on paid inference.</strong> Choose an x402 inference endpoint and set <code>inference.enabled</code> and <code>inference.url</code> in <code>agent/market.json</code>. Each research note then pays for its own analysis, and the cost is a <code>spend</code> line.
+</li>
+<li><strong>Bring the topic up to the statement.</strong> Run <code>npx tsx src/tools/books.ts --catch-up</code>. Today it prints four lines: three <code>fund</code> lines for the owner's deposits and one fee line for 150.10710552 HBAR that carries a <code>through</code> timestamp. Run it again just before publishing, because every new transaction changes the fee line. Publish each printed line through the signer; each one is a transaction on testnet signed with the agent's key and costs a fraction of a cent in HBAR:<pre><code class=language-bash>curl --unix-socket bankon-vault/run/hedera-signerd.sock -X POST http://x/hcs/submit \
+  -H &#x27;content-type: application/json&#x27; -d &#x27;{&quot;line&quot;: &lt;one printed line&gt;}&#x27;</code></pre> Afterwards <code>books.ts</code> confirms the fee line by itself: the fees booked on the topic must equal the fees the account paid up to that timestamp. The 15 movements to other parties are not proposed as lines, because their purpose (a deployment, a pool, a crossing) is the operator's to state.
+</li>
+<li><strong>Run the check and record the video.</strong> <code>npx tsx src/tools/books.ts --since &lt;start of the demo period&gt;</code> must exit with code 0 and show revenue above zero with at least one payer. Then record the video from <a href="VIDEO_SCRIPT.html">VIDEO_SCRIPT.md</a>, showing one sale, one purchase, the two lines on HashScan and this tool's output.
+</li>
+<li><strong>Update this page</strong> with the new figures. Until steps 1 to 3 are done, the three "Not met" rows above stand.
+</li></ol>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li>Base Sepolia lines are not checked by <code>books.ts</code>. It reports them as not checked and leaves them out of the HBAR result. Check them on the Base explorer.
+</li>
+<li>A fee line written by the server covers several ledger writes and names only the first, so the tool cannot confirm it line by line. This does not affect the result, because fees are counted from the mirror node.
+</li>
+<li>For a transaction sent through the JSON-RPC relay, the mirror node names the relay as payer. The tool treats the sender's loss, up to the charged fee, as the fee, and the rest as money sent to the other party.
+</li>
+<li>The pool the agent swaps in is its own and small. The two swaps show that the floor rule works; they are not market income, and the books do not count them as revenue.
+</li>
+<li>The tokens the account holds (1.696697 hbarPAI and two SaucerSwap liquidity position NFTs) are not valued in the statement, which is in HBAR only.
+</li></ul>
+<nav class="pager" aria-label="Previous and next"><a href="PRIZES.html"><small>Previous</small>What each prize asks for</a><a href="TRACK_HEDERA_DEFI.html"><small>Next</small>Hedera, Smartest DeFi Agent</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

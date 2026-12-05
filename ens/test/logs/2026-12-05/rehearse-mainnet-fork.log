@@ -1,0 +1,53 @@
+# 2026-12-05T10:50:25Z  flock <heavy.lock> ens/test/rehearse-mainnet-fork.sh
+# fork of chain 1 at block 26563484 on http://127.0.0.1:8572
+# bankon.eth: NameWrapper holder 0x54165AdA93FA752cfec95F3f3bAE2676D3752A99, reserved ENSv2 expiry 1805760383 (2027-03-23)
+
+## 0. before: bankon.eth is an unmigrated ENSv1 name
+ok   ENSv2 has no owner for bankon.eth (the slot is reserved)
+ok   bankon.eth resolves to the OVERLORD address through the v1 mirror
+ok   the OVERLORD address has bankon.eth as its primary name
+ok   an account that does not hold the name gets no migration step that succeeds
+
+## 1. the holder migrates bankon.eth to ENSv2 (parent, with the name's own records)
+     sent (323883 gas): step 1: deploy bankon.eth's PermissionedResolver (salt OwnedResolver/0x54165AdA93FA752cfec95F3f3bAE2676D3752A9
+     sent (202194 gas): step 1: deploy the UserRegistry for subnames of bankon.eth (salt UserRegistry/namehash/v0)
+     sent (226453 gas): step 1: migrate bankon.eth to ENSv2: NameWrapper.safeTransferFrom to the UnlockedMigrationController, owner 0x
+     sent (80747 gas): step 1: UserRegistry.setParent(.eth registry, 'bankon')
+ok   the migration takes 4 transactions (resolver, subname registry, token transfer, setParent)
+ok   ENSv2 owner of bankon.eth is the holder
+ok   the expiry is unchanged
+ok   the NameWrapper no longer holds the name for the holder
+ok   bankon.eth still resolves to the OVERLORD address, now from its ENSv2 resolver
+ok   the avatar record was carried over
+ok   com.twitter was carried over
+ok   the OVERLORD address still has bankon.eth as its primary name
+ok   bankon.eth has a subname registry 0x12D94DE549AB8Df41a920fEcbA3C4e228c65F2b2
+ok   a second run of parent sends nothing
+
+## 2. the holder creates agent-8004.bankon.eth
+     sent (990197 gas): step 1: deploy agent-8004.bankon.eth's PermissionedResolver with its records
+     sent (129954 gas): step 1: register 'agent-8004' in bankon.eth's UserRegistry: owner 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169, 
+     sent (269780 gas): step 1: grantSetterRoles to the agent signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 4 key(s) (multical
+ok   the spawn takes 3 transactions
+ok   agent-8004.bankon.eth is owned by the owner in its records file
+ok   agent-endpoint[mcp] resolves through the Universal Resolver
+ok   agent-8004.bankon.eth resolves to the agent's address
+ok   verify: the ENSIP-25 record for agentId 222 is set
+ok   verify: ENSIP-31 payment preference
+ok   verify: no ENSIP-28 account is published while the consents are unsigned
+
+## 3. minting as a service, and prune
+     sent (63301 gas): step 1: grant root roles 0x1001 (register and prune subnames of bankon.eth) to the service account 0x10f7Ee226
+ok   the grant is one transaction
+     sent (795204 gas): step 1: deploy agent-3.bankon.eth's PermissionedResolver with its records
+     sent (104779 gas): step 1: register 'agent-3' in bankon.eth's UserRegistry: owner 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169, res
+     sent (146798 gas): step 1: grantSetterRoles to the agent signer 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 for 2 key(s) (multical
+ok   the service account spawns agent-3.bankon.eth in 3 transactions
+ok   agent-3.bankon.eth resolves
+ok   the service account pruned agent-3
+ok   agent-3 has no owner after the prune
+
+# gas: migration of bankon.eth 833277, agent-8004.bankon.eth 1389931
+# at the gas price read from mainnet now (2.669447631 gwei): 0.002224389313616787 ETH and 0.003710348015203461 ETH
+
+rehearse-mainnet-fork: 26 passed, 0 failed (local fork only; nothing was sent to a real network)

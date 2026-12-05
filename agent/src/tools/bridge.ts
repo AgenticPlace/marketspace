@@ -16,7 +16,8 @@ const cfg = JSON.parse(readFileSync(join(HERE, "..", "..", "policy.json"), "utf8
 const SIGNERD = process.env.SIGNERD_SOCKET ?? join(ROOT, "bankon-vault", "run", "hedera-signerd.sock");
 const agent = process.env.AGENT_ADDRESS;
 if (!agent) throw new Error("set AGENT_ADDRESS");
-const p = bridgePolicyFrom({ ...cfg, well: cfg.well || cfg._predicted.well, drawbridge: cfg.drawbridge || cfg._predicted.drawbridge });
+if (!cfg.well || !cfg.drawbridge) throw new Error("policy.bridge has no well or drawbridge address: fill them from bridge/drawbridge/deployments/testnet.json");
+const p = bridgePolicyFrom(cfg);
 const pub = createPublicClient({ chain: baseSepolia, transport: http(cfg.rpc) });
 const balance = await pub.readContract({ address: getAddress(p.usdc), abi: parseAbi(["function balanceOf(address) view returns (uint256)"]), functionName: "balanceOf", args: [getAddress(agent)] });
 const status = await uds(SIGNERD, "GET", "/status").then((r) => r.json).catch(() => ({}));

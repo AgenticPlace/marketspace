@@ -18,6 +18,7 @@ export type SwapPolicyConfig = {
     maxInPerDay: bigint; // rolling 24 h
     maxSlippageBps: number; // floor = signerd's own quote less this
     maxDeadlineSec: number;
+    maxOracleShortfallBps?: number; // optional backstop: refuse a quote this far under fair value at the network rate
 };
 
 export type SwapRecord = { ts: number; amountIn: string; quoted: string; minOut: string; tx?: string };
@@ -63,6 +64,8 @@ export class SwapPolicy {
         if (!Number.isInteger(cfg.maxSlippageBps) || cfg.maxSlippageBps < 0 || cfg.maxSlippageBps > 1_000) {
             throw new Error("swap policy: maxSlippageBps must be 0..1000");
         }
+        const o = cfg.maxOracleShortfallBps;
+        if (o !== undefined && (!Number.isInteger(o) || o < 0 || o > 10_000)) throw new Error("swap policy: maxOracleShortfallBps must be 0..10000");
         if (path && existsSync(path)) {
             for (const line of readFileSync(path, "utf8").split("\n")) if (line.trim()) this.records.push(JSON.parse(line));
         }

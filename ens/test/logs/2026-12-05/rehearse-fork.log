@@ -1,0 +1,57 @@
+# 2026-12-05T10:51:51Z  flock <heavy.lock> ens/test/rehearse-fork.sh
+# fork of chain 11155111 at block 12275507 on http://127.0.0.1:8571
+# agenticplace.eth: holder 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, subname registry 0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2, service 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+
+## 1. spawn agent-2.agenticplace.eth (holder signs)
+ok   agent-2 is not registered before the spawn
+     sent (795504 gas): step 1: deploy agent-2.agenticplace.eth's PermissionedResolver with its records
+     sent (122877 gas): step 1: register 'agent-2' in agenticplace.eth's UserRegistry: owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F
+     sent (146942 gas): step 1: grantSetterRoles to the agent signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 2 key(s) (multical
+ok   the spawn takes 3 transactions
+ok   agent-2 is owned by the owner in its records file
+ok   agent-2 has its own resolver 0x9b3bed362D0C614e9BC62d047545bdae99c670fF (agent-8004 keeps 0xadfF8632E1632E985C42488881caa235DB88D9eF)
+ok   agent-endpoint[web] resolves through the Universal Resolver
+ok   verify reads the ENSIP-31 payment preference (HBAR on 296)
+ok   verify reads the ENSIP-26 agent-context
+ok   agent-8004's ENSIP-25 record is untouched
+ok   a second run of the spawn sends nothing
+
+## 2. prune agent-2.agenticplace.eth (holder signs)
+ok   an account without roles cannot prune agent-2
+     sent (70423 gas): step 1: unregister 'agent-2' from agenticplace.eth's UserRegistry 0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2
+ok   prune sent
+ok   agent-2 has no owner after the prune
+ok   agent-2's endpoint no longer resolves
+ok   agent-8004 still resolves
+
+## 3. spawn agent-2 again after the prune
+     sent (83138 gas): step 1: register 'agent-2' in agenticplace.eth's UserRegistry: owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F
+ok   the second spawn sent 1 transaction(s) (the resolver from the first spawn is reused)
+ok   agent-2 resolves again
+ok   pruned again
+
+## 4. minting as a service: the holder lets 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 mint and prune subnames
+ok   the service cannot grant itself the roles
+ok   the service deployed agent-3's resolver
+ok   before the grant, the service cannot register agent-3
+ok   service-status reports no roles before the grant
+     sent (63301 gas): step 1: grant root roles 0x1001 (register and prune subnames of agenticplace.eth) to the service account 0x10f
+ok   the grant is one transaction, and idempotent
+ok   service-status reports the roles after the grant
+ok   the service holds no admin role
+     sent (122877 gas): step 1: register 'agent-3' in agenticplace.eth's UserRegistry: owner 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D16
+     sent (146942 gas): step 1: grantSetterRoles to the agent signer 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 for 2 key(s) (multical
+ok   the service finishes the spawn of agent-3 (register, delegate)
+ok   agent-3 is owned by the customer address
+ok   agent-3 resolves through the Universal Resolver
+ok   the service cannot pass its roles on
+ok   the service cannot change the registry's parent
+ok   the service pruned agent-3
+ok   agent-3 has no owner after the prune
+
+## 5. the holder takes the service's roles back
+ok   revoke sent
+ok   service-status reports no roles after the revoke
+ok   after the revoke, the service cannot register agent-3
+
+rehearse-fork: 34 passed, 0 failed (local fork only; nothing was sent to a real network)

@@ -1,0 +1,41 @@
+# agent/test/treasury.test.ts, 2026-12-05T11:11:42Z. Offline.
+✔ fair value: 1 hbarPAI is 1 USD of HBAR at the network rate (4.007805ms)
+✔ urgency: 0 at the floor, 10000 at critical, linear between (0.533251ms)
+✔ all-in cost: fees and price together, rounded against the swap (2.241147ms)
+✔ probe sizes: spread up to one and a half times the estimate, never under minSwap or over the cap (2.176615ms)
+✔ decide: holds at or above the target, with no size judged (1.828645ms)
+✔ decide: on a deep pool at fair value, the smallest size that reaches the target (5.022318ms)
+✔ decide: tolerance rises with urgency; the same pool is refused when calm and taken when pressed (1.421173ms)
+✔ decide: stops where the added slice alone is too dear, and never goes past the pool's depth (3.998478ms)
+✔ decide: between the floor and the target it sells only at a premium over fair value, fees included (1.859805ms)
+✔ decide: without the network rate it holds, except at full urgency, where the pool's spot price is the reference (0.96059ms)
+✔ decide: a mispriced pool is refused even when it is deep (1.170308ms)
+✔ decide: caps come from the balance, the reserve, the signer's per-swap cap and what is left of the day (1.151633ms)
+✔ decide: no liquidity, no quotes, or fees above the proceeds all hold (0.656975ms)
+✔ decide: the chosen size is always a quoted size within every cap, and minOut never exceeds the quote (swept) (51.264387ms)
+✔ decide: a bad configuration throws instead of deciding (6.783005ms)
+✔ ledger line: one JSON line under 1 KB with the numbers the decision used (1.355569ms)
+✔ signer: a quote under the caller's minimum is refused before any approval (7.35624ms)
+✔ signer: the caller's minimum can raise the floor in the signed bytes, and can never lower it (10.941114ms)
+✔ signer: the oracle backstop refuses a quote too far under fair value, before any approval (2.172217ms)
+✔ the decision and the signer agree end to end: the decision's minOut passes when the pool has not moved, and refuses when it has (1.125553ms)
+✔ the recorded scenarios decide as the fixture says (1.756178ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 620.406757
+
+# whole agent suite (node --import tsx --test test/*.test.ts), same day:
+✔ the 'your agent' file names the connected account and passes the same shape check (5.67269ms)
+ℹ tests 136
+ℹ suites 0
+ℹ pass 133
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 28468.219306

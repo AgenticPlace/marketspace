@@ -1,0 +1,14 @@
+{
+  "$what": "The records of bankon.eth itself, for PARENT_RECORDS when `agentens.sh parent` migrates the name to ENSv2 on mainnet. Migration clears the ENSv1 resolver (UnlockedMigrationController.sol:146), so every record the name should keep has to be written to its new resolver. These three were read from the ENSv1 resolver 0x231b0Ee14048e9dCcD1d247744d114a4EB5E8E63 on 2026-12-05. Other text keys may exist: the read tried avatar, url, description, com.twitter, com.github, org.telegram, com.discord, header, name, notice, keywords, location and email, and coin types 0, 2, 501 and five EVM chains; contenthash is empty. Compare with the name's page in the ENS app before signing.",
+  "label": "bankon.eth",
+  "texts": {
+    "avatar": "https://euc.li/bankon.eth",
+    "com.twitter": "bankonwallet"
+  },
+  "addresses": [
+    {
+      "coinType": 60,
+      "address": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169"
+    }
+  ]
+}

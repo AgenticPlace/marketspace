@@ -2,7 +2,10 @@
 # bloxchain-base-fork.sh: rehearse the Base handoff (bloxchain/DESIGN.md Base steps 3-5) on an anvil fork of Base Sepolia, then
 # the timelock drill (a Drawbridge owner call requested through the governed account, 24 h, approved by the owner only).
 # agent-8004 signs each batch's EIP-712 data (keycreator/with-password.sh); relayer K is impersonated on the fork.
-# Usage: test/run/bloxchain-base-fork.sh [MODE=fork|live]   (live: prepare+sign+check only; sending is done by hand per batch)
+# Usage: test/run/bloxchain-base-fork.sh
+# These batches (g1-g3, r1-r5) set up an account that has no functions or roles yet. They were sent live on 2026-12-04, so
+# on a fork taken after that day base-handoff.ts refuses the first prepare and this script stops there. For a redeployed
+# bridge the account needs only the whitelist batches (w1, w2): bloxchain/base-rebind.sh fork.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PORT=8562; FORK=http://127.0.0.1:$PORT; W=$(mktemp -d); chmod 700 "$W"
