@@ -31,7 +31,7 @@ Updated 2026-12-04. Every on-chain claim is re-checked live in [TESTNET_PROOF.md
 | agent-8004's own deploy lane | ✅ `hedera/agentdeploy.py`, 17/17 guards, fork broadcast | `agentdeploy-guards.log` | use as needed |
 | Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ **live on Base Sepolia and Hedera testnet (2026-12-04)**, crossed both ways twice; Base owner = the governed account | 67/67 incl. H1–H14; `drawbridge-crossings-round2.log` | 🔒 bankon.eth's step 6; the 0G lane (gPAI) |
 | hbarPAI (HTS on Hedera; on-chain symbol hPAI) | ✅ **live: HTS token 0.0.11725983**, `init()` done | 11/11, then testnet | nothing |
-| SaucerSwap pool + swap tool | ✅ built, dry-run | agent tests + live quotes | 🔒 pool + one real swap (2.6); hbarPAI now exists |
+| SaucerSwap pool + swap tool | ✅ live 2026-12-05 | pool 0.0.11739867, one real swap, HCS line | the pool is ours and tiny: a demonstration, not a market |
 | ENS (ENSv2 Sepolia) | ✅ **agent-8004.agenticplace.eth live**: 10 records verified through the Universal Resolver, linked both ways with ERC-8004 agentId 222 | `ens-agent-verify.log` | spawn/prune demo (3.1) |
 | Uniswap v4 hook | 🟡 tested + fork-rehearsed on Sepolia and Unichain Sepolia, not deployed | 24/24 · forks 12/12 ×2 | decide the hook chain (3.2): both funded |
 | `/markets/` page | 🟡 contracts filled, checked in Chrome | `markets-live-check.log` | 🔒 upload (3.4) |
@@ -148,9 +148,9 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] RTFM: SaucerSwap docs, the chain and the BlockyDevs plugin, written up in [bridge/SAUCERSWAP.md](../../bridge/SAUCERSWAP.md). Findings: pools are HTS-only; the plugin's testnet config is wrong in 3 places; `poolCreateFee` is $10 and missing from the docs (C)
 - [x] Pool setup tool, `agent/src/tools/pool-setup.ts`: dry run by default; `multicall[createAndInitialize, refundETH]`, an exact-amount allowance, `multicall[mint, refundETH]`. Seed price 1 hPAI = $1 at the network rate. Proved with a dry run and a fee differential on testnet (C)
 - [x] Swap tool: signerd `/defi/swap` (own quote → floor → caps → decode the exact bytes → exact allowance → reserve → execute), plus a keyless decision rule (`src/defi.ts`, `src/tools/sweep.ts`) logged to HCS. Agent tests 17 + 3 live (C)
-- [ ] 🔒 Create and seed the hbarPAI/WHBAR pool on testnet (hbarPAI is deployed: HTS 0.0.11725983) and the agent is funded (C→OP). **Proof:** the pool address from `getPool` plus the mint tx
-- [ ] Set `policy.json` `defi.tokenIn` to hbarPAI's token id 0.0.11725983 (C)
-- [ ] 🔒 One real sweep: `sweep.ts --execute` (C→OP). **Proof:** the swap tx plus the HCS `defi.swap` line carrying the reason, quote and floor
+- [x] **Done 2026-12-05:** the hbarPAI/WHBAR pool is created and seeded on testnet: pool [`0.0.11739867`](https://hashscan.io/testnet/contract/0.0.11739867), 2 hbarPAI and 28.97 HBAR ([create](https://hashscan.io/testnet/transaction/0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025), [mint](https://hashscan.io/testnet/transaction/0x9d4deb53707ecf71af6d668f89a339d300937d6c52a6c9a6a702b8aaae582905)). The first mint ran out of gas at 1,200,000; the limit is now 2,700,000 (C→OP). **Proof:** the pool address from `getPool` plus the mint tx
+- [x] `policy.json` `defi.tokenIn` is hbarPAI's token id 0.0.11725983 (C)
+- [x] **Done 2026-12-05:** one real sweep through signerd: [0.265666 hbarPAI → 5.836 HBAR](https://hashscan.io/testnet/transaction/0x1a799a63ceb4a560ef5297234173068a3a40e14c96aa0457f8fb82b5b27d8894), the quote exactly, and HCS line 2 on topic 0.0.11711903. The repo rule (floor 20 HBAR) holds at the agent's 515 HBAR, so this run used a demonstration floor of 520 HBAR; the log says so (C→OP). **Proof:** the swap tx plus the HCS `defi.swap` line carrying the reason, quote and floor
 - [x] README "Decision logic" and "Economic model", linked to `agent/README.md` (C)
 - **Cut rule:** if the pool isn't live by **Dec 5 18:00 UTC**, show the dry run and the tests, and keep Most Profitable Agent as the Hedera headline
 

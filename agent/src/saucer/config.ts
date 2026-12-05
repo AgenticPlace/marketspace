@@ -19,7 +19,7 @@ export const SAUCER_TESTNET = {
     feeTier: 3000, // tick spacing 60 (factory.feeAmountTickSpacing(3000), read on chain)
     gas: {
         createPool: 7_000_000, // a real testnet createAndInitializePoolIfNecessary used 5,723,950
-        mint: 900_000, // SaucerSwap docs: recommended gas limit for mint
+        mint: 2_400_000 /* first mint into a new pool ran out at 1,200,000 on 2026-12-05 (INSUFFICIENT_GAS at the position NFT transfer after token associations) */, // SaucerSwap docs: recommended gas limit for mint
         swap: 1_000_000,
     },
 } as const;

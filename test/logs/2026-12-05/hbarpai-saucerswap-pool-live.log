@@ -1,0 +1,121 @@
+# hbarpai-saucerswap-pool-live.log · 2026-12-05 UTC · LIVE on Base Sepolia and Hedera testnet
+# operator's OK: "use the tokens as nessary we can get another 1000" (2026-12-05), for: cross 3 PAI to Hedera, create and seed the pool, one swap.
+# Signed by agent-8004 through the vault (with-password.sh, agentvault run-with-key, signerd). No key on a command line.
+
+## 1. Base -> Hedera, 3 basePAI (DrawbridgeV2.raise, options 0x0003)
+blockNumber          67620678
+gasUsed              422670
+status               1 (success)
+transactionHash      0x96fb0ad13bf72acb94710b20aa3f28265368c218d3a25fe47a893627a3d5eb82
+delivered on Hedera 0xb841488123931d19aaf9a2ee0f266f5511787bb36002fb5e1ce1b17215671c7f (LayerZero: DELIVERED); 3,000,000 hbarPAI units at 0.0.11711769; Base inFlight 0 afterwards
+
+## 2. pool-setup.ts --token 0.0.11725983 --hpai 2000000 --execute (first run)
+{
+  "network": "hedera:testnet",
+  "tokens": {
+    "token0": "0x0000000000000000000000000000000000003ad2",
+    "token1": "0x0000000000000000000000000000000000b2ec9f",
+    "hPAI": "0.0.11725983 (0x0000000000000000000000000000000000b2ec9f)",
+    "WHBAR": "0.0.15058 (0x0000000000000000000000000000000000003ad2)",
+    "hpaiIsToken0": false
+  },
+  "exchangeRate": {
+    "cent_equivalent": 131058,
+    "expiration_time": 1796446800,
+    "hbar_equivalent": 30000,
+    "usdPerHbar": "0.04369"
+  },
+  "seed": {
+    "rule": "1 hPAI = 1 USD at the network HBAR/USD rate",
+    "sqrtPriceX96": "1655963364365596512784820931",
+    "priceRawToken1PerToken0": 0.00043685999999999996,
+    "hbarPerHpai": "22.8906"
+  },
+  "pool": {
+    "exists": false
+  },
+  "fees": {
+    "poolCreateFee": "100000000000 tinycent = $10",
+    "mintFee": "500000000 tinycent = $0.05",
+    "createValueTinybar": "24035160005",
+    "mintValueTinybar": "3075123372",
+    "marginBps": "500"
+  },
+  "position": {
+    "range": "+/-50%",
+    "tickSpacing": 60,
+    "tickLower": -84300,
+    "tickUpper": -73260,
+    "hpaiUnits": "2000000",
+    "hbarTinybar": "2954947572"
+  },
+  "steps": [
+    "create: multicall[createAndInitializePoolIfNecessary, refundETH] value 240.35160005 HBAR, gas 7000000",
+    "allowance: hPAI 2000000 units -> positionManager 0.0.1308184",
+    "mint: multicall[mint, refundETH] value 30.75123372 HBAR, gas 1200000"
+  ]
+}
+create: 0.0.11711769@1796446120.664084236
+pool: 0x0000000000000000000000000000000000000000
+allowance: 0.0.11711769@1796446122.986294301
+        super(
+        ^
+
+r [StatusError]: receipt for transaction 0.0.11711769@1796446123.135230635 contained error status CONTRACT_REVERT_EXECUTED
+  -> create SUCCESS 0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025 (gas 5,735,857 of 7,000,000); pool 0.0.11739867 = 0xe9659b72c15c6c4b2e8ddd9f7dca8a307528e90c
+  -> allowance SUCCESS; mint 0.0.11711769@1796446123.135230635 REVERTED: INSUFFICIENT_GAS at the position NFT transfer (1,174,388 of 1,200,000 used). The HBAR sent came back; the gas was paid.
+
+## 3. second run after raising the mint gas (agent/src/saucer/config.ts: 900,000 -> 2,400,000, +300,000 in the tool)
+    "poolCreateFee": "100000000000 tinycent = $10",
+    "mintFee": "500000000 tinycent = $0.05",
+    "createValueTinybar": "24035160005",
+    "mintValueTinybar": "3075123372",
+    "marginBps": "500"
+  },
+  "position": {
+    "range": "+/-50%",
+    "tickSpacing": 60,
+    "tickLower": -84300,
+    "tickUpper": -73260,
+    "hpaiUnits": "2000000",
+    "hbarTinybar": "2954947572"
+  },
+  "steps": [
+    "create: skipped (pool exists)",
+    "allowance: hPAI 2000000 units -> positionManager 0.0.1308184",
+    "mint: multicall[mint, refundETH] value 30.75123372 HBAR, gas 2700000"
+  ]
+}
+allowance: 0.0.11711769@1796446152.511740457
+mint: 0.0.11711769@1796446149.935777828
+  -> allowance 0xc59025e7bf66d5f2ef993c842b74ee15d15a8c114e33de222077f25ed677ec30 SUCCESS
+  -> mint 0x9d4deb53707ecf71af6d668f89a339d300937d6c52a6c9a6a702b8aaae582905 SUCCESS (gas 1,539,509 of 2,700,000)
+  -> pool holds 2,000,000 hbarPAI units and 2,897,007,420 tinybar of WHBAR (mirror node)
+
+## 4. one real swap by the agent: sweep.ts --execute, with a demonstration rule
+# The repo rule (floor 20 HBAR) holds at 515 HBAR. For one live swap the floor was set to 520 HBAR and the target to 521 (AGENT_SWEEP=sweep-demo.json).
+{
+  "account": "0.0.11711769",
+  "hbar": "51570989319",
+  "hpai": "1000000",
+  "tinybarPerHpai": "1991265264",
+  "decision": {
+    "action": "swap",
+    "amountIn": "265666",
+    "expectOut": "529011477",
+    "reason": "HBAR 51570989319 < floor 52000000000: swap 265666 hPAI units for ~529011477 tinybar toward target 52100000000"
+  }
+}
+swap: {
+  amountIn: '265666',
+  quoted: '583643777',
+  minOut: '577807339',
+  approveTx: '0.0.11711769@1796446216.923349656',
+  transactionId: '0.0.11711769@1796446220.749137677',
+  deadline: '1796446343'
+}
+ledger: 200 { transactionId: '0.0.11711769@1796446218.331278726', sequence: '2' }
+  -> approve 0xa3ef4b4bbf6ad22ba77f32f72a817f74ca849105d54460659c9e6f85dedc6895 SUCCESS
+  -> swap 0x1a799a63ceb4a560ef5297234173068a3a40e14c96aa0457f8fb82b5b27d8894 SUCCESS (gas 929,892 of 1,000,000): 265,666 hbarPAI units in, 583,643,777 tinybar out (the quote exactly; floor 577,807,339)
+  -> ledger: topic 0.0.11711903 sequence 2, a defi.swap line with the reason, quote and floor
+  -> agent afterwards: 734,334 hbarPAI units, 518.58 HBAR

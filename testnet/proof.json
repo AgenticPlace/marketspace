@@ -1171,6 +1171,44 @@
     "to": "0x38885F729880F5485B9325B4d5eb05e7Fe326fB3"
    },
    "evidence": "test/logs/2026-12-05/swap-pai-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x96fb0ad13bf72acb94710b20aa3f28265368c218d3a25fe47a893627a3d5eb82",
+   "what": "Drawbridge Base -> Hedera, 3 basePAI raised by agent-8004 for the SaucerSwap pool (2026-12-05)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39"
+   },
+   "evidence": "test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0xb841488123931d19aaf9a2ee0f266f5511787bb36002fb5e1ce1b17215671c7f",
+   "what": "Drawbridge Base -> Hedera: delivered, 3 hbarPAI minted to agent-8004 (LayerZero executor) (2026-12-05)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025",
+   "what": "SaucerSwap V2: agent-8004 creates the hbarPAI/WHBAR pool 0.0.11739867 (2026-12-05)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x9d4deb53707ecf71af6d668f89a339d300937d6c52a6c9a6a702b8aaae582905",
+   "what": "SaucerSwap V2: agent-8004 seeds the pool with 2 hbarPAI and 28.97 HBAR (2026-12-05)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x1a799a63ceb4a560ef5297234173068a3a40e14c96aa0457f8fb82b5b27d8894",
+   "what": "SaucerSwap V2: agent-8004's first real swap through signerd, 0.265666 hbarPAI -> 5.83643777 HBAR, logged to HCS topic 0.0.11711903 sequence 2 (2026-12-05)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log"
   }
  ],
  "contracts": [
@@ -1444,6 +1482,16 @@
    "status": "deployed",
    "role": "Redeem PAI as ETH, or pay for PAI with ETH, through the CreditWell (1:1) and Uniswap v3; the phi fee goes to the Treasury",
    "deployTx": "0xacb2512cbefa6c28960980d8082fc33fe3446e93ae90c1651ac4eeb4b1306cb1"
+  },
+  {
+   "network": "hedera-testnet",
+   "address": "0xe9659b72c15c6c4b2e8ddd9f7dca8a307528e90c",
+   "name": "SaucerSwap V2 pool hbarPAI/WHBAR, fee 0.3% (0.0.11739867), Hedera testnet",
+   "owner": "SaucerSwap's factory; created and seeded by agent-8004",
+   "status": "deployed",
+   "role": "Where hbarPAI is swapped for HBAR on Hedera. Seeded at 1 hbarPAI = 1 USD at the network rate with 2 hbarPAI and about 29 HBAR: a demonstration, not a market",
+   "evidence": "test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log",
+   "deployTx": "0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025"
   }
  ]
 }

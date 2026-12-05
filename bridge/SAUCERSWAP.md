@@ -7,6 +7,8 @@
 - On Hedera, PAI has to become an **HTS token**, **hPAI**, with **few decimals**, minted and burned for the bridge by an adapter contract. (Naming: [DESIGN.md](DESIGN.md#naming-pai-chain-prefixes-xpai-revised-2026-12-04-operators-convention). Since 2026-12-04 it is shown as **hbarPAI**, HTS token 0.0.11725983; its on-chain symbol stays `hPAI`.)
 - We create and seed an hPAI/HBAR V2 pool ourselves. Pool creation costs $10 (about 205 testnet HBAR) and a position $0.05; see the fee correction below.
 
+**Live since 2026-12-05.** Pool [`0.0.11739867`](https://hashscan.io/testnet/contract/0.0.11739867) (hbarPAI/WHBAR, 0.3%), created and seeded by agent-8004 with 2 hbarPAI and 28.97 HBAR at 1 hbarPAI = 1 USD at the network rate; the agent's first real swap sold 0.265666 hbarPAI for 5.836 HBAR, exactly its quote. Two things the dry run did not show: the first mint into a new pool needs more than 1,200,000 gas (it used 1,539,509; SaucerSwap's docs suggest 900,000), and pool creation used 5,735,857 gas. The pool is ours and tiny, so it shows the route and is not a market. Record: `test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log`.
+
 Everything below was read from SaucerSwap's docs, the Hedera docs, or the chain itself.
 
 ## Verified facts

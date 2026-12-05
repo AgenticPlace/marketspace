@@ -48,6 +48,7 @@
 </li>
 <li>We create and seed an hPAI/HBAR V2 pool ourselves. Pool creation costs $10 (about 205 testnet HBAR) and a position $0.05; see the fee correction below.
 </li></ul>
+<p><strong>Live since 2026-12-05.</strong> Pool <a href="https://hashscan.io/testnet/contract/0.0.11739867" rel="noopener" target="_blank"><code>0.0.11739867</code></a> (hbarPAI/WHBAR, 0.3%), created and seeded by agent-8004 with 2 hbarPAI and 28.97 HBAR at 1 hbarPAI = 1 USD at the network rate; the agent's first real swap sold 0.265666 hbarPAI for 5.836 HBAR, exactly its quote. Two things the dry run did not show: the first mint into a new pool needs more than 1,200,000 gas (it used 1,539,509; SaucerSwap's docs suggest 900,000), and pool creation used 5,735,857 gas. The pool is ours and tiny, so it shows the route and is not a market. Record: <code>test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log</code>.</p>
 <p>Everything below was read from SaucerSwap's docs, the Hedera docs, or the chain itself.</p>
 <h2 id="verified-facts">Verified facts</h2>
 <h3 id="saucerswap-testnet-contracts">SaucerSwap testnet contracts</h3>

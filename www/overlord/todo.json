@@ -27,16 +27,6 @@
    "yours": true
   },
   {
-   "section": "2.6 Smartest DeFi Agent: hbarPAI → HBAR on SaucerSwap (same agent)",
-   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Create and seed the hbarPAI/WHBAR pool on testnet (hbarPAI is deployed: HTS 0.0.11725983) and the agent is funded (C→OP). <strong>Proof:</strong> the pool address from <code>getPool</code> plus the mint tx",
-   "yours": true
-  },
-  {
-   "section": "2.6 Smartest DeFi Agent: hbarPAI → HBAR on SaucerSwap (same agent)",
-   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> One real sweep: <code>sweep.ts --execute</code> (C→OP). <strong>Proof:</strong> the swap tx plus the HCS <code>defi.swap</code> line carrying the reason, quote and floor",
-   "yours": true
-  },
-  {
    "section": "3.2 Uniswap (Build with Uniswap)",
    "html": "<strong>Decide the hook chain</strong> (OP): <strong>Unichain Sepolia</strong> (Uniswap's own chain) or <strong>Sepolia</strong> (where the ENS names are). Both are funded and rehearsed, so B2 is no longer needed. The hook needs THOT on that chain: deploy THOT there through Create3d, or use a stand-in ERC-20 labelled honestly. <em>Base Sepolia keeps the demo on chains we already use.</em>",
    "yours": true

@@ -23,7 +23,7 @@
     "router": "0.0.1414040",
     "quoter": "0.0.1390002",
     "rpc": "https://testnet.hashio.io/api",
-    "tokenIn": "",
+    "tokenIn": "0.0.11725983",
     "tokenOut": "0.0.15058",
     "fee": 3000,
     "maxInPerSwap": "5000000",

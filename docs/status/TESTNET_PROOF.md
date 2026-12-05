@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).
-Last checked: **2026-12-05 04:21 UTC**. All entries agree with the chain.
+Last checked: **2026-12-05 04:52 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -10,14 +10,14 @@ Last checked: **2026-12-05 04:21 UTC**. All entries agree with the chain.
 
 | Account | Name | Role | Chain says | Status | Evidence |
 |---|---|---|---|---|---|
-| [0.0.11711769](https://hashscan.io/testnet/account/0.0.11711769) | agent-8004 | The agent's own account: earns, pays, signs (key only in the BANKON vault) | key ECDSA_SECP256K1; balance 793.50 HBAR | ✅ verified | `docs/reference/HEDERA_DEPLOY.md §0.1` |
+| [0.0.11711769](https://hashscan.io/testnet/account/0.0.11711769) | agent-8004 | The agent's own account: earns, pays, signs (key only in the BANKON vault) | key ECDSA_SECP256K1; balance 518.58 HBAR | ✅ verified | `docs/reference/HEDERA_DEPLOY.md §0.1` |
 | [0.0.11597507](https://hashscan.io/testnet/account/0.0.11597507) | portal funder | Operator's portal account (ED25519). Funded the agent, then swept to dust because its key was exposed. No project role | key ED25519; balance 0.01 HBAR | ✅ verified | `test/logs/2026-12-03/agent-funding.log` |
 
 ## HCS topics
 
 | Topic | Name | Role | Chain says | Status | Evidence |
 |---|---|---|---|---|---|
-| [0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903) | agent-8004 ledger | HCS books: one JSON line per earn, spend, fund, defi, bridge. Read live at /markets/ | admin key none; submit key ECDSA_SECP256K1; 1 message(s) | ✅ verified | `test/logs/2026-12-03/agent-ledger-topic.log` |
+| [0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903) | agent-8004 ledger | HCS books: one JSON line per earn, spend, fund, defi, bridge. Read live at /markets/ | admin key none; submit key ECDSA_SECP256K1; 2 message(s) | ✅ verified | `test/logs/2026-12-03/agent-ledger-topic.log` |
 
 ## Transactions
 
@@ -148,6 +148,11 @@ Last checked: **2026-12-05 04:21 UTC**. All entries agree with the chain.
 | [`0x8a110fdcb949909dbb9a896bab411e3e415e328fd0d898204bd919c8b6b1a723`](https://sepolia.basescan.org/tx/0x8a110fdcb949909dbb9a896bab411e3e415e328fd0d898204bd919c8b6b1a723) | swapPAI live test: agent-8004 approves 1 basePAI to swapPAI (2026-12-05) | status 0x1, block 67611879, 0 ETH 0x80040c… → 0x619882… | ✅ verified | `test/logs/2026-12-05/swap-pai-live.log` |
 | [`0xcf3581d3e9402887ba486ace45d236e0edd74fe6b660b1f41e1c89b54347a091`](https://sepolia.basescan.org/tx/0xcf3581d3e9402887ba486ace45d236e0edd74fe6b660b1f41e1c89b54347a091) | swapPAI live test: redeemAs 1 basePAI as ETH: 1 USDC left the CreditWell, 0.000277479 ETH arrived, phi fee 254,730,310,736 wei to the Treasury (2026-12-05) | status 0x1, block 67611916, 1e-05 ETH 0x80040c… → 0x38885f… | ✅ verified | `test/logs/2026-12-05/swap-pai-live.log` |
 | [`0x948ef75fc56b009b94ba0693c59a8ba9321b489accb7bc3dfecbd8b84bc35c29`](https://sepolia.basescan.org/tx/0x948ef75fc56b009b94ba0693c59a8ba9321b489accb7bc3dfecbd8b84bc35c29) | swapPAI live test: payWith 0.0005 ETH: 2.008252 USDC bought on Uniswap and deposited, 2.008252 basePAI minted, phi fee to the Treasury (2026-12-05) | status 0x1, block 67611962, 0.00051 ETH 0x80040c… → 0x38885f… | ✅ verified | `test/logs/2026-12-05/swap-pai-live.log` |
+| [`0x96fb0ad13bf72acb94710b20aa3f28265368c218d3a25fe47a893627a3d5eb82`](https://sepolia.basescan.org/tx/0x96fb0ad13bf72acb94710b20aa3f28265368c218d3a25fe47a893627a3d5eb82) | Drawbridge Base -> Hedera, 3 basePAI raised by agent-8004 for the SaucerSwap pool (2026-12-05) | status 0x1, block 67620678, 0.000198963 ETH 0x80040c… → 0xea9a95… | ✅ verified | `test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log` |
+| [`0xb841488123931d19aaf9a2ee0f266f5511787bb36002fb5e1ce1b17215671c7f`](https://hashscan.io/testnet/transaction/0xb841488123931d19aaf9a2ee0f266f5511787bb36002fb5e1ce1b17215671c7f) | Drawbridge Base -> Hedera: delivered, 3 hbarPAI minted to agent-8004 (LayerZero executor) (2026-12-05) | status 0x1, block 43948757, 0 ETH 0xf5e8a4… → 0xe514d3… | ✅ verified | `test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log` |
+| [`0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025`](https://hashscan.io/testnet/transaction/0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025) | SaucerSwap V2: agent-8004 creates the hbarPAI/WHBAR pool 0.0.11739867 (2026-12-05) | status 0x1, block 43948797, 240.352 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log` |
+| [`0x9d4deb53707ecf71af6d668f89a339d300937d6c52a6c9a6a702b8aaae582905`](https://hashscan.io/testnet/transaction/0x9d4deb53707ecf71af6d668f89a339d300937d6c52a6c9a6a702b8aaae582905) | SaucerSwap V2: agent-8004 seeds the pool with 2 hbarPAI and 28.97 HBAR (2026-12-05) | status 0x1, block 43948811, 30.7512 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log` |
+| [`0x1a799a63ceb4a560ef5297234173068a3a40e14c96aa0457f8fb82b5b27d8894`](https://hashscan.io/testnet/transaction/0x1a799a63ceb4a560ef5297234173068a3a40e14c96aa0457f8fb82b5b27d8894) | SaucerSwap V2: agent-8004's first real swap through signerd, 0.265666 hbarPAI -> 5.83643777 HBAR, logged to HCS topic 0.0.11711903 sequence 2 (2026-12-05) | status 0x1, block 43948844, 0 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log` |
 
 ## Contracts
 
@@ -179,6 +184,7 @@ Last checked: **2026-12-05 04:21 UTC**. All entries agree with the chain.
 | base-sepolia | agent-8004's Bloxchain HITL governed account (BasicAccount clone, EIP-1167), Base Sepolia | [`0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`](https://sepolia.basescan.org/address/0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2) | agent-8004 until the handoff, then bankon.eth | The Drawbridge's decided owner on Base: rule changes are requested, time-locked 24 h, approved or cancelled by bankon.eth. Handoff: bridge/drawbridge/TECHNICAL.md §13 | 45 bytes of code · deploy tx `0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad` | ✅ verified | `—` |
 | base-sepolia | Treasury (bridge/drawbridge/src/treasury.sol), Base Sepolia | [`0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5`](https://sepolia.basescan.org/address/0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5) | none; only bankon.eth can redeem, fixed at deployment | Holds the phi fees from swapPAI. Anyone pays in; only the OVERLORD redeems | 886 bytes of code · deploy tx `0x981d7baea8d865792b14d374cf8ad659318cff2de5b39c84ced8ad1c431dbea2` | ✅ verified | `—` |
 | base-sepolia | swapPAI (bridge/drawbridge/src/swap_pai.sol), Base Sepolia | [`0x38885F729880F5485B9325B4d5eb05e7Fe326fB3`](https://sepolia.basescan.org/address/0x38885F729880F5485B9325B4d5eb05e7Fe326fB3) | none | Redeem PAI as ETH, or pay for PAI with ETH, through the CreditWell (1:1) and Uniswap v3; the phi fee goes to the Treasury | 5,358 bytes of code · deploy tx `0xacb2512cbefa6c28960980d8082fc33fe3446e93ae90c1651ac4eeb4b1306cb1` | ✅ verified | `—` |
+| hedera-testnet | SaucerSwap V2 pool hbarPAI/WHBAR, fee 0.3% (0.0.11739867), Hedera testnet | [`0xe9659b72c15c6c4b2e8ddd9f7dca8a307528e90c`](https://hashscan.io/testnet/contract/0xe9659b72c15c6c4b2e8ddd9f7dca8a307528e90c) | SaucerSwap's factory; created and seeded by agent-8004 | Where hbarPAI is swapped for HBAR on Hedera. Seeded at 1 hbarPAI = 1 USD at the network rate with 2 hbarPAI and about 29 HBAR: a demonstration, not a market | 20,499 bytes of code · deploy tx `0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025` | ✅ verified | `test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log` |
 
 ## Keeping it current
 - Every new testnet action adds its entry to `testnet/proof.json` in the same commit, then this page is regenerated.
