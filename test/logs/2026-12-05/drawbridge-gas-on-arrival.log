@@ -1,0 +1,51 @@
+# drawbridge-gas-on-arrival.log · 2026-12-05 UTC · headless Brave, a stand-in wallet, the live testnets; quotes only, nothing was sent
+# earlier the same day, endpoint.quote on Hedera testnet (cast): no drop 2.179 HBAR; +0.0005 ETH 14.19; +0.002 ETH 50.21; +0.01 ETH 242.3; +0.05 ETH refused
+# (Executor_NativeAmountExceedsCap, selector 0x0084ce02); a drop to the Troll and a drop to the recipient together: accepted
+
+## from Hedera to Base
+
+[amount 1, switch off]
+ gas   : Gas on arrival · send some ETH with it, so the money is usable when it lands
+ button: Not enough hbarPAI
+ cost  : You send 1 hbar PAI Recipient gets 1 base PAI Network gas (1 transaction) ≈ 1.552 HBAR LayerZero delivery 5.184 HBAR Bridge toll ≈ 1.905 HBAR Total cost ≈ 8.641 HBAR Paid in HBAR on Hedera testnet, on top of the amount. Your wallet shows ≈ 8.463 HBAR on the last step; the unused part is refunded in the same transaction.
+
+[switch on: A few transactions]
+ gas   : Gas on arrival · send some ETH with it, so the money is usable when it lands A few transactions 0.0001 Plenty 0.0005 Custom Delivered to the receive address by LayerZero in the same crossing. Its cost is in the list below before you send.
+ button: Not enough hbarPAI
+ cost  : You send 1 hbar PAI Recipient gets 1 base PAI Network gas (1 transaction) ≈ 1.552 HBAR LayerZero delivery 7.586 HBAR of which gas on arrival: 0.0001 ETH to the recipient ≈ 2.402 HBAR Bridge toll ≈ 1.905 HBAR Total cost ≈ 11.04 HBAR Paid in HBAR on Hedera testnet, on top of the amount. Your wallet shows ≈ 10.86 HBAR on the last step; the unused part is refunded in the same transaction.
+
+[custom 0.05 (over the route limit; the x is dropped)]
+ gas   : Gas on arrival · send some ETH with it, so the money is usable when it lands A few transactions 0.0001 Plenty 0.0005 Custom ETH on Base Sepolia · up to 0.01 The most this route delivers is 0.01 ETH
+ button: Not enough hbarPAI
+ cost  : (none)
+
+[custom 0.002]
+ gas   : Gas on arrival · send some ETH with it, so the money is usable when it lands A few transactions 0.0001 Plenty 0.0005 Custom ETH on Base Sepolia · up to 0.01 Delivered to the receive address by LayerZero in the same crossing. Its cost is in the list below before you send.
+ button: Not enough hbarPAI
+ cost  : You send 1 hbar PAI Recipient gets 1 base PAI Network gas (1 transaction) ≈ 1.552 HBAR LayerZero delivery 53.22 HBAR of which gas on arrival: 0.002 ETH to the recipient ≈ 48.03 HBAR Bridge toll ≈ 1.905 HBAR Total cost ≈ 56.67 HBAR Paid in HBAR on Hedera testnet, on top of the amount. Your wallet shows ≈ 56.50 HBAR on the last step; the unused part is refunded in the same transaction.
+
+[switch off again]
+ gas   : Gas on arrival · send some ETH with it, so the money is usable when it lands
+ button: Not enough hbarPAI
+ cost  : You send 1 hbar PAI Recipient gets 1 base PAI Network gas (1 transaction) ≈ 1.552 HBAR LayerZero delivery 5.184 HBAR Bridge toll ≈ 1.905 HBAR Total cost ≈ 8.641 HBAR Paid in HBAR on Hedera testnet, on top of the amount. Your wallet shows ≈ 8.463 HBAR on the last step; the unused part is refunded in the same transaction.
+
+exceptions: none
+
+## from Base to Hedera
+
+[amount 1, switch off]
+ gas   : Gas on arrival · send some HBAR with it, so the money is usable when it lands
+ button: Not enough USDC + basePAI
+ cost  : You send 1 USDC Recipient gets 1 hbar PAI Network gas (3 transactions) ≈ 0.000005561 ETH LayerZero delivery 0.0001690 ETH Bridge toll ≈ 0.000005521 ETH Total cost ≈ 0.0001800 ETH Paid in ETH on Base Sepolia, on top of the amount. Your wallet shows ≈ 0.0001864 ETH on the last step; the unused part is refunded in the same transaction.
+
+[switch on, into Hedera]
+ gas   : Gas on arrival · send some HBAR with it, so the money is usable when it lands Not available into Hedera testnet: LayerZero delivers at most 0.01 HBAR there, which is less than one transaction. The recipient needs HBAR from somewhere else. It works from Hedera to Base.
+ button: Bridge 1 PAI on Hedera testnet
+ cost  : You send 1 USDC Recipient gets 1 hbar PAI Network gas (1 transaction) ≈ 0.000002572 ETH LayerZero delivery 0.0001690 ETH Bridge toll ≈ 0.000003281 ETH Total cost ≈ 0.0001748 ETH Paid in ETH on Base Sepolia, on top of the amount. Your wallet shows ≈ 0.0001793 ETH on the last step; the unused part is refunded in the same transaction.
+
+[switch off again]
+ gas   : Gas on arrival · send some HBAR with it, so the money is usable when it lands
+ button: Bridge 1 PAI on Hedera testnet
+ cost  : You send 1 USDC Recipient gets 1 hbar PAI Network gas (1 transaction) ≈ 0.000002572 ETH LayerZero delivery 0.0001690 ETH Bridge toll ≈ 0.000003281 ETH Total cost ≈ 0.0001748 ETH Paid in ETH on Base Sepolia, on top of the amount. Your wallet shows ≈ 0.0001793 ETH on the last step; the unused part is refunded in the same transaction.
+
+exceptions: none

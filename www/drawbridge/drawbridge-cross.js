@@ -134,7 +134,7 @@ const priceStr = (k, p) => (k === 'hedera' ? `${num(p / 10n ** 10n)} tinybar` : 
 const usd = (x) => formatUnits(x, 6), pai = (x) => formatUnits(x, 18), nat = (x) => `${formatEther(x)} ${SRC.native}`; // wire units: 18 dp on both chains
 
 // ---------------------------------------------------------------- state
-const S = { msg: null, recv: { custom: false, to: null, note: '', err: '', warn: false }, footOpen: false, track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
+const S = { msg: null, recv: { custom: false, to: null, note: '', err: '', warn: false }, footOpen: false, gas: { on: false, pick: 'few', custom: '' }, track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
 
 async function readChain() {
   const code = await pub.getCode({ address: SRC.draw }).catch(() => null);
@@ -205,6 +205,26 @@ const lzOptions = (gas) => `0x0003010011${'01'}${gas.toString(16).padStart(32, '
 const TROLL = '0x469c763A709082c775f0505F750b1A7591DC0d75'; // same address on every chain (Create3d)
 const nativeDropOption = (amount, receiver) => `01003102${amount.toString(16).padStart(32, '0')}${receiver.slice(2).toLowerCase().padStart(64, '0')}`;
 const PREPAY_RETURN = { hedera: true, base: false }; // by source chain
+// Gas on arrival (operator, 2026-12-05): the same executor native drop, sent to the RECIPIENT, so the money is usable on
+// arrival. Measured on testnet 2026-12-05 (endpoint.quote on Hedera): 0.0005, 0.002 and 0.01 ETH into Base are accepted
+// and combine with the return-fare drop; 0.05 ETH is refused (Executor_NativeAmountExceedsCap). Into Hedera the executor
+// allows 0.01 HBAR in all (FINDINGS 31), less than one Hedera transaction, so it is not offered on that route.
+const GAS_ARRIVAL = { // by destination chain
+  base: { unit: 'ETH', decimals: 18, presets: [['few', 'A few transactions', '0.0001'], ['more', 'Plenty', '0.0005']], max: '0.01' },
+  hedera: null,
+};
+const CAP_SELECTOR = '0x0084ce02'; // Executor_NativeAmountExceedsCap(uint256 amount, uint256 cap)
+function gasArrival(dest) { // { amount, unit, text } | { err } | null (off or not offered)
+  const far = dest && farOf(dest.eid), rule = far && GAS_ARRIVAL[far.key];
+  if (!S.gas.on || !rule) return null;
+  const pre = rule.presets.find((x) => x[0] === S.gas.pick), text = (pre ? pre[2] : S.gas.custom || '').trim();
+  if (!text) return { err: 'Enter how much gas to send' };
+  if (!/^\d*\.?\d*$/.test(text) || !/\d/.test(text)) return { err: 'Enter a number' };
+  let amount; try { amount = parseUnits(text, rule.decimals); } catch { return { err: 'Enter a number' }; }
+  if (amount === 0n) return { err: 'Enter how much gas to send' };
+  if (amount > parseUnits(rule.max, rule.decimals)) return { err: `The most this route delivers is ${rule.max} ${rule.unit}` };
+  return { amount, unit: rule.unit, text };
+}
 // Gas settings (operator, 2026-12-04): Standard / Fast / Priority. What each buys, honestly:
 //  - queue position for the source transaction on Base, by its EIP-1559 tip, read from eth_feeHistory (last 10 blocks):
 //    LOW TRAFFIC (blocks under the 50 % target): every speed pays the minimum tip; the next block has room, so all go fast.
@@ -244,18 +264,32 @@ async function quote(dest, to, amtPai) {
     const fare = await pubs[far.key].readContract({ address: far.draw, abi: ABI, functionName: 'ackFee', args: [SRC_EID[SRC.key]] }).catch(() => 0n);
     if (fare > 0n) { drop = { amount: fare + fare / 10n, fare, chain: far.key }; options = options + nativeDropOption(drop.amount, TROLL); }
   }
+  const ga = gasArrival(dest), plain = options; // plain = without gas on arrival, to price the difference
+  if (ga?.err) throw Object.assign(new Error(ga.err), { gasArrival: true });
+  if (ga) options = options + nativeDropOption(ga.amount, to);
   // the endpoint quotes in the chain's EVM unit (tinybars on Hedera); ×toWire gives the JSON-RPC unit the wallet sends
   // raise pays for the owner's enforced options PLUS ours (drawbridge.sol combineOptions), so quote exactly that (2026-12-04:
   // quoting ours alone came out 0.000151 ETH against 0.000195 ETH actually paid)
   const combined = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'combineOptions', args: [dest.eid, 1, options] }).catch(() => options);
-  const fee = await pub.readContract({ address: SRC.endpoint, abi: ABI, functionName: 'quote', args: [{ dstEid: dest.eid, receiver: peer, message, options: combined, payInLzToken: false }, SRC.draw] });
+  const ask = (o) => pub.readContract({ address: SRC.endpoint, abi: ABI, functionName: 'quote', args: [{ dstEid: dest.eid, receiver: peer, message, options: o, payInLzToken: false }, SRC.draw] });
+  let fee;
+  try { fee = await ask(combined); } catch (e) {
+    const raw = String(e?.walk?.((x) => x?.data)?.data || e?.details || e?.message || '');
+    if (ga && raw.includes(CAP_SELECTOR.slice(2))) throw Object.assign(new Error(`LayerZero does not deliver that much gas on this route. Try a smaller amount`), { gasArrival: true });
+    throw e;
+  }
   const lzFee = fee.nativeFee * SRC.toWire;
+  let gasOn = null;
+  if (ga) { // what the gas on arrival adds to the LayerZero fee
+    const base = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'combineOptions', args: [dest.eid, 1, plain] }).then(ask).catch(() => null);
+    gasOn = { amount: ga.amount, unit: ga.unit, text: ga.text, cost: base ? lzFee - base.nativeFee * SRC.toWire : null, chain: farOf(dest.eid).name };
+  }
   const fees = await feesFor(); // wire units (weibars on Hedera), so the toll below is already in wire units
   const gasPrice = fees.eff;
   let gas = 750000n; // raise measured 623k–725k on the mocks (test/logs/2026-12-03/hedera-docs-review.log)
   if (S.paiBal >= amtPai) gas = await pub.estimateGas({ account: S.me, to: SRC.draw, value: lzFee * 3n + gasPrice * 2000000n, gasPrice, data: encodeRaise(dest.eid, to, amtPai, options) }).catch(() => gas);
   const toll = (gas + 42000n) * fees.maxFee * PHI_PAD; // budget at the max fee: tx.gasprice can't exceed it
-  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice, tollExpected: expectedToll(gas, gasPrice), drop, fees, speed: S.speed || 'standard' };
+  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice, tollExpected: expectedToll(gas, gasPrice), drop, gasOn, fees, speed: S.speed || 'standard' };
 }
 const encodeRaise = (eid, to, amt, options) => encodeFunctionData({ abi: ABI, functionName: 'raise', args: [eid, to, amt, options] });
 
@@ -461,7 +495,7 @@ async function cross() {
     }
     const q = await quote(dest, to, amtPai);
     if (S.eth < q.value) { stepFail('raise', `not enough ${SRC.native} for the fee`); return log(`not enough ${SRC.native} for the fee: need ≈${nat(q.value)}, have ${nat(S.eth)}`, 'e'); }
-    log(`quote: LayerZero ${nat(q.lzFee)}${q.drop ? ` (incl. the return fare: ${natOf(q.drop.chain, q.drop.amount)} to the ${SOURCES[q.drop.chain].name} moat)` : ''} + toll budget ${nat(q.toll)} (unused toll is refunded)`);
+    log(`quote: LayerZero ${nat(q.lzFee)}${q.gasOn ? ` (incl. gas on arrival: ${q.gasOn.text} ${q.gasOn.unit} to ${short(to)} on ${q.gasOn.chain})` : ''}${q.drop ? ` (incl. the return fare: ${natOf(q.drop.chain, q.drop.amount)} to the ${SOURCES[q.drop.chain].name} moat)` : ''} + toll budget ${nat(q.toll)} (unused toll is refunded)`);
     stepRun('raise');
     const r = await send(`${SRC.usdc ? '3/3 ' : ''}raise ${usd(amt)} ${SRC.asset} → ${dest.asset} on ${dest.name}`, SRC.draw, 'raise', [dest.eid, to, amtPai, q.options], q.value, (h) => stepTx('raise', h));
     if (!r) return stepFail('raise');
@@ -681,7 +715,10 @@ function requote() {
     const amt = swapAmt(); const dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
     S.swapQuote = null;
     if (S.live && dest && S.lanes[dest.eid]?.active && amt > 0n) {
-      try { S.swapQuote = await quote(dest, S.me || SRC.draw, amt * SCALE); } catch { S.swapQuote = null; }
+      S.gasErr = '';
+      try { S.swapQuote = await quote(dest, (S.recv.custom && S.recv.to) || S.me || SRC.draw, amt * SCALE); }
+      catch (e) { S.swapQuote = null; if (e?.gasArrival) S.gasErr = e.message; }
+      drawGas();
     }
     drawSwapFoot();
   }, 400);
@@ -708,6 +745,7 @@ function swapButton() {
   if (S.recv.custom && S.recv.err) return ['Fix the receive address', true];
   if (S.recv.custom && !S.recv.to) return ['Checking the receive address…', true];
   if (S.paiBal + (SRC.usdc ? S.usdcBal * SCALE : 0n) < need) return [`Not enough ${SRC.usdc ? 'USDC + basePAI' : SRC.asset}`, true];
+  if (S.gas.on && S.gasErr) return [S.gasErr, true];
   if (S.busy) return ['Working… confirm in your wallet', true];
   if (S.swapQuote && S.eth < S.swapQuote.value) return [`Not enough ${SRC.native} for the fee (need ≈ ${natShort(S.swapQuote.value)})`, true];
   const steps = SRC.usdc && S.paiBal < need ? (S.allowance >= (need - S.paiBal) / SCALE ? 2 : 3) : 1;
@@ -731,7 +769,8 @@ function costBox(q, amt, dest) { // what this crossing costs, part by part, befo
   const row = (k, v, cls) => [el('dt', { class: cls || '' }, k), el('dd', { class: cls || '' }, v)];
   return el('div', { class: 'costbox' }, el('dl', { class: 'kv' },
     row('You send', [`${usd(amt)} `, SRC.usdc ? 'USDC' : tk(SRC.asset, false)]), row('Recipient gets', [`${usd(amt)} `, tk(dest ? dest.asset : 'PAI', false)]),
-    row(`Network gas (${pre.length + 1} transaction${pre.length ? 's' : ''})`, `≈ ${natShort(gasCost)}`), row('LayerZero delivery', natShort(q.lzFee)), row('Bridge toll', `≈ ${natShort(q.tollExpected)}`),
+    row(`Network gas (${pre.length + 1} transaction${pre.length ? 's' : ''})`, `≈ ${natShort(gasCost)}`), row('LayerZero delivery', natShort(q.lzFee)),
+    q.gasOn ? row(`of which gas on arrival: ${q.gasOn.text} ${q.gasOn.unit} to the recipient`, q.gasOn.cost != null ? `≈ ${natShort(q.gasOn.cost)}` : 'included', 'sub') : [], row('Bridge toll', `≈ ${natShort(q.tollExpected)}`),
     row('Total cost', `≈ ${natShort(total)}`, 'total')),
     el('div', { class: 'muted small' }, `Paid in ${SRC.native} on ${SRC.name}, on top of the amount. Your wallet shows ≈ ${natShort(q.value)} on the last step; the unused part is refunded in the same transaction.`));
 }
@@ -775,6 +814,30 @@ function numbersOnly(inp) {
   const i = v.indexOf('.'); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '');
   if (v !== inp.value) { const pos = Math.max(0, (inp.selectionStart ?? v.length) - (inp.value.length - v.length)); inp.value = v; try { inp.setSelectionRange(pos, pos); } catch { /* not focusable */ } }
 }
+// Gas on arrival: a switch; switched on, it opens the amount. Where the route cannot deliver it, it says why.
+function drawGas() {
+  const box = $('gasrow'); if (!box) return;
+  const dest = SRC.dests.find((d) => String(d.eid) === ($('xdest')?.value || S.form.xdest)) || SRC.dests.find((d) => S.lanes[d.eid]?.active);
+  const far = dest && farOf(dest.eid), rule = far && GAS_ARRIVAL[far.key], native = far ? far.native : 'gas';
+  const again = () => { clearMsg(); drawGas(); drawSwapFoot(); requote(); };
+  const head = el('label', { class: 'gashead' },
+    el('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: S.gas.on, 'aria-controls': 'gasbody', on: { change: (e) => { S.gas.on = e.target.checked; S.gasErr = ''; again(); } } }),
+    el('span', {}, el('b', {}, 'Gas on arrival'), el('span', { class: 'muted' }, ` · send some ${native} with it, so the money is usable when it lands`)));
+  if (!S.gas.on) return box.replaceChildren(head);
+  if (!rule) {
+    return box.replaceChildren(head, el('div', { id: 'gasbody', class: 'gasbody muted small' },
+      `Not available into ${far ? far.name : 'this chain'}: LayerZero delivers at most 0.01 ${native} there, which is less than one transaction. The recipient needs ${native} from somewhere else. It works from Hedera to Base.`));
+  }
+  const keep = document.activeElement?.id === 'gasamt';
+  box.replaceChildren(head, el('div', { id: 'gasbody', class: 'gasbody' },
+    el('div', { class: 'seg', role: 'group', 'aria-label': 'How much gas' },
+      [...rule.presets, ['custom', 'Custom', '']].map(([k, label, v]) => el('button', { class: S.gas.pick === k ? 'on' : '', 'aria-pressed': String(S.gas.pick === k), on: { click: () => { S.gas.pick = k; again(); if (k === 'custom') $('gasamt')?.focus(); } } }, label, v ? el('span', { class: 'muted' }, ` ${v}`) : null))),
+    S.gas.pick === 'custom' ? el('div', { class: 'gasamt' },
+      el('input', { id: 'gasamt', inputmode: 'decimal', placeholder: '0.0', autocomplete: 'off', value: S.gas.custom, 'aria-label': `Amount of ${rule.unit} to send`, on: { beforeinput: (e) => { if (e.data && e.data.length === 1 && /[^0-9.,]/.test(e.data)) e.preventDefault(); }, input: (e) => { numbersOnly(e.target); S.gas.custom = e.target.value; clearMsg(); drawSwapFoot(); requote(); } } }),
+      el('span', { class: 'muted' }, `${rule.unit} on ${far.name} · up to ${rule.max}`)) : null,
+    el('div', { class: `small ${S.gasErr ? 'bad' : 'muted'}`, role: 'status' }, S.gasErr || `Delivered to the receive address by LayerZero in the same crossing. Its cost is in the list below before you send.`)));
+  if (keep) { const i = $('gasamt'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+}
 function drawSwap() {
   const box = $('swap'); if (!box) return;
   const hed = SRC.key === 'hedera';
@@ -796,6 +859,7 @@ function drawSwap() {
           lanesOpen.length ? el('select', { id: 'xdest', class: 'chain', 'aria-label': 'Receive on', on: { change: () => { checkRecv(); drawSwapFoot(); requote(); } } }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, d.name)))
             : el('span', { class: 'muted' }, S.live ? 'no open lane' : 'not deployed'))),
       recvRow(lanesOpen.find((d) => String(d.eid) === S.form.xdest) || lanesOpen[0])),
+    el('div', { id: 'gasrow', class: 'gasrow' }),
     el('button', { id: 'swapgo', class: 'primary go', on: { click: () => (!S.me ? connectWallet() : wrongNet() ? switchWallet().then(render) : cross()) } }, '…'),
     el('div', { id: 'swapmsg', class: 'swapmsg', role: 'status', 'aria-live': 'polite' }),
     el('div', { id: 'track' }),
@@ -805,7 +869,7 @@ function drawSwap() {
 // ---------------------------------------------------------------- rendering
 function keepForm() { for (const k of Object.keys(S.form)) { const n = $(k); if (n) S.form[k] = n.value; } }
 function restoreForm() { for (const [k, v] of Object.entries(S.form)) { const n = $(k); if (n && v) n.value = v; } }
-function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawConn(); drawRecvNote(); drawMsg(); drawSwapFoot(); drawTrack(); }
+function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawConn(); drawRecvNote(); drawGas(); drawMsg(); drawSwapFoot(); drawTrack(); }
 function switchSource(key, walletDone = false) {
   if (!SOURCES[key] || SRC.key === key) return;
   keepForm(); SRC = SOURCES[key]; pub = pubs[key];
