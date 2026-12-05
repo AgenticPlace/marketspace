@@ -26,10 +26,10 @@ Updated 2026-12-05 13:30 UTC. Every on-chain claim is re-checked live in [TESTNE
 
 | Area | State | Evidence | Next step |
 |---|---|---|---|
-| agent-8004 on Hedera testnet | ✅ live: 0.0.11711769, 193.78 HBAR; its public ledger (topic 0.0.11711903) has 3 lines | TESTNET_PROOF.md; `agent/src/tools/books.ts` rebuilds the books from the mirror node | publish the 4 catch-up lines the tool prints (🔒) |
+| agent-8004 on Hedera testnet | ✅ live: 0.0.11711769, 193.78 HBAR; its public ledger (topic 0.0.11711903) has 4 lines | TESTNET_PROOF.md; `agent/src/tools/books.ts` rebuilds the books from the mirror node | publish the 4 catch-up lines the tool prints (🔒) |
 | **Third-party revenue** | ❌ **none: verified revenue is 0.** The Most Profitable Agent prize requires it | [TRACK_HEDERA_PROFITABLE.md](../project/TRACK_HEDERA_PROFITABLE.md) | 🔒 host the agent (2.1) and get one outside buyer. **The most urgent open item** |
 | iNFT4 suite + Create3d + ERC-6551 | ✅ deployed on 296, verified; agent-8004 owns iNFT #1, bound to agentId 222; TBA `0x023E…1459` | `296.json`, `296-agent-inft.json` | nothing |
-| Agent runtime (x402 + HCS) | ✅ 136 tests (133 pass, 3 need a live network), earn and spend tested end to end | `agent/test/earn-spend-e2e.test.ts` | 🔒 host it publicly (2.1) |
+| Agent runtime (x402 + HCS) | ✅ 136 tests (133 pass, 3 need a live network); **one real x402 payment settled on testnet** (a test buyer, 2026-12-05) | `agent/test/earn-spend-e2e.test.ts` | 🔒 host it publicly (2.1) |
 | ERC-8004 registration | ✅ agentId 222 on Hedera testnet | `erc8004-register-send.log` | nothing |
 | Bridge on testnet (second deployment, 2026-12-05) | ✅ live on Base Sepolia and Hedera testnet at the same addresses; Treasury reconciled to the unit; first deployment wound down. Owner: agent-8004, guardian bankon.eth | [deployments](../../bridge/drawbridge/deployments/README.md), [AUDIT.md](../../bridge/drawbridge/AUDIT.md) | 🔒 hand it to its owners when the operator says |
 | Bridge for production (`main`) | 🟡 built, not deployed: no imported code, owner powers that can be given up, no LayerZero delegate, settings behind the delay. 100 tests pass on `main` | [CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md) | after the hackathon: per-lane cap, a well per chain, pinned verifiers, then deploy (🔒, funding) |
@@ -128,7 +128,7 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] `agentvault.py run-with-key --agent agent-8004 -- node --import tsx src/signerd.ts`, with `AGENT_ACCOUNT_ID=0.0.11711769` (C). Done 2026-12-03
 - [x] 🔒 `POST /hcs/create-topic` made the ledger topic **0.0.11711903**: submit key = the agent's, no admin key (nobody can delete the books), auto-renew paid by the agent. It was the agent's first transaction, so it also **completed the hollow account** (key now ECDSA_SECP256K1). Line #1 books its own 0.408 HBAR fee (C→OP, OK given 2026-12-03). **Proof:** `test/logs/2026-12-03/agent-ledger-topic.log`, `markets/config.json`
 - [x] `agent/src/server.ts` against the live chain with a read-only stand-in signer (`test/run/agent-server-live.sh`, 2026-12-03): the live balance gives normal prices; the 402 pays 0.0.11711769 (0.05 HBAR) or the agent's Base address ($0.01); A2A card, ERC-8004 file, MCP `tools/list`, A2A `SendMessage` all answer; a forged payment is refused. Nothing signed or booked (C). **Proof:** `test/logs/2026-12-03/agent-server-live.log` 8/8
-- [ ] Start `agent/src/server.ts`; a self-test buy goes to a second test account and isn't counted as revenue (C, needs a second testnet account: creating it needs the operator's OK). **Proof:** one settled x402 payment through Blocky402 plus one HCS line
+- [x] Start `agent/src/server.ts`; a self-test buy from a second test account, not counted as revenue (C; operator's OK for the account 2026-12-05). Done 2026-12-05 23:14 UTC on this machine only: test buyer 0.0.11753293 paid 0.05 HBAR for `/signal`, settled by Blocky402, ledger line 4 (`kind: test`). **Proof:** `test/logs/2026-12-05/x402-first-settled-payment.log`, TESTNET_PROOF.md
 - [ ] 🔒 Host it publicly: A) the VPS under systemd with TLS, or B) a tunnel for the demo (C→OP). **Proof:** a public URL that returns `402` with `payment-required`
 - [ ] Move the signer socket and the vault to the host; the key never leaves the vault (C→OP)
 

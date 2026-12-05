@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).
-Last checked: **2026-12-05 06:32 UTC**. All entries agree with the chain.
+Last checked: **2026-12-05 23:26 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -10,14 +10,15 @@ Last checked: **2026-12-05 06:32 UTC**. All entries agree with the chain.
 
 | Account | Name | Role | Chain says | Status | Evidence |
 |---|---|---|---|---|---|
-| [0.0.11711769](https://hashscan.io/testnet/account/0.0.11711769) | agent-8004 | The agent's own account: earns, pays, signs (key only in the BANKON vault) | key ECDSA_SECP256K1; balance 193.78 HBAR | ✅ verified | `docs/reference/HEDERA_DEPLOY.md §0.1` |
+| [0.0.11711769](https://hashscan.io/testnet/account/0.0.11711769) | agent-8004 | The agent's own account: earns, pays, signs (key only in the BANKON vault) | key ECDSA_SECP256K1; balance 187.78 HBAR | ✅ verified | `docs/reference/HEDERA_DEPLOY.md §0.1` |
 | [0.0.11597507](https://hashscan.io/testnet/account/0.0.11597507) | portal funder | Operator's portal account (ED25519). Funded the agent, then swept to dust because its key was exposed. No project role | key ED25519; balance 0.01 HBAR | ✅ verified | `test/logs/2026-12-03/agent-funding.log` |
+| [0.0.11753293](https://hashscan.io/testnet/account/0.0.11753293) | buyer-1 (test buyer) | Our own test buyer for x402 (EVM 0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507, key in the vault). Listed in agent/market.json builderAccounts: its payments are booked as test, never as revenue | key ECDSA_SECP256K1; balance 4.91 HBAR | ✅ verified | `test/logs/2026-12-05/x402-first-settled-payment.log` |
 
 ## HCS topics
 
 | Topic | Name | Role | Chain says | Status | Evidence |
 |---|---|---|---|---|---|
-| [0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903) | agent-8004 ledger | HCS books: one JSON line per earn, spend, fund, defi, bridge. Read live at /markets/ | admin key none; submit key ECDSA_SECP256K1; 3 message(s) | ✅ verified | `test/logs/2026-12-03/agent-ledger-topic.log` |
+| [0.0.11711903](https://hashscan.io/testnet/topic/0.0.11711903) | agent-8004 ledger | HCS books: one JSON line per earn, spend, fund, defi, bridge. Read live at /markets/ | admin key none; submit key ECDSA_SECP256K1; 4 message(s) | ✅ verified | `test/logs/2026-12-03/agent-ledger-topic.log` |
 
 ## Transactions
 
@@ -168,6 +169,9 @@ Last checked: **2026-12-05 06:32 UTC**. All entries agree with the chain.
 | [`0xf15e1635ade2861982627bc26102d89731c3b7ed6d32873a7551635c89567021`](https://hashscan.io/testnet/transaction/0xf15e1635ade2861982627bc26102d89731c3b7ed6d32873a7551635c89567021) | WHBAR.withdraw: 23.13363641 WHBAR back to HBAR (2026-12-05, first deployment wound down) | status 0x1, block 43951758, 0 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/first-deployment-redeemed.log` |
 | [`0x2c0963cb24b35703af3f508b84d5ac08d5526440c9f1e016a96184085946adb2`](https://hashscan.io/testnet/transaction/0x2c0963cb24b35703af3f508b84d5ac08d5526440c9f1e016a96184085946adb2) | First bridge, raise: 2.999998 old hbarPAI Hedera -> Base (2026-12-05, first deployment wound down) | status 0x1, block 43951777, 25 ETH 0x80040c… → 0xea9a95… | ✅ verified | `test/logs/2026-12-05/first-deployment-redeemed.log` |
 | [`0x92ec282546dcbcec9d9db2952714a2a658f61f8884b758703039ab9833882a82`](https://sepolia.basescan.org/tx/0x92ec282546dcbcec9d9db2952714a2a658f61f8884b758703039ab9833882a82) | First CreditWell.redeem: 3.00825 old basePAI -> 3.00825 USDC; the old well is left with 2 units (2026-12-05, first deployment wound down) | status 0x1, block 67651843, 0 ETH 0x80040c… → 0xa41aba… | ✅ verified | `test/logs/2026-12-05/first-deployment-redeemed.log` |
+| [`0.0.7314364@1796512381.933229383`](https://hashscan.io/testnet/transaction/1796512385.113089104) | agent-8004 funds the test buyer buyer-1 with 5 HBAR, which creates account 0.0.11753293 (2026-12-05); EVM 0x853ab4d3… | ETHEREUMTRANSACTION SUCCESS + CRYPTOCREATEACCOUNT SUCCESS; fee 1.04551060 HBAR | ✅ verified | `test/logs/2026-12-05/x402-first-settled-payment.log` |
+| [`0.0.7314364@1796512388.916633280`](https://hashscan.io/testnet/transaction/1796512395.612981102) | buyer-1's first transaction (0 HBAR to itself), which completes its account; EVM 0xc4a9df3e… | CRYPTOUPDATEACCOUNT SUCCESS + ETHEREUMTRANSACTION SUCCESS; fee 0.03612000 HBAR | ✅ verified | `test/logs/2026-12-05/x402-first-settled-payment.log` |
+| [`0.0.7162784@1796512434.424465565`](https://hashscan.io/testnet/transaction/1796512441.032733326) | First settled x402 payment: buyer-1 pays agent-8004 0.05 HBAR for /signal, settled by the Blocky402 facilitator (2026-12-05). A test, not revenue; ledger line 4 | CRYPTOTRANSFER SUCCESS; fee 0.00405218 HBAR | ✅ verified | `test/logs/2026-12-05/x402-first-settled-payment.log` |
 
 ## Contracts
 

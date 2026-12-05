@@ -11,6 +11,7 @@ chain's JSON-RPC (eth_getCode) for contracts. Status words:
   🆕 on chain   a 'planned' contract that now has code: change its status to 'deployed' and add the deploy tx
   ❌ mismatch   the chain disagrees, or the entry could not be read
 """
+import time
 import json, sys, time, urllib.request
 from pathlib import Path
 
@@ -58,7 +59,18 @@ def check_topic(e, net):
 
 
 def check_evm_tx(e, net):  # an EVM chain with no mirror node: the receipt, and from/to/value from the tx itself
-    r = rpc(net["rpc"], "eth_getTransactionReceipt", [e["id"]])
+    r = None
+    for wait in (0, 2, 5, 10):  # a public endpoint under load answers "no receipt" for a mined transaction: ask again
+        time.sleep(wait)
+        for url in [net["rpc"]] + net.get("rpcFallback", []):  # a second endpoint, if the network names one
+            try:
+                r = rpc(url, "eth_getTransactionReceipt", [e["id"]])
+            except Exception:  # noqa: BLE001  an endpoint that is down is the same as one with no answer
+                r = None
+            if r:
+                break
+        if r:
+            break
     t = rpc(net["rpc"], "eth_getTransactionByHash", [e["id"]])
     x = e["expect"]
     ok = bool(r) and r["status"] == "0x1" and all(str(t[k]).lower() == str(x[k]).lower() for k in ("from", "to") if k in x) \

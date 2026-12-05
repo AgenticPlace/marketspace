@@ -253,7 +253,7 @@
     "0.0.11597507",
     "0.0.11711689",
     "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-    "0x54165AdA93FA752cfec95F3f3bAE2676D3752A99"
+    "0x54165AdA93FA752cfec95F3f3bAE2676D3752A99", "0.0.11753293", "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507"
   ],
   "$builderAccounts": "The builder's own accounts. An earn line paid by one of them is shown as a test payment and left out of revenue, whatever the line says. Same list as agent/market.json builderAccounts.",
   "$contracts": "Every address here is recorded in testnet/proof.json (the bridge stack also in bridge/drawbridge/deployments/testnet.json, second deployment, 2026-12-05). An optional hederaToken (0.0.N) makes the row link to HashScan's token page."

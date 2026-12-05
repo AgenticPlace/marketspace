@@ -1,0 +1,21 @@
+x402: the first payment settled on Hedera testnet, 2026-12-05 23:14 UTC
+The agent's signer (from the vault), a buyer's signer (from the vault) and agent/src/server.ts ran on this machine only,
+with no public address. All three were stopped afterwards.
+
+1. Test buyer created: key buyer-1 sealed in the vault (keycreator.sh --agent), EVM 0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507
+2. Funded with 5 HBAR by agent-8004: 0.0.7314364@1796512381.933229383  (EVM 0x853ab4d3ca575a4680716b4be433d2098392ea457abab3c7c532e1bd84d7fc57) SUCCESS
+   Hedera account created: 0.0.11753293
+3. Account completed by its first transaction: 0.0.7314364@1796512388.916633280  (EVM 0xc4a9df3e9b5ce67cfb1faef239daa6e28e7a6044e159da17577a76aca4e21a8c) SUCCESS
+   mirror node: state complete, key ECDSA_SECP256K1, balance 4.96388 HBAR
+4. buyer-1 added to builderAccounts in agent/market.json and markets/config.json (its payments are tests, not revenue)
+5. GET http://127.0.0.1:8402/signal  -> HTTP 402, terms: hedera:testnet 5000000 tinybar to 0.0.11711769; eip155:84532 10000 USDC units
+6. buyer signer POST /x402/pay -> accepted hedera:testnet, asset 0.0.0, amount 5000000, payTo 0.0.11711769
+7. GET /signal with payment-signature -> HTTP 200
+   payment-response: success true, payer 0.0.11753293, transaction 0.0.7162784@1796512434.424465565, network hedera:testnet
+   body: source "hedera mirror node", usdPerHbar 0.049356
+8. Mirror node: CRYPTOTRANSFER SUCCESS at 1796512441.032733326; 0.0.11753293 -5000000, 0.0.11711769 +5000000 tinybar
+   (0.0.7162784 is the facilitator, which paid the network fee)
+9. Ledger topic 0.0.11711903, line 4 at 1796512441.939744550:
+   kind test, rail hedera, amount 5000000, counterparty 0.0.11753293, tx 0.0.7162784@1796512434.424465565, resource /signal
+
+Not done here: a payment from a third party (that would be revenue), the Base USDC rail, the agent buying from another agent.

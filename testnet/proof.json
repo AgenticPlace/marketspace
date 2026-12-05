@@ -17,7 +17,10 @@
   "sepolia": {
    "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
    "explorer": "https://sepolia.etherscan.io",
-   "chainId": 11155111
+   "chainId": 11155111,
+   "rpcFallback": [
+    "https://sepolia.gateway.tenderly.co"
+   ]
   },
   "unichain-sepolia": {
    "rpc": "https://sepolia.unichain.org",
@@ -52,6 +55,16 @@
     "keyType": "ED25519"
    },
    "evidence": "test/logs/2026-12-03/agent-funding.log"
+  },
+  {
+   "network": "hedera-testnet",
+   "id": "0.0.11753293",
+   "name": "buyer-1 (test buyer)",
+   "role": "Our own test buyer for x402 (EVM 0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507, key in the vault). Listed in agent/market.json builderAccounts: its payments are booked as test, never as revenue",
+   "expect": {
+    "keyType": "ECDSA_SECP256K1"
+   },
+   "evidence": "test/logs/2026-12-05/x402-first-settled-payment.log"
   }
  ],
  "topics": [
@@ -1327,6 +1340,27 @@
     "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
    },
    "evidence": "test/logs/2026-12-05/first-deployment-redeemed.log"
+  },
+  {
+   "network": "hedera-testnet",
+   "id": "0.0.7314364@1796512381.933229383",
+   "what": "agent-8004 funds the test buyer buyer-1 with 5 HBAR, which creates account 0.0.11753293 (2026-12-05); EVM 0x853ab4d3…",
+   "expect": "ETHEREUMTRANSACTION",
+   "evidence": "test/logs/2026-12-05/x402-first-settled-payment.log"
+  },
+  {
+   "network": "hedera-testnet",
+   "id": "0.0.7314364@1796512388.916633280",
+   "what": "buyer-1's first transaction (0 HBAR to itself), which completes its account; EVM 0xc4a9df3e…",
+   "expect": "ETHEREUMTRANSACTION",
+   "evidence": "test/logs/2026-12-05/x402-first-settled-payment.log"
+  },
+  {
+   "network": "hedera-testnet",
+   "id": "0.0.7162784@1796512434.424465565",
+   "what": "First settled x402 payment: buyer-1 pays agent-8004 0.05 HBAR for /signal, settled by the Blocky402 facilitator (2026-12-05). A test, not revenue; ledger line 4",
+   "expect": "CRYPTOTRANSFER",
+   "evidence": "test/logs/2026-12-05/x402-first-settled-payment.log"
   }
  ],
  "contracts": [
