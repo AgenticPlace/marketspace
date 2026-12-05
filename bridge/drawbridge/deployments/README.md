@@ -1,5 +1,7 @@
 # Bridge deployments: contracts mapped to source and transactions
 
+> **Which branch holds which code.** `main` is the production bridge: the contracts under `../src` are the next deployment and are **not** the ones at the addresses below. The source that is deployed and verified at these testnet addresses is kept on the branch [`testnet`](https://github.com/AgenticPlace/marketspace/tree/testnet/bridge/drawbridge/src). The differences are listed in [AUDIT.md](../AUDIT.md) section 4 and [CYPHERPUNK4096.md](../CYPHERPUNK4096.md).
+
 Testnet, second deployment, 2026-12-05. Machine-readable record: [testnet.json](testnet.json) (constructor arguments, salts, every configuration transaction).
 
 It replaces the first deployment of 2026-12-04, kept for the record in [README-v1.md](README-v1.md) and [testnet-v1.json](testnet-v1.json). What changed: the Tfee (the troll fee) is paid to the **Treasury**, where the first deployment paid RoyalT; the contracts are named **Drawbridge**, **PAI** and **hbarPAI** (they were DrawbridgeV2, PAIm and HPAI); the Treasury's redeem right can be passed on in two steps; and the comments in every contract were rewritten. The first deployment's contracts still exist on chain and are no longer used.

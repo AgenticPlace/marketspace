@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-import {ERC20} from "solmate/tokens/ERC20.sol";
+import {Token} from "./base/token.sol";
 
 /// @title PAI: the PAI token on an EVM chain. 1 PAI is 1 USDC held in the CreditWell.
 /// @notice An ERC-20 with 18 decimals and two minters, both fixed at deployment:
@@ -12,7 +12,7 @@ import {ERC20} from "solmate/tokens/ERC20.sol";
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§1 what it is, §2 contracts)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
-contract PAI is ERC20 {
+contract PAI is Token {
     /// @notice The CreditWell on this chain.
     address public immutable well;
     /// @notice The Drawbridge on this chain.
@@ -21,7 +21,7 @@ contract PAI is ERC20 {
     error NotMinter();
 
     constructor(address _well, address _drawbridge, string memory _name, string memory _symbol)
-        ERC20(_name, _symbol, 18)
+        Token(_name, _symbol, 18)
     {
         require(_well != address(0) && _drawbridge != address(0), "PAI/zero");
         well = _well;

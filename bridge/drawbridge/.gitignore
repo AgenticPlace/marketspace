@@ -3,3 +3,5 @@ out/
 cache/
 broadcast/
 node_modules/
+out-permanent/
+cache-permanent/

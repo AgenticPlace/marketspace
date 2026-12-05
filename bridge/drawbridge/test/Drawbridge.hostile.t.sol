@@ -8,7 +8,7 @@ pragma solidity 0.8.26;
 //   H14 a fee-unit mismatch (Hedera: tinybars in the EVM, weibars on the wire): too little reverts with nothing burned,
 //       too much comes back, and the bridge's own balance (ACK funds) is never spent on a user's crossing
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
-import {Origin} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
+import {Origin} from "../src/base/lz.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
 import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";

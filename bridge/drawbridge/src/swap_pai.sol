@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-import {ERC20} from "solmate/tokens/ERC20.sol";
-import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
+import {Coin, IERC20} from "./base/coin.sol";
 
 interface IWellSwap {
     function usdc() external view returns (address);
@@ -43,8 +42,6 @@ interface IWETH9 {
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§8 the page, swapPAI)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
 contract swapPAI {
-    using SafeTransferLib for ERC20;
-
     /// @notice PAI units (18 decimals) per USDC unit (6 decimals).
     uint256 public constant SCALE = 1e12;
     /// @notice The phi fee as a share of the gas fee: phi/10, 18 decimals.
@@ -52,8 +49,8 @@ contract swapPAI {
     /// @notice Gas added to the measured gas for the part of the transaction the call cannot measure itself.
     uint256 public constant FEE_OVERHEAD_GAS = 42_000;
     IWellSwap public immutable well;
-    ERC20 public immutable pai;
-    ERC20 public immutable usdc;
+    IERC20 public immutable pai;
+    IERC20 public immutable usdc;
     IV3SwapRouter public immutable router;
     address public immutable weth;
     /// @notice Where every phi fee goes.
@@ -70,8 +67,8 @@ contract swapPAI {
         require(_well != address(0) && _router != address(0) && _weth != address(0) && _treasury != address(0), "SWAP/zero");
         treasury = _treasury;
         well = IWellSwap(_well);
-        pai = ERC20(well.pai());
-        usdc = ERC20(well.usdc());
+        pai = IERC20(well.pai());
+        usdc = IERC20(well.usdc());
         require(address(usdc) != address(0), "SWAP/no-well-here");
         router = IV3SwapRouter(_router);
         weth = _weth;
@@ -95,8 +92,8 @@ contract swapPAI {
         uint256 gasFee = (g0 - gasleft() + FEE_OVERHEAD_GAS) * tx.gasprice;
         uint256 fee = gasFee * PHI_FEE_WAD / 1e18;
         require(budget >= fee, "SWAP/fee");
-        if (fee > 0) SafeTransferLib.safeTransferETH(treasury, fee);
-        if (budget > fee) SafeTransferLib.safeTransferETH(msg.sender, budget - fee);
+        if (fee > 0) Coin.send(treasury, fee);
+        if (budget > fee) Coin.send(msg.sender, budget - fee);
         emit PhiFee(msg.sender, gasFee, fee);
     }
 
@@ -131,9 +128,9 @@ contract swapPAI {
         require(tokenOut != address(usdc) && tokenOut != address(pai), "SWAP/path-end");
         require(!asEth || tokenOut == weth, "SWAP/not-weth");
 
-        pai.safeTransferFrom(msg.sender, address(this), paiIn);
+        Coin.transferFrom(address(pai), msg.sender, address(this), paiIn);
         uint256 usdcMid = well.redeem(paiIn, address(this));
-        usdc.safeApprove(address(router), usdcMid);
+        Coin.approve(address(usdc), address(router), usdcMid);
         amountOut = router.exactInput(
             IV3SwapRouter.ExactInputParams({path: path, recipient: asEth ? address(this) : to, amountIn: usdcMid, amountOutMinimum: minOut})
         );
@@ -141,7 +138,7 @@ contract swapPAI {
         require(usdc.allowance(address(this), address(router)) == 0, "SWAP/unspent"); // the router took all of it
         if (asEth) {
             IWETH9(weth).withdraw(amountOut);
-            SafeTransferLib.safeTransferETH(to, amountOut);
+            Coin.send(to, amountOut);
         }
         emit RedeemedAs(msg.sender, to, asEth ? address(0) : tokenOut, paiIn, usdcMid, amountOut);
         _phiFee(g0, msg.value);
@@ -174,16 +171,16 @@ contract swapPAI {
             feeBudget = msg.value - amountIn;
             IWETH9(weth).deposit{value: amountIn}();
         } else {
-            uint256 before = ERC20(tokenIn).balanceOf(address(this));
-            ERC20(tokenIn).safeTransferFrom(msg.sender, address(this), amountIn);
-            amountIn = ERC20(tokenIn).balanceOf(address(this)) - before; // spend only what arrived
+            uint256 before = IERC20(tokenIn).balanceOf(address(this));
+            Coin.transferFrom(tokenIn, msg.sender, address(this), amountIn);
+            amountIn = IERC20(tokenIn).balanceOf(address(this)) - before; // spend only what arrived
         }
-        ERC20(tokenIn).safeApprove(address(router), amountIn);
+        Coin.approve(tokenIn, address(router), amountIn);
         uint256 usdcMid = router.exactInput(
             IV3SwapRouter.ExactInputParams({path: path, recipient: address(this), amountIn: amountIn, amountOutMinimum: minPai / SCALE})
         );
-        require(ERC20(tokenIn).allowance(address(this), address(router)) == 0, "SWAP/unspent");
-        usdc.safeApprove(address(well), usdcMid);
+        require(IERC20(tokenIn).allowance(address(this), address(router)) == 0, "SWAP/unspent");
+        Coin.approve(address(usdc), address(well), usdcMid);
         paiOut = well.deposit(usdcMid, to);
         require(paiOut >= minPai, "SWAP/min-out");
         emit PaidWith(msg.sender, to, withEth ? address(0) : tokenIn, amountIn, usdcMid, paiOut);

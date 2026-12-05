@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-import {OApp, Origin, MessagingFee, MessagingReceipt} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
-import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
-import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {OAppOptionsType3} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OAppOptionsType3.sol";
-import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
+import {LzClient, Origin, EnforcedOptionParam} from "./base/lz.sol";
+import {Owned} from "./base/owned.sol";
+import {Coin} from "./base/coin.sol";
 
-/// @dev The PAI token on this chain: pai.sol, or hbar_pai.sol on Hedera.
 interface IPAI {
     function mint(address to, uint256 amt) external;
     function burn(address from, uint256 amt) external;
@@ -51,8 +48,7 @@ interface ITroll {
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§3 messages and state machine, §5 drawbridge DOWN/UP, §6 limits and roles)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
-contract Drawbridge is OApp, OAppOptionsType3 {
-    using OptionsBuilder for bytes;
+contract Drawbridge is LzClient, Owned {
 
     // Message kinds: the first word of every payload.
     uint8 constant MSG_TRANSIT = 1; // origin -> destination: mint this crossing
@@ -153,12 +149,91 @@ contract Drawbridge is OApp, OAppOptionsType3 {
     /// @param _owner     The first owner, and the endpoint delegate for this application.
     /// @param _laneDelay LANE_DELAY, in seconds.
     constructor(address _endpoint, address _pai, address _troll, address _owner, uint64 _laneDelay)
-        OApp(_endpoint, _owner)
-        Ownable(_owner)
+        LzClient(_endpoint)
+        Owned(_owner)
     {
+        require(_pai != address(0) && _troll != address(0), "DB/zero");
         pai = IPAI(_pai);
         troll = ITroll(_troll);
         LANE_DELAY = _laneDelay;
+    }
+
+    // ── powers the owner can give up ──────────────────────────────────────────────────────────────────────────────
+    // Each owner power that could harm the bridge can be given up on its own, for good. A power given up is gone
+    // for every later owner too. The brake (freezeLane, lowerLimits) is not a power in this list: it only ever
+    // stops or slows the bridge, and it stays.
+
+    /// @notice Add a lane: proposeLane(). A lane's peer can mint here, within the lane's limit.
+    uint256 public constant POWER_LANES = 1;
+    /// @notice Raise a lane's limits or shorten its window: setLimits() beyond what is already set, and applyLimits().
+    uint256 public constant POWER_LIMITS = 2;
+    /// @notice Change the LayerZero settings: the libraries and verifiers that decide which messages are real
+    ///         (proposeConfig(), applyConfig()).
+    uint256 public constant POWER_VERIFIERS = 4;
+    /// @notice Set the minimum delivery gas: setEnforcedOptions().
+    uint256 public constant POWER_OPTIONS = 8;
+    /// @notice Name or remove the guardian: setGuardian().
+    uint256 public constant POWER_GUARDIAN = 16;
+    uint256 constant ALL_POWERS = 31;
+
+    /// @notice The powers given up so far, as a sum of the POWER_ constants. Bits are only ever added.
+    uint256 public renounced;
+
+    event PowersRenounced(uint256 powers, uint256 renounced);
+
+    /// @notice Owner. Give up `powers` (a sum of POWER_ constants) for good. There is no way back.
+    /// @dev    After POWER_VERIFIERS is given up the LayerZero settings stay as they are at that moment, and a
+    ///         proposal still waiting never applies. Pin every lane's libraries and verifiers first: a lane left on
+    ///         LayerZero's defaults keeps following the defaults.
+    function renounce(uint256 powers) external onlyOwner {
+        require(powers != 0 && powers <= ALL_POWERS, "DB/powers");
+        renounced |= powers;
+        emit PowersRenounced(powers, renounced);
+    }
+
+    /// @dev True while the owner still holds `power`.
+    function _holds(uint256 power) internal view returns (bool) {
+        return renounced & power == 0;
+    }
+
+    /// @notice Owner. Give up ownership, and every power with it, for good. The guardian's brake stays.
+    function renounceOwnership() public override onlyOwner {
+        renounced = ALL_POWERS;
+        emit PowersRenounced(ALL_POWERS, ALL_POWERS);
+        super.renounceOwnership();
+    }
+
+    /// @notice Owner, while it holds POWER_OPTIONS. Set the minimum LayerZero options (delivery gas) for lanes and
+    ///         message kinds: 1 a crossing, 2 an answer (CONFIRM or BOUNCE), 4 a reclaim request.
+    function setEnforcedOptions(EnforcedOptionParam[] calldata params) external onlyOwner {
+        require(_holds(POWER_OPTIONS), "DB/renounced");
+        _setEnforcedOptions(params);
+    }
+
+    // ── LayerZero settings ─────────────────────────────────────────────────────────────────────────────────────
+    // This bridge has no LayerZero delegate, and never can: no call here names one. The libraries and verifiers are
+    // changed only by a call that the owner proposes, that then waits LANE_DELAY in public, and that anyone may
+    // then apply. So a verifier can be replaced (when a signature scheme has to be retired, for one) without moving
+    // any PAI, and never at once and never in secret.
+
+    /// @notice Owner, while it holds POWER_VERIFIERS. Propose a settings call to the endpoint for this bridge:
+    ///         setConfig, setSendLibrary or setReceiveLibrary, with this contract as the application. `call` is the
+    ///         whole call data. It may be applied LANE_DELAY later.
+    function proposeConfig(bytes calldata call) external onlyOwner returns (bytes32 id) {
+        require(_holds(POWER_VERIFIERS), "DB/renounced");
+        return _proposeConfig(call, LANE_DELAY);
+    }
+
+    /// @notice Owner or guardian. Drop a proposed settings call before it is applied.
+    function cancelConfig(bytes32 id) external {
+        require(msg.sender == owner || msg.sender == guardian, "DB/not-brake");
+        _cancelConfig(id);
+    }
+
+    /// @notice Anyone, once the delay has passed and while POWER_VERIFIERS is held: apply a proposed settings call.
+    function applyConfig(bytes calldata call) external {
+        require(_holds(POWER_VERIFIERS), "DB/renounced");
+        _applyConfig(call);
     }
 
     // ── lanes ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -166,6 +241,7 @@ contract Drawbridge is OApp, OAppOptionsType3 {
     /// @notice Owner. Propose `peer` as the Drawbridge on chain `eid`. Replaces an earlier proposal that is not yet
     ///         active, and restarts its delay. Reverts once the lane is active.
     function proposeLane(uint32 eid, bytes32 peer) external onlyOwner {
+        require(_holds(POWER_LANES), "DB/renounced");
         require(peer != bytes32(0), "DB/zero-peer");
         Lane storage l = lanes[eid];
         require(!l.active, "DB/lane-active");
@@ -188,7 +264,7 @@ contract Drawbridge is OApp, OAppOptionsType3 {
     /// @notice Owner or guardian. Freeze an active lane, for good. It then takes no new crossings and mints
     ///         nothing; a transit that arrives bounces, and answers for crossings in flight still settle.
     function freezeLane(uint32 eid) external {
-        require(msg.sender == owner() || msg.sender == guardian, "DB/not-brake");
+        require(msg.sender == owner || msg.sender == guardian, "DB/not-brake");
         require(lanes[eid].active, "DB/not-active");
         lanes[eid].frozen = true;
         emit LaneFrozen(eid);
@@ -196,6 +272,7 @@ contract Drawbridge is OApp, OAppOptionsType3 {
 
     /// @notice Owner. Name the guardian; the zero address means none.
     function setGuardian(address g) external onlyOwner {
+        require(_holds(POWER_GUARDIAN), "DB/renounced");
         guardian = g;
         emit GuardianSet(g);
     }
@@ -208,6 +285,7 @@ contract Drawbridge is OApp, OAppOptionsType3 {
         Lane storage l = lanes[eid];
         require(l.activatesAt != 0, "DB/no-lane");
         bool tighter = outLimit <= outLimits[eid].limit && inLimit <= inLimits[eid].limit && window >= outLimits[eid].window;
+        require(tighter || _holds(POWER_LIMITS), "DB/renounced");
         if (!l.active || tighter) {
             _applyLimits(eid, outLimit, inLimit, window);
         } else {
@@ -220,13 +298,14 @@ contract Drawbridge is OApp, OAppOptionsType3 {
     /// @notice Anyone, once the delay has passed: apply a lane's pending limits.
     function applyLimits(uint32 eid) external {
         PendingLimits memory p = pendingLimits[eid];
+        require(_holds(POWER_LIMITS), "DB/renounced"); // a raise queued before the power was given up never applies
         require(p.appliesAt != 0 && block.timestamp >= p.appliesAt, "DB/limits-delay");
         _applyLimits(eid, p.outLimit, p.inLimit, p.window);
     }
 
     /// @notice Owner or guardian. Lower a lane's limits now. Reverts if either would rise. Drops a pending change.
     function lowerLimits(uint32 eid, uint128 outLimit, uint128 inLimit) external {
-        require(msg.sender == owner() || msg.sender == guardian, "DB/not-brake");
+        require(msg.sender == owner || msg.sender == guardian, "DB/not-brake");
         require(outLimit <= outLimits[eid].limit && inLimit <= inLimits[eid].limit, "DB/not-lower");
         _applyLimits(eid, outLimit, inLimit, outLimits[eid].window);
     }
@@ -280,7 +359,7 @@ contract Drawbridge is OApp, OAppOptionsType3 {
 
     /// @notice The LayerZero fee, in this chain's coin, for one answer (CONFIRM or BOUNCE) to `eid`.
     function ackFee(uint32 eid) public view returns (uint256) {
-        return _lzFee(eid, abi.encode(MSG_CONFIRM, bytes32(0)), _defaultAckOptions());
+        return _lzFee(eid, abi.encode(MSG_CONFIRM, bytes32(0)), _ackOptions(eid));
     }
 
     /// @notice How many answers to `eid` this side's moat can pay now. Zero while the lane is not active.
@@ -315,25 +394,6 @@ contract Drawbridge is OApp, OAppOptionsType3 {
         return laneEids.length;
     }
 
-    /// @dev Disabled. A peer is set only by activateLane().
-    function setPeer(uint32, bytes32) public pure override {
-        revert("DB/use-lanes");
-    }
-
-    /// @notice Owner. Hand the bridge to `newOwner`, and make it the endpoint delegate in the same call.
-    /// @dev    The delegate can change this application's LayerZero verifier and library settings, so it must
-    ///         always be the owner and never a previous one.
-    function transferOwnership(address newOwner) public override onlyOwner {
-        endpoint.setDelegate(newOwner);
-        super.transferOwnership(newOwner);
-    }
-
-    /// @notice Owner. Give up ownership for good, and clear the endpoint delegate in the same call.
-    function renounceOwnership() public override onlyOwner {
-        endpoint.setDelegate(address(0));
-        super.renounceOwnership();
-    }
-
     // ── a crossing, from the originating chain ───────────────────────────────────────────────────────────────────
 
     /// @notice Start a crossing: burn `amt` of the caller's PAI here and send it to `to` on chain `dstEid`.
@@ -364,12 +424,12 @@ contract Drawbridge is OApp, OAppOptionsType3 {
         // the enforced minimum destination gas, plus the caller's extra
         bytes memory opts = combineOptions(dstEid, uint16(MSG_TRANSIT), options);
         uint256 lzFee = _lzFee(dstEid, payload, opts);
-        _lzSend(dstEid, payload, opts, MessagingFee(lzFee, 0), payable(address(this)));
+        _lzSend(dstEid, payload, opts, lzFee, address(this));
 
         // the toll is charged on this call's gas fee; 42,000 stands for the gas the call cannot measure itself
         uint256 callFee = (g0 - gasleft() + 42_000) * tx.gasprice;
         uint256 refund = troll.collect{value: msg.value - lzFee}(msg.sender, callFee);
-        if (refund > 0) SafeTransferLib.safeTransferETH(payable(msg.sender), refund);
+        if (refund > 0) Coin.send(msg.sender, refund);
 
         emit GateOpened(id, msg.sender, dstEid, to, amt);
     }
@@ -469,8 +529,8 @@ contract Drawbridge is OApp, OAppOptionsType3 {
         bytes memory opts = combineOptions(c.dstEid, uint16(MSG_RECLAIM), options);
         uint256 fee = _lzFee(c.dstEid, payload, opts);
         require(msg.value >= fee, "DB/reclaim-fee");
-        _lzSend(c.dstEid, payload, opts, MessagingFee(fee, 0), payable(msg.sender));
-        if (msg.value > fee) SafeTransferLib.safeTransferETH(payable(msg.sender), msg.value - fee);
+        _lzSend(c.dstEid, payload, opts, fee, msg.sender);
+        if (msg.value > fee) Coin.send(msg.sender, msg.value - fee);
         emit ReclaimRequested(id);
     }
 
@@ -478,32 +538,25 @@ contract Drawbridge is OApp, OAppOptionsType3 {
     ///      LayerZero then keeps the incoming message for a retry.
     function _ackBack(uint32 dstEid, uint8 kind, bytes32 id) internal {
         bytes memory payload = abi.encode(kind, id);
-        bytes memory options = _defaultAckOptions();
+        bytes memory options = _ackOptions(dstEid);
         uint256 fee = _lzFee(dstEid, payload, options);
         troll.fundAck(id, fee);
-        _lzSend(dstEid, payload, options, MessagingFee(fee, 0), payable(address(this)));
+        _lzSend(dstEid, payload, options, fee, address(this));
     }
 
-    /// @dev The LayerZero fee in this chain's coin for payload `p` to `eid` with options `o`.
-    function _lzFee(uint32 eid, bytes memory p, bytes memory o) internal view returns (uint256) {
-        return _quote(eid, p, o, false).nativeFee;
-    }
-
-    /// @notice Destination gas bought for each answer. Handling a CONFIRM or a BOUNCE must fit in it.
+    /// @notice Destination gas bought for an answer on a lane with no minimum set for answers (message kind 2).
+    ///         Handling a CONFIRM or a BOUNCE must fit in what is bought.
     uint128 public constant ACK_GAS = 150_000;
 
-    function _defaultAckOptions() internal pure returns (bytes memory) {
-        return OptionsBuilder.newOptions().addExecutorLzReceiveOption(ACK_GAS, 0);
+    /// @dev The options an answer to `eid` is sent with: the lane's minimum for answers, or ACK_GAS if none is set.
+    function _ackOptions(uint32 eid) internal view returns (bytes memory o) {
+        o = enforcedOptions[eid][MSG_CONFIRM];
+        if (o.length == 0) o = _gasOptions(ACK_GAS);
     }
 
-    /// @dev LayerZero's default requires msg.value to equal the fee exactly. Here the fee is paid from this
-    ///      contract's balance instead: raise() carries fee and toll together in msg.value, and an answer is sent
-    ///      with no msg.value, funded by the moat just before. raise() cannot spend the moat's coin: if msg.value
-    ///      is below the fee, `msg.value - lzFee` underflows and the call reverts.
-    function _payNative(uint256 _nativeFee) internal view override returns (uint256 nativeFee) {
-        if (address(this).balance < _nativeFee) revert NotEnoughNative(address(this).balance);
-        return _nativeFee;
-    }
+    // The LayerZero fee is paid from this contract's balance (LzClient._lzSend): raise() carries fee and toll together
+    // in msg.value, and an answer is sent with no msg.value, funded by the moat just before. raise() cannot spend
+    // coin that is not the caller's: if msg.value is below the fee, `msg.value - lzFee` underflows and the call reverts.
 
     /// @dev Receives the moat's payment for an answer, and refunds from LayerZero and the Troll.
     receive() external payable {}

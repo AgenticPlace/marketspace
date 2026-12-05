@@ -63,9 +63,11 @@ contract DrawbridgeLanesTest is TestHelperOz5 {
         vm.deal(alice, 10 ether);
     }
 
-    function test_setPeer_isClosed_useTheRegistry() public {
-        vm.expectRevert(bytes("DB/use-lanes"));
-        db[1].setPeer(2, _peer(2));
+    /// There is no setPeer: a peer is set only by activating a lane.
+    function test_setPeer_doesNotExist_useTheRegistry() public {
+        (bool ok,) = address(db[1]).call(abi.encodeWithSignature("setPeer(uint32,bytes32)", uint32(2), _peer(2)));
+        assertFalse(ok);
+        assertEq(db[1].peers(2), bytes32(0));
     }
 
     function test_lane_waitsForTheDelay_thenAnyoneActivates() public {
@@ -153,15 +155,21 @@ contract DrawbridgeLanesTest is TestHelperOz5 {
         assertEq(from, address(0));
     }
 
-    /// The endpoint delegate follows the owner, so renouncing really leaves no one able to change the LZ config.
-    function test_delegateFollowsOwner() public {
+    /// The bridge never has a LayerZero delegate, whoever owns it, and has no function that could name one.
+    function test_noDelegate_ever() public {
         IDelegates ep = IDelegates(endpoints[1]);
-        assertEq(ep.delegates(address(db[1])), address(this));
+        assertEq(ep.delegates(address(db[1])), address(0));
+        (bool ok,) = address(db[1]).call(abi.encodeWithSignature("setDelegate(address)", address(this)));
+        assertFalse(ok, "setDelegate exists");
         db[1].transferOwnership(alice);
-        assertEq(ep.delegates(address(db[1])), alice, "delegate moved with ownership");
+        assertEq(db[1].owner(), address(this), "an offer alone changes nothing");
+        vm.prank(alice);
+        db[1].acceptOwnership();
+        assertEq(db[1].owner(), alice);
+        assertEq(ep.delegates(address(db[1])), address(0));
         vm.prank(alice);
         db[1].renounceOwnership();
-        assertEq(ep.delegates(address(db[1])), address(0), "no delegate after renounce");
         assertEq(db[1].owner(), address(0));
+        assertEq(ep.delegates(address(db[1])), address(0));
     }
 }

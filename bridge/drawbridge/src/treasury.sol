@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-import {ERC20} from "solmate/tokens/ERC20.sol";
-import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
+import {Coin} from "./base/coin.sol";
 
 /// @title Treasury: holds the fees. Only the OVERLORD can redeem from it.
 /// @notice Two fees are paid in: 38.2% of every Tfee, the troll fee on a bridge crossing (troll.sol), and the phi
@@ -20,8 +19,6 @@ import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§4 fees, the toll and the moat)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
 contract Treasury {
-    using SafeTransferLib for ERC20;
-
     /// @notice The only address that can redeem, and the only one that can offer the right to another.
     address public overlord;
     /// @notice Who the OVERLORD has offered the right to. Zero address: no offer.
@@ -75,14 +72,14 @@ contract Treasury {
     function redeem(address payable to, uint256 amount) external onlyOverlord {
         require(to != address(0), "TREASURY/zero");
         redeemed += amount;
-        SafeTransferLib.safeTransferETH(to, amount);
+        Coin.send(to, amount);
         emit Redeemed(to, amount);
     }
 
     /// @notice Send `amount` of an ERC-20 held here to `to`. OVERLORD only.
     function redeemToken(address token, address to, uint256 amount) external onlyOverlord {
         require(to != address(0), "TREASURY/zero");
-        ERC20(token).safeTransfer(to, amount);
+        Coin.transfer(token, to, amount);
         emit RedeemedToken(token, to, amount);
     }
 }

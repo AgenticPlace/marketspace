@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
-import {ERC20} from "solmate/tokens/ERC20.sol";
+import {Coin, IERC20} from "./base/coin.sol";
 
 interface IPAI {
     function mint(address to, uint256 amt) external;
@@ -19,12 +18,10 @@ interface IPAI {
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§1 what it is, §2 contracts)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
 contract CreditWell {
-    using SafeTransferLib for ERC20;
-
     /// @notice PAI units per USDC unit.
     uint256 public constant SCALE = 1e12;
     /// @notice The USDC this well holds. Zero address: no well on this chain.
-    ERC20 public immutable usdc;
+    IERC20 public immutable usdc;
     /// @notice The PAI token this well mints and burns.
     IPAI public immutable pai;
 
@@ -33,7 +30,7 @@ contract CreditWell {
 
     constructor(address _usdc, address _pai) {
         require(_pai != address(0), "WELL/zero-pai");
-        usdc = ERC20(_usdc);
+        usdc = IERC20(_usdc);
         pai = IPAI(_pai);
     }
 
@@ -47,7 +44,7 @@ contract CreditWell {
     function deposit(uint256 usdcIn, address to) external hasWell returns (uint256 paiOut) {
         require(usdcIn > 0 && to != address(0), "WELL/bad-args");
         uint256 before = usdc.balanceOf(address(this));
-        usdc.safeTransferFrom(msg.sender, address(this), usdcIn);
+        Coin.transferFrom(address(usdc), msg.sender, address(this), usdcIn);
         require(usdc.balanceOf(address(this)) - before == usdcIn, "WELL/fee-on-transfer");
         paiOut = usdcIn * SCALE;
         pai.mint(to, paiOut);
@@ -60,7 +57,7 @@ contract CreditWell {
         require(paiIn > 0 && paiIn % SCALE == 0 && to != address(0), "WELL/bad-args");
         usdcOut = paiIn / SCALE;
         pai.burn(msg.sender, paiIn); // burn before paying out
-        usdc.safeTransfer(to, usdcOut);
+        Coin.transfer(address(usdc), to, usdcOut);
         emit Redeemed(msg.sender, to, paiIn, usdcOut);
     }
 }
