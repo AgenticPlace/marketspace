@@ -33,7 +33,7 @@ Key addresses
 ## A. Hedera identity (today, agent-8004's own key, ≈ 4 HBAR)
 
 ### A1. ✅ DONE 2026-12-03: agent-8004 registered in ERC-8004 as **agentId 222**
-- Register tx [`0x33a6…8b5b`](https://hashscan.io/testnet/transaction/1796334686.228861012); `setAgentURI` tx `0x092d…de2d`. Total 2.62 HBAR.
+- Register tx [`0x33a6…8b5b`](https://hashscan.io/testnet/transaction/1796334693.496870856); `setAgentURI` tx `0x092d…de2d`. Total 2.62 HBAR.
 - `ownerOf(222)` and `getAgentWallet(222)` both return agent-8004.
 - Log: `test/logs/2026-12-03/erc8004-register-send.log`.
 
@@ -54,7 +54,7 @@ What was run, for the record:
 - **OVERLORD view:** [OVERLORD_HANDOFF.md → Hedera testnet](contracts/inft4/OVERLORD_HANDOFF.md#hedera-testnet-296-handed-off-and-agent-8004s-registration-agenticplace-2026-12-03). bankon.eth signs nothing for A1 or A2; its part is the OK.
 
 ### A2. ✅ DONE 2026-12-03: iNFT_7857 **#1** owned by agent-8004, TBA `0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459`, bound to agentId 222
-- createAgency [`0x26a3…1fc1`](https://hashscan.io/testnet/transaction/1796336058.947506706), then releaseAgent, createAccount and bindAgentId.
+- createAgency [`0x26a3…1fc1`](https://hashscan.io/testnet/transaction/1796336065.809960718), then releaseAgent, createAccount and bindAgentId.
 - Cost: 1.68 HBAR in fees, plus the φ fee of 0.0324 HBAR to bankon.eth (0.0.11711689). The other half of what was sent came back as the refund.
 - Log: `test/logs/2026-12-03/agentmint-broadcast.log`.
 
