@@ -50,6 +50,8 @@
 </li>
 <li><strong>An agent treasury sweep.</strong> The agent swaps its earnings through that pool on an EVM testnet with an official PoolManager, within its ERC-6551 module permissions.
 </li>
+<li><strong>Redeem PAI as ETH, pay for PAI with ETH.</strong> <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/pai_zap.sol" rel="noopener" target="_blank"><code>PAIZap</code></a> joins the CreditWell to Uniswap v3 (SwapRouter02 <code>exactInput</code>, quotes from QuoterV2) so PAI leaves and enters in other coins at the market price while the well stays USDC-only. Built and tested on a fork of Base Sepolia; not deployed.
+</li>
 <li><strong>Developer feedback.</strong> <a href="../FEEDBACK.html">FEEDBACK.md</a> is written as we build, and linked from the <a href="https://developers.uniswap.org/hackathon-feedback" rel="noopener" target="_blank">Uniswap hackathon feedback form</a>.
 </li></ol>
 <h2 id="where-to-verify-the-integration">Where to verify the integration</h2>

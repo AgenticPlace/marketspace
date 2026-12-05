@@ -450,3 +450,8 @@ input.switch:checked::after{transform:translateX(18px);background:var(--acc-ink)
 .gasamt input:focus{outline:none;border-color:var(--acc)}
 .costbox dt.sub,.costbox dd.sub{font-size:.84rem;color:var(--mute);padding-left:1rem}
 .costbox dd.sub{padding-left:1rem}
+
+/* ---- ethPAI: Ethereum's own blue-violet ---- */
+:root{--c-eth:#4a5fc1}
+@media (prefers-color-scheme:dark){:root{--c-eth:#8a9bf0}}
+.tk-eth .pre{color:var(--c-eth)}.tk-eth .coin{--ring:var(--c-eth)}

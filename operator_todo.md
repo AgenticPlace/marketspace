@@ -163,6 +163,9 @@ ens/scripts/agentens.sh verify
    - one real sweep, `cd agent && node --import tsx src/tools/sweep.ts --execute`.
 - **Docs:** [bridge/DESIGN.md](bridge/DESIGN.md) · [bridge/SAUCERSWAP.md](bridge/SAUCERSWAP.md) · [docs/reference/HEDERA_DEPLOY.md](docs/reference/HEDERA_DEPLOY.md).
 
+## F1. PAIZap on Base Sepolia (one OK)
+- **OK needed:** deploy `PAIZap` through Create3d from agent-8004 (salt `agenticplace/drawbridge/paizap/v1`, lands at `0xe8422384d1942eDa70e89f2B92CD0461F7109483`), about 1,150,000 gas. Then one test: redeem 1 PAI as ETH and pay 0.0005 ETH for PAI, both into `testnet/proof.json`. The page turns the option on by itself when the code is there.
+
 ## F2. PAI on a live network (mainnet): how the peg starts
 
 **You do not need to put in 1 USDC to start it.** A new CreditWell holds 0 USDC and 0 PAI exist; that is already 1:1. The peg is two lines of code ([`credit_well.sol`](bridge/drawbridge/src/credit_well.sol)): `deposit` takes USDC and mints `usdcIn × 1e12` PAI; `redeem` burns PAI and pays `paiIn ÷ 1e12` USDC. Nothing else mints except the bridge, which burns the same amount on the other chain. The well has no owner, no fee and no pause. Shown step by step in `test/logs/2026-12-05/pai-peg-fork.log` and on the site's PAI page.

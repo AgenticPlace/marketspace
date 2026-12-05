@@ -80,6 +80,9 @@
 <tr><td>Redeem less than one millionth of a PAI</td><td colspan="3">refused (<code>WELL/bad-args</code>): USDC cannot hold it</td></tr>
 <tr><td>Ask the well or the token for an owner, a fee or a pause</td><td colspan="3">none exists</td></tr>
 </tbody></table></div>
+<h3>Redeeming into other coins, and paying with them</h3>
+<p>The well only ever pays USDC. To leave in another coin, a second contract, <b>PAIZap</b> (<a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/pai_zap.sol" target="_blank" rel="noopener">pai_zap.sol</a>), does two steps in one transaction: it redeems your PAI for USDC at 1:1, then sells that USDC on Uniswap for the coin you asked for. You receive 1 USDC of value per PAI at the market price, less the pool's fee (0.01% to 0.3%), which you pay. The other way round, it sells your ETH for USDC and deposits every USDC for 1 PAI. You set the least you accept; below that the whole transaction is undone. The well still holds only USDC, there is no price oracle, and the contract has no owner and holds nothing between transactions.</p>
+<p class="muted small"><b>Status: built and tested, not deployed.</b> 11 tests against the live Base Sepolia contracts on a fork, and the page's <i>Redeem as ETH</i> and <i>Pay with ETH</i> run end to end on a fork (<a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-05/pai-zap.log" target="_blank" rel="noopener">pai-zap.log</a>). On Base only for now.</p>
 <h3>What the peg does not cover</h3>
 <ul>
 <li><b>It is a peg to USDC, not to the dollar.</b> If USDC loses its own peg, PAI follows it. Circle can freeze USDC at any address, including the well.</li>
@@ -110,6 +113,7 @@
 <tr><td>PAI</td><td>everywhere</td><td>the unit: 1 PAI = 1 USDC</td></tr>
 <tr><td>basePAI</td><td>Base</td><td>ERC-20, 18 decimals; the only chain where PAI is made from USDC</td></tr>
 <tr><td>hbarPAI</td><td>Hedera</td><td>native Hedera token, 6 decimals; arrives only by bridge</td></tr>
+<tr><td>ethPAI</td><td>Ethereum</td><td>planned, not deployed: the BANKON PAI contract, started on USDC alone so 1 ethPAI = 1 USDC</td></tr>
 <tr><td>gPAI</td><td>0G</td><td>proposed, not active</td></tr>
 <tr><td>xPAI</td><td>between chains</td><td>PAI while it is crossing</td></tr>
 </tbody></table>

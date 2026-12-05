@@ -40,6 +40,11 @@ const SOURCES = {
     explorer: 'https://base-sepolia.blockscout.com', txPath: '/tx/', addrPath: '/address/', asset: 'basePAI',
     usdc: '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
     well: '0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d', // predicted (Create3d), agent/policy.json bridge._predicted
+    // PAIZap (bridge/drawbridge/src/pai_zap.sol): redeem PAI as ETH, or pay for PAI with ETH, through Uniswap v3.
+    // The address is Create3d's for agent-8004 and the salt "agenticplace/drawbridge/paizap/v1"; the page offers it
+    // only when code is there. Uniswap v3 on Base Sepolia, read on chain 2026-12-05 (router.factory() = quoter.factory()).
+    zap: '0xe8422384d1942eDa70e89f2B92CD0461F7109483',
+    quoter: '0xC5290058841028F1614F3A6F0F5816cAd0df5E27', weth: '0x4200000000000000000000000000000000000006', poolFees: [3000, 500, 100, 10000],
     draw: DRAW, endpoint: '0x6EDCE65403992e310A62460808c4b910D972f10f', toWire: 1n, logChunk: 200n,
     dests: [HEDERA, ZG],
   },
@@ -93,6 +98,9 @@ const ABI = parseAbi([
   'event GateClosed(bytes32 indexed id, uint256 inFlightAfter)',
   'event Slammed(bytes32 indexed id, address to, uint256 amt)',
   'error NotEnoughNative(uint256)',
+  'function redeemAs(uint256 paiIn, bytes path, uint256 minOut, address to, bool asEth, uint256 deadline) returns (uint256)',
+  'function payWith(bytes path, uint256 amountIn, uint256 minPai, address to, uint256 deadline) payable returns (uint256)',
+  'function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 ticksCrossed, uint256 gasEstimate)',
 ]);
 
 // ---------------------------------------------------------------- DOM helpers (same shape as hitl.js)
@@ -134,11 +142,12 @@ const priceStr = (k, p) => (k === 'hedera' ? `${num(p / 10n ** 10n)} tinybar` : 
 const usd = (x) => formatUnits(x, 6), pai = (x) => formatUnits(x, 18), nat = (x) => `${formatEther(x)} ${SRC.native}`; // wire units: 18 dp on both chains
 
 // ---------------------------------------------------------------- state
-const S = { msg: null, recv: { custom: false, to: null, note: '', err: '', warn: false }, footOpen: false, gas: { on: false, pick: 'few', custom: '' }, track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
+const S = { msg: null, recv: { custom: false, to: null, note: '', err: '', warn: false }, footOpen: false, gas: { on: false, pick: 'few', custom: '' }, zapLive: false, zq: { out: null, in: null }, track: null, swapQuote: null, hpaiToken: null, form: { xdest: '', xamt: '', xto: '', ramt: '', ras: '', pamt: '', sasset: '', samt: '', sto: '' }, me: null, provider: null, live: false, usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n, lanes: {}, paiAddr: null, quote: null, busy: false, mine: [], speed: (() => { try { return localStorage.getItem('drawbridge.speed') || 'standard'; } catch { return 'standard'; } })() };
 
 async function readChain() {
   const code = await pub.getCode({ address: SRC.draw }).catch(() => null);
   S.live = !!code && code !== '0x';
+  S.zapLive = SRC.zap ? await pub.getCode({ address: SRC.zap }).then((c) => !!c && c !== '0x').catch(() => false) : false;
   if (!S.live) return;
   for (const d of SRC.dests) { // viem returns several outputs as an array: [peer, activatesAt, active, frozen]
     const l = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'lanes', args: [d.eid] }).catch(() => null);
@@ -512,14 +521,75 @@ async function cross() {
   } catch (e) { log(explain(e), 'e'); }
   finally { S.busy = false; await refresh(); }
 }
+// ---------------------------------------------------------------- redeem as ETH, pay with ETH (PAIZap + Uniswap v3)
+// Redeeming is always 1 PAI = 1 USDC at the CreditWell. "As ETH" swaps that USDC on Uniswap in the same transaction, so
+// the redeemer gets the market price and pays the pool's fee (operator, 2026-12-05). The best of the fee tiers is used.
+const SLIP = 995n; // accept no less than 99.5 % of the quote; below it the transaction reverts and nothing moves
+const v3path = (a, fee, b) => `0x${a.slice(2)}${fee.toString(16).padStart(6, '0')}${b.slice(2)}`.toLowerCase();
+async function bestPool(tokenIn, tokenOut, amountIn) { // { out, fee } across the fee tiers, or null
+  const tries = await Promise.all(SRC.poolFees.map((fee) => pub.simulateContract({ address: SRC.quoter, abi: ABI, functionName: 'quoteExactInputSingle', args: [{ tokenIn, tokenOut, amountIn, fee, sqrtPriceLimitX96: 0n }] })
+    .then((r) => ({ out: r.result[0], fee })).catch(() => null)));
+  return tries.filter(Boolean).sort((a, b) => (b.out > a.out ? 1 : b.out < a.out ? -1 : 0))[0] || null;
+}
+const amtOf = (text, decimals) => { try { return /\d/.test(text || '') ? parseUnits(text.trim(), decimals) : 0n; } catch { return 0n; } };
+const feePct = (fee) => `${fee / 10000}%`;
+let zTimer;
+function zapQuote() { // refresh both hints under the redeem and pay forms
+  clearTimeout(zTimer);
+  zTimer = setTimeout(async () => {
+    keepForm();
+    const r = amtOf(S.form.ramt, 6), p = amtOf(S.form.pamt, 18);
+    S.zq.out = S.zapLive && S.form.ras === 'eth' && r > 0n ? await bestPool(SRC.usdc, SRC.weth, r).then((q) => q && { ...q, amt: r }) : null;
+    S.zq.in = S.zapLive && p > 0n ? await bestPool(SRC.weth, SRC.usdc, p).then((q) => q && { ...q, amt: p }) : null;
+    drawZapHints();
+  }, 350);
+}
+function drawZapHints() {
+  const a = $('rnote'), b = $('pnote'), asEth = S.form.ras === 'eth';
+  if ($('rgo')) $('rgo').textContent = asEth ? 'Redeem as ETH' : 'Redeem';
+  if (a) {
+    const q = S.zq.out;
+    a.replaceChildren(!asEth ? ' 1 PAI = 1 USDC from the CreditWell'
+      : q ? ` ≈ ${Number(formatEther(q.out)).toPrecision(5)} ETH for ${usd(q.amt)} PAI: 1 PAI = 1 USDC, then sold on Uniswap (pool fee ${feePct(q.fee)}, paid by you). At least ${Number(formatEther(q.out * SLIP / 1000n)).toPrecision(5)} ETH or nothing moves.`
+        : ' 1 PAI = 1 USDC, then sold for ETH on Uniswap at the market price. You pay the pool fee. Enter an amount to see it.');
+  }
+  if (b) {
+    const q = S.zq.in;
+    b.replaceChildren(q ? ` ≈ ${usd(q.out)} PAI for ${formatEther(q.amt)} ETH: sold for USDC on Uniswap (pool fee ${feePct(q.fee)}, paid by you), then 1 USDC = 1 PAI. At least ${usd(q.out * SLIP / 1000n)} PAI or nothing moves.`
+      : ' ETH is sold for USDC on Uniswap, and each USDC makes 1 PAI. Enter an amount to see it.');
+  }
+}
 async function redeem() {
   keepForm();
   if (S.busy || !(await ensureChain())) return;
-  const amt = parseUnits((S.form.ramt || '0').trim(), 6);
+  const amt = amtOf(S.form.ramt, 6);
   if (amt <= 0n) return log('enter an amount to redeem', 'e');
+  if (amt * SCALE > S.paiBal) return log(`you hold ${pai(S.paiBal)}, less than that`, 'e');
+  const asEth = S.form.ras === 'eth' && S.zapLive;
   S.busy = true; render();
-  await send(`redeem ${usd(amt)} PAI → USDC`, SRC.well, 'redeem', [amt * SCALE, S.me]);
-  S.busy = false; refresh();
+  try {
+    if (!asEth) { await send(`redeem ${usd(amt)} PAI → USDC`, SRC.well, 'redeem', [amt * SCALE, S.me]); return; }
+    const q = await bestPool(SRC.usdc, SRC.weth, amt);
+    if (!q) return log('no Uniswap pool answered for USDC → ETH; redeem to USDC instead', 'e');
+    const allowed = await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: 'allowance', args: [S.me, SRC.zap] });
+    if (allowed < amt * SCALE && !(await send(`1/2 approve ${usd(amt)} PAI to PAIZap`, S.paiAddr, 'approve', [SRC.zap, amt * SCALE]))) return;
+    const min = q.out * SLIP / 1000n, deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
+    await send(`redeem ${usd(amt)} PAI → ≈ ${Number(formatEther(q.out)).toPrecision(5)} ETH (at least ${Number(formatEther(min)).toPrecision(5)})`, SRC.zap, 'redeemAs', [amt * SCALE, v3path(SRC.usdc, q.fee, SRC.weth), min, S.me, true, deadline]);
+  } finally { S.busy = false; refresh(); }
+}
+async function payWithEth() {
+  keepForm();
+  if (S.busy || !S.zapLive || !(await ensureChain())) return;
+  const amt = amtOf(S.form.pamt, 18);
+  if (amt <= 0n) return log('enter how much ETH to pay with', 'e');
+  if (amt >= S.eth) return log(`you hold ${formatEther(S.eth)} ETH; leave some for gas`, 'e');
+  S.busy = true; render();
+  try {
+    const q = await bestPool(SRC.weth, SRC.usdc, amt);
+    if (!q || q.out === 0n) return log('that much ETH buys less than one millionth of a USDC', 'e');
+    const min = q.out * SLIP / 1000n, deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
+    await send(`pay ${formatEther(amt)} ETH → ≈ ${usd(q.out)} PAI (at least ${usd(min)})`, SRC.zap, 'payWith', [v3path(SRC.weth, q.fee, SRC.usdc), amt, min * SCALE, S.me, deadline], amt);
+  } finally { S.busy = false; refresh(); }
 }
 // ---------------------------------------------------------------- send on the same chain (client asset transfer)
 // Base: PAI (18 dp) or USDC (6 dp). Hedera: hbarPAI through its HTS token's ERC-20 facade (6 dp); the recipient must have
@@ -869,7 +939,7 @@ function drawSwap() {
 // ---------------------------------------------------------------- rendering
 function keepForm() { for (const k of Object.keys(S.form)) { const n = $(k); if (n) S.form[k] = n.value; } }
 function restoreForm() { for (const [k, v] of Object.entries(S.form)) { const n = $(k); if (n && v) n.value = v; } }
-function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawConn(); drawRecvNote(); drawGas(); drawMsg(); drawSwapFoot(); drawTrack(); }
+function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawZapHints(); drawConn(); drawRecvNote(); drawGas(); drawMsg(); drawSwapFoot(); drawTrack(); }
 function switchSource(key, walletDone = false) {
   if (!SOURCES[key] || SRC.key === key) return;
   keepForm(); SRC = SOURCES[key]; pub = pubs[key];
@@ -901,9 +971,15 @@ function draw() {
       SRC.usdc ? [el('dt', {}, 'USDC'), el('dd', {}, usd(S.usdcBal))] : null,
       el('dt', {}, SRC.asset), el('dd', {}, pai(S.paiBal), hed && S.hpaiToken ? el('span', { class: 'muted' }, ' (HTS token ', link(`/token/${S.hpaiToken}`, short(S.hpaiToken)), ')') : null),
       el('dt', {}, `${SRC.native} (fees)`), el('dd', {}, formatEther(S.eth))),
-    SRC.well ? [el('h3', {}, 'PAI → USDC'),
-      el('div', { class: 'form' }, el('label', {}, 'Amount ', el('input', { id: 'ramt', inputmode: 'decimal', placeholder: '1.00', size: 10 })),
-        el('button', { disabled: S.busy || S.paiBal === 0n, on: { click: redeem } }, 'Redeem'), el('span', { class: 'muted' }, ' 1 PAI = 1 USDC from the CreditWell'))] : null,
+    ...(SRC.well ? [el('h3', {}, 'Redeem PAI'),
+      el('div', { class: 'form' }, el('label', {}, 'Amount ', el('input', { id: 'ramt', inputmode: 'decimal', placeholder: '1.00', size: 10, on: { input: (e) => { numbersOnly(e.target); zapQuote(); } } })),
+        el('label', {}, 'Receive ', el('select', { id: 'ras', on: { change: () => { keepForm(); drawZapHints(); zapQuote(); } } },
+          el('option', { value: 'usdc' }, 'USDC'), el('option', { value: 'eth', disabled: !S.zapLive }, S.zapLive ? 'ETH (through Uniswap)' : 'ETH (not deployed yet)'))),
+        el('button', { id: 'rgo', disabled: S.busy || S.paiBal === 0n, on: { click: redeem } }, 'Redeem'), el('span', { id: 'rnote', class: 'muted' }, ' 1 PAI = 1 USDC from the CreditWell')),
+      el('h3', {}, 'Pay with ETH'),
+      S.zapLive ? el('div', { class: 'form' }, el('label', {}, 'ETH ', el('input', { id: 'pamt', inputmode: 'decimal', placeholder: '0.001', size: 10, on: { input: (e) => { numbersOnly(e.target); zapQuote(); } } })),
+        el('button', { disabled: S.busy, on: { click: payWithEth } }, 'Get PAI'), el('span', { id: 'pnote', class: 'muted' }, ''))
+        : el('p', { class: 'muted' }, 'Paying for PAI with ETH through Uniswap is built and tested, and not deployed yet. Until then, deposit USDC on the Bridge card.')] : []),
     el('h3', {}, `Send on ${SRC.name}`),
     sendAssets().length ? el('div', { class: 'form' },
       el('label', {}, 'Asset ', el('select', { id: 'sasset' }, sendAssets().map((a) => el('option', { value: a.key }, `${a.label} (${formatUnits(a.bal, a.decimals)})`)))),
