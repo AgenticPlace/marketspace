@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAI: the 1:1 USDC unit of AgenticPlace · contracts and source</title>
+<link rel="stylesheet" href="ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="PAI is a unit pinned 1:1 to USDC, made on Base and bridged to Hedera. Contract addresses, verified source, GitHub code and live backing figures. Testnet.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/pai.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PAI: the 1:1 USDC unit of AgenticPlace · contracts and source">
+<meta property="og:description" content="PAI is a unit pinned 1:1 to USDC, made on Base and bridged to Hedera. Contract addresses, verified source, GitHub code and live backing figures. Testnet.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/pai.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PAI: the 1:1 USDC unit of AgenticPlace · contracts and source">
+<meta name="twitter:description" content="PAI is a unit pinned 1:1 to USDC, made on Base and bridged to Hedera. Contract addresses, verified source, GitHub code and live backing figures. Testnet.">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"PAI: the 1:1 USDC unit of AgenticPlace · contracts and source","item":"https://agenticplace.pythai.net/marketspace/pai.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="ap-shell.js" data-root="" data-page="pai"></script>
+<header class="top"><div class="wrap">
+  <h1>PAI</h1>
+  <p class="sub">PAI is a unit of account pinned to the US dollar through USDC: <b>1 PAI = 1 USDC</b>. It is made only against USDC on Base and moves between chains over the Drawbridge. This page links to everything about it: the contracts, their addresses, the source code, the proofs and the documents.</p>
+  <p><a class="cta" href="drawbridge/index.html">Open the bridge</a><a class="cta alt" href="#contracts">Contract addresses</a><a class="cta alt" href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src" target="_blank" rel="noopener">Source on GitHub</a></p>
+</div></header>
+<main class="wrap">
+
+<section class="card wide" id="status"><h2>Is it deployed?</h2>
+<p><b>Yes, on two testnets, since 2026-12-04:</b> Base Sepolia and Hedera testnet. The contracts are verified against their source on the explorers and on Sourcify. <b>It is not on any mainnet</b>, so PAI today is test money with no value. A third lane, to 0G (gPAI), is proposed and not active.</p>
+<div class="kpis six" id="live" aria-label="Live figures" aria-live="polite">
+  <div><b id="k-base">…</b><span>basePAI in existence (Base Sepolia)</span></div>
+  <div><b id="k-hbar">…</b><span>hbarPAI in existence (Hedera testnet)</span></div>
+  <div><b id="k-usdc">…</b><span>USDC held by the CreditWell</span></div>
+  <div><b id="k-back">…</b><span id="k-back-l">backing check</span></div>
+</div>
+<p class="muted small" id="live-note">These four figures are read from the chains when you open the page. PAI that is mid-crossing is burned on one side and not yet minted on the other, so for a few minutes the USDC can exceed the PAI you can see.</p>
+</section>
+
+<section class="card wide" id="contracts"><h2>Contracts and addresses</h2>
+<div style="overflow-x:auto"><table class="data">
+<thead><tr><th>Chain</th><th>Contract</th><th>Address</th><th>Source</th><th>Proof</th></tr></thead>
+<tbody>
+<tr><td>Base Sepolia</td><td><b>basePAI</b><div class="muted small">The PAI token on Base (contract <code>PAIm</code>, on-chain symbol PAI, 18 decimals)</div></td><td><a href="https://base-sepolia.blockscout.com/address/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3?tab=contract" target="_blank" rel="noopener"><code class="addr">0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3</code></a></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/pai_multichain.sol#L12" target="_blank" rel="noopener">pai_multichain.sol</a></td><td><a href="https://base-sepolia.blockscout.com/address/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3?tab=contract" target="_blank" rel="noopener">explorer</a> · <a href="https://repo.sourcify.dev/84532/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">Sourcify</a> · <a href="https://base-sepolia.blockscout.com/tx/0x85d23eb06e48e551836ba939722ece0fdcb04c993911be238b0630bad25af1f4" target="_blank" rel="noopener">deploy tx</a></td></tr>
+<tr><td>Base Sepolia</td><td><b>CreditWell</b><div class="muted small">Where PAI is made and redeemed: 1 USDC in, 1 PAI out, and back</div></td><td><a href="https://base-sepolia.blockscout.com/address/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d?tab=contract" target="_blank" rel="noopener"><code class="addr">0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d</code></a></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/credit_well.sol#L23" target="_blank" rel="noopener">credit_well.sol</a></td><td><a href="https://base-sepolia.blockscout.com/address/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d?tab=contract" target="_blank" rel="noopener">explorer</a> · <a href="https://repo.sourcify.dev/84532/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d" target="_blank" rel="noopener">Sourcify</a> · <a href="https://base-sepolia.blockscout.com/tx/0x39ca1322254d2671a8f49cac912abadec05f9611e7a1123580fd84c8eb9ef196" target="_blank" rel="noopener">deploy tx</a></td></tr>
+<tr><td>Base Sepolia</td><td><b>DrawbridgeV2</b><div class="muted small">The bridge: burns PAI here, mints it on the other chain</div></td><td><a href="https://base-sepolia.blockscout.com/address/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39?tab=contract" target="_blank" rel="noopener"><code class="addr">0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39</code></a></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol#L29" target="_blank" rel="noopener">drawbridge.sol</a></td><td><a href="https://base-sepolia.blockscout.com/address/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39?tab=contract" target="_blank" rel="noopener">explorer</a> · <a href="https://repo.sourcify.dev/84532/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">Sourcify</a> · <a href="https://base-sepolia.blockscout.com/tx/0xba759f431053c813b6304b31c6eb60716bba674ea7fc4d52ade6ecb573e46692" target="_blank" rel="noopener">deploy tx</a></td></tr>
+<tr><td>Base Sepolia</td><td><b>USDC</b><div class="muted small">Circle's test USDC, the money behind PAI (not our contract)</div></td><td><a href="https://base-sepolia.blockscout.com/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e" target="_blank" rel="noopener"><code class="addr">0x036CbD53842c5426634e7929541eC2318f3dCF7e</code></a></td><td><span class="muted">not ours</span></td><td><a href="https://base-sepolia.blockscout.com/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e" target="_blank" rel="noopener">explorer</a></td></tr>
+<tr><td>Hedera testnet</td><td><b>hbarPAI</b><div class="muted small">The PAI token on Hedera: a native Hedera token (HTS), id <code>0.0.11725983</code>, on-chain symbol hPAI, 6 decimals</div></td><td><a href="https://hashscan.io/testnet/token/0.0.11725983" target="_blank" rel="noopener"><code class="addr">0x0000000000000000000000000000000000b2eC9F</code></a></td><td>created by <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/hpai_hedera.sol#L72" target="_blank" rel="noopener">hpai_hedera.sol</a></td><td><a href="https://hashscan.io/testnet/token/0.0.11725983" target="_blank" rel="noopener">explorer</a> · <a href="https://hashscan.io/testnet/transaction/0xbbd1fc77eeaf8543197359090dd2015517f544adf5cfa0a4f8a6103809d31b9a" target="_blank" rel="noopener">deploy tx</a></td></tr>
+<tr><td>Hedera testnet</td><td><b>HPAI adapter</b><div class="muted small">The contract that creates hbarPAI and mints and burns it for the bridge; the token's treasury</div></td><td><a href="https://hashscan.io/testnet/contract/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener"><code class="addr">0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3</code></a></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/hpai_hedera.sol#L25" target="_blank" rel="noopener">hpai_hedera.sol</a></td><td><a href="https://hashscan.io/testnet/contract/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">explorer</a> · <a href="https://repo.sourcify.dev/296/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" target="_blank" rel="noopener">Sourcify</a> · <a href="https://hashscan.io/testnet/transaction/0x5b63d691128e820cbb068da5112a748a2601adae8aba9cba288c8843b44ad6df" target="_blank" rel="noopener">deploy tx</a></td></tr>
+<tr><td>Hedera testnet</td><td><b>DrawbridgeV2</b><div class="muted small">The bridge on the Hedera side (same address as on Base)</div></td><td><a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener"><code class="addr">0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39</code></a></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol#L29" target="_blank" rel="noopener">drawbridge.sol</a></td><td><a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">explorer</a> · <a href="https://repo.sourcify.dev/296/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" target="_blank" rel="noopener">Sourcify</a> · <a href="https://hashscan.io/testnet/transaction/0x6c37ea27f89d6613b1ade49f27596d6454c2e40538b3c68dc564fdc180604732" target="_blank" rel="noopener">deploy tx</a></td></tr>
+</tbody></table></div>
+<p class="muted small">Our contracts have the same address on both chains because they are deployed through one deterministic factory (Create3d, <code class="addr">0xa5A2581d564248801cc5e06DbB764c99c170320A</code>). Compiler: solc 0.8.26, via_ir, optimizer 200 runs. Chain ids: Base Sepolia 84532, Hedera testnet 296. The full record, with every configuration transaction, is in <a href="docs/bridge/drawbridge/deployments/README.html">Deployments</a> and <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json" target="_blank" rel="noopener">testnet.json</a>.</p>
+</section>
+
+<div class="grid">
+<section class="card" id="names"><h2>The names</h2>
+<table class="data"><thead><tr><th>Name</th><th>Where</th><th>What it is</th></tr></thead><tbody>
+<tr><td>PAI</td><td>everywhere</td><td>the unit: 1 PAI = 1 USDC</td></tr>
+<tr><td>basePAI</td><td>Base</td><td>ERC-20, 18 decimals; the only chain where PAI is made from USDC</td></tr>
+<tr><td>hbarPAI</td><td>Hedera</td><td>native Hedera token, 6 decimals; arrives only by bridge</td></tr>
+<tr><td>gPAI</td><td>0G</td><td>proposed, not active</td></tr>
+<tr><td>xPAI</td><td>between chains</td><td>PAI while it is crossing</td></tr>
+</tbody></table>
+<p class="muted small">On the explorers the Base token's symbol is <code>PAI</code> (name "PYTHAI PAI") and the Hedera token's is <code>hPAI</code>. The naming is set out in <a href="docs/bridge/DESIGN.html">Bridge design</a>.</p>
+</section>
+
+<section class="card" id="rules"><h2>The rules, as the code enforces them</h2>
+<ul>
+<li><b>Made two ways only:</b> by depositing USDC in the CreditWell on Base, or by a burn on the other side of the bridge. The token has no owner and no setter; its two minters are fixed when it is deployed (<a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/pai_multichain.sol#L12" target="_blank" rel="noopener">PAIm</a>).</li>
+<li><b>Redeemable 1:1:</b> the CreditWell gives 1 USDC for each PAI, with no fee, no owner and no pause (<a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/credit_well.sol#L23" target="_blank" rel="noopener">CreditWell</a>).</li>
+<li><b>Backed in full:</b> the USDC in the CreditWell equals all PAI on every chain plus PAI in flight. The tests hold this through every crossing and bounce.</li>
+<li><b>Bridged by burn and mint:</b> nothing is pooled or wrapped, and a crossing closes only when the far side confirms (<a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol#L29" target="_blank" rel="noopener">DrawbridgeV2</a>).</li>
+<li><b>Limited:</b> each lane has a daily limit (1,000 PAI each way on testnet) that a guardian can lower or freeze but not raise.</li>
+</ul>
+</section>
+
+<section class="card" id="use"><h2>Get it, move it, redeem it</h2>
+<ul>
+<li><a href="drawbridge/index.html">Bridge</a>: deposit test USDC on Base, cross to Hedera, cross back.</li>
+<li>Redeem basePAI for USDC: on the bridge page under <i>Your balances and recent crossings</i>.</li>
+<li><a href="drawbridge/faq.html">How it works</a> · <a href="diagnostics/index.html">Live bridge status</a>.</li>
+<li>On Hedera, hbarPAI can be swapped for HBAR: <a href="docs/bridge/SAUCERSWAP.html">SaucerSwap</a>.</li>
+<li>Test USDC comes from <a href="https://faucet.circle.com/" target="_blank" rel="noopener">the Circle faucet</a> (Base Sepolia).</li>
+</ul>
+</section>
+
+<section class="card" id="control"><h2>Who controls it</h2>
+<ul>
+<li><b>The tokens and the CreditWell:</b> nobody. They have no owner.</li>
+<li><b>The bridge on Base:</b> a governed account with a 24-hour timelock, being handed to bankon.eth. <b>On Hedera:</b> bankon.eth.</li>
+<li><b>The brake:</b> the guardian (bankon.eth) can freeze a lane or lower its limits at once.</li>
+<li>Details and live state: <a href="overlord/index.html">OVERLORD</a> · <a href="docs/bloxchain/DESIGN.html">The governed account</a>.</li>
+</ul>
+</section>
+</div>
+
+<section class="card wide" id="read"><h2>Everything written about PAI</h2>
+<div class="grid">
+<div><h3>Design</h3><ul>
+<li><a href="docs/bridge/DESIGN.html">Bridge design</a>: why PAI exists, the decisions, the names</li>
+<li><a href="drawbridge/technical.html">DRAWBRIDGE technical reference</a>: contracts, messages, fees, roles</li>
+<li><a href="docs/bridge/drawbridge/docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a>: the origin design note</li>
+<li><a href="docs/docs/project/ARCHITECTURE.html">Architecture</a>: where PAI sits in the whole project</li>
+</ul></div>
+<div><h3>Proof</h3><ul>
+<li><a href="docs/bridge/drawbridge/deployments/README.html">Deployments</a>: every contract, transaction and the first live crossings</li>
+<li><a href="docs/docs/status/TESTNET_PROOF.html">Proof of testnet</a>: every claim checked live against the chains</li>
+<li><a href="docs/bridge/drawbridge/FINDINGS.html">Findings and fixes</a>: what testing and attacks found</li>
+<li><a href="docs/docs/status/TPS.html">The bridge under load</a> · <a href="docs/test/README.html">Tests and logs</a></li>
+</ul></div>
+<div><h3>Source code</h3><ul>
+<li><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/pai_multichain.sol" target="_blank" rel="noopener">pai_multichain.sol</a>: the PAI token</li>
+<li><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/credit_well.sol" target="_blank" rel="noopener">credit_well.sol</a>: USDC in, PAI out</li>
+<li><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/hpai_hedera.sol" target="_blank" rel="noopener">hpai_hedera.sol</a>: hbarPAI on Hedera</li>
+<li><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol" target="_blank" rel="noopener">drawbridge.sol</a> · <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/troll.sol" target="_blank" rel="noopener">troll.sol</a> · <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/royalt.sol" target="_blank" rel="noopener">royalt.sol</a></li>
+<li><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/test" target="_blank" rel="noopener">tests</a> · <a href="https://github.com/AgenticPlace/marketspace" target="_blank" rel="noopener">the whole repository</a></li>
+</ul></div>
+</div>
+</section>
+
+<p class="muted small">Testnet only. PAI here is test money. The contracts have been tested and attacked in-house (see Findings); they have not had an outside audit.</p>
+</main>
+<script src="ap-login.js"></script>
+<script src="pai.js"></script>
+</body>
+</html>

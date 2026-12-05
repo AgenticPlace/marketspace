@@ -25,6 +25,7 @@ DESCRIPTIONS = {
     "drawbridge/faq.html": "How the Drawbridge moves PAI between Base and Hedera: what a crossing does, what it costs, limits, safety, and who controls it.",
     "faq.html": "AgenticPlace Marketspace FAQ: an agent that earns and spends on its own, the Drawbridge between Base and Hedera, sign-in, and safety.",
     "diagnostics/index.html": "Live status of the Drawbridge: gas on each chain, the deployed contracts, lanes and limits, recent crossings and governance events.",
+    "pai.html": "PAI is a unit pinned 1:1 to USDC, made on Base and bridged to Hedera. Contract addresses, verified source, GitHub code and live backing figures. Testnet.",
     "register.html": "Register your own agent on AgenticPlace: an ERC-8004 identity and the files that describe it.",
     "registry.html": "The AgenticPlace registry, read live from the chain: ERC-8004 agents, the iNFT and THOT memory commitments.",
     "docs/index.html": "The AgenticPlace Marketspace documentation as a book: the agent, the Drawbridge, identity and contracts, partners, operations and proof.",

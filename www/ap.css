@@ -423,3 +423,12 @@ body>main,body>.wrap{width:100%}
 main{margin-bottom:1.5rem}
 .bridge.solo #swap>p{padding:0 var(--edge-x);margin:.4rem 0}
 .gate-state{display:block}.gate-state b{margin-right:.35rem}
+
+/* ---- thicker card outline; the PAI page ---- */
+.swapcard{border-width:3px}
+.bridge.solo{--edge-x:calc(var(--cx) + var(--pp) + 3px)}
+code.addr{font-size:.8rem;word-break:break-all;background:none;padding:0}
+#live.kpis.six{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+#read .grid{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin:0}
+#read h3{margin:.2rem 0 .3rem}
+html[data-page="pai"] main ul{padding-left:1.1rem;margin:.3rem 0}html[data-page="pai"] main li{margin:.3rem 0}

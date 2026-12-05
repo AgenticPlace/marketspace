@@ -8,6 +8,7 @@
   var me = document.currentScript, root = me.getAttribute('data-root') || '', page = me.getAttribute('data-page') || '';
   var MAIN = [
     ['bridge', 'drawbridge/index.html', 'Bridge'],
+    ['pai', 'pai.html', 'PAI'],
     ['agents', 'registry.html', 'Agents'],
     ['register', 'register.html', 'Register'],
     ['docs', 'docs/index.html', 'Docs'],
@@ -36,6 +37,7 @@
   var isBridge = /^bridge/.test(page);
   var BRIDGE = [
     ['bridge', 'drawbridge/index.html', 'Bridge'],
+    ['pai', 'pai.html', 'PAI'],
     ['bridge-faq', 'drawbridge/faq.html', 'How it works'],
     ['bridge-tech', 'drawbridge/technical.html', 'Technical'],
     ['diagnostics', 'diagnostics/index.html', 'Status']

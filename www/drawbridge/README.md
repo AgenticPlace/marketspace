@@ -18,6 +18,8 @@ Outside the site it only talks to public endpoints: the chains' RPCs, the Hedera
 
 Full reference: [technical.html](technical.html) (source: [bridge/drawbridge/TECHNICAL.md](../../bridge/drawbridge/TECHNICAL.md)).
 
+`www/pai.html` (with `www/pai.js`) is the PAI page: deployment status, contract addresses, source links and live backing figures.
+
 ## Search and sharing
 
 `docs/review/seo.py` (run by `docs/review/build.py`) writes one block into the `<head>` of every page in `www/`: description, canonical address, robots, the icons, Open Graph and X/Twitter card tags, and JSON-LD (WebApplication on this page, FAQPage on the FAQs, breadcrumbs elsewhere). It also writes `www/sitemap.xml`, `www/robots.txt` and `www/site.webmanifest`. The addresses are absolute and assume the site is served at `https://agenticplace.pythai.net/marketspace/` (`SITE` in the script). The icon is the DeltaVerse chain-link $ mark (`www/gfx/fav/`); the sharing image is `www/gfx/og-drawbridge.png` (1200×630). OVERLORD and the Sepolia console are marked `noindex` and left out of the sitemap. A host reads `robots.txt` only at its root, so the `Sitemap:` line has to be added to the host's own `/robots.txt` when the site is uploaded.
