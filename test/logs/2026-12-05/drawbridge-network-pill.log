@@ -1,0 +1,43 @@
+# drawbridge-network-pill.log · 2026-12-05 UTC · headless Brave, the page served locally, a stand-in wallet that starts on Ethereum
+# checks: the network pill shows the wallet's network; the prompt and the main button ask for the switch; a declined switch is reported;
+# choosing a network in the pill switches the wallet and the send side; choosing a send chain asks the wallet to follow; the amount field keeps digits and one point
+
+[connected, wallet on Ethereum]
+ net   : Ethereum (not used here) | options: Ethereum (not used here), Base Sepolia, Hedera testnet | class: net is-wrong
+ ask   : Your wallet is on Ethereum. This crossing is sent from Base Sepolia. Switch to Base Sepolia
+ button: Switch wallet to Base Sepolia
+ msg   : (none)
+ source: Base Sepolia
+
+[switch declined in the wallet]
+ net   : Ethereum (not used here) | options: Ethereum (not used here), Base Sepolia, Hedera testnet | class: net is-wrong
+ ask   : Your wallet is on Ethereum. This crossing is sent from Base Sepolia. Switch to Base Sepolia
+ button: Switch wallet to Base Sepolia
+ msg   : Not sent. You declined the switch to Base Sepolia. Nothing was sent.
+ source: Base Sepolia
+
+[main button: switch accepted]
+ net   : Base Sepolia | options: Base Sepolia, Hedera testnet | class: net is-ok
+ ask   : (none)
+ button: Enter an amount
+ msg   : (none)
+ source: Base Sepolia
+
+[network pill: chose Hedera testnet]
+ net   : Hedera testnet | options: Base Sepolia, Hedera testnet | class: net is-ok
+ ask   : (none)
+ button: Reading the bridge on Hedera testnet…
+ msg   : (none)
+ source: Hedera testnet
+
+[send pane: chose Base Sepolia (wallet asked to follow)]
+ net   : Base Sepolia | options: Base Sepolia, Hedera testnet | class: net is-ok
+ ask   : (none)
+ button: Enter an amount
+ msg   : (none)
+ source: Base Sepolia
+
+wallet calls: wallet_switchEthereumChain:0x14a34 , wallet_switchEthereumChain:0x14a34 , wallet_switchEthereumChain:0x128 , wallet_switchEthereumChain:0x14a34
+typed "1a2b.5x.7,3 e" via insertText -> 12.573
+keys 4 k . 2 Z - 5 -> 4.25
+exceptions: none

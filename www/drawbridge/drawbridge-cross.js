@@ -286,7 +286,7 @@ async function connectWith(w) {
     await readWalletChain();
     log(`connected ${S.me} with ${S.via}`);
   } catch (e) { log(`could not connect: ${explain(e)}`, 'e'); }
-  finally { S.connecting = false; await refresh(); }
+  finally { S.connecting = false; render(); await refresh(); } // show the connection at once; balances follow
 }
 function connectWallet() {
   const list = walletList();
@@ -295,30 +295,57 @@ function connectWallet() {
   S.pick = true; drawConn();
 }
 function disconnect() { Object.assign(S, { me: null, provider: null, via: null, walletChain: 0, pick: false }); render(); }
+const CHAIN_NAMES = { 1: 'Ethereum', 10: 'Optimism', 137: 'Polygon', 295: 'Hedera mainnet', 1301: 'Unichain Sepolia', 8453: 'Base', 16602: '0G Galileo', 42161: 'Arbitrum', 11155111: 'Sepolia' };
+const srcByChain = (id) => Object.values(SOURCES).find((x) => x.chainId === id) || null;
+const chainName = (id) => srcByChain(id)?.name || CHAIN_NAMES[id] || `chain ${id}`;
+const wrongNet = () => !!(S.me && S.provider && S.walletChain && S.walletChain !== SRC.chainId);
+// the network pill: shows the network the wallet is on; choosing another asks the wallet to switch and sends from it
+function netPicker() {
+  const known = srcByChain(S.walletChain);
+  return el('span', { class: `net ${wrongNet() ? 'is-wrong' : 'is-ok'}`, title: 'The network your wallet is on. Choose another to switch.' },
+    el('span', { class: 'netdot', 'aria-hidden': 'true' }),
+    el('select', { 'aria-label': 'Wallet network', disabled: !!(S.busy || S.switching), on: { change: (e) => pickNetwork(e.target.value) } },
+      known ? null : el('option', { value: '', selected: true }, S.walletChain ? `${chainName(S.walletChain)} (not used here)` : 'Unknown network'),
+      Object.values(SOURCES).map((x) => el('option', { value: x.key, selected: known?.key === x.key }, x.name))));
+}
+async function pickNetwork(key) {
+  const src = SOURCES[key]; if (!src) return;
+  const ok = await switchWallet(src);
+  if (ok && SRC.key !== key) switchSource(key, true); else render();
+}
 function drawConn() {
   const box = $('conn'); if (!box) return;
   if (S.pick) return box.replaceChildren(el('span', { class: 'muted' }, 'Choose a wallet: '), ...walletList().map((w) => el('button', { class: 'mini', on: { click: () => connectWith(w) } }, w.info.name)), el('button', { class: 'link', on: { click: () => { S.pick = false; drawConn(); } } }, 'Cancel'));
   if (!S.me) return box.replaceChildren(el('span', { class: 'dot off', 'aria-hidden': 'true' }), el('span', { class: 'muted' }, S.connecting ? 'Connecting: approve it in your wallet…' : 'No wallet connected'));
-  const onRight = S.walletChain === SRC.chainId;
-  box.replaceChildren(el('span', { class: 'dot on', 'aria-hidden': 'true' }), el('span', {}, el('b', {}, 'Connected '), addrLink(S.me),
-      el('span', { class: onRight || !S.provider ? 'muted' : 'warn' }, !S.provider ? ' · reconnect to sign' : onRight ? ` · ${SRC.name}` : ` · your wallet is on another network; it will ask to switch to ${SRC.name}`)),
-    el('button', { class: 'link', on: { click: () => (S.provider ? disconnect() : connectWallet()) } }, S.provider ? 'Disconnect' : 'Reconnect'));
+  box.replaceChildren(...[el('span', { class: 'dot on', 'aria-hidden': 'true' }), el('span', { class: 'who' }, addrLink(S.me)),
+    S.provider ? netPicker() : el('span', { class: 'muted' }, 'reconnect to sign'),
+    el('button', { class: 'link', on: { click: () => (S.provider ? disconnect() : connectWallet()) } }, S.provider ? 'Disconnect' : 'Reconnect'),
+    wrongNet() ? el('div', { class: 'netask', role: 'alert' },
+      el('span', {}, S.switching ? `Approve the switch to ${S.switching} in your wallet…` : `Your wallet is on ${chainName(S.walletChain)}. This crossing is sent from ${SRC.name}.`),
+      el('button', { class: 'mini', disabled: !!S.switching, on: { click: () => switchWallet().then(render) } }, `Switch to ${SRC.name}`)) : null].filter(Boolean));
 }
 
-async function ensureChain() {
+// ask the wallet to move to a source network (adding it first if the wallet does not know it)
+async function switchWallet(src = SRC) {
   if (!S.provider) { log('reconnect your wallet to send a transaction', 'e'); return false; }
   const id = Number(await S.provider.request({ method: 'eth_chainId' }).catch(() => 0));
-  if (id === SRC.chainId) return true;
-  try { await S.provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: toHex(SRC.chainId) }] }); }
-  catch (e) {
-    if (e?.code === 4902) { // Hedera's relay speaks 18-decimal weibars, so the wallet's HBAR has 18 decimals
-      const cur = SRC.key === 'hedera' ? { name: 'HBAR', symbol: 'HBAR', decimals: 18 } : { name: 'Sepolia ETH', symbol: 'ETH', decimals: 18 };
-      try { await S.provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: toHex(SRC.chainId), chainName: SRC.name, nativeCurrency: cur, rpcUrls: [SRC.rpc], blockExplorerUrls: [SRC.explorer] }] }); }
-      catch (e2) { log(`add ${SRC.name}: ${explain(e2)}`, 'e'); return false; }
-    } else { log(`switch to ${SRC.name}: ${explain(e)}`, 'e'); return false; }
-  }
-  return Number(await S.provider.request({ method: 'eth_chainId' })) === SRC.chainId;
+  if (id === src.chainId) { S.walletChain = id; return true; }
+  S.switching = src.name; drawConn(); drawSwapFoot();
+  try {
+    try { await S.provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: toHex(src.chainId) }] }); }
+    catch (e) {
+      if (e?.code === 4902) { // Hedera's relay speaks 18-decimal weibars, so the wallet's HBAR has 18 decimals
+        const cur = src.key === 'hedera' ? { name: 'HBAR', symbol: 'HBAR', decimals: 18 } : { name: 'Sepolia ETH', symbol: 'ETH', decimals: 18 };
+        try { await S.provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: toHex(src.chainId), chainName: src.name, nativeCurrency: cur, rpcUrls: [src.rpc], blockExplorerUrls: [src.explorer] }] }); }
+        catch (e2) { log(`Your wallet did not add ${src.name}: ${explain(e2)}`, 'e'); return false; }
+      } else { log(e?.code === 4001 ? `You declined the switch to ${src.name}. Nothing was sent.` : `Your wallet did not switch to ${src.name}: ${explain(e)}`, 'e'); return false; }
+    }
+    S.walletChain = Number(await S.provider.request({ method: 'eth_chainId' }).catch(() => 0));
+    if (S.walletChain === src.chainId) S.msg = null; // an earlier 'declined' no longer applies
+    return S.walletChain === src.chainId;
+  } finally { S.switching = null; }
 }
+const ensureChain = () => switchWallet(SRC);
 async function send(label, address, functionName, args, value = 0n, onHash = null) {
   const wallet = createWalletClient({ account: S.me, chain: SRC.chain, transport: custom(S.provider) });
   let request;
@@ -662,6 +689,8 @@ function swapButton() {
   const b = dest && S.lanes[dest.eid]?.bridge, need = amt > 0n ? amt * SCALE : 0n;
   if (!S.live) return ['Not deployed on ' + SRC.name, true];
   if (!S.me) return [S.connecting ? 'Connecting…' : 'Connect wallet', !!S.connecting];
+  if (wrongNet()) return [S.switching ? 'Approve the switch in your wallet…' : `Switch wallet to ${SRC.name}`, !!S.switching];
+  if (!Object.keys(S.lanes).length) return [`Reading the bridge on ${SRC.name}…`, true];
   if (!dest) return ['No open lane', true];
   if (b && !b.down) return [`Drawbridge up: ${b.reason}`, true];
   if (amt < 0n) return ['Enter a number', true];
@@ -731,6 +760,12 @@ function drawSwapFoot() {
     [el('dt', {}, 'Time'), el('dd', {}, '1–5 minutes; the crossing closes when the confirmation returns')])))].filter(Boolean));
   const [label, dis] = swapButton(); const btn = $('swapgo'); if (btn) { btn.textContent = label; btn.disabled = dis; }
 }
+// the amount field takes digits and one decimal point; anything else (typed, pasted or dropped) is removed
+function numbersOnly(inp) {
+  let v = inp.value.replace(/,/g, '.').replace(/[^0-9.]/g, '');
+  const i = v.indexOf('.'); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '');
+  if (v !== inp.value) { const pos = Math.max(0, (inp.selectionStart ?? v.length) - (inp.value.length - v.length)); inp.value = v; try { inp.setSelectionRange(pos, pos); } catch { /* not focusable */ } }
+}
 function drawSwap() {
   const box = $('swap'); if (!box) return;
   const hed = SRC.key === 'hedera';
@@ -740,7 +775,7 @@ function drawSwap() {
     el('div', { id: 'conn', class: 'conn', role: 'status' }),
     el('div', { class: 'pane send' },
       el('div', { class: 'lbl' }, 'You send'),
-      el('div', { class: 'row' }, el('input', { id: 'xamt', class: 'amt', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', 'aria-label': 'Amount to send', on: { input: () => { clearMsg(); drawSwapFoot(); requote(); } } }),
+      el('div', { class: 'row' }, el('input', { id: 'xamt', class: 'amt', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', 'aria-label': 'Amount to send', pattern: '[0-9]*[.]?[0-9]*', on: { beforeinput: (e) => { if (e.data && e.data.length === 1 && /[^0-9.,]/.test(e.data)) e.preventDefault(); }, input: (e) => { numbersOnly(e.target); clearMsg(); drawSwapFoot(); requote(); } } }),
         el('span', { class: 'asset' }, el('b', {}, hed ? 'hbarPAI' : 'USDC'),
           el('select', { class: 'chain', 'aria-label': 'Send from', on: { change: (e) => switchSource(e.target.value) } }, Object.values(SOURCES).map((x) => el('option', { value: x.key, selected: x.key === SRC.key }, x.name))))),
       el('div', { class: 'sub' }, `Balance: ${bal}`, S.me ? el('button', { class: 'link', on: { click: () => { $('xamt').value = hed ? pai(S.paiBal) : usd(S.usdcBal + S.paiBal / SCALE); drawSwapFoot(); requote(); } } }, 'Max') : null)),
@@ -752,7 +787,7 @@ function drawSwap() {
           lanesOpen.length ? el('select', { id: 'xdest', class: 'chain', 'aria-label': 'Receive on', on: { change: () => { checkRecv(); drawSwapFoot(); requote(); } } }, lanesOpen.map((d) => el('option', { value: String(d.eid) }, d.name)))
             : el('span', { class: 'muted' }, S.live ? 'no open lane' : 'not deployed'))),
       recvRow(lanesOpen.find((d) => String(d.eid) === S.form.xdest) || lanesOpen[0])),
-    el('button', { id: 'swapgo', class: 'primary go', on: { click: () => (S.me ? cross() : connectWallet()) } }, '…'),
+    el('button', { id: 'swapgo', class: 'primary go', on: { click: () => (!S.me ? connectWallet() : wrongNet() ? switchWallet().then(render) : cross()) } }, '…'),
     el('div', { id: 'swapmsg', class: 'swapmsg', role: 'status', 'aria-live': 'polite' }),
     el('div', { id: 'track' }),
     el('div', { id: 'swapfoot' })));
@@ -762,13 +797,14 @@ function drawSwap() {
 function keepForm() { for (const k of Object.keys(S.form)) { const n = $(k); if (n) S.form[k] = n.value; } }
 function restoreForm() { for (const [k, v] of Object.entries(S.form)) { const n = $(k); if (n && v) n.value = v; } }
 function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawConn(); drawRecvNote(); drawMsg(); drawSwapFoot(); drawTrack(); }
-function switchSource(key) {
+function switchSource(key, walletDone = false) {
   if (!SOURCES[key] || SRC.key === key) return;
   keepForm(); SRC = SOURCES[key]; pub = pubs[key];
   Object.assign(S, { lanes: {}, paiAddr: null, hpaiToken: null, mine: [], usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n });
   S.form.xdest = '';
   const u = new URL(location.href); if (key === 'hedera') u.searchParams.set('from', 'hedera'); else u.searchParams.delete('from'); history.replaceState(null, '', u);
-  log(`crossing from ${SRC.name}`); refresh();
+  log(`crossing from ${SRC.name}`); render(); refresh();
+  if (!walletDone && S.me && S.provider) switchWallet().then(render); // the wallet is asked to follow the page
 }
 function sourcePicker() {
   return el('div', { class: 'form' }, el('label', {}, 'From ', el('select', { on: { change: (e) => switchSource(e.target.value) } },

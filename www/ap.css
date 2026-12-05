@@ -300,3 +300,27 @@ body .apl .r{border-color:var(--acc);color:var(--acc);background:transparent}
 .swapcard .row{flex-wrap:nowrap}
 .swapcard .amt{flex:1 1 0;width:auto}
 .costbox dl.kv{column-gap:0}.costbox dd{padding-left:1rem}
+
+/* ---- the bridge card, third pass: its own surface, firmer edges, depth; the wallet's network as a pill ---- */
+:root{--edge:#3b4f66;--card:#18243a;--well:#0e1622;--lift:0 1px 0 rgba(255,255,255,.05) inset,0 1px 2px rgba(0,0,0,.4),0 14px 34px -12px rgba(0,0,0,.65)}
+@media (prefers-color-scheme:light){:root{--edge:#b3bcb0;--card:#ffffff;--well:#f3f5f0;--lift:0 1px 0 #fff inset,0 1px 2px rgba(28,37,48,.10),0 16px 36px -14px rgba(28,37,48,.28)}}
+.bridge.solo{grid-template-columns:minmax(0,560px)}
+.swapcard{max-width:560px;background:var(--card);border:1.5px solid var(--edge);border-radius:28px;padding:.9rem;gap:6px;box-shadow:var(--lift)}
+.swapcard .pane{border-radius:20px;padding:1.05rem 1.2rem .95rem}
+.swapcard .pane.send{background:var(--well);border:1.5px solid var(--edge);box-shadow:inset 0 2px 4px rgba(0,0,0,.07)}
+.swapcard .pane.send:focus-within{border-color:var(--acc);box-shadow:inset 0 2px 4px rgba(0,0,0,.07),0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.swapcard .pane.get{background:var(--fill);border:1.5px solid var(--edge)}
+.swapcard .asset{background:var(--card);box-shadow:0 0 0 1.5px var(--edge),0 2px 4px rgba(0,0,0,.12)}
+.swapcard .flip{border:5px solid var(--card);background:var(--fill);box-shadow:0 0 0 1.5px var(--edge);margin:-1.3rem 0}
+.swapcard .go{box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 6px 14px -6px color-mix(in srgb,var(--acc) 70%,#000)}
+.swapcard .go:disabled{background:color-mix(in srgb,var(--acc) 14%,var(--card));box-shadow:none}
+.swapcard .conn{padding:.15rem .3rem .55rem;gap:.55rem}
+.conn .who{font-weight:600}
+.net{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .3rem .2rem .65rem;border-radius:999px;background:var(--well);box-shadow:0 0 0 1.5px var(--edge)}
+.net select{border:0;background:transparent;font:600 .88rem var(--sans);color:var(--ink);padding:.1rem .1rem;max-width:13rem}
+.netdot{width:.55rem;height:.55rem;border-radius:50%;background:var(--ok);flex:none}
+.net.is-wrong{box-shadow:0 0 0 1.5px var(--warn)}.net.is-wrong .netdot{background:var(--warn)}
+.netask{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:.6rem .8rem;border-radius:14px;border:1.5px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);font-size:.9rem}
+.netask .mini{font-weight:650;white-space:nowrap}
+.costbox{border:1.5px solid var(--edge)}
+.netask{margin-bottom:.35rem}
