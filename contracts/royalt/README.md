@@ -9,11 +9,11 @@ bridge was redeployed without it.
 
 | | |
 |---|---|
-| source | [`royalt.sol`](royalt.sol), 50 lines, solc 0.8.26, one import (solmate `SafeTransferLib`) |
+| source | [`royalt.sol`](royalt.sol), solc 0.8.26, no imports |
 | tests | [`test/RoyalT.t.sol`](test/RoyalT.t.sol), 17 tests, all passing (2026-12-05) |
-| tests with the iNFT | [`test-inft/RoyalT_iNFT.t.sol`](test-inft/RoyalT_iNFT.t.sol), 4 tests: 3 pass, 1 fails on purpose and records the defect below |
+| tests with the iNFT | [`test-inft/RoyalT_iNFT.t.sol`](test-inft/RoyalT_iNFT.t.sol), 4 tests, all passing (2026-12-05) |
 | deployed from this folder | no |
-| ready to deploy | **no**: `CROWN` is still the burn address, and the defect below is open |
+| ready to deploy | **no**: `CROWN` is still the burn address |
 
 ## What the contract does
 
@@ -56,13 +56,7 @@ FOUNDRY_PROFILE=inft FOUNDRY_SPARSE_MODE=true forge test --match-path "test-inft
 ```
 
 The second command compiles `iNFT_7857` from `../inft4/src` through the IR pipeline. It takes about 40 seconds
-and a few gigabytes of memory, so on a small machine run it alone. Its result is 3 passed and 1 failed; the
-failure is the defect below and is expected until the defect is fixed.
-
-**solmate is not vendored under `contracts/lib`.** `foundry.toml` borrows the copy that comes with the Uniswap
-hook's libraries, at `uniswap/hook/lib/uniswap-hooks/lib/v4-core/lib/solmate`. On a clone where that
-submodule is not checked out, the project does not resolve until the `solmate/` remapping points at another
-copy.
+and a few gigabytes of memory, so on a small machine run it alone. All 4 pass.
 
 ## What the tests hold down
 
@@ -80,24 +74,19 @@ copy.
 
 ## Findings
 
-These were found on 2026-12-05 while writing the tests. The source was not changed.
+These were found on 2026-12-05 while writing the tests.
 
-**1. A royalty that iNFT_7857 enforces cannot be collected by RoyalT (defect, open).**
+**1. A royalty that iNFT_7857 enforces could not be collected by RoyalT (fixed 2026-12-05).**
 `iNFT_7857` has two royalty paths. On the advisory path (ERC-2981) a venue reads `royaltyInfo` on the token
 and sends ETH to the receiver; RoyalT accrues it and `render()` forwards it, and this works
 (`test_Advisory_venuePaysRoyalT_renderForwardsToCrown`). On the enforced path (v4.2, a token that does not
 move until its royalty is paid) the token does not send ETH to the receiver. It credits
 `royaltyBalance[receiver]` and pays only when the receiver itself calls `withdrawRoyalty`
-(`contracts/inft4/src/iNFT_7857.sol` lines 565 to 574 and 597 to 601). `royalt.sol` has no function that makes
-that call, so if RoyalT is named as the receiver in a token's enforced terms, every royalty paid on that token
-stays inside `iNFT_7857` for good. No other account can withdraw it.
-Failing test: `test_Defect_enforcedRoyaltyCreditedToRoyalT_reachesCrown` in
-[`test-inft/RoyalT_iNFT.t.sol`](test-inft/RoyalT_iNFT.t.sol). The behaviour as it is today is pinned by
-`test_Enforced_royaltyCreditedToRoyalT_staysInsideTheToken`.
-Until this is fixed, do not name RoyalT as the receiver in `mintAgentWithRoyalty`,
-`mintOpenAgentWithRoyalty` or an Agency's enforced terms. A fix belongs in RoyalT, which is not deployed: a
-function anyone may call that withdraws RoyalT's balance from a given iNFT contract into RoyalT, where
-`receive()` then accrues it.
+(`contracts/inft4/src/iNFT_7857.sol` lines 565 to 574 and 597 to 601). `royalt.sol` had no function that made
+that call, so a royalty credited to RoyalT would have stayed inside `iNFT_7857` for good.
+The fix: `collect(source)`, which anyone may call, makes RoyalT withdraw its credit from an iNFT contract;
+`receive()` counts it and `render()` pays `CROWN`
+(`test_enforcedRoyaltyCreditedToRoyalT_reachesCrown`). RoyalT was never deployed with the defect.
 
 **2. The rate RoyalT answers and the rate iNFT_7857 can carry are not the same number.**
 `iNFT_7857` takes its royalty in whole basis points (`uint96 feeBps`, at most 2500). RoyalT's rate is

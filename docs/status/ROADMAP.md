@@ -42,7 +42,7 @@ Updated 2026-12-05 13:30 UTC. Every on-chain claim is re-checked live in [TESTNE
 | `/markets/` and `www/` | 🟡 current in the repo, not uploaded | `markets/README.md` upload checklist | 🔒 upload (3.4) |
 | Submission (README, video, form) | 🟡 README current; [SUBMISSION.md](../project/SUBMISSION.md) drafted; video not recorded | README | Phase 4 |
 
-**Not independently checked.** The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. Re-run on the merged `main` on 2026-12-05: the ten bridge suites (100 tests) and the three Uniswap hook suites (66 tests) all pass. The new contracts tests have not been run.
+**Not independently checked.** The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. Re-run on the merged `main` on 2026-12-05: the ten bridge suites (100 tests) and the three Uniswap hook suites (66 tests) all pass. The new contracts tests pass too (Create3d 20, ERC-6551 registry 11, RoyalT 21).
 
 ## Blocked on you (OP)
 All of it, with commands and links, in [operator_todo.md](../../operator_todo.md). In order of urgency:
@@ -59,7 +59,7 @@ Done earlier: testnet HBAR, the ERC-8004 registration, the iNFT mint, Sepolia ET
 
 ## Next up (Claude, no approval needed)
 1. ~~The submission package~~ done: [SUBMISSION.md](../project/SUBMISSION.md).
-2. Run the new contracts tests on `main`; fix what fails.
+2. ~~The new contracts tests~~ done: all pass; a RoyalT defect they found is fixed.
 3. The unfinished 2026-12-05 work: the roadmap broken into subcomponents (`ROADMAP_TASKS.md`), the test index, the track pages for ENS and Bloxchain, and the second-pass review.
 4. After each operator step: record it in `testnet/proof.json`, fill the values it unlocks, update the docs.
 

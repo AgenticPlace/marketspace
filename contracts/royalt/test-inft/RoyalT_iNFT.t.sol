@@ -79,7 +79,7 @@ contract RoyalT_iNFT_Test is Test {
         assertGt(fromToken, fromRoyalT);
     }
 
-    /// Enforced path, as the code behaves: the royalty is held inside iNFT_7857 under RoyalT's address,
+    /// Enforced path before collect(): the royalty is held inside iNFT_7857 under RoyalT's address,
     /// RoyalT's own books show nothing, and no account other than RoyalT can withdraw it.
     function test_Enforced_royaltyCreditedToRoyalT_staysInsideTheToken() public {
         uint256 id = _mintEnforced();
@@ -98,12 +98,9 @@ contract RoyalT_iNFT_Test is Test {
         nft.withdrawRoyalty(payable(address(royalt)));
     }
 
-    /// DEFECT, EXPECTED TO FAIL. The stated property is that RoyalT collects iNFT royalties and render()
-    /// sends them to CROWN. For an enforced royalty that needs RoyalT to call
-    /// iNFT_7857.withdrawRoyalty(RoyalT), and royalt.sol has no such call. This test tries every route
-    /// open to an outside account and then asserts that CROWN was paid. It passes once RoyalT can pull
-    /// what it is owed.
-    function test_Defect_enforcedRoyaltyCreditedToRoyalT_reachesCrown() public {
+    /// An enforced royalty is credited to RoyalT inside the iNFT. Anyone can make RoyalT collect it, and
+    /// render() then pays CROWN in full.
+    function test_enforcedRoyaltyCreditedToRoyalT_reachesCrown() public {
         uint256 id = _mintEnforced();
         vm.prank(alice);
         nft.payRoyalty{value: FIXED}(id, 0);
@@ -112,10 +109,17 @@ contract RoyalT_iNFT_Test is Test {
         uint256 before = crown.balance;
 
         vm.startPrank(anyone);
-        try nft.withdrawRoyalty(payable(address(royalt))) {} catch {}
-        try royalt.render() {} catch {}
+        royalt.collect(address(nft));
+        assertEq(royalt.accrued(), FIXED);
+        royalt.render();
         vm.stopPrank();
 
-        assertEq(crown.balance - before, FIXED, "an enforced royalty credited to RoyalT never reaches CROWN");
+        assertEq(crown.balance - before, FIXED);
+        assertEq(address(royalt).balance, 0);
+
+        // nothing left to collect
+        vm.prank(anyone);
+        vm.expectRevert(iNFT_7857.NothingToWithdraw.selector);
+        royalt.collect(address(nft));
     }
 }

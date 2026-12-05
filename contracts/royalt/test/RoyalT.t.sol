@@ -116,7 +116,7 @@ contract RoyalTTest is Test {
     function test_Render_revertsAndKeepsAccruedWhenCrownRefuses() public {
         _pay(1 ether);
         vm.etch(crown, hex"60006000fd"); // PUSH1 0 PUSH1 0 REVERT
-        vm.expectRevert(bytes("ETH_TRANSFER_FAILED"));
+        vm.expectRevert(bytes("ROYALT/not-sent"));
         royalt.render();
         assertEq(royalt.accrued(), 1 ether);
         assertEq(royalt.renderedTotal(), 0);
