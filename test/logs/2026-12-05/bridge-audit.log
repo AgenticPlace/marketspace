@@ -1,0 +1,44 @@
+# bridge-audit.log · 2026-12-05 UTC · read-only on Base Sepolia and Hedera testnet (no transaction sent)
+# operator: "run a full audit of the bridge ensure that the treasury collects correctly and that gas is optimized. continue with industry standard and review the hedera docs and examples as necessary to complete production"
+
+## every fee event since deployment against the live balances (explorer log indexes; cast call for the counters)
+base: 1 tolls, 2 phi fees | to Treasury from tolls 158992580990 + phi 548482455933 = 707475036923 | Paid events 707475036923 | received 707475036923 redeemed 0 | balance 707475036923 | OK
+   toll 2988801980989 = callFee 2572554000000 + Tfee 416247980989 (16.180340% of callFee) -> moat 2829809399999, Treasury 158992580990 (38.1966% of Tfee) | nothing lost: True
+   phi fee 267586254171 on gasFee 1653774000000 (16.180340%)
+   phi fee 280896201762 on gasFee 1736034000000 (16.180340%)
+   moat 4889093552080280 = seed 5000000000000000 + tolls 2829809399999 - 1 answers 113736257319719 = 4889093552080280 | Troll balance 4889093552080280 | OK
+hedera: 1 tolls, 0 phi fees | to Treasury from tolls 4992202 + phi 0 = 4992202 | Paid events 4992202 | received 4992202 redeemed 0 | balance 4992202 | OK
+   toll 93845271 = callFee 80775518 + Tfee 13069753 (16.180339% of callFee) -> moat 88853069, Treasury 4992202 (38.1966% of Tfee) | nothing lost: True
+   moat 1874252345 = seed 2000000000 + tolls 88853069 - 1 answers 214600724 = 1874252345 | Troll balance 1874252345 | OK
+
+## forge test --match-path test/Treasury.fork.t.sol (forks of both live chains)
+[PASS] test_base_sepolia_treasury_collects_and_only_the_overlord_redeems() (gas: 127222)
+[PASS] test_hedera_testnet_treasury_collects_and_only_the_overlord_redeems() (gas: 127354)
+## forge test --match-path test/Troll.t.sol: 9 passed (2 new fuzz tests, 256 runs each)
+## forge test --match-path test/swapPAI.fork.t.sol: 13 passed
+
+## live configuration
+owner = LayerZero delegate = agent-8004 on both; guardian bankon.eth; peers = the same Drawbridge address; LANE_DELAY 0
+gate(): DOWN on both; return fares Base 42, Hedera 8; inFlight 0; nonce 1; Drawbridge balance 0 on both
+enforced delivery gas: Base->Hedera 1,500,000 (0x16e360); Hedera->Base 700,000 (0xaae60); RECLAIM 200,000
+LayerZero: default send and receive libraries; one required DVN each side (Base 0xe1a12515F9AB2764b887bF60B923Ca494EBbB2d6, Hedera 0xEc7Ee1f9e9060e08dF969Dc08EE72674AfD5E14D); confirmations 1 and 2
+backing: well 7007568 USDC units x 1e12 = basePAI 3007568000000000000 + hbarPAI 4000000000000000000
+Hedera accounts: bankon.eth 0.0.11711689 (1003236066 tinybar, no key yet); Treasury 0.0.11740518 (0 auto-association slots); hbarPAI contract 0.0.11740524 (790207881 tinybar for renewal)
+
+## gas used by the live calls (Blockscout, Hedera mirror node)
+Base: raise 473945; confirmation arriving 85668; delivery (mint + answer) 338088; deposit 121425; redeemAs 240776; payWith 229854
+Hedera: raise 463712 at a 1,200,000 limit, charged 89496416 tinybar (= 463712 x 193: the gas used, not the limit); delivery to a first-time recipient 1090006
+
+## Slither (src/, informational and optimisation detectors off): detector groups
+      1 block-timestamp
+      1 dangerous-strict-equalities
+      1 divide-before-multiply
+      1 local-variable-shadowing
+      1 missing-zero-address-validation
+      1 msgvalue-in-nonpayable
+      1 reentrancy-vulnerabilities-1
+      1 reentrancy-vulnerabilities-2
+      1 reentrancy-vulnerabilities-3
+      1 reentrancy-vulnerabilities-4
+      1 unused-return
+triage: bridge/drawbridge/AUDIT.md section 2

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge audit, 2026-12-05 · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from bridge/drawbridge/AUDIT.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="On this page: 1. The Treasury collects correctly · 2. Findings · 3. Gas · 4. Before mainnet">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/AUDIT.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Bridge audit, 2026-12-05 · AgenticPlace documentation">
+<meta property="og:description" content="On this page: 1. The Treasury collects correctly · 2. Findings · 3. Gas · 4. Before mainnet">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/AUDIT.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bridge audit, 2026-12-05 · AgenticPlace documentation">
+<meta name="twitter:description" content="On this page: 1. The Treasury collects correctly · 2. Findings · 3. Gas · 4. Before mainnet">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://agenticplace.pythai.net/marketspace/docs/"},{"@type":"ListItem","position":3,"name":"Bridge audit, 2026-12-05 · AgenticPlace documentation","item":"https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/AUDIT.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="../../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="../../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../../docs/reference/X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details open><summary>3. The bridge</summary><div><a href="../DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="deployments/README.html">Deployments</a><a href="deployments/README-v1.html">Deployments, first</a><a href="AUDIT.html" aria-current=page>Audit, 2026-12-05</a><a href="FINDINGS.html">Findings and fixes</a><a href="../../docs/status/TPS.html">The bridge under load</a><a href="../SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../contracts/inft4/src/Agency.html">Agency</a><a href="../../contracts/inft4/src/Fee.html">Fee</a><a href="../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="../../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="../../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="../../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../../docs/reference/REFERENCES.html">References</a><a href="../../docs/reference/X402_MAP.html">x402 URL map</a><a href="../../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../../docs/reference/HEDERA_SNIPPETS_REVIEW.html">Our contracts against Hedera&#x27;s code snippets</a><a href="../../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="README.html">Drawbridge, the imported README</a><a href="IMPORT.html">Import record</a><a href="SALT_REGISTRY.html">Salt registry</a><a href="docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../../docs/project/plan.html">The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>Bridge audit, 2026-12-05</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/AUDIT.md" rel="noopener" target="_blank"><code>bridge/drawbridge/AUDIT.md</code></a></p><p class="muted">On this page: <a href="#1-the-treasury-collects-correctly">1. The Treasury collects correctly</a> · <a href="#2-findings">2. Findings</a> · <a href="#3-gas">3. Gas</a> · <a href="#4-before-mainnet">4. Before mainnet</a></p>
+<p>An internal audit of the bridge as deployed on Base Sepolia and Hedera testnet on 2026-12-05 (<a href="deployments/README.html">deployments</a>). It is not an independent audit, and one is still needed before mainnet.</p>
+<p><strong>Scope:</strong> <code>src/drawbridge.sol</code>, <code>troll.sol</code>, <code>treasury.sol</code>, <code>pai.sol</code>, <code>hbar_pai.sol</code>, <code>credit_well.sol</code>, <code>swap_pai.sol</code>, the deploy script, and the live configuration of both chains.</p>
+<p><strong>Method:</strong> a line-by-line read of each contract; Slither; the test suites (98 tests, 15 of them on forks of the live chains); every fee event on both chains reconciled against the live balances; the live settings read from the chains; Hedera's own documentation for the Hedera-specific behaviour.</p>
+<p><strong>Result:</strong> no way was found to take, mint or lose value. The Treasury collects exactly what the code says. Two settings must change before a live network (findings 1 and 2). The contract code can save about 5% of a crossing's gas, which needs a new deployment; the large cost is the delivery gas prepaid into Hedera, which is a setting (see Gas).</p>
+<p>Record: <code>test/logs/2026-12-05/bridge-audit.log</code>.</p>
+<h2 id="1-the-treasury-collects-correctly">1. The Treasury collects correctly</h2>
+<p>Every <code>TollTaken</code>, <code>PhiFee</code>, <code>Paid</code> and <code>AckFunded</code> event since deployment, summed and compared with the chain:</p>
+<div class="table"><table><thead><tr><th></th><th>Base Sepolia</th><th>Hedera testnet</th></tr></thead><tbody>
+<tr><td>Tolls taken</td><td>1</td><td>1</td></tr>
+<tr><td>Tfee as a share of the gas fee</td><td>16.180340%</td><td>16.180339%</td></tr>
+<tr><td>Treasury's share of the Tfee</td><td>38.1966%</td><td>38.1966%</td></tr>
+<tr><td>To the Treasury from tolls</td><td>158,992,580,990 wei</td><td>4,992,202 tinybar</td></tr>
+<tr><td>To the Treasury from swapPAI (2 calls)</td><td>548,482,455,933 wei</td><td>none (no swapPAI on Hedera)</td></tr>
+<tr><td>Sum of the Treasury's <code>Paid</code> events</td><td>707,475,036,923 wei</td><td>4,992,202 tinybar</td></tr>
+<tr><td><code>Treasury.received</code></td><td>707,475,036,923 wei</td><td>4,992,202 tinybar</td></tr>
+<tr><td>Treasury balance</td><td>707,475,036,923 wei</td><td>4,992,202 tinybar</td></tr>
+<tr><td>Moat = seed + tolls − answers paid</td><td>4,889,093,552,080,280 wei, equal</td><td>1,874,252,345 tinybar, equal</td></tr>
+<tr><td>Toll = moat part + Treasury part</td><td>equal, nothing lost</td><td>equal, nothing lost</td></tr>
+</tbody></table></div>
+<p>The four figures for the Treasury are the same number on each chain, and the Troll holds exactly its moat.</p>
+<p>Tests:</p>
+<ul>
+<li><code>test/Treasury.fork.t.sol</code> (new), on a fork of each live chain: the Troll is wired to this Treasury; a stranger cannot redeem, offer or accept; bankon.eth redeems; a payment from the Troll is counted; the right passes to another address only by offer and acceptance, after which bankon.eth is refused and the new holder redeems the rest.
+</li>
+<li><code>test/Troll.t.sol</code> (two new fuzz tests): for any gas fee and any payment, every unit sent is in the moat, in the Treasury or returned; the Treasury's share is 38.2% of the Tfee to within one unit; a short payment moves nothing.
+</li>
+<li><code>test/Treasury.t.sol</code>: 11 tests of redeem and the handover.
+</li></ul>
+<p>A crossing cannot be blocked through the Treasury: its <code>receive()</code> only counts and logs, has no owner check, and the handover does not touch it.</p>
+<p>On Hedera, bankon.eth is account <code>0.0.11711689</code> (10 HBAR). It has not signed a transaction there yet, so Hedera holds no key for it; the first transaction it signs completes the account. <code>redeem</code> works from the same EVM wallet.</p>
+<h2 id="2-findings">2. Findings</h2>
+<div class="table"><table><thead><tr><th>#</th><th>Severity</th><th>Finding</th><th>State</th></tr></thead><tbody>
+<tr><td>1</td><td>Medium, before mainnet</td><td><code>LANE_DELAY</code> is 0 on testnet. With no delay, the owner's key alone can add a lane to a contract it controls and mint through it at once.</td><td><strong>Fixed in the deploy script:</strong> it refuses a delay under one day on Ethereum, Base and Hedera mainnet. Testnet stays at 0.</td></tr>
+<tr><td>2</td><td>Medium, before mainnet</td><td>The LayerZero settings are the defaults: one verifier (LayerZero Labs) on each side, and send and receive libraries that LayerZero can change.</td><td>Open. Before mainnet: pin both libraries and require at least two verifiers on each lane. The verifiers have to be chosen.</td></tr>
+<tr><td>3</td><td>Low</td><td>The Drawbridge's owner changes in one step (<code>transferOwnership</code>), and can be renounced. A mistyped address loses the owner's powers for good. The Treasury already uses offer and acceptance.</td><td>Open. Use the same two steps in the next deployment. Until then, send ownership only to an address that has just acted.</td></tr>
+<tr><td>4</td><td>Low</td><td>The moat does not refill itself: a crossing's toll goes to the moat where it starts, and the answer is paid by the moat where it lands. Crossings as small as 0.000001 PAI are allowed. Someone can empty a moat with small crossings, at a cost to them at least as large as what the moat loses.</td><td>By design, nothing is lost: with a dry moat <code>gate()</code> reports <code>UP:MOAT_DRY</code>, deliveries wait in LayerZero, and they complete when anyone sends coin to the Troll. Needs watching and topping up; a minimum crossing size belongs in the next deployment.</td></tr>
+<tr><td>5</td><td>Low</td><td>Coin sent straight to the Drawbridge stays there: nothing can withdraw it, and no call can spend it.</td><td>Open. Both balances are 0.</td></tr>
+<tr><td>6</td><td>Info</td><td>A frozen lane stays frozen for good, and an active lane's peer cannot be changed. Recovery is a new deployment.</td><td>By design.</td></tr>
+<tr><td>7</td><td>Info</td><td>The inbound limit counts a crossing that then fails to mint and bounces.</td><td>No gain to an attacker: the same PAI already counted against the outbound limit on its own chain.</td></tr>
+<tr><td>8</td><td>Info</td><td>On Hedera the Treasury has no token association slots and cannot associate, so it cannot hold HTS tokens. Only HBAR is ever paid to it.</td><td>By design.</td></tr>
+<tr><td>9</td><td>Info</td><td>On Base the toll follows the gas price the caller pays, so a low bid pays a low toll. On Hedera <code>tx.gasprice</code> is set by the network and the caller cannot change it (Hedera docs, gas and fees).</td><td>By design.</td></tr>
+</tbody></table></div>
+<p>Checked and found sound:</p>
+<ul>
+<li><strong>Minting.</strong> Only the well and the Drawbridge mint basePAI; only the Drawbridge mints hbarPAI. The hbarPAI token has a supply key and a wipe key, both held by the contract, and no admin, freeze, pause or fee key.
+</li>
+<li><strong>Backing.</strong> The well holds 7,007,568 USDC units; basePAI supply 3.007568 plus hbarPAI supply 4 equals it exactly.
+</li>
+<li><strong>A crossing settles once.</strong> <code>landed</code> is written once per crossing and never cleared; a late transit after a reclaim bounces; a second confirm or bounce finds no record and does nothing.
+</li>
+<li><strong>A delivery cannot be forced to bounce by starving it of gas.</strong> Anyone may execute a verified delivery with any gas. If the mint runs out of gas, one 64th of the gas is left, and a bounce needs far more than that, so the whole call reverts and the message waits. This happened live at 1,000,000 gas and the retry at 2,000,000 delivered.
+</li>
+<li><strong>The moat cannot be spent by a caller.</strong> <code>raise</code> and <code>slam</code> revert unless <code>msg.value</code> covers the LayerZero fee.
+</li>
+<li><strong>The owner is the LayerZero delegate</strong> on both chains, and <code>transferOwnership</code> moves both in one call.
+</li>
+<li><strong>swapPAI</strong> holds nothing between calls, has a reentrancy lock, and checks that the router spent its whole allowance.
+</li></ul>
+<h3 id="slither">Slither</h3>
+<p>Run over <code>src/</code> with informational and optimisation detectors off. No finding is a defect in our code:</p>
+<div class="table"><table><thead><tr><th>Detector</th><th>Where</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>reentrancy-eth</td><td><code>hbarPAI.init</code></td><td>The call is to Hedera's token service at <code>0x167</code>, which does not call back; <code>init</code> runs once.</td></tr>
+<tr><td>reentrancy-no-eth</td><td><code>Drawbridge._lzReceive</code>, <code>transferOwnership</code>, <code>renounceOwnership</code></td><td>The calls are to the PAI token and the LayerZero endpoint, both fixed at deployment; neither calls back into the bridge.</td></tr>
+<tr><td>reentrancy-benign, reentrancy-events</td><td><code>raise</code>, <code>slam</code>, <code>_lzReceive</code>, the well, swapPAI</td><td>State is written before coin leaves; the callee is the PAI token, the Troll or LayerZero.</td></tr>
+<tr><td>unused-return</td><td><code>hbarPAI.mint</code></td><td>The response code is checked; the unused values are the new supply and serial numbers.</td></tr>
+<tr><td>incorrect-equality, timestamp</td><td>limits, lanes, crossings</td><td>Comparisons with zero and with delays of a day or more.</td></tr>
+<tr><td>missing-zero-check</td><td><code>setGuardian</code>, <code>offerOverlord</code></td><td>Zero is a valid value in both: no guardian, and no offer.</td></tr>
+<tr><td>shadowing-local</td><td>constructor <code>_owner</code></td><td>Harmless.</td></tr>
+<tr><td>msg-value-in-nonpayable, divide-before-multiply</td><td>LayerZero and its byte library</td><td>Not our code.</td></tr>
+</tbody></table></div>
+<h2 id="3-gas">3. Gas</h2>
+<p>What each live call used:</p>
+<div class="table"><table><thead><tr><th>Call</th><th>Gas used</th><th>Gas the lane prepays</th></tr></thead><tbody>
+<tr><td><code>raise</code> on Base</td><td>473,945</td><td></td></tr>
+<tr><td><code>raise</code> on Hedera</td><td>463,712</td><td></td></tr>
+<tr><td>Delivery on Hedera, recipient already holds hbarPAI</td><td>361,577 (first deployment)</td><td>1,500,000</td></tr>
+<tr><td>Delivery on Hedera, recipient's first hbarPAI</td><td>1,090,006</td><td>1,500,000</td></tr>
+<tr><td>Delivery on Base</td><td>338,088</td><td>700,000</td></tr>
+<tr><td>Confirmation arriving on Base</td><td>85,668</td><td>150,000</td></tr>
+<tr><td>CreditWell <code>deposit</code></td><td>121,425</td><td></td></tr>
+<tr><td>swapPAI <code>redeemAs</code> / <code>payWith</code></td><td>240,776 / 229,854</td><td></td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Hedera charges for the gas used</strong>, not for the limit (Hedera docs, gas and fees; measured: the Hedera <code>raise</code> was charged 89,496,416 tinybar = 463,712 gas × 193). A generous gas limit in the wallet costs nothing.
+</li>
+<li><strong>In the contracts, about 5% is available.</strong> A crossing's record takes three storage slots and can take two: the <code>gate</code> field is redundant (a record that exists is open, and a confirmed one is deleted in the same call). That is about 22,100 gas of a 474,000-gas <code>raise</code>. It changes the <code>crossings()</code> reading and needs a new deployment, so it belongs with findings 3 and 4 in the next one. Nothing else in the contracts is worth changing: the rest of a <code>raise</code> is the LayerZero send and, on Hedera, the token service.
+</li>
+<li><strong>The cost that matters is the delivery gas prepaid into Hedera.</strong> LayerZero charges the sender for the gas a lane requires, used or not, and that is most of a crossing's LayerZero fee. The lane requires 1,500,000 so that a recipient's first hbarPAI always arrives; a recipient who already holds hbarPAI uses 361,577.
+<ul>
+<li><strong>Option, not taken:</strong> require 500,000, and have the page and the agent add 1,000,000 when the recipient does not hold hbarPAI yet (the page already checks this). That cuts the LayerZero fee of a repeat crossing into Hedera by roughly two thirds. It is how LayerZero applications handle a recipient's first token account on Solana.
+</li>
+<li><strong>Its cost:</strong> a caller who skips the check and sends to a first-time recipient gets a delivery that waits until someone retries it with more gas. Nothing is lost, but it is the failure met on 2026-12-05.
+</li>
+<li>It is one owner transaction on Base and a change to the page and the agent. It is the operator's decision.
+</li></ul>
+</li>
+<li><strong>Base's 700,000 could be 500,000</strong>, saving less than a hundredth of a cent a crossing. Not worth a transaction.
+</li>
+<li><strong>Hedera prices token-service calls in dollars</strong> and converts to gas with a 20% surcharge (Hedera docs), so the 1,090,006 figure does not move with the price of HBAR.
+</li></ul>
+<h2 id="4-before-mainnet">4. Before mainnet</h2>
+<ol>
+<li>An independent audit.
+</li>
+<li>Findings 1 (done in the script) and 2 (verifiers and libraries).
+</li>
+<li>One new deployment that carries findings 3 and 4 and the two-slot crossing record.
+</li>
+<li>Hand the bridge to its owners: the governed account on Base, bankon.eth on Hedera.
+</li>
+<li>A watch on both moats, with a top-up when <code>gate()</code> reports fewer than a set number of return fares.
+</li></ol>
+<nav class="pager" aria-label="Previous and next"><a href="deployments/README-v1.html"><small>Previous</small>Deployments, first</a><a href="FINDINGS.html"><small>Next</small>Findings and fixes</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

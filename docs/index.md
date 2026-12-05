@@ -30,6 +30,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [Drawbridge technical reference](../bridge/drawbridge/TECHNICAL.md): contracts, messages, the state of a crossing, fees and the moat, roles, the page, deployment, tests, live crossings, gas and LayerZero costs.
 - [Deployments](../bridge/drawbridge/deployments/README.md): every deployed contract mapped to its source and transactions (second deployment, 2026-12-05).
 - [Deployments, first](../bridge/drawbridge/deployments/README-v1.md): the first deployment of 2026-12-04, superseded, and its live crossings.
+- [Audit, 2026-12-05](../bridge/drawbridge/AUDIT.md): the Treasury reconciled to the unit, findings by severity, measured gas, and what is left before mainnet.
 - [Findings and fixes](../bridge/drawbridge/FINDINGS.md): what testing and attacks found, numbered, with each fix.
 - [The bridge under load](status/TPS.md): 10,000 raises and 10,000 slams on anvil, and what they showed.
 - [SaucerSwap](../bridge/SAUCERSWAP.md): turning bridged hbarPAI into HBAR on Hedera.

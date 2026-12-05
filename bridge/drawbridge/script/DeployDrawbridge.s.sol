@@ -118,6 +118,10 @@ contract DeployDrawbridge is Script {
         uint32 eid = uint32(vm.parseJsonUint(cfg, _key(block.chainid, "eid")));
         address endpoint = vm.parseJsonAddress(cfg, _key(block.chainid, "endpoint"));
         uint64 laneDelay = uint64(vm.parseJsonUint(cfg, ".laneDelay"));
+        // LANE_DELAY is the time everyone has to see a new lane, or a higher limit, before it can be used. With no
+        // delay the owner's key alone can add a lane and mint through it at once, so a live network must have one.
+        bool liveNetwork = block.chainid == 1 || block.chainid == 8453 || block.chainid == 295;
+        require(!liveNetwork || laneDelay >= 1 days, "DeployDrawbridge: laneDelay under 1 day on a live network");
         address usdc = vm.parseJsonAddress(cfg, _key(block.chainid, "usdc"));
         require(usdc == address(0) || usdc.code.length != 0, "DeployDrawbridge: no code at the configured USDC");
         string memory paiName = vm.parseJsonString(cfg, _key(block.chainid, "paiName"));

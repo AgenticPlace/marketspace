@@ -90,6 +90,38 @@ contract TrollTest is Test {
         assertEq(address(treasury).balance, 0);
     }
 
+    /// Any gas fee, any payment at or above the toll: every unit sent is in the moat, in the Treasury or returned;
+    /// the Troll holds exactly its moat; the Treasury's counter equals what it holds; and the Treasury's share is
+    /// 38.2% of the Tfee to within one unit. Units as small as Hedera's tinybars are covered by the range.
+    function testFuzz_collect_accounts_for_every_unit(uint64 callFee, uint64 extra) public {
+        uint256 toll = uint256(callFee) * troll.GOLDEN_TOLL_WAD() / 1e18;
+        uint256 sent = toll + extra;
+        vm.deal(address(this), sent);
+        uint256 mine = address(this).balance - sent;
+        uint256 refund = troll.collect{value: sent}(address(0xBEEF), callFee);
+
+        uint256 tfee = toll - callFee;
+        assertEq(refund, extra, "refund");
+        assertEq(address(this).balance, mine + extra, "refund arrived");
+        assertEq(troll.moat() + address(treasury).balance + refund, sent, "a unit went missing");
+        assertEq(address(troll).balance, troll.moat(), "the Troll holds more or less than its moat");
+        assertEq(treasury.received(), address(treasury).balance, "the Treasury's counter");
+        assertEq(troll.moat() - callFee + address(treasury).balance, tfee, "the Tfee split");
+        assertApproxEqAbs(address(treasury).balance, tfee * 381966011250105152 / 1e18, 1, "38.2% of the Tfee");
+    }
+
+    /// Paying less than the toll moves nothing.
+    function testFuzz_collect_refuses_a_short_payment(uint64 callFee, uint64 shortBy) public {
+        uint256 toll = uint256(callFee) * troll.GOLDEN_TOLL_WAD() / 1e18;
+        vm.assume(toll > 0);
+        uint256 sent = toll - 1 - (uint256(shortBy) % toll);
+        vm.deal(address(this), sent);
+        vm.expectRevert(Troll.TollUnpaid.selector);
+        troll.collect{value: sent}(address(0xBEEF), callFee);
+        assertEq(troll.moat(), 0);
+        assertEq(address(treasury).balance, 0);
+    }
+
     function test_tfee_cannot_be_redeemed_past_what_is_held() public {
         troll.collect{value: 1 ether}(address(this), 1e15);
         uint256 held = address(treasury).balance;
