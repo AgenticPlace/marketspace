@@ -1,0 +1,28 @@
+# first-deployment-redeemed.log · 2026-12-05 UTC · LIVE on Hedera testnet and Base Sepolia
+# operator: "can't you redeem the tokens from the previous deployments... explain that, or just redeem if you can"
+# Signer agent-8004 through the vault. The first deployment (2026-12-04) was replaced on 2026-12-05; its contracts were still open.
+
+## before
+old well 3,008,252 USDC units; old basePAI supply 0.008252 (agent); old hbarPAI supply 3 (agent 0.734334, first pool 2.265666)
+agent 175.79 HBAR; position 524 in the first pool 0.0.11739867: liquidity 326490048
+
+## 1. withdraw the position (agent/src/tools/pool-exit.ts; simulated with eth_call first)
+multicall[decreaseLiquidity(524, all), collect, unwrapWHBAR]: 0x928644d9db36710d6e90a72e048eb48805ae420d33af8f5bc05f74f7bd5d8963, gas 927,142
+ -> 2,313,363,641 WHBAR units and 2,264,867 old hbarPAI units to the agent. The WHBAR arrived as the token: unwrapWHBAR in the same call had nothing to unwrap.
+ (the simulation ran out of gas at 900,000, which is three times what SaucerSwap's page suggests; sent with 2,000,000)
+## 2. WHBAR back to HBAR
+allowance to the WHBAR contract, then WHBAR.withdraw(2313363641): 0xf15e1635ade2861982627bc26102d89731c3b7ed6d32873a7551635c89567021, gas 72534
+ -> agent 197.66 HBAR (+21.9 after fees)
+## 3. the old hbarPAI crosses on the first bridge, Hedera -> Base
+raise(40245, agent, 2.999998 PAI): 0x2c0963cb24b35703af3f508b84d5ac08d5526440c9f1e016a96184085946adb2, gas 429,527; delivered on Base in under 4 minutes
+## 4. redeem at the first well
+CreditWell.redeem(3.00825 PAI): 0x92ec282546dcbcec9d9db2952714a2a658f61f8884b758703039ab9833882a82, gas 56,370 -> 3,008,250 USDC units to the agent
+
+## after
+old well 2 USDC units; old basePAI supply 0; old hbarPAI supply 0.000002 (2 units left in the first pool by rounding, backed by the 2 units in the well)
+old Hedera bridge inFlight when this was written: 2999998000000000000 [2.999e18] (clears when the confirmation arrives)
+
+## what cannot be taken back, by design
+moats: about 0.0049 ETH (Base) and 115 HBAR (Hedera) in the first Trolls: a moat has no withdrawal, for anyone; it only pays return messages
+about 7.9 HBAR in the first hbarPAI contract, kept for the token's renewal: no withdrawal
+the pool creation fee paid to SaucerSwap; the dust in the first RoyalT and Treasury (the Treasury's is bankon.eth's to redeem)

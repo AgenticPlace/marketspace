@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).
-Last checked: **2026-12-05 06:00 UTC**. All entries agree with the chain.
+Last checked: **2026-12-05 06:32 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -10,7 +10,7 @@ Last checked: **2026-12-05 06:00 UTC**. All entries agree with the chain.
 
 | Account | Name | Role | Chain says | Status | Evidence |
 |---|---|---|---|---|---|
-| [0.0.11711769](https://hashscan.io/testnet/account/0.0.11711769) | agent-8004 | The agent's own account: earns, pays, signs (key only in the BANKON vault) | key ECDSA_SECP256K1; balance 177.55 HBAR | ✅ verified | `docs/reference/HEDERA_DEPLOY.md §0.1` |
+| [0.0.11711769](https://hashscan.io/testnet/account/0.0.11711769) | agent-8004 | The agent's own account: earns, pays, signs (key only in the BANKON vault) | key ECDSA_SECP256K1; balance 193.78 HBAR | ✅ verified | `docs/reference/HEDERA_DEPLOY.md §0.1` |
 | [0.0.11597507](https://hashscan.io/testnet/account/0.0.11597507) | portal funder | Operator's portal account (ED25519). Funded the agent, then swept to dust because its key was exposed. No project role | key ED25519; balance 0.01 HBAR | ✅ verified | `test/logs/2026-12-03/agent-funding.log` |
 
 ## HCS topics
@@ -164,6 +164,10 @@ Last checked: **2026-12-05 06:00 UTC**. All entries agree with the chain.
 | [`0xa95997d2a1e4eea40e50363420e968170dd1973f856b891d28a2feb20ab10e46`](https://hashscan.io/testnet/transaction/0xa95997d2a1e4eea40e50363420e968170dd1973f856b891d28a2feb20ab10e46) | SaucerSwap V2: agent-8004 creates the hbarPAI/WHBAR pool 0.0.11740619 (2026-12-05, second deployment) | status 0x1, block 43950744, 238.796 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/bridge-redeploy-v2.log` |
 | [`0xac97abce8d5147d2ed675ed4e0e6a8105a774126125e4ed7df421c08e7ca5ed6`](https://hashscan.io/testnet/transaction/0xac97abce8d5147d2ed675ed4e0e6a8105a774126125e4ed7df421c08e7ca5ed6) | SaucerSwap V2: agent-8004 seeds the pool with 2 hbarPAI and about 29 HBAR (2026-12-05, second deployment) | status 0x1, block 43950745, 30.5027 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/bridge-redeploy-v2.log` |
 | [`0x9f32e9090e1c3f0201a6224b8a980bcfddb58211aed0eb23077f7d40947f1dfd`](https://hashscan.io/testnet/transaction/0x9f32e9090e1c3f0201a6224b8a980bcfddb58211aed0eb23077f7d40947f1dfd) | SaucerSwap V2: agent-8004 swaps 0.303303 hbarPAI -> 6.58513342 HBAR through signerd; HCS topic 0.0.11711903 sequence 3 (2026-12-05, second deployment) | status 0x1, block 43950762, 0 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/bridge-redeploy-v2.log` |
+| [`0x928644d9db36710d6e90a72e048eb48805ae420d33af8f5bc05f74f7bd5d8963`](https://hashscan.io/testnet/transaction/0x928644d9db36710d6e90a72e048eb48805ae420d33af8f5bc05f74f7bd5d8963) | SaucerSwap V2: agent-8004 withdraws its whole position (524) from the first pool: 23.13363641 WHBAR and 2.264867 old hbarPAI (2026-12-05, first deployment wound down) | status 0x1, block 43951733, 0 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/first-deployment-redeemed.log` |
+| [`0xf15e1635ade2861982627bc26102d89731c3b7ed6d32873a7551635c89567021`](https://hashscan.io/testnet/transaction/0xf15e1635ade2861982627bc26102d89731c3b7ed6d32873a7551635c89567021) | WHBAR.withdraw: 23.13363641 WHBAR back to HBAR (2026-12-05, first deployment wound down) | status 0x1, block 43951758, 0 ETH 0x80040c… → 0x000000… | ✅ verified | `test/logs/2026-12-05/first-deployment-redeemed.log` |
+| [`0x2c0963cb24b35703af3f508b84d5ac08d5526440c9f1e016a96184085946adb2`](https://hashscan.io/testnet/transaction/0x2c0963cb24b35703af3f508b84d5ac08d5526440c9f1e016a96184085946adb2) | First bridge, raise: 2.999998 old hbarPAI Hedera -> Base (2026-12-05, first deployment wound down) | status 0x1, block 43951777, 25 ETH 0x80040c… → 0xea9a95… | ✅ verified | `test/logs/2026-12-05/first-deployment-redeemed.log` |
+| [`0x92ec282546dcbcec9d9db2952714a2a658f61f8884b758703039ab9833882a82`](https://sepolia.basescan.org/tx/0x92ec282546dcbcec9d9db2952714a2a658f61f8884b758703039ab9833882a82) | First CreditWell.redeem: 3.00825 old basePAI -> 3.00825 USDC; the old well is left with 2 units (2026-12-05, first deployment wound down) | status 0x1, block 67651843, 0 ETH 0x80040c… → 0xa41aba… | ✅ verified | `test/logs/2026-12-05/first-deployment-redeemed.log` |
 
 ## Contracts
 

@@ -1297,6 +1297,36 @@
    "what": "SaucerSwap V2: agent-8004 swaps 0.303303 hbarPAI -> 6.58513342 HBAR through signerd; HCS topic 0.0.11711903 sequence 3 (2026-12-05, second deployment)",
    "expect": {},
    "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x928644d9db36710d6e90a72e048eb48805ae420d33af8f5bc05f74f7bd5d8963",
+   "what": "SaucerSwap V2: agent-8004 withdraws its whole position (524) from the first pool: 23.13363641 WHBAR and 2.264867 old hbarPAI (2026-12-05, first deployment wound down)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/first-deployment-redeemed.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0xf15e1635ade2861982627bc26102d89731c3b7ed6d32873a7551635c89567021",
+   "what": "WHBAR.withdraw: 23.13363641 WHBAR back to HBAR (2026-12-05, first deployment wound down)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/first-deployment-redeemed.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x2c0963cb24b35703af3f508b84d5ac08d5526440c9f1e016a96184085946adb2",
+   "what": "First bridge, raise: 2.999998 old hbarPAI Hedera -> Base (2026-12-05, first deployment wound down)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/first-deployment-redeemed.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x92ec282546dcbcec9d9db2952714a2a658f61f8884b758703039ab9833882a82",
+   "what": "First CreditWell.redeem: 3.00825 old basePAI -> 3.00825 USDC; the old well is left with 2 units (2026-12-05, first deployment wound down)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+   },
+   "evidence": "test/logs/2026-12-05/first-deployment-redeemed.log"
   }
  ],
  "contracts": [
