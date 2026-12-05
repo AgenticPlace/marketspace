@@ -1,0 +1,16 @@
+# login333-unauthorized-account.log · 2026-12-05 UTC · headless Brave, a stand-in wallet using anvil's public test account
+# the wallet refuses the first signature with code 4100 ('The requested account and/or method has not been authorized by the user.')
+# recover: the page opens the wallet's account chooser, asks again and signs in. always: the wallet keeps refusing and the page says what to do
+panel: Browser wallet | Any wallet or tool (copy, sign, paste) · EVM or Hedera 0.0.N
+[recover] header button: 0xf39F…2266Member · 2
+[recover] panel text  : LOGIN333 connected 0xf39F…2266Member eip155:84532 · Browser wallet any signed wallet — the signature proves the public key is yours No holdings recognised: a signed wallet is a member. Sign out
+[recover] wallet calls: eth_requestAccounts , eth_chainId , personal_sign , wallet_requestPermissions , eth_requestAccounts , eth_chainId , personal_sign , eth_chainId
+[recover] signed in as: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 · card: 0xf39F…2266 Base Sepolia Hedera testnet Disconnect
+exceptions: none
+
+panel: Browser wallet | Any wallet or tool (copy, sign, paste) · EVM or Hedera 0.0.N
+[always] header button: CONNECT
+[always] panel text  : LOGIN333 connect a wallet Sign a free message to prove the wallet is yours. AgenticPlace then reads what it holds, live, and shows your rung. Browser wallet Any wallet or tool (copy, sign, paste) · EVM or Hedera 0.0.N Signs in on the chains AgenticPlace services: Ethereum, Sepolia, Base, Hedera (EVM and native accounts), Unichai
+[always] wallet calls: eth_requestAccounts , eth_chainId , personal_sign , wallet_requestPermissions , eth_requestAccounts , eth_chainId , personal_sign
+[always] signed in as: (not signed in) · card: No wallet connected
+exceptions: none

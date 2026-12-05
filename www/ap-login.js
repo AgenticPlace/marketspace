@@ -60,27 +60,41 @@
   setTimeout(function () { if (!wallets.size && root.ethereum) { wallets.set('legacy', { info: { uuid: 'legacy', name: 'Browser wallet' }, provider: root.ethereum }); render(); } }, 500);
 
   // ---- sign in: challenge from the server → personal_sign → verify
+  // 4100: the wallet has not let this site use the account (another account is selected, or the site was never
+  // connected to it). The fix is the wallet's own account chooser, then the account it gives back.
+  function unauthorized(e) { return !!e && (e.code === 4100 || /not been authorized|unauthori[sz]ed/i.test(e.message || '')); }
   function signIn(p, via) {
-    var address;
     status('asking ' + via + ' for an account…');
-    return p.request({ method: 'eth_requestAccounts' }).then(function (a) {
-      if (!a || !a.length) throw new Error('the wallet gave no account');
-      address = a[0];
-      return p.request({ method: 'eth_chainId' }).catch(function () { return '0x1'; });
-    }).then(function (hex) {
-      var id = parseInt(hex, 16);
-      // the message names the wallet's chain when login333 knows it; Ethereum otherwise (EOA signatures are chain-free)
-      return api('/health').then(function (h) {
-        var known = h.chains.filter(function (c) { return c.module === 'evm'; }).map(function (c) { return Number(c.id.split(':')[1]); });
-        return api('/challenge?chain=' + (known.indexOf(id) >= 0 ? id : 1) + '&address=' + address);
+    var accounts = function () {
+      return p.request({ method: 'eth_requestAccounts' }).then(function (a) {
+        if (!a || !a.length) throw new Error('the wallet gave no account');
+        return a[0];
       });
-    }).then(function (ch) {
-      status('sign the message in ' + via + ' (free, nothing is sent)');
-      return p.request({ method: 'personal_sign', params: [hexUtf8(ch.message), ch.address] }).then(function (sig) {
-        return api('/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nonce: ch.nonce, signature: sig }) });
+    };
+    var once = function (address) {
+      return p.request({ method: 'eth_chainId' }).catch(function () { return '0x1'; }).then(function (hex) {
+        var id = parseInt(hex, 16);
+        // the message names the wallet's chain when login333 knows it; Ethereum otherwise (EOA signatures are chain-free)
+        return api('/health').then(function (h) {
+          var known = h.chains.filter(function (c) { return c.module === 'evm'; }).map(function (c) { return Number(c.id.split(':')[1]); });
+          return api('/challenge?chain=' + (known.indexOf(id) >= 0 ? id : 1) + '&address=' + address);
+        });
+      }).then(function (ch) {
+        status('sign the message in ' + via + ' (free, nothing is sent)');
+        // sign with the address exactly as the wallet gave it: some wallets compare it letter for letter
+        return p.request({ method: 'personal_sign', params: [hexUtf8(ch.message), address] }).then(function (sig) {
+          return api('/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nonce: ch.nonce, signature: sig }) });
+        });
       });
+    };
+    return accounts().then(once).catch(function (e) {
+      if (!unauthorized(e)) throw e;
+      status('choose the account to sign in with in ' + via + '…');
+      return p.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] }).then(accounts).then(once);
     }).then(function (v) { return finish(v, via, p); }).catch(function (e) {
-      status(e && e.code === 4001 ? 'you declined in the wallet' : ('sign-in failed: ' + (e && e.message || e)), true);
+      status(e && e.code === 4001 ? 'you declined in the wallet'
+        : unauthorized(e) ? 'your wallet has not allowed this site to use that account. Open the wallet, connect this site to the account you want, select it, and press CONNECT again'
+        : ('sign-in failed: ' + (e && e.message || e)), true);
       throw e;
     });
   }

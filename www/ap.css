@@ -351,3 +351,53 @@ body .apl>button:not(.on):hover,body .apl>button:not(.on):focus-visible{animatio
   background:linear-gradient(90deg,var(--candle) 0%,#3fe0a2 50%,var(--candle-2) 100%);box-shadow:0 0 0 3px color-mix(in srgb,var(--candle) 28%,transparent),0 6px 16px -6px var(--candle-2)}
 @keyframes apl-sheen{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){body .apl>button:not(.on){animation:none;background:color-mix(in srgb,var(--candle) 12%,var(--panel))}}
+
+/* ---- the bridge card, fourth pass: one inset, one rhythm ----
+   Everything in the column sits on one vertical line: --cp (card padding) + --pp (pane padding) from the card's edge.
+   Inner corners are concentric with the card's (inner radius = outer radius - padding). Vertical steps are 4, 12, 20 px. */
+.bridge.solo{--cp:12px;--pp:20px;--edge-x:calc(var(--cp) + var(--pp) + 1.5px);gap:0;grid-template-columns:minmax(0,560px)}
+.bridge.solo h1{margin:0 0 16px;padding:0 var(--edge-x);font-size:1.75rem;line-height:1.15}
+.swapcard{padding:var(--cp);gap:4px;border-radius:28px}
+.swapcard .conn{min-height:44px;margin:0;padding:0 var(--pp) 8px;gap:10px;align-items:center}
+.swapcard .conn .dot{margin:0}
+.swapcard .conn .link{margin-left:auto;font-size:.9rem}
+.netask{margin:0 calc(-1 * var(--pp) + 0px) 4px;padding:12px var(--pp);border-radius:16px;flex-basis:calc(100% + 2 * var(--pp))}
+.swapcard .pane{border-radius:16px;padding:16px var(--pp);display:grid;grid-template-rows:20px 48px 20px;row-gap:6px;align-items:center}
+.swapcard .pane:has(.recv-edit){grid-template-rows:20px 48px auto}
+.swapcard .lbl{font-size:.9rem;line-height:20px}
+.swapcard .row{margin:0;gap:12px;min-width:0}
+.swapcard .amt{font-size:2.25rem;line-height:48px;height:48px}
+.swapcard .sub,.swapcard .recv-row{min-height:20px;line-height:20px;font-size:.84rem;margin:0;padding:0;gap:6px;align-items:baseline}
+.swapcard .recv-row>*{font-size:inherit}
+.swapcard .recv-row button.link,.swapcard .sub button.link{font-size:inherit;line-height:20px;padding:0}
+.swapcard .recv-edit{margin:0;padding:0;gap:6px}
+.swapcard .asset{height:40px;padding:0 6px 0 10px;gap:2px;align-self:center}
+.swapcard .asset select.chain{field-sizing:content;max-width:11rem;padding:0 2px 0 4px;font-size:.95rem;height:32px}
+.swapcard .asset .tk{font-size:1rem}
+.swapcard .flip{width:40px;height:40px;margin:-22px 0;border:4px solid var(--card);border-radius:14px;background:var(--fill);box-shadow:none;font-size:1rem;display:grid;place-items:center;padding:0}
+.swapcard .go{height:56px;padding:0 var(--pp);border-radius:16px;margin:0;font-size:1.06rem;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 10px -6px color-mix(in srgb,var(--acc) 70%,#000)}
+.swapcard .swapmsg,.swapcard #track .trk-verdict{margin:8px 0 0;padding:12px var(--pp);border-radius:16px}
+.swapcard #track{padding:0}
+.swapcard #track .trk-head,.swapcard #track ol.trk,.swapcard #track .trk-total{padding-left:var(--pp);padding-right:var(--pp)}
+.swapcard #track .trk-head{margin:12px 0 4px}
+.swapcard #swapfoot{display:flex;flex-direction:column;gap:8px;padding:12px 0 4px}
+.swapcard .swapline{padding:0 var(--pp);margin:0;min-height:20px;align-items:baseline;font-size:.9rem}
+.swapcard .costbox{margin:0;padding:14px var(--pp);border-radius:16px}
+.swapcard .swapmore{margin:0;padding:0 var(--pp)}
+.swapcard .swapmore>summary{padding:2px 0;font-size:.9rem}
+.swapcard .swapmore>summary::before{width:1rem}
+.swapcard .swapmore>div{padding:8px 0 4px}
+.bridge.solo>.bridge-links{margin:16px 0 20px;padding:0 var(--edge-x);font-size:.86rem}
+.bridge.solo>details{padding:0 var(--edge-x);margin:0}
+.bridge.solo>details>summary{padding:14px 0;font-size:.98rem}
+.bridge.solo>details>summary::before{width:1.1rem}
+.bridge.solo>details>div{padding:0 0 16px}
+.bridge.solo>noscript>*{padding:0 var(--edge-x)}
+.swapcard .flip{font-size:0;color:var(--ink)}
+.swapcard .flip::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M5 13l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M5 13l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+body .apl>button:not(.on){font-size:1.02rem;letter-spacing:.1em;padding:.5rem .95rem;line-height:1.1}
+.netask{flex-wrap:nowrap}.netask>span{flex:1 1 auto;min-width:0}.netask .mini{flex:none}
+@media (max-width:520px){.netask{flex-wrap:wrap}}
+.swapcard #track li{align-items:flex-start;gap:8px;margin:6px 0}
+.swapcard #track li .ico{flex:none;width:18px;text-align:center;line-height:inherit}
+.swapcard #track li>div,.swapcard #track li>span:not(.ico){min-width:0;flex:1 1 auto}

@@ -59,6 +59,7 @@
     return false;
   }
   function tint(node) {
+    if (!node.parentNode) return; // removed again before its turn came
     var t = node.nodeValue; if (t.indexOf('PAI') < 0 || skipped(node)) return;
     TOKENS.lastIndex = 0; var m, last = 0, frag = null;
     while ((m = TOKENS.exec(t))) {
