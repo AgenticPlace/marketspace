@@ -42,6 +42,10 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 ## 4. Identity and contracts
 
 - [iNFT4, the contract suite](../contracts/inft4/README.md): what the suite is and where it came from.
+- [Create3d](../contracts/create3d/README.md): the factory that gives every contract the same address on every chain.
+- [RoyalT](../contracts/royalt/README.md): the royalty extension for iNFT. Not part of the bridge.
+- [ERC-8004, the earlier contracts](../contracts/erc8004-legacy/README.md): kept for reference.
+- [Pinned build artifacts](../contracts/artifacts/README.md): what each file is and where it came from.
 - [iNFT_7857](../contracts/inft4/src/iNFT_7857.md): the intelligent NFT.
 - [THOT_v1](../contracts/inft4/src/THOT_v1.md): memory commitments.
 - [Agency](../contracts/inft4/src/Agency.md): creating agents in bulk.
@@ -53,6 +57,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [The OVERLORD handoff](../contracts/inft4/OVERLORD_HANDOFF.md): the roles bankon.eth holds and how they were handed over, with the Hedera testnet section.
 - [ENS](../ens/README.md): what the agent's ENS name carries.
 - [ENS plan](../ens/PLAN.md): the records and the flow on ENSv2 Sepolia.
+- [agent-2, the context record](../ens/agents/agent-2.context.md): the text record of the second agent, for the spawn and prune demo.
 - [agent-8004's context record](../ens/agents/agent-8004.context.md): the text published as the agent's ENSIP-26 context.
 
 ## 5. Partners

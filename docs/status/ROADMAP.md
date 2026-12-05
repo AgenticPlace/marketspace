@@ -1,6 +1,6 @@
 # Roadmap: TODO to submission
 
-**Deadline: Sun Dec 6 2026, 12:00 EST (17:00 UTC).** Updated 2026-12-03 07:30 UTC: about **3 days 9 hours** left. Stop building at **Dec 6 14:00 UTC**; submit by **16:00 UTC** (one hour of buffer).
+**Deadline: Sun Dec 6 2026, 12:00 EST (17:00 UTC).** Updated 2026-12-05 13:30 UTC: about **27 hours** left. Stop building at **Dec 6 14:00 UTC**; submit by **16:00 UTC** (one hour of buffer).
 
 Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: **Hedera** (home), **Base** (the x402 USDC rail, bridged to Hedera), **0G** (the iNFT's home, a bridge branch).
 
@@ -20,38 +20,48 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 ---
 
 ## Status at a glance
-Updated 2026-12-04. Every on-chain claim is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md). What the operator must do, step by step: [operator_todo.md](../../operator_todo.md).
+Updated 2026-12-05 13:30 UTC. Every on-chain claim is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md). What the operator must do, step by step: [operator_todo.md](../../operator_todo.md). What each prize asks for and where we stand: the track pages under [docs/project](../project/) (`TRACK_*.md`).
+
+**Branches.** `main` is production (the next bridge deployment, not deployed). `testnet` holds the source deployed at the testnet addresses. `next` is where work lands before `main`.
 
 | Area | State | Evidence | Next step |
 |---|---|---|---|
-| agent-8004 on Hedera testnet | ✅ live: 0.0.11711769, 974.83 HBAR, ledger topic 0.0.11711903 | TESTNET_PROOF.md | ERC-8004 register (1.3) |
-| iNFT4 suite + Create3d + ERC-6551 | ✅ **deployed on 296**, verified; agent-8004 owns **iNFT #1**, bound to agentId 222; TBA `0x023E…1459` | `296.json`, `296-agent-inft.json` | ENSIP-28 consent for the TBA (3.1) |
-| Agent runtime (x402 + HCS), HBAR + Base USDC rails | ✅ runs against the live chain (read-only check 8/8) | `test/logs/2026-12-03/agent-server-live.log` | 🔒 host it publicly (2.1) |
-| ERC-8004 registration | ✅ **agentId 222** on Hedera testnet, file on chain names itself | `erc8004-register-send.log` | add `agent-8004.bankon.eth` with `setAgentURI` once it exists |
-| agent-8004's own deploy lane | ✅ `hedera/agentdeploy.py`, 17/17 guards, fork broadcast | `agentdeploy-guards.log` | use as needed |
-| Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ **live on Base Sepolia and Hedera testnet (2026-12-04)**, crossed both ways twice; Base owner = the governed account | 67/67 incl. H1–H14; `drawbridge-crossings-round2.log` | 🔒 bankon.eth's step 6; the 0G lane (gPAI) |
-| hbarPAI (HTS on Hedera; on-chain symbol hPAI) | ✅ **live: HTS token 0.0.11725983**, `init()` done | 11/11, then testnet | nothing |
-| SaucerSwap pool + swap tool | ✅ live 2026-12-05 | pool 0.0.11740619, one real swap, HCS line | the pool is ours and tiny: a demonstration, not a market |
-| ENS (ENSv2 Sepolia) | ✅ **agent-8004.agenticplace.eth live**: 10 records verified through the Universal Resolver, linked both ways with ERC-8004 agentId 222 | `ens-agent-verify.log` | spawn/prune demo (3.1) |
-| Uniswap v4 hook | 🟡 tested + fork-rehearsed on Sepolia and Unichain Sepolia, not deployed | 24/24 · forks 12/12 ×2 | decide the hook chain (3.2): both funded |
-| `/markets/` page | 🟡 contracts filled, checked in Chrome | `markets-live-check.log` | 🔒 upload (3.4) |
-| Submission (README, video, form) | 🟡 README sections in place | README | Phase 4 |
+| agent-8004 on Hedera testnet | ✅ live: 0.0.11711769, 193.78 HBAR; its public ledger (topic 0.0.11711903) has 3 lines | TESTNET_PROOF.md; `agent/src/tools/books.ts` rebuilds the books from the mirror node | publish the 4 catch-up lines the tool prints (🔒) |
+| **Third-party revenue** | ❌ **none: verified revenue is 0.** The Most Profitable Agent prize requires it | [TRACK_HEDERA_PROFITABLE.md](../project/TRACK_HEDERA_PROFITABLE.md) | 🔒 host the agent (2.1) and get one outside buyer. **The most urgent open item** |
+| iNFT4 suite + Create3d + ERC-6551 | ✅ deployed on 296, verified; agent-8004 owns iNFT #1, bound to agentId 222; TBA `0x023E…1459` | `296.json`, `296-agent-inft.json` | nothing |
+| Agent runtime (x402 + HCS) | ✅ 136 tests (133 pass, 3 need a live network), earn and spend tested end to end | `agent/test/earn-spend-e2e.test.ts` | 🔒 host it publicly (2.1) |
+| ERC-8004 registration | ✅ agentId 222 on Hedera testnet | `erc8004-register-send.log` | nothing |
+| Bridge on testnet (second deployment, 2026-12-05) | ✅ live on Base Sepolia and Hedera testnet at the same addresses; Treasury reconciled to the unit; first deployment wound down. Owner: agent-8004, guardian bankon.eth | [deployments](../../bridge/drawbridge/deployments/README.md), [AUDIT.md](../../bridge/drawbridge/AUDIT.md) | 🔒 hand it to its owners when the operator says |
+| Bridge for production (`main`) | 🟡 built, not deployed: no imported code, owner powers that can be given up, no LayerZero delegate, settings behind the delay. 100 tests passed before the merge | [CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md) | after the hackathon: per-lane cap, a well per chain, pinned verifiers, then deploy (🔒, funding) |
+| hbarPAI | ✅ live: HTS token 0.0.11740529 | testnet.json | nothing |
+| SaucerSwap pool + treasury rule | ✅ pool 0.0.11740619; the floor rule has swapped twice | ledger lines 2 and 3; [TRACK_HEDERA_DEFI.md](../project/TRACK_HEDERA_DEFI.md) | the pool is ours and tiny: a demonstration, not a market |
+| ENS (ENSv2 Sepolia) | ✅ agent-8004.agenticplace.eth live with 11 records. Built and rehearsed on forks, not sent: a second agent (spawn and prune), minting as a service, the bankon.eth move to ENSv2 | `ens/PLAN.md` section 8; `ens/test/` 28 offline, forks 34 and 26 | 🔒 the spawn and prune demo on Sepolia; decide bankon.eth (see below) |
+| Uniswap v4 hook | 🟡 tested and fork-rehearsed, not deployed; new lookup and router tests added, not yet re-run on `main` | [TRACK_UNISWAP.md](../project/TRACK_UNISWAP.md) | decide the hook chain (3.2); 🔒 deploy |
+| swapPAI (Uniswap v3 route) | ✅ live on Base Sepolia `0x8869…4797` | testnet.json | nothing |
+| Governed account (Bloxchain) | 🟡 scripts updated for the redeployed bridge; the handoff must be repeated for it | `bloxchain/README.md` | 🔒 bankon.eth's steps |
+| `/markets/` and `www/` | 🟡 current in the repo, not uploaded | `markets/README.md` upload checklist | 🔒 upload (3.4) |
+| Submission (README, video, form) | 🟡 README current; no `SUBMISSION.md` yet; video not recorded | README | Phase 4 |
+
+**Not independently checked.** The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. The Uniswap, contracts and bridge Foundry suites have not been re-run on the merged `main`.
 
 ## Blocked on you (OP)
-All of it, with commands and links, in [operator_todo.md](../../operator_todo.md). In short:
-1. ~~Testnet HBAR~~ done: 998.96 HBAR received 2026-12-03.
-2. ~~ERC-8004 registration~~ done: agentId 222 (2026-12-03, 2.62 HBAR).
-3. ~~Mint agent-8004's iNFT~~ done 2026-12-03: iNFT #1, TBA `0x023E…1459`, bound to agentId 222. (Was: OK to mint with `hedera/agentmint.py mint --broadcast`.) `Agency.createAgency` has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: `test/logs/2026-12-03/agentmint-dryrun.log`.
-4. ~~Sepolia ETH~~ done: 1 ETH from bankon.eth, tx `0x0f13…db6d` (2026-12-03). agenticplace.eth and **agent-8004.agenticplace.eth** live 2026-12-03. The TBA's ENSIP-28 consent is signed and written too (valid through ERC-1271).
-5. **Base Sepolia ETH + Circle USDC**, **0G Galileo gas**: the Base rail and the bridge.
-6. **Decisions:** the Uniswap hook chain (3.2); who deploys the bridge (3.3); who owns the redeployed bridge (agent-8004 for now).
-7. **Uploads and hosting:** `/markets/` and `www/` to agenticplace.pythai.net; the agent's public host.
-8. **Submission:** the video in your own voice, the Uniswap feedback form, the ETHGlobal form.
+All of it, with commands and links, in [operator_todo.md](../../operator_todo.md). In order of urgency:
+1. **Host the agent and get one outside payment.** Without it the Most Profitable Agent requirement is not met.
+2. **Submission:** the video in your own voice, the Uniswap feedback form, the ETHGlobal form. Submit by 2026-12-06 16:00 UTC.
+3. **Uploads:** `www/` and `/markets/` to agenticplace.pythai.net (the ENS prize needs a live demo link).
+4. **Decisions:**
+   - The Uniswap hook chain (3.2).
+   - bankon.eth: moving it to ENSv2 and locking it in the v1 NameWrapper exclude each other, and the move is one-way. Its renewal is now paid in USDC through a new renewer contract.
+   - When to hand the testnet bridge to its owners.
+5. **Signatures only you can give:** bankon.eth's Bloxchain steps for the redeployed bridge; the ENS spawn and prune demo if it is to run from bankon.eth.
+
+Done earlier: testnet HBAR, the ERC-8004 registration, the iNFT mint, Sepolia ETH, Base Sepolia ETH and USDC.
 
 ## Next up (Claude, no approval needed)
-1. ~~Everything in the earlier list~~ done (see the phases).
-2. ~~Keyless server against the live chain~~ done 2026-12-03 (8/8, read-only).
-3. After each operator step: record it in `testnet/proof.json`, fill the config/ENS values it unlocks, update the docs.
+1. `docs/project/SUBMISSION.md`: every field of the ETHGlobal form drafted from the repository, and a shot list for the video that matches what works today.
+2. Re-run the Uniswap, contracts and bridge suites on `main`; fix what fails.
+3. The unfinished 2026-12-05 work: the roadmap broken into subcomponents (`ROADMAP_TASKS.md`), the test index, the track pages for ENS and Bloxchain, and the second-pass review.
+4. After each operator step: record it in `testnet/proof.json`, fill the values it unlocks, update the docs.
 
 ---
 
