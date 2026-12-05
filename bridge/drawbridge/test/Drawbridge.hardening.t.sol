@@ -7,7 +7,7 @@ pragma solidity 0.8.26;
 // and an enforced minimum destination gas the caller cannot undercut. Value is conserved in every case.
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {EnforcedOptionParam} from "@layerzerolabs/oapp-evm/contracts/oapp/interfaces/IOAppOptionsType3.sol";
+import {EnforcedOptionParam} from "../src/base/lz.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";

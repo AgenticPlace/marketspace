@@ -5,15 +5,17 @@ pragma solidity 0.8.26;
 // A power given up is gone for the owner, for every later owner, and cannot come back. The brake stays.
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {EnforcedOptionParam} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OAppOptionsType3.sol";
+import {EnforcedOptionParam, LzClient} from "../src/base/lz.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
 import {Treasury} from "../src/treasury.sol";
 import {PAI} from "../src/pai.sol";
 
-interface IDelegates {
+interface IEndpointView {
     function delegates(address oapp) external view returns (address);
+    function getSendLibrary(address oapp, uint32 eid) external view returns (address);
+    function isDefaultSendLibrary(address oapp, uint32 eid) external view returns (bool);
 }
 
 contract DrawbridgePowersTest is TestHelperOz5 {
@@ -117,20 +119,92 @@ contract DrawbridgePowersTest is TestHelperOz5 {
         assertEq(limit, 10 ether);
     }
 
-    function test_verifiers_given_up_no_delegate_ever_again() public {
-        IDelegates ep = IDelegates(endpoints[1]);
+    // ── LayerZero settings: proposed, public for the delay, then applied by anyone ──────────────────────────────
+    /// A settings call that pins the send library this lane uses now (it was following LayerZero's default).
+    function _pinSendLibrary() internal view returns (bytes memory) {
+        address lib = IEndpointView(endpoints[1]).getSendLibrary(address(db[1]), 2);
+        return abi.encodeWithSignature("setSendLibrary(address,uint32,address)", address(db[1]), uint32(2), lib);
+    }
+
+    function test_settings_wait_for_the_delay_then_anyone_applies() public {
+        IEndpointView ep = IEndpointView(endpoints[1]);
+        assertTrue(ep.isDefaultSendLibrary(address(db[1]), 2));
+        bytes memory call = _pinSendLibrary();
+        bytes32 id = db[1].proposeConfig(call);
+        assertEq(id, keccak256(call));
+        vm.expectRevert(LzClient.ConfigNotReady.selector);
+        db[1].applyConfig(call);
+        vm.warp(block.timestamp + DELAY);
+        vm.prank(bob); // anyone
+        db[1].applyConfig(call);
+        assertFalse(ep.isDefaultSendLibrary(address(db[1]), 2), "the library was not pinned");
+        vm.expectRevert(LzClient.ConfigNotReady.selector);
+        db[1].applyConfig(call); // each proposal applies once
+    }
+
+    function test_settings_only_the_owner_proposes_and_nothing_was_ever_proposed_by_default() public {
+        bytes memory call = _pinSendLibrary();
+        vm.prank(guard);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, guard));
+        db[1].proposeConfig(call);
+        vm.warp(block.timestamp + DELAY);
+        vm.expectRevert(LzClient.ConfigNotReady.selector);
+        db[1].applyConfig(call);
+    }
+
+    function test_settings_only_three_endpoint_calls_and_only_for_this_bridge() public {
+        // naming a delegate would be a way round the delay
+        vm.expectRevert(LzClient.ConfigNotAllowed.selector);
+        db[1].proposeConfig(abi.encodeWithSignature("setDelegate(address)", address(this)));
+        // dropping a message
+        vm.expectRevert(LzClient.ConfigNotAllowed.selector);
+        db[1].proposeConfig(abi.encodeWithSignature("skip(address,uint32,bytes32,uint64)", address(db[1]), uint32(2), bytes32(0), uint64(1)));
+        // a settings call for another application
+        vm.expectRevert(LzClient.ConfigNotAllowed.selector);
+        db[1].proposeConfig(abi.encodeWithSignature("setSendLibrary(address,uint32,address)", address(db[2]), uint32(2), address(1)));
+        vm.expectRevert(LzClient.ConfigNotAllowed.selector);
+        db[1].proposeConfig(hex"");
+    }
+
+    function test_settings_the_guardian_can_drop_a_proposal() public {
+        bytes memory call = _pinSendLibrary();
+        bytes32 id = db[1].proposeConfig(call);
+        vm.prank(bob);
+        vm.expectRevert(bytes("DB/not-brake"));
+        db[1].cancelConfig(id);
+        vm.prank(guard);
+        db[1].cancelConfig(id);
+        vm.warp(block.timestamp + DELAY);
+        vm.expectRevert(LzClient.ConfigNotReady.selector);
+        db[1].applyConfig(call);
+    }
+
+    function test_settings_a_call_the_endpoint_refuses_reverts_and_can_be_retried() public {
+        bytes memory bad = abi.encodeWithSignature("setSendLibrary(address,uint32,address)", address(db[1]), uint32(2), address(0xDEAD));
+        db[1].proposeConfig(bad);
+        vm.warp(block.timestamp + DELAY);
+        vm.expectRevert(LzClient.ConfigFailed.selector);
+        db[1].applyConfig(bad);
+        assertGt(db[1].configReadyAt(keccak256(bad)), 0, "a failed call was consumed");
+    }
+
+    function test_verifiers_given_up_the_settings_are_fixed_for_good() public {
+        bytes memory call = _pinSendLibrary();
+        db[1].proposeConfig(call);
         db[1].renounce(db[1].POWER_VERIFIERS());
-        assertEq(ep.delegates(address(db[1])), address(0), "delegate not cleared");
+        vm.warp(block.timestamp + DELAY);
         vm.expectRevert(GONE);
-        db[1].setDelegate(address(this)); // LayerZero's own setter is locked too
-        // a later owner does not become the delegate
+        db[1].applyConfig(call); // a proposal still waiting never applies
+        vm.expectRevert(GONE);
+        db[1].proposeConfig(call);
+        // and a later owner cannot bring the power back
         db[1].transferOwnership(alice);
         vm.prank(alice);
         db[1].acceptOwnership();
-        assertEq(ep.delegates(address(db[1])), address(0), "a new owner became the delegate");
         vm.prank(alice);
         vm.expectRevert(GONE);
-        db[1].setDelegate(alice);
+        db[1].proposeConfig(call);
+        assertEq(IEndpointView(endpoints[1]).delegates(address(db[1])), address(0));
     }
 
     function test_options_given_up_delivery_gas_is_fixed() public {
@@ -183,7 +257,7 @@ contract DrawbridgePowersTest is TestHelperOz5 {
         db[1].renounceOwnership();
         assertEq(db[1].owner(), address(0));
         assertEq(db[1].renounced(), 31);
-        assertEq(IDelegates(endpoints[1]).delegates(address(db[1])), address(0));
+        assertEq(IEndpointView(endpoints[1]).delegates(address(db[1])), address(0));
         vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, address(this)));
         db[1].proposeLane(3, _peer(3));
         vm.prank(guard);
@@ -204,7 +278,6 @@ contract DrawbridgePowersTest is TestHelperOz5 {
         vm.prank(bob);
         db[1].acceptOwnership();
         assertEq(db[1].owner(), bob);
-        assertEq(IDelegates(endpoints[1]).delegates(address(db[1])), bob);
     }
 
     /// Any sum of powers: exactly those are gone, and bits are only ever added.

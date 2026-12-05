@@ -32,3 +32,22 @@ fail_on_revert = false           # Popperian: let the fuzzer try to falsify
 base_sepolia   = "https://sepolia.base.org"
 hedera_testnet = "https://testnet.hashio.io/api"
 og_galileo     = "https://evmrpc-testnet.0g.ai"
+
+# The contracts alone, with every library path removed: `FOUNDRY_PROFILE=permanent forge build --offline` succeeds only if
+# nothing under src/ imports anything outside src/. This is the check for cypherpunk4096 commitment II (zero dependencies).
+[profile.permanent]
+src            = "src"
+test           = "src"
+script         = "src"
+out            = "out-permanent"
+cache_path     = "cache-permanent"
+libs           = []
+remappings     = []
+auto_detect_remappings = false
+solc_version   = "0.8.26"
+evm_version    = "cancun"
+optimizer      = true
+optimizer_runs = 200
+via_ir         = true
+bytecode_hash  = "none"
+cbor_metadata  = false

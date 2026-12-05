@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
+import {Coin} from "./base/coin.sol";
 
 /// @title Troll: the bridge's tollkeeper. Takes the toll, keeps the moat, pays the Treasury its share of the Tfee.
 /// @notice One Troll per Drawbridge, and only that Drawbridge can call it.
@@ -59,9 +59,9 @@ contract Troll {
         uint256 toMoat = tfee * PHI_INV_WAD / WAD;
         uint256 toTreasury = tfee - toMoat; // the remainder, so no unit is lost to rounding
         moat += callFee + toMoat;
-        SafeTransferLib.safeTransferETH(treasury, toTreasury);
+        Coin.send(treasury, toTreasury);
         refund = msg.value - toll;
-        if (refund > 0) SafeTransferLib.safeTransferETH(payable(msg.sender), refund);
+        if (refund > 0) Coin.send(msg.sender, refund);
         emit TollTaken(payer, callFee, toll, callFee + toMoat, toTreasury);
     }
 
@@ -69,7 +69,7 @@ contract Troll {
     function fundAck(bytes32 crossingId, uint256 fee) external onlyBridge {
         require(fee <= moat, "TROLL/moat-dry");
         moat -= fee;
-        SafeTransferLib.safeTransferETH(payable(drawbridge), fee);
+        Coin.send(drawbridge, fee);
         emit AckFunded(crossingId, fee);
     }
 

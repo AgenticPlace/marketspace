@@ -13,8 +13,7 @@ pragma solidity 0.8.26;
 //   activate: forge script script/DeployDrawbridge.s.sol --sig "activate()" ... (anyone, after laneDelay)
 //
 // No key ever sits in the environment: the wallet comes from the command line (--keystore, --ledger, --account).
-import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {EnforcedOptionParam} from "@layerzerolabs/oapp-evm/contracts/oapp/interfaces/IOAppOptionsType3.sol";
+import {EnforcedOptionParam} from "../src/base/lz.sol";
 import {Script, console2} from "forge-std/Script.sol";
 import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
@@ -33,7 +32,11 @@ interface IEndpointEid {
 }
 
 contract DeployDrawbridge is Script {
-    using OptionsBuilder for bytes;
+    /// LayerZero type-3 options: the executor delivers with `gas` (the same bytes as LzClient._gasOptions).
+    function _gasOptions(uint128 gas) internal pure returns (bytes memory) {
+        return abi.encodePacked(uint16(3), uint8(1), uint16(17), uint8(1), gas);
+    }
+
     address internal constant NICK_CREATE2 = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
     address internal constant CREATE3D = 0xa5A2581d564248801cc5e06DbB764c99c170320A;
     bytes32 internal constant CREATE3D_FACTORY_SALT = keccak256("deltaverse.create3d.v1");
@@ -84,8 +87,8 @@ contract DeployDrawbridge is Script {
             // the minimum destination gas, enforced on every raise and slam to that chain (its own config row)
             if (db.enforcedOptions(peerEid, 1).length == 0) {
                 EnforcedOptionParam[] memory e = new EnforcedOptionParam[](2);
-                e[0] = EnforcedOptionParam(peerEid, 1, OptionsBuilder.newOptions().addExecutorLzReceiveOption(uint128(vm.parseJsonUint(cfg, _key(order[i], "transitGas"))), 0));
-                e[1] = EnforcedOptionParam(peerEid, 4, OptionsBuilder.newOptions().addExecutorLzReceiveOption(uint128(vm.parseJsonUint(cfg, ".reclaimGas")), 0));
+                e[0] = EnforcedOptionParam(peerEid, 1, _gasOptions(uint128(vm.parseJsonUint(cfg, _key(order[i], "transitGas")))));
+                e[1] = EnforcedOptionParam(peerEid, 4, _gasOptions(uint128(vm.parseJsonUint(cfg, ".reclaimGas"))));
                 db.setEnforcedOptions(e);
             }
         }
@@ -225,7 +228,8 @@ contract DeployDrawbridge is Script {
             }
             address g = vm.envOr("BRIDGE_GUARDIAN", address(0)); // a brake held apart from the owner: freeze and lower, nothing else
             if (g != address(0) && db.guardian() != g) db.setGuardian(g);
-            // last: ownership (and the endpoint delegate, drawbridge.sol transferOwnership) to the governed account.
+            // last: offer ownership to the governed account. It becomes the owner when it calls acceptOwnership(); until
+            // then this deployer still owns the bridge. The bridge has no LayerZero delegate to hand over.
             // A contract owner must have code on THIS chain (an empty address could never act). A human owner's wallet
             // (bankon.eth on Hedera, operator 2026-12-04) has none, so it is allowed only when named: BRIDGE_OWNER_IS_EOA=1.
             if (finalOwner != address(0)) {

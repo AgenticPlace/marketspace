@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bridge against the cypherpunk4096 standard · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from bridge/drawbridge/CYPHERPUNK4096.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="On this page: I. Determinism as identity: met · II. Zero dependencies · III. Verification over trust · IV. Precision without approximation: met · V. Quantum…">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/CYPHERPUNK4096.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="The bridge against the cypherpunk4096 standard · AgenticPlace documentation">
+<meta property="og:description" content="On this page: I. Determinism as identity: met · II. Zero dependencies · III. Verification over trust · IV. Precision without approximation: met · V. Quantum…">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/CYPHERPUNK4096.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The bridge against the cypherpunk4096 standard · AgenticPlace documentation">
+<meta name="twitter:description" content="On this page: I. Determinism as identity: met · II. Zero dependencies · III. Verification over trust · IV. Precision without approximation: met · V. Quantum…">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://agenticplace.pythai.net/marketspace/docs/"},{"@type":"ListItem","position":3,"name":"The bridge against the cypherpunk4096 standard · AgenticPlace documentation","item":"https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/CYPHERPUNK4096.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="../../../ap-shell.js" data-root="../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../README.html">README</a><a href="../../PREEXISTING.html">Pre-existing work</a><a href="../../AI_ATTRIBUTION.html">AI attribution</a><a href="../../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../agent/README.html">The agent runtime</a><a href="../../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../../docs/reference/X402.html">x402 on Base</a><a href="../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../keycreator/README.html">keycreator</a><a href="../../markets/README.html">The markets page</a></div></details><details open><summary>3. The bridge</summary><div><a href="../DESIGN.html">Bridge design</a><a href="../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="deployments/README.html">Deployments</a><a href="deployments/README-v1.html">Deployments, first</a><a href="AUDIT.html">Audit, 2026-12-05</a><a href="CYPHERPUNK4096.html" aria-current=page>Against the cypherpunk4096 standard</a><a href="FINDINGS.html">Findings and fixes</a><a href="../../docs/status/TPS.html">The bridge under load</a><a href="../SAUCERSWAP.html">SaucerSwap</a><a href="../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../bloxchain/DESIGN.html">The governed account</a><a href="../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../contracts/inft4/src/Agency.html">Agency</a><a href="../../contracts/inft4/src/Fee.html">Fee</a><a href="../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../ens/README.html">ENS</a><a href="../../ens/PLAN.html">ENS plan</a><a href="../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../hedera/README.html">Hedera</a><a href="../../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../uniswap/README.html">Uniswap</a><a href="../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../FEEDBACK.html">Uniswap developer feedback</a><a href="../../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../roadmap.html">Roadmap</a><a href="../../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../test/README.html">Tests and logs</a><a href="../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../../docs/reference/REFERENCES.html">References</a><a href="../../docs/reference/X402_MAP.html">x402 URL map</a><a href="../../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../../docs/reference/HEDERA_SNIPPETS_REVIEW.html">Our contracts against Hedera&#x27;s code snippets</a><a href="../../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="README.html">Drawbridge, the imported README</a><a href="IMPORT.html">Import record</a><a href="SALT_REGISTRY.html">Salt registry</a><a href="docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../../docs/project/plan.html">The original plan</a><a href="../../tachi/README.html">Tachi</a></div></details></nav><main class="doc"><h1>The bridge against the cypherpunk4096 standard</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/CYPHERPUNK4096.md" rel="noopener" target="_blank"><code>bridge/drawbridge/CYPHERPUNK4096.md</code></a></p><p class="muted">On this page: <a href="#i-determinism-as-identity-met">I. Determinism as identity: met</a> · <a href="#ii-zero-dependencies">II. Zero dependencies</a> · <a href="#iii-verification-over-trust">III. Verification over trust</a> · <a href="#iv-precision-without-approximation-met">IV. Precision without approximation: met</a> · <a href="#v-quantum-compliance">V. Quantum compliance</a> · <a href="#patterns-the-standard-does-not-accept">Patterns the standard does not accept</a> · <a href="#what-is-left-before-the-mark-can-be-claimed">What is left before the mark can be claimed</a></p>
+<p>Standard: &lt;<a href="https://github.com/cypherpunk4096/standard&gt;" rel="noopener" target="_blank">https://github.com/cypherpunk4096/standard&gt</a>; (<code>STANDARD.md</code>, <code>technical.md</code>), read 2026-12-05. Compliance is all-or-nothing, so this is a gap list and not a score. <strong>The bridge does not carry the mark today.</strong></p>
+<p>Two versions are compared:</p>
+<ul>
+<li><strong>Live:</strong> the contracts on Base Sepolia and Hedera testnet, the code on <code>main</code> (<a href="deployments/README.html">deployments</a>).
+</li>
+<li><strong>Production:</strong> the branch <code>bridge-production</code>, which is not deployed. The next deployment comes from it.
+</li></ul>
+<div class="table"><table><thead><tr><th>Commitment</th><th>Live</th><th>Production branch</th></tr></thead><tbody>
+<tr><td>I. Determinism as identity</td><td>Met</td><td>Met</td></tr>
+<tr><td>II. Zero dependencies</td><td><strong>Not met</strong></td><td>Met for the contracts; <strong>not met for the pages</strong></td></tr>
+<tr><td>III. Verification over trust</td><td>Met, except the build input is not in the repo</td><td>Applies at deployment</td></tr>
+<tr><td>IV. Precision without approximation</td><td>Met</td><td>Met</td></tr>
+<tr><td>V. Quantum compliance</td><td><strong>Not met</strong></td><td>Met</td></tr>
+<tr><td>Patterns not accepted</td><td><strong>Three present</strong></td><td><strong>Two present until the owner gives its powers up</strong></td></tr>
+</tbody></table></div>
+<h2 id="i-determinism-as-identity-met">I. Determinism as identity: met</h2>
+<p>Every contract is deployed through the CREATE3 factory Create3d (<code>0xa5A2581d564248801cc5e06DbB764c99c170320A</code>) with a fixed label, so its address is a function of the factory, the deployer and the label, and is the same on every chain. The addresses are computed and checked before anything is sent (<code>script/DeployDrawbridge.s.sol</code>). The labels are in <code>deployments/testnet.json</code>. Base Sepolia and Hedera testnet hold the same six addresses.</p>
+<h2 id="ii-zero-dependencies">II. Zero dependencies</h2>
+<p><strong>Live: not met.</strong> The contracts import LayerZero's application contracts and OpenZeppelin from <code>node_modules</code> (npm) and solmate from a git submodule.</p>
+<p><strong>Production: met for the contracts.</strong> Nothing under <code>src/</code> imports anything outside <code>src/</code>. What the libraries did is written out in four files, each short enough to read in one sitting:</p>
+<div class="table"><table><thead><tr><th>File</th><th>Replaces</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>src/base/lz.sol</code></td><td>LayerZero <code>OApp</code>, <code>OAppOptionsType3</code>, <code>OptionsBuilder</code></td><td>Send, receive, peers, the lanes' minimum options, timelocked settings</td></tr>
+<tr><td><code>src/base/owned.sol</code></td><td>OpenZeppelin <code>Ownable</code>, <code>Ownable2Step</code></td><td>One owner, changed by offer and acceptance</td></tr>
+<tr><td><code>src/base/token.sol</code></td><td>solmate <code>ERC20</code></td><td>A plain ERC-20 with no <code>permit</code></td></tr>
+<tr><td><code>src/base/coin.sol</code></td><td>solmate <code>SafeTransferLib</code></td><td>Sending coin and moving tokens, every failure a revert</td></tr>
+</tbody></table></div>
+<p>The check anyone can run, with the network cut:</p>
+<pre><code>cd bridge/drawbridge &amp;&amp; FOUNDRY_PROFILE=permanent forge build --offline</code></pre>
+<p>That profile has no library paths and no remappings, so it compiles only if <code>src/</code> stands alone. It does (13 files). The tests still use forge-std and LayerZero's mock endpoint; they are tools, not part of what is deployed.</p>
+<p><strong>Not met for the pages.</strong> Every page that talks to a chain loads <code>viem</code> from <code>esm.sh</code>, and one loads WalletConnect from it. The standard does not accept code fetched from another host in a shipped surface. Closing this means serving a vendored copy from our own origin.</p>
+<p><strong>What stays outside, by nature:</strong> the LayerZero endpoint and its verifiers, Hedera's token service, USDC and the Uniswap router are contracts on the chains, called at run time. They are in the trust path and are named as such in <a href="AUDIT.html">AUDIT.md</a>; they are not source dependencies.</p>
+<h2 id="iii-verification-over-trust">III. Verification over trust</h2>
+<p><strong>Live: met on the chain.</strong> All ten contracts are exact matches, runtime and creation, on Sourcify, which is what Blockscout and HashScan show as verified. Compiler and settings are in <code>deployments/testnet.json</code>. <strong>Gap:</strong> the standard-JSON build input is held by Sourcify and is not published in this repository.</p>
+<p><strong>Production:</strong> to be met at deployment: verify each contract, and commit its standard-JSON input beside the record.</p>
+<p>In these documents "verified" means that match and nothing else. The audit is called an audit.</p>
+<h2 id="iv-precision-without-approximation-met">IV. Precision without approximation: met</h2>
+<ul>
+<li>All amounts are integers at full width. PAI has 18 decimals; hbarPAI has Hedera's 6, and an amount that does not divide exactly by 10^12 is refused, never rounded.
+</li>
+<li>The toll is <code>callFee × 1.161803398874989485</code>, floored to the unit. The Treasury's share is what is left after the moat's share, so no unit is lost. Both rules are stated in <code>src/troll.sol</code>.
+</li>
+<li>Tested: every unit of a toll is in the moat, in the Treasury or returned, for any input (<code>test/Troll.t.sol</code>); the backing is exact across any mix of crossings (<code>test/Drawbridge.hardening.t.sol</code>); and on the live chains the well's USDC equals basePAI plus hbarPAI to the unit.
+</li></ul>
+<h2 id="v-quantum-compliance">V. Quantum compliance</h2>
+<p><strong>Live: not met.</strong> The PAI token inherits solmate's <code>permit(owner, spender, value, deadline, v, r, s)</code>: a fixed secp256k1 signature check with no way to change scheme.</p>
+<p><strong>Production: met.</strong></p>
+<ul>
+<li>The contracts check no signature. <code>Token</code> has no <code>permit</code>; every right is a <code>msg.sender</code> check, so a smart account or a multisig acts exactly as a wallet does.
+</li>
+<li>The one place signatures decide anything is LayerZero's verifiers, which decide which messages are real. They can be replaced without moving any PAI, and only behind a public delay: the owner proposes a settings call (<code>proposeConfig</code>), it waits <code>LANE_DELAY</code>, and anyone then applies it (<code>applyConfig</code>). The bridge has no LayerZero delegate and no function that could name one.
+</li>
+<li>Stated plainly: LayerZero's verifiers sign with secp256k1 today. The bridge can move to others when they exist; it is not quantum-resistant now.
+</li></ul>
+<h2 id="patterns-the-standard-does-not-accept">Patterns the standard does not accept</h2>
+<div class="table"><table><thead><tr><th>Pattern</th><th>Live</th><th>Production</th></tr></thead><tbody>
+<tr><td>Upgradeable proxies, <code>delegatecall</code> upgrades</td><td>None</td><td>None</td></tr>
+<tr><td>Package-manager code in a permanent unit</td><td><strong>Present</strong></td><td>None</td></tr>
+<tr><td><code>(v, r, s)</code>-only signatures</td><td><strong>Present</strong> (<code>permit</code>)</td><td>None</td></tr>
+<tr><td>Code from a CDN in a shipped surface</td><td><strong>Present</strong> (pages)</td><td><strong>Present</strong> (pages)</td></tr>
+<tr><td>Admin keys, owner backdoors</td><td><strong>Present:</strong> an owner that can add lanes and raise limits after a delay, and name a LayerZero delegate at once</td><td><strong>Present until given up:</strong> each power can be renounced for good (<code>renounce</code>), and all of them with <code>renounceOwnership</code></td></tr>
+<tr><td>Pausable exits</td><td><strong>Present:</strong> the owner or the guardian can freeze a lane for good; a chain with no well then has no exit</td><td><strong>Present</strong> until every chain has its own well, so that a frozen lane stops crossings and not redemption</td></tr>
+<tr><td>Hardcoded gas</td><td>150,000 for an answer, fixed</td><td>A default only: each lane's minimum for answers can be set</td></tr>
+<tr><td><code>tx.origin</code>, <code>SELFDESTRUCT</code></td><td>None</td><td>None</td></tr>
+<tr><td>Unverified bytecode</td><td>None</td><td>To be verified at deployment</td></tr>
+<tr><td>Analytics, trackers</td><td>None</td><td>None</td></tr>
+<tr><td>Per-chain addresses</td><td>None</td><td>None</td></tr>
+<tr><td>Floating point or lossy storage</td><td>None</td><td>None</td></tr>
+</tbody></table></div>
+<p>The Treasury's OVERLORD is not an admin over anyone's funds: it can take out the fees paid in and nothing else, and it cannot stop a crossing.</p>
+<h2 id="what-is-left-before-the-mark-can-be-claimed">What is left before the mark can be claimed</h2>
+<ol>
+<li>Deploy from <code>bridge-production</code>, verify every contract, and commit each standard-JSON input.
+</li>
+<li>Serve <code>viem</code> and WalletConnect from our own origin.
+</li>
+<li>Put a well on every chain, so a frozen lane cannot block redemption.
+</li>
+<li>Pin each lane's LayerZero libraries and verifiers, then give up the owner's powers that are no longer needed, and say which remain.
+</li>
+<li>State the claim with the addresses, the labels, the build inputs, the tests and the settings route, as <code>technical.md</code> asks.
+</li></ol>
+<nav class="pager" aria-label="Previous and next"><a href="AUDIT.html"><small>Previous</small>Audit, 2026-12-05</a><a href="FINDINGS.html"><small>Next</small>Findings and fixes</a></nav></main></div>
+<script src="../../../ap-login.js"></script>
+</body>
+</html>

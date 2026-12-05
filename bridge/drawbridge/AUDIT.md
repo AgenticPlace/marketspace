@@ -133,7 +133,7 @@ What each live call used:
 
 Asked for by the operator on 2026-12-05: the production bridge has to be safe from its own owner, and the owner has to
 be able to give up anything that could compromise it. The change is on the branch `bridge-production`
-(`src/drawbridge.sol`, `test/Drawbridge.powers.t.sol`, 12 tests). **It is not deployed:** the live testnet bridge is the
+(`src/drawbridge.sol`, `test/Drawbridge.powers.t.sol`, 17 tests). **It is not deployed:** the live testnet bridge is the
 code on `main`, where the owner can only give up everything at once.
 
 What the owner can do, what it could do with it, and how it is given up:
@@ -142,7 +142,7 @@ What the owner can do, what it could do with it, and how it is given up:
 |---|---|---|
 | Add a lane (`proposeLane`) | Name a contract it controls as a peer and mint through it, up to the lane's limit, after the delay | `renounce(POWER_LANES)` |
 | Raise a limit (`setLimits`, `applyLimits`) | Widen how much a lane can mint per day | `renounce(POWER_LIMITS)`; limits can then only fall |
-| LayerZero delegate (libraries, verifiers) | Name a verifier it controls and forge a message that mints. **The most dangerous power.** | `renounce(POWER_VERIFIERS)`; the delegate is cleared and no later owner becomes one |
+| LayerZero settings (libraries, verifiers) | Name a verifier it controls and forge a message that mints. **The most dangerous power.** On the branch it can no longer be done at once: a settings call is proposed, waits the lane delay in public, and the guardian can drop it | `renounce(POWER_VERIFIERS)`; the settings then stay as they are |
 | Minimum delivery gas (`setEnforcedOptions`) | Set it too low, so deliveries fail until someone retries them. Nothing is taken | `renounce(POWER_OPTIONS)` |
 | Name the guardian (`setGuardian`) | Remove the guardian, and with it the brake | `renounce(POWER_GUARDIAN)` |
 | Everything | | `renounceOwnership()`: every power, and the delegate, in one call |
@@ -152,14 +152,17 @@ What the owner can do, what it could do with it, and how it is given up:
 - The owner now changes in two steps (`transferOwnership`, then `acceptOwnership` by the new owner), which closes
   finding 3.
 - **Found while doing this:** LayerZero's own `setDelegate` is owner-only and cannot be overridden, so on the live
-  bridge the owner can name any address as delegate at any time. The branch locks it once `POWER_VERIFIERS` is given
-  up, through the owner check.
+  bridge the owner can name any address as delegate at any time, and a delegate changes the verifiers at once. The
+  branch no longer inherits LayerZero's contracts: it has no delegate and no function that could name one.
+- The branch imports nothing: LayerZero's, OpenZeppelin's and solmate's code is replaced by four short files under
+  `src/base/` (see [CYPHERPUNK4096.md](CYPHERPUNK4096.md)). All 100 tests pass on it.
 
 What the owner never could do, on either version: mint, move anyone's PAI or USDC, change a peer once a lane is
 active, take coin from the moat or the Treasury, or pause the well.
 
 **In what order to give powers up on mainnet:**
-1. Pin the LayerZero libraries and verifiers on every lane, then give up `POWER_VERIFIERS`. A lane left on LayerZero's
+1. Pin the LayerZero libraries and verifiers on every lane (`proposeConfig`, then `applyConfig` after the delay), then
+   decide whether to give up `POWER_VERIFIERS`: keeping it is what lets a verifier be replaced later, behind the delay. A lane left on LayerZero's
    defaults keeps following them afterwards, and no one could then change that.
 2. Give up `POWER_GUARDIAN` once the guardian is the address that should hold the brake for good.
 3. Give up `POWER_LANES` and `POWER_LIMITS` when no more chains are to be added to that bridge. Until then the lane

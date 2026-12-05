@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 // Drawbridge against LayerZero's own mock endpoints (TestHelperOz5): real OApp, real endpoint, real packets.
 // Added 2026-12-03 (new work, AgenticPlace). The imported invariant suite was a scaffold; these tests drive the contract.
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
-import {Origin} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
+import {Origin} from "../src/base/lz.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
 import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
