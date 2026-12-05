@@ -124,3 +124,19 @@ These came in with the pre-existing code. They describe the origin projects, and
 
 - [The original plan](project/plan.md): the plan committed at the start, as the rules require.
 - [Tachi](../tachi/README.md): a partner that was not entered; reference only.
+
+## Roadmaps by folder
+
+- [The bridge](../bridge/ROADMAP.md): testnet state, and the list before a live network.
+- [The agent](../agent/ROADMAP.md): what was built on 2026-12-05, what is open, and the steps to first revenue.
+- [Hedera](../hedera/ROADMAP.md): deployment scripts and the Continuity record.
+- [ENS](../ens/ROADMAP.md): the second agent, minting as a service, and the bankon.eth decision.
+- [Uniswap](../uniswap/ROADMAP.md): the hook, its tests and the steps to deploy it.
+- [The /markets/ page](../markets/ROADMAP.md): what was corrected and what the upload needs.
+- [The governed account](../bloxchain/ROADMAP.md): the handoff repeated for the redeployed bridge.
+- [Contracts](../contracts/ROADMAP.md): iNFT4, Create3d, RoyalT, and tests that have not been run.
+- [The vault and keycreator](../vault/ROADMAP.md): review findings and open decisions.
+- [keycreator](../keycreator/ROADMAP.md): a pointer to the vault's roadmap, and one known limit.
+- [Tests and logs](../test/ROADMAP.md): what has to be re-run and recorded.
+- [The site](../www/ROADMAP.md): what is open before the upload.
+- [Tachi](../tachi/ROADMAP.md): not entered in this event.
