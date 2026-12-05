@@ -1,780 +1,271 @@
 {
- "_about": "DrawbridgeV2 testnet deployment record (new work, 2026-12-04). Each contract: address, source file, deploy transaction, constructor args, explorer page with verified source. Pointed to by @custom:deployments in every deployed contract. Source: bridge/drawbridge/TECHNICAL.md §10.",
+ "_about": "The bridge stack on the public testnets, second deployment (2026-12-05). It replaces the first (testnet-v1.json, 2026-12-04): the Tfee is paid to the Treasury (the first paid RoyalT), and the contracts are named Drawbridge, PAI and hbarPAI. Each contract: address, source file, Create3d salt label, deploy transaction, constructor arguments, verified source.",
  "deployer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (agent-8004)",
  "create3d": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
- "compiler": "solc 0.8.26+commit.8a97fa7a, via_ir, optimizer 200 runs",
+ "compiler": "solc 0.8.26+commit.8a97fa7a, via_ir, optimizer 200 runs, evm cancun, no metadata",
+ "overlord": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth): redeems from the Treasury",
  "chains": {
-  "296": {
-   "name": "Hedera testnet",
-   "eid": 40285,
-   "endpoint": "0xbD672D1562Dd32C23B563C989d8140122483631d",
-   "owner": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)",
-   "guardian": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)",
-   "moatSeed": "20 HBAR",
-   "hPAI": {
-    "evm": "0x0000000000000000000000000000000000b2eC9F",
-    "id": "0.0.11725983",
-    "decimals": 6,
-    "link": "https://hashscan.io/testnet/token/0.0.11725983"
-   },
-   "lanes": {
-    "40245": "active (Base)",
-    "40428": "proposed, not activated (0G not deployed)"
-   },
-   "limits": "1,000 PAI per day each way per lane",
-   "contracts": {
-    "RoyalT": {
-     "address": "0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
-     "source": "src/royalt.sol",
-     "deployTx": "0xec0b3e2b576a7d620ef3f6f9dac634cb41a1ade46af05babee77aedfad24cea3",
-     "block": 43914127,
-     "constructorArgs": "0x",
-     "explorer": "https://hashscan.io/testnet/contract/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
-     "sourcify": "https://repo.sourcify.dev/296/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
-     "verified": "exact match (runtime + creation): Sourcify v2 (HashScan reads Sourcify), 2026-12-04",
-     "sourceLine": "src/royalt.sol:13",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/royalt.sol#L13"
-    },
-    "Troll": {
-     "address": "0x469c763A709082c775f0505F750b1A7591DC0d75",
-     "source": "src/troll.sol",
-     "deployTx": "0x514082576ce8221b9e7fa71213d1fb5d50973def6bcf3a8cd5e86c8853d34710",
-     "block": 43914129,
-     "constructorArgs": "0x000000000000000000000000ea9a955071335a5ac47fe72af4b5bf117ffdca39000000000000000000000000177eff95c7c17ad1dbd25afcedb03c9f9612a1e8",
-     "explorer": "https://hashscan.io/testnet/contract/0x469c763A709082c775f0505F750b1A7591DC0d75",
-     "sourcify": "https://repo.sourcify.dev/296/0x469c763A709082c775f0505F750b1A7591DC0d75",
-     "verified": "exact match (runtime + creation): Sourcify v2 (HashScan reads Sourcify), 2026-12-04",
-     "sourceLine": "src/troll.sol:15",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/troll.sol#L15"
-    },
-    "HPAI": {
-     "address": "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
-     "source": "src/hpai_hedera.sol",
-     "deployTx": "0x5b63d691128e820cbb068da5112a748a2601adae8aba9cba288c8843b44ad6df",
-     "block": 43914131,
-     "constructorArgs": "0x000000000000000000000000ea9a955071335a5ac47fe72af4b5bf117ffdca39000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000014505954484149206850414920284865646572612900000000000000000000000000000000000000000000000000000000000000000000000000000000000000046850414900000000000000000000000000000000000000000000000000000000",
-     "explorer": "https://hashscan.io/testnet/contract/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
-     "sourcify": "https://repo.sourcify.dev/296/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
-     "verified": "exact match (runtime + creation): Sourcify v2 (HashScan reads Sourcify), 2026-12-04",
-     "sourceLine": "src/hpai_hedera.sol:25",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/hpai_hedera.sol#L25",
-     "displayName": "hbarPAI adapter (HTS token 0.0.11725983, on-chain symbol hPAI)"
-    },
-    "DrawbridgeV2": {
-     "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-     "source": "src/drawbridge.sol",
-     "deployTx": "0x6c37ea27f89d6613b1ade49f27596d6454c2e40538b3c68dc564fdc180604732",
-     "block": 43914133,
-     "constructorArgs": "0x000000000000000000000000bd672d1562dd32c23b563c989d8140122483631d000000000000000000000000619882f4e3cf0293c39b00cb3e15cb5b80b425a3000000000000000000000000469c763a709082c775f0505f750b1a7591dc0d7500000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f00000000000000000000000000000000000000000000000000000000000000000",
-     "explorer": "https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-     "sourcify": "https://repo.sourcify.dev/296/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-     "verified": "exact match (runtime + creation): Sourcify v2 (HashScan reads Sourcify), 2026-12-04",
-     "sourceLine": "src/drawbridge.sol:29",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol#L29"
-    }
-   },
-   "transactions": [
-    {
-     "step": "proposeLane(uint32,bytes32)",
-     "tx": "0x18243c594653d0bbb5912a786c2fbf75a636ed61059ccdc15cc923352caf84b1",
-     "block": 43914186,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0x18243c594653d0bbb5912a786c2fbf75a636ed61059ccdc15cc923352caf84b1"
-    },
-    {
-     "step": "setLimits(uint32,uint128,uint128,uint64)",
-     "tx": "0x1866c72497251ba16f4aa0faba6fe6863539df5be4b515ecbc91ffe9ae345602",
-     "block": 43914188,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0x1866c72497251ba16f4aa0faba6fe6863539df5be4b515ecbc91ffe9ae345602"
-    },
-    {
-     "step": "setEnforcedOptions((uint32,uint16,bytes)[])",
-     "tx": "0x85ad9c89ff6f1f31f419184533e80ac1823640f046cd3a89d73fed3ff7917c3c",
-     "block": 43914190,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0x85ad9c89ff6f1f31f419184533e80ac1823640f046cd3a89d73fed3ff7917c3c"
-    },
-    {
-     "step": "proposeLane(uint32,bytes32)",
-     "tx": "0x26f04cb0a9cd3c3fd5fff4793d23f4184074fb73efaa08eb35fcc9c5a923d242",
-     "block": 43914192,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0x26f04cb0a9cd3c3fd5fff4793d23f4184074fb73efaa08eb35fcc9c5a923d242"
-    },
-    {
-     "step": "setLimits(uint32,uint128,uint128,uint64)",
-     "tx": "0xfcb0ab3d344833cb8ab1bbf2a1840175523faf1a1550e5feee2238b076fa2908",
-     "block": 43914194,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0xfcb0ab3d344833cb8ab1bbf2a1840175523faf1a1550e5feee2238b076fa2908"
-    },
-    {
-     "step": "setEnforcedOptions((uint32,uint16,bytes)[])",
-     "tx": "0x342a5b6f3569d9517eb084db0ca3919d9dbf3e0a9e44dfc63597fa909d4e51dd",
-     "block": 43914196,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0x342a5b6f3569d9517eb084db0ca3919d9dbf3e0a9e44dfc63597fa909d4e51dd"
-    },
-    {
-     "step": "moat seed (value)",
-     "tx": "0x0eb6c9dcecf8baeef7d6ea6a09bd9fc3d3db403fc0dce8dcdd448244be018a7b",
-     "block": 43914198,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0x0eb6c9dcecf8baeef7d6ea6a09bd9fc3d3db403fc0dce8dcdd448244be018a7b"
-    },
-    {
-     "step": "setGuardian(address)",
-     "tx": "0xb35c637d2d079f3225b6011700eb04685ce4b13cf8ffc6370d62010498d84876",
-     "block": 43914200,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0xb35c637d2d079f3225b6011700eb04685ce4b13cf8ffc6370d62010498d84876"
-    },
-    {
-     "step": "transferOwnership(address)",
-     "tx": "0xeaf4f22e2c8a938b58b18aaf4d54f27a5667e9b3ecca81401c00980fbf8a4178",
-     "block": 43914202,
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0xeaf4f22e2c8a938b58b18aaf4d54f27a5667e9b3ecca81401c00980fbf8a4178"
-    },
-    {
-     "step": "HPAI.init() with 10 HBAR: reverted, HTS createFungibleToken rc 9 INSUFFICIENT_TX_FEE (FINDINGS 30)",
-     "tx": "0xe71369061f1be40ec8535cb50ae25a9d1728905544ea67f0237cf4c16eb13fbb",
-     "ok": false,
-     "link": "https://hashscan.io/testnet/transaction/0xe71369061f1be40ec8535cb50ae25a9d1728905544ea67f0237cf4c16eb13fbb"
-    },
-    {
-     "step": "HPAI.init() with 35 HBAR: hPAI token created",
-     "tx": "0xbbd1fc77eeaf8543197359090dd2015517f544adf5cfa0a4f8a6103809d31b9a",
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0xbbd1fc77eeaf8543197359090dd2015517f544adf5cfa0a4f8a6103809d31b9a"
-    },
-    {
-     "step": "activateLane(40245) Base",
-     "tx": "0x8f3a07686cfe2588481bff09758676231a67ababd5365764ac1e88d398b26707",
-     "ok": true,
-     "link": "https://hashscan.io/testnet/transaction/0x8f3a07686cfe2588481bff09758676231a67ababd5365764ac1e88d398b26707"
-    }
-   ]
-  },
   "84532": {
    "name": "Base Sepolia",
    "eid": 40245,
    "endpoint": "0x6EDCE65403992e310A62460808c4b910D972f10f",
-   "owner": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 (the HITL governed account, since 2026-12-04, tx 0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1; agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 was the interim owner at deploy)",
+   "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (agent-8004, interim: the governed account 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2 has not been given this bridge yet)",
    "guardian": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)",
    "moatSeed": "0.005 ETH",
+   "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "token": {
+    "name": "PAI on Base",
+    "symbol": "basePAI",
+    "decimals": 18
+   },
    "lanes": {
-    "40285": "active (Hedera)",
+    "40285": "active (Hedera); enforced delivery gas 1,500,000",
     "40428": "proposed, not activated (0G not deployed)"
    },
    "limits": "1,000 PAI per day each way per lane",
    "contracts": {
-    "RoyalT": {
-     "address": "0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
-     "source": "src/royalt.sol",
-     "deployTx": "0x62f4861302b943becafff11ce286cb5e6c91d03e7034ee03fd536bf577c781d8",
-     "block": 67265095,
-     "constructorArgs": "0x",
-     "explorer": "https://base-sepolia.blockscout.com/address/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8?tab=contract",
-     "sourcify": "https://repo.sourcify.dev/84532/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
-     "verified": "exact match (runtime + creation): Sourcify v2 and Blockscout, 2026-12-04",
-     "basescan": "https://sepolia.basescan.org/address/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
-     "sourceLine": "src/royalt.sol:13",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/royalt.sol#L13"
+    "Treasury": {
+     "address": "0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+     "source": "src/treasury.sol",
+     "salt": "agenticplace/bridge/treasury/v2",
+     "deployTx": "0xf30c606d962e2f48ce2c969dc7cdf02ab6b815880df201e3e495350ae53ef883",
+     "block": 67638878,
+     "constructorArgs": "0x00000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d169",
+     "explorer": "https://base-sepolia.blockscout.com/address/0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3?tab=contract",
+     "sourcify": "https://repo.sourcify.dev/84532/0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/treasury.sol:22",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/treasury.sol#L22"
     },
     "Troll": {
-     "address": "0x469c763A709082c775f0505F750b1A7591DC0d75",
+     "address": "0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
      "source": "src/troll.sol",
-     "deployTx": "0xf4dfbbfd8c0dff13e9f22489084dde49f448167dd470d88af778267a28e9e000",
-     "block": 67265097,
-     "constructorArgs": "0x000000000000000000000000ea9a955071335a5ac47fe72af4b5bf117ffdca39000000000000000000000000177eff95c7c17ad1dbd25afcedb03c9f9612a1e8",
-     "explorer": "https://base-sepolia.blockscout.com/address/0x469c763A709082c775f0505F750b1A7591DC0d75?tab=contract",
-     "sourcify": "https://repo.sourcify.dev/84532/0x469c763A709082c775f0505F750b1A7591DC0d75",
-     "verified": "exact match (runtime + creation): Sourcify v2 and Blockscout, 2026-12-04",
-     "basescan": "https://sepolia.basescan.org/address/0x469c763A709082c775f0505F750b1A7591DC0d75",
-     "sourceLine": "src/troll.sol:15",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/troll.sol#L15"
+     "salt": "agenticplace/bridge/troll/v2",
+     "deployTx": "0x6145e62d286626f3cca250a6fda8e25c56b42b59b359919384e671b295a10ab4",
+     "block": 67638881,
+     "constructorArgs": "0x000000000000000000000000a3c0b8d9d9f4f68f3b62739e47b282c5208cdfaa000000000000000000000000a1ca102d17d5deb5636bfd85d76432bead2b9bf3",
+     "explorer": "https://base-sepolia.blockscout.com/address/0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0?tab=contract",
+     "sourcify": "https://repo.sourcify.dev/84532/0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/troll.sol:19",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/troll.sol#L19"
     },
     "CreditWell": {
-     "address": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
+     "address": "0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979",
      "source": "src/credit_well.sol",
-     "deployTx": "0x39ca1322254d2671a8f49cac912abadec05f9611e7a1123580fd84c8eb9ef196",
-     "block": 67265100,
-     "constructorArgs": "0x000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000619882f4e3cf0293c39b00cb3e15cb5b80b425a3",
-     "explorer": "https://base-sepolia.blockscout.com/address/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d?tab=contract",
-     "sourcify": "https://repo.sourcify.dev/84532/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
-     "verified": "exact match (runtime + creation): Sourcify v2 and Blockscout, 2026-12-04",
-     "basescan": "https://sepolia.basescan.org/address/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
-     "sourceLine": "src/credit_well.sol:23",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/credit_well.sol#L23"
+     "salt": "agenticplace/bridge/creditwell/v2",
+     "deployTx": "0x5fc4956b28d54474f50a58e78e0bd801f62eeb011a02e38a573b25c4772b19e1",
+     "block": 67638884,
+     "constructorArgs": "0x000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000ed02b6f99c2ba04edf4a5c947b3d468b47de59ae",
+     "explorer": "https://base-sepolia.blockscout.com/address/0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979?tab=contract",
+     "sourcify": "https://repo.sourcify.dev/84532/0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/credit_well.sol:21",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/credit_well.sol#L21"
     },
-    "PAIm": {
-     "address": "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
-     "source": "src/pai_multichain.sol",
-     "deployTx": "0x85d23eb06e48e551836ba939722ece0fdcb04c993911be238b0630bad25af1f4",
-     "block": 67265103,
-     "constructorArgs": "0x000000000000000000000000a41aba836cfe3967f10e2bf185a7fabb4217201d000000000000000000000000ea9a955071335a5ac47fe72af4b5bf117ffdca39000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000a505954484149205041490000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000035041490000000000000000000000000000000000000000000000000000000000",
-     "explorer": "https://base-sepolia.blockscout.com/address/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3?tab=contract",
-     "sourcify": "https://repo.sourcify.dev/84532/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
-     "verified": "exact match (runtime + creation): Sourcify v2 and Blockscout, 2026-12-04",
-     "basescan": "https://sepolia.basescan.org/address/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
-     "sourceLine": "src/pai_multichain.sol:12",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/pai_multichain.sol#L12",
-     "displayName": "basePAI (on-chain symbol PAI)"
+    "PAI": {
+     "address": "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+     "source": "src/pai.sol",
+     "salt": "agenticplace/bridge/pai/v2",
+     "deployTx": "0x5d5498c33762c46f5325f4e75d66cbb0966d294ebe572ec1bd5299df04debc48",
+     "block": 67638887,
+     "constructorArgs": "0x000000000000000000000000bd9d33b95f1998e2b6dabad873f9067ce85ab979000000000000000000000000a3c0b8d9d9f4f68f3b62739e47b282c5208cdfaa000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000b504149206f6e204261736500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000076261736550414900000000000000000000000000000000000000000000000000",
+     "explorer": "https://base-sepolia.blockscout.com/address/0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE?tab=contract",
+     "sourcify": "https://repo.sourcify.dev/84532/0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/pai.sol:15",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/pai.sol#L15",
+     "displayName": "basePAI"
     },
-    "DrawbridgeV2": {
-     "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+    "Drawbridge": {
+     "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
      "source": "src/drawbridge.sol",
-     "deployTx": "0xba759f431053c813b6304b31c6eb60716bba674ea7fc4d52ade6ecb573e46692",
-     "block": 67265106,
-     "constructorArgs": "0x0000000000000000000000006edce65403992e310a62460808c4b910d972f10f000000000000000000000000619882f4e3cf0293c39b00cb3e15cb5b80b425a3000000000000000000000000469c763a709082c775f0505f750b1a7591dc0d7500000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f00000000000000000000000000000000000000000000000000000000000000000",
-     "explorer": "https://base-sepolia.blockscout.com/address/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39?tab=contract",
-     "sourcify": "https://repo.sourcify.dev/84532/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-     "verified": "exact match (runtime + creation): Sourcify v2 and Blockscout, 2026-12-04",
-     "basescan": "https://sepolia.basescan.org/address/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-     "sourceLine": "src/drawbridge.sol:29",
-     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol#L29"
-    },
-    "Treasury": {
-     "address": "0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5",
-     "source": "src/treasury.sol",
-     "deployTx": "0x981d7baea8d865792b14d374cf8ad659318cff2de5b39c84ced8ad1c431dbea2",
-     "block": 67611653,
-     "constructorArgs": "0x00000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d169",
-     "explorer": "https://base-sepolia.blockscout.com/address/0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5?tab=contract",
-     "sourcify": "https://repo.sourcify.dev/84532/0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5",
-     "verified": "match (runtime + creation): Sourcify v2, 2026-12-05",
-     "salt": "keccak256(\"agenticplace/drawbridge/treasury/v1\")"
+     "salt": "agenticplace/bridge/drawbridge/v2",
+     "deployTx": "0x41e33935ab915bdc40d6c447ccdb5bcc172201b072c95ad58fb0986787c4f7f6",
+     "block": 67638890,
+     "constructorArgs": "0x0000000000000000000000006edce65403992e310a62460808c4b910d972f10f000000000000000000000000ed02b6f99c2ba04edf4a5c947b3d468b47de59ae0000000000000000000000008c82cb82ee72b1d1bffb7347ec1604978f9d9fc000000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f00000000000000000000000000000000000000000000000000000000000000000",
+     "explorer": "https://base-sepolia.blockscout.com/address/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa?tab=contract",
+     "sourcify": "https://repo.sourcify.dev/84532/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/drawbridge.sol:54",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol#L54"
     },
     "swapPAI": {
-     "address": "0x38885F729880F5485B9325B4d5eb05e7Fe326fB3",
+     "address": "0x88695F29e3A56F38411C27b1a9b03eC9C6854797",
      "source": "src/swap_pai.sol",
-     "deployTx": "0xacb2512cbefa6c28960980d8082fc33fe3446e93ae90c1651ac4eeb4b1306cb1",
-     "block": 67611738,
-     "constructorArgs": "CreditWell, SwapRouter02 0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4, WETH 0x4200000000000000000000000000000000000006, Treasury",
-     "explorer": "https://base-sepolia.blockscout.com/address/0x38885F729880F5485B9325B4d5eb05e7Fe326fB3?tab=contract",
-     "sourcify": "https://repo.sourcify.dev/84532/0x38885F729880F5485B9325B4d5eb05e7Fe326fB3",
-     "verified": "match (runtime + creation): Sourcify v2, 2026-12-05",
-     "salt": "keccak256(\"agenticplace/drawbridge/swappai/v1\")"
+     "salt": "agenticplace/bridge/swappai/v2",
+     "deployTx": "0xb133a754e082561030b0ed290effbdba96f85597f9fbadee6731db12b3bf34e0",
+     "block": 67639768,
+     "constructorArgs": "0x000000000000000000000000bd9d33b95f1998e2b6dabad873f9067ce85ab97900000000000000000000000094cc0aac535ccdb3c01d6787d6413c739ae12bc40000000000000000000000004200000000000000000000000000000000000006000000000000000000000000a1ca102d17d5deb5636bfd85d76432bead2b9bf3",
+     "explorer": "https://base-sepolia.blockscout.com/address/0x88695F29e3A56F38411C27b1a9b03eC9C6854797?tab=contract",
+     "sourcify": "https://repo.sourcify.dev/84532/0x88695F29e3A56F38411C27b1a9b03eC9C6854797",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/swap_pai.sol:45",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/swap_pai.sol#L45"
     }
    },
    "transactions": [
     {
-     "step": "Create3d bootstrap via Nick's CREATE2 factory (canonical runtime 0xf037…63a7)",
-     "tx": "0xdeca8de6d6f5f5cd72dd80c74a18fd0799f186bb76ae620d25cdc374f7304155",
-     "block": 67264931,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0xdeca8de6d6f5f5cd72dd80c74a18fd0799f186bb76ae620d25cdc374f7304155"
+     "step": "proposeLane(40285)",
+     "tx": "0x82bf7154b150a81653c516b06eab1e7180bb12d29248228a1faead8601a80105"
     },
     {
-     "step": "proposeLane(uint32,bytes32)",
-     "tx": "0x02898384d2a40d25ccff04f9d603cd718a76b217de89ffdc52e617697e9b9084",
-     "block": 67265109,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0x02898384d2a40d25ccff04f9d603cd718a76b217de89ffdc52e617697e9b9084"
+     "step": "setLimits(40285)",
+     "tx": "0x293efbe0f7391797f58e4a0ab74f8f74095ac02fef7144c2c55c9bc59669e2f3"
     },
     {
-     "step": "setLimits(uint32,uint128,uint128,uint64)",
-     "tx": "0xd212f8ec8886de675698c7517b87f916c766c6374dbc30611a7e830348d35c89",
-     "block": 67265111,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0xd212f8ec8886de675698c7517b87f916c766c6374dbc30611a7e830348d35c89"
+     "step": "setEnforcedOptions(40285)",
+     "tx": "0x29c0690b47586de3b25be02ece02ef1d2f53d30a852a8767609cab7581f951f8"
     },
     {
-     "step": "setEnforcedOptions((uint32,uint16,bytes)[])",
-     "tx": "0x691e8d77175463a98ad7b0ce369b564223b53d9bf836e7426e365d9c34da1735",
-     "block": 67265113,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0x691e8d77175463a98ad7b0ce369b564223b53d9bf836e7426e365d9c34da1735"
+     "step": "proposeLane(40428)",
+     "tx": "0x0f895c745b2c49664a6906bc9aa3eb121076baa10ec941be6f3c977de16fb647"
     },
     {
-     "step": "proposeLane(uint32,bytes32)",
-     "tx": "0x30f0b0c9551b49a2b748c28e16df51b27d3431ae919500aff653f1c7b1e76205",
-     "block": 67265115,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0x30f0b0c9551b49a2b748c28e16df51b27d3431ae919500aff653f1c7b1e76205"
+     "step": "setLimits(40428)",
+     "tx": "0xfecb5d7d64daf6e48ef55b036f189b5be2b356bbc05473a173534620c5b30a1b"
     },
     {
-     "step": "setLimits(uint32,uint128,uint128,uint64)",
-     "tx": "0x8e2304a25639308b7ad1a5eb9e25b0aed4b3b0b02db7bf3f6dc8307b6dd12ab7",
-     "block": 67265117,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0x8e2304a25639308b7ad1a5eb9e25b0aed4b3b0b02db7bf3f6dc8307b6dd12ab7"
+     "step": "setEnforcedOptions(40428)",
+     "tx": "0xbb45af9d66a58bde003170ed15309af381f4c6e908748a1bab8c32edf26a8ad1"
     },
     {
-     "step": "setEnforcedOptions((uint32,uint16,bytes)[])",
-     "tx": "0x0c9f6b9461d5ddf65bd888110c20954c466735065173e877b5ff919f4985d6e8",
-     "block": 67265119,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0x0c9f6b9461d5ddf65bd888110c20954c466735065173e877b5ff919f4985d6e8"
+     "step": "moat seed 0.005 ETH",
+     "tx": "0xa8a0e191b7e018308b75d7152b3ee5079598e5105da5c35cdbb7545a604d1f0b"
     },
     {
-     "step": "moat seed (value)",
-     "tx": "0x251c63a0ae2905ceae99aa84e7be6d00c51e10ce678ae097fc30cb15792475a7",
-     "block": 67265121,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0x251c63a0ae2905ceae99aa84e7be6d00c51e10ce678ae097fc30cb15792475a7"
+     "step": "setGuardian(bankon.eth)",
+     "tx": "0xe5f7c4cd6ac0a5c6b83d74256bdd87b6d96480b8a894972bfb032e79604b59ac"
     },
     {
-     "step": "setGuardian(address)",
-     "tx": "0xfa41e3e553e923555c7505641aac292c560d634a50355dd44d915292fe334eca",
-     "block": 67265124,
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0xfa41e3e553e923555c7505641aac292c560d634a50355dd44d915292fe334eca"
+     "step": "activateLane(40285)",
+     "tx": "0x9cbd218a5626c6416fea0ec4daf0b3435e4ef6866faaeff359b02929bc10d9f2"
     },
     {
-     "step": "activateLane(40285) Hedera",
-     "tx": "0x39d466a2259af2549131a40f8d3d512f01cbbf7f2f0d2e2ca767799062d126e8",
-     "ok": true,
-     "link": "https://base-sepolia.blockscout.com/tx/0x39d466a2259af2549131a40f8d3d512f01cbbf7f2f0d2e2ca767799062d126e8"
+     "step": "setEnforcedOptions(40285): delivery gas 1,000,000 -> 1,500,000",
+     "tx": "0xf53946a78d8a6f16bb2f58755d857039ade192a66ab0d326006df27850f112a0"
+    }
+   ]
+  },
+  "296": {
+   "name": "Hedera testnet",
+   "eid": 40285,
+   "endpoint": "0xbD672D1562Dd32C23B563C989d8140122483631d",
+   "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (agent-8004, interim: bankon.eth was the first bridge's owner here; the handover is one transferOwnership call)",
+   "guardian": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 (bankon.eth)",
+   "moatSeed": "20 HBAR",
+   "hbarPAI": {
+    "evm": "0x0000000000000000000000000000000000B32571",
+    "id": "0.0.11740529",
+    "name": "PAI on Hedera",
+    "symbol": "hbarPAI",
+    "decimals": 6,
+    "keys": "supply and wipe, both held by the hbarPAI contract; no admin key",
+    "link": "https://hashscan.io/testnet/token/0.0.11740529",
+    "initTx": "0x8908d986897a97f4968d339a70de280b0ef97281716caef73356af36699895da"
+   },
+   "lanes": {
+    "40245": "active (Base); enforced delivery gas 700,000",
+    "40428": "proposed, not activated (0G not deployed)"
+   },
+   "limits": "1,000 PAI per day each way per lane",
+   "contracts": {
+    "Treasury": {
+     "address": "0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+     "source": "src/treasury.sol",
+     "salt": "agenticplace/bridge/treasury/v2",
+     "deployTx": "0x918a4e05b9d485397b36621a087dbb905d10821644143d3acc549f511785a686",
+     "block": 43950529,
+     "constructorArgs": "0x00000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d169",
+     "explorer": "https://hashscan.io/testnet/contract/0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+     "sourcify": "https://repo.sourcify.dev/296/0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/treasury.sol:22",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/treasury.sol#L22"
+    },
+    "Troll": {
+     "address": "0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
+     "source": "src/troll.sol",
+     "salt": "agenticplace/bridge/troll/v2",
+     "deployTx": "0xbfb276ea6875fe972624ebe9a3a1804969e2617706176c966a286aebbf7fe8bd",
+     "block": 43950531,
+     "constructorArgs": "0x000000000000000000000000a3c0b8d9d9f4f68f3b62739e47b282c5208cdfaa000000000000000000000000a1ca102d17d5deb5636bfd85d76432bead2b9bf3",
+     "explorer": "https://hashscan.io/testnet/contract/0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
+     "sourcify": "https://repo.sourcify.dev/296/0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/troll.sol:19",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/troll.sol#L19"
+    },
+    "hbarPAI": {
+     "address": "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+     "source": "src/hbar_pai.sol",
+     "salt": "agenticplace/bridge/pai/v2",
+     "deployTx": "0xc26a86625584c8ea8e52307f3310d246a180498e5568ef2632f106be4dba7a3e",
+     "block": 43950533,
+     "constructorArgs": "0x000000000000000000000000a3c0b8d9d9f4f68f3b62739e47b282c5208cdfaa000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000d504149206f6e204865646572610000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000076862617250414900000000000000000000000000000000000000000000000000",
+     "explorer": "https://hashscan.io/testnet/contract/0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+     "sourcify": "https://repo.sourcify.dev/296/0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/hbar_pai.sol:27",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/hbar_pai.sol#L27",
+     "displayName": "hbarPAI (the contract that creates the HTS token 0.0.11740529 and mints and burns it for the bridge)"
+    },
+    "Drawbridge": {
+     "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
+     "source": "src/drawbridge.sol",
+     "salt": "agenticplace/bridge/drawbridge/v2",
+     "deployTx": "0x91ee4afe853869a76950c55c355788e6cf2a18d1fc3b6a48dbc12fb569607868",
+     "block": 43950535,
+     "constructorArgs": "0x000000000000000000000000bd672d1562dd32c23b563c989d8140122483631d000000000000000000000000ed02b6f99c2ba04edf4a5c947b3d468b47de59ae0000000000000000000000008c82cb82ee72b1d1bffb7347ec1604978f9d9fc000000000000000000000000080040c8c06b886654bcc48fff648514b7a2dc9f00000000000000000000000000000000000000000000000000000000000000000",
+     "explorer": "https://hashscan.io/testnet/contract/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
+     "sourcify": "https://repo.sourcify.dev/296/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
+     "verified": "exact match (runtime + creation): Sourcify v2, 2026-12-05",
+     "sourceLine": "src/drawbridge.sol:54",
+     "sourceUrl": "https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/drawbridge.sol#L54"
+    }
+   },
+   "transactions": [
+    {
+     "step": "hbarPAI.init() 35 HBAR",
+     "tx": "0x8908d986897a97f4968d339a70de280b0ef97281716caef73356af36699895da"
+    },
+    {
+     "step": "proposeLane(40245)",
+     "tx": "0xde83b1488e22cbfe62e3f1a84aa8895dafe95720469b834ec15710c4e8fa425e"
+    },
+    {
+     "step": "setLimits(40245)",
+     "tx": "0x4e48b4965e40f8d7a9ed810927803e3b1279b054617a7a422ad60941063f89c2"
+    },
+    {
+     "step": "setEnforcedOptions(40245)",
+     "tx": "0x62ad4fe39da813ac89a4902d24f907400a552741b042234d1d1009128ee10d1b"
+    },
+    {
+     "step": "proposeLane(40428)",
+     "tx": "0x1be89814d71bbf80573d20aeb79a1f863a86cf0db2e441bfa9a8fbfb6f88f34c"
+    },
+    {
+     "step": "setLimits(40428)",
+     "tx": "0xa473552db12e522462f11f4606598a446c70d0c54a5188612aca00d5a8a00ffe"
+    },
+    {
+     "step": "setEnforcedOptions(40428)",
+     "tx": "0x2af2aa7d1da8bdb2df856ed1fc4c00b19f0d72daefbafd2663a8aaa5817fe685"
+    },
+    {
+     "step": "moat seed 20 HBAR",
+     "tx": "0xcf577dd43d803819ff33d6d2a5c5312300928786b98eb8d05e6d303aa427d48c"
+    },
+    {
+     "step": "setGuardian(bankon.eth)",
+     "tx": "0xf05c48a204901fe80bb2a0b1846bad907197589f7d2853545411ab6070da92a3"
+    },
+    {
+     "step": "activateLane(40245)",
+     "tx": "0x2eef119ed1a57ed5425d3856c75c010d8073e173108dd533ee1a4fd18d5bcff4"
     }
    ]
   }
- },
- "crossings": [
-  {
-   "direction": "Base -> Hedera",
-   "amount": "1 basePAI -> 1 hbarPAI",
-   "id": "0xf88bab2312d6cd69e630f39f081af05ecf7fb053cec75e3f4b44c2800630f6de",
-   "steps": [
-    {
-     "step": "approve 1 USDC",
-     "tx": "0xd1a61a2784585a38d85c99ceffdbf0a49afd4a76d9d2aeff006f6a7b9b9040de",
-     "link": "https://base-sepolia.blockscout.com/tx/0xd1a61a2784585a38d85c99ceffdbf0a49afd4a76d9d2aeff006f6a7b9b9040de"
-    },
-    {
-     "step": "deposit 1 USDC -> 1 basePAI",
-     "tx": "0x345e34416fb3d8a11800d77159da5bcdf14e94402acc6f790c1a96024058b73c",
-     "link": "https://base-sepolia.blockscout.com/tx/0x345e34416fb3d8a11800d77159da5bcdf14e94402acc6f790c1a96024058b73c"
-    },
-    {
-     "step": "raise (1st try, malformed options; reverted, nothing burned)",
-     "tx": "0x99fc98f26b10b2f71e58927feeef948ed72febf16d529f39db06ed09cd957de3",
-     "ok": false,
-     "link": "https://base-sepolia.blockscout.com/tx/0x99fc98f26b10b2f71e58927feeef948ed72febf16d529f39db06ed09cd957de3"
-    },
-    {
-     "step": "raise: burn 1 basePAI, send",
-     "tx": "0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97",
-     "link": "https://base-sepolia.blockscout.com/tx/0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97"
-    },
-    {
-     "step": "delivered: 1 hbarPAI minted on Hedera",
-     "tx": "0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830",
-     "link": "https://hashscan.io/testnet/transaction/0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830"
-    },
-    {
-     "step": "confirmed: crossing closed on Base",
-     "tx": "0x90638c009985e17fd098b45fe765db8645bb2b91956056d9612c838cdce74611",
-     "link": "https://base-sepolia.blockscout.com/tx/0x90638c009985e17fd098b45fe765db8645bb2b91956056d9612c838cdce74611"
-    }
-   ]
-  },
-  {
-   "direction": "Hedera -> Base",
-   "amount": "1 hbarPAI -> 1 basePAI",
-   "id": "0xf558fdbbb23fc4474a9e55bf49599856a004d7ce1c3c738a59ef13b884d8f600",
-   "steps": [
-    {
-     "step": "raise: burn 1 hbarPAI, send",
-     "tx": "0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494",
-     "link": "https://hashscan.io/testnet/transaction/0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494"
-    },
-    {
-     "step": "delivered: 1 basePAI minted on Base",
-     "tx": "0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0",
-     "link": "https://base-sepolia.blockscout.com/tx/0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0"
-    },
-    {
-     "step": "confirmed: crossing closed on Hedera",
-     "tx": "0x1fa8d6e6de8d636dd40528e75de29b81b64d6bb3c474a1bf9c2115c8143b9009",
-     "link": "https://hashscan.io/testnet/transaction/0x1fa8d6e6de8d636dd40528e75de29b81b64d6bb3c474a1bf9c2115c8143b9009"
-    },
-    {
-     "step": "redeem 1 basePAI -> 1 USDC",
-     "tx": "0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5",
-     "link": "https://base-sepolia.blockscout.com/tx/0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5"
-    }
-   ]
-  },
-  {
-   "direction": "Base -> Hedera",
-   "amount": "2 basePAI -> 2 hbarPAI (second round, 2026-12-04, enforced options only)",
-   "id": "0x1d918196afbb371ad9ca946d4bb7c0c4d67d0203e001481ad3b4552a4223230c",
-   "steps": [
-    {
-     "step": "approve 2 USDC",
-     "tx": "0xea6b20656f4f9b373492bbecb30ce7a143279b0618d8705081c93a5e73618e40",
-     "link": "https://base-sepolia.blockscout.com/tx/0xea6b20656f4f9b373492bbecb30ce7a143279b0618d8705081c93a5e73618e40"
-    },
-    {
-     "step": "deposit 2 USDC -> 2 basePAI",
-     "tx": "0xf172050498afefe80eb4a4814fc4f4825c21939a5db2a4f2d9076362ba9b27c4",
-     "link": "https://base-sepolia.blockscout.com/tx/0xf172050498afefe80eb4a4814fc4f4825c21939a5db2a4f2d9076362ba9b27c4"
-    },
-    {
-     "step": "raise: burn 2 basePAI, send",
-     "tx": "0x39ee2de323cfe8108d86e21430dcd6f6a7b17567bc9897009cda3fd9cd4472db",
-     "link": "https://base-sepolia.blockscout.com/tx/0x39ee2de323cfe8108d86e21430dcd6f6a7b17567bc9897009cda3fd9cd4472db"
-    },
-    {
-     "step": "delivered: 2 hbarPAI minted on Hedera",
-     "tx": "0x23012fe40bcfa1c8ff0614384010b413184a556699f023a608eee236c8c326a5",
-     "link": "https://hashscan.io/testnet/transaction/0x23012fe40bcfa1c8ff0614384010b413184a556699f023a608eee236c8c326a5"
-    },
-    {
-     "step": "confirmed: crossing closed on Base",
-     "tx": "0x590f44a162e1f735a583b33dfb7b2787869b5075d8b84e258748bdaff33e035f",
-     "link": "https://base-sepolia.blockscout.com/tx/0x590f44a162e1f735a583b33dfb7b2787869b5075d8b84e258748bdaff33e035f"
-    }
-   ]
-  },
-  {
-   "direction": "Hedera -> Base",
-   "amount": "2 hbarPAI -> 2 basePAI, return fare prepaid by native drop (2026-12-04)",
-   "id": "0x97eac5e1d9d57422742084dbe8a1ad8339c1977d121948cc2ec69be308d99b9b",
-   "steps": [
-    {
-     "step": "raise: burn 2 hbarPAI, send, prepay Base's return fare (native drop 125109883051690 wei to Base's Troll)",
-     "tx": "0x06685cb45c9b885500a824aa96e00c5aa632ffb4252576a6623aec2a271059d2",
-     "link": "https://hashscan.io/testnet/transaction/0x06685cb45c9b885500a824aa96e00c5aa632ffb4252576a6623aec2a271059d2"
-    },
-    {
-     "step": "delivered: 2 basePAI minted on Base",
-     "tx": "0xcda8072f7a5d12f02fb798efc71e6c6d17aed7bec393fa92f8691a8702940d95",
-     "link": "https://base-sepolia.blockscout.com/tx/0xcda8072f7a5d12f02fb798efc71e6c6d17aed7bec393fa92f8691a8702940d95"
-    },
-    {
-     "step": "confirmed: crossing closed on Hedera",
-     "tx": "0xed593fd4ca0611b054155df1dc25b0aa258cdb2a5de57a8891b59fd1f9ef9c67",
-     "link": "https://hashscan.io/testnet/transaction/0xed593fd4ca0611b054155df1dc25b0aa258cdb2a5de57a8891b59fd1f9ef9c67"
-    },
-    {
-     "step": "native drop by the LayerZero executor: 125109883051690 wei to Base's Troll (moat)",
-     "tx": "0xaf81dd5143292f4968528ecf7ff76b68e7f50b067213f5899b6a76e1c04e86ed",
-     "link": "https://base-sepolia.blockscout.com/tx/0xaf81dd5143292f4968528ecf7ff76b68e7f50b067213f5899b6a76e1c04e86ed"
-    }
-   ]
-  }
- ],
- "broadcastRecords": [
-  "deployments/tx-records/84532-deploy.json",
-  "deployments/tx-records/296-deploy-stage1.json",
-  "deployments/tx-records/296-deploy-stage2.json"
- ],
- "evidence": [
-  "test/logs/2026-12-04/drawbridge-deploy-testnet.log",
-  "test/logs/2026-12-04/drawbridge-live-crossings.log"
- ],
- "costs": {
-  "_about": "Gas used and cost of every hop, from receipts (node bridge/drawbridge/script/crossing-costs.mjs --write)",
-  "crossings": [
-   {
-    "direction": "Base -> Hedera",
-    "id": "0xf88bab2312d6cd69e630f39f081af05ecf7fb053cec75e3f4b44c2800630f6de",
-    "sourceChain": "base",
-    "unit": "ETH",
-    "hops": [
-     {
-      "hop": "source",
-      "chain": "base",
-      "step": "approve 1 USDC",
-      "tx": "0xd1a61a2784585a38d85c99ceffdbf0a49afd4a76d9d2aeff006f6a7b9b9040de",
-      "ok": true,
-      "gasUsed": "55437",
-      "gasPrice": "6000000",
-      "l1Fee": "38605397",
-      "gasCost": "332660605397"
-     },
-     {
-      "hop": "source",
-      "chain": "base",
-      "step": "deposit 1 USDC -> 1 basePAI",
-      "tx": "0x345e34416fb3d8a11800d77159da5bcdf14e94402acc6f790c1a96024058b73c",
-      "ok": true,
-      "gasUsed": "121425",
-      "gasPrice": "6000000",
-      "l1Fee": "38605397",
-      "gasCost": "728588605397"
-     },
-     {
-      "hop": "source",
-      "chain": "base",
-      "step": "raise (1st try, malformed options; reverted, nothing burned)",
-      "tx": "0x99fc98f26b10b2f71e58927feeef948ed72febf16d529f39db06ed09cd957de3",
-      "ok": false,
-      "gasUsed": "50000",
-      "gasPrice": "6000000",
-      "l1Fee": "53784212",
-      "gasCost": "300053784212"
-     },
-     {
-      "hop": "source",
-      "chain": "base",
-      "step": "raise: burn 1 basePAI, send",
-      "tx": "0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97",
-      "ok": true,
-      "gasUsed": "469184",
-      "gasPrice": "6000000",
-      "l1Fee": "63898769",
-      "gasCost": "2815167898769",
-      "lzFee": "195439186061345",
-      "trollFee": "3022010969342",
-      "callFee": "2601138000000",
-      "toMoat": "2861251799999",
-      "toRoyalT": "160759169343",
-      "value": "3000000000000000",
-      "refund": "2801538802969313"
-     },
-     {
-      "hop": "hop 1: delivery",
-      "chain": "hedera",
-      "step": "delivered: 1 hbarPAI minted on Hedera",
-      "tx": "0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830",
-      "ok": true,
-      "gasUsed": "1099793",
-      "gasPrice": "1730000000000",
-      "l1Fee": "0",
-      "gasCost": "1902641890000000000",
-      "returnFeeFromMoat": "2146007240000000000"
-     },
-     {
-      "hop": "hop 2: confirmation",
-      "chain": "base",
-      "step": "confirmed: crossing closed on Base",
-      "tx": "0x90638c009985e17fd098b45fe765db8645bb2b91956056d9612c838cdce74611",
-      "ok": true,
-      "gasUsed": "85687",
-      "gasPrice": "7200000",
-      "l1Fee": "73664173",
-      "gasCost": "617020064173"
-     }
-    ],
-    "senderTotal": {
-     "gasUsed": "696046",
-     "gasCost": "4176470893775",
-     "lzFee": "195439186061345",
-     "trollFee": "3022010969342",
-     "total": "202637667924462"
-    },
-    "gasUsedAllHops": "1881526"
-   },
-   {
-    "direction": "Hedera -> Base",
-    "id": "0xf558fdbbb23fc4474a9e55bf49599856a004d7ce1c3c738a59ef13b884d8f600",
-    "sourceChain": "hedera",
-    "unit": "HBAR",
-    "hops": [
-     {
-      "hop": "source",
-      "chain": "hedera",
-      "step": "raise: burn 1 hbarPAI, send",
-      "tx": "0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494",
-      "ok": true,
-      "gasUsed": "468441",
-      "gasPrice": "1730000000000",
-      "l1Fee": "0",
-      "gasCost": "810402930000000000",
-      "lzFee": "2239164590000000000",
-      "trollFee": "850557890000000000",
-      "callFee": "732101400000000000",
-      "toMoat": "805311530000000000",
-      "toRoyalT": "45246360000000000",
-      "value": "20000000000000000000",
-      "refund": "16910277520000000000"
-     },
-     {
-      "hop": "hop 1: delivery",
-      "chain": "base",
-      "step": "delivered: 1 basePAI minted on Base",
-      "tx": "0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0",
-      "ok": true,
-      "gasUsed": "372276",
-      "gasPrice": "7200000",
-      "l1Fee": "130738174",
-      "gasCost": "2680517938174",
-      "returnFeeFromMoat": "113736257319719"
-     },
-     {
-      "hop": "hop 2: confirmation",
-      "chain": "hedera",
-      "step": "confirmed: crossing closed on Hedera",
-      "tx": "0x1fa8d6e6de8d636dd40528e75de29b81b64d6bb3c474a1bf9c2115c8143b9009",
-      "ok": true,
-      "gasUsed": "72015",
-      "gasPrice": "1730000000000",
-      "l1Fee": "0",
-      "gasCost": "124585950000000000"
-     },
-     {
-      "hop": "after",
-      "chain": "base",
-      "step": "redeem 1 basePAI -> 1 USDC",
-      "tx": "0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5",
-      "ok": true,
-      "gasUsed": "52767",
-      "gasPrice": "6000000",
-      "l1Fee": "47552710",
-      "gasCost": "316649552710"
-     }
-    ],
-    "senderTotal": {
-     "gasUsed": "468441",
-     "gasCost": "810402930000000000",
-     "lzFee": "2239164590000000000",
-     "trollFee": "850557890000000000",
-     "total": "3900125410000000000"
-    },
-    "gasUsedAllHops": "912732"
-   },
-   {
-    "direction": "Base -> Hedera",
-    "id": "0x1d918196afbb371ad9ca946d4bb7c0c4d67d0203e001481ad3b4552a4223230c",
-    "sourceChain": "base",
-    "unit": "ETH",
-    "hops": [
-     {
-      "hop": "source",
-      "chain": "base",
-      "step": "approve 2 USDC",
-      "tx": "0xea6b20656f4f9b373492bbecb30ce7a143279b0618d8705081c93a5e73618e40",
-      "ok": true,
-      "gasUsed": "55437",
-      "gasPrice": "6000000",
-      "l1Fee": "4448524009",
-      "gasCost": "337070524009"
-     },
-     {
-      "hop": "source",
-      "chain": "base",
-      "step": "deposit 2 USDC -> 2 basePAI",
-      "tx": "0xf172050498afefe80eb4a4814fc4f4825c21939a5db2a4f2d9076362ba9b27c4",
-      "ok": true,
-      "gasUsed": "121425",
-      "gasPrice": "6000000",
-      "l1Fee": "4398901986",
-      "gasCost": "732948901986"
-     },
-     {
-      "hop": "source",
-      "chain": "base",
-      "step": "raise: burn 2 basePAI, send",
-      "tx": "0x39ee2de323cfe8108d86e21430dcd6f6a7b17567bc9897009cda3fd9cd4472db",
-      "ok": true,
-      "gasUsed": "413070",
-      "gasPrice": "6000000",
-      "l1Fee": "5375673773",
-      "gasCost": "2483795673773",
-      "lzFee": "168962921357350",
-      "trollFee": "2750553281588",
-      "callFee": "2367486000000",
-      "toMoat": "2604234599999",
-      "toRoyalT": "146318681589",
-      "value": "3000000000000000",
-      "refund": "2828286525361062"
-     },
-     {
-      "hop": "hop 1: delivery",
-      "chain": "hedera",
-      "step": "delivered: 2 hbarPAI minted on Hedera",
-      "tx": "0x23012fe40bcfa1c8ff0614384010b413184a556699f023a608eee236c8c326a5",
-      "ok": true,
-      "gasUsed": "361577",
-      "gasPrice": "1770000000000",
-      "l1Fee": "0",
-      "gasCost": "639991290000000000",
-      "returnFeeFromMoat": "2146007240000000000"
-     },
-     {
-      "hop": "hop 2: confirmation",
-      "chain": "base",
-      "step": "confirmed: crossing closed on Base",
-      "tx": "0x590f44a162e1f735a583b33dfb7b2787869b5075d8b84e258748bdaff33e035f",
-      "ok": true,
-      "gasUsed": "72007",
-      "gasPrice": "7200000",
-      "l1Fee": "8959205635",
-      "gasCost": "527409605635"
-     }
-    ],
-    "senderTotal": {
-     "gasUsed": "589932",
-     "gasCost": "3553815099768",
-     "lzFee": "168962921357350",
-     "trollFee": "2750553281588",
-     "total": "175267289738706"
-    },
-    "gasUsedAllHops": "1023516"
-   },
-   {
-    "direction": "Hedera -> Base",
-    "id": "0x97eac5e1d9d57422742084dbe8a1ad8339c1977d121948cc2ec69be308d99b9b",
-    "sourceChain": "hedera",
-    "unit": "HBAR",
-    "hops": [
-     {
-      "hop": "source",
-      "chain": "hedera",
-      "step": "raise: burn 2 hbarPAI, send, prepay Base's return fare (native drop 125109883051690 wei to Base's Troll)",
-      "tx": "0x06685cb45c9b885500a824aa96e00c5aa632ffb4252576a6623aec2a271059d2",
-      "ok": true,
-      "gasUsed": "435953",
-      "gasPrice": "1770000000000",
-      "l1Fee": "0",
-      "gasCost": "771636810000000000",
-      "lzFee": "5183862420000000000",
-      "trollFee": "837749430000000000",
-      "callFee": "721076760000000000",
-      "toMoat": "793184430000000000",
-      "toRoyalT": "44565000000000000",
-      "value": "25000000000000000000",
-      "refund": "18978388150000000000"
-     },
-     {
-      "hop": "hop 1: delivery",
-      "chain": "base",
-      "step": "delivered: 2 basePAI minted on Base",
-      "tx": "0xcda8072f7a5d12f02fb798efc71e6c6d17aed7bec393fa92f8691a8702940d95",
-      "ok": true,
-      "gasUsed": "372288",
-      "gasPrice": "7200000",
-      "l1Fee": "11282912564",
-      "gasCost": "2691756512564",
-      "returnFeeFromMoat": "113736257319719"
-     },
-     {
-      "hop": "hop 2: confirmation",
-      "chain": "hedera",
-      "step": "confirmed: crossing closed on Hedera",
-      "tx": "0xed593fd4ca0611b054155df1dc25b0aa258cdb2a5de57a8891b59fd1f9ef9c67",
-      "ok": true,
-      "gasUsed": "72024",
-      "gasPrice": "1770000000000",
-      "l1Fee": "0",
-      "gasCost": "127482480000000000"
-     },
-     {
-      "hop": "hop: native drop (executor)",
-      "chain": "base",
-      "step": "native drop by the LayerZero executor: 125109883051690 wei to Base's Troll (moat)",
-      "tx": "0xaf81dd5143292f4968528ecf7ff76b68e7f50b067213f5899b6a76e1c04e86ed",
-      "ok": true,
-      "gasUsed": "53970",
-      "gasPrice": "7200000",
-      "l1Fee": "7413782935",
-      "gasCost": "395997782935"
-     }
-    ],
-    "senderTotal": {
-     "gasUsed": "435953",
-     "gasCost": "771636810000000000",
-     "lzFee": "5183862420000000000",
-     "trollFee": "837749430000000000",
-     "total": "6793248660000000000"
-    },
-    "gasUsedAllHops": "934235"
-   }
-  ]
  }
 }

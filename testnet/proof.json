@@ -1209,6 +1209,94 @@
    "what": "SaucerSwap V2: agent-8004's first real swap through signerd, 0.265666 hbarPAI -> 5.83643777 HBAR, logged to HCS topic 0.0.11711903 sequence 2 (2026-12-05)",
    "expect": {},
    "evidence": "test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x50278e98f8bfe75bd2e09c68d9ffaaaafdac8fa2ec1c78e935a8654f5c8218f2",
+   "what": "CreditWell.deposit: 6 USDC -> 6 basePAI (2026-12-05, second deployment)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+   },
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xadc1a0ca89a506f7e2cc0970ffe3958cb62d685ebaa02c31ce1b9adc02ab0e73",
+   "what": "Drawbridge.raise: 5 basePAI Base -> Hedera (2026-12-05, second deployment)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+    "to": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa"
+   },
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x8482a8eeced49c1ba356fdae42387aaff9c202e4a9397b6a9b1bb420b27ad01e",
+   "what": "Delivered on Hedera on the retry with 2,000,000 gas (1,090,006 used); the executor's first try ran out at the lane's 1,000,000 (2026-12-05, second deployment)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xf53946a78d8a6f16bb2f58755d857039ade192a66ab0d326006df27850f112a0",
+   "what": "Drawbridge.setEnforcedOptions: delivery gas to Hedera raised to 1,500,000 (2026-12-05, second deployment)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+   },
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0xb1f81ec6c7aa06e1ed7cd8619a2aa8bab944e1d6dd3f8b4fb4ba7c8e661a8da6",
+   "what": "Drawbridge.raise: 1 hbarPAI Hedera -> Base (2026-12-05, second deployment)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xe902210bb914c7e228d1b76c4d51554d12d9b0096f068f1129ab67d6affc241a",
+   "what": "Delivered on Base: 1 basePAI minted (LayerZero executor) (2026-12-05, second deployment)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0xbc24243983cd1504bebb9c180b2b3ae53331bb541ec956dbcf5f409d7fef7386",
+   "what": "swapPAI.redeemAs: 1 basePAI -> ETH (2026-12-05, second deployment)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+   },
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "base-sepolia",
+   "id": "0x2566c4c8a306d5b833fc564fbf5e2a1faf47a918f5da910f570d5b34a4e9857f",
+   "what": "swapPAI.payWith: 0.0005 ETH -> 2.007568 basePAI (2026-12-05, second deployment)",
+   "expect": {
+    "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+   },
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0xa95997d2a1e4eea40e50363420e968170dd1973f856b891d28a2feb20ab10e46",
+   "what": "SaucerSwap V2: agent-8004 creates the hbarPAI/WHBAR pool 0.0.11740619 (2026-12-05, second deployment)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0xac97abce8d5147d2ed675ed4e0e6a8105a774126125e4ed7df421c08e7ca5ed6",
+   "what": "SaucerSwap V2: agent-8004 seeds the pool with 2 hbarPAI and about 29 HBAR (2026-12-05, second deployment)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
+  },
+  {
+   "network": "hedera-testnet-evm",
+   "id": "0x9f32e9090e1c3f0201a6224b8a980bcfddb58211aed0eb23077f7d40947f1dfd",
+   "what": "SaucerSwap V2: agent-8004 swaps 0.303303 hbarPAI -> 6.58513342 HBAR through signerd; HCS topic 0.0.11711903 sequence 3 (2026-12-05, second deployment)",
+   "expect": {},
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log"
   }
  ],
  "contracts": [
@@ -1350,7 +1438,7 @@
   {
    "network": "base-sepolia",
    "address": "0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
-   "name": "RoyalT (Base Sepolia)",
+   "name": "[first deployment, superseded 2026-12-05] RoyalT (Base Sepolia)",
    "owner": "ours",
    "status": "deployed",
    "role": "receives the royal share of each toll; source src/royalt.sol:13",
@@ -1361,7 +1449,7 @@
   {
    "network": "base-sepolia",
    "address": "0x469c763A709082c775f0505F750b1A7591DC0d75",
-   "name": "Troll (Base Sepolia)",
+   "name": "[first deployment, superseded 2026-12-05] Troll (Base Sepolia)",
    "owner": "ours",
    "status": "deployed",
    "role": "tollkeeper; keeps the moat that pays return messages; source src/troll.sol:15",
@@ -1372,7 +1460,7 @@
   {
    "network": "base-sepolia",
    "address": "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
-   "name": "CreditWell (Base Sepolia)",
+   "name": "[first deployment, superseded 2026-12-05] CreditWell (Base Sepolia)",
    "owner": "ours",
    "status": "deployed",
    "role": "USDC <-> basePAI 1:1; source src/credit_well.sol:23",
@@ -1383,7 +1471,7 @@
   {
    "network": "base-sepolia",
    "address": "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
-   "name": "PAIm (Base Sepolia)",
+   "name": "[first deployment, superseded 2026-12-05] PAIm (Base Sepolia)",
    "owner": "ours",
    "status": "deployed",
    "role": "basePAI (on-chain symbol PAI), USDC-backed 1:1 via the CreditWell; source src/pai_multichain.sol:12",
@@ -1394,7 +1482,7 @@
   {
    "network": "base-sepolia",
    "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-   "name": "DrawbridgeV2 (Base Sepolia)",
+   "name": "[first deployment, superseded 2026-12-05] DrawbridgeV2 (Base Sepolia)",
    "owner": "ours",
    "status": "deployed",
    "role": "the bridge (LayerZero V2 OApp): raise, deliver, confirm, bounce, reclaim; gate() for drawbridge DOWN/UP; source src/drawbridge.sol:29",
@@ -1405,7 +1493,7 @@
   {
    "network": "hedera-testnet",
    "address": "0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8",
-   "name": "RoyalT (Hedera testnet)",
+   "name": "[first deployment, superseded 2026-12-05] RoyalT (Hedera testnet)",
    "owner": "ours",
    "status": "deployed",
    "role": "receives the royal share of each toll; source src/royalt.sol:13",
@@ -1416,7 +1504,7 @@
   {
    "network": "hedera-testnet",
    "address": "0x469c763A709082c775f0505F750b1A7591DC0d75",
-   "name": "Troll (Hedera testnet)",
+   "name": "[first deployment, superseded 2026-12-05] Troll (Hedera testnet)",
    "owner": "ours",
    "status": "deployed",
    "role": "tollkeeper; keeps the moat that pays return messages; source src/troll.sol:15",
@@ -1427,7 +1515,7 @@
   {
    "network": "hedera-testnet",
    "address": "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3",
-   "name": "HPAI (Hedera testnet)",
+   "name": "[first deployment, superseded 2026-12-05] HPAI (Hedera testnet)",
    "owner": "ours",
    "status": "deployed",
    "role": "hbarPAI adapter: treasury and supply/wipe keys of HTS token 0.0.11725983 (symbol hPAI); source src/hpai_hedera.sol:25",
@@ -1438,7 +1526,7 @@
   {
    "network": "hedera-testnet",
    "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
-   "name": "DrawbridgeV2 (Hedera testnet)",
+   "name": "[first deployment, superseded 2026-12-05] DrawbridgeV2 (Hedera testnet)",
    "owner": "ours",
    "status": "deployed",
    "role": "the bridge (LayerZero V2 OApp): raise, deliver, confirm, bounce, reclaim; gate() for drawbridge DOWN/UP; source src/drawbridge.sol:29",
@@ -1468,7 +1556,7 @@
   {
    "network": "base-sepolia",
    "address": "0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5",
-   "name": "Treasury (bridge/drawbridge/src/treasury.sol), Base Sepolia",
+   "name": "[first deployment, superseded 2026-12-05] Treasury (bridge/drawbridge/src/treasury.sol), Base Sepolia",
    "owner": "none; only bankon.eth can redeem, fixed at deployment",
    "status": "deployed",
    "role": "Holds the phi fees from swapPAI. Anyone pays in; only the OVERLORD redeems",
@@ -1477,7 +1565,7 @@
   {
    "network": "base-sepolia",
    "address": "0x38885F729880F5485B9325B4d5eb05e7Fe326fB3",
-   "name": "swapPAI (bridge/drawbridge/src/swap_pai.sol), Base Sepolia",
+   "name": "[first deployment, superseded 2026-12-05] swapPAI (bridge/drawbridge/src/swap_pai.sol), Base Sepolia",
    "owner": "none",
    "status": "deployed",
    "role": "Redeem PAI as ETH, or pay for PAI with ETH, through the CreditWell (1:1) and Uniswap v3; the phi fee goes to the Treasury",
@@ -1486,12 +1574,122 @@
   {
    "network": "hedera-testnet",
    "address": "0xe9659b72c15c6c4b2e8ddd9f7dca8a307528e90c",
-   "name": "SaucerSwap V2 pool hbarPAI/WHBAR, fee 0.3% (0.0.11739867), Hedera testnet",
+   "name": "[first deployment, superseded 2026-12-05] SaucerSwap V2 pool hbarPAI/WHBAR, fee 0.3% (0.0.11739867), Hedera testnet",
    "owner": "SaucerSwap's factory; created and seeded by agent-8004",
    "status": "deployed",
    "role": "Where hbarPAI is swapped for HBAR on Hedera. Seeded at 1 hbarPAI = 1 USD at the network rate with 2 hbarPAI and about 29 HBAR: a demonstration, not a market",
    "evidence": "test/logs/2026-12-05/hbarpai-saucerswap-pool-live.log",
    "deployTx": "0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025"
+  },
+  {
+   "network": "base-sepolia",
+   "address": "0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+   "name": "Treasury (Base Sepolia)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "holds 38.2% of each Tfee (troll.sol) and swapPAI's phi fee; only the OVERLORD (bankon.eth) redeems, and can pass the right on in two steps; source src/treasury.sol:22",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0xf30c606d962e2f48ce2c969dc7cdf02ab6b815880df201e3e495350ae53ef883"
+  },
+  {
+   "network": "base-sepolia",
+   "address": "0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
+   "name": "Troll (Base Sepolia)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "the tollkeeper: takes the toll, keeps the moat, pays the Treasury its share of the Tfee; source src/troll.sol:19",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0x6145e62d286626f3cca250a6fda8e25c56b42b59b359919384e671b295a10ab4"
+  },
+  {
+   "network": "base-sepolia",
+   "address": "0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979",
+   "name": "CreditWell (Base Sepolia)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "the peg: 1 USDC in, 1 PAI out, and back; source src/credit_well.sol:21",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0x5fc4956b28d54474f50a58e78e0bd801f62eeb011a02e38a573b25c4772b19e1"
+  },
+  {
+   "network": "base-sepolia",
+   "address": "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+   "name": "PAI (Base Sepolia)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "basePAI, the PAI token on Base (ERC-20, 18 decimals); minters: the CreditWell and the Drawbridge; source src/pai.sol:15",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0x5d5498c33762c46f5325f4e75d66cbb0966d294ebe572ec1bd5299df04debc48"
+  },
+  {
+   "network": "base-sepolia",
+   "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
+   "name": "Drawbridge (Base Sepolia)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "the bridge (LayerZero V2): raise, deliver, confirm, bounce, reclaim; lanes, limits, gate(); source src/drawbridge.sol:54",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0x41e33935ab915bdc40d6c447ccdb5bcc172201b072c95ad58fb0986787c4f7f6"
+  },
+  {
+   "network": "base-sepolia",
+   "address": "0x88695F29e3A56F38411C27b1a9b03eC9C6854797",
+   "name": "swapPAI (Base Sepolia)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "redeem PAI as another coin or pay for PAI with one, through the well and Uniswap v3; phi fee to the Treasury; source src/swap_pai.sol:45",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0xb133a754e082561030b0ed290effbdba96f85597f9fbadee6731db12b3bf34e0"
+  },
+  {
+   "network": "hedera-testnet",
+   "address": "0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3",
+   "name": "Treasury (Hedera testnet)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "holds 38.2% of each Tfee (troll.sol) and swapPAI's phi fee; only the OVERLORD (bankon.eth) redeems, and can pass the right on in two steps; source src/treasury.sol:22",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0x918a4e05b9d485397b36621a087dbb905d10821644143d3acc549f511785a686"
+  },
+  {
+   "network": "hedera-testnet",
+   "address": "0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0",
+   "name": "Troll (Hedera testnet)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "the tollkeeper: takes the toll, keeps the moat, pays the Treasury its share of the Tfee; source src/troll.sol:19",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0xbfb276ea6875fe972624ebe9a3a1804969e2617706176c966a286aebbf7fe8bd"
+  },
+  {
+   "network": "hedera-testnet",
+   "address": "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+   "name": "hbarPAI (Hedera testnet)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "creates the hbarPAI HTS token 0.0.11740529 and mints and burns it for the Drawbridge; source src/hbar_pai.sol:27",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0xc26a86625584c8ea8e52307f3310d246a180498e5568ef2632f106be4dba7a3e"
+  },
+  {
+   "network": "hedera-testnet",
+   "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
+   "name": "Drawbridge (Hedera testnet)",
+   "owner": "ours",
+   "status": "deployed",
+   "role": "the bridge (LayerZero V2): raise, deliver, confirm, bounce, reclaim; lanes, limits, gate(); source src/drawbridge.sol:54",
+   "evidence": "bridge/drawbridge/deployments/testnet.json",
+   "deployTx": "0x91ee4afe853869a76950c55c355788e6cf2a18d1fc3b6a48dbc12fb569607868"
+  },
+  {
+   "network": "hedera-testnet",
+   "address": "0x7c5219e87e50050cd9465ee0cb89697e95fc16f3",
+   "name": "SaucerSwap V2 pool hbarPAI/WHBAR, fee 0.3% (0.0.11740619), Hedera testnet",
+   "owner": "SaucerSwap's factory; created and seeded by agent-8004",
+   "status": "deployed",
+   "role": "Where hbarPAI (token 0.0.11740529) is swapped for HBAR on Hedera. Seeded with 2 hbarPAI and about 29 HBAR: a demonstration, not a market",
+   "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log",
+   "deployTx": "0xa95997d2a1e4eea40e50363420e968170dd1973f856b891d28a2feb20ab10e46"
   }
  ]
 }

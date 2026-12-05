@@ -27,7 +27,7 @@ for (const c of dep.crossings) {
     if (r.l1Fee) line += ` (incl. L1 data ${f(r.l1Fee, k.unit)})`;
     if (!r.ok) line += '  REVERTED';
     console.log(line);
-    if (r.toll) console.log(`  ${''.padEnd(20)} LayerZero fee ${f(r.lzFee, k.unit)} · Troll fee ${f(r.toll.toll, k.unit)} (callFee ${f(r.toll.callFee, k.unit)}; to moat ${f(r.toll.toMoat, k.unit)}, to RoyalT ${f(r.toll.toRoyalT, k.unit)}) · sent ${f(r.value, k.unit)}, refunded ${f(r.refund, k.unit)}`);
+    if (r.toll) console.log(`  ${''.padEnd(20)} LayerZero fee ${f(r.lzFee, k.unit)} · Troll fee ${f(r.toll.toll, k.unit)} (callFee ${f(r.toll.callFee, k.unit)}; to moat ${f(r.toll.toMoat, k.unit)}, to RoyalT ${f(r.toll.tfee, k.unit)}) · sent ${f(r.value, k.unit)}, refunded ${f(r.refund, k.unit)}`);
     if (r.ackFee != null) console.log(`  ${''.padEnd(20)} return message fee ${f(r.ackFee, k.unit)}, paid by the ${k.name} moat (gas above paid by the LayerZero executor)`);
     if (hop === 'hop 2: confirmation') console.log(`  ${''.padEnd(20)} (gas above paid by the LayerZero executor from the moat's return fee)`);
   }
@@ -40,7 +40,7 @@ for (const c of dep.crossings) {
   console.log(`  gas used across the crossing: ${allGas} (source ${t.gasUsed} + delivery ${hops[0]?.gasUsed ?? '?'} on ${CH[dst].name} + confirmation ${hops[1]?.gasUsed ?? '?'} on ${CH[src].name})`);
   out.push({ direction: c.direction, id: c.id, sourceChain: src, unit: u,
     hops: rows.map((r) => ({ hop: r.hop, chain: r.chain, step: r.step, tx: r.hash, ok: r.ok, gasUsed: String(r.gasUsed), gasPrice: String(r.gasPrice), l1Fee: String(r.l1Fee), gasCost: String(r.gasCost),
-      ...(r.toll ? { lzFee: String(r.lzFee), trollFee: String(r.toll.toll), callFee: String(r.toll.callFee), toMoat: String(r.toll.toMoat), toRoyalT: String(r.toll.toRoyalT), value: String(r.value), refund: String(r.refund) } : {}),
+      ...(r.toll ? { lzFee: String(r.lzFee), trollFee: String(r.toll.toll), callFee: String(r.toll.callFee), toMoat: String(r.toll.toMoat), tfee: String(r.toll.tfee), value: String(r.value), refund: String(r.refund) } : {}),
       ...(r.ackFee != null ? { returnFeeFromMoat: String(r.ackFee) } : {}) })),
     senderTotal: { gasUsed: String(t.gasUsed), gasCost: String(t.gasCost), lzFee: String(t.lzFee), trollFee: String(t.toll), total: String(t.total) },
     gasUsedAllHops: String(allGas) });

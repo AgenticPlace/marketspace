@@ -6,8 +6,8 @@ import { BRIDGE_ABI, buildBridgeTxs, decideBridge, inspectBridgeTxs, lzReceiveOp
 
 const AGENT = "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0";
 const p: BridgePolicy = {
-    chainId: 84532, usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", well: "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d",
-    drawbridge: "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39", dstEid: 40285, thresholdUsdc: 5_000_000n, keepUsdc: 0n,
+    chainId: 84532, usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", well: "0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979",
+    drawbridge: "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa", dstEid: 40285, thresholdUsdc: 5_000_000n, keepUsdc: 0n,
     minCrossingUsdc: 1_000_000n, maxPerCrossingUsdc: 20_000_000n, maxPerDayUsdc: 50_000_000n, maxNativeWei: 2n * 10n ** 16n, lzReceiveGas: 1_000_000n,
 };
 
@@ -46,7 +46,7 @@ test("guard: refuses each tampered field, and the caps", () => {
     bad((t) => { t[0].to = STRANGER; }, /step 1/);
     bad((t) => { t[1].data = encodeFunctionData({ abi: BRIDGE_ABI, functionName: "deposit", args: [amt, STRANGER] }); }, /to the agent/);
     bad((t) => { t[1].value = 1n; }, /step 2/);
-    bad((t) => { t[2].to = STRANGER; }, /DrawbridgeV2/);
+    bad((t) => { t[2].to = STRANGER; }, /Drawbridge/);
     bad((t) => { t[2].value = p.maxNativeWei + 1n; }, /maxNativeWei/);
     bad((t) => { t[2].data = encodeFunctionData({ abi: BRIDGE_ABI, functionName: "raise", args: [40419, AGENT, amt * SCALE, lzReceiveOptions(p.lzReceiveGas)] }); }, /eid 40419/);
     bad((t) => { t[2].data = encodeFunctionData({ abi: BRIDGE_ABI, functionName: "raise", args: [40285, STRANGER, amt * SCALE, lzReceiveOptions(p.lzReceiveGas)] }); }, /agent itself/);

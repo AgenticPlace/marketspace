@@ -4,13 +4,13 @@
 // An agent (or any program that drives one) states an INTENT; this module turns it into the exact transactions and
 // re-decodes them against policy. Three kinds, on either chain:
 //
-//   send    { kind: "send",   chain, to, amountPai }          PAI on Base (ERC-20 transfer), hPAI on Hedera (the HTS token's
+//   send    { kind: "send",   chain, to, amountPai }          PAI on Base (ERC-20 transfer), hbarPAI on Hedera (the HTS token's
 //                                                             ERC-20 facade, 6 decimals: amountPai / 1e12 units)
-//   cross   { kind: "cross",  chain, dstEid, to, amountPai }  DrawbridgeV2.raise from the PAI the agent holds; burns it on
+//   cross   { kind: "cross",  chain, dstEid, to, amountPai }  Drawbridge.raise from the PAI the agent holds; burns it on
 //                                                             this chain, mints it on dstEid (Base 40245 <-> Hedera 40285)
 //   redeem  { kind: "redeem", chain: "base", amountPai }      CreditWell.redeem: PAI -> USDC 1:1, to the agent itself
 //
-// Amounts are always 18-decimal PAI units and must be whole 1e12 multiples (the bridge and hPAI refuse dust).
+// Amounts are always 18-decimal PAI units and must be whole 1e12 multiples (the bridge and hbarPAI refuse dust).
 // Guard (all enforced here, again in signerd's SpendPolicy for the rolling cap):
 //   - the recipient is the agent itself or on policy.payees (a closed list: an injected prompt can't add a payee);
 //   - per-transfer and per-24 h caps in PAI;
@@ -26,14 +26,14 @@ export const TRANSFER_ABI = parseAbi([
     "function raise(uint32 dstEid, address to, uint128 amt, bytes options) payable returns (bytes32)",
     "function redeem(uint256 paiIn, address to) returns (uint256)",
 ]);
-export const PAI_DUST = 10n ** 12n; // 18-dp PAI units per hPAI / USDC unit
+export const PAI_DUST = 10n ** 12n; // 18-dp PAI units per hbarPAI / USDC unit
 
 export type ChainKey = "base" | "hedera";
 export type ChainCfg = {
     chainId: number;
     rpc: string;
     drawbridge: string;
-    token: string; // basePAI (contract PAIm) on Base; the hPAI HTS token (its EVM address, from HPAI.token()) on Hedera
+    token: string; // basePAI (contract PAI) on Base; the hbarPAI HTS token (its EVM address, from hbarPAI.token()) on Hedera
     tokenDecimals: 18 | 6;
     well?: string; // Base only
     dstEids: number[]; // where a crossing from this chain may go
@@ -115,7 +115,7 @@ export function inspectTransfer(txs: Tx[], i: TransferIntent, p: TransferPolicy,
         return;
     }
     if (i.kind === "cross") {
-        if (!eq(t.to, c.drawbridge)) throw new Error("transfer guard: a crossing must call the DrawbridgeV2");
+        if (!eq(t.to, c.drawbridge)) throw new Error("transfer guard: a crossing must call the Drawbridge");
         if (t.value > c.maxNativeWire) throw new Error(`transfer guard: value ${t.value} exceeds maxNativeWire ${c.maxNativeWire}`);
         if (d.functionName !== "raise") throw new Error("transfer guard: a crossing must be raise()");
         const [eid, to, amt, options] = d.args as readonly [number, string, bigint, string];

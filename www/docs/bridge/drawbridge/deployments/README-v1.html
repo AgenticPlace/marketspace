@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DrawbridgeV2 deployments: contracts mapped to source and transactions · AgenticPlace documentation</title>
+<meta name="generator" content="docs/review/build.py from bridge/drawbridge/deployments/README-v1.md; edit the source, not this file">
+<link rel="stylesheet" href="../../../../ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="On this page: Configuration and activation transactions · First live crossings · Governance: the Base HITL governed account · Gas and cost of each crossing">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/deployments/README-v1.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../../../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../../../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="DrawbridgeV2 deployments: contracts mapped to source and transactions · AgenticPlace documentation">
+<meta property="og:description" content="On this page: Configuration and activation transactions · First live crossings · Governance: the Base HITL governed account · Gas and cost of each crossing">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/deployments/README-v1.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DrawbridgeV2 deployments: contracts mapped to source and transactions · AgenticPlace documentation">
+<meta name="twitter:description" content="On this page: Configuration and activation transactions · First live crossings · Governance: the Base HITL governed account · Gas and cost of each crossing">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://agenticplace.pythai.net/marketspace/docs/"},{"@type":"ListItem","position":3,"name":"DrawbridgeV2 deployments: contracts mapped to source and transactions · AgenticPlace documentation","item":"https://agenticplace.pythai.net/marketspace/docs/bridge/drawbridge/deployments/README-v1.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="../../../../ap-shell.js" data-root="../../../../" data-page="docs"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="../../../index.html">Contents</a><details><summary>1. Start here</summary><div><a href="../../../README.html">README</a><a href="../../../PREEXISTING.html">Pre-existing work</a><a href="../../../AI_ATTRIBUTION.html">AI attribution</a><a href="../../../docs/project/ARCHITECTURE.html">Architecture</a></div></details><details><summary>2. The agent</summary><div><a href="../../../agent/README.html">The agent runtime</a><a href="../../../docs/project/AGENT_ACCOUNTS.html">Agent accounts on Hedera</a><a href="../../../docs/reference/X402.html">x402 on Base</a><a href="../../../vault/AGENTICPLACE.html">The agent vault</a><a href="../../../keycreator/README.html">keycreator</a><a href="../../../markets/README.html">The markets page</a></div></details><details open><summary>3. The bridge</summary><div><a href="../../DESIGN.html">Bridge design</a><a href="../../../../drawbridge/technical.html">Drawbridge technical reference</a><a href="README.html">Deployments</a><a href="README-v1.html" aria-current=page>Deployments, first</a><a href="../FINDINGS.html">Findings and fixes</a><a href="../../../docs/status/TPS.html">The bridge under load</a><a href="../../SAUCERSWAP.html">SaucerSwap</a><a href="../../../www/drawbridge/README.html">The Drawbridge page&#x27;s files</a><a href="../../../bloxchain/DESIGN.html">The governed account</a><a href="../../../bloxchain/README.html">bloxchain folder</a></div></details><details><summary>4. Identity and contracts</summary><div><a href="../../../contracts/inft4/README.html">iNFT4, the contract suite</a><a href="../../../contracts/inft4/src/iNFT_7857.html">iNFT_7857</a><a href="../../../contracts/inft4/src/THOT_v1.html">THOT_v1</a><a href="../../../contracts/inft4/src/Agency.html">Agency</a><a href="../../../contracts/inft4/src/Fee.html">Fee</a><a href="../../../contracts/inft4/src/interfaces/IIdentityAdapter.html">IIdentityAdapter</a><a href="../../../contracts/inft4/src/interfaces/IRoyaltyPolicy.html">IRoyaltyPolicy</a><a href="../../../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.html">ITHOTCommitmentRegistry</a><a href="../../../contracts/inft4/THOT_ECONOMY.html">THOT and the knowledge economy</a><a href="../../../contracts/inft4/OVERLORD_HANDOFF.html">The OVERLORD handoff</a><a href="../../../ens/README.html">ENS</a><a href="../../../ens/PLAN.html">ENS plan</a><a href="../../../ens/agents/agent-8004.context.html">agent-8004&#x27;s context record</a></div></details><details><summary>5. Partners</summary><div><a href="../../../hedera/README.html">Hedera</a><a href="../../../docs/reference/HEDERA_DEPLOY.html">Hedera deployment</a><a href="../../../hedera/deployments/rehearsals/README.html">Rehearsals</a><a href="../../../uniswap/README.html">Uniswap</a><a href="../../../uniswap/hook/README.html">AgentHolderFeeHook</a><a href="../../../FEEDBACK.html">Uniswap developer feedback</a><a href="../../../docs/project/PRIZES.html">What each prize asks for</a></div></details><details><summary>6. Operations</summary><div><a href="../../../operator_todo.html">The operator&#x27;s to-do</a><a href="../../../../roadmap.html">Roadmap</a><a href="../../../docs/project/VIDEO_SCRIPT.html">Demo video script</a><a href="../../../docs/project/ANNOUNCEMENT.html">Announcement</a></div></details><details><summary>7. Proof and tests</summary><div><a href="../../../docs/status/TESTNET_PROOF.html">Proof of testnet</a><a href="../../../test/README.html">Tests and logs</a><a href="../../../contracts/inft4/test/README.html">iNFT4 tests</a><a href="../../../contracts/inft4/test/vendor/mindX/README.html">The vendored THOT registry</a><a href="../../../contracts/inft4/AUDIT.html">iNFT4 audit package</a><a href="../../../contracts/inft4/RED_TEAM.html">iNFT4 red-team pass</a><a href="../../../contracts/inft4/test/hostile/A_REPORT.html">Hostile report A</a><a href="../../../contracts/inft4/test/hostile/B_REPORT.html">Hostile report B</a><a href="../../../contracts/inft4/test/hostile/C_REPORT.html">Hostile report C</a><a href="../../../contracts/inft4/CHANGELOG.html">iNFT4 changelog</a><a href="../../../contracts/inft4/CARRIED_FORWARD.html">Carried forward</a></div></details><details><summary>8. Reference</summary><div><a href="../../../docs/reference/REFERENCES.html">References</a><a href="../../../docs/reference/X402_MAP.html">x402 URL map</a><a href="../../../docs/reference/HEDERA_DOCS_MAP.html">Hedera docs map</a><a href="../../../docs/reference/HEDERA_SNIPPETS_REVIEW.html">Our contracts against Hedera&#x27;s code snippets</a><a href="../../../docs/project/BRANDING.html">Branding</a></div></details><details><summary>9. Imported design notes and deploy material</summary><div><a href="../README.html">Drawbridge, the imported README</a><a href="../IMPORT.html">Import record</a><a href="../SALT_REGISTRY.html">Salt registry</a><a href="../docs/02_pai_multichain_spring_drawbridge.html">PAI multichain, Spring and Drawbridge</a><a href="../docs/03_troll_golden_gateway.html">Troll, the golden gateway</a><a href="../docs/04_create2_salt_conventions.html">CREATE2 salt conventions</a><a href="../docs/05_drawbridge_v2_troll_royalt.html">Drawbridge v2, Troll and RoyalT</a><a href="../../../contracts/inft4/DEPLOY.html">iNFT4 deploy runbook for 0G</a><a href="../../../contracts/inft4/script/DeployINFT4.html">DeployINFT4 script</a><a href="../../../contracts/inft4/script/DeployOps.html">DeployOps</a><a href="../../../contracts/inft4/preflight/PREFLIGHT-16661.html">Preflight for chain 16661</a><a href="../../../contracts/inft4/examples/brobot/README.html">BROBOT example</a></div></details><details><summary>10. Appendix</summary><div><a href="../../../docs/project/plan.html">The original plan</a><a href="../../../tachi/README.html">Tachi</a></div></details></nav><main class="doc full"><h1>DrawbridgeV2 deployments: contracts mapped to source and transactions</h1><p class="muted">Source: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/README-v1.md" rel="noopener" target="_blank"><code>bridge/drawbridge/deployments/README-v1.md</code></a></p><p class="muted">On this page: <a href="#configuration-and-activation-transactions">Configuration and activation transactions</a> · <a href="#first-live-crossings">First live crossings</a> · <a href="#governance-the-base-hitl-governed-account">Governance: the Base HITL governed account</a> · <a href="#gas-and-cost-of-each-crossing">Gas and cost of each crossing</a></p>
+<blockquote><p><strong>Superseded on 2026-12-05</strong> by the second deployment: <a href="README.html">README.md</a>. These contracts still exist on chain and are no longer used. Source links point at the commit they were deployed from (<code>7dfcce7</code>).</p></blockquote>
+<p>Testnet, 2026-12-04. Machine-readable record: <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet-v1.json" rel="noopener" target="_blank">testnet.json</a> (constructor args, every transaction). Raw Foundry broadcast records: <a href="https://github.com/AgenticPlace/marketspace/tree/main/bridge/drawbridge/deployments/tx-records" rel="noopener" target="_blank">tx-records/</a>. Every deployed contract carries <code>@custom:technical</code> and <code>@custom:deployments</code> pointing at <a href="../../../../drawbridge/technical.html">../TECHNICAL.md</a> and here.</p>
+<p>Same address on both chains (Create3d <code>0xa5A2581d564248801cc5e06DbB764c99c170320A</code>, deployer agent-8004). Compiler: solc 0.8.26, via_ir, optimizer 200. All verified as exact matches (runtime and creation bytecode).</p>
+<div class="table"><table><thead><tr><th>Chain</th><th>Contract</th><th>Address</th><th>Source</th><th>Deploy tx</th><th>Verified source</th></tr></thead><tbody>
+<tr><td>Base Sepolia</td><td>RoyalT</td><td><code>0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/royalt.sol#L13" rel="noopener" target="_blank">src/royalt.sol:13</a></td><td><a href="https://base-sepolia.blockscout.com/tx/0x62f4861302b943becafff11ce286cb5e6c91d03e7034ee03fd536bf577c781d8" rel="noopener" target="_blank">0x62f48613…</a></td><td><a href="https://base-sepolia.blockscout.com/address/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8?tab=contract" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/84532/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Base Sepolia</td><td>Troll</td><td><code>0x469c763A709082c775f0505F750b1A7591DC0d75</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/troll.sol#L15" rel="noopener" target="_blank">src/troll.sol:15</a></td><td><a href="https://base-sepolia.blockscout.com/tx/0xf4dfbbfd8c0dff13e9f22489084dde49f448167dd470d88af778267a28e9e000" rel="noopener" target="_blank">0xf4dfbbfd…</a></td><td><a href="https://base-sepolia.blockscout.com/address/0x469c763A709082c775f0505F750b1A7591DC0d75?tab=contract" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/84532/0x469c763A709082c775f0505F750b1A7591DC0d75" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Base Sepolia</td><td>CreditWell</td><td><code>0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/credit_well.sol#L23" rel="noopener" target="_blank">src/credit_well.sol:23</a></td><td><a href="https://base-sepolia.blockscout.com/tx/0x39ca1322254d2671a8f49cac912abadec05f9611e7a1123580fd84c8eb9ef196" rel="noopener" target="_blank">0x39ca1322…</a></td><td><a href="https://base-sepolia.blockscout.com/address/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d?tab=contract" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/84532/0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Base Sepolia</td><td>Treasury (phi fees; only bankon.eth redeems)</td><td><code>0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/treasury.sol" rel="noopener" target="_blank">src/treasury.sol</a></td><td><a href="https://base-sepolia.blockscout.com/tx/0x981d7baea8d865792b14d374cf8ad659318cff2de5b39c84ced8ad1c431dbea2" rel="noopener" target="_blank">0x981d7bae…</a></td><td><a href="https://base-sepolia.blockscout.com/address/0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5?tab=contract" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/84532/0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Base Sepolia</td><td>swapPAI (redeem as ETH, pay with ETH)</td><td><code>0x38885F729880F5485B9325B4d5eb05e7Fe326fB3</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/swap_pai.sol" rel="noopener" target="_blank">src/swap_pai.sol</a></td><td><a href="https://base-sepolia.blockscout.com/tx/0xacb2512cbefa6c28960980d8082fc33fe3446e93ae90c1651ac4eeb4b1306cb1" rel="noopener" target="_blank">0xacb2512c…</a></td><td><a href="https://base-sepolia.blockscout.com/address/0x38885F729880F5485B9325B4d5eb05e7Fe326fB3?tab=contract" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/84532/0x38885F729880F5485B9325B4d5eb05e7Fe326fB3" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Base Sepolia</td><td>basePAI (on-chain symbol PAI; contract <code>PAIm</code>)</td><td><code>0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/pai_multichain.sol#L12" rel="noopener" target="_blank">src/pai_multichain.sol:12</a></td><td><a href="https://base-sepolia.blockscout.com/tx/0x85d23eb06e48e551836ba939722ece0fdcb04c993911be238b0630bad25af1f4" rel="noopener" target="_blank">0x85d23eb0…</a></td><td><a href="https://base-sepolia.blockscout.com/address/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3?tab=contract" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/84532/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Base Sepolia</td><td>DrawbridgeV2</td><td><code>0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/drawbridge.sol#L29" rel="noopener" target="_blank">src/drawbridge.sol:29</a></td><td><a href="https://base-sepolia.blockscout.com/tx/0xba759f431053c813b6304b31c6eb60716bba674ea7fc4d52ade6ecb573e46692" rel="noopener" target="_blank">0xba759f43…</a></td><td><a href="https://base-sepolia.blockscout.com/address/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39?tab=contract" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/84532/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Hedera testnet</td><td>RoyalT</td><td><code>0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/royalt.sol#L13" rel="noopener" target="_blank">src/royalt.sol:13</a></td><td><a href="https://hashscan.io/testnet/transaction/0xec0b3e2b576a7d620ef3f6f9dac634cb41a1ade46af05babee77aedfad24cea3" rel="noopener" target="_blank">0xec0b3e2b…</a></td><td><a href="https://hashscan.io/testnet/contract/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/296/0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Hedera testnet</td><td>Troll</td><td><code>0x469c763A709082c775f0505F750b1A7591DC0d75</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/troll.sol#L15" rel="noopener" target="_blank">src/troll.sol:15</a></td><td><a href="https://hashscan.io/testnet/transaction/0x514082576ce8221b9e7fa71213d1fb5d50973def6bcf3a8cd5e86c8853d34710" rel="noopener" target="_blank">0x51408257…</a></td><td><a href="https://hashscan.io/testnet/contract/0x469c763A709082c775f0505F750b1A7591DC0d75" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/296/0x469c763A709082c775f0505F750b1A7591DC0d75" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Hedera testnet</td><td>HPAI · hbarPAI adapter (HTS token 0.0.11725983, on-chain symbol hPAI)</td><td><code>0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/hpai_hedera.sol#L25" rel="noopener" target="_blank">src/hpai_hedera.sol:25</a></td><td><a href="https://hashscan.io/testnet/transaction/0x5b63d691128e820cbb068da5112a748a2601adae8aba9cba288c8843b44ad6df" rel="noopener" target="_blank">0x5b63d691…</a></td><td><a href="https://hashscan.io/testnet/contract/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/296/0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3" rel="noopener" target="_blank">Sourcify</a></td></tr>
+<tr><td>Hedera testnet</td><td>DrawbridgeV2</td><td><code>0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39</code></td><td><a href="https://github.com/AgenticPlace/marketspace/blob/7dfcce7/bridge/drawbridge/src/drawbridge.sol#L29" rel="noopener" target="_blank">src/drawbridge.sol:29</a></td><td><a href="https://hashscan.io/testnet/transaction/0x6c37ea27f89d6613b1ade49f27596d6454c2e40538b3c68dc564fdc180604732" rel="noopener" target="_blank">0x6c37ea27…</a></td><td><a href="https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" rel="noopener" target="_blank">explorer</a> · <a href="https://repo.sourcify.dev/296/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39" rel="noopener" target="_blank">Sourcify</a></td></tr>
+</tbody></table></div>
+<p>hbarPAI token: <code>0x0000000000000000000000000000000000b2eC9F</code> = <a href="https://hashscan.io/testnet/token/0.0.11725983" rel="noopener" target="_blank">0.0.11725983</a> (HTS, 6 dp, treasury the HPAI adapter).</p>
+<p><strong>Roles:</strong> Base owner and LayerZero delegate: the HITL governed account <code>0x2B18…cBa2</code> since 2026-12-04 (<a href="https://base-sepolia.blockscout.com/tx/0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1" rel="noopener" target="_blank">tx 0xd497…18c1</a>; agent-8004 was the interim owner at deploy), guardian bankon.eth; Hedera owner and guardian bankon.eth. Lanes Base ↔ Hedera active, 1,000 PAI per day each way; 0G lanes proposed only.</p>
+<h2 id="configuration-and-activation-transactions">Configuration and activation transactions</h2>
+<p><strong>Base Sepolia</strong></p>
+<ul>
+<li>Create3d bootstrap via Nick's CREATE2 factory (canonical runtime 0xf037…63a7): <a href="https://base-sepolia.blockscout.com/tx/0xdeca8de6d6f5f5cd72dd80c74a18fd0799f186bb76ae620d25cdc374f7304155" rel="noopener" target="_blank">0xdeca8de6d6…</a>
+</li>
+<li>proposeLane(uint32,bytes32): <a href="https://base-sepolia.blockscout.com/tx/0x02898384d2a40d25ccff04f9d603cd718a76b217de89ffdc52e617697e9b9084" rel="noopener" target="_blank">0x02898384d2…</a>
+</li>
+<li>setLimits(uint32,uint128,uint128,uint64): <a href="https://base-sepolia.blockscout.com/tx/0xd212f8ec8886de675698c7517b87f916c766c6374dbc30611a7e830348d35c89" rel="noopener" target="_blank">0xd212f8ec88…</a>
+</li>
+<li>setEnforcedOptions((uint32,uint16,bytes)[]): <a href="https://base-sepolia.blockscout.com/tx/0x691e8d77175463a98ad7b0ce369b564223b53d9bf836e7426e365d9c34da1735" rel="noopener" target="_blank">0x691e8d7717…</a>
+</li>
+<li>proposeLane(uint32,bytes32): <a href="https://base-sepolia.blockscout.com/tx/0x30f0b0c9551b49a2b748c28e16df51b27d3431ae919500aff653f1c7b1e76205" rel="noopener" target="_blank">0x30f0b0c955…</a>
+</li>
+<li>setLimits(uint32,uint128,uint128,uint64): <a href="https://base-sepolia.blockscout.com/tx/0x8e2304a25639308b7ad1a5eb9e25b0aed4b3b0b02db7bf3f6dc8307b6dd12ab7" rel="noopener" target="_blank">0x8e2304a256…</a>
+</li>
+<li>setEnforcedOptions((uint32,uint16,bytes)[]): <a href="https://base-sepolia.blockscout.com/tx/0x0c9f6b9461d5ddf65bd888110c20954c466735065173e877b5ff919f4985d6e8" rel="noopener" target="_blank">0x0c9f6b9461…</a>
+</li>
+<li>moat seed (value): <a href="https://base-sepolia.blockscout.com/tx/0x251c63a0ae2905ceae99aa84e7be6d00c51e10ce678ae097fc30cb15792475a7" rel="noopener" target="_blank">0x251c63a0ae…</a>
+</li>
+<li>setGuardian(address): <a href="https://base-sepolia.blockscout.com/tx/0xfa41e3e553e923555c7505641aac292c560d634a50355dd44d915292fe334eca" rel="noopener" target="_blank">0xfa41e3e553…</a>
+</li>
+<li>activateLane(40285) Hedera: <a href="https://base-sepolia.blockscout.com/tx/0x39d466a2259af2549131a40f8d3d512f01cbbf7f2f0d2e2ca767799062d126e8" rel="noopener" target="_blank">0x39d466a225…</a>
+</li></ul>
+<p><strong>Hedera testnet</strong></p>
+<ul>
+<li>proposeLane(uint32,bytes32): <a href="https://hashscan.io/testnet/transaction/0x18243c594653d0bbb5912a786c2fbf75a636ed61059ccdc15cc923352caf84b1" rel="noopener" target="_blank">0x18243c5946…</a>
+</li>
+<li>setLimits(uint32,uint128,uint128,uint64): <a href="https://hashscan.io/testnet/transaction/0x1866c72497251ba16f4aa0faba6fe6863539df5be4b515ecbc91ffe9ae345602" rel="noopener" target="_blank">0x1866c72497…</a>
+</li>
+<li>setEnforcedOptions((uint32,uint16,bytes)[]): <a href="https://hashscan.io/testnet/transaction/0x85ad9c89ff6f1f31f419184533e80ac1823640f046cd3a89d73fed3ff7917c3c" rel="noopener" target="_blank">0x85ad9c89ff…</a>
+</li>
+<li>proposeLane(uint32,bytes32): <a href="https://hashscan.io/testnet/transaction/0x26f04cb0a9cd3c3fd5fff4793d23f4184074fb73efaa08eb35fcc9c5a923d242" rel="noopener" target="_blank">0x26f04cb0a9…</a>
+</li>
+<li>setLimits(uint32,uint128,uint128,uint64): <a href="https://hashscan.io/testnet/transaction/0xfcb0ab3d344833cb8ab1bbf2a1840175523faf1a1550e5feee2238b076fa2908" rel="noopener" target="_blank">0xfcb0ab3d34…</a>
+</li>
+<li>setEnforcedOptions((uint32,uint16,bytes)[]): <a href="https://hashscan.io/testnet/transaction/0x342a5b6f3569d9517eb084db0ca3919d9dbf3e0a9e44dfc63597fa909d4e51dd" rel="noopener" target="_blank">0x342a5b6f35…</a>
+</li>
+<li>moat seed (value): <a href="https://hashscan.io/testnet/transaction/0x0eb6c9dcecf8baeef7d6ea6a09bd9fc3d3db403fc0dce8dcdd448244be018a7b" rel="noopener" target="_blank">0x0eb6c9dcec…</a>
+</li>
+<li>setGuardian(address): <a href="https://hashscan.io/testnet/transaction/0xb35c637d2d079f3225b6011700eb04685ce4b13cf8ffc6370d62010498d84876" rel="noopener" target="_blank">0xb35c637d2d…</a>
+</li>
+<li>transferOwnership(address): <a href="https://hashscan.io/testnet/transaction/0xeaf4f22e2c8a938b58b18aaf4d54f27a5667e9b3ecca81401c00980fbf8a4178" rel="noopener" target="_blank">0xeaf4f22e2c…</a>
+</li>
+<li>HPAI.init() with 10 HBAR: reverted, HTS createFungibleToken rc 9 INSUFFICIENT_TX_FEE (FINDINGS 30): <a href="https://hashscan.io/testnet/transaction/0xe71369061f1be40ec8535cb50ae25a9d1728905544ea67f0237cf4c16eb13fbb" rel="noopener" target="_blank">0xe71369061f…</a> (reverted)
+</li>
+<li>HPAI.init() with 35 HBAR: hPAI token created: <a href="https://hashscan.io/testnet/transaction/0xbbd1fc77eeaf8543197359090dd2015517f544adf5cfa0a4f8a6103809d31b9a" rel="noopener" target="_blank">0xbbd1fc77ee…</a>
+</li>
+<li>activateLane(40245) Base: <a href="https://hashscan.io/testnet/transaction/0x8f3a07686cfe2588481bff09758676231a67ababd5365764ac1e88d398b26707" rel="noopener" target="_blank">0x8f3a07686c…</a>
+</li></ul>
+<h2 id="first-live-crossings">First live crossings</h2>
+<p><strong>Base -&gt; Hedera</strong>, 1 basePAI -&gt; 1 hbarPAI, crossing <code>0xf88bab2312…</code></p>
+<ul>
+<li>approve 1 USDC: <a href="https://base-sepolia.blockscout.com/tx/0xd1a61a2784585a38d85c99ceffdbf0a49afd4a76d9d2aeff006f6a7b9b9040de" rel="noopener" target="_blank">0xd1a61a2784…</a>
+</li>
+<li>deposit 1 USDC -&gt; 1 basePAI: <a href="https://base-sepolia.blockscout.com/tx/0x345e34416fb3d8a11800d77159da5bcdf14e94402acc6f790c1a96024058b73c" rel="noopener" target="_blank">0x345e34416f…</a>
+</li>
+<li>raise (1st try, malformed options; reverted, nothing burned): <a href="https://base-sepolia.blockscout.com/tx/0x99fc98f26b10b2f71e58927feeef948ed72febf16d529f39db06ed09cd957de3" rel="noopener" target="_blank">0x99fc98f26b…</a>
+</li>
+<li>raise: burn 1 basePAI, send: <a href="https://base-sepolia.blockscout.com/tx/0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97" rel="noopener" target="_blank">0x211cb4ff39…</a>
+</li>
+<li>delivered: 1 hbarPAI minted on Hedera: <a href="https://hashscan.io/testnet/transaction/0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830" rel="noopener" target="_blank">0x0f0ccd7087…</a>
+</li>
+<li>confirmed: crossing closed on Base: <a href="https://base-sepolia.blockscout.com/tx/0x90638c009985e17fd098b45fe765db8645bb2b91956056d9612c838cdce74611" rel="noopener" target="_blank">0x90638c0099…</a>
+</li></ul>
+<p><strong>Hedera -&gt; Base</strong>, 1 hbarPAI -&gt; 1 basePAI, crossing <code>0xf558fdbbb2…</code></p>
+<ul>
+<li>raise: burn 1 hbarPAI, send: <a href="https://hashscan.io/testnet/transaction/0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494" rel="noopener" target="_blank">0xf7f3182589…</a>
+</li>
+<li>delivered: 1 basePAI minted on Base: <a href="https://base-sepolia.blockscout.com/tx/0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0" rel="noopener" target="_blank">0x4d861c6a26…</a>
+</li>
+<li>confirmed: crossing closed on Hedera: <a href="https://hashscan.io/testnet/transaction/0x1fa8d6e6de8d636dd40528e75de29b81b64d6bb3c474a1bf9c2115c8143b9009" rel="noopener" target="_blank">0x1fa8d6e6de…</a>
+</li>
+<li>redeem 1 basePAI -&gt; 1 USDC: <a href="https://base-sepolia.blockscout.com/tx/0x689c56ce3c49c59c8855f6ceff3e7191622ea736bdafe69e120d3a4f9c85b1e5" rel="noopener" target="_blank">0x689c56ce3c…</a>
+</li></ul>
+<p>Logs: <a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-04/drawbridge-deploy-testnet.log" rel="noopener" target="_blank">drawbridge-deploy-testnet.log</a>, <a href="https://github.com/AgenticPlace/marketspace/blob/main/test/logs/2026-12-04/drawbridge-live-crossings.log" rel="noopener" target="_blank">drawbridge-live-crossings.log</a>.</p>
+<h2 id="governance-the-base-hitl-governed-account">Governance: the Base HITL governed account</h2>
+<div class="table"><table><thead><tr><th>Chain</th><th>Contract</th><th>Address</th><th>Deploy tx</th><th>Status</th></tr></thead><tbody>
+<tr><td>Base Sepolia</td><td>Bloxchain BasicAccount clone (agent-8004's HITL governed account; the Drawbridge's decided owner)</td><td><code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code></td><td><a href="https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad" rel="noopener" target="_blank">0xfe0e7cca…</a></td><td>minted 2026-12-04; handoff steps 2–7 pending (<a href="../../../../drawbridge/technical.html#13-governance-the-hitl-governed-account-and-the-handoff">TECHNICAL.md §13</a>)</td></tr>
+</tbody></table></div>
+<p>The account's code is Bloxchain's audited BasicAccount behind an EIP-1167 clone (factory <code>0xd0b7…8da8</code>, implementation <code>0xcd82…7402</code>, both official, MPL-2.0); not ours to verify.</p>
+<h2 id="gas-and-cost-of-each-crossing">Gas and cost of each crossing</h2>
+<p>Computed from receipts by <code>node bridge/drawbridge/script/crossing-costs.mjs --write</code> (stored in <code>testnet.json</code> → <code>costs</code>); explained in <a href="../../../../drawbridge/technical.html#14-gas-and-cost-of-every-hop">TECHNICAL.md §14</a>.</p>
+<div class="table"><table><thead><tr><th></th><th>Base → Hedera</th><th>Hedera → Base</th></tr></thead><tbody>
+<tr><td>Sender's gas</td><td>696,046 gas · 0.0000041765 ETH</td><td>468,441 gas · 0.81040 HBAR</td></tr>
+<tr><td>LayerZero fee</td><td>0.00019544 ETH</td><td>2.2392 HBAR</td></tr>
+<tr><td>Troll fee</td><td>0.0000030220 ETH</td><td>0.85056 HBAR</td></tr>
+<tr><td><strong>Sender's total</strong></td><td><strong>0.00020264 ETH</strong></td><td><strong>3.9001 HBAR</strong></td></tr>
+<tr><td>Delivery gas (executor)</td><td>1,099,793 on Hedera</td><td>372,276 on Base</td></tr>
+<tr><td>Return fee (destination moat)</td><td>2.1460 HBAR</td><td>0.00011374 ETH</td></tr>
+<tr><td>Confirmation gas (executor)</td><td>85,687 on Base</td><td>72,015 on Hedera</td></tr>
+<tr><td>Gas, all hops</td><td>1,881,526</td><td>912,732</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Previous and next"><a href="README.html"><small>Previous</small>Deployments</a><a href="../FINDINGS.html"><small>Next</small>Findings and fixes</a></nav></main></div>
+<script src="../../../../ap-login.js"></script>
+</body>
+</html>

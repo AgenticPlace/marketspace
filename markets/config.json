@@ -122,25 +122,25 @@
   "bridges": [
     {
       "chain": "base",
-      "name": "DrawbridgeV2",
+      "name": "Drawbridge",
       "eid": 40245,
-      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
       "fromBlock": 67265106,
       "note": "deployed 2026-12-04 at the predicted Create3d address (bridge/drawbridge/deployments/testnet.json)"
     },
     {
       "chain": "hedera",
-      "name": "DrawbridgeV2",
+      "name": "Drawbridge",
       "eid": 40285,
-      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
       "fromBlock": 43914133,
       "note": "deployed 2026-12-04 at the predicted Create3d address (bridge/drawbridge/deployments/testnet.json)"
     },
     {
       "chain": "zg",
-      "name": "DrawbridgeV2",
+      "name": "Drawbridge",
       "eid": 40428,
-      "address": "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39",
+      "address": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa",
       "fromBlock": "TODO: the deploy block on 0G Galileo",
       "note": "not deployed on 0G yet: predicted Create3d address, the same on every chain (bridge/drawbridge/FINDINGS.md)"
     }

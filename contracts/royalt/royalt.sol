@@ -3,19 +3,18 @@ pragma solidity 0.8.26;
 
 import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 
-/// @title RoyalT — golden royalty module for the Drawbridge (and anything ERC-2981).
-/// @notice Receives the royal share of every toll; render() sweeps to the crown
-///         (bankon.eth-resolved treasury). No admin, no pause, no other path.
-///         Salt: bankon.eth/royalt/v1.
-/// @author Professor Codephreak — PYTHAI / BANKON
-/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§4 fees, the toll and the moat)
-/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
+/// @title RoyalT: the royalty collector for the marketspace (iNFT sales and THOT distribution).
+/// @notice An extension of iNFT. It is not part of the bridge and nothing in the bridge refers to it.
+///         RoyalT receives royalties and answers ERC-2981 royaltyInfo at 1.618...% of a sale price. render(),
+///         callable by anyone, sends everything accrued to CROWN. CROWN is a constant: it must be set to the
+///         collecting address before this is compiled for deployment. As written it is the burn address, so a
+///         deployment of this file as it stands would destroy what it collects.
+/// @author Professor Codephreak
 contract RoyalT {
-    /// @dev Pin the bankon.eth resolution here BEFORE compile (constant keeps initcode
-    ///      identical on every chain). Resolve twice against the subname registrar.
+    /// @notice Where render() pays. A placeholder: set it before compiling for deployment.
     address public constant CROWN = 0x000000000000000000000000000000000000dEaD;
 
-    /// @dev Golden royalty: phi shifted two places → 1.6180339887498948% of a unit.
+    /// @notice The royalty rate: 1.6180339887498948%, 18 decimals.
     uint256 public constant GOLDEN_ROYALTY_WAD = 16180339887498948;
 
     uint256 public accrued;
@@ -29,7 +28,7 @@ contract RoyalT {
         emit Tribute(msg.sender, msg.value);
     }
 
-    /// @notice Permissionless: anyone renders unto the crown what is the crown's.
+    /// @notice Send everything accrued to CROWN. Anyone may call.
     function render() external {
         uint256 a = accrued;
         require(a > 0, "ROYALT/empty");
@@ -39,7 +38,7 @@ contract RoyalT {
         emit Rendered(msg.sender, a);
     }
 
-    /// @notice ERC-2981 view: golden royalty on any sale price, receiver = crown.
+    /// @notice ERC-2981: the receiver is CROWN and the royalty is 1.618...% of `salePrice`, for every token id.
     function royaltyInfo(uint256, uint256 salePrice)
         external
         pure

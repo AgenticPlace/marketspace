@@ -62,7 +62,7 @@
 
     <section aria-labelledby="crossings-h">
       <h2 id="crossings-h">Crossings</h2>
-      <p class="dim">PAI moving between chains through DrawbridgeV2. Each crossing is read from the source chain's events and its <code>crossings(id)</code> record; the destination's <code>landed(id)</code> says whether it was minted there. <b>OPEN</b>: in flight. <b>CLOSED</b>: landed and confirmed, or bounced and refunded. No crossing can stay open for good: after 30 days anyone may call <code>slam()</code>, and the destination's answer closes it.</p>
+      <p class="dim">PAI moving between chains through Drawbridge. Each crossing is read from the source chain's events and its <code>crossings(id)</code> record; the destination's <code>landed(id)</code> says whether it was minted there. <b>OPEN</b>: in flight. <b>CLOSED</b>: landed and confirmed, or bounced and refunded. No crossing can stay open for good: after 30 days anyone may call <code>slam()</code>, and the destination's answer closes it.</p>
       <div id="crossings" class="crossings" aria-live="polite"></div>
     </section>
 

@@ -14,7 +14,7 @@ export type SwapDeps = {
 export type SwapResult = { amountIn: string; quoted: string; minOut: string; approveTx: string; transactionId: string; deadline: string };
 
 export async function executeSwap(policy: SwapPolicy, agentEvm: string, amountInStr: string, deps: SwapDeps): Promise<SwapResult> {
-    if (!/^[0-9]+$/.test(amountInStr)) throw new Error("swap: amountIn must be a whole number of hPAI units");
+    if (!/^[0-9]+$/.test(amountInStr)) throw new Error("swap: amountIn must be a whole number of hbarPAI units");
     const amountIn = BigInt(amountInStr);
     const c = policy.cfg;
     const now = deps.now();

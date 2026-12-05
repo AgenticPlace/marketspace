@@ -3,7 +3,7 @@ pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
 import {Troll} from "../src/troll.sol";
-import {RoyalT} from "../src/royalt.sol";
+import {Treasury} from "../src/treasury.sol";
 
 /// @notice Golden-toll falsification: the fee is phi one decimal right, to 18dp, and the
 ///         surcharge splits phi-on-phi with zero wei lost.
@@ -12,12 +12,13 @@ contract TrollTest is Test {
     uint256 constant PHI_INV_WAD = 618033988749894848;
 
     Troll troll;
-    RoyalT royalt;
+    Treasury treasury;
+    address constant OVERLORD = address(0x0BE7);
 
     function setUp() public {
-        royalt = new RoyalT();
+        treasury = new Treasury(OVERLORD);
         // deployer stands in as the "drawbridge" caller for collect() unit tests
-        troll = new Troll(address(this), payable(address(royalt)));
+        troll = new Troll(address(this), payable(address(treasury)));
     }
 
     /// The user's exact example, verified to the 18th decimal.
@@ -37,7 +38,7 @@ contract TrollTest is Test {
         assertEq(m + r, s); // conservation
     }
 
-    /// collect() routes moat + royalty correctly and refunds the exact excess.
+    /// collect() routes moat + troll fee correctly and refunds the exact excess.
     function test_CollectSplitsAndRefunds() public {
         uint256 callFee = 0.001 ether;
         uint256 toll = callFee * GOLDEN_TOLL_WAD / 1e18;
@@ -46,13 +47,13 @@ contract TrollTest is Test {
         uint256 refund = troll.collect{value: sent}(address(0xBEEF), callFee);
 
         assertEq(refund, sent - toll); // exact excess returned to the bridge
-        // moat holds callFee + 1/phi of surcharge; royalt holds the remainder of surcharge
+        // moat holds callFee + 1/phi of surcharge; the Treasury holds the remainder of surcharge
         uint256 surcharge = toll - callFee;
         uint256 toMoat = surcharge * PHI_INV_WAD / 1e18;
         assertEq(troll.moat(), callFee + toMoat);
-        assertEq(address(royalt).balance, surcharge - toMoat);
-        // value conservation: everything sent is accounted (moat + royalty + refund)
-        assertEq(troll.moat() + address(royalt).balance + refund, sent);
+        assertEq(address(treasury).balance, surcharge - toMoat);
+        // value conservation: everything sent is accounted (moat + troll fee + refund)
+        assertEq(troll.moat() + address(treasury).balance + refund, sent);
         // the refund is really returned: the Troll holds exactly its moat, nothing unaccounted
         assertEq(address(troll).balance, troll.moat());
     }
@@ -66,4 +67,34 @@ contract TrollTest is Test {
     }
 
     receive() external payable {}
+
+    // ── the Tfee lands in the Treasury; only the OVERLORD redeems it ──────────────────────────────────────────────────────────
+    function test_tfee_counts_what_the_troll_pays() public {
+        uint256 callFee = 1e15;
+        troll.collect{value: 1 ether}(address(this), callFee);
+        uint256 toll = callFee * troll.GOLDEN_TOLL_WAD() / 1e18;
+        uint256 surcharge = toll - callFee;
+        assertEq(treasury.received(), surcharge - surcharge * troll.PHI_INV_WAD() / 1e18);
+        assertEq(treasury.received(), address(treasury).balance);
+    }
+
+    function test_tfee_only_overlord_collects() public {
+        troll.collect{value: 1 ether}(address(this), 1e15);
+        uint256 held = address(treasury).balance;
+        vm.expectRevert(Treasury.NotOverlord.selector);
+        treasury.redeem(payable(address(0xCAFE)), held);
+        vm.prank(OVERLORD);
+        treasury.redeem(payable(address(0xCAFE)), held);
+        assertEq(address(0xCAFE).balance, held);
+        assertEq(treasury.redeemed(), held);
+        assertEq(address(treasury).balance, 0);
+    }
+
+    function test_tfee_cannot_be_redeemed_past_what_is_held() public {
+        troll.collect{value: 1 ether}(address(this), 1e15);
+        uint256 held = address(treasury).balance;
+        vm.prank(OVERLORD);
+        vm.expectRevert();
+        treasury.redeem(payable(address(0xCAFE)), held + 1);
+    }
 }

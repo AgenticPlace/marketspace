@@ -71,7 +71,7 @@ curl --unix-socket bankon-vault/run/hedera-signerd.sock -X POST http://x/allowan
 ```
 
 ## Bridging Base revenue home
-Base USDC earnings reach Hedera through the drawbridge (D1(b)): USDC → PAI (CreditWell, 1:1) → `DrawbridgeV2.raise` → hbarPAI to the agent on Hedera.
+Base USDC earnings reach Hedera through the drawbridge (D1(b)): USDC → PAI (CreditWell, 1:1) → `Drawbridge.raise` → hbarPAI to the agent on Hedera.
 
 | Piece | Rule | Where |
 |---|---|---|
@@ -110,7 +110,7 @@ Base USDC earnings reach Hedera through the drawbridge (D1(b)): USDC → PAI (Cr
 Anyone can read it: `https://testnet.mirrornode.hedera.com/api/v1/topics/<topicId>/messages`. The topic's submit key is the agent's key, so only the agent can write its books.
 
 ## Treasury: hbarPAI → HBAR on SaucerSwap (Smartest DeFi Agent)
-The agent earns USDC on Base (x402), turns it into PAI in the CreditWell, and bridges it to Hedera as **hbarPAI**, an HTS token (0.0.11725983 on testnet; its on-chain symbol is `hPAI`) (see `bridge/DESIGN.md`, Naming). It pays for its own inputs in HBAR, so it has to decide when to turn hbarPAI into HBAR.
+The agent earns USDC on Base (x402), turns it into PAI in the CreditWell, and bridges it to Hedera as **hbarPAI**, an HTS token (0.0.11740529 on testnet; its on-chain symbol is `hbarPAI`) (see `bridge/DESIGN.md`, Naming). It pays for its own inputs in HBAR, so it has to decide when to turn hbarPAI into HBAR.
 
 ### Decision logic (`src/defi.ts`, run with `src/tools/sweep.ts`)
 - **Hold** while the HBAR balance is at or above `floorTinybar` (`sweep.json`).

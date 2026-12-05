@@ -4,36 +4,37 @@ pragma solidity 0.8.26;
 import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 import {ERC20} from "solmate/tokens/ERC20.sol";
 
-interface IPAImGate {
+interface IPAI {
     function mint(address to, uint256 amt) external;
     function burn(address from, uint256 amt) external;
 }
 
-/// @title CreditWell: USDC in, PAI credit out, 1:1 (new work, AgenticPlace, 2026-12-03).
-/// @notice The PAIm `gate`. An agent turns USDC revenue on Base (x402) into PAI, bridges it with DrawbridgeV2, and
-///         swaps it to HBAR on Hedera (bridge/DESIGN.md, decision D1 = b). Before this, PAIm's gate was the Troll,
-///         which has no deposit path, so no PAI could ever be created.
-///         - No owner, no fee, no pause. USDC (6 decimals) maps to PAI (18 decimals) exactly: 1 USDC = 1e12 PAI units.
-///         - redeem() burns exact multiples of 1e12 only, so no dust is ever destroyed or created.
-///         - Deployed with usdc == address(0) on chains without a well (Hedera, 0G): deposit and redeem refuse there,
-///           and PAI arrives only by bridge.
-///         Backing: USDC held here x 1e12 == PAI supply on every chain + PAI in flight (tested with the bridge).
+/// @title CreditWell: USDC in, PAI out, 1:1. The peg.
+/// @notice deposit() takes USDC and mints the same value of PAI. redeem() burns PAI and pays the same value of USDC.
+///         USDC has 6 decimals and PAI 18, so 1 USDC unit is exactly 1e12 PAI units, in both directions.
+///         No owner, no fee, no pause, no upgrade: the rate is this code and nothing can change it.
+///         Backing, at all times: USDC held here x 1e12 = PAI on every chain + PAI in flight on the bridge.
+///         On a chain with no well (usdc is the zero address) both functions refuse, and PAI arrives only by bridge.
+/// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§1 what it is, §2 contracts)
-/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
 contract CreditWell {
     using SafeTransferLib for ERC20;
 
+    /// @notice PAI units per USDC unit.
     uint256 public constant SCALE = 1e12;
+    /// @notice The USDC this well holds. Zero address: no well on this chain.
     ERC20 public immutable usdc;
-    IPAImGate public immutable pai;
+    /// @notice The PAI token this well mints and burns.
+    IPAI public immutable pai;
 
     event Deposited(address indexed from, address indexed to, uint256 usdcIn, uint256 paiOut);
     event Redeemed(address indexed from, address indexed to, uint256 paiIn, uint256 usdcOut);
 
     constructor(address _usdc, address _pai) {
         require(_pai != address(0), "WELL/zero-pai");
-        usdc = ERC20(_usdc); // may be zero: no well on this chain
-        pai = IPAImGate(_pai);
+        usdc = ERC20(_usdc);
+        pai = IPAI(_pai);
     }
 
     modifier hasWell() {
@@ -41,20 +42,24 @@ contract CreditWell {
         _;
     }
 
+    /// @notice Take `usdcIn` USDC from the caller (needs an allowance) and mint usdcIn x 1e12 PAI to `to`.
+    /// @dev    Reverts unless exactly `usdcIn` arrived, so PAI is never minted against USDC that did not.
     function deposit(uint256 usdcIn, address to) external hasWell returns (uint256 paiOut) {
         require(usdcIn > 0 && to != address(0), "WELL/bad-args");
         uint256 before = usdc.balanceOf(address(this));
         usdc.safeTransferFrom(msg.sender, address(this), usdcIn);
-        require(usdc.balanceOf(address(this)) - before == usdcIn, "WELL/fee-on-transfer"); // mint only what arrived
+        require(usdc.balanceOf(address(this)) - before == usdcIn, "WELL/fee-on-transfer");
         paiOut = usdcIn * SCALE;
         pai.mint(to, paiOut);
         emit Deposited(msg.sender, to, usdcIn, paiOut);
     }
 
+    /// @notice Burn `paiIn` PAI from the caller and pay paiIn / 1e12 USDC to `to`.
+    /// @dev    `paiIn` must be a whole multiple of 1e12, so nothing is burned that USDC cannot pay for.
     function redeem(uint256 paiIn, address to) external hasWell returns (uint256 usdcOut) {
         require(paiIn > 0 && paiIn % SCALE == 0 && to != address(0), "WELL/bad-args");
         usdcOut = paiIn / SCALE;
-        pai.burn(msg.sender, paiIn); // effects before the transfer out
+        pai.burn(msg.sender, paiIn); // burn before paying out
         usdc.safeTransfer(to, usdcOut);
         emit Redeemed(msg.sender, to, paiIn, usdcOut);
     }

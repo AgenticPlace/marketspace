@@ -6,33 +6,33 @@ pragma solidity 0.8.26;
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
 import {ILayerZeroEndpointV2} from "@layerzerolabs/lz-evm-protocol-v2/contracts/interfaces/ILayerZeroEndpointV2.sol";
-import {DrawbridgeV2} from "../src/drawbridge.sol";
+import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
-import {RoyalT} from "../src/royalt.sol";
-import {PAIm} from "../src/pai_multichain.sol";
+import {Treasury} from "../src/treasury.sol";
+import {PAI} from "../src/pai.sol";
 
 interface IDelegates {
     function delegates(address oapp) external view returns (address);
 }
 
-contract DrawbridgeV2LanesTest is TestHelperOz5 {
+contract DrawbridgeLanesTest is TestHelperOz5 {
     using OptionsBuilder for bytes;
 
     uint64 constant DELAY = 2 days;
-    DrawbridgeV2[4] db; // index = eid (1..3)
-    PAIm[4] pai;
+    Drawbridge[4] db; // index = eid (1..3)
+    PAI[4] pai;
     address alice = address(0xA11CE);
     address bob = address(0xB0B);
     bytes opts;
 
     function _side(uint32 e) internal {
-        RoyalT royal = new RoyalT();
+        Treasury royal = new Treasury(address(0x0BE7));
         uint256 n = vm.getNonce(address(this));
         address trollAddr = vm.computeCreateAddress(address(this), n + 1);
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
-        pai[e] = new PAIm(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
+        pai[e] = new PAI(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
         Troll t = new Troll(dbAddr, payable(address(royal)));
-        db[e] = new DrawbridgeV2(endpoints[e], address(pai[e]), address(t), address(this), DELAY);
+        db[e] = new Drawbridge(endpoints[e], address(pai[e]), address(t), address(this), DELAY);
         (bool ok,) = payable(address(t)).call{value: 10 ether}("");
         require(ok);
     }
@@ -58,7 +58,7 @@ contract DrawbridgeV2LanesTest is TestHelperOz5 {
         _side(2);
         _side(3);
         opts = OptionsBuilder.newOptions().addExecutorLzReceiveOption(1_000_000, 0);
-        vm.prank(PAIm(address(pai[1])).gate());
+        vm.prank(PAI(address(pai[1])).well());
         pai[1].mint(alice, 1_000 ether);
         vm.deal(alice, 10 ether);
     }

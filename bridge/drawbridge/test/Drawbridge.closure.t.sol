@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-// Closure falsification for DrawbridgeV2 on LayerZero mock endpoints (new work, 2026-12-03). It replaces the
+// Closure falsification for Drawbridge on LayerZero mock endpoints (new work, 2026-12-03). It replaces the
 // scaffold handler: real raise / deliver / warp / slam in any order, then a drain proves complete closure.
 import {Vm} from "forge-std/Vm.sol";
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {DrawbridgeV2} from "../src/drawbridge.sol";
+import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
-import {RoyalT} from "../src/royalt.sol";
-import {PAIm} from "../src/pai_multichain.sol";
+import {Treasury} from "../src/treasury.sol";
+import {PAI} from "../src/pai.sol";
 
 interface IDeliver {
     function deliver(uint32 dstEid, address dst) external;
@@ -19,8 +19,8 @@ interface IDeliver {
 contract ClosureHandler {
     Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
     IDeliver immutable net;
-    DrawbridgeV2[2] public db;
-    PAIm[2] public pai;
+    Drawbridge[2] public db;
+    PAI[2] public pai;
     uint32[2] eid = [uint32(1), uint32(2)];
     address[3] users = [address(0xA11CE), address(0xB0B), address(0xCA7)];
     bytes public opts;
@@ -28,7 +28,7 @@ contract ClosureHandler {
     uint256 public raises;
     uint256 public slams;
 
-    constructor(IDeliver _net, DrawbridgeV2[2] memory _db, PAIm[2] memory _pai, bytes memory _opts) {
+    constructor(IDeliver _net, Drawbridge[2] memory _db, PAI[2] memory _pai, bytes memory _opts) {
         net = _net;
         db = _db;
         pai = _pai;
@@ -61,8 +61,8 @@ contract ClosureHandler {
         if (ids.length == 0) return;
         bytes32 id = ids[i % ids.length];
         for (uint256 s; s < 2; s++) {
-            (,,,, uint64 openedAt, DrawbridgeV2.Gate g) = db[s].crossings(id);
-            if (g == DrawbridgeV2.Gate.OPEN && block.timestamp > openedAt + db[s].RECLAIM_DELAY()) {
+            (,,,, uint64 openedAt, Drawbridge.Gate g) = db[s].crossings(id);
+            if (g == Drawbridge.Gate.OPEN && block.timestamp > openedAt + db[s].RECLAIM_DELAY()) {
                 vm.deal(address(this), 1 ether);
                 db[s].slam{value: 0.05 ether}(id, opts);
                 slams++;
@@ -75,26 +75,26 @@ contract ClosureHandler {
     }
 }
 
-contract DrawbridgeV2ClosureTest is TestHelperOz5, IDeliver {
+contract DrawbridgeClosureTest is TestHelperOz5, IDeliver {
     using OptionsBuilder for bytes;
 
     uint256 constant TOTAL = 3_000 ether;
     ClosureHandler h;
-    DrawbridgeV2[2] db;
-    PAIm[2] pai;
+    Drawbridge[2] db;
+    PAI[2] pai;
 
     function deliver(uint32 dstEid, address dst) external {
         verifyPackets(dstEid, dst);
     }
 
-    function _side(uint32 e) internal returns (DrawbridgeV2 d, PAIm p) {
-        RoyalT royal = new RoyalT();
+    function _side(uint32 e) internal returns (Drawbridge d, PAI p) {
+        Treasury royal = new Treasury(address(0x0BE7));
         uint256 n = vm.getNonce(address(this));
         address trollAddr = vm.computeCreateAddress(address(this), n + 1);
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
-        p = new PAIm(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
+        p = new PAI(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
         Troll t = new Troll(dbAddr, payable(address(royal)));
-        d = new DrawbridgeV2(endpoints[e], address(p), address(t), address(this), 0);
+        d = new Drawbridge(endpoints[e], address(p), address(t), address(this), 0);
         (bool ok,) = payable(address(t)).call{value: 100 ether}(""); // the moat funds every ACK in the run
         require(ok);
     }
@@ -111,7 +111,7 @@ contract DrawbridgeV2ClosureTest is TestHelperOz5, IDeliver {
         db[0].activateLane(2);
         db[1].activateLane(1);
         // the gate (Troll) mints the starting supply: 1000 per user, all on side 0
-        address gate = PAIm(address(pai[0])).gate();
+        address gate = PAI(address(pai[0])).well();
         vm.startPrank(gate);
         pai[0].mint(address(0xA11CE), 1_000 ether);
         pai[0].mint(address(0xB0B), 1_000 ether);
@@ -151,8 +151,8 @@ contract DrawbridgeV2ClosureTest is TestHelperOz5, IDeliver {
         for (uint256 i; i < n; i++) {
             bytes32 id = h.ids(i);
             for (uint256 s; s < 2; s++) {
-                (,,,,, DrawbridgeV2.Gate g) = db[s].crossings(id);
-                if (g == DrawbridgeV2.Gate.OPEN) db[s].slam{value: 0.05 ether}(id, h.opts());
+                (,,,,, Drawbridge.Gate g) = db[s].crossings(id);
+                if (g == Drawbridge.Gate.OPEN) db[s].slam{value: 0.05 ether}(id, h.opts());
             }
         }
         for (uint256 r; r < 3; r++) { // deliver the RECLAIMs and their answers

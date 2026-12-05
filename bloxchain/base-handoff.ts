@@ -1,5 +1,5 @@
 /**
- * base-handoff.ts: bloxchain/DESIGN.md "Base Sepolia" steps 3-5, the governed account 0x2B18…cBa2 taking ownership of DrawbridgeV2.
+ * base-handoff.ts: bloxchain/DESIGN.md "Base Sepolia" steps 3-5, the governed account 0x2B18…cBa2 taking ownership of Drawbridge.
  * New work, 2026-12-04 (operator: "go ahead ... use the tokens"). Adapted from live-step4.ts / live-step5.ts (Sepolia) for
  * Base Sepolia and the Drawbridge's seven owner functions. This script holds NO key: it builds data and checks it; agent-8004
  * signs the EIP-712 typed data with keycreator/with-password.sh ... cast wallet sign --data; relayer K submits.
@@ -31,7 +31,7 @@ const ACCT: Address = '0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2';
 const AGENT: Address = '0x80040C8C06B886654bCc48fFf648514b7A2dC9F0';
 const K: Address = '0xB10cB75dF2287a56a2811F7fDB196e7860463F80';
 const BANKON: Address = '0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169';
-const DRAW: Address = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39';
+const DRAW: Address = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa';
 const ENDPOINT: Address = '0x6EDCE65403992e310A62460808c4b910D972f10f';
 const OPNAME = 'DRAWBRIDGE_OWNER', OPTYPE = keccak256(toHex(OPNAME));
 const FNS: [string, Hex][] = [ // the seven owner functions (bridge/drawbridge/TECHNICAL.md §13), checked with cast sig
@@ -63,7 +63,7 @@ const MAX_ACTIONS = Number(process.env.MAX_ACTIONS ?? 5), GAS_CEILING = 15_500_0
 const guardActions = () => [
   ...FNS.map(([sig]) => ({ label: `register ${sig}`, actionType: GuardConfigActionType.REGISTER_FUNCTION,
     data: encodeRegisterFunction(pub, ACCT, sig, OPNAME, [TxAction.EXECUTE_TIME_DELAY_REQUEST, TxAction.EXECUTE_TIME_DELAY_APPROVE, TxAction.EXECUTE_TIME_DELAY_CANCEL, TxAction.SIGN_META_APPROVE, TxAction.EXECUTE_META_APPROVE]) })),
-  ...FNS.map(([sig, sel]) => ({ label: `whitelist DrawbridgeV2 for ${sig}`, actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(pub, ACCT, sel, DRAW) })),
+  ...FNS.map(([sig, sel]) => ({ label: `whitelist Drawbridge for ${sig}`, actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(pub, ACCT, sel, DRAW) })),
 ];
 const grant = (label: string, role: Hex, functionSelector: Hex, grantedActionsBitmap: number) =>
   ({ label, actionType: RoleConfigActionType.ADD_FUNCTION_TO_ROLE, data: encodeAddFunctionToRole(pub, ACCT, role, { functionSelector, grantedActionsBitmap, handlerForSelectors: [functionSelector] }) });
@@ -129,7 +129,7 @@ if (cmd === 'plan') {
   const agentRole = await pub.readContract({ address: ACCT, abi: ABIS.BasicAccount as any, functionName: 'hasRole', args: [ROLE.AGENT, AGENT], account: AGENT }).catch(() => false);
   console.log(`account owner ${await gc.owner()}; recovery ${await gc.getRecovery()}; AGENT_ROLE(agent-8004) ${agentRole}`);
   FNS.forEach(([sig], i) => console.log(`  whitelist ${sig.padEnd(44)} [${wl[i].join(', ')}]`));
-  console.log(`DrawbridgeV2 owner ${await pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName: 'owner' })}; endpoint delegate ${await pub.readContract({ address: ENDPOINT, abi: EP_ABI, functionName: 'delegates', args: [DRAW] })}`);
+  console.log(`Drawbridge owner ${await pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName: 'owner' })}; endpoint delegate ${await pub.readContract({ address: ENDPOINT, abi: EP_ABI, functionName: 'delegates', args: [DRAW] })}`);
 } else if (cmd === 'drill') {
   if (!/^http:\/\/127\.0\.0\.1:\d+/.test(RPC)) throw new Error('drill is fork-only: RPC_URL must be http://127.0.0.1:<port>');
   const rpc = (m: string, p: unknown[]) => pub.request({ method: m as any, params: p as any });
@@ -138,7 +138,7 @@ if (cmd === 'plan') {
   let pass = 0, fail = 0; const check = (name: string, ok: boolean, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`); ok ? pass++ : fail++; };
   // step 5 on the fork: agent-8004 transfers the Drawbridge to the account
   let rec = await send(AGENT, DRAW, encodeFunctionData({ abi: DRAW_ABI, functionName: 'transferOwnership', args: [ACCT] }));
-  check('step 5: DrawbridgeV2.transferOwnership(account) by agent-8004', rec.status === 'success');
+  check('step 5: Drawbridge.transferOwnership(account) by agent-8004', rec.status === 'success');
   check('owner() = the account', getAddress(await pub.readContract({ address: DRAW, abi: DRAW_ABI, functionName: 'owner' })) === ACCT);
   check('EndpointV2.delegates(bridge) = the account', getAddress(await pub.readContract({ address: ENDPOINT, abi: EP_ABI, functionName: 'delegates', args: [DRAW] })) === ACCT);
   // agent-8004 can no longer call the bridge directly

@@ -31,7 +31,7 @@ Updated 2026-12-04. Every on-chain claim is re-checked live in [TESTNET_PROOF.md
 | agent-8004's own deploy lane | ✅ `hedera/agentdeploy.py`, 17/17 guards, fork broadcast | `agentdeploy-guards.log` | use as needed |
 | Bridge (DrawbridgeV2 + lanes + CreditWell) | ✅ **live on Base Sepolia and Hedera testnet (2026-12-04)**, crossed both ways twice; Base owner = the governed account | 67/67 incl. H1–H14; `drawbridge-crossings-round2.log` | 🔒 bankon.eth's step 6; the 0G lane (gPAI) |
 | hbarPAI (HTS on Hedera; on-chain symbol hPAI) | ✅ **live: HTS token 0.0.11725983**, `init()` done | 11/11, then testnet | nothing |
-| SaucerSwap pool + swap tool | ✅ live 2026-12-05 | pool 0.0.11739867, one real swap, HCS line | the pool is ours and tiny: a demonstration, not a market |
+| SaucerSwap pool + swap tool | ✅ live 2026-12-05 | pool 0.0.11740619, one real swap, HCS line | the pool is ours and tiny: a demonstration, not a market |
 | ENS (ENSv2 Sepolia) | ✅ **agent-8004.agenticplace.eth live**: 10 records verified through the Universal Resolver, linked both ways with ERC-8004 agentId 222 | `ens-agent-verify.log` | spawn/prune demo (3.1) |
 | Uniswap v4 hook | 🟡 tested + fork-rehearsed on Sepolia and Unichain Sepolia, not deployed | 24/24 · forks 12/12 ×2 | decide the hook chain (3.2): both funded |
 | `/markets/` page | 🟡 contracts filled, checked in Chrome | `markets-live-check.log` | 🔒 upload (3.4) |
@@ -44,7 +44,7 @@ All of it, with commands and links, in [operator_todo.md](../../operator_todo.md
 3. ~~Mint agent-8004's iNFT~~ done 2026-12-03: iNFT #1, TBA `0x023E…1459`, bound to agentId 222. (Was: OK to mint with `hedera/agentmint.py mint --broadcast`.) `Agency.createAgency` has no role check, so agent-8004 pays the φ fee (3,236,066 tinybar to bankon.eth) and needs no bankon.eth signature. Dry run: `test/logs/2026-12-03/agentmint-dryrun.log`.
 4. ~~Sepolia ETH~~ done: 1 ETH from bankon.eth, tx `0x0f13…db6d` (2026-12-03). agenticplace.eth and **agent-8004.agenticplace.eth** live 2026-12-03. The TBA's ENSIP-28 consent is signed and written too (valid through ERC-1271).
 5. **Base Sepolia ETH + Circle USDC**, **0G Galileo gas**: the Base rail and the bridge.
-6. **Decisions:** the Uniswap hook chain (3.2); who deploys the bridge (3.3); `RoyalT.CROWN` before any mainnet step.
+6. **Decisions:** the Uniswap hook chain (3.2); who deploys the bridge (3.3); who owns the redeployed bridge (agent-8004 for now).
 7. **Uploads and hosting:** `/markets/` and `www/` to agenticplace.pythai.net; the agent's public host.
 8. **Submission:** the video in your own voice, the Uniswap feedback form, the ETHGlobal form.
 
@@ -148,9 +148,9 @@ Uniswap: hook chain decided ─► THOT/stand-in ─► hook deploy ─► pool 
 - [x] RTFM: SaucerSwap docs, the chain and the BlockyDevs plugin, written up in [bridge/SAUCERSWAP.md](../../bridge/SAUCERSWAP.md). Findings: pools are HTS-only; the plugin's testnet config is wrong in 3 places; `poolCreateFee` is $10 and missing from the docs (C)
 - [x] Pool setup tool, `agent/src/tools/pool-setup.ts`: dry run by default; `multicall[createAndInitialize, refundETH]`, an exact-amount allowance, `multicall[mint, refundETH]`. Seed price 1 hPAI = $1 at the network rate. Proved with a dry run and a fee differential on testnet (C)
 - [x] Swap tool: signerd `/defi/swap` (own quote → floor → caps → decode the exact bytes → exact allowance → reserve → execute), plus a keyless decision rule (`src/defi.ts`, `src/tools/sweep.ts`) logged to HCS. Agent tests 17 + 3 live (C)
-- [x] **Done 2026-12-05:** the hbarPAI/WHBAR pool is created and seeded on testnet: pool [`0.0.11739867`](https://hashscan.io/testnet/contract/0.0.11739867), 2 hbarPAI and 28.97 HBAR ([create](https://hashscan.io/testnet/transaction/0x30efaf552eaf8143c32ed7b54e850cbbe78f9289cdc688aa222ad2eafc79f025), [mint](https://hashscan.io/testnet/transaction/0x9d4deb53707ecf71af6d668f89a339d300937d6c52a6c9a6a702b8aaae582905)). The first mint ran out of gas at 1,200,000; the limit is now 2,700,000 (C→OP). **Proof:** the pool address from `getPool` plus the mint tx
+- [x] **Done 2026-12-05:** the hbarPAI/WHBAR pool is created and seeded on testnet. After the bridge was redeployed the same day the token is `0.0.11740529` and the pool [`0.0.11740619`](https://hashscan.io/testnet/contract/0.0.11740619), 2 hbarPAI and about 29 HBAR ([create](https://hashscan.io/testnet/transaction/0xa95997d2a1e4eea40e50363420e968170dd1973f856b891d28a2feb20ab10e46), [mint](https://hashscan.io/testnet/transaction/0xac97abce8d5147d2ed675ed4e0e6a8105a774126125e4ed7df421c08e7ca5ed6)). The first pool, `0.0.11739867`, was for the first token and is no longer used (C→OP).
 - [x] `policy.json` `defi.tokenIn` is hbarPAI's token id 0.0.11725983 (C)
-- [x] **Done 2026-12-05:** one real sweep through signerd: [0.265666 hbarPAI → 5.836 HBAR](https://hashscan.io/testnet/transaction/0x1a799a63ceb4a560ef5297234173068a3a40e14c96aa0457f8fb82b5b27d8894), the quote exactly, and HCS line 2 on topic 0.0.11711903. The repo rule (floor 20 HBAR) holds at the agent's 515 HBAR, so this run used a demonstration floor of 520 HBAR; the log says so (C→OP). **Proof:** the swap tx plus the HCS `defi.swap` line carrying the reason, quote and floor
+- [x] **Done 2026-12-05:** one real sweep through signerd on the current pool: [0.303303 hbarPAI → 6.585 HBAR](https://hashscan.io/testnet/transaction/0x9f32e9090e1c3f0201a6224b8a980bcfddb58211aed0eb23077f7d40947f1dfd), the quote exactly, and HCS line 3 on topic 0.0.11711903 (line 2 is the same on the first pool). The repo rule (floor 20 HBAR) holds at the agent's balance, so the run used a demonstration floor; the log says so (C→OP).
 - [x] README "Decision logic" and "Economic model", linked to `agent/README.md` (C)
 - **Cut rule:** if the pool isn't live by **Dec 5 18:00 UTC**, show the dry run and the tests, and keep Most Profitable Agent as the Hedera headline
 
@@ -203,7 +203,8 @@ Done:
 - [x] hPAI (`7ad3812`): an HTS adapter (6 decimals, one-shot `init()`, treasury + supply + wipe keys, bounded int64). `raise` refuses dust; **a failed destination mint now bounces** (it used to stick). Backing check PAI + hPAI + xPAI. 10/10, all suites **39/39**. Deploy path rehearsed with the mock at 0x167 (C)
 
 Open:
-- [ ] 🔒 Pin `RoyalT.CROWN` (currently the `0x…dEaD` placeholder) before any mainnet step (OP decides, C pins)
+- [x] **Done 2026-12-05:** the bridge no longer pays RoyalT: the Tfee goes to the Treasury, redeemable only by bankon.eth (redeployed, `bridge/drawbridge/deployments/README.md`)
+- [ ] 🔒 Hand the redeployed bridge to its owners: the governed account on Base, bankon.eth on Hedera (OP says go, C sends)
 - [x] Hostile scenarios H11–H14: a spoofed peer, replays, the wrong eid (40419), a fee-unit mismatch: 17/17, all bridge suites 56/56, no contract change needed; one mutant killed, one equivalent (FINDINGS.md) (C)
 - [x] Drawbridge hardened for a hostile environment (C, 2026-12-04, on the operator's request): per-lane value limits both ways (default-deny; inbound over the limit bounces and refunds), a guardian that can only brake, loosening only after the lane delay, enforced minimum destination gas; deploy script sets them. 65/65 (`test/logs/2026-12-04/drawbridge-hardening.log`), FINDINGS 27
 - [ ] Pin the LayerZero libraries and verifier (ULN) config per pathway in the deploy, instead of inheriting defaults; ≥2 DVNs on mainnet (Hedera testnet has one) (C)

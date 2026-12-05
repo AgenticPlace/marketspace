@@ -1,0 +1,124 @@
+# bridge-redeploy-v2.log · 2026-12-05 UTC · LIVE on Base Sepolia and Hedera testnet
+# operator: "review each and every deployed contract, clean up the internal docs in the contracts a lot ... deploy all contracts again as necessary. also, use cleaner naming of the contracts"
+# then: "the Tfee should only be associated with the OVERLORD when it is collected from the treasury ... the royalT contract is an extension of iNFT"; "38.2 percent of Tfee goes to treasury contract redeemable by bankon.eth"; "bankon.eth needs to be able to pass that priviledge to another wallet / DAIO from choice and that option cannot be exploited"
+# Signer agent-8004 through the vault. Contracts: Drawbridge (was DrawbridgeV2), PAI (was PAIm), hbarPAI (was HPAI), Troll, CreditWell, Treasury (two-step handover), swapPAI. RoyalT moved to contracts/royalt/, out of the bridge.
+
+## tests before deploying (one file at a time; the machine ran out of memory compiling all at once)
+Treasury 11, Troll 7, CreditWell 8, hbarPAI 11, lanes 9, hardening 10, lz 6, hostile 17, closure 2: 81 passed, 0 failed
+
+## Base Sepolia: forge script DeployDrawbridge.s.sol (dry run, then broadcast)
+s: struct DeployDrawbridge.Stack Stack({ treasury: 0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3, troll: 0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0, pai: 0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE, bridge: 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa, well: 0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979 })
+  chain      84532
+  deployer   0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  Treasury   0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3
+  Troll      0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0
+  PAI       0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE
+  Drawbridge 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa
+  CreditWell 0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979
+  lanes      2
+  guardian   0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  owner      0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  moat       5000000000000000
+Estimated gas price: 0.011 gwei
+Estimated total gas used for script: 9378316
+Estimated amount required: 0.000103161476 ETH
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+Transactions saved to: ~/agenticplace/bridge/drawbridge/broadcast/DeployDrawbridge.s.sol/84532/run-latest.json
+Sensitive values saved to: ~/agenticplace/bridge/drawbridge/cache/DeployDrawbridge.s.sol/84532/run-latest.json
+
+## Hedera testnet: stage 1 (contracts), hbarPAI.init() 35 HBAR, stage 2 (lanes, limits, moat, guardian)
+  HTS_INIT_SEPARATE: contracts deployed; now send hbarPAI.init() to 0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE
+    value (weibars) 35000000000000000000
+    then re-run this script without HTS_INIT_SEPARATE to wire, seed and hand over
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+Sensitive values saved to: ~/agenticplace/bridge/drawbridge/cache/DeployDrawbridge.s.sol/296/run-latest.json
+gasUsed              187679
+status               1 (success)
+transactionHash      0x8908d986897a97f4968d339a70de280b0ef97281716caef73356af36699895da
+token 0.0.11740529 = 0x0000000000000000000000000000000000B32571; name 'PAI on Hedera', symbol hbarPAI, 6 decimals, no admin key, treasury 0.0.11740524 (mirror node)
+  hbarPAI token 0x0000000000000000000000000000000000B32571
+  lanes      2
+  guardian   0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+  owner      0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  moat       20000000000000000000
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+## lanes activated
+base activate: status               1 (success) transactionHash      0x9cbd218a5626c6416fea0ec4daf0b3435e4ef6866faaeff359b02929bc10d9f2 
+hedera activate: status               1 (success) transactionHash      0x2eef119ed1a57ed5425d3856c75c010d8073e173108dd533ee1a4fd18d5bcff4 
+
+## crossing 1: Base -> Hedera, 5 basePAI
+approve 6 USDC: gasUsed              55437 status               1 (success) transactionHash      0xc77508205a90e63c61c0b1e75088dc82b0574da028de4f5cb865596597008eb0 
+deposit 6 USDC: gasUsed              121425 status               1 (success) transactionHash      0x50278e98f8bfe75bd2e09c68d9ffaaaafdac8fa2ec1c78e935a8654f5c8218f2 
+basePAI: 6000000000000000000 [6e18] symbol "basePAI" supply 6000000000000000000 [6e18] well USDC 6000000 [6e6]
+LayerZero fee 151312078221354
+raise 5 basePAI -> Hedera: gasUsed              473945 status               1 (success) transactionHash      0xadc1a0ca89a506f7e2cc0970ffe3958cb62d685ebaa02c31ce1b9adc02ab0e73 
+LayerZero: verified, then the executor's delivery reverted (0x0f0023d41f0ca66ecbc57cfbc78fa22e72ce362b1a33b167675482851e40ce56):
+  trace: hbarPAI.mint used 741,449 gas, of which HTS transferToken 719,300 (first transfer to an account that never held the token: auto-association);
+  the answer's LayerZero send then ran out of gas (INSUFFICIENT_GAS). The lane enforced 1,000,000; the first deployment had been raised to 1,400,000 by hand and config/testnet.json never recorded it.
+Base setEnforcedOptions(40285: transit 1,500,000): gasUsed              42782 status               1 (success) transactionHash      0xf53946a78d8a6f16bb2f58755d857039ade192a66ab0d326006df27850f112a0 
+Hedera retry lzReceive (2,000,000 gas): gasUsed              1090006 status               1 (success) transactionHash      0x8482a8eeced49c1ba356fdae42387aaff9c202e4a9397b6a9b1bb420b27ad01e 
+  -> 5 hbarPAI at agent-8004; CONFIRM delivered on Base 0x82cd26e3531efc17945b04af71f70291a327c77d00c79a3b3d2e6302ea76d006; Base inFlight 0. config/testnet.json transitGas 296 = 1500000.
+
+## crossing 2: Hedera -> Base, 1 hbarPAI (25 HBAR sent, the excess refunded)
+gasUsed              463712
+status               1 (success)
+transactionHash      0xb1f81ec6c7aa06e1ed7cd8619a2aa8bab944e1d6dd3f8b4fb4ba7c8e661a8da6
+delivered on Base 0xe902210bb914c7e228d1b76c4d51554d12d9b0096f068f1129ab67d6affc241a; Hedera inFlight 0
+
+## swapPAI (new) on Base Sepolia
+blockNumber          67639768
+gasUsed              1288549
+status               1 (success)
+transactionHash      0xb133a754e082561030b0ed290effbdba96f85597f9fbadee6731db12b3bf34e0
+quotes: 1 USDC -> 247558241796499 wei; 0.0005 ETH -> 2007452 USDC units
+approve 1 basePAI: gasUsed              45937 status               1 (success) transactionHash      0xb3d3002cc8765c55424b58fcf2a9a931cf8a303a005d5d129e890c8045e7393e 
+redeemAs 1 basePAI as ETH: gasUsed              240776 status               1 (success) transactionHash      0xbc24243983cd1504bebb9c180b2b3ae53331bb541ec956dbcf5f409d7fef7386 
+payWith 0.0005 ETH: gasUsed              229854 status               1 (success) transactionHash      0x2566c4c8a306d5b833fc564fbf5e2a1faf47a918f5da910f570d5b34a4e9857f 
+after: basePAI 3007568000000000000 [3.007e18] supply 3007568000000000000 [3.007e18] well USDC 7007568 [7.007e6] treasury 707475036923 received 707475036923 [7.074e11] swapPAI holds 0 wei, 0 USDC
+backing: well 7,007,568 USDC units x 1e12 = basePAI 3.007568 + hbarPAI 4.000000
+
+## Sourcify (v2 API): all ten exact matches
+  84532:src/treasury.sol:Treasury          match=match creation=match runtime=match 
+  84532:src/troll.sol:Troll                match=match creation=match runtime=match 
+  84532:src/credit_well.sol:CreditWell     match=match creation=match runtime=match 
+  84532:src/pai.sol:PAI                    match=match creation=match runtime=match 
+  84532:src/drawbridge.sol:Drawbridge      match=match creation=match runtime=match 
+  84532:src/swap_pai.sol:swapPAI           match=match creation=match runtime=match 
+  296:src/treasury.sol:Treasury            match=match creation=match runtime=match 
+  296:src/troll.sol:Troll                  match=match creation=match runtime=match 
+  296:src/hbar_pai.sol:hbarPAI             match=match creation=match runtime=match 
+  296:src/drawbridge.sol:Drawbridge        match=match creation=match runtime=match 
+
+## SaucerSwap pool for the new token, and one real swap
+create: 0.0.11711769@1796450099.549080498
+allowance: 0.0.11711769@1796450099.400422653
+mint: 0.0.11711769@1796450099.764059978
+create 0xa95997d2a1e4eea40e50363420e968170dd1973f856b891d28a2feb20ab10e46 (gas 5,735,901); mint 0xac97abce8d5147d2ed675ed4e0e6a8105a774126125e4ed7df421c08e7ca5ed6 (gas 835,465); pool 0.0.11740619 = 0x7c5219e87e50050cd9465ee0cb89697e95fc16f3
+# swap with a demonstration floor (5 HBAR above the balance), as before:
+{
+  "account": "0.0.11711769",
+  "hbar": "17390217531",
+  "hpai": "2000000",
+  "tinybarPerHpai": "1978223528",
+  "decision": {
+    "action": "swap",
+    "amountIn": "303303",
+    "expectOut": "600001130",
+    "reason": "HBAR 17390217531 < floor 17890217531: swap 303303 hbarPAI units for ~600001130 tinybar toward target 17990217531"
+  }
+}
+swap: {
+  amountIn: '303303',
+  quoted: '658513342',
+  minOut: '651928208',
+  approveTx: '0.0.11711769@1796450133.679186961',
+  transactionId: '0.0.11711769@1796450132.012454776',
+  deadline: '1796450258'
+}
+ledger: 200 { transactionId: '0.0.11711769@1796450135.167287246', sequence: '3' }
+swap 0x9f32e9090e1c3f0201a6224b8a980bcfddb58211aed0eb23077f7d40947f1dfd SUCCESS (gas 929,900); approve 0x4f9055aa15b343b867d3802f7b44463974bbb92ef9e9a114760e8c35d7f6c802
+
+## left as it is
+Both bridges are owned by agent-8004 (interim), guardian bankon.eth. Not handed to the governed account (Base) or bankon.eth (Hedera) yet.
+The first deployment's contracts still exist; its moats (about 0.0049 ETH, 115 HBAR) cannot be withdrawn; its pool 0.0.11739867 still holds its position.

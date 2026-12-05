@@ -8,8 +8,8 @@
  *                    account.cancelTimeLockExecution(txId)          the account's owner
  *   Handover record  account.transferOwnershipDelayedApproval(id)   owner or recovery, after the timelock
  *                    account.transferOwnershipCancellation(id)      recovery
- *   Brake            DrawbridgeV2.lowerLimits(eid, out, in)         owner or guardian (bridge/drawbridge/src/drawbridge.sol:188)
- *                    DrawbridgeV2.freezeLane(eid)                   owner or guardian, ONE WAY (drawbridge.sol:152)
+ *   Brake            Drawbridge.lowerLimits(eid, out, in)         owner or guardian (bridge/drawbridge/src/drawbridge.sol:188)
+ *                    Drawbridge.freezeLane(eid)                   owner or guardian, ONE WAY (drawbridge.sol:152)
  *
  * The account's ABI is the one hitl.js uses (../hitl-abi.json, generated from @bloxchain/sdk 2.0.2).
  * getPendingTransactions and getTransaction are role-gated: they are read `from` the recovery address.
@@ -23,13 +23,13 @@ import {
 import { baseSepolia, hederaTestnet } from 'https://esm.sh/viem@2.58.8/chains';
 
 const ACCOUNT = '0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2';
-const DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39';
+const DRAW = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa';
 const WHO = {
   '0x10f7ee226b16bea7f365dc1edef159fc1957d169': 'bankon.eth',
   '0x80040c8c06b886654bcc48fff648514b7a2dc9f0': 'agent-8004',
   '0xb10cb75df2287a56a2811f7fdb196e7860463f80': 'relayer K',
   [ACCOUNT.toLowerCase()]: 'the governed account',
-  [DRAW.toLowerCase()]: 'DrawbridgeV2',
+  [DRAW.toLowerCase()]: 'Drawbridge',
 };
 const EID = { 40245: 'Base Sepolia', 40285: 'Hedera testnet', 40428: '0G Galileo' };
 const qs = new URLSearchParams(location.search);

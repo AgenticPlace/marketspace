@@ -2,7 +2,7 @@
 pragma solidity 0.8.26;
 
 // DeployDrawbridge: the AgenticPlace bridge stack on one chain, at the same addresses on every chain (new work, 2026-12-03).
-// Replaces the imported DeployDrawbridgeV2.s.sol / DeployTroll.s.sol, which read a raw key from the environment and
+// Replaces the imported DeployDrawbridge.s.sol / DeployTroll.s.sol, which read a raw key from the environment and
 // pinned the Troll to a bridge address predicted with placeholder arguments. With CREATE2 that cycle cannot be solved:
 // the bridge's initcode contains the Troll's address and the Troll's initcode contains the bridge's. Create3d addresses
 // depend only on (deployer, salt), so all four are predicted first and then deployed.
@@ -16,12 +16,12 @@ pragma solidity 0.8.26;
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
 import {EnforcedOptionParam} from "@layerzerolabs/oapp-evm/contracts/oapp/interfaces/IOAppOptionsType3.sol";
 import {Script, console2} from "forge-std/Script.sol";
-import {DrawbridgeV2} from "../src/drawbridge.sol";
+import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
-import {RoyalT} from "../src/royalt.sol";
-import {PAIm} from "../src/pai_multichain.sol";
+import {Treasury} from "../src/treasury.sol";
+import {PAI} from "../src/pai.sol";
 import {CreditWell} from "../src/credit_well.sol";
-import {HPAI} from "../src/hpai_hedera.sol";
+import {hbarPAI} from "../src/hbar_pai.sol";
 
 interface ICreate3d {
     function deploy(bytes32 salt, bytes calldata creationCode) external payable returns (address deployed);
@@ -41,16 +41,16 @@ contract DeployDrawbridge is Script {
     bytes32 internal constant CREATE3D_RUNTIME_HASH = 0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7;
     string internal constant CREATE3D_ARTIFACT = "../../contracts/artifacts/create3d/Create3d.json";
     address internal constant FOUNDRY_DEFAULT_SENDER = 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38;
-    address internal constant CROWN_PLACEHOLDER = 0x000000000000000000000000000000000000dEaD;
 
-    bytes32 public constant SALT_ROYALT = keccak256("agenticplace/drawbridge/royalt/v1");
-    bytes32 public constant SALT_TROLL = keccak256("agenticplace/drawbridge/troll/v1");
-    bytes32 public constant SALT_PAI = keccak256("agenticplace/drawbridge/paim/v1");
-    bytes32 public constant SALT_BRIDGE = keccak256("agenticplace/drawbridge/v2-lanes");
-    bytes32 public constant SALT_WELL = keccak256("agenticplace/drawbridge/creditwell/v1");
+    // v2 (2026-12-05): the Tfee is paid to the Treasury, and the contracts are named Drawbridge, PAI and hbarPAI.
+    bytes32 public constant SALT_TREASURY = keccak256("agenticplace/bridge/treasury/v2");
+    bytes32 public constant SALT_TROLL = keccak256("agenticplace/bridge/troll/v2");
+    bytes32 public constant SALT_PAI = keccak256("agenticplace/bridge/pai/v2");
+    bytes32 public constant SALT_BRIDGE = keccak256("agenticplace/bridge/drawbridge/v2");
+    bytes32 public constant SALT_WELL = keccak256("agenticplace/bridge/creditwell/v2");
 
     struct Stack {
-        address royalt;
+        address treasury;
         address troll;
         address pai;
         address bridge;
@@ -70,7 +70,7 @@ contract DeployDrawbridge is Script {
     }
 
     /// Lanes to every other chain in the config, each with value limits and an enforced minimum destination gas.
-    function _configureLanes(DrawbridgeV2 db, string memory cfg, address bridge) internal {
+    function _configureLanes(Drawbridge db, string memory cfg, address bridge) internal {
         // propose a lane to every other chain in the config: the peer is this same address there (same deployer + salt)
         uint256[] memory order = vm.parseJsonUintArray(cfg, ".order");
         for (uint256 i; i < order.length; i++) {
@@ -93,7 +93,7 @@ contract DeployDrawbridge is Script {
 
     function predict(address deployer) public view returns (Stack memory s) {
         ICreate3d c = ICreate3d(CREATE3D);
-        s.royalt = c.addressOf(deployer, SALT_ROYALT);
+        s.treasury = c.addressOf(deployer, SALT_TREASURY);
         s.troll = c.addressOf(deployer, SALT_TROLL);
         s.pai = c.addressOf(deployer, SALT_PAI);
         s.bridge = c.addressOf(deployer, SALT_BRIDGE);
@@ -122,7 +122,7 @@ contract DeployDrawbridge is Script {
         require(usdc == address(0) || usdc.code.length != 0, "DeployDrawbridge: no code at the configured USDC");
         string memory paiName = vm.parseJsonString(cfg, _key(block.chainid, "paiName"));
         string memory paiSymbol = vm.parseJsonString(cfg, _key(block.chainid, "paiSymbol"));
-        // "hts" (Hedera): PAI is hPAI, an HTS token behind the HPAI adapter, and there is no well. Default "erc20".
+        // "hts" (Hedera): PAI is hbarPAI, an HTS token created by hbar_pai.sol, and there is no well. Default "erc20".
         bool hts = vm.keyExistsJson(cfg, _key(block.chainid, "paiKind"))
             && keccak256(bytes(vm.parseJsonString(cfg, _key(block.chainid, "paiKind")))) == keccak256("hts");
         // HBAR for HTS token creation, in WEIBARS (wire units: 1 HBAR = 1e18); the network hands the EVM tinybars.
@@ -136,7 +136,6 @@ contract DeployDrawbridge is Script {
         bool mainnet = keccak256(bytes(vm.parseJsonString(cfg, ".network"))) == keccak256("mainnet");
         if (mainnet) {
             require(vm.envOr("ALLOW_MAINNET", uint256(0)) == 1, "DeployDrawbridge: mainnet needs ALLOW_MAINNET=1 (and the operator's OK)");
-            require(new RoyalT().CROWN() != CROWN_PLACEHOLDER, "DeployDrawbridge: pin RoyalT.CROWN before mainnet"); // local, not broadcast
         }
 
         vm.startBroadcast(); // the wallet from the command line; never a key in the environment
@@ -146,54 +145,58 @@ contract DeployDrawbridge is Script {
         s = predict(me);
         ICreate3d c = ICreate3d(CREATE3D);
 
-        if (s.royalt.code.length == 0) c.deploy(SALT_ROYALT, type(RoyalT).creationCode);
+        // the Treasury holds the Tfee; only the OVERLORD named in the config can redeem from it
+        address overlord = vm.parseJsonAddress(cfg, ".overlord");
+        require(overlord != address(0), "DeployDrawbridge: no overlord in the config");
+        if (s.treasury.code.length == 0) c.deploy(SALT_TREASURY, abi.encodePacked(type(Treasury).creationCode, abi.encode(overlord)));
+        require(Treasury(payable(s.treasury)).overlord() == overlord, "treasury overlord");
         if (s.troll.code.length == 0) {
-            c.deploy(SALT_TROLL, abi.encodePacked(type(Troll).creationCode, abi.encode(s.bridge, payable(s.royalt))));
+            c.deploy(SALT_TROLL, abi.encodePacked(type(Troll).creationCode, abi.encode(s.bridge, payable(s.treasury))));
         }
         if (hts) {
-            // hPAI: the adapter at the same Create3d address PAIm has elsewhere; init() creates the HTS token (payable)
+            // hbarPAI: at the same Create3d address PAI has elsewhere; init() creates the HTS token (payable)
             if (s.pai.code.length == 0) {
-                c.deploy(SALT_PAI, abi.encodePacked(type(HPAI).creationCode, abi.encode(s.bridge, paiName, paiSymbol)));
+                c.deploy(SALT_PAI, abi.encodePacked(type(hbarPAI).creationCode, abi.encode(s.bridge, paiName, paiSymbol)));
             }
             // Foundry's local EVM has no HTS system contract (0x167), so on the live network init() can't run inside
             // this script (docs/HEDERA_DEPLOY.md §7). HTS_INIT_SEPARATE=1: deploy everything, stop here, send
-            // HPAI.init() with cast (value htsInitValue weibars), then re-run without the flag: done steps are skipped.
-            if (HPAI(payable(s.pai)).token() == address(0) && vm.envOr("HTS_INIT_SEPARATE", uint256(0)) == 0) {
-                HPAI(payable(s.pai)).init{value: htsInitValue}();
+            // hbarPAI.init() with cast (value htsInitValue weibars), then re-run without the flag: done steps are skipped.
+            if (hbarPAI(payable(s.pai)).token() == address(0) && vm.envOr("HTS_INIT_SEPARATE", uint256(0)) == 0) {
+                hbarPAI(payable(s.pai)).init{value: htsInitValue}();
             }
         } else {
             if (s.well.code.length == 0) {
                 c.deploy(SALT_WELL, abi.encodePacked(type(CreditWell).creationCode, abi.encode(usdc, s.pai)));
             }
             if (s.pai.code.length == 0) { // gate = the CreditWell (USDC in, PAI out); the Troll has no deposit path
-                c.deploy(SALT_PAI, abi.encodePacked(type(PAIm).creationCode, abi.encode(s.well, s.bridge, paiName, paiSymbol)));
+                c.deploy(SALT_PAI, abi.encodePacked(type(PAI).creationCode, abi.encode(s.well, s.bridge, paiName, paiSymbol)));
             }
         }
         if (s.bridge.code.length == 0) {
             c.deploy(
                 SALT_BRIDGE,
-                abi.encodePacked(type(DrawbridgeV2).creationCode, abi.encode(endpoint, s.pai, s.troll, me, laneDelay))
+                abi.encodePacked(type(Drawbridge).creationCode, abi.encode(endpoint, s.pai, s.troll, me, laneDelay))
             );
         }
 
-        if (hts && HPAI(payable(s.pai)).token() == address(0)) {
+        if (hts && hbarPAI(payable(s.pai)).token() == address(0)) {
             vm.stopBroadcast();
-            console2.log("HTS_INIT_SEPARATE: contracts deployed; now send HPAI.init() to", s.pai);
+            console2.log("HTS_INIT_SEPARATE: contracts deployed; now send hbarPAI.init() to", s.pai);
             console2.log("  value (weibars)", htsInitValue);
             console2.log("  then re-run this script without HTS_INIT_SEPARATE to wire, seed and hand over");
             return s;
         }
         // every immutable points where the prediction said: the cycle closed
-        DrawbridgeV2 db = DrawbridgeV2(payable(s.bridge));
+        Drawbridge db = Drawbridge(payable(s.bridge));
         require(Troll(payable(s.troll)).drawbridge() == s.bridge, "troll.drawbridge");
-        require(address(Troll(payable(s.troll)).royalT()) == s.royalt, "troll.royalT");
+        require(address(Troll(payable(s.troll)).treasury()) == s.treasury, "troll.treasury");
         if (hts) {
-            HPAI h = HPAI(payable(s.pai));
+            hbarPAI h = hbarPAI(payable(s.pai));
             require(h.drawbridge() == s.bridge && h.token() != address(0), "hpai wiring");
             require(keccak256(bytes(h.symbol())) == keccak256(bytes(paiSymbol)), "pai symbol");
         } else {
-            require(PAIm(s.pai).drawbridge() == s.bridge && PAIm(s.pai).gate() == s.well, "pai minters");
-            require(keccak256(bytes(PAIm(s.pai).symbol())) == keccak256(bytes(paiSymbol)), "pai symbol");
+            require(PAI(s.pai).drawbridge() == s.bridge && PAI(s.pai).well() == s.well, "pai minters");
+            require(keccak256(bytes(PAI(s.pai).symbol())) == keccak256(bytes(paiSymbol)), "pai symbol");
             require(address(CreditWell(s.well).pai()) == s.pai && address(CreditWell(s.well).usdc()) == usdc, "well wiring");
         }
         require(address(db.pai()) == s.pai && address(db.troll()) == s.troll, "bridge wiring");
@@ -204,7 +207,7 @@ contract DeployDrawbridge is Script {
     /// Configure the lanes, set the guardian, then hand the bridge to the governed account (BRIDGE_OWNER, the operator's
     /// choice 2026-12-04: the HITL account). The deployer configures, then hands over; a re-run after the handover only
     /// verifies. Its own function to keep run() within the stack.
-    function _governAndReport(DrawbridgeV2 db, string memory cfg, Stack memory s, address me, bool hts) internal {
+    function _governAndReport(Drawbridge db, string memory cfg, Stack memory s, address me, bool hts) internal {
         address finalOwner = vm.envOr("BRIDGE_OWNER", address(0));
         require(db.owner() == me || db.owner() == finalOwner, "bridge owner");
         if (db.owner() == me) {
@@ -230,11 +233,11 @@ contract DeployDrawbridge is Script {
 
         console2.log("chain     ", block.chainid);
         console2.log("deployer  ", me);
-        console2.log("RoyalT    ", s.royalt);
+        console2.log("Treasury  ", s.treasury);
         console2.log("Troll     ", s.troll);
-        console2.log("PAIm      ", s.pai);
+        console2.log("PAI      ", s.pai);
         console2.log("Drawbridge", s.bridge);
-        if (hts) console2.log("hPAI token", HPAI(payable(s.pai)).token());
+        if (hts) console2.log("hbarPAI token", hbarPAI(payable(s.pai)).token());
         else console2.log("CreditWell", s.well);
         console2.log("lanes     ", db.laneCount());
         console2.log("guardian  ", db.guardian());
@@ -245,7 +248,7 @@ contract DeployDrawbridge is Script {
     /// Anyone, after laneDelay: switch on every proposed lane on this chain.
     function activate() external {
         (, address me,) = vm.readCallers();
-        DrawbridgeV2 db = DrawbridgeV2(payable(predict(vm.envOr("BRIDGE_DEPLOYER", me)).bridge));
+        Drawbridge db = Drawbridge(payable(predict(vm.envOr("BRIDGE_DEPLOYER", me)).bridge));
         uint256 n = db.laneCount();
         vm.startBroadcast();
         for (uint256 i; i < n; i++) {

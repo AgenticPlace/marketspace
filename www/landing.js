@@ -3,7 +3,7 @@
  * (bridge/drawbridge/src/drawbridge.sol:254). */
 (function () {
   'use strict';
-  var DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39', GATE = '0xcfda799d';
+  var DRAW = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa', GATE = '0xcfda799d';
   var SIDES = [
     { name: 'Base', rpc: 'https://sepolia.base.org', toEid: 40285 },
     { name: 'Hedera', rpc: 'https://testnet.hashio.io/api', toEid: 40245 }

@@ -5,7 +5,7 @@
 //   base    USDC on eip155:84532 (Base Sepolia), settled by x402.org (asset 0x036C…CF7e, 6 decimals, payTo 0x8004…)
 // Read 2026-12-03 from GET /supported: Blocky402 lists exact on hedera:testnet (not Base Sepolia); x402.org lists
 // exact on eip155:84532 and on hedera:testnet, so it is also a Hedera fallback if Blocky402 is down at startup.
-// Base USDC revenue reaches Hedera through the bridge (bridge/DESIGN.md, D1(b)): USDC -> PAI -> hPAI -> HBAR.
+// Base USDC revenue reaches Hedera through the bridge (bridge/DESIGN.md, D1(b)): USDC -> PAI -> hbarPAI -> HBAR.
 
 export const BASE_SEPOLIA = "eip155:84532";
 // x402's own default asset for eip155:84532 (@x402/evm 2.16.0), and the EIP-712 domain the exact scheme signs.

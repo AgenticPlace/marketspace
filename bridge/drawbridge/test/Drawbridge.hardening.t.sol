@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-// DrawbridgeV2 hardening (new work, 2026-12-04; FINDINGS.md 27), against LayerZero's mock endpoints (TestHelperOz5).
+// Drawbridge hardening (new work, 2026-12-04; FINDINGS.md 27), against LayerZero's mock endpoints (TestHelperOz5).
 // What a hostile environment needs beyond "it works": per-lane value limits in both directions (default-deny), an
 // inbound limit that bounces instead of sticking, a guardian that can only brake, loosening only after the lane delay,
 // and an enforced minimum destination gas the caller cannot undercut. Value is conserved in every case.
@@ -9,12 +9,12 @@ import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
 import {EnforcedOptionParam} from "@layerzerolabs/oapp-evm/contracts/oapp/interfaces/IOAppOptionsType3.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
-import {DrawbridgeV2} from "../src/drawbridge.sol";
+import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
-import {RoyalT} from "../src/royalt.sol";
-import {PAIm} from "../src/pai_multichain.sol";
+import {Treasury} from "../src/treasury.sol";
+import {PAI} from "../src/pai.sol";
 
-contract DrawbridgeV2HardeningTest is TestHelperOz5 {
+contract DrawbridgeHardeningTest is TestHelperOz5 {
     using OptionsBuilder for bytes;
 
     uint32 constant A = 1;
@@ -22,9 +22,9 @@ contract DrawbridgeV2HardeningTest is TestHelperOz5 {
     uint128 constant MAX = type(uint128).max;
 
     struct Side {
-        DrawbridgeV2 db;
+        Drawbridge db;
         Troll troll;
-        PAIm pai;
+        PAI pai;
     }
 
     Side a;
@@ -35,13 +35,13 @@ contract DrawbridgeV2HardeningTest is TestHelperOz5 {
     bytes opts;
 
     function _deploySide(uint32 eid, uint64 delay) internal returns (Side memory s) {
-        RoyalT royal = new RoyalT();
+        Treasury royal = new Treasury(address(0x0BE7));
         uint256 n = vm.getNonce(address(this));
         address trollAddr = vm.computeCreateAddress(address(this), n + 1);
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
-        s.pai = new PAIm(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
+        s.pai = new PAI(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
         s.troll = new Troll(dbAddr, payable(address(royal)));
-        s.db = new DrawbridgeV2(endpoints[eid], address(s.pai), address(s.troll), address(this), delay);
+        s.db = new Drawbridge(endpoints[eid], address(s.pai), address(s.troll), address(this), delay);
         assertEq(address(s.db), dbAddr);
     }
 
@@ -220,7 +220,7 @@ contract DrawbridgeV2HardeningTest is TestHelperOz5 {
     }
 
     // ── drawbridge DOWN / UP (FINDINGS.md 29) ─────────────────────────────────────────────────────────────────
-    function _gate(DrawbridgeV2 db, uint32 eid) internal view returns (bool down, bytes32 reason) {
+    function _gate(Drawbridge db, uint32 eid) internal view returns (bool down, bytes32 reason) {
         (down, reason,,) = db.gate(eid);
     }
 
@@ -288,12 +288,12 @@ contract DrawbridgeV2HardeningTest is TestHelperOz5 {
         verifyPackets(eid, addressToBytes32(dst));
     }
 
-    function _gateOf(DrawbridgeV2 db, bytes32 id) internal view returns (uint8 g) {
+    function _gateOf(Drawbridge db, bytes32 id) internal view returns (uint8 g) {
         (,,,,, g) = _crossing(db, id);
     }
 
-    function _crossing(DrawbridgeV2 db, bytes32 id) internal view returns (address, address, uint32, uint128, uint64, uint8) {
-        (address f, address t, uint32 e, uint128 m, uint64 o, DrawbridgeV2.Gate g) = db.crossings(id);
+    function _crossing(Drawbridge db, bytes32 id) internal view returns (address, address, uint32, uint128, uint64, uint8) {
+        (address f, address t, uint32 e, uint128 m, uint64 o, Drawbridge.Gate g) = db.crossings(id);
         return (f, t, e, m, o, uint8(g));
     }
 

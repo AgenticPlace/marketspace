@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-/// @notice The subset of the Hedera Token Service precompile (0x167) that hPAI uses.
-/// @dev Structs and signatures copied field-for-field from hashgraph's IHederaTokenService.sol (Apache-2.0), as
-///      mirrored at ~/ethglobal-refs/src/hedera-dev_hedera-code-snippets/multisig-sc-account/IHederaTokenService.sol.
-///      Field order is ABI: never reorder. Amounts are int64; decimals are int32.
+/// @title IHTS: the part of the Hedera Token Service system contract (0x167) that hbarPAI calls.
+/// @dev   Structs and signatures match Hedera's IHederaTokenService.sol (Apache-2.0) field for field. The field order
+///        is the ABI: never reorder. Amounts are int64 and decimals int32. Every call returns a Hedera response
+///        code; 22 is SUCCESS.
 interface IHTS {
     struct Expiry {
         int64 second;

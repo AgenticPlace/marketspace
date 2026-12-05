@@ -143,7 +143,7 @@ ens/scripts/agentens.sh verify
 4. **You:** submit [developers.uniswap.org/hackathon-feedback](https://developers.uniswap.org/hackathon-feedback) with the link to [FEEDBACK.md](FEEDBACK.md), after Claude marks it final.
 
 ## F. Bridge, hbarPAI and the DeFi action (needs B2, B3)
-1. **Decide:** pin `RoyalT.CROWN`. It is currently the `0x…dEaD` placeholder, and it must be set before any mainnet step. agent-8004 deploys (the predicted addresses assume it).
+1. **Done 2026-12-05:** the bridge no longer uses RoyalT. The Tfee (the troll fee) goes to the Treasury, which only bankon.eth redeems from; nothing has to be pinned before mainnet. agent-8004 deploys.
    - ✅ **Owner decided (2026-12-04): the HITL governed account.** On Base Sepolia it is `0x2B18…cBa2`, the same address as on Sepolia (Bloxchain's factory is there; mint 16.16M gas, fits Base's 16.78M cap). The deploy configures everything, then hands over (`BRIDGE_OWNER`). Rehearsed on a fork: `test/logs/2026-12-04/drawbridge-hitl-owner-fork.log`, FINDINGS 28.
    - ✅ **Decided (2026-12-04): guardian = bankon.eth on every chain; Hedera owner = bankon.eth** (`0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`).
      - Base Sepolia: `BRIDGE_OWNER=0x2B18…cBa2 BRIDGE_GUARDIAN=0x10f7…D169`.
@@ -153,10 +153,10 @@ ens/scripts/agentens.sh verify
      2. ✅ fund relayer K on Base Sepolia: done 2026-12-04, 0.01 ETH, [tx 0x9066…464c](https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c);
      3. guard batch: whitelist the Drawbridge's seven owner functions ("OK, Base guard batch");
      4. role batch ("OK, Base role batch");
-     5. `DrawbridgeV2.transferOwnership(0x2B18…cBa2)` ("OK, hand the Base bridge to the governed account");
+     5. `Drawbridge.transferOwnership(0x2B18…cBa2)` ("OK, hand the Base bridge to the governed account");
      6. **you sign** from bankon.eth on Base Sepolia: to `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, data `0x538cdba8`, value 0 from any wallet on Base Sepolia (chain 84532), gas limit 2,000,000; `www/hitl.html` signs on Sepolia only for now;
      7. agent-8004 approves at once via K ("OK, approve the Base handover").
-2. ✅ **Done 2026-12-04** (your "deploy the bridge"): Create3d bootstrapped on Base Sepolia; the bridge deployed on Base Sepolia (interim owner agent-8004, guardian bankon.eth) and Hedera testnet (owner and guardian bankon.eth; hbarPAI = HTS 0.0.11725983); Base ↔ Hedera lanes active; source verified (Sourcify 9/9, Blockscout 5/5). Record: `bridge/drawbridge/deployments/README.md`. Still open: 0G (Create3d + deploy), and handing Base ownership to the governed account once it is set up there.
+2. ✅ **Done 2026-12-04** (your "deploy the bridge"): Create3d bootstrapped on Base Sepolia; the bridge deployed on Base Sepolia (interim owner agent-8004, guardian bankon.eth) and Hedera testnet (owner and guardian bankon.eth; hbarPAI = HTS 0.0.11740529); Base ↔ Hedera lanes active; source verified (Sourcify 9/9, Blockscout 5/5). Record: `bridge/drawbridge/deployments/README.md`. Still open: 0G (Create3d + deploy), and handing Base ownership to the governed account once it is set up there.
 3. ✅ **Done 2026-12-04:** one crossing each way, Base → Hedera and Hedera → Base, then redeemed to USDC; both closed (`test/logs/2026-12-04/drawbridge-live-crossings.log`). Open: 0G ↔ Hedera (message only). Both directions run from the Drawbridge page (`www/drawbridge/`, the From/To Bridge card). Proof is in [LayerZero Scan](https://testnet.layerzeroscan.com).
 4. **OK** each:
    - the hbarPAI/WHBAR SaucerSwap pool, `cd agent && node --import tsx src/tools/pool-setup.ts` (dry run by default; ~215 HBAR, refunded if unused, plus ~65 HBAR liquidity);
@@ -164,9 +164,10 @@ ens/scripts/agentens.sh verify
 - **Docs:** [bridge/DESIGN.md](bridge/DESIGN.md) · [bridge/SAUCERSWAP.md](bridge/SAUCERSWAP.md) · [docs/reference/HEDERA_DEPLOY.md](docs/reference/HEDERA_DEPLOY.md).
 
 ## F1. swapPAI and the Treasury on Base Sepolia
-- ✅ **Done 2026-12-05** (your OK: "deploy"): Treasury `0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5` and swapPAI `0x38885F729880F5485B9325B4d5eb05e7Fe326fB3`, source verified, tested live each way (`test/logs/2026-12-05/swap-pai-live.log`). The bridge page now offers *Redeem as ETH* and *Pay with ETH*.
+- ✅ **Done 2026-12-05** (your OK: "deploy"): Treasury `0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3` and swapPAI `0x88695F29e3A56F38411C27b1a9b03eC9C6854797`, source verified, tested live each way (`test/logs/2026-12-05/swap-pai-live.log`). The bridge page now offers *Redeem as ETH* and *Pay with ETH*.
 - **Yours:** only bankon.eth can take the φ fees out: `Treasury.redeem(<to>, <amount>)` on Base Sepolia. Nobody else can, and that right cannot be moved. If the bankon.eth key is lost, the fees stay there.
-- **Still open:** the bridge's own toll goes to the deployed RoyalT, whose `CROWN` is the `0x…dEaD` placeholder and which anyone can `render()`. For mainnet, pin `CROWN` to the Treasury (section F, item 1).
+- **Closed 2026-12-05:** the bridge was redeployed, and its Troll now pays 38.2% of each Tfee to the Treasury (new address `0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3`, on Base and on Hedera). bankon.eth redeems with `redeem(to, amount)`, and can pass the right on with `offerOverlord(next)`; `next` must call `acceptOverlord()`. The first deployment's RoyalT and Treasury hold a fraction of a cent each.
+- **Open:** hand the redeployed bridge to its owners. Both are owned by agent-8004 for now (guardian bankon.eth). Hedera: one `transferOwnership(bankon.eth)`. Base: one more whitelist batch in the governed account `0x2B18…cBa2`, then `transferOwnership`. Say the word and agent-8004 does both.
 
 ## F2. PAI on a live network (mainnet): how the peg starts
 
@@ -178,13 +179,13 @@ A first deposit of 1 USDC is still worth doing, as a test that the live deployme
 
 1. **Decide first (one-way):**
    - **The USDC address.** It is written into the CreditWell at deployment and can never be changed. Use Circle's native USDC on Base, `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. **Check it yourself against Circle's own page** before signing; a wrong address makes a well that is worthless forever.
-   - **`RoyalT.CROWN`** (section F, item 1): still the `0x…dEaD` placeholder; pin it before any mainnet step.
+   - **The fee sink** is the Treasury (section F1): its OVERLORD is fixed at deployment to the address in `config/*.json` `overlord`; check it before a mainnet deploy.
    - **Who deploys.** The addresses depend on the deployer through Create3d. If bankon.eth deploys, the mainnet addresses differ from the testnet ones.
    - **Audit.** The bridge has in-house tests and attacks only. Real money behind the bridge is your call.
 2. **Write `bridge/drawbridge/config/mainnet.json`** (Claude; copied from `config/testnet.json`): Base 8453 with the USDC above, Hedera 295 with no well, the LayerZero mainnet endpoints and DVNs read from LayerZero's own deployment list, the lane limits, the lane delay.
 3. **Rehearse on forks** of Base and Hedera mainnet (Claude, no key): the whole deploy with `BRIDGE_CONFIG=config/mainnet.json`, then deposit, cross, cross back, redeem. The predicted addresses are recorded.
 4. **Deploy on Base** (you sign): `forge script script/DeployDrawbridge.s.sol` with `BRIDGE_CONFIG=config/mainnet.json`, from a Ledger or keystore. The script refuses if there is no code at the USDC address and checks the well's wiring after.
-5. **Deploy on Hedera** (you sign): the same script on chain 295. The HPAI adapter creates the hbarPAI token; that costs HBAR.
+5. **Deploy on Hedera** (you sign): the same script on chain 295. The hbarPAI adapter creates the hbarPAI token; that costs HBAR.
 6. **Open the lanes** (you sign, both chains): peers, enforced options, limits. A new lane waits out the lane delay before it carries anything.
 7. **Fill both moats** (you): ETH to the Troll on Base, HBAR to the Troll on Hedera, so the bridge can pay for confirmations.
 8. **Verify the source** on BaseScan, HashScan and Sourcify (Claude).
@@ -256,7 +257,7 @@ A first deposit of 1 USDC is still worth doing, as a test that the live deployme
   10. S1 and S2.
 
 ### H3-Base. The governed Drawbridge on Base Sepolia: your signature is next (step 6)
-Steps 1–5 are done (2026-12-04): the account `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2` owns DrawbridgeV2 on Base Sepolia (and is its LayerZero delegate). Rehearsed on a fork first, 15/15.
+Steps 1–5 are done (2026-12-04): the account `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2` owns Drawbridge on Base Sepolia (and is its LayerZero delegate). Rehearsed on a fork first, 15/15.
 - **Step 6 (you, bankon.eth):** easiest from `www/overlord/index.html`: connect bankon.eth and press *Request the account's ownership* (it is dry-run first). Or by hand: on **Base Sepolia** (chain 84532), send a transaction from bankon.eth `0x10f7…D169` **to** `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2`, value 0, **data `0x538cdba8`** (`transferOwnershipRequest()`). Any wallet with a custom-data field works (`www/hitl.html` is Sepolia-only). Needs a little Base Sepolia ETH on bankon.eth.
 - **Step 7 (Claude, after your step 6):** agent-8004 meta-approves via relayer K at once; then you own the account and agent-8004 keeps only AGENT_ROLE.
 - **Then:** a governed request is already waiting, txId 9, `lowerLimits(0G lane, 0, 0)`, releasable 2026-12-05 12:19 UTC. Approve it from bankon.eth with `approveTimeLockExecution(9)` on the account (or cancel with `cancelTimeLockExecution(9)`). The Drawbridge page's *Governance and handoff* panel ticks each step from chain state.

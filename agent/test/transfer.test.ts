@@ -8,10 +8,10 @@ import { lzReceiveOptions } from "../src/bridge.js";
 const AGENT = "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0";
 const FRIEND = "0x000000000000000000000000000000000000bEEF";
 const STRANGER = "0x000000000000000000000000000000000000dEaD";
-const DRAW = "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39";
-const PAIM = "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3";
+const DRAW = "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa";
+const PAIM = "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE";
 const HTOKEN = "0x0000000000000000000000000000000000abcdef";
-const WELL = "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d";
+const WELL = "0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979";
 const E = 10n ** 18n;
 const p: TransferPolicy = {
     chains: {
@@ -24,7 +24,7 @@ const p: TransferPolicy = {
     lzReceiveGas: 1_000_000n,
 };
 
-test("send: PAI on Base moves 18-dp units; hPAI on Hedera moves 6-dp units", () => {
+test("send: PAI on Base moves 18-dp units; hbarPAI on Hedera moves 6-dp units", () => {
     const b = buildTransfer({ kind: "send", chain: "base", to: FRIEND, amountPai: 3n * E }, p, AGENT);
     assert.equal(b[0].to, PAIM);
     assert.equal(b[0].data, encodeFunctionData({ abi: TRANSFER_ABI, functionName: "transfer", args: [FRIEND, 3n * E] }));
@@ -74,7 +74,7 @@ test("guard: refuses each tampered field", () => {
     assert.throws(() => inspectTransfer([{ ...t(cross)[0], value: 10n ** 17n }], cross, p, AGENT, 0n), /maxNativeWire/);
     assert.throws(() => inspectTransfer([{ ...t(cross)[0], data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [40285, FRIEND, E, lzReceiveOptions(1_000_000n)] }) }], cross, p, AGENT, 0n), /differ from the intent/);
     assert.throws(() => inspectTransfer([{ ...t(cross)[0], data: encodeFunctionData({ abi: TRANSFER_ABI, functionName: "raise", args: [40285, AGENT, E, lzReceiveOptions(50_000n)] }) }], cross, p, AGENT, 0n), /options/);
-    assert.throws(() => inspectTransfer([{ ...t(cross)[0], to: PAIM as any }], cross, p, AGENT, 0n), /DrawbridgeV2/);
+    assert.throws(() => inspectTransfer([{ ...t(cross)[0], to: PAIM as any }], cross, p, AGENT, 0n), /Drawbridge/);
 });
 
 test("JSON: intents parse; the policy is off unless enabled and per-chain addresses are filled", () => {
@@ -88,7 +88,7 @@ test("JSON: intents parse; the policy is off unless enabled and per-chain addres
 test("prepaid return fare (FINDINGS 31): Hedera -> Base carries exactly one native drop to Base's Troll, capped", async () => {
     const { nativeDropOption } = await import("../src/bridge.js");
     const { crossOptions } = await import("../src/transfer.js");
-    const TROLL = "0x469c763A709082c775f0505F750b1A7591DC0d75";
+    const TROLL = "0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0";
     const pp: TransferPolicy = { ...p, chains: { ...p.chains, hedera: { ...p.chains.hedera!, prepayReturn: { troll: TROLL, maxDrop: 5n * 10n ** 14n } } } };
     const i = { kind: "cross", chain: "hedera", dstEid: 40245, to: AGENT, amountPai: E } as const;
     const fare = 113736257319719n, drop = fare + fare / 10n; // Base's live ackFee(40285), 2026-12-04

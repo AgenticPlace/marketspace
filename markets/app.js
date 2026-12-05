@@ -562,7 +562,7 @@
     });
   }
 
-  // ── crossings: DrawbridgeV2 on each configured chain, read live ──────────────────────────────────────────────────────
+  // ── crossings: Drawbridge on each configured chain, read live ──────────────────────────────────────────────────────
   // The source chain is the record of a crossing (bridge/drawbridge/src/drawbridge.sol):
   //   GateOpened(id)        crossings(id).gate = OPEN, the PAI is burnt and in flight
   //   GateClosed(id)        CLOSED: minted on the destination, confirmed back, the record deleted

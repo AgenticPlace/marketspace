@@ -1,16 +1,16 @@
-// pool-setup.ts: create and seed the hPAI/WHBAR pool on SaucerSwap V2 testnet (operator, one time). New work, 2026-12-03.
+// pool-setup.ts: create and seed the hbarPAI/WHBAR pool on SaucerSwap V2 testnet (operator, one time). New work, 2026-12-03.
 //
-//   dry run (default, no key):  node --import tsx src/tools/pool-setup.ts --token 0.0.<hPAI> --hpai 5000000 [--simulate-from 0x..]
+//   dry run (default, no key):  node --import tsx src/tools/pool-setup.ts --token 0.0.<hbarPAI> --hpai 5000000 [--simulate-from 0x..]
 //   execute (signs, testnet):   vault/.venv/bin/python vault/agentvault.py run-with-key --agent agent-8004 -- \
-//                                 node --import tsx src/tools/pool-setup.ts --token 0.0.<hPAI> --hpai 5000000 --execute
+//                                 node --import tsx src/tools/pool-setup.ts --token 0.0.<hbarPAI> --hpai 5000000 --execute
 //
 // What it does, each step skipped when already done:
 //   1. create: positionManager.multicall([createAndInitializePoolIfNecessary(token0, token1, 3000, seed), refundETH()])
 //      paying poolCreateFee (read from the factory, in tinycents) at the network exchange rate plus a margin. Without
 //      refundETH the excess stays in the position manager: a real testnet pool creation left 55.5 HBAR there.
-//   2. seed: an HTS allowance for exactly the hPAI amount, then positionManager.multicall([mint(...), refundETH()])
+//   2. seed: an HTS allowance for exactly the hbarPAI amount, then positionManager.multicall([mint(...), refundETH()])
 //      paying mintFee plus the HBAR side of the position (WHBAR is wrapped from the HBAR sent).
-// The seed price is 1 hPAI = 1 USD at the network's own HBAR/USD rate (mirror node /network/exchangerate).
+// The seed price is 1 hbarPAI = 1 USD at the network's own HBAR/USD rate (mirror node /network/exchangerate).
 // On testnet the pool's price is ours: the README must say so.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -29,8 +29,8 @@ const arg = (name: string, dflt?: string) => {
 };
 const policy = JSON.parse(readFileSync(join(AGENT_DIR, "policy.json"), "utf8"));
 const tokenId = arg("token", policy.defi?.tokenIn);
-if (!tokenId) throw new Error("--token 0.0.<hPAI HTS token id> (or set policy.defi.tokenIn)");
-const hpaiIn = BigInt(arg("hpai", "5000000")!); // hPAI units (6 dp): 5 hPAI
+if (!tokenId) throw new Error("--token 0.0.<hbarPAI HTS token id> (or set policy.defi.tokenIn)");
+const hpaiIn = BigInt(arg("hpai", "5000000")!); // hbarPAI units (6 dp): 5 hbarPAI
 const rangePct = Number(arg("range", "50")); // +/- % around the seed price; >= 100 = full range
 const marginBps = BigInt(arg("margin-bps", "500")!); // fee headroom; refundETH returns what isn't used
 const execute = process.argv.includes("--execute");
@@ -82,9 +82,9 @@ const mintValue = mintFeeValue + hbarSide;
 const hbarPrice = rate.cent_equivalent / rate.hbar_equivalent / 100; // USD per HBAR
 const plan = {
     network: "hedera:testnet",
-    tokens: { token0, token1, hPAI: `${tokenId} (${hpai})`, WHBAR: `${S.whbarToken.id} (${whbar})`, hpaiIsToken0 },
+    tokens: { token0, token1, hbarPAI: `${tokenId} (${hpai})`, WHBAR: `${S.whbarToken.id} (${whbar})`, hpaiIsToken0 },
     exchangeRate: { ...rate, usdPerHbar: hbarPrice.toFixed(5) },
-    seed: { rule: "1 hPAI = 1 USD at the network HBAR/USD rate", sqrtPriceX96: sqrtP.toString(), priceRawToken1PerToken0: priceRaw, hbarPerHpai: (1 / hbarPrice).toFixed(4) },
+    seed: { rule: "1 hbarPAI = 1 USD at the network HBAR/USD rate", sqrtPriceX96: sqrtP.toString(), priceRawToken1PerToken0: priceRaw, hbarPerHpai: (1 / hbarPrice).toFixed(4) },
     pool: poolExists ? { exists: true, address: pool, note: "sized against its live slot0 price" } : { exists: false },
     fees: {
         poolCreateFee: `${poolCreateFeeTinycent} tinycent = $${Number(poolCreateFeeTinycent) / 1e10}`,
@@ -96,7 +96,7 @@ const plan = {
     position: { range: rangePct >= 100 ? "full" : `+/-${rangePct}%`, tickSpacing: spacing, tickLower: lower, tickUpper: upper, hpaiUnits: hpaiIn.toString(), hbarTinybar: hbarSide.toString() },
     steps: [
         poolExists ? "create: skipped (pool exists)" : `create: multicall[createAndInitializePoolIfNecessary, refundETH] value ${Number(createValue) / 1e8} HBAR, gas ${S.gas.createPool}`,
-        `allowance: hPAI ${hpaiIn} units -> positionManager ${S.positionManager.id}`,
+        `allowance: hbarPAI ${hpaiIn} units -> positionManager ${S.positionManager.id}`,
         `mint: multicall[mint, refundETH] value ${Number(mintValue) / 1e8} HBAR, gas ${S.gas.mint + 300_000}`,
     ],
 };
@@ -127,7 +127,7 @@ const accountId = await resolveAccountId(evm, S.mirror);
 const client = Client.forTestnet().setOperator(AccountId.fromString(accountId), key);
 const acct = await accountInfo(S.mirror, accountId);
 const held = (await tokenBalance(S.mirror, accountId, tokenId)) ?? 0n;
-if (held < hpaiIn) throw new Error(`agent holds ${held} hPAI units, needs ${hpaiIn}`);
+if (held < hpaiIn) throw new Error(`agent holds ${held} hbarPAI units, needs ${hpaiIn}`);
 const lp = await tokenBalance(S.mirror, accountId, S.lpNft.id);
 if (lp === undefined && acct!.maxAuto !== -1) throw new Error(`the agent can't receive the LP NFT ${S.lpNft.id}: associate it first (maxAutoAssociations ${acct!.maxAuto})`);
 const need = (poolExists ? 0n : createValue) + mintValue + 3_000_000_000n; // + ~30 HBAR for transaction fees

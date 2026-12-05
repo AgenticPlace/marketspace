@@ -11,7 +11,7 @@ interface IWellSwap {
     function redeem(uint256 paiIn, address to) external returns (uint256 usdcOut);
 }
 
-/// Uniswap v3 SwapRouter02 (swap-router-contracts IV3SwapRouter): exactInput has no deadline of its own.
+/// @dev Uniswap v3 SwapRouter02. Its exactInput takes no deadline, so swapPAI checks one itself.
 interface IV3SwapRouter {
     struct ExactInputParams {
         bytes path;
@@ -28,32 +28,38 @@ interface IWETH9 {
     function withdraw(uint256) external;
 }
 
-/// @title swapPAI — redeem PAI into another coin, or pay for PAI with another coin, in one transaction.
-/// @notice New work (AgenticPlace, 2026-12-05; operator: "build option A, redeemer pays"). It stands BESIDE the
-///         CreditWell and changes nothing about the peg: the well still holds only USDC, equal to all PAI.
-///         redeemAs: PAI -> (CreditWell.redeem, 1:1) -> USDC -> (Uniswap v3) -> the coin you asked for.
-///         payWith:  your coin -> (Uniswap v3) -> USDC -> (CreditWell.deposit, 1:1) -> PAI.
-///         The market sets the price (no oracle). The caller pays the pool fee and the price impact, and sets the
-///         least they accept (minOut); below it the whole transaction reverts and nothing moves.
-///         The phi fee (operator, 2026-12-05): on top of the network's gas, the caller pays 16.18...% of this call's gas
-///         fee (phi/10, the same surcharge rate as the bridge toll, troll.sol) in the chain's own coin. All of it goes to
-///         the Treasury contract (treasury.sol), which holds it; only the OVERLORD can redeem from it. Send a little more than the fee; the rest comes back.
-///         No owner, no setter, no pause, and it holds nothing between transactions.
-/// @author Professor Codephreak — PYTHAI / BANKON
-/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md
+/// @title swapPAI: redeem PAI into another coin, or pay for PAI with another coin, in one transaction.
+/// @notice It stands beside the CreditWell and changes nothing about the peg: every PAI still enters and leaves
+///         through the well at exactly 1 USDC.
+///         - redeemAs(): PAI -> CreditWell.redeem (1:1) -> USDC -> Uniswap v3 -> the coin asked for.
+///         - payWith():  a coin -> Uniswap v3 -> USDC -> CreditWell.deposit (1:1) -> PAI.
+///         The pool sets the price; there is no oracle. The caller names the least they accept, and below it the
+///         whole transaction reverts and nothing moves.
+///         The phi fee: besides the network's gas, the caller pays 16.18...% of this call's gas fee, in the chain's
+///         coin, to the Treasury (treasury.sol). The caller sends at least that much with the call; what the fee does
+///         not use is returned in the same transaction.
+///         No owner, no setter, no pause, no upgrade. It holds no coin or token between transactions.
+/// @author Professor Codephreak
+/// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§8 the page, swapPAI)
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
 contract swapPAI {
     using SafeTransferLib for ERC20;
 
-    uint256 public constant SCALE = 1e12; // PAI 18 decimals, USDC 6
-    uint256 public constant PHI_FEE_WAD = 161803398874989485; // phi/10 of the gas fee, 18 dp (Troll.GOLDEN_TOLL_WAD - 1)
-    uint256 public constant FEE_OVERHEAD_GAS = 42_000; // the part of the transaction this call cannot measure (as drawbridge.sol)
+    /// @notice PAI units (18 decimals) per USDC unit (6 decimals).
+    uint256 public constant SCALE = 1e12;
+    /// @notice The phi fee as a share of the gas fee: phi/10, 18 decimals.
+    uint256 public constant PHI_FEE_WAD = 161803398874989485;
+    /// @notice Gas added to the measured gas for the part of the transaction the call cannot measure itself.
+    uint256 public constant FEE_OVERHEAD_GAS = 42_000;
     IWellSwap public immutable well;
     ERC20 public immutable pai;
     ERC20 public immutable usdc;
     IV3SwapRouter public immutable router;
     address public immutable weth;
-    address payable public immutable treasury; // treasury.sol: holds every phi fee; only the OVERLORD redeems
+    /// @notice Where every phi fee goes.
+    address payable public immutable treasury;
 
+    /// @dev Reentrancy lock: 1 free, 2 held.
     uint256 private locked = 1;
 
     event RedeemedAs(address indexed from, address indexed to, address indexed tokenOut, uint256 paiIn, uint256 usdcMid, uint256 amountOut);
@@ -83,7 +89,8 @@ contract swapPAI {
         _;
     }
 
-    /// The phi fee for the gas used since `g0`, out of `budget` (the coin sent for it); the rest is returned.
+    /// @dev Charge the phi fee on the gas used since `g0`. `budget` is the coin the caller sent for it: the fee goes
+    ///      to the Treasury, the rest back to the caller. Reverts SWAP/fee if the budget is short.
     function _phiFee(uint256 g0, uint256 budget) private {
         uint256 gasFee = (g0 - gasleft() + FEE_OVERHEAD_GAS) * tx.gasprice;
         uint256 fee = gasFee * PHI_FEE_WAD / 1e18;
@@ -93,19 +100,23 @@ contract swapPAI {
         emit PhiFee(msg.sender, gasFee, fee);
     }
 
-    /// What to send for the fee at a given gas use and price (send more; the rest is returned).
+    /// @notice The phi fee for a call that uses `gasUsed` gas at `gasPrice`. Send at least this; the rest returns.
     function phiFee(uint256 gasUsed, uint256 gasPrice) external pure returns (uint256) {
         return (gasUsed + FEE_OVERHEAD_GAS) * gasPrice * PHI_FEE_WAD / 1e18;
     }
 
     receive() external payable {
-        require(msg.sender == weth, "SWAP/only-weth"); // ETH arrives only from unwrapping
+        require(msg.sender == weth, "SWAP/only-weth"); // coin arrives only from unwrapping WETH
     }
 
-    /// @notice Burn `paiIn` PAI for USDC at 1:1, swap the USDC along `path`, and send the result to `to`.
-    /// @param path A Uniswap v3 path that STARTS with USDC (token, fee, token, ...).
-    /// @param minOut The least of the final coin the caller accepts.
-    /// @param asEth True to receive ETH: the path must end in WETH, which is unwrapped.
+    /// @notice Take `paiIn` PAI from the caller (needs an allowance), redeem it for USDC at 1:1, swap the USDC along
+    ///         `path`, and send the result to `to`. msg.value is the budget for the phi fee.
+    /// @param paiIn    PAI to redeem: a whole multiple of 1e12.
+    /// @param path     A Uniswap v3 path (token, fee, token, ...) that starts with USDC.
+    /// @param minOut   The least of the final coin the caller accepts.
+    /// @param to       Who receives it.
+    /// @param asEth    True to receive the chain's coin: the path must end in WETH, which is unwrapped.
+    /// @param deadline The latest block time at which this may run.
     function redeemAs(uint256 paiIn, bytes calldata path, uint256 minOut, address to, bool asEth, uint256 deadline)
         external
         payable
@@ -121,7 +132,7 @@ contract swapPAI {
         require(!asEth || tokenOut == weth, "SWAP/not-weth");
 
         pai.safeTransferFrom(msg.sender, address(this), paiIn);
-        uint256 usdcMid = well.redeem(paiIn, address(this)); // burns this contract's PAI, pays USDC here
+        uint256 usdcMid = well.redeem(paiIn, address(this));
         usdc.safeApprove(address(router), usdcMid);
         amountOut = router.exactInput(
             IV3SwapRouter.ExactInputParams({path: path, recipient: asEth ? address(this) : to, amountIn: usdcMid, amountOutMinimum: minOut})
@@ -137,9 +148,14 @@ contract swapPAI {
     }
 
     /// @notice Swap `amountIn` of a coin along `path` into USDC and deposit all of it for PAI at 1:1, minted to `to`.
-    /// @param path A Uniswap v3 path that ENDS with USDC.
-    /// @param withEth True to pay in ETH: the path starts in WETH and msg.value carries `amountIn` plus the phi fee.
-    /// @param minPai The least PAI the caller accepts (18 decimals).
+    /// @param path     A Uniswap v3 path that ends with USDC.
+    /// @param amountIn How much of the first coin to spend. For a token, the caller's allowance is used and only what
+    ///                 arrives is spent.
+    /// @param minPai   The least PAI the caller accepts (18 decimals).
+    /// @param to       Who receives the PAI.
+    /// @param withEth  True to pay in the chain's coin: the path starts with WETH, and msg.value carries `amountIn`
+    ///                 plus the budget for the phi fee. False: msg.value is the fee budget alone.
+    /// @param deadline The latest block time at which this may run.
     function payWith(bytes calldata path, uint256 amountIn, uint256 minPai, address to, bool withEth, uint256 deadline)
         external
         payable
@@ -174,7 +190,7 @@ contract swapPAI {
         _phiFee(g0, feeBudget);
     }
 
-    // a v3 path is token(20) [fee(3) token(20)]+
+    /// @dev A v3 path is token (20 bytes), then one or more of fee (3 bytes) and token (20 bytes).
     function _first(bytes calldata path) private pure returns (address a) {
         require(path.length >= 43 && (path.length - 20) % 23 == 0, "SWAP/path");
         a = address(bytes20(path[:20]));

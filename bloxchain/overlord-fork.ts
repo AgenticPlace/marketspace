@@ -1,5 +1,5 @@
 // overlord-fork.ts: every action on www/overlord/ rehearsed on an anvil fork of Base Sepolia. New work, 2026-12-04.
-// Each call is built from the same ABI the page uses (www/hitl-abi.json and the DrawbridgeV2 signatures in
+// Each call is built from the same ABI the page uses (www/hitl-abi.json and the Drawbridge signatures in
 // www/overlord/overlord.js), dry-run with eth_call from the right and the wrong wallet, then sent by impersonation.
 // No key is used. Run by test/run/overlord-fork.sh (RPC_URL must be a local fork).
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { baseSepolia } from 'viem/chains';
 
 const RPC = process.env.RPC_URL || '';
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(RPC)) throw new Error('RPC_URL must be a local fork (http://127.0.0.1:<port>)');
-const ACCOUNT: Address = '0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2', DRAW: Address = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39';
+const ACCOUNT: Address = '0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2', DRAW: Address = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa';
 const BANKON: Address = '0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169', AGENT: Address = '0x80040C8C06B886654bCc48fFf648514b7A2dC9F0', K: Address = '0xB10cB75dF2287a56a2811F7fDB196e7860463F80';
 const STRANGER: Address = '0x000000000000000000000000000000000000dEaD';
 const ABI = JSON.parse(readFileSync(new URL('../www/hitl-abi.json', import.meta.url), 'utf8')).account;

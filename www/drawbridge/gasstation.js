@@ -19,14 +19,14 @@ import { createPublicClient, http, parseAbi, encodeAbiParameters, keccak256, toH
 import { baseSepolia, hederaTestnet } from 'https://esm.sh/viem@2.58.8/chains';
 import { tierTip } from './gascost.js';
 
-const DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39';
+const DRAW = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa';
 const T = { Lowered: '0x5e6381ef8a9e7a477ee6e9415d5f9a1e3164e18729f6285d3dc9f4e8681f4eae', GateClosed: '0x6665f0eccd2fda18203547dc9644532c1f4308a42f60711e3f7c8899571b7556', GateOpened: '0xc35b11c0258ab307bb11648910029f44424423c271cf7686b465c29003b6d564' };
 const ACK_GAS = 150000n, MARGIN_NUM = 5n, MARGIN_DEN = 4n; // recommended = largest observed × 1.25
 export const CHAINS = {
   base: { key: 'base', name: 'Base Sepolia', eid: 40245, chain: baseSepolia, rpc: 'https://sepolia.base.org', native: 'ETH', toWire: 1n,
     endpoint: '0x6EDCE65403992e310A62460808c4b910D972f10f', scan: 'https://base-sepolia.blockscout.com', scanName: 'Blockscout', gasPage: 'https://base-sepolia.blockscout.com/gas-tracker', txPath: '/tx/' },
   hedera: { key: 'hedera', name: 'Hedera testnet', eid: 40285, chain: hederaTestnet, rpc: 'https://testnet.hashio.io/api', native: 'HBAR', toWire: 10n ** 10n,
-    endpoint: '0xbD672D1562Dd32C23B563C989d8140122483631d', scan: 'https://hashscan.io/testnet', scanName: 'HashScan', gasPage: 'https://hashscan.io/testnet/contract/0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39', txPath: '/transaction/',
+    endpoint: '0xbD672D1562Dd32C23B563C989d8140122483631d', scan: 'https://hashscan.io/testnet', scanName: 'HashScan', gasPage: 'https://hashscan.io/testnet/contract/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa', txPath: '/transaction/',
     mirror: 'https://testnet.mirrornode.hedera.com' },
 };
 const ABI = parseAbi([
@@ -61,7 +61,7 @@ async function receiptsGas(k, hashes) { // gas used by these transactions, on ch
   }
   return out;
 }
-async function eventTxs(k, topic) { // recent tx hashes of a DrawbridgeV2 event on chain k, newest first
+async function eventTxs(k, topic) { // recent tx hashes of a Drawbridge event on chain k, newest first
   if (k === 'hedera') {
     // the mirror refuses a topic filter without a timestamp range, so read the newest 100 logs and filter here
     const j = await fetch(`${CHAINS.hedera.mirror}/api/v1/contracts/${DRAW}/results/logs?order=desc&limit=100`).then((r) => r.json()).catch(() => ({}));

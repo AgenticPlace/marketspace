@@ -21,7 +21,7 @@ const sweep = JSON.parse(readFileSync(process.env.AGENT_SWEEP ?? join(AGENT_DIR,
 const SOCK = process.env.SIGNERD_SOCKET ?? join(ROOT, "bankon-vault", "run", "hedera-signerd.sock");
 const evm = process.env.AGENT_ADDRESS;
 if (!evm) throw new Error("set AGENT_ADDRESS (the agent's EVM address)");
-if (!policy.defi?.tokenIn) throw new Error("policy.defi.tokenIn is empty: set hPAI's HTS token id after HPAI.init()");
+if (!policy.defi?.tokenIn) throw new Error("policy.defi.tokenIn is empty: set hbarPAI's HTS token id after hbarPAI.init()");
 
 const toEvm = (id: string) => "0x" + TokenId.fromString(id).toSolidityAddress();
 const acct = await accountInfo(S.mirror, evm);

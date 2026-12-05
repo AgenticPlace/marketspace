@@ -8,8 +8,8 @@
  *                node's charged_tx_fee to the tinybar (gasUsed × 173 tinybars on 2026-12-04).
  *   LayerZero  = ExecutorFeePaid.fee + Σ DVNFeePaid.fees (the send library's events); their sum is exactly the value the
  *                bridge forwards to the endpoint (treasury fee 0 on these pathways).
- *   Troll fee  = TollTaken(payer, callFee, toll, toMoat, toRoyalT): toll = callFee × 1.1618…; callFee = (raise's gas +
- *                42,000) × gas price; toMoat = callFee + 61.8 % of the surcharge (pays the return hop); toRoyalT = the rest.
+ *   Troll fee  = TollTaken(payer, callFee, toll, toMoat, tfee): toll = callFee × 1.1618…; callFee = (raise's gas +
+ *                42,000) × gas price; toMoat = callFee + 61.8 % of the surcharge (pays the return hop); tfee = the rest.
  *   Return hop = AckFunded(id, fee) in the destination's delivery transaction: the moat pays the confirmation message.
  * Units: receipts' gas price and value are wire units (wei on Base, weibars on Hedera); amounts inside the EVM (the fee
  * events, TollTaken, AckFunded) are wei on Base and tinybars on Hedera, so they are multiplied by `evmToWire` (1 or 1e10).
@@ -35,7 +35,7 @@ export function costOf(receipt, tx, evmToWire = 1n) {
     const t = l.topics?.[0];
     if (t === TOPIC.ExecutorFeePaid) out.lzFee += word(l.data, 1) * evmToWire;
     else if (t === TOPIC.DVNFeePaid) { const off = Number(word(l.data, 2) / 32n), n = Number(word(l.data, off)); for (let k = 1; k <= n; k++) out.lzFee += word(l.data, off + k) * evmToWire; }
-    else if (t === TOPIC.TollTaken) out.toll = { callFee: word(l.data, 0) * evmToWire, toll: word(l.data, 1) * evmToWire, toMoat: word(l.data, 2) * evmToWire, toRoyalT: word(l.data, 3) * evmToWire };
+    else if (t === TOPIC.TollTaken) out.toll = { callFee: word(l.data, 0) * evmToWire, toll: word(l.data, 1) * evmToWire, toMoat: word(l.data, 2) * evmToWire, tfee: word(l.data, 3) * evmToWire };
     else if (t === TOPIC.AckFunded) out.ackFee = word(l.data, 0) * evmToWire;
   }
   // a raise: the sender's value = LayerZero fee + toll + refund; the refund comes straight back in the same transaction

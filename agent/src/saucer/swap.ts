@@ -1,7 +1,7 @@
-// swap.ts: hPAI -> HBAR on SaucerSwap V2: build the call, inspect it, and the swap policy (new work, 2026-12-03).
+// swap.ts: hbarPAI -> HBAR on SaucerSwap V2: build the call, inspect it, and the swap policy (new work, 2026-12-03).
 //
 // Shape (docs.saucerswap.finance/developers/v2/swap/swap-tokens-for-hbar.md):
-//   router.multicall([ exactInput({path: hPAI‖fee‖WHBAR, recipient: ROUTER, deadline, amountIn, amountOutMinimum}),
+//   router.multicall([ exactInput({path: hbarPAI‖fee‖WHBAR, recipient: ROUTER, deadline, amountIn, amountOutMinimum}),
 //                      unwrapWHBAR(amountOutMinimum, agent) ])
 // The router must be the exactInput recipient so unwrapWHBAR can turn the WHBAR into HBAR for the agent.
 // signerd builds this, then inspectSwapCall() decodes the bytes it is about to sign and refuses anything else.
@@ -11,10 +11,10 @@ import { decodeExactInput, decodeMulticall, decodePath, decodeUnwrap, encodeCall
 
 export type SwapPolicyConfig = {
     router: string; // EVM address of the SwapRouter
-    tokenIn: string; // EVM address of hPAI's HTS token
+    tokenIn: string; // EVM address of hbarPAI's HTS token
     tokenOut: string; // EVM address of the WHBAR token (paths use the token, not the wrapper contract)
     fee: number; // pool fee tier
-    maxInPerSwap: bigint; // hPAI smallest units (6 dp)
+    maxInPerSwap: bigint; // hbarPAI smallest units (6 dp)
     maxInPerDay: bigint; // rolling 24 h
     maxSlippageBps: number; // floor = signerd's own quote less this
     maxDeadlineSec: number;

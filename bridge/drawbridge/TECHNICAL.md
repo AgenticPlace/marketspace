@@ -9,6 +9,13 @@ The PAI bridge between **Base** and **Hedera** (and 0G): contracts, messages, st
 
 ---
 
+> **Redeployed 2026-12-05 (second deployment).** The addresses in this document are the second deployment's: [deployments/README.md](deployments/README.md).
+> - **Names:** the contracts are `Drawbridge`, `PAI` (symbol `basePAI`) and `hbarPAI` (they were `DrawbridgeV2`, `PAIm`, `HPAI`).
+> - **Tfee:** the troll fee is the toll's surcharge. 61.8% of it goes to the moat and 38.2% to the **Treasury**, which only the OVERLORD (bankon.eth) redeems from. The first deployment paid that share to RoyalT, which is an iNFT extension and is no longer in the bridge (`contracts/royalt/`).
+> - **Comments** in every contract were rewritten to say what the code does; the logic of the bridge, the well and the tokens is unchanged, and the 81 tests pass.
+> - **Owner:** agent-8004 on both chains for now (guardian bankon.eth). The governed-account handoff in §13 and the measured crossings in §14 to §16 were made on the first deployment (`deployments/README-v1.md`); the handoff has to be repeated for this one.
+> - **Delivery gas to Hedera** is 1,500,000: a first transfer of hbarPAI to an account that never held it costs about 720,000 gas by itself.
+
 ## 1. What it is
 
 A **burn-and-mint** bridge for one asset, **PAI**, carried over **LayerZero V2**. PAI is a USDC-backed credit: on Base, the CreditWell mints 1 PAI per 1 USDC deposited and redeems 1:1. A crossing **burns** PAI on the source and **mints** the same amount on the destination, then the destination **confirms** back so the source closes the crossing completely. No pool, no wrapped IOU, no admin mint: supply on every chain is created only by the CreditWell (against USDC) or by a verified crossing (against a burn).
@@ -17,26 +24,26 @@ A **burn-and-mint** bridge for one asset, **PAI**, carried over **LayerZero V2**
 
 | Chain | eid | PAI form | Decimals | Backing |
 |---|---|---|---|---|
-| Base Sepolia (84532) | 40245 | **basePAI** (ERC-20, on-chain symbol `PAI`; Solidity contract `PAIm`) | 18 | the CreditWell holds the USDC |
-| Hedera testnet (296) | 40285 | **hbarPAI** (an HTS token behind `HPAI`; on-chain symbol `hPAI`) | 6 | only by crossing |
+| Base Sepolia (84532) | 40245 | **basePAI** (ERC-20, on-chain symbol `PAI`; Solidity contract `PAI`) | 18 | the CreditWell holds the USDC |
+| Hedera testnet (296) | 40285 | **hbarPAI** (an HTS token behind `hbarPAI`; on-chain symbol `hbarPAI`) | 6 | only by crossing |
 | 0G Galileo (16602) | 40428 | **gPAI** (the same ERC-20 contract as basePAI) | 18 | only by crossing |
 
-**Invariant (value conservation):** USDC in the CreditWell = PAI on Base + hbarPAI on Hedera (×1e12) + gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in `test/DrawbridgeV2.hardening.t.sol` (`testFuzz_limits_conserveValue`) and `test/HPAI.t.sol` (`test_baseToHederaAndBack_staysFullyBacked` and its fuzz).
+**Invariant (value conservation):** USDC in the CreditWell = PAI on Base + hbarPAI on Hedera (×1e12) + gPAI + PAI in flight. The price holds because every unit anywhere redeems, through a crossing back to Base, for 1 USDC. Fuzzed in `test/Drawbridge.hardening.t.sol` (`testFuzz_limits_conserveValue`) and `test/hbarPAI.t.sol` (`test_baseToHederaAndBack_staysFullyBacked` and its fuzz).
 
-**Dust rule:** every amount is a whole multiple of 1e12 PAI units (6 decimals), because hbarPAI is an int64 HTS amount at 6 dp (`raise` reverts `DB/dust`; `HPAI._units` reverts `Dust`).
+**Dust rule:** every amount is a whole multiple of 1e12 PAI units (6 decimals), because hbarPAI is an int64 HTS amount at 6 dp (`raise` reverts `DB/dust`; `hbarPAI._units` reverts `Dust`).
 
 ## 2. Contracts
 
 | Contract | File | Role | Admin |
 |---|---|---|---|
-| `DrawbridgeV2` | `src/drawbridge.sol` | the OApp: raise, receive, confirm, bounce, reclaim; lanes, limits, enforced options, gate views | owner (governed account), guardian (brake only) |
+| `Drawbridge` | `src/drawbridge.sol` | the OApp: raise, receive, confirm, bounce, reclaim; lanes, limits, enforced options, gate views | owner (governed account), guardian (brake only) |
 | `Troll` | `src/troll.sol` | the tollkeeper: takes the golden toll, keeps the **moat**, pays return messages | none (only the Drawbridge may call it) |
-| `RoyalT` | `src/royalt.sol` | receives the royal share of each toll | — |
-| `PAIm` (the contract behind basePAI and gPAI) | `src/pai_multichain.sol` | basePAI / gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge | none |
+| `Treasury` | `src/treasury.sol` | holds 38.2% of each Tfee and swapPAI's φ fee; only the OVERLORD redeems, and can pass that right on in two steps (`offerOverlord`, `acceptOverlord`) | — |
+| `PAI` (the contract behind basePAI and gPAI) | `src/pai.sol` | basePAI / gPAI (solmate ERC-20, EIP-2612 permit); mint/burn only by its gate (CreditWell) and the Drawbridge | none |
 | `CreditWell` | `src/credit_well.sol` | USDC ⇄ PAI 1:1 on Base; refuses on chains without USDC | none |
-| `HPAI` | `src/hpai_hedera.sol` | hbarPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge | none |
+| `hbarPAI` | `src/hbar_pai.sol` | hbarPAI adapter: treasury and supply/wipe key of the HTS token; mint/burn only by the Drawbridge | none |
 
-**Addresses (testnet, Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):** Drawbridge `0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39`, CreditWell `0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d`, PAIm/HPAI `0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3`, Troll `0x469c763A709082c775f0505F750b1A7591DC0d75`, RoyalT `0x177Eff95C7c17AD1DBd25AFcEDB03C9F9612a1E8`. The same address on every chain: the peer of a lane is always the Drawbridge's own address. **Deployed 2026-12-04 on Base Sepolia and Hedera testnet**, source verified (exact match), every transaction in [deployments/](deployments/README.md) (§12).
+**Addresses (testnet, Create3d; deployer agent-8004, salts in SALT_REGISTRY.md):** Drawbridge `0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa`, CreditWell `0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979`, PAI/hbarPAI `0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE`, Troll `0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0`, RoyalT `0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3`. The same address on every chain: the peer of a lane is always the Drawbridge's own address. **Deployed 2026-12-04 on Base Sepolia and Hedera testnet**, source verified (exact match), every transaction in [deployments/](deployments/README.md) (§12).
 
 **LayerZero endpoints:** Base Sepolia `0x6EDCE65403992e310A62460808c4b910D972f10f`, Hedera testnet `0xbD672D1562Dd32C23B563C989d8140122483631d`. Verifier defaults read on chain (FINDINGS 27): one required DVN (LayerZero Labs) each way; Hedera testnet lists only one DVN.
 
@@ -73,7 +80,7 @@ Payloads (`abi.encode`, first field the kind):
 ## 4. Fees, the toll and the moat
 
 - **LayerZero fee:** quoted by the endpoint for the exact payload and options; paid in `msg.value`. On Hedera the quote and `msg.value` are **tinybars**, while JSON-RPC values and `eth_gasPrice` are **weibars** (×1e10). Clients convert (FINDINGS 20).
-- **Golden toll (`Troll.collect`):** `toll = callFee × 1.161803398874989485`, where `callFee = (raise's gas + 42,000) × tx.gasprice`. Of the surcharge, 1/φ (61.8%) plus the raw callFee go to the **moat**; the rest (38.2%) to RoyalT. Overpayment is refunded in the same transaction.
+- **Golden toll (`Troll.collect`):** `toll = callFee × 1.161803398874989485`, where `callFee = (raise's gas + 42,000) × tx.gasprice`. Of the surcharge, 1/φ (61.8%) plus the raw callFee go to the **moat**; the rest (38.2%) goes to the **Treasury** (`src/treasury.sol`). The surcharge is the **Tfee**, the troll fee.2%) to RoyalT. Overpayment is refunded in the same transaction.
 - **The moat (`Troll.moat`):** a native-token reserve whose **only outflow** is `fundAck`, which pays the LayerZero fee of a CONFIRM or BOUNCE. It can't be withdrawn by anyone. It fills from tolls and donations (an EVM call with value; on Hedera a native HBAR transfer would skip `receive()`, FINDINGS 21).
 - **Gas:** `raise` 623k–725k on mocks (410k on the Base fork with real LayerZero); destination executor gas enforced at 1,000,000 (Hedera, until measured) / 700,000 (Base, 0G); return messages `ACK_GAS` 150,000. Clients estimate at the **live gas price** (+30% +50,000): an estimate at price 0 skips the toll and runs out of gas in `Troll.collect` (FINDINGS 25).
 
@@ -98,7 +105,7 @@ The full state for a crossing A → B is `A.gate(B).down && B.ackCapacity(A) > 0
 
 **At deploy the moat is empty**, so a fresh bridge is UP (`UP:MOAT_DRY`) until seeded. The deploy script seeds it (`moatSeed` per chain in `config/*.json`: 0.005 ETH on Base, 20 HBAR on Hedera).
 
-**Proven (`test/DrawbridgeV2.hardening.t.sol`):**
+**Proven (`test/Drawbridge.hardening.t.sol`):**
 - `test_gate_readsEveryReasonTheBridgeIsUp`: NO_LANE, NO_LIMIT (default-deny), DOWN, WINDOW_FULL after a full window, DOWN again as it refills, FROZEN.
 - `test_moat_dryFarSide_crossingWaits_valueSafe_thenCompletesWhenRefilled`: with B's moat at 0, B reports `UP:MOAT_DRY`; a raise that ignores it burns on A, B's delivery reverts and mints nothing, value is conserved (in flight); a donation refills B, the gate goes DOWN, delivery and the CONFIRM complete, the crossing closes.
 
@@ -123,10 +130,10 @@ The full state for a crossing A → B is `A.gate(B).down && B.ackCapacity(A) > 0
 
 ## 7. Hedera specifics (FINDINGS 16–23)
 
-- hbarPAI is an HTS token with **6 decimals**; `HPAI` holds the supply and wipe keys; `burn` wipes from `msg.sender` of `raise` only, so no approval is needed on Hedera.
+- hbarPAI is an HTS token with **6 decimals**; `hbarPAI` holds the supply and wipe keys; `burn` wipes from `msg.sender` of `raise` only, so no approval is needed on Hedera.
 - A recipient must have hbarPAI **associated** or a free auto-association slot; otherwise the mint fails and the crossing **bounces** back (no stuck message).
 - Units: tinybars inside the EVM, weibars on JSON-RPC (×1e10). Gas limit 15M per transaction.
-- `HPAI.init()` creates the token, payable in HBAR; anyone may call it once. **10 HBAR was too little** on testnet (HTS rc 9 `INSUFFICIENT_TX_FEE`; the fee is about $1 = 20.4 HBAR at the testnet rate): 35 HBAR worked, 10.68 HBAR stayed in the adapter for auto-renewal (FINDINGS 30). Foundry can't simulate the HTS system contract, so the deploy runs in two stages (`HTS_INIT_SEPARATE=1`, then `init()` with cast, then the script again).
+- `hbarPAI.init()` creates the token, payable in HBAR; anyone may call it once. **10 HBAR was too little** on testnet (HTS rc 9 `INSUFFICIENT_TX_FEE`; the fee is about $1 = 20.4 HBAR at the testnet rate): 35 HBAR worked, 10.68 HBAR stayed in the adapter for auto-renewal (FINDINGS 30). Foundry can't simulate the HTS system contract, so the deploy runs in two stages (`HTS_INIT_SEPARATE=1`, then `init()` with cast, then the script again).
 - Fund the moat only with an EVM call (FINDINGS 21).
 
 ## 8. The client page: `www/drawbridge/`
@@ -151,10 +158,10 @@ The same colours are applied to token names in the text of every page (the landi
 
 **Redeem as ETH, pay with ETH (swapPAI).** `src/swap_pai.sol` stands beside the CreditWell and does not change it. `redeemAs` takes the caller's PAI, redeems it at the well for USDC at 1:1, swaps the USDC along a Uniswap v3 path (SwapRouter02 `exactInput`) and sends the result on, unwrapped to ETH if asked. `payWith` swaps a coin (or ETH) into USDC and deposits all of it for PAI. The caller gives the path, the least they accept and a deadline; the market sets the price, so there is no oracle; the caller pays the pool fee and price impact.
 - **The φ fee.** Both calls are payable. At the end the contract measures the gas used, as `drawbridge.sol` does (`(g0 − gasleft() + 42,000) × tx.gasprice`), takes φ/10 of that (`PHI_FEE_WAD = 161803398874989485`, the Troll's surcharge rate) from the coin sent, sends all of it to the Treasury and returns the rest. Too little sent reverts with `SWAP/fee`. The fee is on gas, not on PAI, so the 1:1 holds.
-- **The Treasury** (`src/treasury.sol`, operator 2026-12-05: "only OVERLORD can redeem from treasury"). Anyone may pay in (`received` counts it). Only the OVERLORD, bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`, fixed at deployment, may call `redeem(to, amount)` or `redeemToken(token, to, amount)`; there is no setter and no transfer of that right. It replaces RoyalT for this fee because RoyalT pays out to a fixed `CROWN` (still the `0x…dEaD` placeholder) whenever anyone calls `render()`. The bridge's own toll still goes to the deployed RoyalT, which cannot be changed; for a new deployment `CROWN` can be this Treasury. A sender that forwards only 2,300 gas (`transfer`) cannot pay in, because paying in is counted. Address (Create3d, agent-8004, salt `agenticplace/drawbridge/treasury/v1`): `0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5`. Tests: `test/Treasury.t.sol`, 7.
+- **The Treasury** (`src/treasury.sol`, operator 2026-12-05: "only OVERLORD can redeem from treasury"). Anyone may pay in (`received` counts it). Only the OVERLORD, bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`, fixed at deployment, may call `redeem(to, amount)` or `redeemToken(token, to, amount)`; there is no setter and no transfer of that right. It replaces RoyalT for this fee because RoyalT pays out to a fixed `CROWN` (still the `0x…dEaD` placeholder) whenever anyone calls `render()`. The bridge's own toll still goes to the deployed RoyalT, which cannot be changed; for a new deployment `CROWN` can be this Treasury. A sender that forwards only 2,300 gas (`transfer`) cannot pay in, because paying in is counted. Address (Create3d, agent-8004, salt `agenticplace/drawbridge/treasury/v1`): `0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3`. Tests: `test/Treasury.t.sol`, 7. Since the 2026-12-05 redeployment the Treasury also receives 38.2% of every Tfee from the Troll, exists on Hedera at the same address, and its redeem right can be passed on: the OVERLORD calls `offerOverlord(next)` (changeable or withdrawable until taken), and `next` itself calls `acceptOverlord()`. No one else can start, redirect or complete it, and the right cannot be given up (`test/Treasury.t.sol`, 11 tests including a fuzz).
 - **Safety.** No owner, no setter; a reentrancy lock; plain ETH is refused unless it comes from unwrapping.
-- **The page** (*Your balances and recent crossings*) quotes all four fee tiers through QuoterV2, uses the best, sets the least at 99.5% of the quote, and sends twice the expected φ fee (the rest comes back). It offers the option only when code is at the contract's address (Create3d, agent-8004, salt `agenticplace/drawbridge/swappai/v1`: `0x38885F729880F5485B9325B4d5eb05e7Fe326fB3`); it is there now.
-- **Live on Base Sepolia since 2026-12-05** (operator's OK "deploy"): Treasury `0xe0b30fFE1E1B08E0Fed63A7606a586d1a8C161C5` ([deploy](https://base-sepolia.blockscout.com/tx/0x981d7baea8d865792b14d374cf8ad659318cff2de5b39c84ced8ad1c431dbea2)), swapPAI `0x38885F729880F5485B9325B4d5eb05e7Fe326fB3` ([deploy](https://base-sepolia.blockscout.com/tx/0xacb2512cbefa6c28960980d8082fc33fe3446e93ae90c1651ac4eeb4b1306cb1)), both through Create3d from agent-8004, source matched on Sourcify. Live test: [redeem 1 basePAI as ETH](https://base-sepolia.blockscout.com/tx/0xcf3581d3e9402887ba486ace45d236e0edd74fe6b660b1f41e1c89b54347a091) (1 USDC left the well, 277,479,464,406,809 wei arrived, exactly the quote; φ fee 254,730,310,736 wei to the Treasury) and [pay 0.0005 ETH](https://base-sepolia.blockscout.com/tx/0x948ef75fc56b009b94ba0693c59a8ba9321b489accb7bc3dfecbd8b84bc35c29) (2.008252 USDC bought and deposited, 2.008252 basePAI minted). After each the well's USDC equalled the PAI supply and swapPAI held nothing (`test/logs/2026-12-05/swap-pai-live.log`). Tests before that: `test/swapPAI.fork.t.sol`, 13 against the live Base Sepolia contracts on a fork, including that the well's USDC equals the PAI supply and the contract holds nothing after every call, that the fee lands in the Treasury and is counted there, and that the payer cannot take it back while the OVERLORD can; the page run is in `test/logs/2026-12-05/swap-pai.log`.
+- **The page** (*Your balances and recent crossings*) quotes all four fee tiers through QuoterV2, uses the best, sets the least at 99.5% of the quote, and sends twice the expected φ fee (the rest comes back). It offers the option only when code is at the contract's address (Create3d, agent-8004, salt `agenticplace/drawbridge/swappai/v1`: `0x88695F29e3A56F38411C27b1a9b03eC9C6854797`); it is there now.
+- **Live on Base Sepolia since 2026-12-05** (operator's OK "deploy"): Treasury `0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3` ([deploy](https://base-sepolia.blockscout.com/tx/0x981d7baea8d865792b14d374cf8ad659318cff2de5b39c84ced8ad1c431dbea2)), swapPAI `0x88695F29e3A56F38411C27b1a9b03eC9C6854797` ([deploy](https://base-sepolia.blockscout.com/tx/0xacb2512cbefa6c28960980d8082fc33fe3446e93ae90c1651ac4eeb4b1306cb1)), both through Create3d from agent-8004, source matched on Sourcify. Live test: [redeem 1 basePAI as ETH](https://base-sepolia.blockscout.com/tx/0xcf3581d3e9402887ba486ace45d236e0edd74fe6b660b1f41e1c89b54347a091) (1 USDC left the well, 277,479,464,406,809 wei arrived, exactly the quote; φ fee 254,730,310,736 wei to the Treasury) and [pay 0.0005 ETH](https://base-sepolia.blockscout.com/tx/0x948ef75fc56b009b94ba0693c59a8ba9321b489accb7bc3dfecbd8b84bc35c29) (2.008252 USDC bought and deposited, 2.008252 basePAI minted). After each the well's USDC equalled the PAI supply and swapPAI held nothing (`test/logs/2026-12-05/swap-pai-live.log`). Tests before that: `test/swapPAI.fork.t.sol`, 13 against the live Base Sepolia contracts on a fork, including that the well's USDC equals the PAI supply and the contract holds nothing after every call, that the fee lands in the Treasury and is counted there, and that the payer cannot take it back while the OVERLORD can; the page run is in `test/logs/2026-12-05/swap-pai.log`.
 - **Uniswap v3 on Base Sepolia**, read on chain 2026-12-05: SwapRouter02 `0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4`, QuoterV2 `0xC5290058841028F1614F3A6F0F5816cAd0df5E27`, factory `0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24`; the USDC/WETH pools hold little, so prices there are not real-world prices.
 - **Other PAI versions.** hbarPAI and gPAI reach the same exit by crossing to Base first; ethPAI would have its own swapPAI beside its well. While testing, a display fault was fixed: the redeem form in that panel was printed as `[object …]`.
 - **Dollar value on Hedera.** The cost list shows the total in dollars on Hedera, from the exchange-rate system contract at `0x168` (the rate the network prices fees with; Hedera says it is not a live price oracle, and the page says it is a guide).
@@ -191,7 +198,7 @@ A keyless page (viem 2.58.8 pinned on esm.sh; the wallet signs; sign-in via logi
 
 | Action | Base | Hedera |
 |---|---|---|
-| Balances | USDC, PAI, ETH | hbarPAI (via `HPAI.balanceAsPAI`), HBAR |
+| Balances | USDC, PAI, ETH | hbarPAI (via `hbarPAI.balanceAsPAI`), HBAR |
 | Drawbridge state | per lane: DOWN/UP with reason, return fares here and there | same |
 | Cross | approve (only if needed) → deposit (only the missing PAI) → raise; LZ fee quoted, toll budget refunded | raise only; fee in HBAR (quote ×1e10) |
 | Send (same chain) | PAI or USDC `transfer` | hbarPAI `transfer` through the HTS token's ERC-20 facade |
@@ -236,7 +243,7 @@ BRIDGE_OWNER=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 BRIDGE_OWNER_IS_EOA=1 BR
   … same, --rpc-url https://testnet.hashio.io/api
 ```
 
-What it does, in order: refuses a chain not in the config, an endpoint whose `eid()` differs, a non-canonical Create3d; deploys RoyalT, Troll, PAIm or HPAI (+ `init()` on Hedera), CreditWell (Base), Drawbridge at the predicted addresses; checks every wiring; proposes a lane to every other configured chain with **limits** and **enforced gas**; **seeds the moat**; sets the **guardian**; hands **ownership + delegate** to `BRIDGE_OWNER`. A re-run after the handover only verifies. Then `activateLane` on each side (anyone, after the delay). Mainnet needs `ALLOW_MAINNET=1`, a pinned `RoyalT.CROWN`, and the operator's OK.
+What it does, in order: refuses a chain not in the config, an endpoint whose `eid()` differs, a non-canonical Create3d; deploys the Treasury, Troll, PAI or hbarPAI (+ `init()` on Hedera), CreditWell (Base), Drawbridge at the predicted addresses; checks every wiring; proposes a lane to every other configured chain with **limits** and **enforced gas**; **seeds the moat**; sets the **guardian**; hands **ownership + delegate** to `BRIDGE_OWNER`. A re-run after the handover only verifies. Then `activateLane` on each side (anyone, after the delay). Mainnet needs `ALLOW_MAINNET=1`, a pinned `RoyalT.CROWN`, and the operator's OK.
 
 Still to do before live crossings: pin the verifier (ULN) config explicitly per pathway; measure Hedera destination gas on the first crossing and set `transitGas` to measured ×1.25.
 
@@ -244,12 +251,12 @@ Still to do before live crossings: pin the verifier (ULN) config explicitly per 
 
 | Suite (`bridge/drawbridge/test/`) | Tests | Covers |
 |---|---|---|
-| `DrawbridgeV2.hardening.t.sol` | 10 | limits both ways, inbound bounce, guardian, delayed loosening, enforced gas, value-conservation fuzz, **gate reasons, dry far moat** |
-| `DrawbridgeV2.hostile.t.sol` | 17 | hostile scenarios H1–H14 (replay, stale, double mint, fee units…) |
-| `DrawbridgeV2.lanes.t.sol` | 9 | lane registry: propose, delay, activate, freeze, no peer changes |
-| `DrawbridgeV2.lz.t.sol` | 6 | end to end on LayerZero's mock endpoints |
-| `DrawbridgeV2.closure.t.sol` | 2 | invariants: every crossing closes completely |
-| `HPAI.t.sol` | 11 | hbarPAI on a simulated HTS; Base → Hedera → Base stays fully backed (+ fuzz) |
+| `Drawbridge.hardening.t.sol` | 10 | limits both ways, inbound bounce, guardian, delayed loosening, enforced gas, value-conservation fuzz, **gate reasons, dry far moat** |
+| `Drawbridge.hostile.t.sol` | 17 | hostile scenarios H1–H14 (replay, stale, double mint, fee units…) |
+| `Drawbridge.lanes.t.sol` | 9 | lane registry: propose, delay, activate, freeze, no peer changes |
+| `Drawbridge.lz.t.sol` | 6 | end to end on LayerZero's mock endpoints |
+| `Drawbridge.closure.t.sol` | 2 | invariants: every crossing closes completely |
+| `hbarPAI.t.sol` | 11 | hbarPAI on a simulated HTS; Base → Hedera → Base stays fully backed (+ fuzz) |
 | `CreditWell.t.sol` | 8 | USDC ⇄ PAI 1:1, dust |
 | `Troll.t.sol` | 4 | toll split, refund, moat-only outflow |
 
@@ -269,7 +276,7 @@ Every deployed contract, from its blockchain address to its source file and line
 | Guardian | bankon.eth | bankon.eth |
 | Moat seed | 0.005 ETH (43 return fares) | 20 HBAR (9 return fares) |
 | Lane | 40285 active; 40428 (0G) proposed only | 40245 active; 40428 proposed only |
-| PAI form | basePAI `0x6198…25a3` (symbol `PAI`; contract `PAIm`) | hbarPAI = HTS `0.0.11725983` behind `HPAI` (symbol `hPAI`) |
+| PAI form | basePAI `0x6198…25a3` (symbol `basePAI`; contract `PAI`) | hbarPAI = HTS `0.0.11740529` behind `hbarPAI` (symbol `hbarPAI`) |
 
 **First live crossings (agent-8004, 1 USDC round trip):**
 
@@ -302,9 +309,9 @@ Then 1 basePAI redeemed for 1 USDC. Afterwards CreditWell USDC 0 = basePAI 0 + h
 |---|---|---|---|
 | 1 | agent-8004 | `BasicFactory.cloneBloxDeterministic(owner agent-8004, broadcaster K, recovery bankon.eth, 86400, 0, 0)`: the factory requires minter = first owner | ✅ **2026-12-04**, tx [`0xfe0e…9dad`](https://base-sepolia.blockscout.com/tx/0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad), 16,156,001 gas (Base caps a tx at 16,777,216). `isClone` true; owner agent-8004, recovery bankon.eth, broadcaster K, timelock 86400. Log `test/logs/2026-12-04/bloxchain-base-mint.log` |
 | 2 | agent-8004 | send relayer K (`0xB10c…3F80`) gas on Base Sepolia (it submits the signed meta-transactions; it can authorise nothing) | ✅ **2026-12-04**, 0.01 ETH, tx [`0x9066…464c`](https://base-sepolia.blockscout.com/tx/0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c) |
-| 3 | agent-8004 signs, K submits | **guard batch**: register the Drawbridge owner functions and whitelist the Drawbridge for each: `proposeLane` `0x5480582f`, `setLimits` `0x00e09891`, `lowerLimits` `0x2d86127d`, `setGuardian` `0x8a0dac4a`, `freezeLane` `0x9668da72`, `setEnforcedOptions` `0xb98bd070`, `transferOwnership` `0xf2fde38b` | ✅ **2026-12-04**, in 3 meta-transactions (Base caps a transaction at 16.78M gas; each used 1.2M–3.6M): [`0xb01b…34d9`](https://base-sepolia.blockscout.com/tx/0xb01bdcdd65651a9109269760ab027bfbd0baaff05dca38e3d191e3c6c4d734d9), [`0x74e8…4fc8`](https://base-sepolia.blockscout.com/tx/0x74e85fb398f18a3129f1cb0109ec8579ccdaa6cf9c1025ea8933750d604e4fc8), [`0x0ed7…c664`](https://base-sepolia.blockscout.com/tx/0x0ed700c41af2fdecb19321b09ccb0e18b5ae275fd2d9efe3a61b77207435c664); inner records COMPLETED; each selector's whitelist = [DrawbridgeV2] |
+| 3 | agent-8004 signs, K submits | **guard batch**: register the Drawbridge owner functions and whitelist the Drawbridge for each: `proposeLane` `0x5480582f`, `setLimits` `0x00e09891`, `lowerLimits` `0x2d86127d`, `setGuardian` `0x8a0dac4a`, `freezeLane` `0x9668da72`, `setEnforcedOptions` `0xb98bd070`, `transferOwnership` `0xf2fde38b` | ✅ **2026-12-04**, in 3 meta-transactions (Base caps a transaction at 16.78M gas; each used 1.2M–3.6M): [`0xb01b…34d9`](https://base-sepolia.blockscout.com/tx/0xb01bdcdd65651a9109269760ab027bfbd0baaff05dca38e3d191e3c6c4d734d9), [`0x74e8…4fc8`](https://base-sepolia.blockscout.com/tx/0x74e85fb398f18a3129f1cb0109ec8579ccdaa6cf9c1025ea8933750d604e4fc8), [`0x0ed7…c664`](https://base-sepolia.blockscout.com/tx/0x0ed700c41af2fdecb19321b09ccb0e18b5ae275fd2d9efe3a61b77207435c664); inner records COMPLETED; each selector's whitelist = [Drawbridge] |
 | 4 | agent-8004 signs, K submits | **role batch**: AGENT_ROLE (agent-8004) may *request* those calls (time-delay request); OWNER may approve and cancel; K may execute the approved meta-transactions | ✅ **2026-12-04**, in 5 meta-transactions: [`0x6759…98e2`](https://base-sepolia.blockscout.com/tx/0x675947696b1f7e4938bea2197f0eac8f701a14e85b4a0818389dfed945aa98e2), [`0xbed9…5c3e`](https://base-sepolia.blockscout.com/tx/0xbed920cfa53dec71ce0edb786fab01b4e5d9ccf3f3bb1379a628d6f681585c3e), [`0x69b4…c37a`](https://base-sepolia.blockscout.com/tx/0x69b48afa8825ec421a973545272fa82d563092d0b3db77a8ac7d6c881b87c37a), [`0x6274…14b2`](https://base-sepolia.blockscout.com/tx/0x6274559fa9eea7ddbac7b4bf4fdd0dcfc20cd4d26a4a13bb4eb6df3e960914b2), [`0x6830…c350`](https://base-sepolia.blockscout.com/tx/0x68304019caefb0f880cab7d3496e8796a3c6bf72b1ae218a616c6c97547ec350); `hasRole(AGENT_ROLE, agent-8004)` = true |
-| 5 | agent-8004 | `DrawbridgeV2.transferOwnership(0x2B18…cBa2)`: one step (OpenZeppelin `Ownable`), and it moves the LayerZero delegate too | ✅ **2026-12-04**, tx [`0xd497…18c1`](https://base-sepolia.blockscout.com/tx/0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1): `owner()` = the account; `EndpointV2.delegates(bridge)` = the account |
+| 5 | agent-8004 | `Drawbridge.transferOwnership(0x2B18…cBa2)`: one step (OpenZeppelin `Ownable`), and it moves the LayerZero delegate too | ✅ **2026-12-04**, tx [`0xd497…18c1`](https://base-sepolia.blockscout.com/tx/0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1): `owner()` = the account; `EndpointV2.delegates(bridge)` = the account |
 | 6 | **bankon.eth** | `account.transferOwnershipRequest()` (data `0x538cdba8`), from any wallet on Base Sepolia (`www/hitl.html` is Sepolia-only for now) | request recorded |
 | 7 | agent-8004 signs, K submits | `transferOwnershipApprovalWithMetaTx`, at once (closes the window in which the agent could cancel) | the account's `owner()` = bankon.eth; agent-8004 keeps only AGENT_ROLE |
 
@@ -341,7 +348,7 @@ A crossing is three hops. The sender pays on the source chain; everything after 
 
 **The sender's total = gas (every source step; + the L1 data fee on Base) + LayerZero fee + Troll fee.**
 
-- **Troll fee** (troll.sol:43): `toll = callFee × 1.1618…`, with `callFee = (raise's gas + 42,000) × gas price` (drawbridge.sol `raise`). `callFee` plus 61.8 % of the surcharge goes to the source's moat; the other 38.2 % to RoyalT. Emitted as `TollTaken(payer, callFee, toll, toMoat, toRoyalT)`.
+- **Troll fee** (troll.sol:43): `toll = callFee × 1.1618…`, with `callFee = (raise's gas + 42,000) × gas price` (drawbridge.sol `raise`). `callFee` plus 61.8 % of the surcharge goes to the source's moat; the other 38.2 % goes to the Treasury (the surcharge is the Tfee).2 % to RoyalT. Emitted as `TollTaken(payer, callFee, toll, toMoat, toRoyalT)`.
 - **LayerZero fee:** `ExecutorFeePaid` + Σ `DVNFeePaid` in the raise; on both live crossings this equals exactly the value the bridge forwarded to the endpoint.
 - **Refund:** the raise is sent with a padded budget (`value`), and `value − LayerZero − toll` comes back in the same transaction.
 
@@ -356,7 +363,7 @@ A crossing is three hops. The sender pays on the source chain; everything after 
 |---|---|---|
 | Source gas | 696,046 over 4 tx (approve 55,437 · deposit 121,425 · a reverted raise 50,000 · raise 469,184) = 0.0000041765 ETH | raise 468,441 × 173 tinybar = 0.81040 HBAR |
 | LayerZero fee | 0.00019544 ETH | 2.2392 HBAR |
-| Troll fee | 0.0000030220 ETH (moat 0.0000028613, RoyalT 0.00000016076) | 0.85056 HBAR (moat 0.80531, RoyalT 0.045246) |
+| Troll fee | 0.0000030220 ETH (moat 0.0000028613, then RoyalT, now the Treasury, 0.00000016076) | 0.85056 HBAR (moat 0.80531, then RoyalT, now the Treasury, 0.045246) |
 | **Sender's total** | **0.00020264 ETH** | **3.9001 HBAR** |
 | Hop 1 delivery | 1,099,793 gas on Hedera (1.9026 HBAR, executor) | 372,276 gas on Base (0.0000026805 ETH, executor) |
 | Return fee from the destination moat | 2.1460 HBAR | 0.00011374 ETH |
@@ -405,12 +412,12 @@ Two more crossings of 2 PAI each, after the Hedera moat was topped up with 100 H
 - **Owner changes are now governed.** Since step 5 the Base Drawbridge's owner is the governed account, so a gas.station recommendation (`setEnforcedOptions`) is requested by agent-8004, waits 24 h, and is approved by the account's owner (§13).
 
 ## 15. How LayerZero is used, and what it costs (evidence from testnet)
-**What LayerZero does here.** The Drawbridge is a LayerZero V2 **OApp** (`DrawbridgeV2` inherits `OApp` + `OAppOptionsType3`). LayerZero carries messages only; it never holds PAI and never decides whether to mint. The bridge burns on the source, and the destination mints only on a message that LayerZero's verifier has signed for, from the registered peer.
+**What LayerZero does here.** The Drawbridge is a LayerZero V2 **OApp** (`Drawbridge` inherits `OApp` + `OAppOptionsType3`). LayerZero carries messages only; it never holds PAI and never decides whether to mint. The bridge burns on the source, and the destination mints only on a message that LayerZero's verifier has signed for, from the registered peer.
 
 | Piece | What it is on these lanes | Where |
 |---|---|---|
 | **EndpointV2** | Base Sepolia `0x6EDCE654…f10f` (eid 40245), Hedera testnet `0xbD672D15…631d` (eid 40285), read with `eid()` | §2; `_lzSend`, `_lzReceive` |
-| **Peers** | each chain's DrawbridgeV2 is the other's only peer, set through a time-locked lane proposal (`proposeLane` → `LaneActivated`) | §6 |
+| **Peers** | each chain's Drawbridge is the other's only peer, set through a time-locked lane proposal (`proposeLane` → `LaneActivated`) | §6 |
 | **Send library** (ULN302) | Base `0xC1868e05…35C9`, Hedera `0x1707575f…40F4`; it charges the fee and emits `PacketSent`, `ExecutorFeePaid`, `DVNFeePaid` | receipts below |
 | **DVN** (verifier) | one required DVN each way, **LayerZero Labs**: Base `0xe1a12515…b2d6`, Hedera `0xEc7Ee1f9…E14D`; 2 block confirmations (read from the endpoint config, FINDINGS 27; `test/logs/2026-12-04/drawbridge-hardening.log`) | the DVN signs the packet hash on the destination |
 | **Executor** | Base `0x8a3d588d…9d3d`, Hedera `0xe514d331…110e`; it calls `lzReceive` on the destination with the gas the options ask for | the bulk of the fee: it prepays destination gas |

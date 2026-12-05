@@ -1,4 +1,4 @@
-// bridge.ts: move Base USDC revenue to Hedera (USDC -> PAI in the CreditWell -> DrawbridgeV2.raise -> hPAI on Hedera).
+// bridge.ts: move Base USDC revenue to Hedera (USDC -> PAI in the CreditWell -> Drawbridge.raise -> hbarPAI on Hedera).
 // New work, 2026-12-03. Pure: decide, build and inspect. Only signerd signs, and only what inspectBridgeTxs accepts.
 //
 //   decideBridge   keyless: bridge when the Base USDC balance >= threshold; amount = balance - keep, capped per
@@ -6,7 +6,7 @@
 //   buildBridgeTxs exactly three transactions on Base Sepolia, in order:
 //                    1. USDC.approve(well, amount)                       (exactly the amount, never unlimited)
 //                    2. CreditWell.deposit(amount, agent)                (PAI 1:1, SCALE 1e12)
-//                    3. DrawbridgeV2.raise(dstEid, agent, amount*1e12, options)  value <= maxNativeWei, excess refunded
+//                    3. Drawbridge.raise(dstEid, agent, amount*1e12, options)  value <= maxNativeWei, excess refunded
 //   inspectBridgeTxs the guard: re-decodes all three and refuses any other target, selector, amount, recipient, eid or value
 import { decodeFunctionData, encodeFunctionData, getAddress, parseAbi } from "viem";
 
@@ -90,7 +90,7 @@ export function inspectBridgeTxs(txs: BridgeTx[], p: BridgePolicy, agent: string
     const d = decodeFunctionData({ abi: BRIDGE_ABI, data: dep.data });
     if (d.functionName !== "deposit" || d.args[0] !== amountUsdc || !eq(d.args[1] as string, agent)) throw new Error("bridge guard: step 2 must deposit exactly the amount, to the agent");
 
-    if (!eq(rs.to, p.drawbridge)) throw new Error("bridge guard: step 3 must call the DrawbridgeV2");
+    if (!eq(rs.to, p.drawbridge)) throw new Error("bridge guard: step 3 must call the Drawbridge");
     if (rs.value > p.maxNativeWei) throw new Error(`bridge guard: value ${rs.value} exceeds maxNativeWei ${p.maxNativeWei}`);
     const r = decodeFunctionData({ abi: BRIDGE_ABI, data: rs.data });
     if (r.functionName !== "raise") throw new Error("bridge guard: step 3 must be raise()");

@@ -11,7 +11,7 @@
 //   POST /x402/pay   {paymentRequired}  -> {paymentSignature}   (base64 header values, x402 v2)
 //   POST /hcs/submit {line}             -> {transactionId, sequence} on the configured ledger topic (JSON line <= 1 KB)
 //   POST /hcs/create-topic {memo}       -> {topicId}  only if no topic is configured yet; written to agent/state/topic.json
-//   POST /bridge/raise {amountUsdc}   -> Base USDC -> PAI -> DrawbridgeV2.raise to the agent on Hedera, within policy.bridge
+//   POST /bridge/raise {amountUsdc}   -> Base USDC -> PAI -> Drawbridge.raise to the agent on Hedera, within policy.bridge
 //                                          (2026-12-03): approve exactly, deposit, raise; all three decoded first
 //   POST /transfer {intent}            -> programmable PAI transfers (2026-12-04): send / cross / redeem on Base or Hedera,
 //                                          within policy.transfer (closed payee list, per-transfer and 24 h caps, allowed
@@ -23,7 +23,7 @@
 //                                          only a data: registration-v1 file naming this agent's wallet; refused once the
 //                                          agent owns an agentId; gas capped; the exact calldata decoded first (src/erc8004.ts)
 //   POST /erc8004/set-uri {agentId, agentURI} -> {transactionHash} the same checks, for an agentId this agent owns
-//   POST /defi/swap  {amountIn}         -> hPAI -> HBAR on SaucerSwap V2 within policy.defi (2026-12-03): signerd quotes
+//   POST /defi/swap  {amountIn}         -> hbarPAI -> HBAR on SaucerSwap V2 within policy.defi (2026-12-03): signerd quotes
 //                                          for itself, sets the floor, checks the exact bytes, approves exactly amountIn
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -87,7 +87,7 @@ const policy = new SpendPolicy(
 const signer = guardedSigner(accountId, key, cfg.network, policy, (r) =>
     console.log(`signed x402 payment ${r.amount} ${r.asset} -> ${r.payTo} (${r.tx})`),
 );
-// hPAI -> HBAR swaps (policy.defi). Disabled until defi.tokenIn (hPAI's HTS token id) is set.
+// hbarPAI -> HBAR swaps (policy.defi). Disabled until defi.tokenIn (hbarPAI's HTS token id) is set.
 const defi = cfg.defi;
 const toEvm = (id: string) => "0x" + TokenId.fromString(id).toSolidityAddress();
 const swapPolicy =
@@ -211,7 +211,7 @@ const srv = createServer(async (req, res) => {
             let crossingId: string | undefined;
             const gasPrice = await pub.getGasPrice();
             for (const tx of txs) {
-                // estimate AT the live gas price: at price 0 the Troll's toll is 0 and its RoyalT transfer is skipped, so a
+                // estimate AT the live gas price: at price 0 the Troll's toll is 0 and its Tfee transfer to the Treasury is skipped, so a
                 // default estimate is too low and raise() runs out of gas inside Troll.collect (FINDINGS.md 25)
                 const est = await pub.estimateGas({ account, to: tx.to, data: tx.data, value: tx.value, gasPrice });
                 const h = await wallet.sendTransaction({ to: tx.to, data: tx.data, value: tx.value, gas: bridgeGas(est) });
@@ -309,7 +309,7 @@ const srv = createServer(async (req, res) => {
             return send(res, 200, { amountTinybar: amount.toString(), owner: allowance.owner, transactionId: resp.transactionId.toString(), allowanceLeftBefore: left.toString() });
         }
         if (req.url === "/defi/swap") {
-            if (!swapPolicy) return send(res, 409, { error: "defi disabled: set policy.defi.tokenIn (hPAI's HTS token id) after HPAI.init()" });
+            if (!swapPolicy) return send(res, 409, { error: "defi disabled: set policy.defi.tokenIn (hbarPAI's HTS token id) after hbarPAI.init()" });
             const c = swapPolicy.cfg;
             const out = await executeSwap(swapPolicy, evm, String(b.amountIn ?? ""), {
                 now: () => Date.now(),
@@ -333,7 +333,7 @@ const srv = createServer(async (req, res) => {
                     return tx.transactionId.toString();
                 },
             });
-            console.log(`swapped ${out.amountIn} hPAI units, floor ${out.minOut} tinybar (quoted ${out.quoted}) (${out.transactionId})`);
+            console.log(`swapped ${out.amountIn} hbarPAI units, floor ${out.minOut} tinybar (quoted ${out.quoted}) (${out.transactionId})`);
             return send(res, 200, out);
         }
         if (req.url === "/erc8004/register" || req.url === "/erc8004/set-uri") {

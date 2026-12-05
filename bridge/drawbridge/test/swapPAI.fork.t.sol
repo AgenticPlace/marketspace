@@ -31,8 +31,8 @@ contract Reenter {
 }
 
 contract swapPAIForkTest is Test {
-    address constant WELL = 0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d;
-    address constant PAI = 0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3;
+    address constant WELL = 0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979;
+    address constant PAI = 0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE;
     address constant USDC = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
     address constant ROUTER = 0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4; // SwapRouter02
     address constant QUOTER = 0xC5290058841028F1614F3A6F0F5816cAd0df5E27; // QuoterV2
@@ -50,10 +50,13 @@ contract swapPAIForkTest is Test {
     bytes inPath = abi.encodePacked(WETH, FEE, USDC);
     bool on;
 
+    uint256 away;
+
     function setUp() public {
         string memory rpc = vm.envOr("BASE_SEPOLIA_RPC", string(""));
         if (bytes(rpc).length == 0) return;
         vm.createSelectFork(rpc);
+        away = ERC20(USDC).balanceOf(WELL) * 1e12 - ERC20(PAI).totalSupply(); // PAI on other chains or in flight
         on = true;
         treasury = new Treasury(OVERLORD);
         zap = new swapPAI(WELL, ROUTER, WETH, payable(address(treasury)));
@@ -75,7 +78,8 @@ contract swapPAIForkTest is Test {
     }
 
     function _backed() internal view {
-        assertEq(ERC20(USDC).balanceOf(WELL) * 1e12, ERC20(PAI).totalSupply(), "well USDC != PAI supply");
+        // PAI that crossed to other chains is backed here too, and no test moves it: the gap is fixed at the fork
+        assertEq(ERC20(USDC).balanceOf(WELL) * 1e12, ERC20(PAI).totalSupply() + away, "well USDC != PAI here + PAI away");
         assertEq(ERC20(USDC).balanceOf(address(zap)), 0, "zap holds USDC");
         assertEq(ERC20(PAI).balanceOf(address(zap)), 0, "zap holds PAI");
         assertEq(ERC20(WETH).balanceOf(address(zap)), 0, "zap holds WETH");

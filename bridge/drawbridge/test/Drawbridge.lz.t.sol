@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-// DrawbridgeV2 against LayerZero's own mock endpoints (TestHelperOz5): real OApp, real endpoint, real packets.
+// Drawbridge against LayerZero's own mock endpoints (TestHelperOz5): real OApp, real endpoint, real packets.
 // Added 2026-12-03 (new work, AgenticPlace). The imported invariant suite was a scaffold; these tests drive the contract.
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
 import {Origin} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {DrawbridgeV2} from "../src/drawbridge.sol";
+import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
-import {RoyalT} from "../src/royalt.sol";
-import {PAIm} from "../src/pai_multichain.sol";
+import {Treasury} from "../src/treasury.sol";
+import {PAI} from "../src/pai.sol";
 
-contract DrawbridgeV2LzTest is TestHelperOz5 {
+contract DrawbridgeLzTest is TestHelperOz5 {
     using OptionsBuilder for bytes;
 
     uint32 constant A = 1; // TestHelperOz5 numbers its mock endpoints 1..n
     uint32 constant B = 2;
 
     struct Side {
-        DrawbridgeV2 db;
+        Drawbridge db;
         Troll troll;
-        PAIm pai;
+        PAI pai;
     }
 
     Side a;
@@ -30,14 +30,14 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
     bytes opts;
 
     function _deploySide(uint32 eid) internal returns (Side memory s) {
-        RoyalT royal = new RoyalT();
+        Treasury royal = new Treasury(address(0x0BE7));
         uint256 n = vm.getNonce(address(this));
         address paiAddr = vm.computeCreateAddress(address(this), n);
         address trollAddr = vm.computeCreateAddress(address(this), n + 1);
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
-        s.pai = new PAIm(trollAddr, dbAddr, "PYTHAI PAI", "PAI"); // gate = the Troll, minter = the drawbridge
+        s.pai = new PAI(trollAddr, dbAddr, "PYTHAI PAI", "PAI"); // gate = the Troll, minter = the drawbridge
         s.troll = new Troll(dbAddr, payable(address(royal)));
-        s.db = new DrawbridgeV2(endpoints[eid], address(s.pai), address(s.troll), address(this), 0); // LANE_DELAY 0 in tests
+        s.db = new Drawbridge(endpoints[eid], address(s.pai), address(s.troll), address(this), 0); // LANE_DELAY 0 in tests
         assertEq(address(s.pai), paiAddr);
         assertEq(address(s.troll), trollAddr);
         assertEq(address(s.db), dbAddr);
@@ -79,16 +79,16 @@ contract DrawbridgeV2LzTest is TestHelperOz5 {
     function test_roundTrip_mintsConfirmsAndClosesCompletely() public {
         vm.prank(alice);
         bytes32 id = a.db.raise{value: 0.05 ether}(B, bob, 100 ether, opts);
-        (,,,,, DrawbridgeV2.Gate g0) = a.db.crossings(id);
-        assertEq(uint8(g0), uint8(DrawbridgeV2.Gate.OPEN));
+        (,,,,, Drawbridge.Gate g0) = a.db.crossings(id);
+        assertEq(uint8(g0), uint8(Drawbridge.Gate.OPEN));
 
         verifyPackets(B, address(b.db)); // deliver TRANSIT on B: mint, then send CONFIRM back
         assertEq(b.pai.balanceOf(bob), 100 ether, "bob minted on B");
 
         verifyPackets(A, address(a.db)); // deliver CONFIRM on A: closes completely
-        (address from,,,,, DrawbridgeV2.Gate g1) = a.db.crossings(id);
+        (address from,,,,, Drawbridge.Gate g1) = a.db.crossings(id);
         assertEq(from, address(0), "record deleted");
-        assertEq(uint8(g1), uint8(DrawbridgeV2.Gate.NONE));
+        assertEq(uint8(g1), uint8(Drawbridge.Gate.NONE));
         assertEq(a.db.inFlight(), 0, "in-flight settled");
         assertEq(a.pai.totalSupply() + b.pai.totalSupply(), 1_000 ether, "supply conserved across chains");
     }

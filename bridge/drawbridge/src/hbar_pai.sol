@@ -8,33 +8,41 @@ interface IHTSFacade {
     function balanceOf(address) external view returns (uint256);
 }
 
-/// @title hPAI: PAI on Hedera as a native HTS token (new work, AgenticPlace, 2026-12-03).
-/// @notice SaucerSwap pools move HTS tokens only (bridge/SAUCERSWAP.md), so on Hedera the bridge's PAI is an HTS token.
-///         This contract is the bridge's `IPAImBridge` there: the token's treasury and its supply and wipe key holder.
-///         - Bridge only: no owner, no admin key, no gate. Nothing but DrawbridgeV2 can mint or burn.
-///         - 6 decimals: HTS amounts are int64, which at 18 decimals would cap supply at about 9.22 PAI. The bridge speaks
-///           18-decimal PAI units; 1 hPAI unit = 1e12 PAI units. Amounts that aren't multiples refuse (no dust), and the
-///           int64 bound is checked, never a raw cast.
-///         - Every HTS response other than SUCCESS (22) reverts. On the destination the bridge catches a failed mint
-///           and bounces the crossing back to the source.
-///         - burn() wipes from the holder: the bridge only ever burns from msg.sender in raise(), so the wipe key can't
-///           reach anyone else's balance.
-///         Deployed through Create3d, so token creation (payable in HBAR) is a one-shot init(), callable by anyone.
+/// @title hbarPAI: PAI on Hedera, as a native Hedera Token Service (HTS) token.
+/// @notice This contract creates the hbarPAI token and is its treasury. It holds the token's supply key and wipe
+///         key, and the token has no other key: no admin, freeze, pause, KYC or fee key, so nothing about it can be
+///         changed after creation.
+///         - Only the Drawbridge can call mint() and burn(). There is no owner.
+///         - The bridge counts PAI with 18 decimals; the token has 6, because HTS amounts are int64. One token unit
+///           is 1e12 PAI units. An amount that is not a whole multiple of 1e12, is zero, or exceeds int64 reverts.
+///         - mint() mints to this contract, then transfers to the recipient. If HTS refuses (for example the
+///           recipient cannot hold the token), it reverts, and the Drawbridge returns the crossing to its origin.
+///         - burn() wipes the amount from the holder's account. The Drawbridge calls it only for the account that
+///           raised the crossing.
+///         - Any HTS response other than SUCCESS (22) reverts with HTSFailed.
+///         init() creates the token once, by anyone, paying Hedera's creation fee in HBAR with the call.
+/// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§7 Hedera specifics)
-/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json (per chain: address, deploy transaction, verified source)
-contract HPAI {
+/// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
+contract hbarPAI {
+    /// @dev The HTS system contract.
     address internal constant HTS = address(0x167);
     int64 internal constant SUCCESS = 22;
+    /// @dev HTS key-type bits: wipe (8) and supply (16).
     uint256 internal constant KEY_WIPE_AND_SUPPLY = 8 | 16;
-    int64 internal constant AUTO_RENEW_PERIOD = 7_776_000; // 90 days, within Hedera's allowed range
+    /// @dev 90 days. The token renews from this contract's HBAR balance.
+    int64 internal constant AUTO_RENEW_PERIOD = 7_776_000;
 
-    uint256 public constant SCALE = 1e12; // 18-decimal PAI units per hPAI unit
+    /// @notice PAI units (18 decimals) per token unit (6 decimals).
+    uint256 public constant SCALE = 1e12;
     int32 public constant HTS_DECIMALS = 6;
 
+    /// @notice The only caller of mint() and burn().
     address public immutable drawbridge;
     string public name;
     string public symbol;
-    address public token; // the HTS token, set once by init()
+    /// @notice The HTS token's address. Zero until init().
+    address public token;
 
     event Initialized(address indexed token);
 
@@ -46,11 +54,11 @@ contract HPAI {
     error HTSFailed(bytes4 op, int64 responseCode);
     error BadText();
 
+    /// @param _name   The token's name: 1 to 100 bytes, no NUL byte (HTS limits), checked here so a bad value
+    ///                fails at deployment and not inside the payable init().
+    /// @param _symbol The token's symbol, same limits.
     constructor(address _drawbridge, string memory _name, string memory _symbol) {
-        require(_drawbridge != address(0), "hPAI/zero");
-        // HTS token name and symbol: UTF-8, no NUL byte, "Maximum of 100 characters"
-        // (docs.hedera.com/learn/core-concepts/tokens/properties, read 2026-12-03). Checked here, at no cost, so a bad
-        // value fails at deploy and not inside the payable init() after the HBAR is sent. Bytes are a stricter bound.
+        require(_drawbridge != address(0), "hbarPAI/zero");
         _checkText(_name);
         _checkText(_symbol);
         drawbridge = _drawbridge;
@@ -64,11 +72,11 @@ contract HPAI {
         for (uint256 i; i < b.length; ++i) if (b[i] == 0) revert BadText();
     }
 
-    /// HBAR for auto-renewal: the token's auto-renew account is this contract. Only an EVM call runs receive(): HBAR
-    /// sent to this contract with a native CryptoTransfer does not (docs.hedera.com/evm/differences/native-token-transfers).
+    /// @notice HBAR sent here pays the token's auto-renewal. Nothing can withdraw it.
     receive() external payable {}
 
-    /// Create the HTS token. msg.value pays Hedera's creation fee; whoever calls pays it.
+    /// @notice Create the HTS token. Once only; anyone may call. msg.value pays Hedera's creation fee, and what
+    ///         the fee does not use stays here for auto-renewal.
     function init() external payable returns (address created) {
         if (token != address(0)) revert AlreadyInitialized();
         IHTS.TokenKey[] memory keys = new IHTS.TokenKey[](1);
@@ -86,8 +94,8 @@ contract HPAI {
             name: name,
             symbol: symbol,
             treasury: address(this),
-            memo: "PAI on Hedera; bridge-minted (AgenticPlace drawbridge)",
-            tokenSupplyType: false,
+            memo: "hbarPAI: PAI on Hedera. 1 PAI = 1 USDC. Minted only by the AgenticPlace Drawbridge.",
+            tokenSupplyType: false, // infinite: supply follows what crosses the bridge
             maxSupply: 0,
             freezeDefault: false,
             tokenKeys: keys,
@@ -106,6 +114,7 @@ contract HPAI {
         _;
     }
 
+    /// @dev 18-decimal PAI units to int64 token units; reverts on dust, zero or overflow.
     function _units(uint256 amt) internal pure returns (int64) {
         if (amt % SCALE != 0) revert Dust(amt);
         uint256 u = amt / SCALE;
@@ -113,7 +122,7 @@ contract HPAI {
         return int64(uint64(u));
     }
 
-    /// Mint to the treasury (this contract), then move it to `to`. `amt` is in 18-decimal PAI units.
+    /// @notice Mint `amt` (18-decimal PAI units) to this contract, then transfer it to `to`. Drawbridge only.
     function mint(address to, uint256 amt) external onlyBridge {
         int64 u = _units(amt);
         (int64 rc,,) = IHTS(HTS).mintToken(token, u, new bytes[](0));
@@ -122,18 +131,19 @@ contract HPAI {
         if (rc != SUCCESS) revert HTSFailed(IHTS.transferToken.selector, rc);
     }
 
-    /// Remove `amt` (18-decimal PAI units) from `from`. The bridge calls this only with from == msg.sender of raise().
+    /// @notice Wipe `amt` (18-decimal PAI units) from `from`'s account. Drawbridge only.
     function burn(address from, uint256 amt) external onlyBridge {
         int64 u = _units(amt);
         int64 rc = IHTS(HTS).wipeTokenAccount(token, from, u);
         if (rc != SUCCESS) revert HTSFailed(IHTS.wipeTokenAccount.selector, rc);
     }
 
-    // ── views in 18-decimal PAI units, for the backing check (PAI + gPAI + hPAI + xPAI) ──────────────────────────
+    /// @notice Total hbarPAI, in 18-decimal PAI units (0 before init()).
     function supplyAsPAI() external view returns (uint256) {
         return token == address(0) ? 0 : IHTSFacade(token).totalSupply() * SCALE;
     }
 
+    /// @notice `a`'s hbarPAI balance, in 18-decimal PAI units (0 before init()).
     function balanceAsPAI(address a) external view returns (uint256) {
         return token == address(0) ? 0 : IHTSFacade(token).balanceOf(a) * SCALE;
     }

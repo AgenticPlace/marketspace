@@ -91,7 +91,7 @@ test("math: isqrt, sqrtPriceX96, fee conversion, ticks", () => {
     const rate = { cent_equivalent: 146460, hbar_equivalent: 30000 };
     assert.equal(tinycentToTinybar(100_000_000_000n, rate), 20_483_408_440n); // rounded up
     assert.equal(tinycentToTinybar(500_000_000n, rate), 102_417_043n); // mintFee $0.05 ~ 1.02 HBAR
-    // seed: hPAI (6 dp) per WHBAR (8 dp) = cents_per_hbar / 1e4 = 4.882 / 1e4
+    // seed: hbarPAI (6 dp) per WHBAR (8 dp) = cents_per_hbar / 1e4 = 4.882 / 1e4
     const s = seedPriceRaw(rate, false);
     assert.ok(Math.abs(Number(s.num) / Number(s.den) - 146460 / 30000 / 1e4) < 1e-12);
     const r = rangeTicks(Number(s.num) / Number(s.den), 50, 60);
@@ -102,7 +102,7 @@ test("math: isqrt, sqrtPriceX96, fee conversion, ticks", () => {
     assert.equal(alignTick(-61, 60, "down"), -120);
     assert.equal(alignTick(-61, 60, "up"), -60);
     const hbar = amount0ForAmount1(5_000_000, Number(s.num) / Number(s.den), r.lower, r.upper);
-    assert.ok(hbar > 0 && hbar < 5 * 1e8 * 30, `HBAR side ${hbar} tinybar is plausible for 5 hPAI`);
+    assert.ok(hbar > 0 && hbar < 5 * 1e8 * 30, `HBAR side ${hbar} tinybar is plausible for 5 hbarPAI`);
     assert.equal(minOut(10_000n, 100), 9_900n);
     assert.throws(() => minOut(1n, 10_001), /bps/);
 });
@@ -116,14 +116,14 @@ test("decide: hold at or above the floor; hold with no liquidity", () => {
 });
 
 test("decide: below the floor, swap enough to reach the target, rounded up", () => {
-    const d = decideSweep(base); // need 30 HBAR at 20 HBAR per hPAI = 1.5 hPAI
+    const d = decideSweep(base); // need 30 HBAR at 20 HBAR per hbarPAI = 1.5 hbarPAI
     assert.equal(d.action, "swap");
     assert.equal((d as any).amountIn, 1_500_000n);
     assert.equal((d as any).expectOut, 3_000_000_000n);
 });
 
 test("decide: capped by maxSwap and by the balance; dust holds", () => {
-    const capped = decideSweep({ ...base, tinybarPerHpai: 100_000_000n }) as any; // 1 HBAR per hPAI: needs 30 hPAI
+    const capped = decideSweep({ ...base, tinybarPerHpai: 100_000_000n }) as any; // 1 HBAR per hbarPAI: needs 30 hbarPAI
     assert.equal(capped.amountIn, 5_000_000n);
     assert.match(capped.reason, /maxSwap/);
     const poor = decideSweep({ ...base, hpai: 700_000n }) as any;

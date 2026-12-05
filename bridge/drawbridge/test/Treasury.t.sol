@@ -101,4 +101,80 @@ contract TreasuryTest is Test {
         t.redeem(payable(out), b);
         assertEq(t.received() - t.redeemed(), address(t).balance);
     }
+
+    // ── handing the right on: offered by the OVERLORD, taken only by the one it was offered to ────────────────────
+    function test_handover_needs_the_offer_and_the_acceptance() public {
+        address daio = makeAddr("daio");
+        vm.prank(payer);
+        (bool ok,) = address(t).call{value: 1 ether}("");
+        assertTrue(ok);
+
+        vm.prank(daio);
+        vm.expectRevert(Treasury.NotOverlord.selector);
+        t.offerOverlord(daio); // no one can offer the right to themselves
+        vm.prank(daio);
+        vm.expectRevert(Treasury.NotOffered.selector);
+        t.acceptOverlord(); // nor take it without an offer
+
+        vm.prank(OVERLORD);
+        t.offerOverlord(daio);
+        assertEq(t.overlord(), OVERLORD); // an offer changes nothing
+        vm.prank(daio);
+        vm.expectRevert(Treasury.NotOverlord.selector);
+        t.redeem(payable(out), 1);
+        vm.prank(OVERLORD);
+        t.redeem(payable(out), 0.25 ether); // the OVERLORD still redeems while the offer stands
+
+        vm.prank(payer);
+        vm.expectRevert(Treasury.NotOffered.selector);
+        t.acceptOverlord(); // a third party cannot complete it
+        vm.prank(daio);
+        t.acceptOverlord();
+        assertEq(t.overlord(), daio);
+        assertEq(t.pendingOverlord(), address(0));
+
+        vm.prank(OVERLORD);
+        vm.expectRevert(Treasury.NotOverlord.selector);
+        t.redeem(payable(out), 1); // the old OVERLORD has nothing left
+        vm.prank(OVERLORD);
+        vm.expectRevert(Treasury.NotOverlord.selector);
+        t.offerOverlord(OVERLORD);
+        vm.prank(daio);
+        t.redeem(payable(out), 0.75 ether);
+        assertEq(out.balance, 1 ether);
+    }
+
+    function test_offer_can_be_changed_or_withdrawn_before_it_is_accepted() public {
+        address a = makeAddr("a");
+        address b = makeAddr("b");
+        vm.startPrank(OVERLORD);
+        t.offerOverlord(a);
+        t.offerOverlord(b); // replaces the offer to a
+        vm.stopPrank();
+        vm.prank(a);
+        vm.expectRevert(Treasury.NotOffered.selector);
+        t.acceptOverlord();
+        vm.prank(OVERLORD);
+        t.offerOverlord(address(0)); // withdrawn
+        vm.prank(b);
+        vm.expectRevert(Treasury.NotOffered.selector);
+        t.acceptOverlord();
+        assertEq(t.overlord(), OVERLORD);
+    }
+
+    function test_the_right_cannot_be_taken_by_the_zero_address() public {
+        vm.prank(address(0));
+        vm.expectRevert(Treasury.NotOffered.selector);
+        t.acceptOverlord(); // pendingOverlord is zero by default; that must not be a way in
+    }
+
+    function testFuzz_only_the_offered_address_accepts(address offered, address caller) public {
+        vm.assume(offered != address(0) && caller != offered);
+        vm.prank(OVERLORD);
+        t.offerOverlord(offered);
+        vm.prank(caller);
+        vm.expectRevert(Treasury.NotOffered.selector);
+        t.acceptOverlord();
+        assertEq(t.overlord(), OVERLORD);
+    }
 }

@@ -1,7 +1,7 @@
 /* governance.js: who controls the Drawbridge, the handoff to the HITL governed account, and the bridge's events.
  * New work, 2026-12-04 (operator: "complete explanation and handoff including obvious from UI with feedback from events").
  * Zero dependencies, read-only. Every line is read from chain or an explorer API when the page loads:
- *   - roles: DrawbridgeV2.owner(), guardian(), and the LayerZero EndpointV2.delegates(bridge) on both chains;
+ *   - roles: Drawbridge.owner(), guardian(), and the LayerZero EndpointV2.delegates(bridge) on both chains;
  *   - the governed account (Bloxchain BasicAccount clone, Base Sepolia): BasicFactory.isClone, owner(), getRecovery(),
  *     getBroadcasters(), getTimeLockPeriodSec();
  *   - handoff progress: each step is ticked only when the chain shows it (or, for the configuration batches that have no
@@ -11,14 +11,14 @@
  */
 (function () {
   'use strict';
-  var DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39';
+  var DRAW = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa';
   var ACCOUNT = '0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2', FACTORY = '0xd0b7fb73518a6f02a06213c909ecb9f410c48da8';
   var NAMES = {
     '0x80040c8c06b886654bcc48fff648514b7a2dc9f0': 'agent-8004',
     '0x10f7ee226b16bea7f365dc1edef159fc1957d169': 'bankon.eth',
     '0x2b18f33eca6c6ca7c7871309debeff689ea9cba2': 'HITL governed account',
     '0xb10cb75df2287a56a2811f7fdb196e7860463f80': 'relayer K (broadcaster)',
-    '0xea9a955071335a5ac47fe72af4b5bf117ffdca39': 'DrawbridgeV2',
+    '0xa3c0b8d9d9f4f68f3b62739e47b282c5208cdfaa': 'Drawbridge',
   };
   var CHAINS = [
     { key: 'base', name: 'Base Sepolia', rpc: 'https://sepolia.base.org', endpoint: '0x6EDCE65403992e310A62460808c4b910D972f10f',
@@ -32,9 +32,9 @@
   var HANDOFF = [
     { n: 1, name: 'Mint the governed account', what: 'Mint the governed account (agent-8004 mints: the factory requires minter = first owner)', tx: '0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad', check: function (s) { return s.isClone; } },
     { n: 2, name: 'Fund relayer K', what: 'Fund relayer K with gas on Base Sepolia (K submits the signed meta-transactions)', tx: '0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c', check: function (s) { return s.kBalance > 0n; } },
-    { n: 3, name: 'Guard batch: the seven owner functions, one target', what: 'Guard batch (3 transactions): register the seven Drawbridge owner functions and whitelist the Drawbridge as their only target', txs: ['0xb01bdcdd65651a9109269760ab027bfbd0baaff05dca38e3d191e3c6c4d734d9', '0x74e85fb398f18a3129f1cb0109ec8579ccdaa6cf9c1025ea8933750d604e4fc8', '0x0ed700c41af2fdecb19321b09ccb0e18b5ae275fd2d9efe3a61b77207435c664'] },
+    { n: 3, name: 'Guard batch: the seven owner functions, one target (done for the first bridge; the bridge redeployed 2026-12-05 must be whitelisted again)', what: 'Guard batch (3 transactions): register the seven Drawbridge owner functions and whitelist the Drawbridge as their only target. These transactions whitelisted the first bridge, 0xEA9a…cA39. The bridge redeployed on 2026-12-05 needs one more batch before step 5', txs: ['0xb01bdcdd65651a9109269760ab027bfbd0baaff05dca38e3d191e3c6c4d734d9', '0x74e85fb398f18a3129f1cb0109ec8579ccdaa6cf9c1025ea8933750d604e4fc8', '0x0ed700c41af2fdecb19321b09ccb0e18b5ae275fd2d9efe3a61b77207435c664'] },
     { n: 4, name: 'Role batch: agent requests, owner decides', what: 'Role batch (5 transactions): agent-8004 may request those calls; the owner approves or cancels after the 24 h timelock; K executes signed approvals', txs: ['0x675947696b1f7e4938bea2197f0eac8f701a14e85b4a0818389dfed945aa98e2', '0xbed920cfa53dec71ce0edb786fab01b4e5d9ccf3f3bb1379a628d6f681585c3e', '0x69b48afa8825ec421a973545272fa82d563092d0b3db77a8ac7d6c881b87c37a', '0x6274559fa9eea7ddbac7b4bf4fdd0dcfc20cd4d26a4a13bb4eb6df3e960914b2', '0x68304019caefb0f880cab7d3496e8796a3c6bf72b1ae218a616c6c97547ec350'] },
-    { n: 5, name: 'Bridge handed to the account', what: 'Hand the bridge to the account: DrawbridgeV2.transferOwnership(account) by agent-8004 (also moves the LayerZero delegate)', tx: '0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1', check: function (s) { return s.base && s.base.owner === ACCOUNT.toLowerCase(); } },
+    { n: 5, name: 'Bridge handed to the account', what: 'Hand the bridge to the account: Drawbridge.transferOwnership(account) by agent-8004 (also moves the LayerZero delegate)', tx: null, check: function (s) { return s.base && s.base.owner === ACCOUNT.toLowerCase(); } },
     { n: 6, name: 'bankon.eth requests ownership', what: 'bankon.eth requests the account\'s ownership: from bankon.eth on Base Sepolia, send to 0x2B18…cBa2 with data 0x538cdba8 (transferOwnershipRequest(), any wallet)', tx: null },
     { n: 7, name: 'agent-8004 approves; bankon.eth owns the account', what: 'agent-8004 approves at once (meta-tx via K): bankon.eth owns the account, agent-8004 keeps only its role', check: function (s) { return s.accountOwner === '0x10f7ee226b16bea7f365dc1edef159fc1957d169'; } },
   ];

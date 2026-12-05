@@ -4,7 +4,7 @@
  * builds (agent/src/bridge.ts buildBridgeTxs), each simulated with eth_call before the wallet is asked:
  *   1. USDC.approve(CreditWell, amount)         exactly the amount, never unlimited; skipped if the allowance covers it
  *   2. CreditWell.deposit(amount, you)          USDC in, PAI out 1:1 (PAI has 18 decimals: × 1e12)
- *   3. DrawbridgeV2.raise(dstEid, to, pai, opt) burns your PAI (no PAI approval: the bridge is PAI's minter), sends the
+ *   3. Drawbridge.raise(dstEid, to, pai, opt) burns your PAI (no PAI approval: the bridge is PAI's minter), sends the
  *                                               LayerZero message; value = LayerZero fee + toll, and raise refunds the excess
  * Quote: the LayerZero fee comes from EndpointV2.quote with a payload of the exact shape raise sends (the id does not
  * change its length, so the fee is exact). The toll is the Troll's: (raise's gas + 42,000) × gas price × φ
@@ -12,7 +12,7 @@
  * Also: PAI → USDC (CreditWell.redeem), your recent crossings (GateOpened events), and any crossing by id with the
  * reclaim (slam) once it is 30 days old and still open (drawbridge.sol:258-268).
  * From Hedera (2026-12-04, operator's request): pick "From Hedera testnet". hbarPAI (an HTS token, 6 decimals) is burned by
- * raise itself (HPAI.burn wipes from msg.sender; no approval), and PAI lands on Base, redeemable 1:1 for USDC there.
+ * raise itself (hbarPAI.burn wipes from msg.sender; no approval), and PAI lands on Base, redeemable 1:1 for USDC there.
  * Units (FINDINGS.md 20): inside Hedera's EVM HBAR is tinybars and the endpoint's quote is tinybars; JSON-RPC values and
  * eth_gasPrice are weibars (×1e10). The page sends value = quote × 1e10 + toll, where the toll is already in weibars.
  *
@@ -30,7 +30,7 @@ import { adaptiveExtraGas } from './gasstation.js';
 
 // ---------------------------------------------------------------- config (bridge/drawbridge/config/testnet.json, agent/policy.json)
 // The Drawbridge sits at the same address on every chain (Create3d, same deployer and salt; Create3d is on Hedera testnet).
-const DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39';
+const DRAW = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa';
 const HEDERA = { eid: 40285, name: 'Hedera testnet', asset: 'hbarPAI', hedera: true };
 const BASE = { eid: 40245, name: 'Base Sepolia', asset: 'basePAI' };
 const ZG = { eid: 40428, name: '0G Galileo', asset: 'gPAI' };
@@ -39,11 +39,11 @@ const SOURCES = {
     key: 'base', name: 'Base Sepolia', chain: baseSepolia, chainId: 84532, rpc: 'https://sepolia.base.org', native: 'ETH',
     explorer: 'https://base-sepolia.blockscout.com', txPath: '/tx/', addrPath: '/address/', asset: 'basePAI',
     usdc: '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
-    well: '0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d', // predicted (Create3d), agent/policy.json bridge._predicted
+    well: '0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979', // predicted (Create3d), agent/policy.json bridge._predicted
     // swapPAI (bridge/drawbridge/src/swap_pai.sol): redeem PAI as ETH, or pay for PAI with ETH, through Uniswap v3.
     // The address is Create3d's for agent-8004 and the salt "agenticplace/drawbridge/swappai/v1"; the page offers it
     // only when code is there. Uniswap v3 on Base Sepolia, read on chain 2026-12-05 (router.factory() = quoter.factory()).
-    zap: '0x38885F729880F5485B9325B4d5eb05e7Fe326fB3',
+    zap: '0x88695F29e3A56F38411C27b1a9b03eC9C6854797',
     quoter: '0xC5290058841028F1614F3A6F0F5816cAd0df5E27', weth: '0x4200000000000000000000000000000000000006', poolFees: [3000, 500, 100, 10000],
     draw: DRAW, endpoint: '0x6EDCE65403992e310A62460808c4b910D972f10f', toWire: 1n, logChunk: 200n,
     dests: [HEDERA, ZG],
@@ -156,7 +156,7 @@ async function readChain() {
     if (S.lanes[d.eid]) S.lanes[d.eid].canSend = av ? av[0] : null; // the lane's outbound limit left this window (FINDINGS.md 27)
     if (S.lanes[d.eid]) S.lanes[d.eid].bridge = await drawbridgeState(d).catch(() => null);
   }
-  S.paiAddr = S.paiAddr || await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'pai' }).catch(() => null); // basePAI's token contract on Base, the hbarPAI adapter (HPAI) on Hedera
+  S.paiAddr = S.paiAddr || await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'pai' }).catch(() => null); // basePAI's token contract on Base, the hbarPAI adapter (hbarPAI) on Hedera
   if (SRC.key === 'hedera' && S.paiAddr && !S.hpaiToken) S.hpaiToken = await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: 'token' }).catch(() => null);
   if (!S.me) return;
   S.eth = await pub.getBalance({ address: S.me });
@@ -166,7 +166,7 @@ async function readChain() {
       pub.readContract({ address: SRC.usdc, abi: ABI, functionName: 'allowance', args: [S.me, SRC.well] }),
     ]);
   } else { S.usdcBal = 0n; S.allowance = 0n; }
-  // hbarPAI: HPAI.balanceAsPAI gives the HTS balance in 18-decimal PAI units (hpai_hedera.sol:135)
+  // hbarPAI: hbarPAI.balanceAsPAI gives the HTS balance in 18-decimal PAI units (hbar_pai.sol:135)
   S.paiBal = !S.paiAddr ? 0n : await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: SRC.key === 'hedera' ? 'balanceAsPAI' : 'balanceOf', args: [S.me] }).catch(() => 0n);
 }
 
@@ -211,7 +211,7 @@ const lzOptions = (gas) => `0x0003010011${'01'}${gas.toString(16).padStart(32, '
 // lzReceive, so a crossing can bring its own return fare: a native drop of the destination's ackFee(src) + 10 % to the
 // destination's Troll (its receive() adds it to the moat). The executor caps drops per pathway: Hedera -> Base accepts it;
 // Base -> Hedera is capped at 0.01 HBAR (Executor_NativeAmountExceedsCap, measured), far below the 2.15 HBAR fare.
-const TROLL = '0x469c763A709082c775f0505F750b1A7591DC0d75'; // same address on every chain (Create3d)
+const TROLL = '0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0'; // same address on every chain (Create3d)
 const nativeDropOption = (amount, receiver) => `01003102${amount.toString(16).padStart(32, '0')}${receiver.slice(2).toLowerCase().padStart(64, '0')}`;
 const PREPAY_RETURN = { hedera: true, base: false }; // by source chain
 // Gas on arrival (operator, 2026-12-05): the same executor native drop, sent to the RECIPIENT, so the money is usable on
@@ -401,7 +401,7 @@ async function send(label, address, functionName, args, value = 0n, onHash = nul
   try { ({ request } = await pub.simulateContract({ address, abi: ABI, functionName, args, value, account: S.me })); }
   catch (e) { log(`${label} not sent: ${explain(e)}`, 'e'); return null; }
   try {
-    // estimate AT the live gas price (a default estimate runs at price 0, where the Troll's toll and its RoyalT transfer
+    // estimate AT the live gas price (a default estimate runs at price 0, where the Troll's toll and its Tfee transfer to the Treasury
     // vanish, so raise() would run out of gas in Troll.collect); +30% and +50,000, as agent/src/bridge.ts bridgeGas
     const fees = await feesFor();
     const est = await pub.estimateGas({ account: S.me, to: address, data: encodeFunctionData({ abi: ABI, functionName, args }), value, gasPrice: fees.eff });
@@ -525,7 +525,7 @@ async function cross() {
 // Redeeming is always 1 PAI = 1 USDC at the CreditWell. "As ETH" swaps that USDC on Uniswap in the same transaction, so
 // the redeemer gets the market price and pays the pool's fee (operator, 2026-12-05). The best of the fee tiers is used.
 // The phi fee (swap_pai.sol): 16.18 % of the call's gas fee, paid on top of gas, all of it to the treasury contract
-// (RoyalT). The page sends twice the expected fee at the max gas price; the contract returns what it does not take.
+// (the Treasury). The page sends twice the expected fee at the max gas price; the contract returns what it does not take.
 const PHI_GAS = 450000n + 42000n, PHI_WAD = 161803398874989485n;
 async function phiBudget() { const f = await feesFor(); return { fee: PHI_GAS * f.eff * PHI_WAD / 10n ** 18n, send: PHI_GAS * f.maxFee * PHI_WAD / 10n ** 18n * 2n }; }
 const phiNote = (b) => ` Plus the φ fee, about ${Number(formatEther(b.fee)).toPrecision(3)} ETH (16.18% of the gas fee), which goes to the treasury.`;
@@ -764,7 +764,7 @@ function drawTrack() {
 function costLine(x, t) { // one hop: gas used × price = cost, and for the raise the LayerZero fee and the Troll fee
   const k = x.chain || t.src, c = x.cost, far = farOf(t.dest.eid);
   const parts = [`gas ${num(c.gasUsed)} × ${priceStr(k, c.gasPrice)} = ${natOf(k, c.gasCost)}${c.l1Fee ? ` (incl. L1 data ${natOf(k, c.l1Fee)})` : ''}${c.ok ? '' : ' · reverted'}`];
-  if (c.toll) parts.push(`LayerZero ${natOf(k, c.lzFee)}`, `Troll fee ${natOf(k, c.toll.toll)} (to the moat ${natOf(k, c.toll.toMoat)}, to RoyalT ${natOf(k, c.toll.toRoyalT)})`, `refunded ${natOf(k, c.refund)}`);
+  if (c.toll) parts.push(`LayerZero ${natOf(k, c.lzFee)}`, `Troll fee ${natOf(k, c.toll.toll)} (to the moat ${natOf(k, c.toll.toMoat)}, Tfee to the Treasury ${natOf(k, c.toll.tfee)})`, `refunded ${natOf(k, c.refund)}`);
   if (x.key === 'land') parts.push(`paid by the LayerZero executor out of your LayerZero fee${c.ackFee != null ? ` · return message ${natOf(k, c.ackFee)}, paid by the ${far ? far.name : ''} moat` : ''}`);
   if (x.key === 'close') parts.push('paid by the LayerZero executor out of the moat\'s return fee');
   return el('div', { class: 'cost small' }, parts.join(' · '));
@@ -980,7 +980,7 @@ function draw() {
   const box = $('mine'); if (!box) return;
   const hed = SRC.key === 'hedera';
   if (!S.live) {
-    box.replaceChildren(sourcePicker(), el('p', {}, `DrawbridgeV2 is not deployed on ${SRC.name} yet, so there is nothing to sign. The desk switches on by itself once code appears at `, addrLink(SRC.draw), '.'),
+    box.replaceChildren(sourcePicker(), el('p', {}, `Drawbridge is not deployed on ${SRC.name} yet, so there is nothing to sign. The desk switches on by itself once code appears at `, addrLink(SRC.draw), '.'),
       el('p', { class: 'muted' }, hed ? 'What it will do from Hedera: burn the hbarPAI you cross (no approval needed: the bridge is hbarPAI\'s only minter and burner) and land the same amount of PAI on Base, redeemable 1:1 for USDC there.'
         : 'What it will do: approve exactly the USDC you cross, deposit it into the CreditWell for PAI 1:1, and raise the PAI to your account on Hedera, with the LayerZero fee quoted first. The same three calls the agent\'s signer makes.'));
     return;

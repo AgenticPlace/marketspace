@@ -10,13 +10,13 @@ pragma solidity 0.8.26;
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
 import {Origin} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {DrawbridgeV2} from "../src/drawbridge.sol";
+import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
-import {RoyalT} from "../src/royalt.sol";
-import {PAIm} from "../src/pai_multichain.sol";
+import {Treasury} from "../src/treasury.sol";
+import {PAI} from "../src/pai.sol";
 import {ILayerZeroEndpointV2, MessagingParams, MessagingFee} from "@layerzerolabs/lz-evm-protocol-v2/contracts/interfaces/ILayerZeroEndpointV2.sol";
 
-contract DrawbridgeV2HostileTest is TestHelperOz5 {
+contract DrawbridgeHostileTest is TestHelperOz5 {
     using OptionsBuilder for bytes;
 
     uint32 constant A = 1;
@@ -26,9 +26,9 @@ contract DrawbridgeV2HostileTest is TestHelperOz5 {
     uint8 constant MSG_BOUNCE = 3;
 
     struct Side {
-        DrawbridgeV2 db;
+        Drawbridge db;
         Troll troll;
-        PAIm pai;
+        PAI pai;
     }
 
     Side a;
@@ -38,13 +38,13 @@ contract DrawbridgeV2HostileTest is TestHelperOz5 {
     bytes opts;
 
     function _deploySide(uint32 eid) internal returns (Side memory s) {
-        RoyalT royal = new RoyalT();
+        Treasury royal = new Treasury(address(0x0BE7));
         uint256 n = vm.getNonce(address(this));
         address trollAddr = vm.computeCreateAddress(address(this), n + 1);
         address dbAddr = vm.computeCreateAddress(address(this), n + 2);
-        s.pai = new PAIm(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
+        s.pai = new PAI(trollAddr, dbAddr, "PYTHAI PAI", "PAI");
         s.troll = new Troll(dbAddr, payable(address(royal)));
-        s.db = new DrawbridgeV2(endpoints[eid], address(s.pai), address(s.troll), address(this), 0);
+        s.db = new Drawbridge(endpoints[eid], address(s.pai), address(s.troll), address(this), 0);
     }
 
     function setUp() public override {
@@ -72,7 +72,7 @@ contract DrawbridgeV2HostileTest is TestHelperOz5 {
     }
 
     /// Deliver a message to `db` as its endpoint would, from `srcEid`/`sender`.
-    function _deliver(DrawbridgeV2 db, uint32 dstEid, uint32 srcEid, address sender, uint64 n, bytes memory payload) internal {
+    function _deliver(Drawbridge db, uint32 dstEid, uint32 srcEid, address sender, uint64 n, bytes memory payload) internal {
         vm.prank(address(endpoints[dstEid]));
         db.lzReceive(Origin(srcEid, _b32(sender), n), keccak256(abi.encode(srcEid, n, payload)), payload, address(0), "");
     }
@@ -107,8 +107,8 @@ contract DrawbridgeV2HostileTest is TestHelperOz5 {
         bytes32 id = _raise(100 ether);
         vm.expectRevert();
         _deliver(a.db, A, B, address(0xBAD), 1, abi.encode(MSG_CONFIRM, id));
-        (,,,,, DrawbridgeV2.Gate g) = a.db.crossings(id);
-        assertEq(uint8(g), uint8(DrawbridgeV2.Gate.OPEN), "still open: only B's drawbridge can confirm");
+        (,,,,, Drawbridge.Gate g) = a.db.crossings(id);
+        assertEq(uint8(g), uint8(Drawbridge.Gate.OPEN), "still open: only B's drawbridge can confirm");
         assertEq(a.db.inFlight(), 100 ether);
     }
 
@@ -117,8 +117,8 @@ contract DrawbridgeV2HostileTest is TestHelperOz5 {
         vm.expectRevert();
         _deliver(a.db, A, B, address(0xBAD), 1, abi.encode(MSG_BOUNCE, id));
         assertEq(a.pai.balanceOf(alice), 900 ether, "no refund from a stranger");
-        (,,,,, DrawbridgeV2.Gate g) = a.db.crossings(id);
-        assertEq(uint8(g), uint8(DrawbridgeV2.Gate.OPEN));
+        (,,,,, Drawbridge.Gate g) = a.db.crossings(id);
+        assertEq(uint8(g), uint8(Drawbridge.Gate.OPEN));
     }
 
     // ── H12: replays ─────────────────────────────────────────────────────────────────────────────────────────────

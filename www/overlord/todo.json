@@ -58,8 +58,8 @@
   },
   {
    "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
-   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Pin <code>RoyalT.CROWN</code> (currently the <code>0x…dEaD</code> placeholder) before any mainnet step (OP decides, C pins)",
-   "yours": true
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Hand the redeployed bridge to its owners: the governed account on Base, bankon.eth on Hedera (OP says go, C sends)",
+   "yours": false
   },
   {
    "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",

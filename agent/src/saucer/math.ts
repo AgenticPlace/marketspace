@@ -1,4 +1,4 @@
-// math.ts: price, tick and fee arithmetic for the hPAI/WHBAR pool (new work, 2026-12-03). BigInt where money moves.
+// math.ts: price, tick and fee arithmetic for the hbarPAI/WHBAR pool (new work, 2026-12-03). BigInt where money moves.
 //
 // Units: tinycent = 1e-8 US cent (1 USD = 1e10 tinycents); tinybar = 1e-8 HBAR. SaucerSwap's own formula
 // (developers/v1/liquidity/pool-creation-fee.md): tinybar = tinycent / (cent_equivalent / hbar_equivalent).
@@ -34,10 +34,10 @@ export function sqrtPriceX96(num: bigint, den: bigint): bigint {
 }
 
 /**
- * The seed price: 1 hPAI = 1 USD (hPAI is USDC-backed 1:1 through the CreditWell), and HBAR at the network's own
+ * The seed price: 1 hbarPAI = 1 USD (hbarPAI is USDC-backed 1:1 through the CreditWell), and HBAR at the network's own
  * exchange rate from the mirror node. Returns the raw price token1/token0 as a fraction, for the pool's token order.
- *   1 HBAR = cent_eq / hbar_eq cents = (cent_eq / hbar_eq) / 100 hPAI.
- *   raw (hPAI units per WHBAR unit) = (cent_eq / (hbar_eq * 100)) * 1e6 / 1e8 = cent_eq / (hbar_eq * 1e4).
+ *   1 HBAR = cent_eq / hbar_eq cents = (cent_eq / hbar_eq) / 100 hbarPAI.
+ *   raw (hbarPAI units per WHBAR unit) = (cent_eq / (hbar_eq * 100)) * 1e6 / 1e8 = cent_eq / (hbar_eq * 1e4).
  */
 export function seedPriceRaw(rate: ExchangeRate, hpaiIsToken0: boolean): { num: bigint; den: bigint } {
     const c = BigInt(rate.cent_equivalent);
@@ -88,7 +88,7 @@ export function minOut(amount: bigint, bps: number): bigint {
     return (amount * BigInt(10_000 - bps)) / 10_000n;
 }
 
-/** Token1 needed alongside amount0 (the mirror case: when hPAI sorts as token0). L = a0*sP*sB/(sB-sP); a1 = L*(sP-sA) */
+/** Token1 needed alongside amount0 (the mirror case: when hbarPAI sorts as token0). L = a0*sP*sB/(sB-sP); a1 = L*(sP-sA) */
 export function amount1ForAmount0(amount0: number, priceRaw: number, lowerTick: number, upperTick: number): number {
     const sp = Math.sqrt(priceRaw);
     const sa = Math.sqrt(1.0001 ** lowerTick);

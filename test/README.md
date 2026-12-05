@@ -16,7 +16,7 @@ test/run/agent-signerd.sh                                  # attack the keyed x4
 test/run/agent-server-smoke.sh                             # the real agent server against local fakes, every door
 vault/.venv/bin/python -m pytest test/vault -q             # vault signing service (signd, agentsign)
 (cd agent && npx tsx --test test/*.test.ts)                # agent: policy, rails, doors, prices, bridge, /markets/ reader
-(cd bridge/drawbridge && forge test)                       # DrawbridgeV2, Troll, CreditWell, hbarPAI, hostile H11-H14
+(cd bridge/drawbridge && forge test)                       # Drawbridge, Troll, CreditWell, hbarPAI, hostile H11-H14
 (cd uniswap/hook && forge test)                            # v4 agent-holder fee hook
 ```
 Requirements: Foundry (tested with forge 0.3.0), python3, openssl. iNFT4 builds with via-IR. **Running the whole suite in one solc process needs more than 6 GB of RAM**, so the runner compiles and tests one file at a time in sparse mode (peak 0.45–1.0 GB per file).
@@ -111,7 +111,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | Suite | Log | Passed | Failed |
 |---|---|---:|---:|
 | Create3d | `create3d.log` | 7 | 0 |
-| Bridge: DrawbridgeV2, Troll, CreditWell, hPAI (7 suites) | `drawbridge.log` | 56 | 0 |
+| Bridge: Drawbridge, Troll, CreditWell, hPAI (7 suites) | `drawbridge.log` | 56 | 0 |
 | Uniswap v4 agent-holder fee hook | `uniswap-hook.log` | 24 | 0 |
 | Agent (9 files) | `agent-unit.log` | 41 (+3 skipped) | 0 |
 | Signer daemon under attack | `agent-signerd.log` | 18 | 0 |
@@ -121,13 +121,13 @@ Every fast suite run again in one pass, one after another (never two forge compi
 ### Bridge suites (`drawbridge.log`)
 | Suite | Passed | What it proves |
 |---|---:|---|
-| `DrawbridgeV2.lanes.t.sol` | 9 | Lanes are proposed, wait out the delay, then activate; a frozen lane refuses |
-| `DrawbridgeV2.hostile.t.sol` | 17 | H11–H14: a spoofed peer, replays, the wrong eid (40419), a fee-unit mismatch |
-| `DrawbridgeV2.lz.t.sol` | 6 | Round trips on LayerZero mock endpoints: mint, confirm, close; stale transits bounce; slam after the delay refunds once |
-| `DrawbridgeV2.closure.t.sol` | 2 | Fuzzed invariants (48 runs × 24 calls): no inflation, no loss, and every crossing closes |
+| `Drawbridge.lanes.t.sol` | 9 | Lanes are proposed, wait out the delay, then activate; a frozen lane refuses |
+| `Drawbridge.hostile.t.sol` | 17 | H11–H14: a spoofed peer, replays, the wrong eid (40419), a fee-unit mismatch |
+| `Drawbridge.lz.t.sol` | 6 | Round trips on LayerZero mock endpoints: mint, confirm, close; stale transits bounce; slam after the delay refunds once |
+| `Drawbridge.closure.t.sol` | 2 | Fuzzed invariants (48 runs × 24 calls): no inflation, no loss, and every crossing closes |
 | `Troll.t.sol` | 4 | The toll: split by φ, excess refunded, the moat only pays ACKs |
 | `CreditWell.t.sol` | 8 | USDC in, PAI out 1:1; redeem in exact multiples; the backing holds across a bridge round trip |
-| `HPAI.t.sol` | 10 | The Hedera HTS adapter: one-shot init, int64 bounds, a failed mint bounces |
+| `hbarPAI.t.sol` | 10 | The Hedera HTS adapter: one-shot init, int64 bounds, a failed mint bounces |
 
 ### Agent files (`agent-unit.log`)
 | File | Passed | What it proves |
@@ -180,6 +180,7 @@ Every fast suite run again in one pass, one after another (never two forge compi
 | `../2026-12-05/swap-pai.log` | swapPAI (redeem PAI as ETH, pay for PAI with ETH, through Uniswap v3, with the φ fee to the Treasury) and the Treasury (only the OVERLORD redeems): the 13 + 7 tests, and the page run on a fork with both contracts at their predicted addresses, the Treasury's balance before and after, an ordinary account refused, and the OVERLORD (impersonated) redeeming. Run before the live deployment |
 | `../2026-12-05/swap-pai-live.log` | **Live on Base Sepolia:** the Treasury and swapPAI deployed from agent-8004, then 1 basePAI redeemed as ETH and 0.0005 ETH paid for basePAI, with the well's USDC, the PAI supply and the Treasury's balance after each step; Sourcify result |
 | `../2026-12-05/hbarpai-saucerswap-pool-live.log` | **Live:** 3 basePAI crossed to Hedera, the hbarPAI/WHBAR pool created and seeded on SaucerSwap (the first mint ran out of gas; fixed), and the agent's first real swap through signerd with its HCS line. The swap used a demonstration floor, stated in the log |
+| `../2026-12-05/bridge-redeploy-v2.log` | **Live:** the bridge stack redeployed with clean names (Drawbridge, PAI, hbarPAI) and the Tfee paid to the Treasury; 81 tests; ten contracts verified; a crossing each way (the first delivery to Hedera ran out of gas at 1,000,000 and was retried; the lane now enforces 1,500,000); swapPAI each way; the new SaucerSwap pool and one swap |
 | `hedera-docs-review.log` | hbarPAI against Hedera's token docs, the drawbridge against Hedera's account and EVM docs, login333's key-rotation check; bridge suites run one file at a time (the full compile is OOM-killed on this 5.8 GB machine) with gas reports | see the log |
 | `bloxchain-fund-k.log` | Step 1 for real: agent-8004 → relayer K, 0.05 Sepolia ETH, on the operator's OK | tx `0xe529…7253` status 1 |
 | `govern-ui.log` | `www/hitl.html` in Chrome: live Sepolia (not minted yet) and a fork with a minted account (live card, held transfer with block-time countdown, lookup), and the page's simulate-then-decode path (`BeforeReleaseTime`, `NoPermission`, owner cancel OK) | all PASS |
@@ -210,18 +211,18 @@ Each one found a problem. The fix is in the commit named, and the suite now pass
 | Log | What | Result |
 |---|---|---|
 | `2026-12-04/drawbridge-ui-fork.log` | The Drawbridge page end to end on a Base Sepolia fork with the real deploy script and LayerZero endpoint: approve, deposit, quote, raise, redeem, crossing lists | crossing opened; 4 bugs found and fixed (FINDINGS 25–26) |
-| `2026-12-04/drawbridge-hardening.log` | DrawbridgeV2 hardening: per-lane limits both ways (default-deny, inbound bounce), guardian, delayed loosening, enforced gas; every bridge suite; live verifier config | 65/65; runtime 15,712 B |
+| `2026-12-04/drawbridge-hardening.log` | Drawbridge hardening: per-lane limits both ways (default-deny, inbound bounce), guardian, delayed loosening, enforced gas; every bridge suite; live verifier config | 65/65; runtime 15,712 B |
 | `2026-12-04/drawbridge-hitl-owner-fork.log` | Bridge deployed and handed to the HITL account on a Base Sepolia fork; the account's mint fits Base's 2^24 gas cap; page crosses from Hedera | owner + delegate = 0x2B18…cBa2; deployer refused |
 | `2026-12-04/cctp-usdc-sepolia-to-base.log` | Circle CCTP V2: 10 USDC Sepolia → Base Sepolia for agent-8004 (approve, burn, attest, mint) | 9.999 USDC on Base Sepolia; fee 0.001 |
 | `2026-12-04/drawbridge-transfers-fork.log` | Page Send box (USDC, PAI) and the agent's programmable send / cross / redeem against the deployed contracts on a fork | all succeed; stranger and overdraft refused |
 | `2026-12-04/drawbridge-moat-gate.log` | Drawbridge DOWN/UP: gate reasons on chain, moat drained and restored, page refuses to cross while UP | 67/67 bridge tests; transfer 6/6 |
-| `2026-12-04/drawbridge-deploy-testnet.log` | DrawbridgeV2 deployed to Base Sepolia and Hedera testnet: every transaction, lane activation, gate state, Sourcify 9/9 and Blockscout 5/5 verification | deployed, DOWN both ways |
+| `2026-12-04/drawbridge-deploy-testnet.log` | Drawbridge deployed to Base Sepolia and Hedera testnet: every transaction, lane activation, gate state, Sourcify 9/9 and Blockscout 5/5 verification | deployed, DOWN both ways |
 | `2026-12-04/bloxchain-base-mint.log` | agent-8004's HITL governed account minted on Base Sepolia (the Drawbridge's decided owner), roles read back, and the page's Governance and handoff panel against the live chains | minted; roles as designed; no console errors |
 | `2026-12-04/drawbridge-crossing-costs.log` | Gas and cost of every hop of both live crossings, from receipts (`node bridge/drawbridge/script/crossing-costs.mjs`) | Base → Hedera 0.00020264 ETH, Hedera → Base 3.9001 HBAR; LayerZero fee = executor + DVN events exactly |
 | `2026-12-04/drawbridge-cost-ui-fork.log` | The Bridge card's *Estimated cost* and the tracker's per-hop costs, headless Brave on a Base Sepolia fork; before and after the combined-options quote fix | quote = paid to the wei after the fix; no console errors |
 | `2026-12-04/drawbridge-prepaid-return.log` | The prepaid return fare: live quotes with a LayerZero native drop to the far Troll (Hedera → Base accepted; Base → Hedera capped at 0.01 HBAR), the page from both sides, the Base enforced-gas change simulated | Hedera → Base on; Base → Hedera not possible (executor cap) |
 | `2026-12-04/drawbridge-gas-settings.log` | The enforced delivery gas into Hedera raised to 1.4M (live tx), the Standard / Fast / Priority speeds on both chains, and the tip-compounding bug caught on a fork and fixed | quiet chain: every speed at the floor tip; busy ordering tested |
-| `2026-12-04/drawbridge-tps.log` + `test/tps/drawbridge-tps-{automine,blocks}-2026-12-04.json` | TPS hammer (Foundry anvil, `test/run/drawbridge-tps.sh 10000`): 10,000 raises, a limiter burst, 10,000 slams 30 days later, on the deployed DrawbridgeV2's state warmed from a Base Sepolia fork; automine and Base-shaped 120M-gas blocks; books checked. See `docs/status/TPS.md` | all checks pass in both modes |
+| `2026-12-04/drawbridge-tps.log` + `test/tps/drawbridge-tps-{automine,blocks}-2026-12-04.json` | TPS hammer (Foundry anvil, `test/run/drawbridge-tps.sh 10000`): 10,000 raises, a limiter burst, 10,000 slams 30 days later, on the deployed Drawbridge's state warmed from a Base Sepolia fork; automine and Base-shaped 120M-gas blocks; books checked. See `docs/status/TPS.md` | all checks pass in both modes |
 | `2026-12-04/drawbridge-tps-tollunpaid.log` | The first 10,000 run: a fixed raise value reverted `TollUnpaid` once full blocks had raised the base fee (FINDINGS 32) | finding; fixed in the hammer |
 | `2026-12-04/drawbridge-layerzero-evidence.log` | Every LayerZero message of the live crossings, from receipts (`script/lz-evidence.mjs`): send library, executor and DVN fees, the moat's `AckFunded` | totals = the fees paid, to the unit |
 | `2026-12-04/drawbridge-live-crossings.log` | First live crossings, Base → Hedera and Hedera → Base, with delivery and confirmation transactions, timings, costs, and the redeem | both closed; backing exact |

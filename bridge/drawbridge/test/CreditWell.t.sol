@@ -4,10 +4,10 @@ pragma solidity 0.8.26;
 // CreditWell: USDC -> PAI credit on the well chain, bridged to a chain with no well and back (new work, 2026-12-03).
 import {TestHelperOz5} from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {DrawbridgeV2} from "../src/drawbridge.sol";
+import {Drawbridge} from "../src/drawbridge.sol";
 import {Troll} from "../src/troll.sol";
-import {RoyalT} from "../src/royalt.sol";
-import {PAIm} from "../src/pai_multichain.sol";
+import {Treasury} from "../src/treasury.sol";
+import {PAI} from "../src/pai.sol";
 import {CreditWell} from "../src/credit_well.sol";
 import {MockUSDC} from "./mocks/MockUSDC.sol";
 
@@ -17,23 +17,23 @@ contract CreditWellTest is TestHelperOz5 {
     uint32 constant BASE = 1; // the well chain (USDC)
     uint32 constant HEDERA = 2; // no well: PAI arrives only by bridge
     MockUSDC usdc;
-    DrawbridgeV2[3] db;
-    PAIm[3] pai;
+    Drawbridge[3] db;
+    PAI[3] pai;
     CreditWell[3] well;
     address agent = address(0x8004);
     bytes opts;
 
     function _side(uint32 e, address usdcAddr) internal {
-        RoyalT royal = new RoyalT();
+        Treasury royal = new Treasury(address(0x0BE7));
         uint256 n = vm.getNonce(address(this));
         address wellAddr = vm.computeCreateAddress(address(this), n);
         address paiAddr = vm.computeCreateAddress(address(this), n + 1);
         address trollAddr = vm.computeCreateAddress(address(this), n + 2);
         address dbAddr = vm.computeCreateAddress(address(this), n + 3);
         well[e] = new CreditWell(usdcAddr, paiAddr);
-        pai[e] = e == BASE ? new PAIm(wellAddr, dbAddr, "PYTHAI PAI", "PAI") : new PAIm(wellAddr, dbAddr, "PYTHAI hPAI (Hedera)", "hPAI"); // gate = the well
+        pai[e] = e == BASE ? new PAI(wellAddr, dbAddr, "PYTHAI PAI", "PAI") : new PAI(wellAddr, dbAddr, "PYTHAI hPAI (Hedera)", "hPAI"); // gate = the well
         Troll t = new Troll(dbAddr, payable(address(royal)));
-        db[e] = new DrawbridgeV2(endpoints[e], address(pai[e]), address(t), address(this), 0);
+        db[e] = new Drawbridge(endpoints[e], address(pai[e]), address(t), address(this), 0);
         assertEq(address(db[e]), dbAddr);
         assertEq(address(t), trollAddr);
         (bool ok,) = payable(address(t)).call{value: 10 ether}("");
@@ -97,7 +97,7 @@ contract CreditWellTest is TestHelperOz5 {
     }
 
     function test_onlyWellAndBridgeMint() public {
-        vm.expectRevert(PAIm.NotMinter.selector);
+        vm.expectRevert(PAI.NotMinter.selector);
         pai[BASE].mint(agent, 1);
     }
 

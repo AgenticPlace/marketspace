@@ -1,13 +1,13 @@
 /* drawbridge.js: read-only status panels of the bridge, each drawn only if its element is on the page. Zero dependencies.
  *   #lanes, #status, #crossings  on Diagnostics (www/diagnostics/): the lanes, eth_getCode on each chain's LayerZero
- *                                EndpointV2, DrawbridgeV2 and CreditWell, the crossing events of the last 2,000 blocks,
+ *                                EndpointV2, Drawbridge and CreditWell, the crossing events of the last 2,000 blocks,
  *                                and the agent's HCS ledger lines of kind "bridge".
  *   #caps                        on OVERLORD (www/overlord/): the agent's own limits, from agent/policy.json.
  * The Bridge page itself (www/drawbridge/index.html) is drawn by drawbridge-cross.js.
  */
 (function () {
   'use strict';
-  var DRAW = '0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39', WELL = '0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d';
+  var DRAW = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa', WELL = '0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979';
   var CHAINS = [
     { key: 'base', name: 'Base Sepolia', id: 84532, eid: 40245, rpc: 'https://sepolia.base.org', endpoint: '0x6edce65403992e310a62460808c4b910d972f10f', explorer: 'https://base-sepolia.blockscout.com/address/', well: true },
     { key: 'hedera', name: 'Hedera testnet', id: 296, eid: 40285, rpc: 'https://testnet.hashio.io/api', endpoint: '0xbd672d1562dd32c23b563c989d8140122483631d', explorer: 'https://hashscan.io/testnet/contract/' },

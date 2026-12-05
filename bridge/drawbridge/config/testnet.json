@@ -1,6 +1,8 @@
 {
   "_what": "LayerZero V2 endpoints for the AgenticPlace bridge. Every value read on chain 2026-12-03 (cast chain-id, cast codesize, eid()). See bridge/DESIGN.md section 2.",
   "network": "testnet",
+  "overlord": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+  "_overlord": "bankon.eth: the only address that can redeem from the Treasury (src/treasury.sol), which holds the Tfee. Fixed at deployment.",
   "laneDelay": 0,
   "order": [
     84532,
@@ -13,8 +15,8 @@
       "eid": 40245,
       "endpoint": "0x6EDCE65403992e310A62460808c4b910D972f10f",
       "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
-      "paiName": "PYTHAI PAI",
-      "paiSymbol": "PAI",
+      "paiName": "PAI on Base",
+      "paiSymbol": "basePAI",
       "transitGas": 700000,
       "moatSeed": "5000000000000000"
     },
@@ -23,11 +25,11 @@
       "eid": 40285,
       "endpoint": "0xbD672D1562Dd32C23B563C989d8140122483631d",
       "usdc": "0x0000000000000000000000000000000000000000",
-      "paiName": "PYTHAI hPAI (Hedera)",
-      "paiSymbol": "hPAI",
+      "paiName": "PAI on Hedera",
+      "paiSymbol": "hbarPAI",
       "paiKind": "hts",
       "htsInitValue": "35000000000000000000",
-      "transitGas": 1000000,
+      "transitGas": 1500000,
       "moatSeed": "20000000000000000000"
     },
     "16602": {
@@ -35,7 +37,7 @@
       "eid": 40428,
       "endpoint": "0x3aCAAf60502791D199a5a5F0B173D78229eBFe32",
       "usdc": "0x0000000000000000000000000000000000000000",
-      "paiName": "PYTHAI gPAI (0G)",
+      "paiName": "PAI on 0G",
       "paiSymbol": "gPAI",
       "transitGas": 700000,
       "moatSeed": "5000000000000000"
@@ -43,7 +45,7 @@
   },
   "_usdc": "usdc: the CreditWell's asset. Base Sepolia USDC (code 1798 bytes, decimals 6, symbol USDC, read 2026-12-03; @x402/evm defaultAssets). Zero = no well on that chain: PAI arrives only by bridge.",
   "_naming": "PAI is the unit (1 PAI = 1 USDC); each chain form carries a prefix: basePAI (Base), hbarPAI (Hedera), gPAI (0G), ethPAI, polPAI, BTCPAI; xPAI = interchain intermediary. bridge/DESIGN.md, Naming.",
-  "_hts": "296 paiKind hts: PAI is hPAI (HTS, 6 dp) behind src/hpai_hedera.sol; no well. htsInitValue is in weibars (1 HBAR = 1e18 on the wire; the EVM sees tinybars). 10 HBAR covers token creation; whether HTS refunds the excess is unverified, and any HBAR left in the adapter funds its auto-renewal (no withdrawal).",
+  "_hts": "296 paiKind hts: PAI is hbarPAI (HTS, 6 dp), created by src/hbar_pai.sol; no well. htsInitValue is in weibars (1 HBAR = 1e18 on the wire; the EVM sees tinybars). 10 HBAR covers token creation; whether HTS refunds the excess is unverified, and any HBAR left in the adapter funds its auto-renewal (no withdrawal).",
   "laneLimit": "1000000000000000000000",
   "laneWindow": 86400,
   "reclaimGas": 200000,

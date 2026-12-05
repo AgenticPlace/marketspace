@@ -2,8 +2,8 @@
  * No wallet, no dependencies. If a chain does not answer, its figure says so instead of showing a stale number. */
 (function () {
   'use strict';
-  var BASE = 'https://sepolia.base.org', MIRROR = 'https://testnet.mirrornode.hedera.com/api/v1/tokens/0.0.11725983';
-  var PAI = '0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3', WELL = '0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d', USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e';
+  var BASE = 'https://sepolia.base.org', MIRROR = 'https://testnet.mirrornode.hedera.com/api/v1/tokens/0.0.11740529';
+  var PAI = '0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE', WELL = '0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979', USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e';
   var $ = function (id) { return document.getElementById(id); };
   function call(to, data) {
     return fetch(BASE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: to, data: data }, 'latest'] }) })

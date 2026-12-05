@@ -16,8 +16,8 @@ test("Base raise: gas + L1 fee, LayerZero fee, Troll fee and its split, refund",
     assert.equal(c.gasPrice, 6000000n);
     assert.equal(c.gasCost, 469184n * 6000000n + BigInt(fx.baseRaise.receipt.l1Fee));
     assert.equal(c.lzFee, 186389840205278n + 9049345856067n, "executor + DVN");
-    assert.deepEqual(c.toll, { callFee: 2601138000000n, toll: 3022010969342n, toMoat: 2861251799999n, toRoyalT: 160759169343n });
-    assert.equal(c.toll.toMoat + c.toll.toRoyalT, c.toll.toll, "the split conserves the toll");
+    assert.deepEqual(c.toll, { callFee: 2601138000000n, toll: 3022010969342n, toMoat: 2861251799999n, tfee: 160759169343n });
+    assert.equal(c.toll.toMoat + c.toll.tfee, c.toll.toll, "the split conserves the toll");
     assert.equal(c.refund, 3000000000000000n - c.lzFee - c.toll.toll);
 });
 

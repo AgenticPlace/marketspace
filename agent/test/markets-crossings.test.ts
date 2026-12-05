@@ -1,5 +1,5 @@
 // The /markets/ page's crossings view and multi-asset ledger (markets/app.js), against a fake JSON-RPC that serves
-// logs encoded with viem exactly as DrawbridgeV2 emits them. Offline.
+// logs encoded with viem exactly as Drawbridge emits them. Offline.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -13,7 +13,7 @@ const ABI = parseAbi([
     "event Slammed(bytes32 indexed id, address to, uint256 amt)",
     "event ReclaimRequested(bytes32 indexed id)",
 ]);
-const BRIDGE = "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39";
+const BRIDGE = "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa";
 const AGENT = "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0";
 const id = (n: number) => pad(toHex(n), { size: 32 });
 const tx = (n: number) => pad(toHex(1000 + n), { size: 32 });

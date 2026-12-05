@@ -10,7 +10,7 @@ const R = process.env.RPC_URL ?? "http://127.0.0.1:8555";
 if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(R)) throw new Error("transfer-fork: a local fork RPC only");
 const A = "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0", F = "0x000000000000000000000000000000000000bEEF", E = 10n ** 18n;
 const p = transferPolicyFrom({ enabled: true, payees: [F], maxPerTransferPai: "20000000000000000000", maxPerDayPai: "50000000000000000000", lzReceiveGas: "1000000",
-  chains: { base: { chainId: 84532, rpc: R, drawbridge: "0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39", token: "0x619882F4E3cf0293c39B00Cb3E15Cb5b80b425a3", tokenDecimals: 18, well: "0xA41aBA836Cfe3967f10e2bF185A7FAbB4217201d", dstEids: [40285], maxNativeWire: "20000000000000000" } } })!;
+  chains: { base: { chainId: 84532, rpc: R, drawbridge: "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa", token: "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE", tokenDecimals: 18, well: "0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979", dstEids: [40285], maxNativeWire: "20000000000000000" } } })!;
 const pub = createPublicClient({ chain: baseSepolia, transport: http(R) });
 const rpc = async (method: string, params: any[]) => (await (await fetch(R, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json());
 const GATE = keccak256(toBytes("GateOpened(bytes32,address,uint32,address,uint256)"));

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# drawbridge-tps.sh: TPS hammer for the deployed DrawbridgeV2 (Foundry anvil), saved for reference (operator, 2026-12-04).
+# drawbridge-tps.sh: TPS hammer for the deployed Drawbridge (Foundry anvil), saved for reference (operator, 2026-12-04).
 #   1. fork Base Sepolia (anvil, port 8559) and warm it: a mint, a raise, and a slam 30 days later, so every contract and
-#      storage slot both storms touch (DrawbridgeV2, Troll, RoyalT, basePAI, LayerZero EndpointV2, send library, DVN,
+#      storage slot both storms touch (Drawbridge, Troll, Treasury, basePAI, LayerZero EndpointV2, send library, DVN,
 #      executor, price feed) is pulled from the live chain once;
 #   2. anvil_dumpState, stop the fork;
 #   3. for each mode, a PLAIN anvil (port 8560) loaded with that state (--load-state, chain id 84532, 100 dev accounts,
@@ -20,7 +20,7 @@ trap cleanup EXIT  # anvils are started inside the piped block (a subshell), so 
 wait_port() { for _ in $(seq 1 60); do (echo > /dev/tcp/127.0.0.1/$1) 2>/dev/null && return 0; sleep 0.5; done; echo "port $1 never opened"; exit 1; }
 
 {
-echo "$(date -u +%FT%TZ) DrawbridgeV2 TPS hammer, N=$N; anvil $(anvil --version | head -1)"
+echo "$(date -u +%FT%TZ) Drawbridge TPS hammer, N=$N; anvil $(anvil --version | head -1)"
 echo "== 1. warm a fork of Base Sepolia"
 anvil --fork-url https://sepolia.base.org --port 8559 -a 100 --silent > /dev/null 2>&1 & FORK=$!; echo $FORK >> "$PIDS"
 wait_port 8559

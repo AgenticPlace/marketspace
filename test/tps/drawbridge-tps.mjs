@@ -1,4 +1,4 @@
-// drawbridge-tps.mjs: hammer the deployed DrawbridgeV2 on an anvil fork of Base Sepolia (Foundry), then check the books.
+// drawbridge-tps.mjs: hammer the deployed Drawbridge on an anvil fork of Base Sepolia (Foundry), then check the books.
 // New work, 2026-12-04 (operator: "use foundry and anvil for hammering slams of 10000 transactions ... tests against tps";
 // "save the tps tests as well for global reference"). Zero dependencies: anvil's dev accounts are unlocked, so anvil signs
 // and this script only sends JSON-RPC batches. LOCAL ONLY: refuses any RPC that is not http://127.0.0.1:<port>.
@@ -22,7 +22,7 @@ const WARM_ONLY = process.argv.includes('--warm-only');
 const RPC = arg('rpc', 'http://127.0.0.1:8559'), MODE = arg('mode', 'automine'), N = Number(arg('n', '10000')), NS = Number(arg('senders', '100')), OUT = arg('out', '');
 if (!/^http:\/\/127\.0\.0\.1:\d{2,5}\/?$/.test(RPC)) { console.error(`REFUSING: --rpc must be http://127.0.0.1:<port> (got ${RPC})`); process.exit(2); }
 
-const DRAW = '0xea9a955071335a5ac47fe72af4b5bf117ffdca39', PAI = '0x619882f4e3cf0293c39b00cb3e15cb5b80b425a3', WELL = '0xa41aba836cfe3967f10e2bf185a7fabb4217201d';
+const DRAW = '0xa3c0b8d9d9f4f68f3b62739e47b282c5208cdfaa', PAI = '0xed02b6f99c2ba04edf4a5c947b3d468b47de59ae', WELL = '0xbd9d33b95f1998e2b6dabad873f9067ce85ab979';
 const LZ_PAD = 3n * 10n ** 14n; // the LayerZero fee is 1.69e14 wei on Base → Hedera (gas.station, 2026-12-04); raise refunds the rest
 const HEDERA = 40285, UNIT = 10n ** 18n, SMALL = 5n * 10n ** 16n, BIG = 10n * UNIT;
 const T_OPENED = '0xc35b11c0258ab307bb11648910029f44424423c271cf7686b465c29003b6d564', T_RECLAIM = '0x590d530e49ea2e4cf51402be2dcdc95f5f4d87ef92b9fe066c1f93003809c26e';
