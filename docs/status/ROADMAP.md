@@ -243,6 +243,7 @@ Open:
 - [x] LayerZero usage and cost documented from the live receipts (C, operator 2026-12-04): TECHNICAL §15, FAQ, `script/lz-evidence.mjs`
 - [ ] Redeem to USDC from any chain in one action (page + signer: crossing to self on Base, then `redeem`; the peg decision of 2026-12-04, bridge/DESIGN.md "The peg") (C)
 - [ ] ethPAI = the BANKON PAI contract on Ethereum, on the single 1:1 USDC peg at launch (design first: BankonPAI averages several pegs today; OK before any deploy) (OP + C)
+- [ ] injPAI on Injective's EVM (operator, 2026-12-05): the `PAI` contract with symbol `injPAI` and a lane on the Drawbridge. Mainnet has LayerZero routes to Ethereum, Base and Hedera; the testnet (chain 1439) reaches only Ethereum Sepolia, so a testnet lane needs ethPAI on Sepolia first. Create3d is not on Injective yet (OP + C)
 - [ ] Size the Troll fee on the destination's return fare so the moats refill themselves (FINDINGS 31; a contract change, next version) (C)
 - [x] Bootstrap Create3d on Base Sepolia (tx `0xdeca8de6…4155`, canonical runtime) (C, 2026-12-04)
 - [ ] 🔒 Bootstrap Create3d on 0G Galileo and deploy the bridge there (C→OP)

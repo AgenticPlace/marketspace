@@ -127,6 +127,7 @@ The original options, for the record:
 | **hbarPAI** | Hedera | an **HTS** token behind the `HPAI` adapter, 6 dp (HTS amounts are int64), poolable on SaucerSwap | `hPAI` on the Hedera testnet deploy of 2026-12-04 (fixed); `hbarPAI` on new deploys |
 | **gPAI** | 0G | ERC-20 (the same contract as basePAI), 18 dp, minted only by the bridge | `gPAI` (not deployed yet) |
 | **ethPAI** | Ethereum | the **BANKON PAI** contract (operator, 2026-12-04): Ethereum's PAI is BANKON PAI, on the same 1:1 USDC peg | — (not deployed) |
+| **injPAI** | Injective (EVM) | the same `PAI` contract as basePAI, symbol `injPAI`; no well, so it is redeemed by crossing to a chain that has one (operator, 2026-12-05). LayerZero V2, read on chain 2026-12-05: mainnet chain 1776, endpoint id 30394, with routes to Ethereum, Base and Hedera; testnet chain 1439, endpoint id 40408, with a route to Ethereum Sepolia only, so it cannot be tested against Base Sepolia or Hedera testnet | — (not deployed) |
 | **polPAI**, **BTCPAI** | Polygon, Bitcoin | reserved for when those chains join | — |
 | **xPAI** | between chains | the **interchain intermediary**: burned on the source and not yet minted on the destination (the bridge's `inFlight`), and the reference form used where an intermediary price point is needed to guarantee an equal exchange of value | none of its own today; an accounting term |
 
