@@ -8,6 +8,13 @@ This is the table of contents of the whole project, in reading order. Read it to
 
 If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md) and [the proof of testnet](status/TESTNET_PROOF.md).
 
+**Where things stand (2026-12-05 UTC).**
+- **Branches:** `main` is production, `testnet` holds the source deployed at the testnet addresses, `next` is where work lands before `main`.
+- **Live on testnet:** the agent and its public ledger (four lines, the fourth a real x402 payment from our own test buyer), the bridge on Base Sepolia and Hedera, hbarPAI and its SaucerSwap pool, swapPAI, the agent's ENS name.
+- **Not yet:** revenue from a third party, a public address for the agent, the site upload, the v4 hook's deployment, the production bridge's deployment.
+- **For the submission:** [the submission package](project/SUBMISSION.md), then one page per prize under [docs/project](project/) (`TRACK_*.md`).
+- **By folder:** each component has its own roadmap, listed under "Roadmaps by folder" at the end of this file.
+
 ## 1. Start here
 
 - [README](../README.md): the submission. What the agent is, how it earns and spends, where each partner's technology is used, and the status of every part.
