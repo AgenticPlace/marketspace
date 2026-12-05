@@ -158,6 +158,11 @@ contract DrawbridgeLanesTest is TestHelperOz5 {
         IDelegates ep = IDelegates(endpoints[1]);
         assertEq(ep.delegates(address(db[1])), address(this));
         db[1].transferOwnership(alice);
+        assertEq(db[1].owner(), address(this), "an offer alone changes nothing");
+        assertEq(ep.delegates(address(db[1])), address(this), "the delegate moved before acceptance");
+        vm.prank(alice);
+        db[1].acceptOwnership();
+        assertEq(db[1].owner(), alice);
         assertEq(ep.delegates(address(db[1])), alice, "delegate moved with ownership");
         vm.prank(alice);
         db[1].renounceOwnership();

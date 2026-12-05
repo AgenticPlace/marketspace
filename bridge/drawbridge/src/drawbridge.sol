@@ -3,8 +3,9 @@ pragma solidity 0.8.26;
 
 import {OApp, Origin, MessagingFee, MessagingReceipt} from "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {OptionsBuilder} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OptionsBuilder.sol";
-import {OAppOptionsType3} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OAppOptionsType3.sol";
+import {OAppOptionsType3, EnforcedOptionParam} from "@layerzerolabs/oapp-evm/contracts/oapp/libs/OAppOptionsType3.sol";
 import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
 
 /// @dev The PAI token on this chain: pai.sol, or hbar_pai.sol on Hedera.
@@ -51,7 +52,7 @@ interface ITroll {
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§3 messages and state machine, §5 drawbridge DOWN/UP, §6 limits and roles)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
-contract Drawbridge is OApp, OAppOptionsType3 {
+contract Drawbridge is OApp, OAppOptionsType3, Ownable2Step {
     using OptionsBuilder for bytes;
 
     // Message kinds: the first word of every payload.
@@ -161,11 +162,62 @@ contract Drawbridge is OApp, OAppOptionsType3 {
         LANE_DELAY = _laneDelay;
     }
 
+    // ── powers the owner can give up ──────────────────────────────────────────────────────────────────────────────
+    // Each owner power that could harm the bridge can be given up on its own, for good. A power given up is gone
+    // for every later owner too. The brake (freezeLane, lowerLimits) is not a power in this list: it only ever
+    // stops or slows the bridge, and it stays.
+
+    /// @notice Add a lane: proposeLane(). A lane's peer can mint here, within the lane's limit.
+    uint256 public constant POWER_LANES = 1;
+    /// @notice Raise a lane's limits or shorten its window: setLimits() beyond what is already set, and applyLimits().
+    uint256 public constant POWER_LIMITS = 2;
+    /// @notice Be the LayerZero delegate: choose the libraries and verifiers that decide which messages are real.
+    uint256 public constant POWER_VERIFIERS = 4;
+    /// @notice Set the minimum delivery gas: setEnforcedOptions().
+    uint256 public constant POWER_OPTIONS = 8;
+    /// @notice Name or remove the guardian: setGuardian().
+    uint256 public constant POWER_GUARDIAN = 16;
+    uint256 constant ALL_POWERS = 31;
+
+    /// @notice The powers given up so far, as a sum of the POWER_ constants. Bits are only ever added.
+    uint256 public renounced;
+
+    event PowersRenounced(uint256 powers, uint256 renounced);
+
+    /// @notice Owner. Give up `powers` (a sum of POWER_ constants) for good. There is no way back.
+    /// @dev    Giving up POWER_VERIFIERS clears the LayerZero delegate, so the libraries and verifiers stay as they
+    ///         are at that moment. Pin them first: a lane left on LayerZero's defaults follows the defaults.
+    function renounce(uint256 powers) external onlyOwner {
+        require(powers != 0 && powers <= ALL_POWERS, "DB/powers");
+        renounced |= powers;
+        if (powers & POWER_VERIFIERS != 0) endpoint.setDelegate(address(0));
+        emit PowersRenounced(powers, renounced);
+    }
+
+    /// @dev True while the owner still holds `power`.
+    function _holds(uint256 power) internal view returns (bool) {
+        return renounced & power == 0;
+    }
+
+    /// @dev LayerZero's setDelegate() is owner-only and cannot be overridden, so its lock is applied here: once
+    ///      POWER_VERIFIERS is given up, the owner check fails for that one function.
+    function _checkOwner() internal view override {
+        if (msg.sig == this.setDelegate.selector) require(_holds(POWER_VERIFIERS), "DB/renounced");
+        super._checkOwner();
+    }
+
+    /// @notice Owner, while it holds POWER_OPTIONS. Set the minimum LayerZero options (delivery gas) per lane.
+    function setEnforcedOptions(EnforcedOptionParam[] calldata _enforcedOptions) public override onlyOwner {
+        require(_holds(POWER_OPTIONS), "DB/renounced");
+        _setEnforcedOptions(_enforcedOptions);
+    }
+
     // ── lanes ──────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// @notice Owner. Propose `peer` as the Drawbridge on chain `eid`. Replaces an earlier proposal that is not yet
     ///         active, and restarts its delay. Reverts once the lane is active.
     function proposeLane(uint32 eid, bytes32 peer) external onlyOwner {
+        require(_holds(POWER_LANES), "DB/renounced");
         require(peer != bytes32(0), "DB/zero-peer");
         Lane storage l = lanes[eid];
         require(!l.active, "DB/lane-active");
@@ -196,6 +248,7 @@ contract Drawbridge is OApp, OAppOptionsType3 {
 
     /// @notice Owner. Name the guardian; the zero address means none.
     function setGuardian(address g) external onlyOwner {
+        require(_holds(POWER_GUARDIAN), "DB/renounced");
         guardian = g;
         emit GuardianSet(g);
     }
@@ -208,6 +261,7 @@ contract Drawbridge is OApp, OAppOptionsType3 {
         Lane storage l = lanes[eid];
         require(l.activatesAt != 0, "DB/no-lane");
         bool tighter = outLimit <= outLimits[eid].limit && inLimit <= inLimits[eid].limit && window >= outLimits[eid].window;
+        require(tighter || _holds(POWER_LIMITS), "DB/renounced");
         if (!l.active || tighter) {
             _applyLimits(eid, outLimit, inLimit, window);
         } else {
@@ -220,6 +274,7 @@ contract Drawbridge is OApp, OAppOptionsType3 {
     /// @notice Anyone, once the delay has passed: apply a lane's pending limits.
     function applyLimits(uint32 eid) external {
         PendingLimits memory p = pendingLimits[eid];
+        require(_holds(POWER_LIMITS), "DB/renounced"); // a raise queued before the power was given up never applies
         require(p.appliesAt != 0 && block.timestamp >= p.appliesAt, "DB/limits-delay");
         _applyLimits(eid, p.outLimit, p.inLimit, p.window);
     }
@@ -320,18 +375,31 @@ contract Drawbridge is OApp, OAppOptionsType3 {
         revert("DB/use-lanes");
     }
 
-    /// @notice Owner. Hand the bridge to `newOwner`, and make it the endpoint delegate in the same call.
-    /// @dev    The delegate can change this application's LayerZero verifier and library settings, so it must
-    ///         always be the owner and never a previous one.
-    function transferOwnership(address newOwner) public override onlyOwner {
-        endpoint.setDelegate(newOwner);
-        super.transferOwnership(newOwner);
+    /// @notice Owner. Offer the bridge to `newOwner`. Nothing changes until `newOwner` calls acceptOwnership(), so
+    ///         ownership cannot go to an address that cannot act. A new offer replaces the last one.
+    function transferOwnership(address newOwner) public override(Ownable, Ownable2Step) onlyOwner {
+        Ownable2Step.transferOwnership(newOwner);
     }
 
-    /// @notice Owner. Give up ownership for good, and clear the endpoint delegate in the same call.
+    /// @notice The offered address takes ownership, and becomes the LayerZero delegate in the same call unless
+    ///         POWER_VERIFIERS was given up.
+    /// @dev    The delegate can change this application's LayerZero libraries and verifiers, so it must always be the
+    ///         owner and never a previous one.
+    function acceptOwnership() public override {
+        super.acceptOwnership();
+        if (_holds(POWER_VERIFIERS)) endpoint.setDelegate(msg.sender);
+    }
+
+    /// @notice Owner. Give up ownership, and every power with it, for good; clears the LayerZero delegate too.
+    ///         The guardian's brake stays.
     function renounceOwnership() public override onlyOwner {
+        renounced = ALL_POWERS;
         endpoint.setDelegate(address(0));
         super.renounceOwnership();
+    }
+
+    function _transferOwnership(address newOwner) internal override(Ownable, Ownable2Step) {
+        Ownable2Step._transferOwnership(newOwner);
     }
 
     // ── a crossing, from the originating chain ───────────────────────────────────────────────────────────────────
