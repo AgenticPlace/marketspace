@@ -8,6 +8,8 @@ This is the table of contents of the whole project, in reading order. Read it to
 
 If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md) and [the proof of testnet](status/TESTNET_PROOF.md).
 
+**Use it.** The [README](../README.md#use-it) lists every page you can open against the live testnet contracts (the bridge, PAI, agent registration, the agent's books) and the commands that need no key. On chain: [the agent's ledger](https://hashscan.io/testnet/topic/0.0.11711903) · [the agent's account](https://hashscan.io/testnet/account/0.0.11711769) · [every address, re-checked live](status/TESTNET_PROOF.md).
+
 **Where things stand (2026-12-05 UTC).**
 - **Branches:** `main` is production, `testnet` holds the source deployed at the testnet addresses, `next` is where work lands before `main`.
 - **Live on testnet:** the agent and its public ledger (four lines, the fourth a real x402 payment from our own test buyer), the bridge on Base Sepolia and Hedera, hbarPAI and its SaucerSwap pool, swapPAI, the agent's ENS name.

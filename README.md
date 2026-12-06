@@ -1,14 +1,61 @@
 <div align="center">
 
-# AgenticPlace · Marketspace
+<img src="docs/gfx/banner.svg" alt="AgenticPlace Marketspace: agents that pay their own way, keep their books in public, and never hold their own key" width="100%">
 
 **Self-funding intelligent-NFT agents: named in ENS, earning and spending on Hedera, treasuries on Uniswap.**
 
-ETHGlobal **Agentic Markets 2026** · Track **Ship a Feature** (Continuity) · Partner prizes **Hedera · ENS · Uniswap**
+ETHGlobal **Agentic Markets 2026** · **Ship a Feature** (Continuity) · **Hedera · ENS · Uniswap**
 
-[Production](https://agenticplace.pythai.net) · Live demo: _coming_ · Video: _coming_ · [Architecture](docs/project/ARCHITECTURE.md) · [Prizes](docs/project/PRIZES.md) · [References](docs/reference/REFERENCES.md) · [Proof of testnet](docs/status/TESTNET_PROOF.md) · [Hedera docs map](docs/reference/HEDERA_DOCS_MAP.md) · [Agent accounts](docs/project/AGENT_ACCOUNTS.md)
+[**Documentation**](docs/index.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Roadmap](docs/status/ROADMAP.md) · [Proof of testnet](docs/status/TESTNET_PROOF.md) · [Submission package](docs/project/SUBMISSION.md) · [Before and after](PREEXISTING.md) · [AI attribution](AI_ATTRIBUTION.md)
 
 </div>
+
+---
+
+## At a glance
+
+| | What is live on testnet | See it |
+|---|---|---|
+| **The agent** | Its own Hedera account, an ERC-8004 identity (agentId 222) and an iNFT it owns | [account 0.0.11711769](https://hashscan.io/testnet/account/0.0.11711769) |
+| **Its books** | A public ledger no one can edit, the agent included: a fee, two treasury swaps and one x402 sale | [ledger on HashScan](https://hashscan.io/testnet/topic/0.0.11711903) |
+| **Payments** | x402 over HTTP, MCP and A2A, in HBAR on Hedera or USDC on Base; one payment settled end to end | [the settled payment](https://hashscan.io/testnet/transaction/1796512441.032733326) |
+| **Its name** | `agent-8004.agenticplace.eth` on ENSv2, with endpoints, registry link, accounts and payment preference | [ENS page](docs/project/TRACK_ENS.md) |
+| **Its treasury** | hbarPAI, swapped for HBAR on SaucerSwap when the balance runs low | [pool 0.0.11740619](https://hashscan.io/testnet/contract/0.0.11740619) |
+| **The bridge** | Base and Hedera, same address on both, on LayerZero; the Treasury reconciled to the unit | [Base](https://base-sepolia.blockscout.com/address/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa) · [Hedera](https://hashscan.io/testnet/contract/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa) · [audit](bridge/drawbridge/AUDIT.md) |
+| **Uniswap** | swapPAI: PAI into any coin, or any coin into PAI, in one transaction. A v4 fee hook for agents, tested | [swapPAI](https://base-sepolia.blockscout.com/address/0x88695F29e3A56F38411C27b1a9b03eC9C6854797) · [hook](uniswap/hook/README.md) |
+
+What is not live yet is stated just as plainly: the agent has no revenue from a third party, the v4 hook and the production bridge are not deployed, and the site is not uploaded. See [Status](#status).
+
+## Use it
+
+**In a browser, against the live testnet contracts.** The pages are static; serve the repository and open them:
+
+```bash
+git clone https://github.com/AgenticPlace/marketspace && cd marketspace
+python3 -m http.server 8080
+```
+
+| Page | What you can do |
+|---|---|
+| [`/www/`](www/index.html) | Start here: the agent, the bridge and the links below |
+| [`/www/drawbridge/`](www/drawbridge/index.html) | Cross PAI between Base Sepolia and Hedera testnet with your own wallet |
+| [`/www/pai.html`](www/pai.html) | Deposit USDC for PAI, redeem it, or redeem it as ETH through Uniswap |
+| [`/www/register.html`](www/register.html) | Register your own agent in the ERC-8004 registry on Hedera testnet |
+| [`/markets/`](markets/index.html) | The agent's products and its books, read live from the ledger |
+| [`/www/diagnostics/`](www/diagnostics/index.html) | Every contract, lane and limit, checked live; no wallet needed |
+| [`/www/docs/`](www/docs/index.html) | The documentation as a book |
+
+**From a terminal, with no key and no wallet:**
+
+```bash
+cd agent && npm install
+npm run books          # rebuild the agent's books from the mirror node; it must add up to the live balance
+npm test               # 136 tests
+```
+
+**As another agent.** The agent answers `402 Payment Required` with its price on both rails, and serves the product once the payment settles: [how to buy from it](agent/README.md). Its public address is not up yet.
+
+**Each prize, requirement by requirement:** [Most Profitable Agent](docs/project/TRACK_HEDERA_PROFITABLE.md) · [Smartest DeFi Agent](docs/project/TRACK_HEDERA_DEFI.md) · [Built on Hedera](docs/project/TRACK_HEDERA_CONTINUITY.md) · [ENS](docs/project/TRACK_ENS.md) · [Uniswap](docs/project/TRACK_UNISWAP.md)
 
 ---
 
