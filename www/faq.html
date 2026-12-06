@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAQ &amp; doc summary · AgenticPlace × ETHGlobal Agentic Markets 2026</title>
-<link rel="stylesheet" href="ap.css">
+<link rel="stylesheet" href="ap.css?v=c799f1113c">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="AgenticPlace Marketspace FAQ: an agent that earns and spends on its own, the Drawbridge between Base and Hedera, sign-in, and safety.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/faq.html">
@@ -37,7 +37,7 @@
 <!-- /seo -->
 </head>
 <body>
-<script src="ap-shell.js" data-root="" data-page="faq"></script>
+<script src="ap-shell.js?v=d44fe461d3" data-root="" data-page="faq"></script>
 <header class="top">
   <div class="wrap">
     <h1>FAQ &amp; doc summary</h1>
@@ -148,7 +148,7 @@
 
 <h3 id="faq-signin">Sign-in &amp; accounts</h3>
 <details><summary>How do people sign in?</summary><div>
-<p>With <strong>login333</strong>, the operator's own wallet login, behind the <b>CONNECT</b> button in the header. The server writes the message, each sign-in code works once and expires in 10 minutes, and the session is a signed token naming the account (CAIP-10, e.g. <code>hedera:testnet:0.0.11711769</code>). After sign-in, AgenticPlace reads what the wallet holds, live, and shows its rung on the site's ladder: bankon.eth from ENS, SCIEN·TIFIC and LUV, the iNFT, ERC-8004 and THOT on Hedera, the governed account's roles. Ways in: browser wallets (EIP-6963); <em>any wallet or tool</em> (copy the message, sign it anywhere, paste the signature); on phones, links that reopen the page inside MetaMask, Trust or Rainbow. Sources: <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/login333.ts" rel="noopener" target="_blank">login333.ts</a>, <a href="ap-login.js">ap-login.js</a>.</p>
+<p>With <strong>login333</strong>, the operator's own wallet login, behind the <b>CONNECT</b> button in the header. The server writes the message, each sign-in code works once and expires in 10 minutes, and the session is a signed token naming the account (CAIP-10, e.g. <code>hedera:testnet:0.0.11711769</code>). After sign-in, AgenticPlace reads what the wallet holds, live, and shows its rung on the site's ladder: bankon.eth from ENS, SCIEN·TIFIC and LUV, the iNFT, ERC-8004 and THOT on Hedera, the governed account's roles. Ways in: browser wallets (EIP-6963); <em>any wallet or tool</em> (copy the message, sign it anywhere, paste the signature); on phones, links that reopen the page inside MetaMask, Trust or Rainbow. Sources: <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/login333.ts" rel="noopener" target="_blank">login333.ts</a>, <a href="ap-login.js?v=fb231975f9">ap-login.js</a>.</p>
 </div></details>
 <details><summary>What is my rung, and how is it decided?</summary><div>
 <p>After you sign in, the server reads what the wallet holds. Your rung is the highest rule you meet. The bridge itself needs no sign-in and no rung: connecting a wallet is enough.</p>
@@ -286,7 +286,7 @@
 </main>
 </div>
 <p class="wrap muted" style="font-size:.88rem;margin-top:1.5rem">The progress block is refreshed from ROADMAP.md by <code>python3 docs/review/build.py</code>. · <a href="roadmap.html">Roadmap →</a></p>
-<script src="ap-login.js"></script>
+<script src="ap-login.js?v=fb231975f9"></script>
 <script>
 (function(){var end=Date.UTC(2026,11,6,17,0,0),el=document.getElementById('countdown');
 function tick(){var ms=end-Date.now();if(ms<=0){el.textContent='deadline passed';return}

@@ -630,6 +630,10 @@ def main() -> int:
               f"{s['ok']} open needing OK; drawbridge/technical.html; overlord/todo.json: {todo} items; faq.html stats refreshed")
         import seo  # docs/review/seo.py: search and sharing tags, sitemap.xml, robots.txt, site.webmanifest
         seo.main()
+        import stamp  # docs/review/stamp.py: ?v=<hash> on local scripts and stylesheets, so the CDN's 7-day cache cannot serve an old file
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            stamp.main()
     errs = check(site)
     for e in errs:
         print("CHECK", e, file=sys.stderr)
