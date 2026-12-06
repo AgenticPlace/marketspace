@@ -20,7 +20,7 @@ subname and edits its records through roles on its own resolver.
 | Names registered on Sepolia or mainnet, and resolving | Met on Sepolia | `agenticplace.eth` and `agent-8004.agenticplace.eth`, registered 2026-12-03, read back 2026-12-05 ([`sepolia-verify.log`](../../ens/test/logs/2026-12-05/sepolia-verify.log)) |
 | Mainnet (bonus) | Not met | Rehearsed on a mainnet fork only: moving bankon.eth to ENSv2 and registering `agent-8004.bankon.eth` (26 checks pass). It needs the operator's decision and signature |
 | The demo works with no hard-coded values | Partly met | The script reads every value from chain. The page under `/markets/` has not been checked for this since the last changes |
-| A working live demo link | Partly met | The site is live at <https://agenticplace.pythai.net/marketspace/> since 2026-12-06 and its name lookup reads ENS from the visitor's browser. The `mcp` and `a2a` endpoints in the records name a host that is not live yet |
+| A working live demo link | Partly met | The site is live at <https://agenticplace.pythai.net/marketspace/> since 2026-12-06 but its name lookup and name purchase ask the agent's desk, which is not hosted yet, so on the live site they show an error; they work in the local preview (`test/run/preview-names.sh`). The `mcp` and `a2a` endpoints in the records name a host that is not live yet |
 
 ## The features they ask for
 
