@@ -14,6 +14,7 @@ test/run/rehearse-testnet-296.sh                           # Hedera testnet runb
 test/run/hostile-env.sh                                    # attack the deploy tooling and the vault (H1-H10)
 test/run/agent-signerd.sh                                  # attack the keyed x402 signer daemon (Hedera, Base, bridge)
 test/run/agent-server-smoke.sh                             # the real agent server against local fakes, every door
+test/run/preview-names.sh                                  # not a test: serves the Names page with a local desk to look at
 vault/.venv/bin/python -m pytest test/vault -q             # vault signing service (signd, agentsign)
 (cd agent && npx tsx --test test/*.test.ts)                # agent: policy, rails, doors, prices, bridge, /markets/ reader
 (cd bridge/drawbridge && forge test)                       # Drawbridge, Troll, CreditWell, hbarPAI, hostile H11-H14

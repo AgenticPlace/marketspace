@@ -19,6 +19,20 @@
 #nd-msg{min-height:1.5em;margin:.8rem 0 0}
 #nd-msg.bad{font-weight:600}
 table.nd td,table.nd th{padding:.35rem .7rem .35rem 0;text-align:left;vertical-align:top}
+.nd-picks{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}
+.nd-picks button{font:inherit;font-size:.85em;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line,#8886);background:none;color:inherit;cursor:pointer}
+.nd-picks button:hover,.nd-picks button:focus-visible{border-color:currentColor}
+.nd-card{display:flex;gap:1rem;align-items:flex-start;margin-top:.8rem;padding:1rem;border:1px solid var(--line,#8886);border-radius:10px}
+.nd-card img{border-radius:12px;flex:none;object-fit:cover}
+.nd-card p{margin:.1rem 0 .4rem}
+.nd-card-name b{font-size:1.25em}
+.nd-card td:first-child{white-space:nowrap;opacity:.75}
+.nd-card td+td{overflow-wrap:anywhere}
+.nd-card>div{min-width:0;flex:1}
+table.nd-tiers th{font-weight:600;white-space:nowrap}
+table.nd-tiers thead th{border-bottom:1px solid var(--line,#8886)}
+.nd-suffix{padding:0 .6rem;white-space:nowrap;opacity:.8}
+@media (max-width:640px){.nd-card{flex-direction:column}table.nd-tiers th{white-space:normal}}
 pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-radius:6px;font-size:.85em}
 </style>
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
@@ -55,7 +69,7 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <script src="ap-shell.js" data-root="" data-page="names"></script>
 <header class="top"><div class="wrap">
   <h1>Names</h1>
-  <p class="sub">Register <b>yourname.agenticplace.eth</b>. You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the name, and it includes the registry's gas. Testnet: names are on Sepolia (ENSv2), and payment is in test USDC on Base Sepolia or test HBAR.</p>
+  <p class="sub">A name for a person or an agent: <b>yourname.agenticplace.eth</b> or <b>yourname.bankon.eth</b>. The name points at your address, carries your profile, and for an agent says what it does and how to reach it. Short names are paid once and are yours on chain. Long names under bankon.eth are free and kept by the desk. This is a testnet: names are on Sepolia (ENSv2) and payments are in test money.</p>
 </div></header>
 <main class="wrap">
 
@@ -74,6 +88,42 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <table class="nd" id="nd-results" aria-label="Names like the one you typed"><tbody></tbody></table>
 <p class="muted small" id="nd-offer-note"></p>
 <p class="muted small" id="nd-desk-note"></p>
+</section>
+
+<section class="card wide" id="profile"><h2>Look up a name</h2>
+<p class="muted small">Type any ENS name to see what it says about itself. The names below are live on Sepolia.</p>
+<div class="nd-row">
+  <input id="nd-look" autocomplete="off" spellcheck="false" placeholder="agent8004.bankon.eth" aria-label="The ENS name to look up">
+  <select id="nd-look-net" aria-label="The network to look on"><option value="sepolia">Sepolia</option><option value="mainnet">Ethereum</option></select>
+  <button id="nd-look-go" type="button">Look up</button>
+</div>
+<p class="nd-picks" id="nd-picks"></p>
+<p id="nd-look-msg" role="status" aria-live="polite"></p>
+<div class="nd-card" id="nd-card" hidden>
+  <img id="nd-card-img" alt="" width="72" height="72" hidden referrerpolicy="no-referrer">
+  <div>
+    <p class="nd-card-name"><b id="nd-card-alias"></b> <span id="nd-card-name" class="muted"></span></p>
+    <p id="nd-card-desc"></p>
+    <table class="nd" id="nd-card-rows"><tbody></tbody></table>
+  </div>
+</div>
+</section>
+
+<section class="card wide" id="tiers"><h2>Free or paid</h2>
+<table class="nd nd-tiers"><thead><tr><th></th><th>Free</th><th>Paid once</th></tr></thead><tbody>
+<tr><th>The name</th><td>10 or more letters and digits, under bankon.eth</td><td>Any length on the price list</td></tr>
+<tr><th>Where it lives</th><td>With the desk, not on chain</td><td>On chain, as a token you hold</td></tr>
+<tr><th>Who can change or remove it</th><td>The desk</td><td>Only you, once bankon.eth has given up its powers over names</td></tr>
+<tr><th>Can you transfer it</th><td>No</td><td>Yes</td></tr>
+<tr><th>What it depends on</th><td>The desk staying online</td><td>bankon.eth staying registered</td></tr>
+</tbody></table>
+<h3>Claim a free name</h3>
+<div class="nd-row">
+  <label class="nd-name"><input id="nd-free-label" autocomplete="off" spellcheck="false" maxlength="63" placeholder="tenormoreletters" aria-label="The free name you want"><span class="nd-suffix" id="nd-free-parent">.bankon.eth</span></label>
+  <input id="nd-free-owner" autocomplete="off" spellcheck="false" placeholder="Owner: 0x address" aria-label="The address the free name points at">
+  <button id="nd-free-go" type="button" disabled>Reading the desk…</button>
+</div>
+<p id="nd-free-msg" role="status" aria-live="polite"></p>
 </section>
 
 <section class="card wide" id="prices"><h2>What a name costs</h2>

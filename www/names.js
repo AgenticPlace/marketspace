@@ -55,6 +55,7 @@
         cell(tr, u ? usdc(u.amount) : 'not offered'); cell(tr, h ? hbar(h.amount) : 'not offered');
         tb.appendChild(tr); prev = (t.maxLength || prev) + 1;
       });
+      drawFree(r.body.free); drawPicks(r.body.live || []);
       $('nd-desk-note').textContent = 'Desk: ' + DESK + (r.body.mode && r.body.mode !== 'normal' ? ' · prices are currently ' + r.body.mode : '');
     });
   }
@@ -78,7 +79,7 @@
       if (!r.ok) { say(r.body.error || 'The desk refused this name.', true); button('Check a name first', false); return; }
       quote = r.body;
       if (quote.pay && quote.pay.how === 'escrow') {
-        say(quote.name + ' is free. It costs ' + quote.price.amount + ' ' + quote.price.token + ', ' + (quote.term || 'paid once') + '. The payment waits in the escrow until ' + offerOf(parent()).parent + "'s wallet accepts or rejects the request.");
+        say(quote.name + ' is available. It costs ' + quote.price.amount + ' ' + quote.price.token + ', ' + (quote.term || 'paid once') + '. The payment waits in the escrow until ' + offerOf(parent()).parent + "'s wallet accepts or rejects the request.");
         var sel = $('nd-coin'); sel.innerHTML = '';
         (quote.pay.options || []).forEach(function (o) { var op = document.createElement('option'); op.value = o.coin; op.disabled = !!o.unavailable; op.textContent = o.unavailable ? o.coin + ' (' + o.unavailable + ')' : 'Pay ' + o.amount + ' ' + o.coin + (o.note ? ' · ' + o.note : ''); sel.appendChild(op); });
         sel.hidden = false;
@@ -86,7 +87,7 @@
         curl(label); return;
       }
       var u = priceOn(quote.prices, 'eip155'), h = priceOn(quote.prices, 'hedera');
-      say(quote.name + ' is free. It costs ' + [u && usdc(u.amount), h && hbar(h.amount)].filter(Boolean).join(' or ') + '.');
+      say(quote.name + ' is available. It costs ' + [u && usdc(u.amount), h && hbar(h.amount)].filter(Boolean).join(' or ') + '.');
       if (!window.ethereum) button('No browser wallet found: pay as an agent, below', false);
       else if (!u) button('This desk takes HBAR only: pay as an agent, below', false);
       else button('Pay ' + usdc(u.amount) + ' and order ' + quote.name, true);
@@ -197,6 +198,79 @@
       if (quote) check();
     }).then(function () { busy = false; });
   }
+
+  // ── the free tier ─────────────────────────────────────────────────────────────────────────────────────────
+  var free = null;
+  function freeSay(text, bad) { var m = $('nd-free-msg'); m.textContent = text; m.className = bad ? 'bad' : ''; }
+  function drawFree(f) {
+    free = f || null; var b = $('nd-free-go');
+    if (!free) { b.textContent = 'Not offered by this desk'; b.disabled = true; return; }
+    $('nd-free-parent').textContent = '.' + free.parent;
+    $('nd-free-label').placeholder = new Array(free.minLength + 1).join('a').replace(/a/g, function (c, i) { return 'yourname01xyzabcdefgh'.charAt(i) || 'a'; });
+    if (!free.open) { b.textContent = 'Not open yet'; b.disabled = true; freeSay('Free names are built and rehearsed, and not switched on at this desk yet.'); return; }
+    b.textContent = 'Claim free name'; b.disabled = false;
+  }
+  function claimFree() {
+    if (!free || !free.open) return;
+    var label = $('nd-free-label').value.trim().toLowerCase(), owner = $('nd-free-owner').value.trim(); $('nd-free-label').value = label;
+    if (!/^[a-z0-9]+$/.test(label) || label.length < free.minLength) { freeSay('A free name has ' + free.minLength + ' or more characters: letters a to z and digits only. Shorter names are paid.', true); return; }
+    if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) { freeSay('Give the 0x address the name should point at.', true); return; }
+    freeSay('Claiming ' + label + '.' + free.parent + '…');
+    fetch(DESK + '/names/free/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ label: label, owner: owner }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (r) {
+        if (!r.ok) { freeSay(r.body.error || 'The desk refused this name.', true); return; }
+        freeSay(r.body.name + ' is yours and points at ' + r.body.owner + '. It resolves now.');
+        $('nd-look').value = r.body.name; lookUp();
+      }).catch(function () { freeSay('The desk is not answering.', true); });
+  }
+  $('nd-free-go').addEventListener('click', claimFree);
+
+  // ── look up a name ────────────────────────────────────────────────────────────────────────────────────────
+  function lookSay(text, bad) { var m = $('nd-look-msg'); m.textContent = text; m.className = bad ? 'bad' : ''; }
+  function drawPicks(list) {
+    var box = $('nd-picks'); box.innerHTML = '';
+    list.forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = x.name;
+      b.addEventListener('click', function () { $('nd-look').value = x.name; $('nd-look-net').value = x.network || 'sepolia'; lookUp(); });
+      box.appendChild(b);
+    });
+  }
+  function row(tb, k, v, href) {
+    if (!v) return; var tr = document.createElement('tr'); cell(tr, k); var td = document.createElement('td');
+    if (href && /^https:\/\//.test(v)) { var a = document.createElement('a'); a.href = v; a.rel = 'noopener noreferrer'; a.target = '_blank'; a.textContent = v; td.appendChild(a); } else td.textContent = v;
+    tr.appendChild(td); tb.appendChild(tr);
+  }
+  // The agent-context record is Markdown written for other agents; a person gets its first paragraph, unmarked.
+  function summary(md) {
+    var paras = String(md || '').split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x.charAt(0) !== '#'; });
+    var t = (paras[0] || '').replace(/[`*_]/g, '').replace(/\s+/g, ' ');
+    return t.length > 320 ? t.slice(0, 320) + '…' : t;
+  }
+  function lookUp() {
+    var name = $('nd-look').value.trim().toLowerCase(), net = $('nd-look-net').value;
+    if (!name) { lookSay('Type a name, or pick one below.', true); return; }
+    if (name.indexOf('.') < 0) { name += '.bankon.eth'; $('nd-look').value = name; }
+    lookSay('Reading ' + name + ' on ' + (net === 'mainnet' ? 'Ethereum' : 'Sepolia') + '…'); $('nd-card').hidden = true;
+    get('/ens/profile?network=' + net + '&name=' + encodeURIComponent(name)).then(function (r) {
+      if (!r.ok) { lookSay(r.body.error || 'That name could not be read.', true); return; }
+      var p = r.body, any = p.address || p.alias || p.description || p.avatar || p.context;
+      if (!any) { lookSay(p.name + ' has no address and no records on ' + (net === 'mainnet' ? 'Ethereum' : 'Sepolia') + '. It may not be registered.', true); return; }
+      lookSay('');
+      $('nd-card-alias').textContent = p.alias || p.name; $('nd-card-name').textContent = p.alias ? p.name : '';
+      $('nd-card-desc').textContent = p.description || '';
+      var img = $('nd-card-img');
+      if (p.avatar && /^https:\/\//.test(p.avatar)) { img.src = p.avatar; img.alt = 'Avatar of ' + p.name; img.hidden = false; img.onerror = function () { img.hidden = true; }; } else { img.hidden = true; img.removeAttribute('src'); }
+      var tb = $('nd-card-rows').tBodies[0]; tb.innerHTML = '';
+      row(tb, 'Address', p.address || 'none set');
+      row(tb, 'Website', p.url, true);
+      row(tb, 'Web', p.endpoints && p.endpoints.web, true); row(tb, 'MCP', p.endpoints && p.endpoints.mcp, true); row(tb, 'A2A', p.endpoints && p.endpoints.a2a, true);
+      row(tb, 'What it does', summary(p.context));
+      $('nd-card').hidden = false;
+    }).catch(function () { lookSay('The desk is not answering, so names cannot be looked up here.', true); });
+  }
+  $('nd-look-go').addEventListener('click', lookUp);
+  $('nd-look').addEventListener('keydown', function (e) { if (e.key === 'Enter') lookUp(); });
 
   $('nd-check').addEventListener('click', check);
   $('nd-label').addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });

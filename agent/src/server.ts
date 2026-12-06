@@ -237,6 +237,7 @@ const ensAnswer = async (c: any, f: () => Promise<object>) => {
 };
 app.use("/ens/*", cors({ origin: "*" }));
 app.get("/ens/resolve", (c) => ensAnswer(c, () => ensResolver.resolve(String(c.req.query("name") ?? ""), ensNetwork(c.req.query("network")), c.req.query("coinType") ? BigInt(c.req.query("coinType")!) : undefined)));
+app.get("/ens/profile", (c) => ensAnswer(c, () => ensResolver.profile(String(c.req.query("name") ?? ""), ensNetwork(c.req.query("network")))));
 app.get("/ens/reverse", (c) => ensAnswer(c, () => ensResolver.reverse(String(c.req.query("address") ?? ""), ensNetwork(c.req.query("network")))));
 // An owner given to the name desk may be an ENS name; it is resolved on mainnet before anything else is checked.
 const ownerOf = async (raw: string | undefined) => {
@@ -333,11 +334,12 @@ const refusal = (c: any, e: unknown) => e instanceof NameRefused
 // The free tier: names of 10 or more letters and digits, kept by this desk and resolved through CCIP-Read. Off until
 // market.json names.free is enabled, names its FreeNames resolver, and FREE_NAMES_KEY_FILE holds the signer's key.
 const free = (names as any)?.free as FreeConfig | undefined;
-if (free?.enabled && free.resolver && process.env.FREE_NAMES_KEY_FILE) {
+const freeOpen = !!(free?.enabled && free.resolver && process.env.FREE_NAMES_KEY_FILE);
+if (freeOpen && free) {
     const tokenFile = process.env.FREE_NAMES_ADMIN_TOKEN_FILE;
     app.route("/", freeNamesApp({
         cfg: free, book: new FreeBook(process.env.FREE_NAMES_BOOK ?? join(HERE, "..", "state", "free-names.json")),
-        signerKey: readFileSync(process.env.FREE_NAMES_KEY_FILE, "utf8").trim() as `0x${string}`,
+        signerKey: readFileSync(process.env.FREE_NAMES_KEY_FILE!, "utf8").trim() as `0x${string}`,
         hederaAddress: hederaMirror(process.env.HEDERA_MIRROR ?? "https://testnet.mirrornode.hedera.com"),
         adminToken: tokenFile ? readFileSync(tokenFile, "utf8").trim() : undefined,
     }));
@@ -349,6 +351,8 @@ if (names?.enabled) {
     app.get("/names", async (c) => c.json({
         offers: names.offers.map((o) => ({ parent: o.parent, network: o.network, chainId: o.chainId, onSale: o.enabled, note: o.note, minLength: o.minLength ?? names.minLength, term: o.term, pay: o.escrow ? "escrow" : "x402", escrow: o.escrow })),
         minLength: names.minLength, mode: await currentMode(),
+        free: free ? { parent: free.parent, minLength: free.minLength, open: freeOpen } : undefined,
+        live: (names as any).live ?? [],
         tiers: await Promise.all(names.tiers.map(async (t) => ({ ...t, prices: await pricesOf(t.product) }))),
         note: "The price is paid once and includes the registry's gas, which the desk pays. A name is registered to the owner address given with the claim.",
     }));

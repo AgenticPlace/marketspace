@@ -3,6 +3,24 @@
 One row per behavioural change. A row here means a deployed ABI, a storage layout, or a security
 invariant moved; anything smaller belongs in the diff.
 
+## Unreleased — 2026-12-06 — iNFTAttributes: an attribute by name (new contract, nothing else changes)
+
+`iNFT_7857` is not upgradeable, so it cannot gain stored fields. `src/iNFTAttributes.sol` is a separate, ownerless,
+immutable registry that gives a name to anything an agent carries, so another contract can ask one question:
+`has(tokenId, key)` or `get(tokenId, key)`.
+
+- **Kinds.** `Value` (up to 1,024 bytes kept in the registry), `Thot` (a THOT token), `Token721` (a token of another
+  ERC-721 contract, for example a dNFT) and `Token1155`.
+- **A held attribute counts only while the iNFT's own account holds the token.** When the token leaves the account
+  the attribute stops counting with no transaction; when the iNFT is sold, the account and its attributes go with it.
+- **Who may set or clear:** the holder, an approved operator, or the iNFT's own account. Each attribute records who
+  set it and when; `hasFromHolder` is true only for one set by the present holder or the account.
+- **Limits:** key up to 64 bytes, 256 keys per token.
+- **Suggested keys:** `ens` (Value: the agent's ENS name, which should carry the matching record back), `memory`
+  (Thot), `reputation` and `licence` (tokens issued by others).
+- It reads `iNFT_7857`, THOT and the ERC-6551 registry and changes none of them. 6 tests. **Not deployed, and not in
+  the audited set:** it is new code that no review has covered.
+
 ## Unreleased — 2026-12-01 — the φ fee follows the leading-digit rule (operator decision)
 
 Every BANKON φ fee now uses the **leading-digit rule**: φ's digits start one decimal place after the FIRST

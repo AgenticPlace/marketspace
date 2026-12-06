@@ -54,5 +54,18 @@ export function createResolver(rpcs: Partial<Record<EnsNetwork, string>> = {}) {
         if (!r.address) throw new EnsInputError(`${r.name} has no address record on ${network}`);
         return { address: r.address, name: r.name };
     }
-    return { resolve, reverse, toAddress };
+    /** What a name says about itself: its address and the profile and agent records (ENSIP-5, ENSIP-26). */
+    const PROFILE_KEYS = ["alias", "description", "avatar", "url", "agent-context", "agent-endpoint[web]", "agent-endpoint[mcp]", "agent-endpoint[a2a]"] as const;
+    async function profile(raw: string, network: EnsNetwork = "mainnet") {
+        const name = ensName(raw); const c = client(network);
+        const [address, ...t] = await Promise.all([
+            c.getEnsAddress({ name }).catch(() => null),
+            ...PROFILE_KEYS.map((key) => c.getEnsText({ name, key }).catch(() => null)),
+        ]);
+        const text = (i: number) => (t[i] as string | null) || null;
+        const endpoints: Record<string, string> = {};
+        (["web", "mcp", "a2a"] as const).forEach((k, i) => { const v = text(5 + i); if (v) endpoints[k] = v; });
+        return { name, network, address: (address as Address | null) ?? null, alias: text(0), description: text(1), avatar: text(2), url: text(3), context: text(4), endpoints };
+    }
+    return { resolve, reverse, toAddress, profile };
 }

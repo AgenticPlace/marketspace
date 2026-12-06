@@ -163,6 +163,28 @@
         "officialbankon"
       ],
       "$note": "Free names are kept by the desk and resolved through CCIP-Read by the FreeNames resolver contract. Not deployed: resolver is empty."
-    }
+    },
+    "live": [
+      {
+        "name": "agent-8004.agenticplace.eth",
+        "network": "sepolia"
+      },
+      {
+        "name": "agent8004.bankon.eth",
+        "network": "sepolia"
+      },
+      {
+        "name": "agenticplace.bankon.eth",
+        "network": "sepolia"
+      },
+      {
+        "name": "inft.bankon.eth",
+        "network": "sepolia"
+      },
+      {
+        "name": "bankon.eth",
+        "network": "sepolia"
+      }
+    ]
   }
 }

@@ -46,6 +46,7 @@ Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; w
 - **The contract keeps the free tier in its place.** [`FreeNames`](contracts/src/free_names.sol) refuses, on chain, any label shorter than 10 characters, any character outside a-z and 0-9, and any name beneath a subname. The gateway, or someone holding its key, cannot give away a short name.
 - **A paid name is out of the gateway's reach.** A registered name has its own resolver, and the Universal Resolver uses the deepest one it finds, so the gateway is never asked. Paying for a name that was free moves it on chain; the old free record no longer matters.
 - **Any chain as a source.** A free name can be tied to a Hedera account id; the gateway answers with the address Hedera reports for that account at the time of the lookup.
+- **On the page:** a "Free or paid" table and a claim form, which is switched on only when the desk reports the free tier open.
 - **Free routes:** `GET /names/free`, `GET /names/free/<label>`, `POST /names/free/claim` (`{label, owner}`); `PUT` and `DELETE /names/free/<label>` with the desk's token; `GET /ccip/{sender}/{data}.json` for resolvers.
 - **Status: rehearsed on a fork of Sepolia (45 checks, [`test/rehearse-free-names.sh`](test/rehearse-free-names.sh)), not deployed.** Off in `agent/market.json` (`names.free`). Going live needs the contract deployed, the gateway hosted at a public address, a signing key for it, and bankon.eth's resolver set to the contract.
 - **What a free name depends on:** the gateway being up and its key being safe. Whoever holds the key can answer anything for any free name. If the gateway is down, free names do not resolve; paid names and bankon.eth itself are unaffected.
@@ -61,6 +62,9 @@ The agent resolves ENS names, following the ENS documentation (docs.ens.domains:
 Mainnet is the default; Sepolia is offered because this project's own names live there. Code: `agent/src/ens-resolve.ts`. Wherever the desk takes an owner, an ENS name works: `owner=bankon.eth` is resolved on mainnet first, and the page shows the address it resolved to before anything is paid. An owner address in mixed case with a wrong checksum is refused.
 
 Read live on 2026-12-06: `bankon.eth` resolves to `0x10f7…D169` and that address's primary name is `bankon.eth`; `agent-8004.agenticplace.eth` resolves on Sepolia to the agent's address.
+
+## Look up a name
+`GET /ens/profile?name=<name>&network=sepolia|mainnet` returns what a name says about itself: its address, `alias`, `description`, `avatar`, `url`, the `agent-context` record and the `agent-endpoint` records. The page's "Look up a name" section shows it as a card, with the live names as one-click picks (`names.live` in `agent/market.json`). An avatar is shown only when it is an `https` address. To see the page on this machine: `test/run/preview-names.sh`.
 
 ## Search
 `GET /names/search?parent=&q=` answers for the name asked for and up to seven near variants: available with its price, already registered, already ordered, kept back, or not valid. It reads the registry live, takes no payment, and works for a parent that is listed but not yet on sale. The page shows the results under the search box, each available one with a Choose button.

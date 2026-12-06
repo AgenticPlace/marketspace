@@ -23,6 +23,9 @@ Kevin Krone (ENS Labs) and Prem Makeig (Unruggable), ETHGlobal Agentic Markets 2
 | 27:19 | Advice for builders: give people a reason to want the agent. A swarm that does real work, with identities in a registry and each mapped to a subname, would be a strong project | The name desk and marketspace are our version of this |
 | 28:20 | DNS names are not native to ENSv2 yet; that needs a DAO vote | Not relevant to us |
 
+## The iNFT side
+The talk treats the name as the agent's profile. Our agents are also iNFTs, whose contract cannot gain fields. [`iNFTAttributes`](../../contracts/inft4/src/iNFTAttributes.sol) gives each iNFT named attributes that follow it when it is sold; the suggested `ens` attribute holds the agent's name, and the name's `agent-registration` record points back. Built and tested, not deployed.
+
 ## Links
 From the video's description:
 - The Agentic Markets 2026 playlist: <https://www.youtube.com/playlist?list=PLd83gEYYuGd4> (the address is cut short in the description as we could read it)
