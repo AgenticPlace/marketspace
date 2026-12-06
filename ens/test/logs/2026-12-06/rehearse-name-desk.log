@@ -1,0 +1,51 @@
+# fork of chain 1 at block 26567852 on http://127.0.0.1:8573
+# bankon.eth: NameWrapper holder 0x54165AdA93FA752cfec95F3f3bAE2676D3752A99
+
+## 1. deploy
+     NameDesk at 0xc5883f1a3c7fd984bbf8df90ced24dd199479611 (842101 gas)
+ok   the contract reads the holder of bankon.eth from the NameWrapper
+ok   no desk is named at deployment
+
+## 2. before the holder acts, nothing works
+ok   an outsider cannot name the desk
+ok   the deployer cannot name the desk
+ok   the desk account cannot register before it is named
+ok   the holder names the desk (51229 gas)
+ok   the desk cannot register before the holder approves the contract on the NameWrapper
+
+## 3. the holder approves the contract, and the desk registers
+ok   the holder approves the contract on the NameWrapper (46188 gas)
+ok   alice.bankon.eth is free
+ok   the desk registers alice.bankon.eth to the buyer (250590 gas)
+ok   the buyer holds alice.bankon.eth in the NameWrapper
+ok   alice.bankon.eth resolves to the buyer
+ok   its resolver is the Public Resolver
+ok   alice is no longer free
+ok   the contract counts one registration
+
+## 4. what the desk cannot do
+ok   a registered name cannot be registered again or taken from its owner
+ok   the buyer still holds alice.bankon.eth
+ok   an outsider cannot register
+ok   even the holder registers only through the desk account
+ok   the label 'ab' is refused
+ok   the label 'Alice' is refused
+ok   the label 'a_b' is refused
+ok   the label '-ab' is refused
+ok   the label 'ab-' is refused
+ok   the label 'a.b' is refused
+ok   the zero address cannot be an owner
+ok   bankon.eth is still held by the same holder
+ok   bankon.eth still resolves to the same address
+ok   the contract's only state-changing functions
+
+## 5. the holder stops it, two ways
+ok   the holder closes the desk (29089 gas)
+ok   a closed desk registers nothing
+ok   the holder names the desk again (51229 gas)
+ok   the desk registers dave.bankon.eth (233232 gas)
+ok   the holder revokes the approval on the NameWrapper (24276 gas)
+ok   without the approval the desk registers nothing
+ok   names already registered stay with their owners
+
+rehearse-name-desk: 36 passed, 0 failed (local fork only; nothing was sent to a real network)

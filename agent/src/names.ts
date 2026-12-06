@@ -7,12 +7,14 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 export type NameTier = { maxLength?: number; product: string }; // the first tier whose maxLength fits; the last has none
+/** One parent name the desk sells under.
+ *  kind "ensv2":   `registry` is the parent's ENSv2 subname registry; findOwner(label) is zero while a label is free.
+ *  kind "wrapper": the parent is a wrapped ENSv1 name; `registry` is the ENS registry, owner(namehash) is zero while a
+ *                  name is free, and `desk` is the NameDesk contract that registers (ens/contracts/src/name_desk.sol). */
+export type NameOffer = { parent: string; network: string; chainId: number; kind: "ensv2" | "wrapper"; registry: string; desk?: string; enabled: boolean; note?: string };
 export type NamesConfig = {
     enabled: boolean;
-    parent: string; // the ENS name subnames are sold under
-    network: string; // where the parent's registry lives, for the reader: "sepolia"
-    chainId: number;
-    registry: string; // the parent's subname registry: findOwner(label) is the zero address while a label is free
+    offers: NameOffer[]; // the first enabled offer is the default parent
     minLength: number;
     tiers: NameTier[];
     reserved: string[]; // labels the desk never sells
@@ -20,7 +22,7 @@ export type NamesConfig = {
 export type NameOrder = { v: 1; name: string; label: string; owner: string; product: string; payer?: string; tx?: string; network?: string; amount?: string; asset?: string; ts: number };
 
 export class NameRefused extends Error {
-    constructor(public code: "label" | "reserved" | "taken" | "owner" | "tier" | "disabled", message: string) {
+    constructor(public code: "label" | "reserved" | "taken" | "owner" | "tier" | "disabled" | "parent", message: string) {
         super(message);
     }
 }
@@ -56,11 +58,11 @@ export class OrderBook {
         if (!existsSync(this.file)) return [];
         return readFileSync(this.file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as NameOrder);
     }
-    has(label: string): boolean {
-        return this.all().some((o) => o.label === label);
+    has(name: string): boolean {
+        return this.all().some((o) => o.name === name);
     }
     add(o: NameOrder): void {
-        if (this.has(o.label)) throw new NameRefused("taken", `${o.name} is already ordered`);
+        if (this.has(o.name)) throw new NameRefused("taken", `${o.name} is already ordered`);
         mkdirSync(dirname(this.file), { recursive: true });
         appendFileSync(this.file, JSON.stringify(o) + "\n", { mode: 0o600 });
     }
@@ -68,16 +70,26 @@ export class OrderBook {
 
 /** Everything the desk checks before it takes money for a name. `registered` says whether the name already exists on
  *  chain; when it cannot be read the desk refuses, so nobody pays for a name that may be taken. */
-export async function vet(rawLabel: string, rawOwner: string | undefined, product: string | undefined, cfg: NamesConfig, book: OrderBook, registered: (name: string) => Promise<boolean>) {
+export function offerFor(cfg: NamesConfig, parent?: string): NameOffer {
+    const open = cfg.offers.filter((o) => o.enabled);
+    if (parent === undefined || parent === "") { if (open[0]) return open[0]; throw new NameRefused("disabled", "the name desk is closed"); }
+    const o = cfg.offers.find((x) => x.parent === parent.trim().toLowerCase());
+    if (!o) throw new NameRefused("parent", `this desk does not sell names under ${parent}`);
+    if (!o.enabled) throw new NameRefused("disabled", `names under ${o.parent} are not on sale yet`);
+    return o;
+}
+
+export async function vet(rawLabel: string, rawOwner: string | undefined, product: string | undefined, cfg: NamesConfig, book: OrderBook, registered: (name: string, offer: NameOffer) => Promise<boolean>, parent?: string) {
     if (!cfg.enabled) throw new NameRefused("disabled", "the name desk is closed");
+    const offer = offerFor(cfg, parent);
     const label = checkLabel(rawLabel, cfg);
     const tier = tierFor(label, cfg);
     if (product !== undefined && product !== tier.product) throw new NameRefused("tier", `${label} is sold as ${tier.product}, not ${product}`);
     const owner = rawOwner === undefined ? undefined : checkOwner(rawOwner);
-    const name = `${label}.${cfg.parent}`;
-    if (book.has(label)) throw new NameRefused("taken", `${name} is already ordered`);
-    if (await registered(name)) throw new NameRefused("taken", `${name} is already registered`);
-    return { label, name, owner, tier };
+    const name = `${label}.${offer.parent}`;
+    if (book.has(name)) throw new NameRefused("taken", `${name} is already ordered`);
+    if (await registered(name, offer)) throw new NameRefused("taken", `${name} is already registered`);
+    return { label, name, owner, tier, offer };
 }
 
 /** The records file the ENS script takes to register an ordered name to its owner (ens/scripts/agentens.sh agent). */

@@ -7,7 +7,12 @@
   var meta = document.querySelector('meta[name="name-desk"]');
   var DESK = ((function () { try { return localStorage.getItem('nameDesk'); } catch (e) { return null; } })() || (meta && meta.content) || '').replace(/\/$/, '');
   var BASE = 'eip155:84532', BASE_HEX = '0x14a34';
-  var quote = null, busy = false;
+  var quote = null, busy = false, offers = [];
+  function parent() { return $('nd-parent').value; }
+  function offerNote() {
+    var lines = offers.map(function (o) { return o.parent + ': names are on ' + o.network + (o.onSale ? '' : '. ' + (o.note || 'Not on sale yet.')); });
+    $('nd-offer-note').textContent = lines.join(' · ');
+  }
 
   function say(text, bad) { var m = $('nd-msg'); m.textContent = text; m.className = bad ? 'bad' : ''; }
   function button(label, on) { var b = $('nd-pay'); b.textContent = label; b.disabled = !on; }
@@ -27,7 +32,9 @@
   function loadPrices() {
     return get('/names').then(function (r) {
       if (!r.ok) throw new Error('closed');
-      $('nd-parent').textContent = '.' + r.body.parent;
+      var sel = $('nd-parent'); sel.innerHTML = ''; offers = r.body.offers || [];
+      offers.forEach(function (o) { var op = document.createElement('option'); op.value = o.parent; op.textContent = '.' + o.parent + (o.onSale ? '' : ' (not on sale yet)'); op.disabled = !o.onSale; sel.appendChild(op); });
+      offerNote();
       var tb = $('nd-prices').tBodies[0]; tb.innerHTML = '';
       var prev = r.body.minLength;
       r.body.tiers.forEach(function (t) {
@@ -55,7 +62,7 @@
     var label = $('nd-label').value.trim().toLowerCase(); $('nd-label').value = label;
     if (!label) { say('Type the name you want.', true); button('Check a name first', false); return; }
     say('Checking ' + label + '…');
-    get('/names/quote?label=' + encodeURIComponent(label)).then(function (r) {
+    get('/names/quote?parent=' + encodeURIComponent(parent()) + '&label=' + encodeURIComponent(label)).then(function (r) {
       if (!r.ok) { say(r.body.error || 'The desk refused this name.', true); button('Check a name first', false); return; }
       quote = r.body;
       var u = priceOn(quote.prices, 'eip155'), h = priceOn(quote.prices, 'hedera');
@@ -70,8 +77,8 @@
   function curl(label) {
     var o = $('nd-owner').value.trim() || '0xYOUR_ADDRESS', p = quote ? quote.product : 'name5';
     $('nd-curl').textContent =
-      '# what is sold, and one name\ncurl ' + DESK + '/names\ncurl "' + DESK + '/names/quote?label=' + (label || 'yourname') + '"\n\n' +
-      '# the claim: 402 with the price in the payment-required header until it is paid\ncurl -i "' + DESK + '/names/claim/' + p + '?label=' + (label || 'yourname') + '&owner=' + o + '"\n\n' +
+      '# what is sold, and one name\ncurl ' + DESK + '/names\ncurl "' + DESK + '/names/quote?parent=' + parent() + '&label=' + (label || 'yourname') + '"\n\n' +
+      '# the claim: 402 with the price in the payment-required header until it is paid\ncurl -i "' + DESK + '/names/claim/' + p + '?parent=' + parent() + '&label=' + (label || 'yourname') + '&owner=' + o + '"\n\n' +
       '# from this repository, with no key\ncd agent && node --import tsx src/tools/names.ts quote ' + (label || 'yourname') + ' ' + o;
   }
 
@@ -87,7 +94,7 @@
       account = a[0];
       if (!owner) { owner = account; $('nd-owner').value = owner; }
       if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) throw new Error('The owner must be a 0x address.');
-      url = DESK + '/names/claim/' + quote.product + '?label=' + encodeURIComponent(quote.name.split('.')[0]) + '&owner=' + owner;
+      url = DESK + '/names/claim/' + quote.product + '?parent=' + encodeURIComponent(parent()) + '&label=' + encodeURIComponent(quote.name.split('.')[0]) + '&owner=' + owner;
       say('Asking the desk for the price…');
       return fetch(url);
     }).then(function (r) {
@@ -131,6 +138,7 @@
   $('nd-check').addEventListener('click', check);
   $('nd-label').addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
   $('nd-label').addEventListener('input', function () { quote = null; button('Check a name first', false); });
+  $('nd-parent').addEventListener('change', function () { quote = null; button('Check a name first', false); curl($('nd-label').value.trim()); });
   $('nd-owner').addEventListener('input', function () { curl($('nd-label').value.trim()); });
   $('nd-pay').addEventListener('click', pay);
   curl('');

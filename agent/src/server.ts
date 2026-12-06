@@ -36,8 +36,8 @@ import { registrationFile } from "./registration.js";
 import { uds } from "./uds.js";
 import { loginFromEnv } from "./login-wire.js";
 import { cors } from "hono/cors";
-import { encodeFunctionData, parseAbi } from "viem";
-import { NameRefused, OrderBook, vet, type NamesConfig } from "./names.js";
+import { encodeFunctionData, namehash, parseAbi } from "viem";
+import { NameRefused, offerFor, OrderBook, vet, type NameOffer, type NamesConfig } from "./names.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -151,7 +151,7 @@ function httpAccepts(p: string) {
 // The name desk (src/names.ts): one paid route per price tier, so the 402 for a name carries that name's price.
 const names = (market as any).names as NamesConfig | undefined;
 const nameProducts = names?.enabled ? names.tiers.map((t) => t.product) : [];
-const nameRoutes = Object.fromEntries(nameProducts.map((p) => [`GET /names/claim/${p}`, { description: `Register a subname of ${names!.parent} (${p}), pay once in ${rails}`, accepts: httpAccepts(p) }]));
+const nameRoutes = Object.fromEntries(nameProducts.map((p) => [`GET /names/claim/${p}`, { description: `Register a subname of ${names!.offers.filter((o) => o.enabled).map((o) => o.parent).join(" or ")} (${p}), pay once in ${rails}`, accepts: httpAccepts(p) }]));
 const routes = {
     ...nameRoutes,
     "GET /signal": { description: `Hedera network signal (mirror-node data), pay per call in ${rails}`, accepts: httpAccepts("signal"), ...routeDiscovery("signal") },
@@ -222,7 +222,7 @@ app.use("*", async (c, next) => {
     const claim = resource.match(/^\/names\/claim\/([a-z0-9]+)$/);
     if (claim && names?.enabled) {
         const u = new URL(c.req.url), label = String(u.searchParams.get("label") ?? ""), owner = String(u.searchParams.get("owner") ?? "");
-        try { orders.add({ v: 1, name: `${label}.${names.parent}`, label, owner, product: claim[1], payer: settled.payer, tx: settled.transaction, network: settled.network, amount: earn.amount, asset: earn.asset, ts: Date.now() }); }
+        try { orders.add({ v: 1, name: `${label}.${offerFor(names, u.searchParams.get("parent") ?? undefined).parent}`, label, owner, product: claim[1], payer: settled.payer, tx: settled.transaction, network: settled.network, amount: earn.amount, asset: earn.asset, ts: Date.now() }); }
         catch (e) { console.error(`name desk: a paid claim for ${label} could not be recorded: ${(e as Error).message}`); }
     }
 });
@@ -231,38 +231,46 @@ app.use("*", async (c, next) => {
 // Paid: /names/claim/<product>?label=&owner=. Everything is checked BEFORE the payment middleware runs, so a name that
 // is invalid, reserved, taken or priced in another tier is refused with no payment asked or taken.
 const orders = new OrderBook(process.env.NAME_ORDERS ?? join(HERE, "..", "state", "name-orders.jsonl"));
-const ENS_RPC = process.env.ENS_RPC ?? "https://ethereum-sepolia-rpc.publicnode.com";
-// A label is taken while the parent's subname registry names an owner for it (ENSv2 UserRegistry.findOwner).
-const nameRegistered = async (name: string) => {
-    const label = name.slice(0, name.indexOf("."));
-    const data = encodeFunctionData({ abi: parseAbi(["function findOwner(string label) view returns (address)"]), functionName: "findOwner", args: [label] });
-    const r = await fetch(ENS_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: names!.registry, data }, "latest"] }), signal: AbortSignal.timeout(10000) });
+// One RPC per chain a parent lives on: ENS_RPC_<chainId>, or a public endpoint.
+const ENS_RPCS: Record<number, string> = { 11155111: "https://ethereum-sepolia-rpc.publicnode.com", 1: "https://ethereum-rpc.publicnode.com" };
+const ensRpc = (chainId: number) => process.env[`ENS_RPC_${chainId}`] ?? (chainId === 11155111 ? process.env.ENS_RPC : undefined) ?? ENS_RPCS[chainId];
+const OWNER_ABI = parseAbi(["function findOwner(string label) view returns (address)", "function owner(bytes32 node) view returns (address)"]);
+// A name is taken while its parent's registry names an owner for it: ENSv2 UserRegistry.findOwner(label), or for a
+// wrapped ENSv1 parent the ENS registry's owner(namehash).
+const nameRegistered = async (name: string, offer: NameOffer) => {
+    const url = ensRpc(offer.chainId);
+    if (!url) throw new Error(`no RPC for chain ${offer.chainId}`);
+    const data = offer.kind === "wrapper"
+        ? encodeFunctionData({ abi: OWNER_ABI, functionName: "owner", args: [namehash(name)] })
+        : encodeFunctionData({ abi: OWNER_ABI, functionName: "findOwner", args: [name.slice(0, name.indexOf("."))] });
+    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: offer.registry, data }, "latest"] }), signal: AbortSignal.timeout(10000) });
     const j = (await r.json()) as { result?: string; error?: { message?: string } };
     if (!j.result || j.result.length !== 66) throw new Error(j.error?.message ?? "no answer from the registry");
     return BigInt(j.result) !== 0n;
 };
 const refusal = (c: any, e: unknown) => e instanceof NameRefused
-    ? c.json({ error: e.message, code: e.code }, e.code === "taken" ? 409 : e.code === "disabled" ? 404 : 400)
+    ? c.json({ error: e.message, code: e.code }, e.code === "taken" ? 409 : e.code === "disabled" || e.code === "parent" ? 404 : 400)
     : c.json({ error: `the name registry could not be read, so nothing is sold right now: ${(e as Error).message}` }, 503);
 if (names?.enabled) {
     app.use("/names/*", cors({ origin: "*", allowHeaders: ["payment-signature", "content-type"], exposeHeaders: ["payment-required", "payment-response"] }));
     app.use("/names", cors({ origin: "*" }));
     const pricesOf = async (product: string) => (await liveOffers(product)()).map((o) => ({ network: o.network, amount: o.price.amount, asset: o.price.asset, payTo: o.payTo }));
     app.get("/names", async (c) => c.json({
-        parent: names.parent, network: names.network, minLength: names.minLength, mode: await currentMode(),
+        offers: names.offers.map((o) => ({ parent: o.parent, network: o.network, chainId: o.chainId, onSale: o.enabled, note: o.note })),
+        minLength: names.minLength, mode: await currentMode(),
         tiers: await Promise.all(names.tiers.map(async (t) => ({ ...t, prices: await pricesOf(t.product) }))),
         note: "The price is paid once and includes the registry's gas, which the desk pays. A name is registered to the owner address given with the claim.",
     }));
     app.get("/names/quote", async (c) => {
         try {
-            const v = await vet(String(c.req.query("label") ?? ""), c.req.query("owner"), undefined, names, orders, nameRegistered);
-            const q = v.owner ? `?label=${v.label}&owner=${v.owner}` : `?label=${v.label}&owner=<0x address>`;
+            const v = await vet(String(c.req.query("label") ?? ""), c.req.query("owner"), undefined, names, orders, nameRegistered, c.req.query("parent"));
+            const q = `?parent=${v.offer.parent}&label=${v.label}&owner=${v.owner ?? "<0x address>"}`;
             return c.json({ name: v.name, available: true, product: v.tier.product, prices: await pricesOf(v.tier.product), claim: `${PUBLIC_URL}/names/claim/${v.tier.product}${q}` });
         } catch (e) { return refusal(c, e); }
     });
     app.get("/names/orders", (c) => c.json({ orders: orders.all().map((o) => ({ name: o.name, owner: o.owner, tx: o.tx, network: o.network, ts: o.ts })) }));
     app.use("/names/claim/:product", async (c, next) => {
-        try { await vet(String(c.req.query("label") ?? ""), String(c.req.query("owner") ?? ""), c.req.param("product"), names, orders, nameRegistered); } catch (e) { return refusal(c, e); }
+        try { await vet(String(c.req.query("label") ?? ""), String(c.req.query("owner") ?? ""), c.req.param("product"), names, orders, nameRegistered, c.req.query("parent")); } catch (e) { return refusal(c, e); }
         await next();
     });
 }
@@ -273,7 +281,7 @@ for (const product of nameProducts) {
     // chain is the desk's next step (src/tools/names.ts).
     app.get(`/names/claim/${product}`, async (c) => {
         try {
-            const v = await vet(String(c.req.query("label") ?? ""), String(c.req.query("owner") ?? ""), product, names!, orders, nameRegistered);
+            const v = await vet(String(c.req.query("label") ?? ""), String(c.req.query("owner") ?? ""), product, names!, orders, nameRegistered, c.req.query("parent"));
             return c.json({ ordered: v.name, owner: v.owner, status: "paid: the desk registers the name to the owner next", orders: `${PUBLIC_URL}/names/orders` });
         } catch (e) { return refusal(c, e); }
     });

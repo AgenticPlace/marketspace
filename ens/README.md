@@ -21,6 +21,7 @@ Every agent gets a name that others can find, verify and pay, and every record i
 - **Rehearsed on a fork, not sent:** the spawn and prune of `agent-2.agenticplace.eth`, and the minting service.
 - **Written, simulated on mainnet and rehearsed on a mainnet fork, not sent:** moving `bankon.eth` from ENSv1 to ENSv2 and creating `agent-8004.bankon.eth`. This is one-way and is the operator's decision.
 - **Built and tested, nothing sold yet:** the [name desk](NAME_DESK.md). The agent quotes a subname, takes payment over x402 in USDC or HBAR, and records the order; a page (`www/names.html`) and plain HTTP for agents. Registering a paid name is a manual step.
+- **Built and rehearsed on a mainnet fork, not deployed:** `yourname.bankon.eth` through the [NameDesk contract](contracts/README.md), 36 checks. Putting it on sale needs a deployment and the holder's approval.
 - **What still needs a signature:** [PLAN.md section 8](PLAN.md#8-what-is-left-as-exact-operator-steps).
 
 ## ENSv2 facts this design depends on
@@ -79,6 +80,7 @@ The rehearsals send the calldata that the dry run prints, from an impersonated a
 | [`ROADMAP.md`](ROADMAP.md) | What is done and what is next in this folder |
 | [`PLAN.md`](PLAN.md) | Verified contracts, registration and subname flow, record encodings with spec citations, open items |
 | [`scripts/`](scripts/README.md) | `check` · `parent` · `agent` · `records` · `delegate` · `consent` · `verify` · `prune` · `service-grant` · `service-revoke` · `service-status` · `selftest` |
+| [`contracts/`](contracts/README.md) | NameDesk: registers subnames of one wrapped ENSv1 name (`bankon.eth`) and nothing else. Not deployed |
 | [`config/`](config/README.md) | What each field of the two files below means |
 | [`config/sepolia.json`](config/sepolia.json) | ENSv2 Sepolia protocol addresses (each re-checked on-chain by `check`) |
 | [`config/mainnet.json`](config/mainnet.json) | ENSv2 mainnet protocol addresses and the two ENSv1 contracts the migration uses (`CONFIG=ens/config/mainnet.json`) |

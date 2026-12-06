@@ -67,7 +67,13 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [ENS](../ens/README.md): what the agent's ENS name carries.
 - [ENS plan](../ens/PLAN.md): the records and the flow on ENSv2 Sepolia.
 - [The name desk](../ens/NAME_DESK.md): subnames of agenticplace.eth sold over x402, with prices, routes, the page and the agent's path.
-- ENS folder guides: [records files](../ens/agents/README.md), [bankon.eth records](../ens/agents/mainnet/README.md), [configuration](../ens/config/README.md), [the script](../ens/scripts/README.md), [tests](../ens/test/README.md), [test logs](../ens/test/logs/README.md).
+- [ENS records files](../ens/agents/README.md): one file per name, and what each field means.
+- [bankon.eth records](../ens/agents/mainnet/README.md): the inputs of the mainnet path; nothing there is on chain.
+- [ENS configuration](../ens/config/README.md): the protocol addresses per network, field by field.
+- [The NameDesk contract](../ens/contracts/README.md): subnames of bankon.eth from a contract that can do nothing else; not deployed.
+- [The ENS script](../ens/scripts/README.md): every agentens.sh command, its inputs and its safety rules.
+- [ENS tests](../ens/test/README.md): the offline suite and the fork rehearsals.
+- [ENS test logs](../ens/test/logs/README.md): dated results, each with the command that produced it.
 - [agent-2, the context record](../ens/agents/agent-2.context.md): the text record of the second agent, for the spawn and prune demo.
 - [agent-8004's context record](../ens/agents/agent-8004.context.md): the text published as the agent's ENSIP-26 context.
 

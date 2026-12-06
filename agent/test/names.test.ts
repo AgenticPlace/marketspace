@@ -6,7 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkLabel, checkOwner, NameRefused, OrderBook, recordsFor, tierFor, vet, type NamesConfig } from "../src/names.js";
 
-const cfg: NamesConfig = { enabled: true, parent: "agenticplace.eth", network: "sepolia", chainId: 11155111, registry: "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2", minLength: 3,
+const cfg: NamesConfig = { enabled: true, minLength: 3,
+    offers: [{ parent: "agenticplace.eth", network: "sepolia", chainId: 11155111, kind: "ensv2", registry: "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2", enabled: true },
+        { parent: "bankon.eth", network: "ethereum", chainId: 1, kind: "wrapper", registry: "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e", desk: "", enabled: false }],
     tiers: [{ maxLength: 3, product: "name3" }, { maxLength: 4, product: "name4" }, { product: "name5" }], reserved: ["admin", "agent-8004"] };
 const OWNER = "0x00000000000000000000000000000000000000A1";
 const book = () => new OrderBook(join(mkdtempSync(join(tmpdir(), "names-")), "orders.jsonl"));
@@ -66,4 +68,18 @@ test("the records file for a paid order registers the name to its owner and noth
     assert.equal(r.label, "one"); assert.equal(r.owner, OWNER); assert.equal(r.signer, OWNER);
     assert.deepEqual(r.addresses, [{ coinType: 60, address: OWNER }]);
     assert.deepEqual([r.registrations, r.accounts, r.paymentPreference], [[], [], []]);
+});
+
+test("a name is sold only under a parent that is on offer and on sale", async () => {
+    const b = book();
+    assert.equal((await vet("abcde", OWNER, "name5", cfg, b, free, "agenticplace.eth")).name, "abcde.agenticplace.eth");
+    assert.equal(await code(vet("abcde", OWNER, "name5", cfg, b, free, "bankon.eth")), "disabled"); // listed, not on sale
+    assert.equal(await code(vet("abcde", OWNER, "name5", cfg, b, free, "vitalik.eth")), "parent");
+    const open = { ...cfg, offers: cfg.offers.map((o) => ({ ...o, enabled: true })) };
+    const seen: string[] = [];
+    const v = await vet("abcde", OWNER, "name5", open, b, async (name, offer) => { seen.push(`${name} ${offer.kind}`); return false; }, "bankon.eth");
+    assert.equal(v.name, "abcde.bankon.eth"); assert.deepEqual(seen, ["abcde.bankon.eth wrapper"]);
+    b.add({ v: 1, name: "abcde.bankon.eth", label: "abcde", owner: OWNER, product: "name5", ts: 1 });
+    assert.equal(await code(vet("abcde", OWNER, "name5", open, b, free, "bankon.eth")), "taken");
+    assert.equal((await vet("abcde", OWNER, "name5", open, b, free, "agenticplace.eth")).name, "abcde.agenticplace.eth"); // the same label under another parent is a different name
 });

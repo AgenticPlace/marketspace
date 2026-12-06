@@ -44,10 +44,28 @@
   ],
   "_builderAccounts": "The builder's own accounts (operator testnet 0.0.11597507, bankon.eth 0.0.11711689 / 0x10f7\u2026D169, the bankon.eth mainnet holder 0x5416\u20262A99). A payment from any of them is booked as kind \"test\", never \"earn\": revenue must come from other counterparties. Add a self-test buyer account here before using it.",
   "names": {
-    "_comment": "The name desk: subnames of `parent` sold over x402. The price is set by the label's length, through the products name3 (3 characters), name4 (4) and name5 (5 or more) in `prices` (tinybars) and `base.prices` (USDC units). The desk pays the registry's gas. reserved labels are never sold. registry is the parent's subname registry (its UserRegistry on ENSv2), which the desk reads to see whether a label is taken.",
+    "_comment": "The name desk: subnames sold over x402 under each enabled offer. The price is set by the label's length, through the products name3 (3 characters), name4 (4) and name5 (5 or more) in `prices` (tinybars) and `base.prices` (USDC units). The desk pays the registry's gas. reserved labels are never sold. offers: kind ensv2 registers through the parent's ENSv2 subname registry; kind wrapper registers through the NameDesk contract at `desk` for a wrapped ENSv1 parent.",
     "enabled": true,
-    "parent": "agenticplace.eth",
-    "network": "sepolia",
+    "offers": [
+      {
+        "parent": "agenticplace.eth",
+        "network": "sepolia",
+        "chainId": 11155111,
+        "kind": "ensv2",
+        "registry": "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2",
+        "enabled": true
+      },
+      {
+        "parent": "bankon.eth",
+        "network": "ethereum",
+        "chainId": 1,
+        "kind": "wrapper",
+        "registry": "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e",
+        "desk": "",
+        "enabled": false,
+        "note": "Not on sale yet: the NameDesk contract is not deployed on Ethereum and bankon.eth's holder has not approved it. Rehearsed on a mainnet fork (ens/test/rehearse-name-desk.sh)."
+      }
+    ],
     "minLength": 3,
     "tiers": [
       {
@@ -94,8 +112,6 @@
       "inft",
       "agent-8004",
       "agent-2"
-    ],
-    "registry": "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2",
-    "chainId": 11155111
+    ]
   }
 }

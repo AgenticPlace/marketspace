@@ -85,3 +85,4 @@ Each needs a signature, funds, hosting or a decision. Nothing here is done witho
 ## Name desk (added 2026-12-06)
 - Built: subnames sold over x402, with a page and an agent path. See [NAME_DESK.md](NAME_DESK.md).
 - Next: one real test purchase; grant the desk's account the register role and register the first paid name (operator's OK); automatic registration and refunds.
+- Built 2026-12-06: the `bankon.eth` offer. NameDesk contract, 36 checks on a mainnet fork; the desk and the page take `parent=bankon.eth`. Off until deployed and approved: [contracts/README.md](contracts/README.md).
