@@ -10,7 +10,13 @@ immutable registry that gives a name to anything an agent carries, so another co
 `has(tokenId, key)` or `get(tokenId, key)`.
 
 - **Kinds.** `Value` (up to 1,024 bytes kept in the registry), `Thot` (a THOT token), `Token721` (a token of another
-  ERC-721 contract, for example a dNFT) and `Token1155`.
+  ERC-721 contract, for example a dNFT), `Token1155`, `Owned` (a contract the iNFT's account owns, for example a dNFT
+  collection the agent issues; it counts only while that contract's own `owner()` or default admin role says so) and
+  `Version` (a version in `iNFTEvolution`, which names an evolutionary action; it reads as the version number and
+  whether it is the latest).
+- **The iNFT is never touched.** The registry only reads. Every read of another contract is a staticcall capped at
+  100,000 gas that copies one word, so a hostile token or owned contract loses its own attribute and nothing else
+  (tested). An attribute cannot name the iNFT contract, the iNFT's account or the registry as an owned contract.
 - **A held attribute counts only while the iNFT's own account holds the token.** When the token leaves the account
   the attribute stops counting with no transaction; when the iNFT is sold, the account and its attributes go with it.
 - **Who may set or clear:** the holder, an approved operator, or the iNFT's own account. Each attribute records who
@@ -18,7 +24,7 @@ immutable registry that gives a name to anything an agent carries, so another co
 - **Limits:** key up to 64 bytes, 256 keys per token.
 - **Suggested keys:** `ens` (Value: the agent's ENS name, which should carry the matching record back), `memory`
   (Thot), `reputation` and `licence` (tokens issued by others).
-- It reads `iNFT_7857`, THOT and the ERC-6551 registry and changes none of them. 6 tests. **Not deployed, and not in
+- It reads `iNFT_7857`, THOT and the ERC-6551 registry and changes none of them. 11 tests. **Not deployed, and not in
   the audited set:** it is new code that no review has covered.
 
 ## Unreleased — 2026-12-01 — the φ fee follows the leading-digit rule (operator decision)

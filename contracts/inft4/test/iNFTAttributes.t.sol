@@ -32,6 +32,36 @@ contract Mock1155 {
     }
 }
 
+contract MockOwned {
+    address public owner;
+    mapping(bytes32 => mapping(address => bool)) public hasRole;
+
+    function setOwner(address o) external {
+        owner = o;
+    }
+
+    function setAdmin(address a, bool on) external {
+        hasRole[bytes32(0)][a] = on;
+    }
+}
+
+contract MockEvolution {
+    mapping(uint256 => uint256) public versionCount;
+
+    function evolve(uint256 tokenId) external {
+        ++versionCount[tokenId];
+    }
+}
+
+/// A contract that answers every call by burning gas and returning a huge blob.
+contract Hostile {
+    fallback() external {
+        assembly {
+            return(0, 0x100000)
+        }
+    }
+}
+
 contract MockRegistry {
     function account(address, bytes32, uint256, address, uint256 tokenId) external pure returns (address) {
         return address(uint160(0xACC0000 + tokenId));
@@ -43,6 +73,7 @@ contract iNFTAttributesTest is Test {
     Mock721 thot = new Mock721();
     Mock721 dnft = new Mock721();
     Mock1155 badge = new Mock1155();
+    MockEvolution evo = new MockEvolution();
     iNFTAttributes attrs;
     address holder = address(0xA11CE);
     address buyer = address(0xB0B);
@@ -54,7 +85,7 @@ contract iNFTAttributesTest is Test {
     iNFTAttributes.Kind constant T1155 = iNFTAttributes.Kind.Token1155;
 
     function setUp() public {
-        attrs = new iNFTAttributes(address(inft), address(thot), address(new MockRegistry()), address(0x1), bytes32(0));
+        attrs = new iNFTAttributes(address(inft), address(thot), address(new MockRegistry()), address(0x1), bytes32(0), address(evo));
         inft.mint(holder, 1);
         account = attrs.accountOf(1);
     }
@@ -155,6 +186,87 @@ contract iNFTAttributesTest is Test {
         vm.prank(buyer);
         attrs.set(1, "note", VALUE, address(0), 0, "from the buyer");
         assertTrue(attrs.hasFromHolder(1, "note"));
+    }
+
+    function test_owned_contract_counts_only_while_the_account_owns_it() public {
+        MockOwned collection = new MockOwned();
+        vm.startPrank(holder);
+        vm.expectRevert(iNFTAttributes.NotHeld.selector);
+        attrs.set(1, "dnft", iNFTAttributes.Kind.Owned, address(collection), 0, "");
+        vm.stopPrank();
+        collection.setOwner(account);
+        vm.prank(account); // the agent names what it owns, itself
+        attrs.set(1, "dnft", iNFTAttributes.Kind.Owned, address(collection), 77, "");
+        (bool counts, iNFTAttributes.Attribute memory a,) = attrs.get(1, "dnft");
+        assertTrue(counts);
+        assertEq(a.id, 0);
+        inft.mint(buyer, 1); // sold: the owned contract goes with the iNFT's account
+        assertTrue(attrs.has(1, "dnft"));
+        collection.setOwner(stranger); // released
+        assertFalse(attrs.has(1, "dnft"));
+        collection.setAdmin(account, true); // AccessControl's default admin counts too
+        assertTrue(attrs.has(1, "dnft"));
+    }
+
+    function test_owned_cannot_name_the_inft_the_account_or_the_registry() public {
+        vm.startPrank(holder);
+        vm.expectRevert(iNFTAttributes.BadAttribute.selector);
+        attrs.set(1, "x", iNFTAttributes.Kind.Owned, address(inft), 0, "");
+        vm.expectRevert(iNFTAttributes.BadAttribute.selector);
+        attrs.set(1, "x", iNFTAttributes.Kind.Owned, address(attrs), 0, "");
+        vm.etch(account, hex"00");
+        vm.expectRevert(iNFTAttributes.BadAttribute.selector);
+        attrs.set(1, "x", iNFTAttributes.Kind.Owned, account, 0, "");
+        vm.stopPrank();
+    }
+
+    function test_version_names_an_evolutionary_action() public {
+        vm.startPrank(holder);
+        vm.expectRevert(iNFTAttributes.NotHeld.selector);
+        attrs.set(1, "learned-pricing", iNFTAttributes.Kind.Version, address(0), 1, "");
+        evo.evolve(1);
+        attrs.set(1, "learned-pricing", iNFTAttributes.Kind.Version, address(0xdead), 1, "");
+        vm.expectRevert(iNFTAttributes.NotHeld.selector);
+        attrs.set(1, "future", iNFTAttributes.Kind.Version, address(0), 2, "");
+        vm.expectRevert(iNFTAttributes.NotHeld.selector);
+        attrs.set(1, "zero", iNFTAttributes.Kind.Version, address(0), 0, "");
+        vm.stopPrank();
+        (bool counts, iNFTAttributes.Attribute memory a, bytes memory cur) = attrs.get(1, "learned-pricing");
+        (uint256 v, bool latest) = abi.decode(cur, (uint256, bool));
+        assertTrue(counts);
+        assertEq(a.source, address(evo));
+        assertEq(v, 1);
+        assertTrue(latest);
+        evo.evolve(1);
+        (,, cur) = attrs.get(1, "learned-pricing");
+        (, latest) = abi.decode(cur, (uint256, bool));
+        assertFalse(latest);
+        assertTrue(attrs.has(1, "learned-pricing"));
+    }
+
+    function test_versions_are_off_without_an_evolution_contract() public {
+        iNFTAttributes plain = new iNFTAttributes(address(inft), address(thot), address(new MockRegistry()), address(0x1), bytes32(0), address(0));
+        vm.prank(holder);
+        vm.expectRevert(iNFTAttributes.BadAttribute.selector);
+        plain.set(1, "v", iNFTAttributes.Kind.Version, address(0), 1, "");
+    }
+
+    function test_a_hostile_contract_only_loses_its_own_attribute() public {
+        MockOwned good = new MockOwned();
+        good.setOwner(account);
+        vm.startPrank(holder);
+        attrs.set(1, "good", iNFTAttributes.Kind.Owned, address(good), 0, "");
+        attrs.set(1, "note", VALUE, address(0), 0, "kept");
+        vm.stopPrank();
+        vm.etch(address(good), address(new Hostile()).code); // the owned contract turns hostile
+        uint256 before = gasleft();
+        assertFalse(attrs.has(1, "good"));
+        assertLt(before - gasleft(), 400_000);
+        assertTrue(attrs.has(1, "note"));
+        assertEq(attrs.keysOf(1).length, 2);
+        vm.prank(holder);
+        attrs.clear(1, "good");
+        assertEq(attrs.keysOf(1).length, 1);
     }
 
     function test_limits_and_key_bookkeeping() public {

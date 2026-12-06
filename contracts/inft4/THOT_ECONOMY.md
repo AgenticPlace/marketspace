@@ -17,7 +17,7 @@ Facts carry a file path. Recommendations are marked as such. Nothing here is dep
 | `src/THOTRails.sol` | own, sell (author royalty), share, rent; `hasAccess` | 5,231 B | 18 for THOT_v2 and the rails together |
 | `src/iNFTAccount.sol` | the iNFT as a wallet; modules, handlers, owned contracts | 10,237 B | `test/AgentWallet.t.sol` 27, `test/AgentOwnership.t.sol` 15 |
 | `src/iNFTEvolution.sol` | versions after the genesis, citing a THOT the agent's account holds | 8,229 B | in AgentWallet |
-| `src/iNFTAttributes.sol` | a name for each thing the agent carries: a value, a THOT, or another contract's token held by its account; one call to read it | 5,914 B | `test/iNFTAttributes.t.sol` 6 |
+| `src/iNFTAttributes.sol` | a name for each thing the agent carries: a value, a THOT, another contract's token, a contract its account owns, or a version it evolved to; one call to read it | 7,154 B | `test/iNFTAttributes.t.sol` 11 |
 | `src/ERC6551Registry.sol` | one account address per iNFT | 806 B | in AgentWallet |
 
 - **Tests:** 60/60 across the three files.

@@ -43,7 +43,9 @@
 <h2 id="unreleased--2026-12-06--inftattributes-an-attribute-by-name-new-contract-nothing-else-changes">Unreleased — 2026-12-06 — iNFTAttributes: an attribute by name (new contract, nothing else changes)</h2>
 <p><code>iNFT_7857</code> is not upgradeable, so it cannot gain stored fields. <code>src/iNFTAttributes.sol</code> is a separate, ownerless, immutable registry that gives a name to anything an agent carries, so another contract can ask one question: <code>has(tokenId, key)</code> or <code>get(tokenId, key)</code>.</p>
 <ul>
-<li><strong>Kinds.</strong> <code>Value</code> (up to 1,024 bytes kept in the registry), <code>Thot</code> (a THOT token), <code>Token721</code> (a token of another ERC-721 contract, for example a dNFT) and <code>Token1155</code>.
+<li><strong>Kinds.</strong> <code>Value</code> (up to 1,024 bytes kept in the registry), <code>Thot</code> (a THOT token), <code>Token721</code> (a token of another ERC-721 contract, for example a dNFT), <code>Token1155</code>, <code>Owned</code> (a contract the iNFT's account owns, for example a dNFT collection the agent issues; it counts only while that contract's own <code>owner()</code> or default admin role says so) and <code>Version</code> (a version in <code>iNFTEvolution</code>, which names an evolutionary action; it reads as the version number and whether it is the latest).
+</li>
+<li><strong>The iNFT is never touched.</strong> The registry only reads. Every read of another contract is a staticcall capped at 100,000 gas that copies one word, so a hostile token or owned contract loses its own attribute and nothing else (tested). An attribute cannot name the iNFT contract, the iNFT's account or the registry as an owned contract.
 </li>
 <li><strong>A held attribute counts only while the iNFT's own account holds the token.</strong> When the token leaves the account the attribute stops counting with no transaction; when the iNFT is sold, the account and its attributes go with it.
 </li>
@@ -53,7 +55,7 @@
 </li>
 <li><strong>Suggested keys:</strong> <code>ens</code> (Value: the agent's ENS name, which should carry the matching record back), <code>memory</code> (Thot), <code>reputation</code> and <code>licence</code> (tokens issued by others).
 </li>
-<li>It reads <code>iNFT_7857</code>, THOT and the ERC-6551 registry and changes none of them. 6 tests. **Not deployed, and not in the audited set:** it is new code that no review has covered.
+<li>It reads <code>iNFT_7857</code>, THOT and the ERC-6551 registry and changes none of them. 11 tests. **Not deployed, and not in the audited set:** it is new code that no review has covered.
 </li></ul>
 <h2 id="unreleased--2026-12-01--the-φ-fee-follows-the-leading-digit-rule-operator-decision">Unreleased — 2026-12-01 — the φ fee follows the leading-digit rule (operator decision)</h2>
 <p>Every BANKON φ fee now uses the <strong>leading-digit rule</strong>: φ's digits start one decimal place after the FIRST digit of the cost. <code>Fee.goldenFee(cost)</code> was <code>cost × φ/10</code>; it is now <code>place × φ/10</code>, where <code>place</code> is the largest power of ten ≤ <code>cost</code> (new helper <code>Fee.leadingPlace</code>; zero cost → zero fee). Same leading place → same fee; one place up → ten times. 0.0013 ether → fee 161803398874989 wei (total 0.001461803398874989); 0.0001 ether → 16180339887498. On an exact power of ten the old and new fee are identical to the wei; between powers of ten the new fee is smaller. <code>src/</code> changed in the <code>Fee</code> library only (Agency's NatSpec reworded); <strong>no selector, no storage, no event changed</strong>; create3d addresses do not depend on bytecode.</p>
