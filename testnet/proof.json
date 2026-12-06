@@ -1776,6 +1776,13 @@
         "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
       },
       "evidence": "ens/test/logs/2026-12-06/escrow-base-sepolia-requests.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796556479.161723269",
+      "what": "The operator registers an agent from the live site's register page with a real browser wallet: bankon.eth's wallet (0.0.11711689) calls register(string) on the ERC-8004 IdentityRegistry and receives agentId 531, name \"overlord\" (EVM hash 0x0c33d7f8…b1f7). The first registration through the page by a wallet that is not the agent's. 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-agent-531.log"
     }
   ],
   "contracts": [

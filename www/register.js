@@ -115,7 +115,7 @@
       if (out.held === 0n) return out;
       var who = hederaAccount || evm;
       return mirror('/contracts/' + C.registry + '/results?from=' + who + '&order=asc&limit=25', fetchFn).then(function (j) {
-        var calls = (j.results || []).filter(function (x) { return String(x.function_parameters || '').indexOf(C.sel.register) === 0 && x.result === 'SUCCESS'; });
+        var calls = (j.results || []).filter(function (x) { return String(x.function_parameters || '').indexOf(C.sel.register) === 0 && !x.error_message && x.result !== 'CONTRACT_REVERT_EXECUTED'; });
         if (!calls.length) return out;
         return mirror('/contracts/results/' + calls[0].hash, fetchFn).then(function (d) {
           var id = agentIdFromLogs(d.logs || [], evm);
@@ -199,7 +199,7 @@
   function preview(ev) {
     if (ev) touched = true;
     if (!touched && !$('f-name').value.trim()) { $('w-json').textContent = '(fill in a name to see the file)'; $('w-size').textContent = 'Nothing yet'; return; }
-    try { var f = formFile(), uri = toDataUri(f); $('w-json').textContent = JSON.stringify(f, null, 2); $('w-size').textContent = utf8(uri).length + ' bytes as a data: URI'; $('w-err').textContent = ''; }
+    try { var f = formFile(); if (editing !== null) f.registrations = [{ agentId: Number(editing), agentRegistry: 'eip155:296:' + C.registry }]; var uri = toDataUri(f); $('w-json').textContent = JSON.stringify(f, null, 2); $('w-size').textContent = utf8(uri).length + ' bytes as a data: URI'; $('w-err').textContent = ''; }
     catch (e) { $('w-err').textContent = e.message; }
   }
   function connect() {
@@ -207,12 +207,94 @@
     eth().request({ method: 'eth_requestAccounts' }).then(function (a) { account = a[0]; return ensure296(); }).then(function () {
       setWalletState('connected ' + short(account) + ' on Hedera testnet', 'ok'); $('w-register').disabled = false;
       if (account.toLowerCase() === C.agent.evm.toLowerCase()) $('w-note').textContent = 'This is agent-8004\'s address. Its key is meant to stay in the vault: use the command above instead.';
-      return call(C.sel.balanceOf + addrWord(account)).then(function (r) { if (BigInt(r) > 0n) $('w-note').textContent = 'This account already owns ' + BigInt(r) + ' agentId(s). Registering again creates another one.'; });
+      mine();
+      return call(C.sel.balanceOf + addrWord(account)).then(function (r) { if (BigInt(r) > 0n) $('w-note').textContent = 'This account already owns ' + BigInt(r) + ' agentId(s), listed above. Registering again creates another one; to change one, press Edit on it.'; });
     }).then(preview).catch(function (e) { setWalletState(e.message || String(e), 'lock'); });
+  }
+  // ---- what this wallet has registered, and editing it
+  var editing = null; // the agentId being edited, or null when the form registers a new agent
+  function waitReceipt(hash) {
+    var tries = 0;
+    return (function poll() {
+      return rpc('eth_getTransactionReceipt', [hash]).then(function (rc) {
+        if (rc) return rc;
+        if (++tries > 40) throw new Error('no receipt after 2 minutes: check HashScan for ' + hash);
+        return new Promise(function (ok) { setTimeout(ok, 3000); }).then(poll);
+      });
+    })();
+  }
+  /** Every agentId this wallet registered: its register() calls on the mirror node, then each entry read from the registry. */
+  function listMine(evm) {
+    return mirror('/contracts/' + C.registry + '/results?from=' + evm + '&order=desc&limit=50').then(function (j) {
+      var calls = (j.results || []).filter(function (x) { return String(x.function_parameters || '').indexOf(C.sel.register) === 0 && !x.error_message && x.result !== 'CONTRACT_REVERT_EXECUTED'; });
+      return Promise.all(calls.map(function (c) {
+        return mirror('/contracts/results/' + c.hash).then(function (d) {
+          var id = agentIdFromLogs(d.logs || [], evm); if (id === null) return null;
+          return Promise.all([call(C.sel.ownerOf + word(id)), call(C.sel.tokenURI + word(id))]).then(function (v) {
+            var uri = decodeString(v[1]);
+            return { id: id, owner: '0x' + v[0].slice(-40), uri: uri, file: fromDataUri(uri), hash: c.hash, ts: c.timestamp };
+          });
+        }).catch(function () { return null; });
+      }));
+    }).then(function (a) { return a.filter(Boolean); });
+  }
+  function mine() {
+    if (!account) return;
+    $('w-mine-wrap').hidden = false; $('w-mine-state').textContent = 'reading…'; $('w-mine-state').className = 'tag';
+    listMine(account).then(function (list) {
+      var box = $('w-mine'); box.textContent = '';
+      $('w-mine-state').textContent = list.length ? list.length + ' found, read just now' : 'none yet'; $('w-mine-state').className = 'tag ' + (list.length ? 'ok' : '');
+      if (!list.length) { box.appendChild(el('p', 'mute', 'This wallet has not registered an agent here. Fill in the form below.')); return; }
+      list.forEach(function (a) {
+        var f = a.file || {}, card = el('div', 'card'), own = a.owner.toLowerCase() === account.toLowerCase();
+        card.appendChild(el('h3', null, (f.name || 'unnamed') + ' · agentId ' + a.id));
+        card.appendChild(el('p', null, f.description || (a.file ? 'No description.' : 'Its file is not stored on chain as a data: link, so this page cannot edit it.')));
+        var when = new Date(Number(String(a.ts).split('.')[0]) * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+        var p = el('p', 'mute'); p.appendChild(document.createTextNode('Registered ' + when + ' · ')); p.appendChild(link(C.hashscan + '/transaction/' + a.hash, 'the transaction on HashScan'));
+        var named = (f.registrations || []).some(function (r) { return String(r.agentId) === String(a.id); });
+        p.appendChild(document.createTextNode(named ? ' · the file names its own agentId' : ' · the file does not name its agentId yet: Edit and save to add it'));
+        card.appendChild(p);
+        var acts = el('p');
+        if (own && a.file) { var b = el('button', 'cta', 'Edit'); b.type = 'button'; b.onclick = function () { startEdit(a); }; acts.appendChild(b); acts.appendChild(document.createTextNode(' ')); }
+        else if (!own) acts.appendChild(el('span', 'tag warn', 'now held by ' + short(a.owner)));
+        [['Mint its iNFT', 'mint.html?name=' + encodeURIComponent(f.name || '')], ['Get it a name', 'ens/index.html?q=' + encodeURIComponent((f.name || '').toLowerCase().replace(/[^a-z0-9-]/g, ''))], ['Read the registry', 'registry.html']].forEach(function (x) {
+          var l = el('a', 'cta alt', x[0]); l.href = x[1]; acts.appendChild(l); acts.appendChild(document.createTextNode(' '));
+        });
+        card.appendChild(acts); box.appendChild(card);
+      });
+    }).catch(function (e) { $('w-mine-state').textContent = 'could not read: ' + (e.message || e); $('w-mine-state').className = 'tag warn'; });
+  }
+  function svc(f, name) { var s = (f.services || []).filter(function (x) { return x.name === name; })[0]; return s ? s.endpoint : ''; }
+  function startEdit(a) {
+    editing = a.id; var f = a.file;
+    $('f-name').value = f.name || ''; $('f-desc').value = f.description || ''; $('f-image').value = f.image || '';
+    $('f-endpoint').value = svc(f, 'web'); $('f-ens').value = svc(f, 'ENS'); $('f-x402').checked = !!f.x402Support;
+    $('w-editing').hidden = false; $('w-editing').textContent = 'Editing agentId ' + a.id + '. Change any field, then save: the page checks the change with a dry run, then your wallet signs setAgentURI. The agentId, its owner and its history stay the same; only the file changes.';
+    $('w-register').textContent = 'Save changes to agentId ' + a.id; $('w-cancel').style.display = ''; $('w-result').textContent = ''; touched = true; preview();
+    $('w-editing').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function stopEdit() { editing = null; $('w-editing').hidden = true; $('w-register').textContent = 'Register on Hedera testnet'; $('w-cancel').style.display = 'none'; }
+  function save(f) {
+    var id = editing; f.registrations = [{ agentId: Number(id), agentRegistry: 'eip155:296:' + C.registry }];
+    var uri = toDataUri(f); if (utf8(uri).length > C.maxUriBytes) { $('w-err').textContent = 'the file is over ' + C.maxUriBytes + ' bytes'; return; }
+    var data = encodeSetAgentURI(id, uri);
+    $('w-register').disabled = true; setWalletState('checking the change with a dry run…');
+    rpc('eth_call', [{ from: account, to: C.registry, data: data }, 'latest'])
+      .catch(function (e) { throw new Error('The registry would refuse this change (' + (e.message || e) + '). Nothing was sent.'); })
+      .then(function () { setWalletState('confirm in your wallet…'); return ensure296(); })
+      .then(function () { return eth().request({ method: 'eth_sendTransaction', params: [{ from: account, to: C.registry, data: data, value: '0x0' }] }); })
+      .then(function (hash) { if (!hash) throw new Error('the wallet returned no transaction: nothing was sent'); setWalletState('sent ' + hash.slice(0, 12) + '… waiting for the receipt'); return waitReceipt(hash).then(function (rc) { if (rc.status !== '0x1') throw new Error('the transaction reverted: ' + hash); return hash; }); })
+      .then(function (hash) {
+        var out = $('w-result'); out.textContent = '';
+        out.appendChild(el('strong', null, 'Saved: agentId ' + id + ' now carries the new file · ')); out.appendChild(link(C.hashscan + '/tx/' + hash, 'view on HashScan'));
+        setWalletState('saved · agentId ' + id, 'ok'); $('w-register').disabled = false; stopEdit(); setTimeout(mine, 6000);
+      })
+      .catch(function (e) { setWalletState(e.message || String(e), 'lock'); $('w-register').disabled = false; });
   }
   function register() {
     var f; try { f = formFile(); } catch (e) { $('w-err').textContent = e.message; return; }
     var uri = toDataUri(f); if (utf8(uri).length > C.maxUriBytes) { $('w-err').textContent = 'the file is over ' + C.maxUriBytes + ' bytes'; return; }
+    if (editing !== null) return save(f);
     $('w-register').disabled = true; setWalletState('confirm in your wallet…');
     ensure296().then(function () { return eth().request({ method: 'eth_sendTransaction', params: [{ from: account, to: C.registry, data: encodeRegister(uri), value: '0x0' }] }); })
       .then(function (hash) {
@@ -231,7 +313,8 @@
           out.appendChild(el('strong', null, 'Registered: agentId ' + id + ' · '));
           out.appendChild(link(C.hashscan + '/tx/' + hash, 'view on HashScan'));
           out.appendChild(el('p', 'mute', 'Next, optional: add {"agentId": ' + id + ', "agentRegistry": "eip155:296:' + C.registry + '"} to the file\'s registrations and call setAgentURI(' + id + ', <new data: URI>).'));
-          setWalletState('registered · agentId ' + id, 'ok');
+          setWalletState('registered · agentId ' + id, 'ok'); $('w-register').disabled = false;
+          setTimeout(mine, 6000); // the mirror node needs a few seconds before it lists the new agent
         });
       }).catch(function (e) { setWalletState(e.message || String(e), 'lock'); $('w-register').disabled = false; });
   }
@@ -244,6 +327,9 @@
     $('copy-cmd').addEventListener('click', function () { copy('cmd'); });
     $('w-connect').addEventListener('click', connect);
     $('w-register').addEventListener('click', register);
+    $('w-cancel').addEventListener('click', function () { stopEdit(); preview(); });
+    // A wallet that is already connected to this site shows its agents without a click. Nothing is asked of the wallet.
+    if (eth()) eth().request({ method: 'eth_accounts' }).then(function (a) { if (a && a[0] && !account) { account = a[0]; setWalletState('connected ' + short(account), 'ok'); $('w-register').disabled = false; mine(); } }).catch(function () {});
     ['f-name', 'f-desc', 'f-endpoint', 'f-image', 'f-ens', 'f-x402'].forEach(function (id) { $(id).addEventListener('input', preview); });
   });
 })(typeof window !== 'undefined' ? window : globalThis);

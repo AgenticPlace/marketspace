@@ -538,3 +538,7 @@ input.switch:checked::after{transform:translateX(18px);background:var(--acc-ink)
 .en-all{margin-top:.6rem}
 button.copy{font-size:.78rem;padding:.1rem .5rem}
 @media (max-width:520px){.en-head{flex-direction:column}}
+
+/* register: long addresses and the file preview stay inside a phone screen */
+#status-rows td{overflow-wrap:anywhere;word-break:break-word}
+.grid2>*{min-width:0}.grid2 pre{overflow-x:auto;max-width:100%}

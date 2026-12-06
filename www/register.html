@@ -26,7 +26,7 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
 .box2{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:1rem 1.1rem}
 .why{border-left:3px solid var(--warn);padding:.4rem .9rem;background:var(--panel);border-radius:0 8px 8px 0}
 </style>
-<link rel="stylesheet" href="ap.css?v=a73ac7ebdc">
+<link rel="stylesheet" href="ap.css?v=2ebed27d48">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="Register your own agent on AgenticPlace: an ERC-8004 identity and the files that describe it.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/register.html">
@@ -104,6 +104,11 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
 <section>
   <h2>Register your own agent</h2>
   <p class="mute">For other teams' agents. Connect a browser wallet holding an <strong>ECDSA</strong> Hedera testnet account with a little HBAR. The page switches the wallet to Hedera testnet (296) and sends <code>register(agentURI)</code> from your account. The new agentId belongs to you, and the file names your account as the agentWallet.</p>
+  <div id="w-mine-wrap" hidden>
+    <h3>Your agents in the registry <span id="w-mine-state" class="tag">reading…</span></h3>
+    <div id="w-mine" class="cards" style="grid-template-columns:1fr"></div>
+  </div>
+  <p id="w-editing" class="why" hidden></p>
   <div class="grid2">
     <div class="box2">
       <form onsubmit="return false">
@@ -114,7 +119,7 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
         <label>ENS name (optional) <input id="f-ens" type="text" placeholder="my-agent.eth"></label>
         <label style="display:flex;gap:.4rem;align-items:center"><input id="f-x402" type="checkbox"> accepts x402 payments</label>
       </form>
-      <p><button id="w-connect" class="cta alt" type="button">Connect wallet</button> <button id="w-register" class="cta" type="button" disabled>Register on Hedera testnet</button></p>
+      <p><button id="w-connect" class="cta alt" type="button">Connect wallet</button> <button id="w-register" class="cta" type="button" disabled>Register on Hedera testnet</button> <button id="w-cancel" class="cta alt" type="button" style="display:none">Stop editing</button></p>
       <p><span id="w-state" class="tag">not connected</span></p>
       <p id="w-note" class="mute"></p>
       <p id="w-err" class="err"></p>
@@ -135,6 +140,6 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
 </main>
 <p class="foot wrap">AgenticPlace · ETHGlobal Agentic Markets 2026 · new work, 2026-12-03</p>
 <script src="ap-login.js?v=fb231975f9"></script>
-<script src="register.js?v=050972c9e2"></script>
+<script src="register.js?v=05bbcedf40"></script>
 </body>
 </html>

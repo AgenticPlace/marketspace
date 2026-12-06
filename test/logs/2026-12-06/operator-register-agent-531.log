@@ -1,0 +1,9 @@
+2026-12-06 11:28:03 UTC, Hedera testnet. Read from the mirror node at 11:35 UTC.
+Transaction 0.0.7314364-1796556479-161723269 (consensus 1796556483.847549204), ETHEREUMTRANSACTION, SUCCESS.
+EVM hash 0x0c33d7f8b5cb7c0c9f69f58fa8eca0858a68217e4c7bb176b36f52f7539db1f7
+Payer 0.0.11711689 (bankon.eth's wallet 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169), fee 0.82532418 HBAR, gas used 477066.
+Call: register(string) 0xf2c298be on the ERC-8004 IdentityRegistry 0x8004A818BFB912233c491871b3d84c89A494BD9e.
+Registration file (data: URI, decoded): type eip-8004 registration-v1, name "overlord", description "I am the overlord",
+ services [agentWallet eip155:296:0x10f7ee226b16bea7f365dc1edef159fc1957d169], x402Support false, active true.
+Event Transfer(0x0 -> 0x10f7ee226b16bea7f365dc1edef159fc1957d169, agentId 531).
+Signed by the operator in a browser wallet from https://agenticplace.pythai.net/marketspace/register.html. Not signed by Claude.

@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).
-Last checked: **2026-12-06 11:24 UTC**. All entries agree with the chain.
+Last checked: **2026-12-06 11:38 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -216,6 +216,7 @@ Last checked: **2026-12-06 11:24 UTC**. All entries agree with the chain.
 | [`0xa2988c80e0a0953458074a69f625be83a10fd2def31f97812cc6aba9441631cd`](https://sepolia.basescan.org/tx/0xa2988c80e0a0953458074a69f625be83a10fd2def31f97812cc6aba9441631cd) | Request for marketspacejudge.bankon.eth, paid 1 PAI, pending in the escrow (our own test request). 2026-12-06 | status 0x1, block 68081044, 0 ETH 0x80040c… → 0xb51aee… | ✅ verified | `ens/test/logs/2026-12-06/escrow-base-sepolia-requests.log` |
 | [`0x2b9a39894e9c3060da6e93bb2bfef98cf5f6812d2fce678df22dae4b9865d11b`](https://sepolia.basescan.org/tx/0x2b9a39894e9c3060da6e93bb2bfef98cf5f6812d2fce678df22dae4b9865d11b) | agent-8004 allows mintPAI to take 1 USDC (our own test request). 2026-12-06 | status 0x1, block 68081064, 0 ETH 0x80040c… → 0x036cbd… | ✅ verified | `ens/test/logs/2026-12-06/escrow-base-sepolia-requests.log` |
 | [`0x2e33430eec5c6d80ba2d6feba68c08bfbe509682d8c9f62cbacedd2907cdce22`](https://sepolia.basescan.org/tx/0x2e33430eec5c6d80ba2d6feba68c08bfbe509682d8c9f62cbacedd2907cdce22) | Request for judgesrequest.bankon.eth, paid 1 USDC through mintPAI, pending in the escrow (our own test request). 2026-12-06 | status 0x1, block 68081083, 0 ETH 0x80040c… → 0x5f7032… | ✅ verified | `ens/test/logs/2026-12-06/escrow-base-sepolia-requests.log` |
+| [`0.0.7314364@1796556479.161723269`](https://hashscan.io/testnet/transaction/1796556483.847549204) | The operator registers an agent from the live site's register page with a real browser wallet: bankon.eth's wallet (0.0.11711689) calls register(string) on the ERC-8004 IdentityRegistry and receives agentId 531, name "overlord" (EVM hash 0x0c33d7f8…b1f7). The first registration through the page by a wallet that is not the agent's. 2026-12-06 | CRYPTOUPDATEACCOUNT SUCCESS + ETHEREUMTRANSACTION SUCCESS; fee 0.82532418 HBAR | ✅ verified | `test/logs/2026-12-06/operator-register-agent-531.log` |
 
 ## Contracts
 

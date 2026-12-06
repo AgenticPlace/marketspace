@@ -5,7 +5,7 @@
 <url><loc>https://agenticplace.pythai.net/marketspace/about.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/contracts.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/diagnostics/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
-<url><loc>https://agenticplace.pythai.net/marketspace/dnft.html</loc><priority>0.8</priority></url>
+<url><loc>https://agenticplace.pythai.net/marketspace/dnft.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/drawbridge/faq.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/ens.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
@@ -13,7 +13,7 @@
 <url><loc>https://agenticplace.pythai.net/marketspace/faq.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/hbar/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/hedera.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
-<url><loc>https://agenticplace.pythai.net/marketspace/inft.html</loc><priority>0.8</priority></url>
+<url><loc>https://agenticplace.pythai.net/marketspace/inft.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/mint.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/pai.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/register.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
@@ -87,7 +87,7 @@
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/project/TRACK_UNISWAP.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/project/VIDEO_SCRIPT.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/project/plan.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
-<url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/reference/ENS_CONTRACTS.html</loc><priority>0.5</priority></url>
+<url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/reference/ENS_CONTRACTS.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/reference/ENS_WORKSHOP.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/reference/HEDERA_DEPLOY.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/reference/HEDERA_DOCS_MAP.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
@@ -97,7 +97,7 @@
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/reference/X402_MAP.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/status/TESTNET_PROOF.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/docs/status/TPS.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
-<url><loc>https://agenticplace.pythai.net/marketspace/docs/ens/HANDOFF_BANKON.html</loc><priority>0.5</priority></url>
+<url><loc>https://agenticplace.pythai.net/marketspace/docs/ens/HANDOFF_BANKON.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/ens/NAME_DESK.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/ens/PLAN.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/ens/README.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
