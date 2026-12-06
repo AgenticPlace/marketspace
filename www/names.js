@@ -320,7 +320,8 @@
     var q = new URLSearchParams(location.search), label = q.get('label'), par = q.get('parent');
     if (!label) { // no name given: start on the offer this desk can sell today
       var sel0 = $('nd-parent'), cur = offerOf(sel0.value), live = offers.filter(function (o) { return o.onSale; })[0];
-      if (live && !cur.onSale && live.parent !== sel0.value) { sel0.value = live.parent; sel0.dispatchEvent(new Event('change')); }
+      var so = sel0.options[sel0.selectedIndex]; // a parent the mint panel enabled (name-mint.js) stays chosen
+      if (live && !cur.onSale && live.parent !== sel0.value && (!so || so.disabled)) { sel0.value = live.parent; sel0.dispatchEvent(new Event('change')); }
       return;
     }
     if (par && Array.prototype.some.call($('nd-parent').options, function (o) { return o.value === par; })) { $('nd-parent').value = par; $('nd-parent').dispatchEvent(new Event('change')); }

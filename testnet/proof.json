@@ -1783,6 +1783,69 @@
       "what": "The operator registers an agent from the live site's register page with a real browser wallet: bankon.eth's wallet (0.0.11711689) calls register(string) on the ERC-8004 IdentityRegistry and receives agentId 531, name \"overlord\" (EVM hash 0x0c33d7f8…b1f7). The first registration through the page by a wallet that is not the agent's. 2026-12-06",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "test/logs/2026-12-06/operator-register-agent-531.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xdf69cc94c3477cb3554d4b6e8f7f94cc86a411267d5d77f67bc2959bfe0d0dba",
+      "what": "Deploy AgentNames, the ENSv2 registrar for names under agenticplace.eth (ens/contracts/src/agent_names.sol). 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xca095691050617d2226ef02f541613deb7dc8bf3b3906996f0cd665bcc920815",
+      "what": "AgentNames: the nine prices by length are set. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x41ac9071b8aa68d04004d2c0b56cae20d3d646ffc3e69a074bd83c1cba5cff86",
+      "what": "AgentNames: the payee is set to agent-8004. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x11fcf4a19ca1383993257c711996624ac3842da8db09b37fdcc0730bc921c4db",
+      "what": "AgentNames: fifteen labels are reserved. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xa95da57ca9fb9cedd3f0a7abd95b6d16f0639222c71a9b04d3e28508f5f4ce13",
+      "what": "agenticplace.eth's registry grants AgentNames ROLE_REGISTRAR (grantRootRoles). 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x7f59c56febffe905b95459fc0ab4b8931b8963b944184140cde927bb02c0d4d9",
+      "what": "AgentNames is opened. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x5e560df61ee77df80353946f5feedbba558634c74de2cbe0c4b4538d4054574d",
+      "what": "First mint through AgentNames: marketspace.agenticplace.eth, paid 0.00005 ETH, with its own resolver; our own test mint. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
     }
   ],
   "contracts": [
@@ -2248,6 +2311,15 @@
       "owner": "none: no owner, nothing can be changed",
       "status": "deployed",
       "role": "Turns USDC, ETH or a token into PAI and pays the NameEscrow for the buyer. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "sepolia",
+      "address": "0x2ecb07c042c1058abe2285bbda30d7bd853bd19e",
+      "name": "AgentNames, Sepolia",
+      "owner": "controller agent-8004; it can hand control on",
+      "status": "deployed",
+      "role": "ENSv2 registrar: anyone mints yourname.agenticplace.eth by paying the price in one transaction and receives the token and its own resolver; holds ROLE_REGISTRAR on agenticplace.eth's UserRegistry; source ens/contracts/src/agent_names.sol; not audited",
+      "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
     }
   ]
 }

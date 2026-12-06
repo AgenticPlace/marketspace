@@ -1,12 +1,35 @@
 {
-  "$what": "Where yourname.bankon.eth is minted directly on Ethereum. While address is empty the Names page says the mint is not open. After the NameMint contract (ens/contracts/src/name_mint.sol) is deployed and set up by bankon.eth's holder, put its address here. token is the ERC-20 the price is paid in, or empty for ETH; it must equal the contract's TOKEN.",
-  "parent": "bankon.eth",
-  "chainId": 1,
-  "network": "Ethereum",
-  "rpc": "https://ethereum-rpc.publicnode.com",
-  "explorer": "https://etherscan.io",
-  "address": "",
-  "token": "",
-  "symbol": "ETH",
-  "decimals": 18
+  "$what": "Where a name is minted directly from the Names page, by parent. A parent with an empty address shows 'not open yet'. token is the ERC-20 the price is paid in, or empty for the chain's coin; it must equal what the contract takes.",
+  "mints": [
+    {
+      "parent": "agenticplace.eth",
+      "contract": "AgentNames (ens/contracts/src/agent_names.sol), an ENSv2 registrar",
+      "chainId": 11155111,
+      "network": "Sepolia",
+      "net": "sepolia",
+      "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+      "explorer": "https://sepolia.etherscan.io",
+      "ensApp": "https://sepolia.app.ens.domains/",
+      "address": "0x2ecb07c042c1058abe2285bbda30d7bd853bd19e",
+      "token": "",
+      "symbol": "ETH",
+      "decimals": 18,
+      "gets": "The name is a token you own for one year, with its own resolver that only you can edit."
+    },
+    {
+      "parent": "bankon.eth",
+      "contract": "NameMint (ens/contracts/src/name_mint.sol), on the ENSv1 Name Wrapper",
+      "chainId": 1,
+      "network": "Ethereum",
+      "net": "mainnet",
+      "rpc": "https://ethereum-rpc.publicnode.com",
+      "explorer": "https://etherscan.io",
+      "ensApp": "https://app.ens.domains/",
+      "address": "",
+      "token": "",
+      "symbol": "ETH",
+      "decimals": 18,
+      "gets": ""
+    }
+  ]
 }

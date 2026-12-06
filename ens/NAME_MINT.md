@@ -1,4 +1,28 @@
-# NameMint: yourname.bankon.eth, minted from the Names page
+# Minting names from the Names page
+
+Two contracts let a visitor mint a name with one payment from their own wallet. No server takes part.
+
+| | AgentNames | NameMint |
+|---|---|---|
+| Names | `yourname.agenticplace.eth` | `yourname.bankon.eth` |
+| Network | Sepolia, ENSv2 | Ethereum, ENSv1 Name Wrapper |
+| State | **Live since 2026-12-06** at [`0x2ECb07C042C1058Abe2285BBDa30d7bD853BD19E`](https://sepolia.etherscan.io/address/0x2ECb07C042C1058Abe2285BBDa30d7bD853BD19E) | Not deployed |
+| The buyer gets | A token it owns and may transfer, and its own resolver that only it can edit | A Name Wrapper token the parent's holder could still replace |
+| Rehearsed | 43 checks on a Sepolia fork | 66 checks on a mainnet fork |
+
+Neither is audited.
+
+## AgentNames: live on Sepolia
+Source: [`contracts/src/agent_names.sol`](contracts/src/agent_names.sol). It follows the route the ENS documentation gives for selling subnames on ENSv2 ([Issuing Subnames in ENSv2](https://docs.ens.domains/ensv2/subnames), "Automate Registration with a Registrar"; [For Contract Developers](https://docs.ens.domains/ensv2/tutorial-contract-developers)): the parent's own registry stores the names and mints the tokens, and a registrar contract in front of it holds the price and the label rules.
+
+- **One transaction.** `mint(label, owner)` with the exact price in Sepolia ETH. The contract deploys a PermissionedResolver for the name through the ENS VerifiableFactory with the owner's address record already written and every resolver role granted to the owner, registers the name in agenticplace.eth's UserRegistry for one year, and forwards the payment to the payee.
+- **What the owner holds.** The token, with the roles to set its resolver, attach a registry for names under it, and transfer it. Its resolver is its own: the rehearsal shows the owner writing a text record, and an outsider and the parent's holder both refused. An agent can therefore publish its own endpoint and identity records (ENSIP-25, ENSIP-26) without asking anyone.
+- **What the parent keeps.** agent-8004 holds agenticplace.eth and the root roles on its registry, so it could still unregister a name. It stops the registrar by revoking `ROLE_REGISTRAR` or with `setOpen(false)`.
+- **Prices** by length, in Sepolia ETH (test money): 0.005 for 1 to 3 characters down to 0.00005 for 11 or more. Fifteen labels are reserved.
+- **Proof.** Deployment, set-up and the first mint (`marketspace.agenticplace.eth`, which resolves through the Universal Resolver) are in [`testnet/proof.json`](../testnet/proof.json); log [`test/logs/2026-12-06/agent-names-sepolia-deploy.log`](test/logs/2026-12-06/agent-names-sepolia-deploy.log); rehearsal [`test/rehearse-agent-names.sh`](test/rehearse-agent-names.sh).
+- **Not done:** a mint signed in a real browser wallet (the page was driven with a stand-in wallet up to the dry run, and against a fork through to the mint); renewal after the year; the agent records are not written at mint, the owner adds them afterwards.
+
+# NameMint: yourname.bankon.eth
 
 Written 2026-12-06. **Not deployed. Not audited.** Rehearsed on a local copy of Ethereum mainnet only.
 

@@ -85,7 +85,7 @@ def main():
     for r in rows:
         r['usedBy'] = used_by(r['address']); r['role'] = ROLE.get(r['name'], '')
     proof = json.loads((ROOT / 'testnet/proof.json').read_text())
-    ours = [c for c in proof['contracts'] if re.search(r'agenticplace\.eth|NameEscrow|mintPAI', c['name'])]
+    ours = [c for c in proof['contracts'] if re.search(r'agenticplace\.eth|NameEscrow|mintPAI|AgentNames', c['name'])]
     planned = [
         {'name': 'NameDesk', 'source': 'ens/contracts/src/name_desk.sol', 'network': 'mainnet', 'status': 'not deployed',
          'role': 'registers an accepted yourname.bankon.eth through the Name Wrapper; needs bankon.eth wrapped and the holder\'s approval (see ens/HANDOFF_BANKON.md)'},

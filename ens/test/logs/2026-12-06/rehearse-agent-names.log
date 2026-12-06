@@ -1,0 +1,60 @@
+# fork of chain 11155111 at block 12282162 on http://127.0.0.1:8576
+
+## 1. deploy
+     AgentNames at 0x9b137463d4e7986d7f535f9b79e28b4ef1938e9b (1489670 gas)
+ok   the controller is the account named at deployment
+ok   it starts closed
+
+## 2. before it is set up, nothing works
+ok   an outsider cannot open it
+ok   an outsider cannot set prices
+ok   an outsider cannot take control
+ok   the controller sets the nine prices (228149 gas)
+ok   the controller sets the payee (47014 gas)
+ok   the controller reserves two labels (74971 gas)
+ok   nobody mints while it is closed
+ok   the controller opens it (29904 gas)
+ok   open, but without the registrar role on the registry the mint reverts
+ok   nothing was paid for the refused mint
+
+## 3. the holder of agenticplace.eth grants the registrar role, and anyone mints by paying
+ok   the holder grants ROLE_REGISTRAR on the name's registry (63289 gas)
+ok   quote says trader7 can be minted
+ok   a buyer mints trader7.agenticplace.eth (486996 gas)
+ok   the registry names the buyer as owner
+     its own resolver: 0xD7d266694B27d86C34542e68efBb152Dd5613879
+ok   the name resolves to the buyer through the Universal Resolver
+ok   the payee received exactly the price
+ok   the contract holds no ETH
+ok   the owner writes a text record on its own resolver (69305 gas)
+ok   the record reads back through the Universal Resolver
+ok   an outsider cannot write to the owner's resolver
+ok   the parent's holder cannot write to the owner's resolver either
+ok   a payer can mint a name for another owner (447516 gas)
+
+## 4. what is refused
+ok   a minted name cannot be minted again
+ok   a name that already exists in the registry (agent-8004)
+ok   agent-8004.agenticplace.eth still belongs to the agent
+ok   paying less than the price
+ok   paying more than the price
+ok   a reserved label
+ok   the label 'Alice01'
+ok   the label 'a_b0001'
+ok   the label '-ab0001'
+ok   the label 'ab0001-'
+ok   the label 'a.b0001'
+ok   the zero address as owner
+ok   after all refusals the payee has only the two payments
+
+## 5. stopping it
+ok   the controller closes it (29892 gas)
+ok   closed: nothing mints
+ok   the controller opens it again (29904 gas)
+ok   the holder takes the registrar role back (41166 gas)
+ok   without the role nothing mints
+ok   names already minted stay with their owners
+
+     gas for one mint (resolver deployed, address set, name registered, payment forwarded): 486996
+
+rehearse-agent-names: 43 passed, 0 failed (local fork only; nothing was sent to a real network)
