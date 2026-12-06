@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).
-Last checked: **2026-12-06 22:27 UTC**. All entries agree with the chain.
+Last checked: **2026-12-06 23:45 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -225,6 +225,10 @@ Last checked: **2026-12-06 22:27 UTC**. All entries agree with the chain.
 | [`0x7f59c56febffe905b95459fc0ab4b8931b8963b944184140cde927bb02c0d4d9`](https://sepolia.etherscan.io/tx/0x7f59c56febffe905b95459fc0ab4b8931b8963b944184140cde927bb02c0d4d9) | AgentNames is opened. 2026-12-06 | status 0x1, block 12282171, 0 ETH 0x80040c… → 0x2ecb07… | ✅ verified | `ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log` |
 | [`0x5e560df61ee77df80353946f5feedbba558634c74de2cbe0c4b4538d4054574d`](https://sepolia.etherscan.io/tx/0x5e560df61ee77df80353946f5feedbba558634c74de2cbe0c4b4538d4054574d) | First mint through AgentNames: marketspace.agenticplace.eth, paid 0.00005 ETH, with its own resolver; our own test mint. 2026-12-06 | status 0x1, block 12282176, 5e-05 ETH 0x80040c… → 0x2ecb07… | ✅ verified | `ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log` |
 | [`0x3758e4f739d108b2579abf2dc913ecace12a1983b3387eee2be7e4af5e4041e8`](https://sepolia.etherscan.io/tx/0x3758e4f739d108b2579abf2dc913ecace12a1983b3387eee2be7e4af5e4041e8) | The owner writes agent records to marketspace.agenticplace.eth's own resolver in one multicall (description, url, agent-endpoint[web]): the call the Names page's records form sends. 2026-12-06 | status 0x1, block 12284938, 0 ETH 0x80040c… → 0x71dce7… | ✅ verified | `ens/test/logs/2026-12-06/name-records.log` |
+| [`0.0.7314364@1796599967.447236525`](https://hashscan.io/testnet/transaction/1796599971.083321262) | The operator registers a second agent from the live register page with a real browser wallet: bankon.eth's wallet (0.0.11711689) calls register(string) on the ERC-8004 IdentityRegistry and receives agentId 629, name "professor-codephreak" (EVM hash 0x4d9752f5…5e0d). 2026-12-06 | ETHEREUMTRANSACTION SUCCESS; fee 1.01710830 HBAR | ✅ verified | `test/logs/2026-12-06/operator-register-629-inft-2.log` |
+| [`0.0.7314364@1796600200.416268041`](https://hashscan.io/testnet/transaction/1796600203.568570607) | The operator mints iNFT #2 from the live iNFT page (mint.html) with a real browser wallet, step 1 of 3: bankon.eth's wallet calls the Agency with 0.06472132 HBAR and iNFT #2 is minted into the Agency (EVM hash 0x8d4aa45b…ed22). The first mint through the page by a wallet that is not the agent's. 2026-12-06 | ETHEREUMTRANSACTION SUCCESS; fee 1.27570890 HBAR | ✅ verified | `test/logs/2026-12-06/operator-register-629-inft-2.log` |
+| [`0.0.7314364@1796600205.012736830`](https://hashscan.io/testnet/transaction/1796600213.108366104) | iNFT #2, step 2 of 3: the Agency hands iNFT #2 to bankon.eth's wallet (EVM hash 0x56bbf92d…cf7a). 2026-12-06 | ETHEREUMTRANSACTION SUCCESS; fee 0.19616810 HBAR | ✅ verified | `test/logs/2026-12-06/operator-register-629-inft-2.log` |
+| [`0.0.7314364@1796600227.231802913`](https://hashscan.io/testnet/transaction/1796600234.739846279) | iNFT #2, step 3 of 3: createAccount on the ERC6551Registry gives iNFT #2 its own account 0xf3aaa6b44986622b9a0abd06c511f904246c1b03, owned by bankon.eth's wallet (EVM hash 0x48d75229…7c87). 2026-12-06 | ETHEREUMTRANSACTION SUCCESS + CONTRACTCREATEINSTANCE SUCCESS; fee 0.16316770 HBAR | ✅ verified | `test/logs/2026-12-06/operator-register-629-inft-2.log` |
 
 ## Contracts
 

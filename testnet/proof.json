@@ -1855,6 +1855,34 @@
         "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
       },
       "evidence": "ens/test/logs/2026-12-06/name-records.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796599967.447236525",
+      "what": "The operator registers a second agent from the live register page with a real browser wallet: bankon.eth's wallet (0.0.11711689) calls register(string) on the ERC-8004 IdentityRegistry and receives agentId 629, name \"professor-codephreak\" (EVM hash 0x4d9752f5…5e0d). 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796600200.416268041",
+      "what": "The operator mints iNFT #2 from the live iNFT page (mint.html) with a real browser wallet, step 1 of 3: bankon.eth's wallet calls the Agency with 0.06472132 HBAR and iNFT #2 is minted into the Agency (EVM hash 0x8d4aa45b…ed22). The first mint through the page by a wallet that is not the agent's. 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796600205.012736830",
+      "what": "iNFT #2, step 2 of 3: the Agency hands iNFT #2 to bankon.eth's wallet (EVM hash 0x56bbf92d…cf7a). 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796600227.231802913",
+      "what": "iNFT #2, step 3 of 3: createAccount on the ERC6551Registry gives iNFT #2 its own account 0xf3aaa6b44986622b9a0abd06c511f904246c1b03, owned by bankon.eth's wallet (EVM hash 0x48d75229…7c87). 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
     }
   ],
   "contracts": [
