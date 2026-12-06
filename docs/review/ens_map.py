@@ -89,6 +89,8 @@ def main():
     planned = [
         {'name': 'NameDesk', 'source': 'ens/contracts/src/name_desk.sol', 'network': 'mainnet', 'status': 'not deployed',
          'role': 'registers an accepted yourname.bankon.eth through the Name Wrapper; needs bankon.eth wrapped and the holder\'s approval (see ens/HANDOFF_BANKON.md)'},
+        {'name': 'NameMint', 'source': 'ens/contracts/src/name_mint.sol', 'network': 'mainnet', 'status': 'not deployed',
+         'role': 'anyone mints yourname.bankon.eth by paying its price in one transaction; the Names page calls it (see ens/NAME_MINT.md)'},
         {'name': 'FreeNames', 'source': 'ens/contracts/src/free_names.sol', 'network': 'sepolia', 'status': 'not deployed',
          'role': 'the free tier of subnames served through CCIP-Read; rehearsed on a fork'},
     ]

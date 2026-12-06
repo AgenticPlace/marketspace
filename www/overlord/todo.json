@@ -117,6 +117,11 @@
    "yours": true
   },
   {
+   "section": "3.4 `/markets/` live (the ENS prize requires a live demo link)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Deploy NameMint on Ethereum and open it: <code>ens/scripts/deploy-name-mint.sh</code>, then the holder's five calls, then the address into <code>www/name-mint.json</code> (<code>ens/NAME_MINT.md</code>). Not audited (<strong>OP</strong>)",
+   "yours": true
+  },
+  {
    "section": "3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](../project/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))",
    "html": "<strong>Decide the third partner: Uniswap or ParticleCS</strong> (OP). Only 3 can be picked; Hedera and ENS are in",
    "yours": true

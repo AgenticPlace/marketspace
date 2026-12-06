@@ -1,0 +1,87 @@
+# fork of chain 1 at block 26570960 on http://127.0.0.1:8574
+# bankon.eth: NameWrapper holder 0x54165AdA93FA752cfec95F3f3bAE2676D3752A99
+
+## 1. deploy the ETH copy
+     NameMint (ETH) at 0xc5883f1a3c7fd984bbf8df90ced24dd199479611
+ok   the contract reads the holder of bankon.eth from the NameWrapper
+ok   it starts closed
+ok   it starts with no payee
+
+## 2. before the holder acts, nothing works
+ok   an outsider cannot open it
+ok   the deployer cannot set the payee
+ok   an outsider cannot set prices
+ok   an outsider cannot reserve a label
+ok   nobody mints while it is closed
+ok   the holder sets the nine prices (232217 gas)
+ok   the holder sets the payee (51148 gas)
+ok   the holder reserves four labels (129399 gas)
+ok   the holder opens it (33868 gas)
+ok   open but not approved on the NameWrapper: the mint reverts
+ok   the buyer was not charged for the refused mint
+
+## 3. the holder approves the contract, and anyone mints by paying
+ok   the holder approves the contract on the NameWrapper (46188 gas)
+ok   the price of a 7-character name
+ok   the price of a 3-character name
+ok   the price of a 20-character name
+ok   quote says alice01 can be minted
+ok   a buyer mints alice01.bankon.eth for 0.002 ETH (291118 gas)
+ok   the buyer holds alice01.bankon.eth in the NameWrapper
+ok   alice01.bankon.eth resolves to the buyer
+ok   the Universal Resolver resolves it too
+ok   the payee received exactly the price
+ok   the contract holds no ETH
+ok   the contract counts one mint
+ok   a buyer can pay for a name owned by someone else (251578 gas)
+ok   gift007.bankon.eth belongs to the named owner, not the payer
+
+## 4. what is refused
+ok   a minted name cannot be minted again or taken
+ok   paying less than the price
+ok   paying more than the price
+ok   a reserved label
+ok   another reserved label
+ok   the label 'Alice01'
+ok   the label 'a_b0001'
+ok   the label '-ab0001'
+ok   the label 'ab0001-'
+ok   the label 'a.b0001'
+ok   the zero address as owner
+ok   an owner contract that cannot receive the name
+ok   after all refusals the payee has only the two payments
+ok   bankon.eth is still held by the same holder
+ok   bankon.eth still resolves to the same address
+ok   the contract's only state-changing functions
+
+## 5. the holder changes and stops it
+ok   the holder releases www (31329 gas)
+ok   www can now be minted for the 3-character price (247755 gas)
+ok   the holder closes it (33856 gas)
+ok   closed: nothing mints
+ok   the holder opens it again (33868 gas)
+ok   the holder revokes the approval on the NameWrapper (24276 gas)
+ok   without the approval nothing mints
+ok   names already minted stay with their owners
+
+## 6. the USDC copy
+     NameMint (USDC) at 0xff516731e96e572bcf277642f438b2de158ee900 (1448617 gas to deploy)
+ok   the holder sets the nine prices in USDC (232001 gas)
+ok   the holder sets the payee (51148 gas)
+ok   the holder opens it (33868 gas)
+ok   the holder approves the USDC copy (46176 gas)
+     the holder's own USDC pays in this part: 18897636 units
+ok   no allowance: the mint reverts and nothing is minted
+ok   elevenchars is still free
+ok   the payer allows 1 USDC (55546 gas)
+ok   sending ETH to the USDC copy
+ok   an 11-character name is minted for 1 USDC (307519 gas)
+ok   the payee received 1 USDC
+ok   the payer paid exactly 1 USDC
+ok   the contract holds no USDC
+ok   elevenchars.bankon.eth resolves to its owner
+ok   a second mint without a new allowance
+
+     gas: deploy 1448617, one mint paid in ETH 291118
+
+rehearse-name-mint: 66 passed, 0 failed (local fork only; nothing was sent to a real network)

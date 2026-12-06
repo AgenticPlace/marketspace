@@ -119,6 +119,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 ## 8. Reference
 
 - [ENS workshop notes](reference/ENS_WORKSHOP.md): what the ENS speakers said at Agentic Markets 2026, point by point against this project, and the links they named.
+- [NameMint](../ens/NAME_MINT.md): yourname.bankon.eth minted from the Names page in one payment on Ethereum: what the contract does, what a buyer gets, the rehearsal, and the steps to go live.
 - [Handoff: from testnet to the real bankon.eth](../ens/HANDOFF_BANKON.md): bankon.eth's state on Ethereum read today, what the official ENS docs say about issuing subnames, and the ordered steps the holder signs.
 - [ENS contracts: the map](reference/ENS_CONTRACTS.md): every official ENS contract on Ethereum and Sepolia, checked on chain, with the files here that use it, and our own (generated).
 - [References](reference/REFERENCES.md): the primary sources, as a map of the local mirror.

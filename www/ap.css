@@ -542,3 +542,8 @@ button.copy{font-size:.78rem;padding:.1rem .5rem}
 /* register: long addresses and the file preview stay inside a phone screen */
 #status-rows td{overflow-wrap:anywhere;word-break:break-word}
 .grid2>*{min-width:0}.grid2 pre{overflow-x:auto;max-width:100%}
+
+/* names: the direct mint panel */
+.nm{margin:1rem 0;padding:1rem 1.2rem;background:var(--sunk);border:1px solid var(--acc);border-radius:var(--r-m)}
+.nm h3{margin:0 0 .6rem;font-size:1.1rem}.nm p{margin:.4rem 0}.nm .cta{font-size:1.05rem}.nm .bad{color:var(--bad)}
+#nm-out a{overflow-wrap:anywhere}

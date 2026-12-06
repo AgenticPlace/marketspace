@@ -305,6 +305,8 @@ Open:
 - [x] Mint, iNFT and dNFT pages on the live site (2026-12-06): `mint.html` opens on one "iNFT builder" button; `inft.html?id=` and `dnft.html?id=` read one agent token live from Hedera testnet. Sends from a real wallet extension are not yet tried (C)
 - [x] The ENS page answers as you type on Sepolia or Ethereum; the ENS contract map (`docs/reference/ENS_CONTRACTS.md`); the bankon.eth mainnet handoff written from the official docs and the chain (`ens/HANDOFF_BANKON.md`) (C)
 - [ ] 🔒 bankon.eth on Ethereum: renew it (registration ends 2027-01-20), then one test subname by hand, as `ens/HANDOFF_BANKON.md` steps 1 and 2. The holder `0x5416…2A99` signs (**OP**)
+- [x] NameMint written, rehearsed on a mainnet fork (66 checks) and wired to the Names page; the page was driven against the fork and minted a name there (2026-12-06) (C)
+- [ ] 🔒 Deploy NameMint on Ethereum and open it: `ens/scripts/deploy-name-mint.sh`, then the holder's five calls, then the address into `www/name-mint.json` (`ens/NAME_MINT.md`). Not audited (**OP**)
 
 ---
 

@@ -1,0 +1,12 @@
+{
+  "$what": "Where yourname.bankon.eth is minted directly on Ethereum. While address is empty the Names page says the mint is not open. After the NameMint contract (ens/contracts/src/name_mint.sol) is deployed and set up by bankon.eth's holder, put its address here. token is the ERC-20 the price is paid in, or empty for ETH; it must equal the contract's TOKEN.",
+  "parent": "bankon.eth",
+  "chainId": 1,
+  "network": "Ethereum",
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "explorer": "https://etherscan.io",
+  "address": "",
+  "token": "",
+  "symbol": "ETH",
+  "decimals": 18
+}

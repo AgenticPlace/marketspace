@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Names: register a subname of agenticplace.eth or bankon.eth, paid over x402</title>
-<link rel="stylesheet" href="ap.css?v=2ebed27d48">
+<link rel="stylesheet" href="ap.css?v=e7739120d3">
 <meta name="name-desk" content="https://agents.agenticplace.pythai.net">
 <style>
 .nd-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch}
@@ -85,10 +85,36 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 </div>
 <p class="muted small" id="nd-owner-note" aria-live="polite"></p>
 <p id="nd-msg" role="status" aria-live="polite"></p>
+<div id="nm" class="nm" hidden>
+  <h3><span id="nm-title">Mint on Ethereum, straight to your wallet</span> <span id="nm-state" class="tag">…</span></h3>
+  <p><button id="nm-go" class="cta" type="button" disabled>Mint on Ethereum</button></p>
+  <p id="nm-msg" class="muted" role="status" aria-live="polite"></p>
+  <p id="nm-out"></p>
+</div>
 <div id="nd-answer" aria-live="polite"></div>
 <table class="nd" id="nd-results" aria-label="Names like the one you typed"><tbody></tbody></table>
 <p class="muted small" id="nd-offer-note"></p>
 <p class="muted small" id="nd-desk-note"></p>
+</section>
+<section class="card wide" id="agents-names"><h2>A name for an agent</h2>
+<p>An agent's name is how another agent finds it, checks who it is and pays it. One name carries all three, as ENS records anyone can read.</p>
+<div class="table"><table class="nd"><tbody>
+<tr><td>Where it is</td><td>Its web page, MCP server and agent-to-agent card, as text records</td><td><a href="https://docs.ens.domains/ensip/26" rel="noopener">ENSIP-26: Agent Text Records</a></td></tr>
+<tr><td>Who it is</td><td>A record that ties the name to its entry in an agent registry (ERC-8004), checked from both sides</td><td><a href="https://docs.ens.domains/ensip/25" rel="noopener">ENSIP-25: AI Agent Registry ENS Name Verification</a></td></tr>
+<tr><td>What it holds</td><td>The accounts the name owns on any chain, each with signed consent</td><td><a href="https://docs.ens.domains/ensip/28" rel="noopener">ENSIP-28: ENS Name Owned Accounts</a></td></tr>
+<tr><td>How to pay it</td><td>Which coins and chains it accepts</td><td><a href="https://docs.ens.domains/ensip/31" rel="noopener">ENSIP-31: Payment Preferences</a></td></tr>
+</tbody></table></div>
+<p><a class="cta alt" href="ens.html?name=agent-8004.agenticplace.eth">See a live agent's name</a> <a class="cta alt" href="register.html">Register the agent first</a> <a class="cta alt" href="mint.html">Mint its iNFT</a></p>
+<details><summary>How subnames are issued: the official ENS pages</summary>
+<ul>
+<li><a href="https://docs.ens.domains/web/subdomains" rel="noopener">Subdomains</a>: what a subname is and where one is used.</li>
+<li><a href="https://docs.ens.domains/ensv2/subnames" rel="noopener">Issuing Subnames in ENSv2</a>: as resolver records, as owned tokens, or through a registrar contract with its own prices. Our names under agenticplace.eth on Sepolia are owned tokens of this kind.</li>
+<li><a href="https://docs.ens.domains/ensv2/tutorial-contract-developers" rel="noopener">For Contract Developers</a>: building a subname registrar on ENSv2.</li>
+<li><a href="https://docs.ens.domains/wrapper/creating-subname-registrar" rel="noopener">Creating a Subname Registrar</a> and <a href="https://docs.ens.domains/wrapper/states" rel="noopener">Wrapped States</a>: the ENSv1 Name Wrapper, where bankon.eth lives today. The docs steer new work to ENSv2.</li>
+<li><a href="https://docs.ens.domains/learn/ccip-read" rel="noopener">Layer 2 and Offchain Resolution</a> and <a href="https://docs.ens.domains/ensip/10" rel="noopener">ENSIP-10: Wildcard Resolution</a>: names served from another chain or a server.</li>
+<li><a href="https://docs.ens.domains/learn/deployments" rel="noopener">Deployments</a>: every ENS contract address. Our checked copy: <a href="docs/docs/reference/ENS_CONTRACTS.html">the ENS contract map</a>.</li>
+<li><a href="https://docs.ens.domains/building-with-ai" rel="noopener">Building with AI</a>: the ENS docs as plain text for agents (<code>llms.txt</code>).</li>
+</ul></details>
 </section>
 
 <section class="card wide" id="profile"><h2>Look up a name</h2>
@@ -164,6 +190,7 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 
 </main>
 <script src="names-escrow.js?v=2056bb030e"></script>
+<script src="name-mint.js?v=45449e5ce2"></script>
 <script src="names.js?v=33374d03c1"></script>
 </body>
 </html>
