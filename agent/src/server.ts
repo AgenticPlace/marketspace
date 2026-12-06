@@ -139,6 +139,17 @@ async function research(q: string): Promise<{ note: string; provenance: any; inf
 
 // ── the shop (x402 seller) ───────────────────────────────────────────────────────────────────────────────────
 const app = new Hono();
+// NO_SALES=1: this host holds no key, so a sale could not be written to the ledger. Every route that takes a payment
+// answers 503 before anything is charged. Quotes, name search, the escrow's payment steps, sign-in, ENS lookups and
+// the agent's public files stay open. Used on the public desk host (agent/deploy/vps-desk.sh).
+if (process.env.NO_SALES === "1") {
+    const paid = /^\/(signal|research|mcp|a2a|buy|names\/claim)(\/|$)/;
+    app.use("*", async (c, next) => {
+        if (!paid.test(new URL(c.req.url).pathname)) return next();
+        c.header("Access-Control-Allow-Origin", "*");
+        return c.json({ error: "Nothing is sold from this host: it holds no key, so a sale could not be written to the agent's ledger. Names under bankon.eth are paid into the escrow contract: ask /names/quote." }, 503);
+    });
+}
 const x402Server = new x402ResourceServer(FACILITATORS.map((url) => new HTTPFacilitatorClient({ url })))
     .register("hedera:*", new ExactHederaScheme())
     .register("eip155:*", new ExactEvmScheme());
