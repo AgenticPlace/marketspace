@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).
-Last checked: **2026-12-06 02:09 UTC**. All entries agree with the chain.
+Last checked: **2026-12-06 02:36 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -189,6 +189,8 @@ Last checked: **2026-12-06 02:09 UTC**. All entries agree with the chain.
 | [`0xe4737be275bcaefe9dacf9c62ff12c71a956e1183180a53994b9d641381ea9ac`](https://sepolia.etherscan.io/tx/0xe4737be275bcaefe9dacf9c62ff12c71a956e1183180a53994b9d641381ea9ac) | bankon.eth on Sepolia ENSv2 (testnet copy held by agent-8004): reserve 'www' under bankon.eth: no owner, no token, not registrable by a registrar. 2026-12-06, on the operator's go-ahead | status 0x1, block 12279505, 0 ETH 0x80040c… → 0xa1b073… | ✅ verified | `ens/test/logs/2026-12-06/sepolia-bankon-live.log` |
 | [`0xf42c52dee69ec77409b063e335f3b14f213eedc5c40e04314a09c47daedcd4d1`](https://sepolia.etherscan.io/tx/0xf42c52dee69ec77409b063e335f3b14f213eedc5c40e04314a09c47daedcd4d1) | bankon.eth on Sepolia ENSv2 (testnet copy held by agent-8004): reserve 'admin' under bankon.eth: no owner, no token, not registrable by a registrar. 2026-12-06, on the operator's go-ahead | status 0x1, block 12279506, 0 ETH 0x80040c… → 0xa1b073… | ✅ verified | `ens/test/logs/2026-12-06/sepolia-bankon-live.log` |
 | [`0xfce3b9b7274e961428529410c5b31ac8a2af964e86b9a9df5f174fe79c9c2ece`](https://sepolia.etherscan.io/tx/0xfce3b9b7274e961428529410c5b31ac8a2af964e86b9a9df5f174fe79c9c2ece) | bankon.eth on Sepolia ENSv2 (testnet copy held by agent-8004): reserve 'wallet' under bankon.eth: no owner, no token, not registrable by a registrar. 2026-12-06, on the operator's go-ahead | status 0x1, block 12279507, 0 ETH 0x80040c… → 0xa1b073… | ✅ verified | `ens/test/logs/2026-12-06/sepolia-bankon-live.log` |
+| [`0x4b7bc203d2c5ae901604e765d41fd2a66cb0b55cece2e094843e0248ffe5dc36`](https://sepolia.etherscan.io/tx/0x4b7bc203d2c5ae901604e765d41fd2a66cb0b55cece2e094843e0248ffe5dc36) | agent-8004.agenticplace.eth: records written again with alias, description and avatar added. 2026-12-06, on the operator's OK | status 0x1, block 12279625, 0 ETH 0x80040c… → 0xadff86… | ✅ verified | `ens/test/logs/2026-12-06/sepolia-alias-avatar.log` |
+| [`0xefe656ba5e7949568aa9d68c0e1bd8446b92c47134f2f19a844969a0b96f1fce`](https://sepolia.etherscan.io/tx/0xefe656ba5e7949568aa9d68c0e1bd8446b92c47134f2f19a844969a0b96f1fce) | agent8004.bankon.eth: records written again with alias, description and avatar added. 2026-12-06, on the operator's OK | status 0x1, block 12279627, 0 ETH 0x80040c… → 0xf50a9c… | ✅ verified | `ens/test/logs/2026-12-06/sepolia-alias-avatar.log` |
 
 ## Contracts
 

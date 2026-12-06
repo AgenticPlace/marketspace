@@ -69,5 +69,11 @@
   },
   "$delegate": "Keys the agent's signer may set itself (PermissionedResolver.grantSetterRoles). The role covers the key on every name this resolver serves; the resolver serves only this agent, so the grant is scoped to it.",
   "$owner": "agent-8004 holds its own subname on Sepolia (testnet: the agent's own key, 2026-12-03). Mainnet <agent>.bankon.eth stays with bankon.eth.",
-  "$endpoints": "mcp/a2a: the same planned host as the ERC-8004 registration file (agent/src/registration.ts agentRegistrationInput). Not live until roadmap 2.1 hosts the agent; then both are rewritten together (records + setAgentURI)."
+  "$endpoints": "mcp/a2a: the same planned host as the ERC-8004 registration file (agent/src/registration.ts agentRegistrationInput). Not live until roadmap 2.1 hosts the agent; then both are rewritten together (records + setAgentURI).",
+  "texts": {
+    "alias": "agent-8004",
+    "description": "AgenticPlace's selling agent: sells over x402 on Hedera and Base, runs the name desk and the Drawbridge",
+    "avatar": "https://raw.githubusercontent.com/AgenticPlace/marketspace/main/www/gfx/fav/icon-512.png"
+  },
+  "$texts": "alias is the display name and avatar the picture, as in the ENS workshop (docs/reference/ENS_WORKSHOP.md). The avatar is the site icon served from the public repository until the site carries it."
 }

@@ -1531,6 +1531,26 @@
         "to": "0xA1b073df3E524cF6293B1164566475a03dAb530c"
       },
       "evidence": "ens/test/logs/2026-12-06/sepolia-bankon-live.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x4b7bc203d2c5ae901604e765d41fd2a66cb0b55cece2e094843e0248ffe5dc36",
+      "what": "agent-8004.agenticplace.eth: records written again with alias, description and avatar added. 2026-12-06, on the operator's OK",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xadfF8632E1632E985C42488881caa235DB88D9eF"
+      },
+      "evidence": "ens/test/logs/2026-12-06/sepolia-alias-avatar.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xefe656ba5e7949568aa9d68c0e1bd8446b92c47134f2f19a844969a0b96f1fce",
+      "what": "agent8004.bankon.eth: records written again with alias, description and avatar added. 2026-12-06, on the operator's OK",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xf50A9C703d027eb7E39bDCfD0e379d1D1375033b"
+      },
+      "evidence": "ens/test/logs/2026-12-06/sepolia-alias-avatar.log"
     }
   ],
   "contracts": [

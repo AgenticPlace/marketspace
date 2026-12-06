@@ -15,7 +15,7 @@ Kevin Krone (ENS Labs) and Prem Makeig (Unruggable), ETHGlobal Agentic Markets 2
 | 14:36 | The prize: Best integration of AI agents with ENSv2, four prizes of $2,000, $1,500, $1,000 and $500 | [`../project/TRACK_ENS.md`](../project/TRACK_ENS.md) |
 | 16:14 | An agent on chain is an ENS profile plus agent records: context (read by other agents), endpoints (for example MCP), addresses, and accounts the agent controls (not payment addresses) | All four are on `agent-8004.agenticplace.eth` |
 | 17:43 | ERC-8004: one registry per chain, good for discovery. ERC-8048 with the "721T" profile: anyone's own registry, used for fixed-supply agent collections (*as heard*) | ERC-8004 agentId 222 on Hedera testnet; 721T is not used |
-| 19:00 | Profile records: the display name is the text record `alias`; `description`; `avatar` | **Gap: our agent names set neither `alias` nor `avatar`** |
+| 19:00 | Profile records: the display name is the text record `alias`; `description`; `avatar` | `alias`, `description` and `avatar` are on both agent names since 2026-12-06 |
 | 19:43 | Agent records: `agent-context` and endpoints in ENSIP-26; addresses by coin type in ENSIP-9 and ENSIP-11; controlled accounts in ENSIP-28; text records (string to string) and data records (string to bytes) | Written by `agentens.sh`; encodings in [`../../ens/PLAN.md`](../../ens/PLAN.md) |
 | 22:00 | A registry entry may claim an ENS name, but that alone is not verified. The name must carry an `agent-registration` record naming the registry and the agent id, which closes the loop (ENSIP-25) | `agentens.sh verify` checks this loop |
 | 24:19 | The standards combine: a 721T collection can also hold an ERC-8004 registration through ERC-8217 (*as heard*) | Not used |
@@ -36,4 +36,4 @@ Named in the talk (the speakers posted links in the live chat, which the recordi
 
 ## Two things to check
 - **The dates.** The description says the hackathon is "held December 3-10". Our plan works to a deadline of 2026-12-06 17:00 UTC. One of the two is wrong, or they mean different things (building window and judging). Check the event page before relying on either.
-- **`alias` and `avatar`.** The talk presents them as the first records of an agent profile. Adding them to our agent names is two text records.
+- **`alias` and `avatar`: done 2026-12-06** on `agent-8004.agenticplace.eth` and `agent8004.bankon.eth`. The avatar is the site icon served from the public repository; point it at the site once the site carries the file.

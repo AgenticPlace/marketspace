@@ -35,5 +35,11 @@
       "coinType": 60,
       "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
     }
-  ]
+  ],
+  "texts": {
+    "alias": "agent-8004",
+    "description": "AgenticPlace's selling agent under bankon.eth (Sepolia)",
+    "avatar": "https://raw.githubusercontent.com/AgenticPlace/marketspace/main/www/gfx/fav/icon-512.png"
+  },
+  "$texts": "alias is the display name and avatar the picture, as in the ENS workshop (docs/reference/ENS_WORKSHOP.md). The avatar is the site icon served from the public repository until the site carries it."
 }

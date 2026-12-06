@@ -52,7 +52,7 @@
 <tr><td>14:36</td><td>The prize: Best integration of AI agents with ENSv2, four prizes of $2,000, $1,500, $1,000 and $500</td><td><a href="../project/TRACK_ENS.html"><code>../project/TRACK_ENS.md</code></a></td></tr>
 <tr><td>16:14</td><td>An agent on chain is an ENS profile plus agent records: context (read by other agents), endpoints (for example MCP), addresses, and accounts the agent controls (not payment addresses)</td><td>All four are on <code>agent-8004.agenticplace.eth</code></td></tr>
 <tr><td>17:43</td><td>ERC-8004: one registry per chain, good for discovery. ERC-8048 with the "721T" profile: anyone's own registry, used for fixed-supply agent collections (<em>as heard</em>)</td><td>ERC-8004 agentId 222 on Hedera testnet; 721T is not used</td></tr>
-<tr><td>19:00</td><td>Profile records: the display name is the text record <code>alias</code>; <code>description</code>; <code>avatar</code></td><td><strong>Gap: our agent names set neither <code>alias</code> nor <code>avatar</code></strong></td></tr>
+<tr><td>19:00</td><td>Profile records: the display name is the text record <code>alias</code>; <code>description</code>; <code>avatar</code></td><td><code>alias</code>, <code>description</code> and <code>avatar</code> are on both agent names since 2026-12-06</td></tr>
 <tr><td>19:43</td><td>Agent records: <code>agent-context</code> and endpoints in ENSIP-26; addresses by coin type in ENSIP-9 and ENSIP-11; controlled accounts in ENSIP-28; text records (string to string) and data records (string to bytes)</td><td>Written by <code>agentens.sh</code>; encodings in <a href="../../ens/PLAN.html"><code>../../ens/PLAN.md</code></a></td></tr>
 <tr><td>22:00</td><td>A registry entry may claim an ENS name, but that alone is not verified. The name must carry an <code>agent-registration</code> record naming the registry and the agent id, which closes the loop (ENSIP-25)</td><td><code>agentens.sh verify</code> checks this loop</td></tr>
 <tr><td>24:19</td><td>The standards combine: a 721T collection can also hold an ERC-8004 registration through ERC-8217 (<em>as heard</em>)</td><td>Not used</td></tr>
@@ -81,7 +81,7 @@
 <ul>
 <li><strong>The dates.</strong> The description says the hackathon is "held December 3-10". Our plan works to a deadline of 2026-12-06 17:00 UTC. One of the two is wrong, or they mean different things (building window and judging). Check the event page before relying on either.
 </li>
-<li><strong><code>alias</code> and <code>avatar</code>.</strong> The talk presents them as the first records of an agent profile. Adding them to our agent names is two text records.
+<li><strong><code>alias</code> and <code>avatar</code>: done 2026-12-06</strong> on <code>agent-8004.agenticplace.eth</code> and <code>agent8004.bankon.eth</code>. The avatar is the site icon served from the public repository; point it at the site once the site carries the file.
 </li></ul>
 <nav class="pager" aria-label="Previous and next"><a href="../../contracts/inft4/CARRIED_FORWARD.html"><small>Previous</small>Carried forward</a><a href="REFERENCES.html"><small>Next</small>References</a></nav></main></div>
 <script src="../../../ap-login.js"></script>
