@@ -63,6 +63,15 @@ $('un-connect').addEventListener('click', () => act($('un-connect'), async () =>
   account = getAddress(await window.APChains.connect(H.chainId));
   $('un-connect').textContent = 'Connected: ' + account.slice(0, 6) + '…' + account.slice(-4); say('');
 }).then(() => { if (!account) $('un-connect').disabled = false; }));
+// Signed in through the tour and already on this chain: step 1 is done, and asking again would open no prompt.
+let resumed = false;
+async function resume() {
+  if (resumed || account || !H || !window.ethereum || !(window.APTour && window.APTour.account())) return;
+  if (parseInt(await window.ethereum.request({ method: 'eth_chainId' }), 16) !== H.chainId) return;
+  resumed = true; $('un-connect').click();
+}
+document.addEventListener('aptour', () => { resume().catch(() => {}); });
+resume().catch(() => {});
 $('un-tokens').addEventListener('click', () => act($('un-tokens'), async () => {
   say('Confirm in your wallet: 100 test tokens…');
   const r1 = await send(H.token0, 'mint', [account, 100n * ONE]); log('Received 100 test tokens.', r1.transactionHash);
@@ -110,5 +119,6 @@ $('un-pass').addEventListener('click', () => act($('un-pass'), async () => {
     for (const s of H.swaps) row('un-swaps', [s.who, pct(s.feePips), link(tx(s.hash), s.hash.slice(0, 18) + '…')]);
     $('un-state').textContent = 'live'; $('un-state').className = 'tag ok';
     $('un-addr').value = '0x80040C8C06B886654bCc48fFf648514b7A2dC9F0'; ask();
+    resume().catch(() => {});
   } catch (e) { $('un-state').textContent = reason(e); $('un-state').className = 'tag warn'; }
 })();

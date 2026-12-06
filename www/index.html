@@ -41,11 +41,19 @@
 <header class="top">
   <div class="wrap">
     <h1>An AI agent that earns, spends, and proves it</h1>
-    <p class="sub">AgenticPlace Marketspace is a working example of an agent that runs its own business on chain. It was built for ETHGlobal Agentic Markets 2026 with Hedera, ENS and Uniswap. Each chain below holds one part of it. Choose a chain: your wallet connects to it and the page for that part opens.</p>
+    <p class="sub">AgenticPlace Marketspace is a working example of an agent that runs its own business on chain. It was built for ETHGlobal Agentic Markets 2026 on three tracks: Hedera, ENS and Uniswap. Sign in once with your wallet, then walk through all three.</p>
   </div>
 </header>
 <main class="wrap jd">
+  <h2>Why sign in</h2>
+  <ul class="jd-why">
+    <li><b>Your wallet is your sign-in.</b><span>There is no account and no password.</span></li>
+    <li><b>Connecting shares your address only.</b><span>Nothing is signed and nothing is spent.</span></li>
+    <li><b>Signed in, you can try each part yourself.</b><span>Mint an agent token on Hedera, look up the agent's name on Ethereum, swap through the fee hook on Unichain.</span></li>
+  </ul>
+  <p><button type="button" id="jd-start" class="jd-start" data-chain="296" data-go="hedera.html">Connect wallet and start with Hedera</button></p>
   <p id="jd-msg" class="jd-msg" role="status"></p>
+  <h2>Or go straight to one chain</h2>
   <div class="jd-doors">
     <div class="jd-door">
       <h2>Hedera</h2>
@@ -77,20 +85,30 @@
 </main>
 <script src="ap-login.js"></script>
 <script src="ap-chains.js" data-root=""></script>
+<script src="ap-tour.js" data-step="signin"></script>
 <script>
 (function () {
   var msg = document.getElementById('jd-msg');
-  Array.prototype.forEach.call(document.querySelectorAll('.jd-door button'), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('.jd-door button, #jd-start'), function (b) {
     var label = b.textContent;
     b.addEventListener('click', function () {
       b.disabled = true; b.textContent = 'Check your wallet…'; msg.textContent = '';
-      window.APChains.connect(Number(b.getAttribute('data-chain'))).then(function () {
-        location.href = b.getAttribute('data-go');
+      window.APChains.connect(Number(b.getAttribute('data-chain'))).then(function (account) {
+        if (window.APTour) window.APTour.show(account);
+        b.textContent = 'Signed in';
+        msg.textContent = 'Signed in as ' + account + '. Opening the page…';
+        setTimeout(function () { location.href = b.getAttribute('data-go'); }, 1200);
       }, function (e) {
         b.disabled = false; b.textContent = label;
         msg.textContent = ((e && e.message) || String(e)).split('\n')[0] + ' You can also open the page without a wallet.';
       });
     });
+  });
+  var start = document.getElementById('jd-start');
+  document.addEventListener('aptour', function (e) {
+    if (!e.detail || start.disabled) return;
+    start.textContent = 'Continue to Hedera';
+    if (!msg.textContent) msg.textContent = 'You are signed in as ' + e.detail + '.';
   });
 })();
 </script>

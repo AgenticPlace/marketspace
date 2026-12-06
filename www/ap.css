@@ -478,3 +478,22 @@ input.switch:checked::after{transform:translateX(18px);background:var(--acc-ink)
 .jd-ledger li b{margin-right:.5rem}
 .jd-fee{font-size:2rem;font-weight:700;margin:.3rem 0}
 .jd-note{border-left:3px solid var(--warn);padding:.2rem 0 .2rem .8rem;color:var(--mute)}
+
+/* the sign-in tour: four steps across the entry page and the three track pages (ap-tour.js) */
+.tour{margin:0 0 1.4rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch}
+.tour ol{list-style:none;margin:0;padding:0;display:flex;flex:1 1 34rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
+.tour li{flex:1 1 9rem;border-right:1px solid var(--line)}
+.tour li:last-child{border-right:0}
+.tour li a{display:block;padding:.55rem .8rem;color:inherit;text-decoration:none;height:100%}
+.tour li a:hover{background:var(--panel)}
+.tour li b{display:block;font-size:.95rem}
+.tour li span{display:block;font-size:.82rem;color:var(--mute)}
+.tour li.cur a{background:var(--panel);box-shadow:inset 0 -3px 0 var(--acc)}
+.tour li.done b::after,.tour.in li:first-child b::after{content:" ✓";color:var(--ok,currentColor)}
+.tour-next{display:flex;align-items:center;padding:.55rem 1rem;border-radius:var(--r-m);background:var(--acc);color:var(--acc-ink);font-weight:600;text-decoration:none}
+.jd-why{margin:1rem 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem}
+.jd-why li{border-left:3px solid var(--acc);padding:.1rem 0 .1rem .8rem}
+.jd-why b{display:block}
+.jd-why span{color:var(--mute);font-size:.93rem}
+.jd-start{font:inherit;font-size:1.05rem;font-weight:700;padding:.75rem 1.3rem;border-radius:var(--r-m);border:0;background:var(--acc);color:var(--acc-ink);cursor:pointer}
+.jd-start[disabled]{opacity:.55;cursor:progress}
