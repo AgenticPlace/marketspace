@@ -3,7 +3,12 @@ ok   1 letter costs 100 PAI
 ok   3 letters cost 100 PAI
 ok   4 letters cost 50 PAI
 ok   5 letters cost 20 PAI
-ok   6 letters cost 1 PAI
+ok   6 letters cost 10 PAI
+ok   7 letters cost 5 PAI
+ok   8 letters cost 4 PAI
+ok   9 letters cost 3 PAI
+ok   10 letters cost 2 PAI
+ok   11 letters cost 1 PAI
 ok   63 letters cost 1 PAI
 ok   the label 'Abc' has no price
 ok   the label 'a_b' has no price
@@ -13,7 +18,7 @@ ok   the label 'a.b' has no price
 ok   the label '' has no price
 
 ## 2. a request is paid and pending
-ok   alice requests alice.bankon.eth (222998 gas)
+ok   alice requests alice.bankon.eth (223022 gas)
 ok   20 PAI left alice
 ok   the escrow holds 20 PAI
 ok   one request is pending
@@ -21,9 +26,9 @@ ok   a second request for a pending name is refused
 ok   bob paid nothing
 ok   the zero address cannot be the owner
 ok   a request without the PAI is refused
-ok   bob pays for a request on alice's behalf (189550 gas)
+ok   bob pays for a request on alice's behalf (191583 gas)
 ok   the one who paid on another's behalf cannot withdraw it
-ok   the approver rejects it (55795 gas)
+ok   the approver rejects it (55817 gas)
 ok   the refund went to alice, the named requester
 ok   bob is 1 PAI down
 
@@ -43,34 +48,34 @@ ok   an accepted request cannot be rejected
 ok   a sold name cannot be requested again
 
 ## 5. reject: the requester is refunded in full
-ok   bob requests bob.bankon.eth (3 letters) (205530 gas)
+ok   bob requests bob.bankon.eth (3 letters) (205564 gas)
 ok   100 PAI left bob
-ok   the approver rejects (50995 gas)
+ok   the approver rejects (51017 gas)
 ok   bob has all 1000 PAI again
 ok   the approver received nothing more
 ok   a rejected request cannot be accepted
-ok   a rejected name can be requested again (205518 gas)
+ok   a rejected name can be requested again (205552 gas)
 
 ## 6. no decision: the requester takes the payment back after 7 days
 ok   nobody else can withdraw it
 ok   still nobody else, after the wait
-ok   the requester withdraws after the wait (49190 gas)
+ok   the requester withdraws after the wait (49257 gas)
 ok   alice has her 100 PAI back
 ok   a withdrawn request cannot be accepted
 
 ## 7. the payee and the approver role
 ok   an outsider cannot change the payee
-ok   the approver sets another payee (30225 gas)
+ok   the approver sets another payee (30203 gas)
 ok   a 4-letter name is accepted (92746 gas)
 ok   the new payee received 50 PAI
 ok   an outsider cannot offer the approver role
-ok   the approver offers the role (47246 gas)
+ok   the approver offers the role (47224 gas)
 ok   only the offered address can take it
 ok   the approver is unchanged until the offer is taken
-ok   the offered address takes the role (27888 gas)
+ok   the offered address takes the role (27800 gas)
 ok   the old approver can no longer decide
-ok   the new approver decides (50995 gas)
+ok   the new approver decides (51017 gas)
 ok   the escrow holds nothing at the end
 ok   the contract's only state-changing functions
 
-rehearse-name-escrow: 61 passed, 0 failed (local chain only)
+rehearse-name-escrow: 66 passed, 0 failed (local chain only)

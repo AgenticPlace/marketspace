@@ -29,7 +29,7 @@ E=000000000000000000   # 18 decimals
 
 (cd "$HERE/../contracts" && forge build --offline >/dev/null)
 PAI=$(deploy TestToken test_token.sol)
-ESC=$(deploy NameEscrow name_escrow.sol "$(cast abi-encode 'c(address,string,address,uint256,uint256,uint256,uint256)' "$PAI" bankon.eth "$APPROVER" 100$E 50$E 20$E 1$E)")
+ESC=$(deploy NameEscrow name_escrow.sol "$(cast abi-encode 'c(address,string,address,uint256[9])' "$PAI" bankon.eth "$APPROVER" "[100$E,50$E,20$E,10$E,5$E,4$E,3$E,2$E,1$E]")")
 for a in "$ALICE" "$BOB"; do tx "$DEPLOYER" "$PAI" 'mint(address,uint256)' "$a" 1000$E; tx "$a" "$PAI" 'approve(address,uint256)' "$ESC" 1000$E; done
 
 echo "## 1. prices, by length, for the lifetime of the parent"
@@ -37,7 +37,12 @@ expect "1 letter costs 100 PAI" "$(c "$ESC" 'price(string)(uint256)' a)" "100$E"
 expect "3 letters cost 100 PAI" "$(c "$ESC" 'price(string)(uint256)' abc)" "100$E"
 expect "4 letters cost 50 PAI" "$(c "$ESC" 'price(string)(uint256)' abcd)" "50$E"
 expect "5 letters cost 20 PAI" "$(c "$ESC" 'price(string)(uint256)' abcde)" "20$E"
-expect "6 letters cost 1 PAI" "$(c "$ESC" 'price(string)(uint256)' abcdef)" "1$E"
+expect "6 letters cost 10 PAI" "$(c "$ESC" 'price(string)(uint256)' abcdef)" "10$E"
+expect "7 letters cost 5 PAI" "$(c "$ESC" 'price(string)(uint256)' abcdefg)" "5$E"
+expect "8 letters cost 4 PAI" "$(c "$ESC" 'price(string)(uint256)' abcdefgh)" "4$E"
+expect "9 letters cost 3 PAI" "$(c "$ESC" 'price(string)(uint256)' abcdefghi)" "3$E"
+expect "10 letters cost 2 PAI" "$(c "$ESC" 'price(string)(uint256)' abcdefghij)" "2$E"
+expect "11 letters cost 1 PAI" "$(c "$ESC" 'price(string)(uint256)' abcdefghijk)" "1$E"
 expect "63 letters cost 1 PAI" "$(c "$ESC" 'price(string)(uint256)' "$(printf 'a%.0s' $(seq 63))")" "1$E"
 for l in Abc a_b -ab ab- a.b ""; do cast call --rpc-url "$FORK" "$ESC" 'price(string)(uint256)' "$l" >/dev/null 2>&1 && bad "the label '$l' has a price" || ok "the label '$l' has no price"; done
 
@@ -51,7 +56,7 @@ expect "bob paid nothing" "$(bal "$BOB")" "1000$E"
 tx "$ALICE" "$ESC" 'request(string,address)' zed "$ZERO"; refused "the zero address cannot be the owner"
 tx "$OUTSIDER" "$ESC" 'request(string,address)' poor "$OUTSIDER"; refused "a request without the PAI is refused"
 
-tx "$BOB" "$ESC" 'requestFor(string,address,address)' giftee "$OWNER" "$ALICE"; sent "bob pays for a request on alice's behalf"
+tx "$BOB" "$ESC" 'requestFor(string,address,address)' giftee-eleven "$OWNER" "$ALICE"; sent "bob pays for a request on alice's behalf"
 tx "$BOB" "$ESC" 'withdraw(uint256)' 1; refused "the one who paid on another's behalf cannot withdraw it"
 tx "$APPROVER" "$ESC" 'reject(uint256)' 1; sent "the approver rejects it"
 expect "the refund went to alice, the named requester" "$(bal "$ALICE")" "981$E"
@@ -100,7 +105,7 @@ tx "$APPROVER" "$ESC" 'offerApprover(address)' "$NEWAPP"; sent "the approver off
 tx "$OUTSIDER" "$ESC" 'acceptApprover()'; refused "only the offered address can take it"
 expect "the approver is unchanged until the offer is taken" "$(c "$ESC" 'approver()(address)')" "$APPROVER"
 tx "$NEWAPP" "$ESC" 'acceptApprover()'; sent "the offered address takes the role"
-tx "$ALICE" "$ESC" 'request(string,address)' longname "$OWNER"
+tx "$ALICE" "$ESC" 'request(string,address)' longname-eleven "$OWNER"
 tx "$APPROVER" "$ESC" 'accept(uint256)' 5; refused "the old approver can no longer decide"
 tx "$NEWAPP" "$ESC" 'reject(uint256)' 5; sent "the new approver decides"
 expect "the escrow holds nothing at the end" "$(bal "$ESC")" "0"

@@ -32,7 +32,12 @@ contract NameEscrow {
     uint256 public immutable PRICE_SHORT; // 1 to 3 characters
     uint256 public immutable PRICE_4;
     uint256 public immutable PRICE_5;
-    uint256 public immutable PRICE_LONG; // 6 or more
+    uint256 public immutable PRICE_6;
+    uint256 public immutable PRICE_7;
+    uint256 public immutable PRICE_8;
+    uint256 public immutable PRICE_9;
+    uint256 public immutable PRICE_10;
+    uint256 public immutable PRICE_LONG; // 11 or more
     uint256 public constant WAIT = 7 days;
 
     address public approver;
@@ -63,16 +68,22 @@ contract NameEscrow {
     error AlreadySold();
     error TokenFailed();
 
-    constructor(IPAI pai, string memory parent, address approver_, uint256 priceShort, uint256 price4, uint256 price5, uint256 priceLong) {
+    /// @param prices Nine prices in PAI units, by label length: 1 to 3, 4, 5, 6, 7, 8, 9, 10, then 11 or more.
+    constructor(IPAI pai, string memory parent, address approver_, uint256[9] memory prices) {
         if (approver_ == address(0)) revert BadOwner();
         PAI = pai;
         PARENT = parent;
         approver = approver_;
         payee = approver_;
-        PRICE_SHORT = priceShort;
-        PRICE_4 = price4;
-        PRICE_5 = price5;
-        PRICE_LONG = priceLong;
+        PRICE_SHORT = prices[0];
+        PRICE_4 = prices[1];
+        PRICE_5 = prices[2];
+        PRICE_6 = prices[3];
+        PRICE_7 = prices[4];
+        PRICE_8 = prices[5];
+        PRICE_9 = prices[6];
+        PRICE_10 = prices[7];
+        PRICE_LONG = prices[8];
     }
 
     // ── reading ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -92,7 +103,15 @@ contract NameEscrow {
     function price(string calldata label) public view returns (uint256) {
         if (!valid(label)) revert BadLabel();
         uint256 n = bytes(label).length;
-        return n <= 3 ? PRICE_SHORT : n == 4 ? PRICE_4 : n == 5 ? PRICE_5 : PRICE_LONG;
+        if (n <= 3) return PRICE_SHORT;
+        if (n == 4) return PRICE_4;
+        if (n == 5) return PRICE_5;
+        if (n == 6) return PRICE_6;
+        if (n == 7) return PRICE_7;
+        if (n == 8) return PRICE_8;
+        if (n == 9) return PRICE_9;
+        if (n == 10) return PRICE_10;
+        return PRICE_LONG;
     }
 
     function count() external view returns (uint256) {

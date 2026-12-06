@@ -23,7 +23,12 @@ Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; w
 | 1 to 3 characters | 100 |
 | 4 characters | 50 |
 | 5 characters | 20 |
-| 6 or more | 1 |
+| 6 characters | 10 |
+| 7 characters | 5 |
+| 8 characters | 4 |
+| 9 characters | 3 |
+| 10 characters | 2 |
+| 11 or more | 1 |
 
 - **Pending:** the payment is held by the escrow, not by the agent or by bankon.eth, until the request is decided.
 - **Decided by hand:** the wallet `bankon.eth` resolves to connects on `www/names.html`, sees each pending request with its owner, payer, amount and whether the name is still free, and accepts or rejects it. The contract enforces who may decide; the page only shows the buttons.
@@ -37,7 +42,7 @@ Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; w
 | | Free | Paid |
 |---|---|---|
 | Label | 10 or more characters, a-z and 0-9 only | any length the price table covers |
-| Price | none | once: 100, 50, 20 or 1 PAI by length |
+| Price | none | once: 100 PAI down to 1 PAI by length |
 | Where it lives | in the desk's gateway, not on chain | a token in bankon.eth's ENSv2 registry, with its own resolver |
 | How it resolves | CCIP-Read: bankon.eth's resolver sends the lookup to the gateway and checks its signature | on chain |
 | Who can edit or remove it | the desk | only its owner, once the parent holder has given up its powers ([`agents/bankon-sepolia/README.md`](agents/bankon-sepolia/README.md)) |
@@ -79,7 +84,7 @@ Read live on 2026-12-06: `bankon.eth` resolves to `0x10f7…D169` and that addre
 | Terminal tool | `agent/src/tools/names.ts` |
 | ENS resolution | `agent/src/ens-resolve.ts` |
 | Contracts for bankon.eth | `ens/contracts/src/name_escrow.sol`, `ens/contracts/src/mint_pai.sol`, `ens/contracts/src/name_desk.sol` |
-| Tests | `agent/test/names.test.ts` (12), `agent/test/ens-resolve.test.ts` (3); `ens/test/rehearse-name-escrow.sh` (61 checks); `ens/test/rehearse-mint-pai.sh` (27 checks on a Base Sepolia fork); `ens/test/rehearse-name-desk.sh` (37 checks on a mainnet fork) |
+| Tests | `agent/test/names.test.ts` (12), `agent/test/ens-resolve.test.ts` (3); `ens/test/rehearse-name-escrow.sh` (66 checks); `ens/test/rehearse-mint-pai.sh` (27 checks on a Base Sepolia fork); `ens/test/rehearse-name-desk.sh` (37 checks on a mainnet fork) |
 
 ## Prices
 The price depends only on the label's length and is paid once. It includes the registry's gas, which the desk pays (a registration with its resolver measured about 1.07 million gas on a Sepolia fork: `ens/test/logs/2026-12-05/rehearse-fork.log`).

@@ -15,9 +15,14 @@ Three contracts make the `yourname.bankon.eth` offer of the agent's [name desk](
 | 1 to 3 characters | 100 PAI |
 | 4 characters | 50 PAI |
 | 5 characters | 20 PAI |
-| 6 or more | 1 PAI |
+| 6 characters | 10 PAI |
+| 7 characters | 5 PAI |
+| 8 characters | 4 PAI |
+| 9 characters | 3 PAI |
+| 10 characters | 2 PAI |
+| 11 or more | 1 PAI |
 
-1 PAI is 1 USDC. The four prices are fixed at deployment and cannot be changed afterwards.
+1 PAI is 1 USDC. The nine prices are fixed at deployment and cannot be changed afterwards.
 
 1. **Request.** The buyer allows the escrow to take the price, then calls `request(label, owner)`. (`requestFor(label, owner, refundTo)` is the same, paid by one address for another; mintPAI uses it.) The PAI moves into the escrow and the request is pending. One pending request per label; a sold label cannot be requested again.
 2. **Decide.** Only the approver can call `accept(id)` or `reject(id)`. The approver is set at deployment to the wallet `bankon.eth` resolves to, `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`.
@@ -27,7 +32,7 @@ Three contracts make the `yourname.bankon.eth` offer of the agent's [name desk](
 
 Those are the only three ways money leaves the contract. The approver has two more powers and no others: name another payee, and offer the approver role to another address, which must accept it.
 
-Rehearsed on a local chain on 2026-12-06 with a test token in place of PAI: 61 checks pass ([`../test/logs/2026-12-06/rehearse-name-escrow.log`](../test/logs/2026-12-06/rehearse-name-escrow.log)). A request cost about 223,000 gas, an acceptance 93,000, a rejection 51,000.
+Rehearsed on a local chain on 2026-12-06 with a test token in place of PAI: 66 checks pass ([`../test/logs/2026-12-06/rehearse-name-escrow.log`](../test/logs/2026-12-06/rehearse-name-escrow.log)). A request cost about 223,000 gas, an acceptance 93,000, a rejection 51,000.
 
 **What it does not do:** it cannot see Ethereum, so it does not know whether a name is free there and it does not register anything. The approver checks before accepting (the page shows availability beside each request), and the name is registered through NameDesk afterwards. If a request is accepted and the registration then fails, the payment has already gone to the payee and a refund is the approver's to send.
 
@@ -100,7 +105,7 @@ ens/test/rehearse-name-desk.sh                 # anvil fork of mainnet; nothing 
 Gas measured on the fork: deployment 842,101; one registration about 250,000.
 
 ## To put it on sale (each step is the operator's)
-0. Deploy NameEscrow where PAI is, with the PAI address, the approver and the four prices, and set its address as `escrow.address` on the offer. On Base Sepolia this costs test ETH only; it still needs an OK. Then deploy mintPAI beside it (the escrow, the CreditWell, swapPAI) and set `escrow.mint.address`.
+0. Deploy NameEscrow where PAI is, with the PAI address, the approver and the nine prices, and set its address as `escrow.address` on the offer. On Base Sepolia this costs test ETH only; it still needs an OK. Then deploy mintPAI beside it (the escrow, the CreditWell, swapPAI) and set `escrow.mint.address`.
 1. Deploy NameDesk on Ethereum with the NameWrapper, the ENS registry, the Public Resolver and `namehash(bankon.eth)`. Needs ETH and an OK.
 2. From the holder of `bankon.eth`: `setApprovalForAll(NameDesk, true)` on the NameWrapper, and `setDesk(<the agent's account>)` on NameDesk. The holder's signatures.
 3. Set `desk` and `enabled: true` on the `bankon.eth` offer in `agent/market.json`.

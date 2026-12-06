@@ -50,9 +50,14 @@
 <tr><td>1 to 3 characters</td><td>100 PAI</td></tr>
 <tr><td>4 characters</td><td>50 PAI</td></tr>
 <tr><td>5 characters</td><td>20 PAI</td></tr>
-<tr><td>6 or more</td><td>1 PAI</td></tr>
+<tr><td>6 characters</td><td>10 PAI</td></tr>
+<tr><td>7 characters</td><td>5 PAI</td></tr>
+<tr><td>8 characters</td><td>4 PAI</td></tr>
+<tr><td>9 characters</td><td>3 PAI</td></tr>
+<tr><td>10 characters</td><td>2 PAI</td></tr>
+<tr><td>11 or more</td><td>1 PAI</td></tr>
 </tbody></table></div>
-<p>1 PAI is 1 USDC. The four prices are fixed at deployment and cannot be changed afterwards.</p>
+<p>1 PAI is 1 USDC. The nine prices are fixed at deployment and cannot be changed afterwards.</p>
 <ol>
 <li><strong>Request.</strong> The buyer allows the escrow to take the price, then calls <code>request(label, owner)</code>. (<code>requestFor(label, owner, refundTo)</code> is the same, paid by one address for another; mintPAI uses it.) The PAI moves into the escrow and the request is pending. One pending request per label; a sold label cannot be requested again.
 </li>
@@ -66,7 +71,7 @@
 <li><strong>No decision.</strong> After 7 days the requester calls <code>withdraw(id)</code> and takes the whole payment back. The approver cannot prevent this.
 </li></ol>
 <p>Those are the only three ways money leaves the contract. The approver has two more powers and no others: name another payee, and offer the approver role to another address, which must accept it.</p>
-<p>Rehearsed on a local chain on 2026-12-06 with a test token in place of PAI: 61 checks pass (<a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/test/logs/2026-12-06/rehearse-name-escrow.log" rel="noopener" target="_blank"><code>../test/logs/2026-12-06/rehearse-name-escrow.log</code></a>). A request cost about 223,000 gas, an acceptance 93,000, a rejection 51,000.</p>
+<p>Rehearsed on a local chain on 2026-12-06 with a test token in place of PAI: 66 checks pass (<a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/test/logs/2026-12-06/rehearse-name-escrow.log" rel="noopener" target="_blank"><code>../test/logs/2026-12-06/rehearse-name-escrow.log</code></a>). A request cost about 223,000 gas, an acceptance 93,000, a rejection 51,000.</p>
 <p><strong>What it does not do:</strong> it cannot see Ethereum, so it does not know whether a name is free there and it does not register anything. The approver checks before accepting (the page shows availability beside each request), and the name is registered through NameDesk afterwards. If a request is accepted and the registration then fails, the payment has already gone to the payee and a refund is the approver's to send.</p>
 <h2 id="mintpai-pay-with-something-other-than-pai">mintPAI: pay with something other than PAI</h2>
 <p>PAI is what pays; mintPAI makes the PAI. It is named by the project's rule for anything built on PAI (<code>swapPAI</code>, <code>mintPAI</code>).</p>
@@ -136,7 +141,7 @@ ens/test/rehearse-name-desk.sh                 # anvil fork of mainnet; nothing 
 <p>Gas measured on the fork: deployment 842,101; one registration about 250,000.</p>
 <h2 id="to-put-it-on-sale-each-step-is-the-operators">To put it on sale (each step is the operator's)</h2>
 <ol start="0">
-<li>Deploy NameEscrow where PAI is, with the PAI address, the approver and the four prices, and set its address as <code>escrow.address</code> on the offer. On Base Sepolia this costs test ETH only; it still needs an OK. Then deploy mintPAI beside it (the escrow, the CreditWell, swapPAI) and set <code>escrow.mint.address</code>.
+<li>Deploy NameEscrow where PAI is, with the PAI address, the approver and the nine prices, and set its address as <code>escrow.address</code> on the offer. On Base Sepolia this costs test ETH only; it still needs an OK. Then deploy mintPAI beside it (the escrow, the CreditWell, swapPAI) and set <code>escrow.mint.address</code>.
 </li>
 <li>Deploy NameDesk on Ethereum with the NameWrapper, the ENS registry, the Public Resolver and <code>namehash(bankon.eth)</code>. Needs ETH and an OK.
 </li>

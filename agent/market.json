@@ -88,6 +88,26 @@
               "amount": "20"
             },
             {
+              "maxLength": 6,
+              "amount": "10"
+            },
+            {
+              "maxLength": 7,
+              "amount": "5"
+            },
+            {
+              "maxLength": 8,
+              "amount": "4"
+            },
+            {
+              "maxLength": 9,
+              "amount": "3"
+            },
+            {
+              "maxLength": 10,
+              "amount": "2"
+            },
+            {
               "amount": "1"
             }
           ],

@@ -85,10 +85,12 @@ test("a name is sold only under a parent that is on offer and on sale", async ()
 });
 
 const escrow: NameEscrow = { chainId: 84532, network: "Base Sepolia", address: "0x00000000000000000000000000000000000000E5", token: "0x00000000000000000000000000000000000000A2", symbol: "basePAI", decimals: 18, approver: OWNER,
-    prices: [{ maxLength: 3, amount: "100" }, { maxLength: 4, amount: "50" }, { maxLength: 5, amount: "20" }, { amount: "1" }] };
+    prices: [{ maxLength: 3, amount: "100" }, { maxLength: 4, amount: "50" }, { maxLength: 5, amount: "20" }, { maxLength: 6, amount: "10" }, { maxLength: 7, amount: "5" },
+        { maxLength: 8, amount: "4" }, { maxLength: 9, amount: "3" }, { maxLength: 10, amount: "2" }, { amount: "1" }] };
 
-test("escrow prices: 100 for 1 to 3 letters, 50 for 4, 20 for 5, 1 for 6 or more", () => {
-    assert.deepEqual(["a", "ab", "abc", "abcd", "abcde", "abcdef", "a".repeat(63)].map((l) => escrowPrice(l, escrow)), ["100", "100", "100", "50", "20", "1", "1"]);
+test("escrow prices: 100 for 1 to 3 letters, 50 for 4, 20 for 5, then 10, 5, 4, 3, 2 for 6 to 10, and 1 for 11 or more", () => {
+    assert.deepEqual(["a", "ab", "abc", "abcd", "abcde", "abcdef", "a".repeat(7), "a".repeat(8), "a".repeat(9), "a".repeat(10), "a".repeat(11), "a".repeat(63)].map((l) => escrowPrice(l, escrow)),
+        ["100", "100", "100", "50", "20", "10", "5", "4", "3", "2", "1", "1"]);
 });
 
 test("an escrow offer takes one-letter names and is never paid at the x402 claim address", async () => {

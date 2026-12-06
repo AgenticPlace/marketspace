@@ -24,16 +24,16 @@ refused() { if [[ $ST == 0x1 ]]; then bad "$1"; else ok "$1"; fi; }
 deploy() { local rc; rc=$(cast send --rpc-url "$FORK" --unlocked --from "$DEPLOYER" --json --create "$(jq -r .bytecode.object "$HERE/../contracts/out/$2/$1.json")${3#0x}"); jq -r .contractAddress <<<"$rc"; }
 bal() { c "$1" 'balanceOf(address)(uint256)' "$2" | awk '{print $1}'; }
 (cd "$HERE/../contracts" && forge build --offline >/dev/null)
-ESC=$(deploy NameEscrow name_escrow.sol "$(cast abi-encode 'c(address,string,address,uint256,uint256,uint256,uint256)' "$PAI" bankon.eth "$APPROVER" 100$E 50$E 20$E 1$E)")
+ESC=$(deploy NameEscrow name_escrow.sol "$(cast abi-encode 'c(address,string,address,uint256[9])' "$PAI" bankon.eth "$APPROVER" "[100$E,50$E,20$E,10$E,5$E,4$E,3$E,2$E,1$E]")")
 MINT=$(deploy mintPAI mint_pai.sol "$(cast abi-encode 'c(address,address,address)' "$ESC" "$WELL" "$SWAP")")
 echo "# NameEscrow $ESC, mintPAI $MINT; live CreditWell $WELL, swapPAI $SWAP, PAI $PAI, USDC $USDC"
 expect "mintPAI reads PAI from the live CreditWell" "$(c "$MINT" 'PAI()(address)')" "$PAI"
 expect "a 4-letter name is quoted at 50 PAI and 50 USDC" "$(c "$MINT" 'quote(string)(uint256,uint256)' abcd | awk '{print $1}' | paste -sd, )" "50$E,50000000"
 
 echo; echo "## 1. pay in the chain's coin: ETH -> USDC on Uniswap -> PAI at the CreditWell -> escrow"
-tx "$BUYER" "$MINT" 'payWithCoin(string,address,bytes,uint256,uint256)' zebra-77 "$OWNER" "$PATHIN" 1000000000 9999999999 --value 0.001ether; refused "too little ETH for the price is refused, and nothing is taken"
+tx "$BUYER" "$MINT" 'payWithCoin(string,address,bytes,uint256,uint256)' zebra-77-long "$OWNER" "$PATHIN" 1000000000 9999999999 --value 0.001ether; refused "too little ETH for the price is refused, and nothing is taken"
 B0=$(cast balance --rpc-url "$FORK" "$BUYER")
-tx "$BUYER" "$MINT" 'payWithCoin(string,address,bytes,uint256,uint256)' zebra-77 "$OWNER" "$PATHIN" 5000000000000000 9999999999 --value 0.006ether; sent "0.005 ETH pays for zebra-77.bankon.eth (1 PAI)"
+tx "$BUYER" "$MINT" 'payWithCoin(string,address,bytes,uint256,uint256)' zebra-77-long "$OWNER" "$PATHIN" 5000000000000000 9999999999 --value 0.006ether; sent "0.005 ETH pays for zebra-77-long.bankon.eth (1 PAI)"
 expect "the escrow holds exactly the price, 1 PAI" "$(bal "$PAI" "$ESC")" "1$E"
 CH=$(bal "$PAI" "$BUYER"); [[ $CH != 0 ]] && ok "the PAI over the price came back to the buyer: $(cast from-wei "$CH") PAI" || bad "no change came back"
 expect "mintPAI keeps no PAI" "$(bal "$PAI" "$MINT")" "0"
@@ -61,7 +61,7 @@ tx "$BUYER" "$USDC" 'approve(address,uint256)' "$WELL" 20000000; tx "$BUYER" "$W
 tx "$BUYER" "$PAI" 'approve(address,uint256)' "$MINT" 20$E; tx "$BUYER" "$MINT" 'payWithPAI(string,address)' abcde "$OWNER"; sent "20 PAI pays for abcde.bankon.eth"
 A0=$(bal "$PAI" "$APPROVER")
 tx "$APPROVER" "$ESC" 'accept(uint256)' 2; sent "the approver accepts abcde"
-tx "$APPROVER" "$ESC" 'accept(uint256)' 0; sent "the approver accepts zebra-77"
+tx "$APPROVER" "$ESC" 'accept(uint256)' 0; sent "the approver accepts zebra-77-long"
 expect "bankon.eth's wallet received 21 PAI" "$(python3 -c "print($(bal "$PAI" "$APPROVER")-$A0)")" "21$E"
 expect "the escrow holds nothing" "$(bal "$PAI" "$ESC")" "0"
 tx "$BUYER" "$MINT" 'payWithPAI(string,address)' abcde "$OWNER"; refused "a sold name cannot be paid for again"

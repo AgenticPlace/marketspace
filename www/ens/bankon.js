@@ -4,7 +4,10 @@ import { sepolia } from 'https://esm.sh/viem@2.58.8/chains';
 import { normalize } from 'https://esm.sh/viem@2.58.8/ens';
 const pub = createPublicClient({ chain: sepolia, transport: http('https://ethereum-sepolia-rpc.publicnode.com', { timeout: 20000 }) });
 const $ = (id) => document.getElementById(id);
-function price(label) { const n = label.length; return n >= 10 && /^[a-z0-9]+$/.test(label) ? 'free' : n >= 6 ? '1 PAI' : n === 5 ? '20 PAI' : n === 4 ? '50 PAI' : '100 PAI'; }
+function price(label) {
+  const n = label.length, paid = n <= 3 ? 100 : n === 4 ? 50 : n === 5 ? 20 : n === 6 ? 10 : n === 7 ? 5 : n === 8 ? 4 : n === 9 ? 3 : n === 10 ? 2 : 1;
+  return paid + ' PAI, paid once' + (n >= 10 && /^[a-z0-9]+$/.test(label) ? ', or free if the desk keeps it' : '');
+}
 async function check() {
   $('bn-next').textContent = '';
   let label = $('bn-label').value.trim().toLowerCase().replace(/\.bankon\.eth$/, '');
