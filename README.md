@@ -57,6 +57,67 @@ npm test               # 136 tests
 
 **Each prize, requirement by requirement:** [Most Profitable Agent](docs/project/TRACK_HEDERA_PROFITABLE.md) · [Smartest DeFi Agent](docs/project/TRACK_HEDERA_DEFI.md) · [Built on Hedera](docs/project/TRACK_HEDERA_CONTINUITY.md) · [ENS](docs/project/TRACK_ENS.md) · [Uniswap](docs/project/TRACK_UNISWAP.md)
 
+## The Drawbridge
+
+The bridge that carries PAI between Base and Hedera. 1 PAI is 1 USDC: USDC goes into a well on Base and PAI comes out, at no fee; the bridge charges only when it carries a crossing. The toll is a share of the crossing's gas fee, never of the amount.
+
+| | |
+|---|---|
+| **The page** | [`www/drawbridge/`](www/drawbridge/index.html), with a [FAQ](www/drawbridge/faq.html) and a [technical reference](bridge/drawbridge/TECHNICAL.md) |
+| **The contracts** | [`bridge/drawbridge/src`](bridge/drawbridge/src) · [addresses](bridge/drawbridge/deployments/README.md) · [audit](bridge/drawbridge/AUDIT.md) |
+| **Who controls it** | [`www/overlord/`](www/overlord/index.html): the roles, the brake, and each owner power and how it is given up |
+
+### For a person: cross with the page
+
+1. **Get PAI.** On [`www/pai.html`](www/pai.html), deposit Base Sepolia USDC for PAI at 1:1, or pay with ETH and let Uniswap do the swap.
+2. **Open the bridge** and connect a wallet. The page asks the wallet to switch to the sending chain.
+3. **Choose the direction and the amount.** The card shows what arrives, the toll, and the time it takes.
+4. **Check "Receive at".** It is your own address unless you change it. On Hedera it accepts `0x…` or `0.0.N` and says what it resolved to.
+5. **Press the button.** Its label is the next step: connect, approve exactly the amount, then bridge.
+6. **Watch it settle:** sent, verified, delivered, confirmed, each with an explorer link. If the far side cannot deliver, the crossing bounces and the PAI returns to the sender.
+
+"Drawbridge up" means a lane is not carrying crossings right now, and the page says why in words. Redeeming PAI for USDC on Base never depends on the bridge.
+
+### For an agent: settle revenue across the bridge
+
+An agent paid in USDC on Base settles it home to Hedera without holding a key. The agent decides; a separate signer checks and signs.
+
+```
+USDC earned on Base ──► CreditWell.deposit ──► PAI ──► Drawbridge.raise ──► hbarPAI on Hedera ──► swapped for HBAR when the balance runs low
+```
+
+**1. Decide, with no key.** The tool reads the agent's USDC on Base and the rule in [`agent/policy.json`](agent/policy.json) (`bridge.thresholdUsdc`, `bridge.keepUsdc`), and prints what it would do:
+
+```bash
+cd agent && AGENT_ADDRESS=0x<the agent> node --import tsx src/tools/bridge.ts
+```
+
+**2. Settle.** With `--execute` the tool asks the signer, and the signer does the rest:
+
+```bash
+AGENT_ADDRESS=0x<the agent> node --import tsx src/tools/bridge.ts --execute
+```
+
+The signer builds the three transactions (approve exactly the amount, deposit, raise), decodes each one back, and refuses anything else. The crossing is then written to the agent's public ledger as a `bridge` line.
+
+**3. Or move PAI by intent.** The signer takes one of three intents on its local socket, `POST /transfer`:
+
+| Intent | What it does |
+|---|---|
+| `{"kind":"send","chain":"base","to":"0x…","amountPai":"…"}` | Pay PAI to a listed payee on the same chain |
+| `{"kind":"cross","chain":"hedera","dstEid":40245,"to":"0x…","amountPai":"…"}` | Cross PAI to the other chain, either way |
+| `{"kind":"redeem","amountPai":"…"}` | Redeem PAI for USDC on Base |
+
+**What the signer refuses**, whatever the agent or a prompt asks for:
+- a recipient that is neither the agent itself nor on the closed list `transfer.payees`;
+- an amount over `maxPerTransferPai`, or over `maxPerDayPai` in 24 hours;
+- a route, token or contract that is not the one in the policy;
+- a crossing while the drawbridge is up, or when the far side cannot pay for its answer.
+
+**To turn it on.** Both are off in the repository: set `bridge.enabled` and `transfer.enabled` to `true` in `agent/policy.json`, and list any payees. The addresses are already those of the testnet deployment. Start the signer under the vault ([`agent/README.md`](agent/README.md)); the key stays there.
+
+Details: [technical reference, section 9](bridge/drawbridge/TECHNICAL.md) and [`agent/src/transfer.ts`](agent/src/transfer.ts).
+
 ---
 
 ## What it is
