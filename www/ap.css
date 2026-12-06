@@ -549,3 +549,5 @@ button.copy{font-size:.78rem;padding:.1rem .5rem}
 #nm-out a{overflow-wrap:anywhere}
 /* where a name is minted directly, the desk's own answer for that parent (it cannot sell it) is put away */
 #desk.nm-live #nd-msg,#desk.nm-live #nd-answer,#desk.nm-live #nd-results,#desk.nm-live #nd-pay,#desk.nm-live #nd-coin,#desk.nm-live #nd-check{display:none}
+/* overlord names: long addresses wrap on a phone */
+#on-facts td{overflow-wrap:anywhere;word-break:break-word}#on-steps li{overflow-wrap:anywhere}

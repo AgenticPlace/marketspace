@@ -17,7 +17,7 @@ NAME = "AgenticPlace Marketspace"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WWW = os.path.join(ROOT, "www")
 IMAGE, IMAGE_ALT = "gfx/og-drawbridge.png", "Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC."
-NOINDEX = {"overlord/index.html", "hitl.html", "drawbridge.html"}  # operator consoles and a redirect stub
+NOINDEX = {"overlord/index.html", "overlord/names.html", "hitl.html", "drawbridge.html"}  # operator consoles and a redirect stub
 # Pages people land on get a written description; every other page uses its own first paragraph.
 DESCRIPTIONS = {
     "contracts.html": "Every live testnet contract of AgenticPlace Marketspace on Hedera, Base, Sepolia and Unichain: address, purpose and explorer link.",

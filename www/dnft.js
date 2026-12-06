@@ -131,14 +131,15 @@ function uri(u) {
 const read = (address, abi, functionName, args) => pub.readContract({ address, abi, functionName, args: args || [] });
 const soft = (p) => p.then((v) => ({ ok: true, v }), (e) => ({ ok: false, e }));
 
-/* ---------- the transaction behind a record: the mirror node needs a time window to search by topic ---------- */
+/* ---------- the transaction behind a record: the mirror node needs a time window to search by topic.
+   It finds nothing for an all-zero topic, so the mint (Transfer from the zero address) is picked from the answer. ---------- */
 
-async function findLog(address, at, topics) {
+async function findLog(address, at, topics, pick) {
   const t = Number(at);
   let u = MIRROR + '/contracts/' + address + '/results/logs?order=asc&limit=25&timestamp=gte:' + (t - 30) + '&timestamp=lte:' + (t + 300);
   topics.forEach((x, i) => { if (x) u += '&topic' + i + '=' + x; });
   const r = await fetch(u); if (!r.ok) return null;
-  const j = await r.json(); return (j.logs && j.logs[0]) || null;
+  const j = await r.json(); return (j.logs || []).find(pick || (() => true)) || null;
 }
 async function sender(hash) {
   const r = await fetch(MIRROR + '/contracts/results/' + hash); if (!r.ok) return null;
@@ -279,7 +280,7 @@ async function drawLine() {
   // version 0: the genesis on the iNFT itself
   const g = entry('Version 0: genesis', n === 0), p = S.payload;
   if (p) {
-    txLine(g.at, 'Minted ' + when(p.mintedAt), null, findLog(dep.iNFT_7857, p.mintedAt, [TOPIC_TRANSFER, topicOf(0), null, topicOf(id)]).then(async (log) => {
+    txLine(g.at, 'Minted ' + when(p.mintedAt), null, findLog(dep.iNFT_7857, p.mintedAt, [TOPIC_TRANSFER, null, null, topicOf(id)], (l) => /^0x0*$/.test(l.topics[1] || '')).then(async (log) => {
       if (!log) return null;
       const by = await sender(log.transaction_hash).catch(() => null);
       return { hash: log.transaction_hash, by: by ? who(by) : null };

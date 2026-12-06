@@ -242,4 +242,6 @@ Run one suite after another before the tag. iNFT4 was not run again: its source 
 | `bridge/drawbridge` | 100 passed, 0 failed, 15 skipped (the skipped tests read live forks) |
 | `agent` | 151 passed, 0 failed |
 | `ens/contracts` (rehearsals on a fork, `ens/test/logs/2026-12-06/`) | NameEscrow 66 checks pass, mintPAI 27 pass |
+| `ens/test/rehearse-agent-names.sh` (Sepolia fork) | AgentNames: 43 checks pass |
+| `ens/test/rehearse-name-mint.sh` (mainnet fork) | NameMint: 66 checks pass, paid in ETH and in USDC |
 | Live site, all 22 pages in a headless browser | no script errors, no failed requests (one optional settings file is absent by design) |

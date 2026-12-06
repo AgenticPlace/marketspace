@@ -105,6 +105,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 ## 7. Proof and tests
 
 - [Proof of testnet](status/TESTNET_PROOF.md): every testnet claim, checked live against the chains.
+- [Proof of testnet, the short page](TESTNET_PROOF.md): the path the project description names; it gives the last result and points to the full page.
 - [Tests and logs](../test/README.md): every suite and log from this week, and how to run them again.
 - [iNFT4 tests](../contracts/inft4/test/README.md): the contract suite's tests.
 - [The vendored THOT registry](../contracts/inft4/test/vendor/mindX/README.md): the real registry the tests run against.

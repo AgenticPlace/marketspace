@@ -81,3 +81,25 @@ Not rehearsed: a real wallet extension, a real signature, mainnet itself.
 
 ## Why Ethereum and not Base
 The name lives in the Name Wrapper on Ethereum, so the transaction that creates it must be on Ethereum. Paying on Base would need someone to carry the payment across and register the name: that is the request-and-accept desk that already exists on Base Sepolia ([NAME_DESK.md](NAME_DESK.md)). The two can run side by side.
+
+## Minting by hand, as bankon.eth (the OVERLORD page)
+
+A sale to the public needs a contract (`NameMint` above). A name that bankon.eth gives out itself needs none: the Name Wrapper
+takes the order straight from the wallet. The page [`www/overlord/names.html`](../www/overlord/names.html)
+(live at `/marketspace/overlord/names.html`) does it in three parts.
+
+1. **Who you are.** Connect, then sign a plain message (free; it sends nothing and approves nothing). The page checks the
+   signature and reads the Name Wrapper: is this bankon.eth's address (`0x10f7…D169`), the wallet where the wrapped name sits
+   (`0x5416…2A99`), or a wallet either one approved? Any other wallet is told it cannot mint, and the button stays off.
+2. **The name.** Type the label and, if the name is for someone else, their address. The page says whether the name is free.
+3. **Mint.** Two wallet steps for a name you keep (`setSubnodeRecord`, then `setAddr` on the resolver), three for a name you
+   hand over. Each step is dry-run first; a step that would fail is not sent.
+
+**What has to be true on Ethereum first ("the registrant context").** No contract. One approval:
+the wallet where the name sits calls `setApprovalForAll(0x10f7…D169, true)` on the Name Wrapper (the page offers that button to
+that wallet only), or moves the name to bankon.eth's address. Until then only `0x5416…2A99` can mint. Renew bankon.eth before
+minting anything: the registration ends 2027-01-20.
+
+Tested on a private fork of mainnet, including bankon.eth's own address, which carries an EIP-7702 delegation and still
+receives the name token: [`ens/test/logs/2026-12-06/overlord-names-page-fork.log`](test/logs/2026-12-06/overlord-names-page-fork.log).
+Not tested with a real wallet; nothing was sent on mainnet.

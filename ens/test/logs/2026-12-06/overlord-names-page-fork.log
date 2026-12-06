@@ -1,0 +1,19 @@
+OVERLORD mint page (www/overlord/names.html) on a private fork of Ethereum mainnet. 2026-12-06 22:10-22:20 UTC.
+Fork: anvil --fork-url https://ethereum-rpc.publicnode.com --port 8577 (chain id 1). Nothing was sent to mainnet.
+Browser: headless Brave; the wallet was anvil's first dev account, with its mainnet delegation code cleared on the fork.
+
+A. A wallet with no rights over bankon.eth
+   signs the message -> "cannot mint"; the Mint button stays disabled. PASS
+B. The wallet where the wrapped name sits (0x5416...2A99, impersonated on the fork) approves the test wallet in the Name Wrapper.
+   The test wallet signs -> "recognised · can mint".
+   Mint overlord, owner left empty: 2 wallet steps (setSubnodeRecord 0x24c1af44, setAddr 0xd5fa2b00).
+     Name Wrapper ownerOf(overlord.bankon.eth) = the test wallet; the name resolves to the test wallet. PASS
+   Mint gift for 0x...0B0b01: 3 wallet steps (create, setAddr, hand over).
+     ownerOf(gift.bankon.eth) = 0x...0B0b01; the name resolves to 0x...0B0b01. PASS
+C. A dry run that fails stops the step: with the delegation code still on the test wallet, the Name Wrapper's
+   ERC-1155 receiver check reverted; the page said so and sent nothing. PASS
+D. bankon.eth's own address (0x10f7...D169) carries an EIP-7702 delegation (code 0xef0100 63c0c19a...e32b).
+   On the fork: the holding wallet approves it, then it calls setSubnodeRecord(bankon.eth, "q", itself, resolver, 0, 0, 0).
+   status 1; ownerOf(q.bankon.eth) = 0x10f7...D169. Its delegate accepts the token. PASS
+Phone width 390 px: no sideways scroll. Console errors: none.
+Not tested: a real wallet in a real browser; nothing on mainnet.

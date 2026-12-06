@@ -77,6 +77,7 @@ The script is [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) (3:45, your own voice). Against
 | The DeFi decision | Yes, and stronger than the script: two real swaps on SaucerSwap, ledger lines 2 and 3 |
 | Adaptive prices | Yes, from the running server |
 | ENS records | Yes: live on Sepolia |
+| Minting a name | Yes: `names.html` mints `yourname.agenticplace.eth` on Sepolia from the visitor's wallet (needs a little Sepolia ETH) |
 | Uniswap | Show swapPAI on Base Sepolia (live). For the hook, the fallback: the tests |
 | The key never leaves the vault | Yes |
 | Crossings | Yes: the bridge has crossed both ways on testnet |

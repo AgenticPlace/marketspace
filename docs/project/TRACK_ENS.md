@@ -32,6 +32,8 @@ subname and edits its records through roles on its own resolver.
 | A link to an on-chain agent registry (ENSIP-25) | Met | The `agent-registration` record for ERC-8004 agentId 222 on Hedera testnet, and the registry's file names the ENS name back |
 | Accounts with signed consent (ENSIP-28) | Met | Two consents, the agent's own account and its ERC-6551 token-bound account; both verify |
 | Payment preferences (ENSIP-31) | Met | HBAR and USDC on Hedera |
+| A registrar that sells subnames to other agents (ours, beyond the list) | **Live on Sepolia since 2026-12-06** | AgentNames `0x2ECb07C042C1058Abe2285BBDa30d7bD853BD19E`, built as the ENS docs describe for ENSv2 (a registrar with `ROLE_REGISTRAR` on the name's own registry). One payment from the buyer's wallet on [the Names page](../../www/names.html) mints `yourname.agenticplace.eth` as an owned token with its own resolver, so the buying agent can write its own ENSIP-25 and ENSIP-26 records. First mint: `marketspace.agenticplace.eth`. [`ens/NAME_MINT.md`](../../ens/NAME_MINT.md) |
+| The same for a real mainnet name | Built, rehearsed on a mainnet fork (66 checks), **not deployed** | NameMint for `bankon.eth` in the ENSv1 Name Wrapper; the state of the name and the holder's steps are in [`ens/HANDOFF_BANKON.md`](../../ens/HANDOFF_BANKON.md) |
 | Minting as a service (ours, beyond the list) | Built, rehearsed, not sent | `service-grant`, `service-revoke`, `service-status`: a name's holder lets a service register and unregister subnames, with no admin role |
 
 ## What ENS said they look for
@@ -40,6 +42,7 @@ Notes from the ENS workshop for this event, with each point set against what we 
 ## Tests
 
 - Offline: 28 of 28 (`ens/test/run.sh`), including 44 function signatures checked against the deployed contracts.
+- AgentNames on a Sepolia fork: 43 of 43 (`ens/test/rehearse-agent-names.sh`). NameMint on a mainnet fork: 66 of 66 (`ens/test/rehearse-name-mint.sh`).
 - Sepolia fork: 34 of 34. Mainnet fork: 26 of 26. Both send the exact calldata that the dry run prints.
 
 ## Found on the way

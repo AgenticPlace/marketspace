@@ -152,6 +152,16 @@ def main():
            "- Hedera testnet suite deployed 2026-12-03 (receipt [`hedera/deployments/296.json`](../../hedera/deployments/296.json)). Any later deploy: set its status to `deployed` and add its transactions. The checker flags any planned address that gains code (🆕).",
            "- Rehearsals are never listed as deployed. Their receipts are in [`hedera/deployments/rehearsals/`](../../hedera/deployments/rehearsals/)."]
     OUT.write_text("\n".join(md) + "\n")
+    # docs/TESTNET_PROOF.md is the path the public project description names: a short page that always exists and points here
+    n = sum(len(r) for r in rows.values())
+    (ROOT / "docs" / "TESTNET_PROOF.md").write_text("\n".join([
+        "# Proof of testnet", "",
+        "Every account, topic, transaction and contract AgenticPlace has on a public testnet is checked live against the network",
+        "by [`docs/review/testnet_proof.py`](review/testnet_proof.py), from the list in [`testnet/proof.json`](../testnet/proof.json).", "",
+        f"**The full page, entry by entry: [status/TESTNET_PROOF.md](status/TESTNET_PROOF.md).**", "",
+        f"Last checked: **{when}**{' (offline: not checked)' if offline else ''}. {n} entries; {'all agree with the chain' if not bad and not offline else f'{bad} disagree'}.", "",
+        "Run it yourself, with no key: `python3 docs/review/testnet_proof.py`. Every test run is logged under [`test/logs/`](../test/logs/) and listed in [`test/README.md`](../test/README.md).", "",
+        "This file stays at `docs/TESTNET_PROOF.md` because the project description names that path. The page it points to moved to `docs/status/` when the documents were ordered into a book."]) + "\n")
     print(f"{'offline render' if offline else f'{bad} failing'} -> {OUT.relative_to(ROOT)}")
     sys.exit(1 if bad else 0)
 
