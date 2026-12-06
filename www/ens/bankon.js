@@ -50,4 +50,5 @@ async function check() {
   } catch (e) { $('bn-out').textContent = 'Sepolia could not be read: ' + String(e.shortMessage || e.message || e).split('\n')[0]; }
 }
 $('bn-check').addEventListener('click', check);
+{ const q = new URLSearchParams(location.search).get('q'); if (q) { $('bn-label').value = q; check(); } }
 $('bn-label').addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });

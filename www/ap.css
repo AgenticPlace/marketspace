@@ -499,3 +499,17 @@ input.switch:checked::after{transform:translateX(18px);background:var(--acc-ink)
 .jd-start[disabled]{opacity:.55;cursor:progress}
 
 .hold{margin-top:.5rem}.hold summary{cursor:pointer}.hold ul{margin:.35rem 0;padding-left:1.1rem}.hold li{margin:.15rem 0;overflow-wrap:anywhere}
+
+/* the search bar: the ragebar's own styles, set in the site's colours for both themes */
+:root{--rb-green:var(--ok);--rb-hot:var(--bad);--rb-ink:var(--ink);--rb-dim:var(--mute);--rb-bg:var(--sunk);--rb-edge:var(--line)}
+.ap-search{margin:0 0 2rem;max-width:44rem}
+.ap-search label{display:block;font:600 1.25rem var(--serif);margin:0 0 .6rem}
+.ap-search .ragebar-input{max-width:none;margin:0;height:60px;font-size:1.15rem;border-width:2px;border-color:var(--acc)}
+.ap-search .rb-wrap{max-width:none;margin:0}
+.ap-search .rb-meter{background:var(--line)}
+.ap-search .rb-stat{font-size:.85rem;letter-spacing:0;min-height:1.2rem}
+.ap-search .rb-list a{background:var(--panel);border-color:var(--line);color:var(--ink);font-size:1rem;padding:.7rem .9rem}
+.ap-search .rb-list a:hover,.ap-search .rb-list a:focus{background:var(--sunk);border-color:var(--acc)}
+.ap-search .ragebar-input::placeholder{color:var(--mute)}
+.ap-search-note,.rb-whole{color:var(--mute);font-size:.9rem;margin:.5rem 0 0}
+.rb-whole:empty{display:none}

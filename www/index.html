@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgenticPlace Marketspace: choose a chain to see the agent at work</title>
-<link rel="stylesheet" href="ap.css?v=af2433a4b0">
+<link rel="stylesheet" href="ragebar.css?v=534def92b0">
+<link rel="stylesheet" href="ap.css?v=e494b1d111">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="AgenticPlace Marketspace: an AI agent that earns, spends and proves it. Choose Hedera, Ethereum, Unichain or Base to see each part live.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/">
@@ -45,6 +46,7 @@
   </div>
 </header>
 <main class="wrap jd">
+  <div class="ap-search"><label for="ap-q">Find a name and mint it</label><input id="ap-q" class="ragebar-input" type="search" data-ap-search data-root="" placeholder="Type a name: yours, or your agent's" autocomplete="off" spellcheck="false"><p class="ap-search-note">Names are <code>yourname.bankon.eth</code>. Pick one and the name desk opens on it, with the price and the pay button. A whole name such as <code>nick.eth</code> is looked up instead.</p></div>
   <h2>Why sign in</h2>
   <ul class="jd-why">
     <li><b>Your wallet is your sign-in.</b><span>There is no account and no password.</span></li>
@@ -120,5 +122,7 @@
   });
 })();
 </script>
+<script src="ragebar.js?v=19a2aa3008"></script>
+<script src="ap-search.js?v=6337781703"></script>
 </body>
 </html>

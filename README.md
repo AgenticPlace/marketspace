@@ -48,6 +48,7 @@ python3 -m http.server 8080
 | [`/www/mint.html`](www/mint.html) | Mint an iNFT: choose from every EVM chain (the list the ALLCHAIN board uses, read live), add the chain to your wallet in one click, and mint where the contracts are live (Hedera testnet today). The chain connector is [`www/ap-chains.js`](www/ap-chains.js) |
 | [`/www/names.html`](www/names.html) | Request `yourname.bankon.eth`: the hosted desk quotes it, your wallet pays test PAI, USDC or ETH into the escrow on Base Sepolia, and bankon.eth's wallet accepts or rejects. `yourname.agenticplace.eth` over x402 needs the agent itself running; see [the name desk](ens/NAME_DESK.md) |
 | [`/markets/`](markets/index.html) | The agent's products and its books, read live from the ledger |
+| Search bar on [`/www/index.html`](www/index.html) and [`/www/ens/`](www/ens/index.html) | Type a name, see what is free under bankon.eth and its price, pick one and mint it at the name desk. `www/ragebar.js` and `www/ragebar.css` are the [ragebar](https://github.com/GATERAGE/ragebar), Apache-2.0, unchanged; `www/ap-search.js` points it at the desk |
 | [`/www/contracts.html`](www/contracts.html) | Every live testnet contract on Hedera, Base Sepolia, Sepolia and Unichain Sepolia: address, explorer link, and the page that uses it |
 | [`/www/diagnostics/`](www/diagnostics/index.html) | Every contract, lane and limit, checked live; no wallet needed |
 | [`/www/docs/`](www/docs/index.html) | The documentation as a book |

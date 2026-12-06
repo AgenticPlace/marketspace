@@ -291,5 +291,12 @@
   });
   $('nd-pay').addEventListener('click', pay);
   curl('');
-  loadPrices().then(loadOrders).catch(deskDown);
+  loadPrices().then(loadOrders).catch(deskDown).then(function () {
+    // names.html?parent=bankon.eth&label=word (the search bar's link) opens checked, with the pay button ready
+    var q = new URLSearchParams(location.search), label = q.get('label'), par = q.get('parent');
+    if (!label) return;
+    if (par && Array.prototype.some.call($('nd-parent').options, function (o) { return o.value === par; })) { $('nd-parent').value = par; $('nd-parent').dispatchEvent(new Event('change')); }
+    $('nd-label').value = label; $('nd-check').click(); $('nd-label').scrollIntoView({ block: 'center' });
+    setTimeout(function () { if ($('nd-pay').disabled && $('nd-label').value === label) $('nd-check').click(); }, 8000); // one more try if the registry was slow
+  });
 })();
