@@ -20,6 +20,8 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 ---
 
 ## Submitted, with two placeholders
+Release v1.0.0, 2026-12-06: see the [changelog](../../CHANGELOG.md). Last update before the deadline, 08:00 UTC: the name desk is hosted, the name escrow is live on Base Sepolia, and the site lists every live testnet contract on one [Contracts page](https://agenticplace.pythai.net/marketspace/contracts.html).
+
 Updated 2026-12-06 05:20 UTC. The project is entered for Hedera, ENS and Uniswap. What the three tracks ask for is built and live on public testnets, with the exceptions listed under "Not met". Two things in the submission itself are not what the form asks for:
 
 | Part of the submission | State now | Why it matters | What closes it |
@@ -37,7 +39,7 @@ Updated 2026-12-06 05:20 UTC. The project is entered for Hedera, ENS and Uniswap
 - No payment from an outside customer: the agent's one sale is from our own test buyer. The Most Profitable Agent prize asks for outside revenue.
 - The handoff of the testnet bridge and the iNFT roles to bankon.eth is not done: those signatures are the operator's.
 - The v4 hook's holder token on Unichain Sepolia is a labelled stand-in for the iNFT, which is on Hedera only. Nothing new this week is audited.
-- Buying a name on the site, and the agent's `mcp` and `a2a` endpoints, need the agent hosted publicly.
+- The name desk is hosted since 2026-12-06 (`agents.agenticplace.pythai.net`): it quotes, and a `yourname.bankon.eth` request is paid into the NameEscrow on Base Sepolia. That host holds no key, so x402 sales and the agent's `mcp` and `a2a` endpoints answer 503 there. An accepted name is not registered on Ethereum yet.
 
 ## Status at a glance
 Updated 2026-12-06 05:20 UTC. Every on-chain claim is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md). What the operator must do, step by step: [operator_todo.md](../../operator_todo.md). What each prize asks for and where we stand: the track pages under [docs/project](../project/) (`TRACK_*.md`).

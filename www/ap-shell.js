@@ -13,6 +13,7 @@
     ['register', 'register.html', 'Register'],
     ['mint', 'mint.html', 'Mint'],
     ['names', 'names.html', 'Names'],
+    ['contracts', 'contracts.html', 'Contracts'],
     ['docs', 'docs/index.html', 'Docs'],
     ['faq', 'faq.html', 'FAQ']
   ];
@@ -24,6 +25,7 @@
     ['hedera.html', 'Hedera'],
     ['ens.html', 'ENS'],
     ['uniswap.html', 'Uniswap'],
+    ['contracts.html', 'Contracts'],
     ['roadmap.html', 'Roadmap'],
     ['drawbridge/faq.html', 'Bridge FAQ'],
     ['drawbridge/technical.html', 'Technical reference'],

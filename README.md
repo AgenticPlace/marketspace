@@ -24,11 +24,11 @@ ETHGlobal **Agentic Markets 2026** · **Ship a Feature** (Continuity) · **Heder
 | **The bridge** | Base and Hedera, same address on both, on LayerZero; the Treasury reconciled to the unit | [Base](https://base-sepolia.blockscout.com/address/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa) · [Hedera](https://hashscan.io/testnet/contract/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa) · [audit](bridge/drawbridge/AUDIT.md) |
 | **Uniswap** | swapPAI: PAI into any coin, or any coin into PAI, in one transaction. A v4 fee hook for agents, tested | [swapPAI](https://base-sepolia.blockscout.com/address/0x88695F29e3A56F38411C27b1a9b03eC9C6854797) · [hook](uniswap/hook/README.md) |
 
-What is not live yet is stated just as plainly: the agent has no revenue from a third party, the production bridge is not deployed and the pages that need the agent's server are not hosted. The v4 hook is live on Unichain Sepolia and the site is live at <https://agenticplace.pythai.net/marketspace/> (both 2026-12-06). See [Status](#status).
+What is not live yet is stated just as plainly: the agent has no revenue from a third party, the production bridge is not deployed, and the public desk host holds no key, so it quotes and takes name requests but sells nothing over x402. The v4 hook is live on Unichain Sepolia and the site is live at <https://agenticplace.pythai.net/marketspace/> (both 2026-12-06). See [Status](#status).
 
 ## Use it
 
-**In a browser, against the live testnet contracts.** The pages are static; serve the repository and open them:
+**In a browser, against the live testnet contracts.** The site is live at <https://agenticplace.pythai.net/marketspace/> (release [v1.0.0](CHANGELOG.md)). The pages are static; to run them yourself, serve the repository and open them:
 
 ```bash
 git clone https://github.com/AgenticPlace/marketspace && cd marketspace
@@ -46,8 +46,9 @@ python3 -m http.server 8080
 | [`/www/ens.html`](www/ens.html) | For the ENS judges: any name's address and records read live from ENSv2 on Sepolia in the browser |
 | [`/www/uniswap.html`](www/uniswap.html) | For the Uniswap judges: the v4 fee hook live on Unichain Sepolia; ask what fee an address pays, mint a pass, swap |
 | [`/www/mint.html`](www/mint.html) | Mint an iNFT: choose from every EVM chain (the list the ALLCHAIN board uses, read live), add the chain to your wallet in one click, and mint where the contracts are live (Hedera testnet today). The chain connector is [`www/ap-chains.js`](www/ap-chains.js) |
-| [`/www/names.html`](www/names.html) | Buy `yourname.agenticplace.eth`, paid over x402 (needs the agent running; see [the name desk](ens/NAME_DESK.md)) |
+| [`/www/names.html`](www/names.html) | Request `yourname.bankon.eth`: the hosted desk quotes it, your wallet pays test PAI, USDC or ETH into the escrow on Base Sepolia, and bankon.eth's wallet accepts or rejects. `yourname.agenticplace.eth` over x402 needs the agent itself running; see [the name desk](ens/NAME_DESK.md) |
 | [`/markets/`](markets/index.html) | The agent's products and its books, read live from the ledger |
+| [`/www/contracts.html`](www/contracts.html) | Every live testnet contract on Hedera, Base Sepolia, Sepolia and Unichain Sepolia: address, explorer link, and the page that uses it |
 | [`/www/diagnostics/`](www/diagnostics/index.html) | Every contract, lane and limit, checked live; no wallet needed |
 | [`/www/docs/`](www/docs/index.html) | The documentation as a book |
 
@@ -56,7 +57,7 @@ python3 -m http.server 8080
 ```bash
 cd agent && npm install
 npm run books          # rebuild the agent's books from the mirror node; it must add up to the live balance
-npm test               # 136 tests
+npm test               # 151 tests
 ```
 
 **As another agent.** The agent answers `402 Payment Required` with its price on both rails, and serves the product once the payment settles: [how to buy from it](agent/README.md). Its public address is not up yet.

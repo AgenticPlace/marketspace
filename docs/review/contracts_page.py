@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""contracts_page.py: write www/contracts.html, every live testnet contract with a link to its explorer page.
+Read from testnet/proof.json, the same record docs/review/testnet_proof.py checks live. Run by build.py."""
+import html
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+NETS = [  # key in proof.json, heading, explorer path for an address, one line about the network
+    ("hedera-testnet", "Hedera testnet", "chain 296", "https://hashscan.io/testnet/contract/{a}",
+     "The agent lives here: its account, its books, its iNFT and the Hedera side of the bridge."),
+    ("base-sepolia", "Base Sepolia", "chain 84532", "https://base-sepolia.blockscout.com/address/{a}",
+     "Where PAI is made from USDC: the Treasury, the Base side of the bridge, swaps through Uniswap, and the name escrow."),
+    ("sepolia", "Sepolia", "chain 11155111", "https://sepolia.etherscan.io/address/{a}",
+     "The agent's name on ENSv2 and its governed account."),
+    ("unichain-sepolia", "Unichain Sepolia", "chain 1301", "https://unichain-sepolia.blockscout.com/address/{a}",
+     "The Uniswap v4 fee hook."),
+]
+USE = [  # name starts with -> (page, label): where a visitor can use the contract from this site
+    ("Drawbridge", "drawbridge/index.html", "Bridge"), ("Troll", "drawbridge/index.html", "Bridge"),
+    ("CreditWell", "diagnostics/index.html", "Diagnostics"), ("Treasury", "pai.html", "PAI"), ("PAI ", "pai.html", "PAI"),
+    ("hbarPAI", "pai.html", "PAI"), ("swapPAI", "pai.html", "PAI"), ("NameEscrow", "names.html", "Names"),
+    ("mintPAI", "names.html", "Names"), ("iNFT_7857", "mint.html", "Mint"), ("ERC-8004", "register.html", "Register"),
+    ("AgentHolderFeeHook", "uniswap.html", "Uniswap"), ("AgentPass", "uniswap.html", "Uniswap"),
+    ("HolderSwapRouter", "uniswap.html", "Uniswap"), ("agenticplace.eth", "ens.html", "ENS"),
+    ("agent-8004.agenticplace.eth", "ens.html", "ENS"), ("agent-8004's Bloxchain", "hitl.html", "HITL"),
+    ("agent-8004 TBA", "hedera.html", "Hedera"), ("iNFTEvolution", "hedera.html", "Hedera"),
+    ("dNFTEvolution", "hedera.html", "Hedera"), ("iNFTAttributes", "hedera.html", "Hedera"),
+    ("THOT", "registry.html", "Agents"), ("Agency", "registry.html", "Agents"), ("SaucerSwap", "hedera.html", "Hedera"),
+]
+e = html.escape
+
+
+def row(c, link):
+    a = c["address"]
+    use = next((f'<a href="{p}">{e(l)}</a>' for k, p, l in USE if c["name"].startswith(k)), "")
+    return (f'<tr><td>{e(c["name"])}</td><td><a class="mono" href="{link.format(a=a)}" rel="noopener">{a}</a> '
+            f'<button type="button" class="copy" data-copy="{a}" aria-label="Copy the address of {e(c["name"])}">Copy</button></td>'
+            f'<td>{e(c.get("role", ""))}</td><td>{use}</td></tr>')
+
+
+def main():
+    d = json.loads((ROOT / "testnet" / "proof.json").read_text())
+    old = lambda c: "superseded" in c["name"]
+    parts, total = [], 0
+    for key, name, chain, link, about in NETS:
+        cs = [c for c in d["contracts"] if c["network"] == key]
+        live, past = [c for c in cs if not old(c)], [c for c in cs if old(c)]
+        total += len(live)
+        head = '<thead><tr><th>Contract</th><th>Address</th><th>What it does</th><th>Use it</th></tr></thead>'
+        t = (f'<section id="{key}"><h2>{name} <small>{chain} · {len(live)} live</small></h2><p>{e(about)}</p>'
+             f'<div class="table"><table>{head}<tbody>{"".join(row(c, link) for c in live)}</tbody></table></div>')
+        if past:
+            t += (f'<details><summary>{len(past)} earlier deployments, replaced on 2026-12-05</summary>'
+                  f'<div class="table"><table>{head}<tbody>{"".join(row(c, link) for c in past)}</tbody></table></div></details>')
+        parts.append(t + "</section>")
+    jump = " · ".join(f'<a href="#{k}">{n}</a>' for k, n, *_ in NETS)
+    page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contracts: every live testnet contract of AgenticPlace Marketspace</title>
+<link rel="stylesheet" href="ap.css">
+</head>
+<body>
+<script src="ap-shell.js" data-root="" data-page="contracts"></script>
+<header class="top"><div class="wrap">
+  <h1>Contracts</h1>
+  <p class="sub">{total} contracts live on four public testnets. Each address opens on its explorer, and "Use it" opens the page of this site that calls it. Nothing here is on a mainnet, and nothing is audited.</p>
+  <p>{jump}</p>
+</div></header>
+<main class="wrap">
+<section><h2>The agent</h2>
+<p>agent-8004 is Hedera account <a href="https://hashscan.io/testnet/account/0.0.11711769" rel="noopener">0.0.11711769</a> (<span class="mono">0x80040C8C06B886654bCc48fFf648514b7A2dC9F0</span>), ERC-8004 agentId 222. Its books are Consensus Service topic <a href="https://hashscan.io/testnet/topic/0.0.11711903" rel="noopener">0.0.11711903</a>. <a href="hedera.html">Read them live</a>.</p></section>
+{"".join(parts)}
+<section><h2>Check them yourself</h2>
+<p>This page is written from <a href="https://github.com/AgenticPlace/marketspace/blob/main/testnet/proof.json">testnet/proof.json</a>. The same record is checked against the chains in <a href="docs/docs/status/TESTNET_PROOF.html">Proof of testnet</a>, and <a href="diagnostics/index.html">Diagnostics</a> reads the bridge's contracts live in your browser.</p></section>
+</main>
+<script>
+document.addEventListener('click', function (ev) {{
+  var b = ev.target.closest('button.copy'); if (!b) return;
+  navigator.clipboard.writeText(b.dataset.copy).then(function () {{ b.textContent = 'Copied'; setTimeout(function () {{ b.textContent = 'Copy'; }}, 1500); }},
+    function () {{ b.textContent = 'Select and copy'; }});
+}});
+</script>
+</body>
+</html>
+"""
+    (ROOT / "www" / "contracts.html").write_text(page)
+    print(f"contracts.html: {total} live contracts on {len(NETS)} testnets")
+
+
+if __name__ == "__main__":
+    main()

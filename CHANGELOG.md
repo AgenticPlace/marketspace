@@ -1,0 +1,40 @@
+# Changelog
+
+## v1.0.0 · 2026-12-06 · the ETHGlobal Agentic Markets 2026 release
+
+The hackathon version. Everything below is on public testnets and can be used from a browser at
+<https://agenticplace.pythai.net/marketspace/>. Nothing is on a mainnet. Nothing is audited.
+Every address and transaction is in [`testnet/proof.json`](testnet/proof.json) and is checked live into
+[`docs/status/TESTNET_PROOF.md`](docs/status/TESTNET_PROOF.md).
+
+### Live on testnet
+| Part | Network | Where |
+|---|---|---|
+| The agent: account, ERC-8004 identity (agentId 222), the iNFT it owns | Hedera testnet (296) | account `0.0.11711769` |
+| Its books: a Consensus Service topic only the agent can write | Hedera testnet | topic `0.0.11711903` |
+| iNFT4 suite (iNFT_7857, THOT, Fee, Agency) | Hedera testnet | [`contracts/inft4`](contracts/inft4) |
+| The bridge (Drawbridge, Troll, CreditWell, Treasury), PAI, swapPAI | Base Sepolia (84532) and Hedera testnet | [`bridge/drawbridge/deployments/testnet.json`](bridge/drawbridge/deployments/testnet.json) |
+| The agent's name and records on ENSv2; protected subnames under a test copy of bankon.eth | Sepolia (11155111) | [`ens/`](ens/README.md) |
+| NameEscrow and mintPAI: `yourname.bankon.eth` requests, nine prices by length | Base Sepolia | [`ens/deployments/84532.json`](ens/deployments/84532.json) |
+| AgentHolderFeeHook (Uniswap v4): 0.1618% for everyone, 0.0618% for agents and holders | Unichain Sepolia (1301) | [`uniswap/hook`](uniswap/hook) |
+| The name desk: quotes, name search, escrow payment steps, sign-in server, ENS lookups | `https://agents.agenticplace.pythai.net` | [`agent/deploy/vps-desk.sh`](agent/deploy/vps-desk.sh) |
+
+### From the browser to the testnets
+- One sign-in on the entry page, then a tour of the three tracks: Hedera, ENS, Uniswap.
+- Bridge PAI between Base Sepolia and Hedera testnet; deposit USDC for PAI and redeem it; swap through Uniswap.
+- Register an agent in ERC-8004 on Hedera, and mint an iNFT there.
+- Resolve any ENS name on Sepolia in the browser; check and request `yourname.bankon.eth`.
+- Ask the v4 hook what fee an address pays, mint a pass, swap.
+- Diagnostics and the OVERLORD page read every contract, lane and limit live.
+- [Contracts](www/contracts.html): all 35 live testnet contracts in one place, each with its explorer link and the page that uses it.
+
+### Not in this release
+- No payment from an outside customer; the agent's one sale is from our own test buyer.
+- The public desk host holds no key: x402 sales, `mcp` and `a2a` answer 503 there. The agent itself sells from the operator's machine.
+- An accepted `bankon.eth` name is not registered on Ethereum: NameDesk is not deployed and needs the holder's approval.
+- The handoff of the testnet bridge and the iNFT roles to bankon.eth: those signatures are the operator's.
+- The hook's holder token on Unichain Sepolia is a labelled stand-in for the iNFT, which is on Hedera.
+- The 0.0031618 swap rate of the fee rule is not in any contract; the gas part of the rule is.
+
+### Tests
+See [`test/README.md`](test/README.md) and `test/logs/2026-12-06/release-v1.0.0-tests.log`.

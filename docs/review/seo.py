@@ -20,6 +20,7 @@ IMAGE, IMAGE_ALT = "gfx/og-drawbridge.png", "Drawbridge: move PAI between Base a
 NOINDEX = {"overlord/index.html", "hitl.html", "drawbridge.html"}  # operator consoles and a redirect stub
 # Pages people land on get a written description; every other page uses its own first paragraph.
 DESCRIPTIONS = {
+    "contracts.html": "Every live testnet contract of AgenticPlace Marketspace on Hedera, Base, Sepolia and Unichain: address, purpose and explorer link.",
     "about.html": "Move PAI between Base and Hedera over the Drawbridge. 1 PAI = 1 USDC, burned on one chain and minted on the other. Live on testnets.",
     "drawbridge/index.html": "Bridge PAI between Base and Hedera. Connect a wallet, see the full cost before you send, and follow every transaction. 1 PAI = 1 USDC. Testnet.",
     "drawbridge/faq.html": "How the Drawbridge moves PAI between Base and Hedera: what a crossing does, what it costs, limits, safety, and who controls it.",

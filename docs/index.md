@@ -144,6 +144,7 @@ These came in with the pre-existing code. They describe the origin projects, and
 
 ## 10. Appendix
 
+- [Changelog](../CHANGELOG.md): what is in release v1.0.0, and what is not.
 - [The original plan](project/plan.md): the plan committed at the start, as the rules require.
 - [Tachi](../tachi/README.md): a partner that was not entered; reference only.
 
