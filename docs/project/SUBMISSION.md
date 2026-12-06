@@ -35,7 +35,7 @@ The operator submits; nothing here is sent by itself. Re-read the live prize pag
 
 **Repository:** <https://github.com/AgenticPlace/marketspace>
 
-**Live demo link:** *to fill after the upload:* `https://agenticplace.pythai.net/marketspace/`
+**Live demo link:** <https://agenticplace.pythai.net/marketspace/> (uploaded 2026-12-06)
 
 **Video link:** *to fill after recording.*
 
@@ -62,7 +62,7 @@ The operator submits; nothing here is sent by itself. Re-read the live prize pag
   do not call it revenue.
 - **The v4 hook is not deployed.** Say "tested".
 - **The production bridge on `main` is not deployed.** What is live on testnet is the code on the branch `testnet`.
-- **The site is not uploaded**, so there is no live demo link yet. The ENS prize asks for one.
+- The site was uploaded on 2026-12-06 to `https://agenticplace.pythai.net/marketspace/` (164 files; log `test/logs/2026-12-06/marketspace-upload.log`). The pages that need the agent running (buying a name, signing in) still need its host; `/markets/` is not uploaded.
 - The bridge does not carry the cypherpunk4096 mark ([CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md)).
 
 ## The video: what works today
