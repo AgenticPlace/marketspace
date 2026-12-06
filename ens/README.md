@@ -14,11 +14,13 @@ Every agent gets a name that others can find, verify and pay, and every record i
 | How it wants to be paid | [ENSIP-31](https://docs.ens.domains/ensip/31) | `payment-preference` = HBAR on Hedera |
 | The agent edits its own records | ENSv2 Enhanced Access Control | `PermissionedResolver.grantSetterRoles`, one resolver per agent |
 | Minting as a service | ENSv2 Enhanced Access Control | `UserRegistry.grantRootRoles`: a service account may register and prune subnames of a name, and nothing else |
+| Names anyone can buy | The agent's name desk, paid over x402 | `yourname.agenticplace.eth`, priced by length: [NAME_DESK.md](NAME_DESK.md) |
 
-## Where it stands (2026-12-05)
+## Where it stands (2026-12-06)
 - **Live on Sepolia since 2026-12-03:** `agenticplace.eth` and `agent-8004.agenticplace.eth`, 11 records, linked both ways with ERC-8004 agentId 222 on Hedera testnet. `agentens.sh verify` read all of it back on 2026-12-05 ([test/logs/2026-12-05/sepolia-verify.log](test/logs/2026-12-05/sepolia-verify.log)).
 - **Rehearsed on a fork, not sent:** the spawn and prune of `agent-2.agenticplace.eth`, and the minting service.
 - **Written, simulated on mainnet and rehearsed on a mainnet fork, not sent:** moving `bankon.eth` from ENSv1 to ENSv2 and creating `agent-8004.bankon.eth`. This is one-way and is the operator's decision.
+- **Built and tested, nothing sold yet:** the [name desk](NAME_DESK.md). The agent quotes a subname, takes payment over x402 in USDC or HBAR, and records the order; a page (`www/names.html`) and plain HTTP for agents. Registering a paid name is a manual step.
 - **What still needs a signature:** [PLAN.md section 8](PLAN.md#8-what-is-left-as-exact-operator-steps).
 
 ## ENSv2 facts this design depends on
@@ -73,13 +75,16 @@ The rehearsals send the calldata that the dry run prints, from an impersonated a
 ## Layout
 | Path | Contents |
 |---|---|
+| [`NAME_DESK.md`](NAME_DESK.md) | Subnames sold over x402: prices, routes, the page, the agent's path, what is not done |
+| [`ROADMAP.md`](ROADMAP.md) | What is done and what is next in this folder |
 | [`PLAN.md`](PLAN.md) | Verified contracts, registration and subname flow, record encodings with spec citations, open items |
-| [`scripts/agentens.sh`](scripts/agentens.sh) | `check` · `parent` · `agent` · `records` · `delegate` · `consent` · `verify` · `prune` · `service-grant` · `service-revoke` · `service-status` · `selftest` |
+| [`scripts/`](scripts/README.md) | `check` · `parent` · `agent` · `records` · `delegate` · `consent` · `verify` · `prune` · `service-grant` · `service-revoke` · `service-status` · `selftest` |
+| [`config/`](config/README.md) | What each field of the two files below means |
 | [`config/sepolia.json`](config/sepolia.json) | ENSv2 Sepolia protocol addresses (each re-checked on-chain by `check`) |
 | [`config/mainnet.json`](config/mainnet.json) | ENSv2 mainnet protocol addresses and the two ENSv1 contracts the migration uses (`CONFIG=ens/config/mainnet.json`) |
-| [`agents/`](agents/) | One JSON per agent holding every record value (`TODO` values are skipped), plus its `agent-context` Markdown. `agent-8004` is live; `agent-2` is the spawn and prune demo |
-| [`agents/mainnet/`](agents/mainnet/) | Records for `bankon.eth` itself and for `agent-8004.bankon.eth`; nothing here is on-chain |
-| [`test/`](test/) | `run.sh` (offline), `abi-check.sh`, `vectors.json`, the two fork rehearsals with `lib-fork.sh`, and `logs/` |
+| [`agents/`](agents/README.md) | One JSON per agent holding every record value (`TODO` values are skipped), plus its `agent-context` Markdown. `agent-8004` is live; `agent-2` is the spawn and prune demo |
+| [`agents/mainnet/`](agents/mainnet/README.md) | Records for `bankon.eth` itself and for `agent-8004.bankon.eth`; nothing here is on-chain |
+| [`test/`](test/README.md) | `run.sh` (offline), `abi-check.sh`, `vectors.json`, the two fork rehearsals with `lib-fork.sh`, and `logs/` |
 | `state/` | Commit secrets and the tx log (git-ignored) |
 
 ## Technology

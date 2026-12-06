@@ -67,6 +67,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [ENS](../ens/README.md): what the agent's ENS name carries.
 - [ENS plan](../ens/PLAN.md): the records and the flow on ENSv2 Sepolia.
 - [The name desk](../ens/NAME_DESK.md): subnames of agenticplace.eth sold over x402, with prices, routes, the page and the agent's path.
+- ENS folder guides: [records files](../ens/agents/README.md), [bankon.eth records](../ens/agents/mainnet/README.md), [configuration](../ens/config/README.md), [the script](../ens/scripts/README.md), [tests](../ens/test/README.md), [test logs](../ens/test/logs/README.md).
 - [agent-2, the context record](../ens/agents/agent-2.context.md): the text record of the second agent, for the spawn and prune demo.
 - [agent-8004's context record](../ens/agents/agent-8004.context.md): the text published as the agent's ENSIP-26 context.
 
