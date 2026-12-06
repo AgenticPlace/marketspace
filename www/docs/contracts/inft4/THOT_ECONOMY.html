@@ -54,7 +54,8 @@
 <tr><td><code>src/THOTRails.sol</code></td><td>own, sell (author royalty), share, rent; <code>hasAccess</code></td><td>5,231 B</td><td>18 for THOT_v2 and the rails together</td></tr>
 <tr><td><code>src/iNFTAccount.sol</code></td><td>the iNFT as a wallet; modules, handlers, owned contracts</td><td>10,237 B</td><td><code>test/AgentWallet.t.sol</code> 27, <code>test/AgentOwnership.t.sol</code> 15</td></tr>
 <tr><td><code>src/iNFTEvolution.sol</code></td><td>versions after the genesis, citing a THOT the agent's account holds</td><td>8,229 B</td><td>in AgentWallet</td></tr>
-<tr><td><code>src/iNFTAttributes.sol</code></td><td>a name for each thing the agent carries: a value, a THOT, another contract's token, a contract its account owns, or a version it evolved to; one call to read it</td><td>7,154 B</td><td><code>test/iNFTAttributes.t.sol</code> 11</td></tr>
+<tr><td><code>src/iNFTAttributes.sol</code></td><td>a name for each thing the agent carries: a value, a THOT, another contract's token, a contract its account owns, or a version it evolved to; one call to read it</td><td>about 7.2 kB</td><td><code>test/iNFTAttributes.t.sol</code> 12, <code>test/iNFTAttributes_suite.t.sol</code> 13 with the dNFT (real suite)</td></tr>
+<tr><td><code>src/dNFTEvolution.sol</code></td><td>the agent's evolution as a locked dynamic NFT its account holds; metadata built on chain from the current version</td><td></td><td>in <code>test/iNFTAttributes_suite.t.sol</code></td></tr>
 <tr><td><code>src/ERC6551Registry.sol</code></td><td>one account address per iNFT</td><td>806 B</td><td>in AgentWallet</td></tr>
 </tbody></table></div>
 <ul>

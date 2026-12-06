@@ -224,7 +224,7 @@ contract iNFTAttributes {
 
     /// @notice The attribute under `key`. `counts` is false when there is none, or when it names a token the
     ///         iNFT's account no longer holds. `current` is the value: the bytes for Value, the THOT's root
-    ///         for Thot (abi-encoded bytes32), abi.encode(version, isLatest) for Version, and
+    ///         for Thot (abi-encoded bytes32; or (source, id) when the THOT contract has no rootOf), abi.encode(version, isLatest) for Version, and
     ///         abi.encode(source, id) for the other kinds.
     function get(uint256 tokenId, string calldata key)
         external
@@ -238,8 +238,8 @@ contract iNFTAttributes {
             current = attribute.value;
         } else if (attribute.kind == Kind.Thot) {
             (bool ok, uint256 root) = _word(address(thot), abi.encodeWithSelector(IAttrThot.rootOf.selector, attribute.id));
-            if (ok) current = abi.encode(bytes32(root));
-            else counts = false;
+            // A THOT contract without rootOf (THOT_v1) still counts while held; it reads as (source, id).
+            current = ok ? abi.encode(bytes32(root)) : abi.encode(attribute.source, attribute.id);
         } else if (attribute.kind == Kind.Version) {
             current = abi.encode(attribute.id, attribute.id == _versions(tokenId));
         } else {

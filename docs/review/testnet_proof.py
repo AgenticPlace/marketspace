@@ -75,7 +75,7 @@ def check_evm_tx(e, net):  # an EVM chain with no mirror node: the receipt, and 
     x = e["expect"]
     ok = bool(r) and r["status"] == "0x1" and all(str(t[k]).lower() == str(x[k]).lower() for k in ("from", "to") if k in x) \
         and ("value" not in x or int(t["value"], 16) == int(x["value"]))
-    detail = f"status {r['status'] if r else 'none'}, block {int(r['blockNumber'], 16) if r else '?'}, {int(t['value'], 16) / 1e18:g} ETH {t['from'][:8]}… → {t['to'][:8]}…" if t else "not found"
+    detail = f"status {r['status'] if r else 'none'}, block {int(r['blockNumber'], 16) if r else '?'}, {int(t['value'], 16) / 1e18:g} ETH {t['from'][:8]}… → {(t['to'][:8] + '…') if t['to'] else 'creates ' + ((r or {}).get('contractAddress') or '?')}" if t else "not found"
     return ok, detail, f"{net['explorer']}/{'transaction' if 'hashscan' in net['explorer'] else 'tx'}/{e['id']}"
 
 

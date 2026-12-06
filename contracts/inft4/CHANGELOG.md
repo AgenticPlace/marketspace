@@ -3,6 +3,21 @@
 One row per behavioural change. A row here means a deployed ABI, a storage layout, or a security
 invariant moved; anything smaller belongs in the diff.
 
+## Unreleased — 2026-12-06 — dNFTEvolution: an iNFT's evolution as a dynamic NFT (new contract, nothing else changes)
+
+`src/dNFTEvolution.sol`: one token per iNFT, with the same token id, minted to the iNFT's own account and locked there
+(ERC-5192). Its metadata is built on chain from `iNFTEvolution.current(tokenId)`, so it changes each time the agent
+evolves; `refresh` emits the ERC-4906 update. It goes with the iNFT because the account does. Anyone may mint an iNFT's
+token, once; nobody can change what it says except by evolving the agent. A holder-written storage address is
+JSON-escaped (tested with an injection attempt). Ownerless and immutable; 3 tests against the real suite.
+
+**On Hedera testnet since 2026-12-06** (deployed by agent-8004; receipt `hedera/deployments/296-attributes.json`):
+`iNFTEvolution` `0xe740A0f4869032096d2A7F11a6F5C7495b74bA27`, `dNFTEvolution` `0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9`,
+`iNFTAttributes` `0xA8407fD779f9C288EE4c6c9A67ef936983Dd4585`. agent-8004's iNFT #1 evolved to version 1, holds its
+evolution dNFT, and carries four attributes: `ens`, `evolution`, `context-v1` and `collection` (a contract its account
+deployed and owns). The testnet THOT is v1, which has no `rootOf`: a THOT attribute there reads as (contract, id).
+None of the three is audited.
+
 ## Unreleased — 2026-12-06 — iNFTAttributes: an attribute by name (new contract, nothing else changes)
 
 `iNFT_7857` is not upgradeable, so it cannot gain stored fields. `src/iNFTAttributes.sol` is a separate, ownerless,
@@ -24,7 +39,9 @@ immutable registry that gives a name to anything an agent carries, so another co
 - **Limits:** key up to 64 bytes, 256 keys per token.
 - **Suggested keys:** `ens` (Value: the agent's ENS name, which should carry the matching record back), `memory`
   (Thot), `reputation` and `licence` (tokens issued by others).
-- It reads `iNFT_7857`, THOT and the ERC-6551 registry and changes none of them. 11 tests. **Not deployed, and not in
+- It reads `iNFT_7857`, THOT and the ERC-6551 registry and changes none of them. 22 tests: 12 on stand-ins (`test/iNFTAttributes.t.sol`) and 10 against the real `iNFT_7857`,
+  `THOT_v2`, `ERC6551Registry`, `iNFTAccount` and `iNFTEvolution` (`test/iNFTAttributes_suite.t.sol`), one of them a fuzz
+  test that only the holder side can write. **On Hedera testnet only, and not in
   the audited set:** it is new code that no review has covered.
 
 ## Unreleased — 2026-12-01 — the φ fee follows the leading-digit rule (operator decision)

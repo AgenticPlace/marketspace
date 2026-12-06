@@ -1551,6 +1551,96 @@
         "to": "0xf50A9C703d027eb7E39bDCfD0e379d1D1375033b"
       },
       "evidence": "ens/test/logs/2026-12-06/sepolia-alias-avatar.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xeda76715b71cd49cf4756af34b1d241f81fede7d7284dcbec37dcc603148724b",
+      "what": "deploy iNFTEvolution beside the iNFT suite. 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x0c47dc54300a01dbeee69793fbcbe9b80ee5288d2129c4b10c8c08c5d8723793",
+      "what": "deploy dNFTEvolution (the evolution dNFT). 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x6a6b9a94ded613088e3b4be1906ebb06871c4adcab07d9eea9824ed85a792364",
+      "what": "deploy iNFTAttributes (attributes by name). 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x9a53bd1b9cd0ccbbff16e9953244bdc0355c546ee1af7c4f0235bc1c08d65c3c",
+      "what": "agent-8004's iNFT #1 evolves to version 1; content root = keccak256 of its agent-context file. 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x0e4102f83e0810040d5f6e3dbb8089400c8a57b715de7cdd4d7aaae24ca05df7",
+      "what": "the evolution dNFT of iNFT #1 is minted to the iNFT's own account. 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x7545566cc0ce16ebc566b7238bfe7aef6bcd244f87b93a7b4e0cd5e4ecb11245",
+      "what": "attribute ens = agent-8004.agenticplace.eth. 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x74122d29e693ddee0b53b8cf3b32915415fc076875c5c6136f262ff856532a18",
+      "what": "attribute evolution = the dNFT held by the account. 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xbdcd03851a8f1a6f127f9acb863f4f4bec670801260beea8aad4d53a77f31930",
+      "what": "attribute context-v1 = version 1. 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x3720d47961f2ecce0c0a5f36ab32eebaaa209ffe99cb61cbfac8d7add78db9b1",
+      "what": "the iNFT's account deploys a contract it owns. 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x0cbe561756b520a2178b903bf8c62ddaee54075e396ba8e14d6864d3147f1ade",
+      "what": "attribute collection = the owned contract. 2026-12-06, on the operator's OK to use testnets",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
     }
   ],
   "contracts": [
@@ -1944,6 +2034,38 @@
       "role": "Where hbarPAI (token 0.0.11740529) is swapped for HBAR on Hedera. Seeded with 2 hbarPAI and about 29 HBAR: a demonstration, not a market",
       "evidence": "test/logs/2026-12-05/bridge-redeploy-v2.log",
       "deployTx": "0xa95997d2a1e4eea40e50363420e968170dd1973f856b891d28a2feb20ab10e46"
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0xe740A0f4869032096d2A7F11a6F5C7495b74bA27",
+      "name": "iNFTEvolution, Hedera testnet",
+      "owner": "none: ownerless and immutable",
+      "status": "deployed",
+      "role": "Records an iNFT's versions after its genesis. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9",
+      "name": "dNFTEvolution, Hedera testnet",
+      "owner": "none: ownerless and immutable",
+      "status": "deployed",
+      "role": "One locked dynamic NFT per iNFT, held by the iNFT's account; its metadata is built from the current version. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0xA8407fD779f9C288EE4c6c9A67ef936983Dd4585",
+      "name": "iNFTAttributes, Hedera testnet",
+      "owner": "none: ownerless and immutable",
+      "status": "deployed",
+      "role": "Named attributes per iNFT: values, THOTs, held tokens, owned contracts, versions. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "hedera-testnet",
+      "address": "0x1B998309131ABFB8d47684A9B55006cDc2888c81",
+      "name": "SelfOwnedCollection (example), Hedera testnet",
+      "owner": "iNFT #1's account 0x023E…1459",
+      "status": "deployed",
+      "role": "A small Ownable contract deployed and owned by iNFT #1's account: the owned-contract attribute's example. Deployed by agent-8004 2026-12-06. Not audited."
     }
   ]
 }

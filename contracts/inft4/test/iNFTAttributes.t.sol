@@ -62,6 +62,14 @@ contract Hostile {
     }
 }
 
+contract OldThot {
+    mapping(uint256 => address) public ownerOf;
+
+    function mint(address to, uint256 id) external {
+        ownerOf[id] = to;
+    }
+}
+
 contract MockRegistry {
     function account(address, bytes32, uint256, address, uint256 tokenId) external pure returns (address) {
         return address(uint160(0xACC0000 + tokenId));
@@ -267,6 +275,21 @@ contract iNFTAttributesTest is Test {
         vm.prank(holder);
         attrs.clear(1, "good");
         assertEq(attrs.keysOf(1).length, 1);
+    }
+
+    function test_a_thot_contract_without_rootOf_still_counts_while_held() public {
+        OldThot old = new OldThot();
+        iNFTAttributes onV1 = new iNFTAttributes(address(inft), address(old), address(new MockRegistry()), address(0x1), bytes32(0), address(0));
+        old.mint(onV1.accountOf(1), 3);
+        vm.prank(holder);
+        onV1.set(1, "memory", THOT, address(0), 3, "");
+        (bool counts,, bytes memory cur) = onV1.get(1, "memory");
+        assertTrue(counts);
+        (address src, uint256 tid) = abi.decode(cur, (address, uint256));
+        assertEq(src, address(old));
+        assertEq(tid, 3);
+        old.mint(stranger, 3);
+        assertFalse(onV1.has(1, "memory"));
     }
 
     function test_limits_and_key_bookkeeping() public {
