@@ -1,0 +1,14 @@
+{
+  "label": "bankon.eth",
+  "$what": "Records of bankon.eth itself on Sepolia (testnet copy held by agent-8004, not the mainnet name).",
+  "texts": {
+    "description": "bankon.eth on Sepolia: the testnet parent for BANKON subnames",
+    "url": "https://agenticplace.pythai.net/marketspace/names.html"
+  },
+  "addresses": [
+    {
+      "coinType": 60,
+      "address": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169"
+    }
+  ]
+}

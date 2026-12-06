@@ -1,0 +1,28 @@
+{
+  "label": "agenticplace",
+  "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "signer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "tokenRoleBitmap": "0x1000000000000000000000000000000001000000",
+  "$tokenRoleBitmap": "ROLE_SET_RESOLVER (1<<24) and ROLE_CAN_TRANSFER_ADMIN ((1<<28)<<128): the owner may re-point and transfer the name; it gets no role to create names beneath it, and no root role.",
+  "registrations": [],
+  "accounts": [],
+  "publishAccountChains": false,
+  "paymentPreference": [],
+  "delegate": {
+    "text": [],
+    "data": []
+  },
+  "endpoints": {
+    "web": "https://agenticplace.pythai.net/marketspace/"
+  },
+  "addresses": [
+    {
+      "coinType": 60,
+      "address": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+    }
+  ],
+  "texts": {
+    "description": "AgenticPlace: the agent marketspace",
+    "url": "https://agenticplace.pythai.net/marketspace/"
+  }
+}

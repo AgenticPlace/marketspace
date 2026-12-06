@@ -21,6 +21,10 @@
 #   service-grant   let --service ADDR mint and prune subnames of NAME (root roles on NAME's UserRegistry)
 #   service-revoke  take those roles back from --service ADDR
 #   service-status  read-only: which of those roles --service ADDR holds
+#   parent-records  write NAME's own records (PARENT_RECORDS) to a resolver that already exists
+#   reserve   hold LABELS back on chain: reserved, no owner, not registrable by a registrar
+#   emancipation  read-only: can anyone still interfere with the subnames of NAME?
+#   emancipate    give up every root role that can remove or change a subname of NAME (ONE-WAY)
 #   selftest  offline: encodings, hashes and CREATE2 addresses against the ENSIP examples and test/vectors.json
 #
 # Safety
@@ -469,7 +473,7 @@ cmd_parent() {
     else step "commit (registration step 1 of 2)" "$REGISTRAR" "$(cast calldata 'commit(bytes32)' "$commitment")"; at=$now; fi
     if ((BROADCAST)); then
       at=$(call "$REGISTRAR" 'commitmentAt(bytes32)(uint64)' "$commitment" | first)
-      local wait=$((at + MIN_AGE + 15 - $(date +%s)))
+      local wait=$((at + MIN_AGE + 45 - $(date +%s)))   # the chain's clock can trail this one: 15 s was too little on Sepolia (2026-12-06)
       ((wait > 0)) && { note "waiting ${wait}s for MIN_COMMITMENT_AGE"; sleep "$wait"; }
     else
       note "wait at least MIN_COMMITMENT_AGE = ${MIN_AGE}s (and less than ${MAX_AGE}s) before the next step"
@@ -503,6 +507,10 @@ v1_holder_is_sender() {
 }
 
 subname_expiry() {
+  # SUBNAME_EXPIRY=max: the subname never expires on its own, so it lasts as long as the parent does and its owner
+  # never has to renew it. A number is taken as a Unix time. Unset: the parent's own expiry.
+  if [[ ${SUBNAME_EXPIRY:-} == max ]]; then echo 18446744073709551615; return; fi
+  if [[ ${SUBNAME_EXPIRY:-} =~ ^[0-9]+$ ]]; then echo "$SUBNAME_EXPIRY"; return; fi
   local e; e=$(call "$ETHREG" 'getExpiry(uint256)(uint64)' "$PLABELID" | first)
   if ((e == 0)); then
     e=$(($(date +%s) + DURATION)); warn "$NAME is not registered yet; dry-run uses now+durationSeconds ($e) as the subname expiry"
@@ -535,6 +543,17 @@ cmd_delegate_steps() {
   ((${#d[@]})) || { note "no keys left to delegate (none listed, or the signer already holds them)"; return; }
   step "grantSetterRoles to the agent signer $SIGNER for ${#d[@]} key(s) (multicall)" "$ARES" \
     "$(cast calldata 'multicall(bytes[])' "$(as_array "${d[@]}")")"
+}
+
+# NAME's own records, written to its resolver when that resolver already existed before `parent` ran.
+cmd_parent_records() {
+  discover; parent_addresses
+  [[ -n ${PARENT_RECORDS:-} && -r $PARENT_RECORDS ]] || die "set PARENT_RECORDS to the JSON with $NAME's own records"
+  [[ $(jq -r .label "$PARENT_RECORDS") == "$NAME" ]] || die "$PARENT_RECORDS .label is not $NAME"
+  has_code "$PRES" || die "$NAME's resolver $PRES is not deployed; run 'parent' first"
+  ADNS=$PDNS RECORDS=$PARENT_RECORDS; collect build_record_calls; local calls=("${CALLS[@]}")
+  ((${#calls[@]})) || die "no records ready to write"
+  step "write ${#calls[@]} record(s) of $NAME itself on its resolver $PRES (multicall)" "$PRES" "$(cast calldata 'multicall(bytes[])' "$(as_array "${calls[@]}")")"
 }
 
 cmd_records() {
@@ -661,7 +680,7 @@ cmd_prune() {
 service_setup() {
   [[ -n $SERVICE ]] || die "--service ADDR is needed"
   discover; parent_registry_onchain
-  SVC_ROLES=$(cfg .serviceRoleBitmap)
+  SVC_ROLES=${SERVICE_ROLES:-$(cfg .serviceRoleBitmap)}   # SERVICE_ROLES=0x1: register only, for a parent whose subnames nobody may remove
 }
 parent_registry_onchain() {
   PREG=$(call "$ETHREG" 'getSubregistry(string)(address)' "$PLABEL")
@@ -689,6 +708,47 @@ cmd_service_revoke() {
   service_setup
   step "revoke root roles $SVC_ROLES on $NAME's subname registry from $SERVICE" "$PREG" \
     "$(cast calldata 'revokeRootRoles(uint256,address)' "$SVC_ROLES" "$SERVICE")"
+}
+
+# ── protecting the parent, and the people who hold its subnames ───────────────────────────────────────────────
+# Roles that let their holder interfere with a subname someone else owns (docs.ens.domains/ensv2/permissioned-registry,
+# "Emancipation"): unregister it, change its resolver, swap its subregistry, or upgrade the registry itself. Each is
+# listed with its admin role; ROLE_CAN_TRANSFER_ADMIN exists only as an admin role.
+DANGEROUS_ROLES=$(python3 -c 'r=(1<<12)|(1<<20)|(1<<24)|(1<<124); print(hex(r|(r<<128)|((1<<28)<<128)))')
+
+# reserve: hold labels back on chain. A reserved label has no owner and no token, and an account that only holds the
+# register role cannot register it. LABELS="www admin wallet"
+cmd_reserve() {
+  discover; parent_registry
+  [[ -n ${LABELS:-} ]] || die "set LABELS, e.g. LABELS='www admin wallet'"
+  local l st
+  for l in $LABELS; do
+    st=$(call "$PREG" 'getState(uint256)((uint8,uint64,address,uint256,uint256))' "$(cast keccak "$l")" 2>/dev/null | tr -d '()' | cut -d, -f1 || echo "?")
+    if [[ $st == 0 ]]; then
+      step "reserve '$l' under $NAME: no owner, no token, not registrable by a registrar" "$PREG" \
+        "$(cast calldata 'register(string,address,address,address,uint256,uint64)' "$l" "$ZERO" "$ZERO" "$ZERO" 0 "$(subname_expiry)")"
+    else note "'$l' is not available (state $st: 1 reserved, 2 registered); left as it is"; fi
+  done
+}
+
+# emancipation: read-only. Can anyone still interfere with the subnames of NAME?
+cmd_emancipation() {
+  discover; parent_registry
+  has_code "$PREG" || die "$NAME has no subname registry yet"
+  echo "$NAME subname registry $PREG"
+  echo "isEmancipated: $(call "$PREG" 'isEmancipated()(bool)' 2>/dev/null || echo "not reported by this registry")"
+  [[ -n ${SENDER:-} ]] && echo "$SENDER holds a dangerous root role: $(python3 -c "print('yes' if int('$(call "$PREG" 'roles(uint256,address)(uint256)' 0 "$SENDER" | first)',0) & int('$DANGEROUS_ROLES',16) else 'no')")"
+  echo "note: the holder of $NAME can still replace this whole registry through $NAME's own entry in the .eth registry (ROLE_SET_SUBREGISTRY there) until that role is given up too."
+}
+
+# emancipate: the sender gives up every dangerous root role on NAME's subname registry. After this nobody can
+# unregister a subname, change its resolver or subregistry, or upgrade the registry. THIS CANNOT BE UNDONE: the admin
+# roles go too, so the roles can never be granted again. Registering new names (ROLE_REGISTRAR) still works.
+cmd_emancipate() {
+  discover; parent_registry
+  warn "one-way: after this, no account can remove or change a subname of $NAME, including a malicious one"
+  step "revoke the dangerous root roles $DANGEROUS_ROLES on $NAME's subname registry from $SENDER (cannot be undone)" "$PREG" \
+    "$(cast calldata 'revokeRootRoles(uint256,address)' "$DANGEROUS_ROLES" "$SENDER")"
 }
 
 # Offline checks: no RPC is used. Spec examples first, then test/vectors.json, which holds values read on Sepolia.
@@ -746,6 +806,7 @@ case $CMD in
   check) cmd_check ;; parent) cmd_parent ;; agent) cmd_agent ;; records) cmd_records ;;
   delegate) cmd_delegate ;; consent) cmd_consent ;; verify) cmd_verify ;; prune) cmd_prune ;;
   service-grant) cmd_service_grant ;; service-revoke) cmd_service_revoke ;; service-status) cmd_service_status ;;
+  parent-records) cmd_parent_records ;; reserve) cmd_reserve ;; emancipation) cmd_emancipation ;; emancipate) cmd_emancipate ;;
   selftest) cmd_selftest ;;
   *) die "unknown command $CMD" ;;
 esac

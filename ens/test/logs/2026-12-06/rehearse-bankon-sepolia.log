@@ -1,0 +1,80 @@
+# fork of chain 11155111 at block 12279476 on http://127.0.0.1:8578
+
+## 1. bankon.eth is registered on ENSv2 and given a subname registry
+ok   bankon.eth is free on Sepolia
+     sent (202194 gas): step 1: deploy the UserRegistry for subnames of bankon.eth (salt UserRegistry/namehash/v0)
+     sent (51369 gas): step 1: mint 8000021 MockUSDC to 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (testnet mock, open mint)
+     sent (46354 gas): step 1: approve the ETHRegistrar for 8000021
+     sent (45438 gas): step 1: commit (registration step 1 of 2)
+     sent (232560 gas): step 1: register bankon.eth to 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 31536000s, subregistry 0xA1b073d
+     sent (80747 gas): step 1: UserRegistry.setParent(.eth registry, 'bankon')
+     sent (277902 gas): step 1: write 3 record(s) of bankon.eth itself on its resolver 0xd8b71bf47E5CFf148b6aD20bCA45838046b6bE31 (mul
+ok   the holder owns bankon.eth
+ok   bankon.eth resolves to the OVERLORD address
+
+## 2. the three subnames, with no expiry of their own
+     sent (495418 gas): step 1: deploy agenticplace.bankon.eth's PermissionedResolver with its records
+     sent (147745 gas): step 1: register 'agenticplace' in bankon.eth's UserRegistry: owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+     sent (808310 gas): step 1: deploy agent8004.bankon.eth's PermissionedResolver with its records
+     sent (147709 gas): step 1: register 'agent8004' in bankon.eth's UserRegistry: owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, r
+     sent (146846 gas): step 1: grantSetterRoles to the agent signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 for 2 key(s) (multical
+     sent (471424 gas): step 1: deploy inft.bankon.eth's PermissionedResolver with its records
+     sent (170288 gas): step 1: register 'inft' in bankon.eth's UserRegistry: owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, resolv
+ok   agenticplace.bankon.eth resolves
+ok   agent8004.bankon.eth resolves
+ok   inft.bankon.eth resolves to the iNFT's account
+ok   a subname has no expiry of its own
+
+## 3. labels kept back on chain, and a desk that can only register
+     sent (71464 gas): step 1: reserve 'www' under bankon.eth: no owner, no token, not registrable by a registrar
+     sent (71488 gas): step 1: reserve 'admin' under bankon.eth: no owner, no token, not registrable by a registrar
+     sent (71500 gas): step 1: reserve 'wallet' under bankon.eth: no owner, no token, not registrable by a registrar
+ok   www is reserved: no owner
+     sent (63085 gas): step 1: grant root roles 0x1 (register and prune subnames of bankon.eth) to the service account 0x000000000000
+     sent (256874 gas): step 1: deploy alice.bankon.eth's PermissionedResolver with its records
+     sent (149957 gas): step 1: register 'alice' in bankon.eth's UserRegistry: owner 0x00000000000000000000000000000000000c11e7, resol
+     sent (256898 gas): step 1: deploy mallory.bankon.eth's PermissionedResolver with its records
+     sent (149981 gas): step 1: register 'mallory' in bankon.eth's UserRegistry: owner 0x00000000000000000000000000000000000BadD1, res
+ok   the desk registered alice.bankon.eth to a client
+ok   the desk registered mallory.bankon.eth to another
+ok   the desk cannot register a reserved label
+ok   the desk cannot remove a name it sold
+ok   the desk cannot register a name that is taken
+
+## 4. a malicious subname owner cannot harm bankon.eth or another subname
+ok   it cannot register another subname of bankon.eth
+ok   it cannot take a reserved label
+ok   it cannot remove another subname
+ok   it cannot re-point another subname
+ok   it cannot give itself the register role
+ok   it cannot create names beneath its own (no such role is given)
+ok   it cannot re-point bankon.eth
+ok   it cannot replace bankon.eth's subname registry
+ok   it cannot write bankon.eth's records
+ok   it can re-point its own name, and only that
+ok   bankon.eth still resolves to the OVERLORD address
+ok   alice.bankon.eth still resolves to the client
+
+## 5. before the holder gives up its powers, it can still remove a subname
+ok   the registry reports it is not emancipated
+     sent (256862 gas): step 1: deploy temp.bankon.eth's PermissionedResolver with its records
+     sent (149945 gas): step 1: register 'temp' in bankon.eth's UserRegistry: owner 0x00000000000000000000000000000000000c11e7, resolv
+ok   the holder removes temp.bankon.eth (this is the power clients are exposed to)
+
+## 6. the holder gives up those powers: subnames now last as long as bankon.eth
+     sent (44050 gas): step 1: revoke the dangerous root roles 0x1000000000000000000000001110100010000000000000000000000001101000 on 
+ok   the registry reports it is emancipated
+ok   the holder can no longer remove a client's name
+ok   the holder can no longer re-point a client's name
+ok   the holder can no longer put a registry under a client's name
+ok   the holder cannot take the remove role back
+ok   and so it cannot remove a malicious name either: that is the trade
+     sent (256850 gas): step 1: deploy bob.bankon.eth's PermissionedResolver with its records
+     sent (149933 gas): step 1: register 'bob' in bankon.eth's UserRegistry: owner 0x00000000000000000000000000000000000c11e7, resolve
+ok   the desk still registers new names
+ok   reserved labels stay reserved
+ok   the client transfers its name
+ok   alice.bankon.eth belongs to the new owner
+ok   what remains: the holder of bankon.eth can still replace the whole registry at the .eth level
+
+rehearse-bankon-sepolia: 38 passed, 0 failed (local fork only; nothing was sent to a real network)

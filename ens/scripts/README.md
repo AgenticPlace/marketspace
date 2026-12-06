@@ -14,6 +14,10 @@ One script, [`agentens.sh`](agentens.sh), does everything this folder does on ch
 | `verify` | read every record back through the Universal Resolver and check the encodings and proofs |
 | `prune` | unregister a subname |
 | `service-grant`, `service-revoke`, `service-status` | let another account register and prune subnames of a name, take that back, or read it |
+| `parent-records` | write the parent name's own records (`PARENT_RECORDS`) to a resolver that already exists |
+| `reserve` | hold `LABELS` back on chain: reserved, no owner, not registrable by an account that only holds the register role |
+| `emancipation` | read-only: can anyone still remove or change the subnames of a name? |
+| `emancipate` | the sender gives up every root role that can remove or change a subname. One-way |
 | `selftest` | offline: encodings, hashes and predicted addresses against the specifications' examples |
 
 ## Inputs
@@ -35,3 +39,5 @@ ens/scripts/agentens.sh service-status --service <address>
 
 ## With the name desk
 The agent's [name desk](../NAME_DESK.md) sells subnames over x402 and then uses the `agent` command to register each paid name. For that, the desk's account needs the roles `service-grant` gives. `node --import tsx src/tools/names.ts fulfil <label>` (in `agent/`) prints the exact command.
+
+`SUBNAME_EXPIRY=max` registers a subname with no expiry of its own; `SERVICE_ROLES=0x1` grants a service account the register role only.

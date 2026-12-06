@@ -9,6 +9,7 @@
 | [`rehearse-mainnet-fork.sh`](rehearse-mainnet-fork.sh) | `bankon.eth` moved to ENSv2 and `agent-8004.bankon.eth` created, on a fork of mainnet. 26 checks | `anvil`, a mainnet RPC to fork |
 | [`rehearse-name-desk.sh`](rehearse-name-desk.sh) | the NameDesk contract for `bankon.eth` subnames on a fork of mainnet: deploy, approve, register, every refusal, both ways to stop it. 37 checks | `anvil`, `forge`, a mainnet RPC to fork |
 | [`rehearse-name-escrow.sh`](rehearse-name-escrow.sh) | the NameEscrow contract on a local chain: prices, pending, accept, reject with refund, refund after 7 days, who may decide, paying on another's behalf. 61 checks | `anvil`, `forge`; no RPC |
+| [`rehearse-bankon-sepolia.sh`](rehearse-bankon-sepolia.sh) | `bankon.eth` on a fork of Sepolia ENSv2: subnames with no expiry, reserved labels, a desk that can only register, what a malicious subname owner cannot do, and what the holder gives up for good (38 checks) |
 | [`rehearse-mint-pai.sh`](rehearse-mint-pai.sh) | mintPAI on a fork of Base Sepolia against the live CreditWell, swapPAI and Uniswap pool: pay in ETH, USDC and PAI, refund on rejection, payout on acceptance. 27 checks | `anvil`, `forge`, a Base Sepolia RPC to fork |
 | [`lib-fork.sh`](lib-fork.sh) | shared by the two rehearsals: starts the fork, impersonates the sender | |
 | [`logs/`](logs/README.md) | dated results | |
@@ -20,6 +21,7 @@ ens/test/rehearse-mainnet-fork.sh
 ens/test/rehearse-name-desk.sh
 ens/test/rehearse-name-escrow.sh
 ens/test/rehearse-mint-pai.sh
+ens/test/rehearse-bankon-sepolia.sh
 ```
 Run one rehearsal at a time; each starts its own `anvil`.
 

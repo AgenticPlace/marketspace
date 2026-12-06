@@ -1,0 +1,33 @@
+{
+  "label": "inft",
+  "owner": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "signer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "tokenRoleBitmap": "0x1000000000000000000000000000000001000000",
+  "$tokenRoleBitmap": "ROLE_SET_RESOLVER (1<<24) and ROLE_CAN_TRANSFER_ADMIN ((1<<28)<<128): the owner may re-point and transfer the name; it gets no role to create names beneath it, and no root role.",
+  "registrations": [],
+  "accounts": [],
+  "publishAccountChains": false,
+  "paymentPreference": [],
+  "delegate": {
+    "text": [],
+    "data": []
+  },
+  "endpoints": {
+    "web": "https://agenticplace.pythai.net/marketspace/registry.html"
+  },
+  "addresses": [
+    {
+      "coinType": 60,
+      "address": "0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459",
+      "$address": "the ERC-6551 account of iNFT_7857 #1 (Hedera testnet)"
+    },
+    {
+      "coinType": 2147483944,
+      "address": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953",
+      "$address": "iNFT_7857 on Hedera testnet (chain 296): coin type 0x80000000 | 296"
+    }
+  ],
+  "texts": {
+    "description": "iNFT_7857: the intelligent NFT each AgenticPlace agent is minted as (Hedera testnet)"
+  }
+}

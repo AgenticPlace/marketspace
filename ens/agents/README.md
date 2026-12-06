@@ -6,6 +6,7 @@ Every record value the script writes comes from a file here. Nothing is hard-cod
 |---|---|---|
 | [`agent-8004.json`](agent-8004.json), [`agent-8004.context.md`](agent-8004.context.md) | `agent-8004.agenticplace.eth` | Yes, Sepolia, since 2026-12-03 (11 records) |
 | [`agent-2.json`](agent-2.json), [`agent-2.context.md`](agent-2.context.md) | `agent-2.agenticplace.eth`, the spawn and prune demo | No: rehearsed on a fork only |
+| [`bankon-sepolia/`](bankon-sepolia/README.md) | `bankon.eth` on Sepolia with `agenticplace`, `agent8004` and `inft` beneath it | Yes, Sepolia, since 2026-12-06 |
 | [`mainnet/`](mainnet/) | `bankon.eth` and `agent-8004.bankon.eth` | No: see [`mainnet/README.md`](mainnet/README.md) |
 
 ## Fields

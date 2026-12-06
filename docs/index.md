@@ -68,6 +68,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [ENS plan](../ens/PLAN.md): the records and the flow on ENSv2 Sepolia.
 - [The name desk](../ens/NAME_DESK.md): subnames of agenticplace.eth sold over x402, with prices, routes, the page and the agent's path.
 - [ENS records files](../ens/agents/README.md): one file per name, and what each field means.
+- [bankon.eth on Sepolia](../ens/agents/bankon-sepolia/README.md): the testnet copy on ENSv2 with three subnames, and how subname holders and the parent are protected.
 - [bankon.eth records](../ens/agents/mainnet/README.md): the inputs of the mainnet path; nothing there is on chain.
 - [ENS configuration](../ens/config/README.md): the protocol addresses per network, field by field.
 - [NameEscrow, mintPAI and NameDesk](../ens/contracts/README.md): bankon.eth subnames paid with PAI, USDC or ETH, pending until accepted or rejected, then registered by a contract that can do nothing else; not deployed.
