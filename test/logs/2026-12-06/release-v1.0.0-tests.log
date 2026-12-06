@@ -28,3 +28,7 @@ Suite result: ok. 0 passed; 0 failed; 13 skipped; finished in 4.06ms (3.39ms CPU
 Ran 12 test suites in 102.59s (102.56s CPU time): 100 tests passed, 0 failed, 15 skipped (115 total tests)
 exit 0
 ## agent  07:49:35Z
+ℹ tests 154
+ℹ pass 151
+ℹ fail 0
+ℹ skipped 3
