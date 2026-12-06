@@ -171,6 +171,16 @@ Full design with source citations: [docs/project/ARCHITECTURE.md](docs/project/A
   - Base USDC is credit until it is bridged.
   - Below an HBAR floor, hbarPAI is swapped for just enough HBAR to reach a target.
   - **Which pool:** the agent's own treasury swaps run on **SaucerSwap V2 on Hedera** (the hbarPAI/WHBAR pool, roadmap 2.6), because the agent's money lives on Hedera. The **Uniswap v4 pool** with the agent-holder fee hook is a market *for* agents on the hook chain: swappers who hold an iNFT or THOT, and the agents' own ERC-6551 accounts, pay the lower fee. The agent does not route its treasury through it.
+- **The fee rule (stated by the operator, 2026-12-06):** our fee is the golden ratio, 1.618033988749894848…, written one decimal place to the right of the fee we sit on.
+  - **On gas:** the bridge toll and swapPAI charge the gas fee × 0.161803398874989485 on top of the gas fee. This is in the contracts ([troll.sol](bridge/drawbridge/src/troll.sol), [swap_pai.sol](bridge/drawbridge/src/swap_pai.sol)).
+  - **On a swap:** where Uniswap charges 0.003, the whole rate is 0.0031618033988749894…: Uniswap's 0.003 and our 0.0001618… beside it. **Not in any contract yet.** The live v4 hook charges 0.1618% and 0.0618% of the swap, to the pool, which is a different rule.
+  - **Accuracy:** the digits run as far as the unit holds, and are cut, never rounded up. 18 places is the default.
+
+    | Unit | Decimal places | 0.003 with our fee |
+    |---|---|---|
+    | ETH, PAI and most tokens | 18 | 0.003161803398874989 |
+    | HBAR (tinybar) and bitcoin (satoshi) | 8 | 0.00316180 |
+    | USDC and hbarPAI | 6 | 0.003161 |
 - **Books:** the ledger is the agent's profit and loss, readable by anyone. `/markets/` totals HBAR and Base USDC separately and counts `bridge` lines apart.
 
   **Check the books yourself:** `cd agent && npx tsx src/tools/books.ts` rebuilds the account statement from the Hedera mirror node, checks every ledger line against its transaction and prints the profit and loss, with payments from the builder's own accounts left out. What the agent has and has not earned so far is on the [Most Profitable Agent page](docs/project/TRACK_HEDERA_PROFITABLE.md).

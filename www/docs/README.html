@@ -180,6 +180,21 @@ npm test               # 136 tests</code></pre>
 <li><strong>Which pool:</strong> the agent's own treasury swaps run on <strong>SaucerSwap V2 on Hedera</strong> (the hbarPAI/WHBAR pool, roadmap 2.6), because the agent's money lives on Hedera. The <strong>Uniswap v4 pool</strong> with the agent-holder fee hook is a market <em>for</em> agents on the hook chain: swappers who hold an iNFT or THOT, and the agents' own ERC-6551 accounts, pay the lower fee. The agent does not route its treasury through it.
 </li></ul>
 </li>
+<li><strong>The fee rule (stated by the operator, 2026-12-06):</strong> our fee is the golden ratio, 1.618033988749894848…, written one decimal place to the right of the fee we sit on.
+<ul>
+<li><strong>On gas:</strong> the bridge toll and swapPAI charge the gas fee × 0.161803398874989485 on top of the gas fee. This is in the contracts (<a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/troll.sol" rel="noopener" target="_blank">troll.sol</a>, <a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/swap_pai.sol" rel="noopener" target="_blank">swap_pai.sol</a>).
+</li>
+<li><strong>On a swap:</strong> where Uniswap charges 0.003, the whole rate is 0.0031618033988749894…: Uniswap's 0.003 and our 0.0001618… beside it. <strong>Not in any contract yet.</strong> The live v4 hook charges 0.1618% and 0.0618% of the swap, to the pool, which is a different rule.
+</li>
+<li><strong>Accuracy:</strong> the digits run as far as the unit holds, and are cut, never rounded up. 18 places is the default.
+</li></ul>
+</li></ul>
+<div class="table"><table><thead><tr><th>Unit</th><th>Decimal places</th><th>0.003 with our fee</th></tr></thead><tbody>
+<tr><td>ETH, PAI and most tokens</td><td>18</td><td>0.003161803398874989</td></tr>
+<tr><td>HBAR (tinybar) and bitcoin (satoshi)</td><td>8</td><td>0.00316180</td></tr>
+<tr><td>USDC and hbarPAI</td><td>6</td><td>0.003161</td></tr>
+</tbody></table></div>
+<ul>
 <li><strong>Books:</strong> the ledger is the agent's profit and loss, readable by anyone. <code>/markets/</code> totals HBAR and Base USDC separately and counts <code>bridge</code> lines apart. <strong>Check the books yourself:</strong> <code>cd agent &amp;&amp; npx tsx src/tools/books.ts</code> rebuilds the account statement from the Hedera mirror node, checks every ledger line against its transaction and prints the profit and loss, with payments from the builder's own accounts left out. What the agent has and has not earned so far is on the <a href="docs/project/TRACK_HEDERA_PROFITABLE.html">Most Profitable Agent page</a>. <strong>The agent's public ledger.</strong> Each line is a message the agent writes to a Hedera Consensus Service topic. Only the agent's key can write to it, and no one can edit or delete it, the agent included. <a href="https://hashscan.io/testnet/topic/0.0.11711903" rel="noopener" target="_blank">Read the ledger on HashScan</a> (topic 0.0.11711903). The lines so far, with more to come once the agent is hosted (roadmap 2.1):
 </li></ul>
 <div class="table"><table><thead><tr><th>Line</th><th>Written (UTC)</th><th>Kind</th><th>Result for the agent</th><th>What happened</th><th>Transaction</th></tr></thead><tbody>
