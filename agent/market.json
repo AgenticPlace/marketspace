@@ -149,6 +149,20 @@
       "inft",
       "agent-8004",
       "agent-2"
-    ]
+    ],
+    "free": {
+      "enabled": false,
+      "parent": "bankon.eth",
+      "chainId": 11155111,
+      "resolver": "",
+      "minLength": 10,
+      "reserved": [
+        "administrator",
+        "bankonwallet",
+        "agenticplace",
+        "officialbankon"
+      ],
+      "$note": "Free names are kept by the desk and resolved through CCIP-Read by the FreeNames resolver contract. Not deployed: resolver is empty."
+    }
   }
 }

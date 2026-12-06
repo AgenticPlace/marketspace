@@ -36,6 +36,7 @@ import { registrationFile } from "./registration.js";
 import { uds } from "./uds.js";
 import { loginFromEnv } from "./login-wire.js";
 import { cors } from "hono/cors";
+import { FreeBook, freeNamesApp, hederaMirror, type FreeConfig } from "./free-names.js";
 import { createResolver, EnsInputError, ensNetwork } from "./ens-resolve.js";
 import { encodeFunctionData, formatUnits, getAddress, isAddress, namehash, parseAbi } from "viem";
 import { checkLabel, escrowPrice, NameRefused, offerFor, OrderBook, suggest, tierFor, vet, type NameOffer, type NamesConfig } from "./names.js";
@@ -329,6 +330,18 @@ const escrowQuote = async (label: string, owner: string | undefined, e: NonNulla
 const refusal = (c: any, e: unknown) => e instanceof NameRefused
     ? c.json({ error: e.message, code: e.code }, e.code === "taken" ? 409 : e.code === "disabled" || e.code === "parent" ? 404 : 400)
     : c.json({ error: `the name registry could not be read, so nothing is sold right now: ${(e as Error).message}` }, 503);
+// The free tier: names of 10 or more letters and digits, kept by this desk and resolved through CCIP-Read. Off until
+// market.json names.free is enabled, names its FreeNames resolver, and FREE_NAMES_KEY_FILE holds the signer's key.
+const free = (names as any)?.free as FreeConfig | undefined;
+if (free?.enabled && free.resolver && process.env.FREE_NAMES_KEY_FILE) {
+    const tokenFile = process.env.FREE_NAMES_ADMIN_TOKEN_FILE;
+    app.route("/", freeNamesApp({
+        cfg: free, book: new FreeBook(process.env.FREE_NAMES_BOOK ?? join(HERE, "..", "state", "free-names.json")),
+        signerKey: readFileSync(process.env.FREE_NAMES_KEY_FILE, "utf8").trim() as `0x${string}`,
+        hederaAddress: hederaMirror(process.env.HEDERA_MIRROR ?? "https://testnet.mirrornode.hedera.com"),
+        adminToken: tokenFile ? readFileSync(tokenFile, "utf8").trim() : undefined,
+    }));
+}
 if (names?.enabled) {
     app.use("/names/*", cors({ origin: "*", allowHeaders: ["payment-signature", "content-type"], exposeHeaders: ["payment-required", "payment-response"] }));
     app.use("/names", cors({ origin: "*" }));

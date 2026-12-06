@@ -52,6 +52,9 @@ Rehearsed on a fork of Base Sepolia on 2026-12-06 against the live CreditWell, s
 - **Not the Uniswap v4 hook.** The swap is Uniswap v3 through `swapPAI`. The project's v4 hook is not deployed and is not on this path.
 - **Not x402.** x402 settles a payment at once, so it cannot hold one pending; names sold over x402 are the `agenticplace.eth` ones.
 
+## FreeNames: the resolver for the free tier
+[`src/free_names.sol`](src/free_names.sol) is set as the parent name's resolver. A lookup for the parent itself is passed to the resolver that held its records. A lookup for an unregistered subname of 10 or more characters (a-z, 0-9) is sent to the gateway through CCIP-Read (ERC-3668), and the answer is accepted only with the signer's signature over the resolver's address, the chain id, an expiry, the request and the result. Everything else is refused on chain. The owner can change the signer and the gateway addresses, in two steps for ownership. See [`../NAME_DESK.md`](../NAME_DESK.md#free-and-paid-two-tiers-with-different-promises).
+
 ## NameDesk
 
 [`src/name_desk.sol`](src/name_desk.sol) registers subnames of **one** wrapped ENS name and can do nothing else. It is how the agent's [name desk](../NAME_DESK.md) offers `yourname.bankon.eth` while `bankon.eth` is an ENSv1 name in the NameWrapper.

@@ -1,0 +1,67 @@
+# fork of chain 11155111 at block 12279584 on http://127.0.0.1:8579
+
+## 1. the FreeNames resolver becomes bankon.eth's resolver
+ok   FreeNames deployed on the fork
+ok   bankon.eth's holder sets it as the name's resolver
+ok   bankon.eth itself still resolves on chain, to the OVERLORD address
+ok   a registered name still resolves on chain
+
+## 2. the free tier: 10 or more letters and digits
+ok   a free name is claimed
+ok   it resolves through the gateway
+ok   9 characters are refused
+ok   a hyphen is refused
+ok   a taken free name is refused
+ok   a name registered on chain is refused
+ok   a label on the gateway's reserved list is refused
+ok   the contract itself serves a 10-character name
+ok   the contract refuses 9 characters, whatever the gateway says
+ok   the contract refuses a name beneath a subname
+ok   the contract refuses another parent
+ok   a short name that is not registered does not resolve
+ok   a free name nobody claimed has no address
+
+## 3. a free name served from Hedera testnet
+ok   a second free name is claimed
+ok   the desk ties it to Hedera account 0.0.11711769
+ok   it resolves to the address Hedera reports for that account
+
+## 4. the desk keeps the power to edit and remove free names
+ok   an edit without the desk's token is refused
+ok   a removal without the desk's token is refused
+ok   the desk edits the name
+ok   it resolves to the new address
+ok   the desk removes the name
+ok   it no longer resolves to anyone
+
+## 5. an answer signed by another key is refused on chain
+ok   a free name for this check
+ok   the resolver rejects the answer
+ok   with the right key it resolves again
+
+## 6. paying once moves a name on chain, out of the gateway's reach
+ok   a free name that will be paid for
+ok   free: resolves to what the gateway holds
+     sent (257162 gas): step 1: deploy upgrademe001.bankon.eth's PermissionedResolver with its records
+     sent (172680 gas): step 1: register 'upgrademe001' in bankon.eth's UserRegistry: owner 0x00000000000000000000000000000000000c11e7
+ok   paid: registered on chain to the buyer
+ok   paid: resolves from the chain now
+ok   the desk edits its old free record
+ok   the edit changes nothing: the chain answers
+ok   the desk removes its old free record
+ok   the removal changes nothing either
+     sent (257054 gas): step 1: deploy abc.bankon.eth's PermissionedResolver with its records
+     sent (149933 gas): step 1: register 'abc' in bankon.eth's UserRegistry: owner 0x00000000000000000000000000000000000c11e7, resolve
+ok   a short paid name resolves from the chain
+
+## 7. the holder gives up its powers: a paid name's owner can no longer be overridden
+     sent (44050 gas): step 1: revoke the dangerous root roles 0x1000000000000000000000001110100010000000000000000000000001101000 on 
+ok   the registry reports it is emancipated
+ok   the holder cannot remove a paid name
+ok   the holder cannot re-point a paid name
+ok   the holder can still change the free tier's signer
+ok   which stops free names resolving
+ok   and leaves paid names as they were
+ok   bankon.eth still resolves to the OVERLORD address
+
+rehearse-free-names: 45 passed, 0 failed (local fork only; nothing was sent to a real network)

@@ -33,6 +33,23 @@ Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; w
 - **Pay with PAI, USDC or ETH.** PAI goes straight to the escrow. USDC and ETH go through the [mintPAI contract](contracts/README.md), which turns them into PAI first (USDC at the CreditWell 1:1, ETH through Uniswap) and pays the escrow for the buyer. The quote lists each way to pay as ready-to-send transactions, with a live Uniswap quote for ETH plus 3%; what the swap gives over the price returns as PAI. HBAR is not built for these names.
 - These names are **not** paid over x402: x402 settles at once and cannot hold a payment pending, so the claim route refuses them and the quote gives the two escrow transactions instead.
 
+## Free and paid: two tiers with different promises
+| | Free | Paid |
+|---|---|---|
+| Label | 10 or more characters, a-z and 0-9 only | any length the price table covers |
+| Price | none | once: 100, 50, 20 or 1 PAI by length |
+| Where it lives | in the desk's gateway, not on chain | a token in bankon.eth's ENSv2 registry, with its own resolver |
+| How it resolves | CCIP-Read: bankon.eth's resolver sends the lookup to the gateway and checks its signature | on chain |
+| Who can edit or remove it | the desk | only its owner, once the parent holder has given up its powers ([`agents/bankon-sepolia/README.md`](agents/bankon-sepolia/README.md)) |
+| Can be transferred | no | yes |
+
+- **The contract keeps the free tier in its place.** [`FreeNames`](contracts/src/free_names.sol) refuses, on chain, any label shorter than 10 characters, any character outside a-z and 0-9, and any name beneath a subname. The gateway, or someone holding its key, cannot give away a short name.
+- **A paid name is out of the gateway's reach.** A registered name has its own resolver, and the Universal Resolver uses the deepest one it finds, so the gateway is never asked. Paying for a name that was free moves it on chain; the old free record no longer matters.
+- **Any chain as a source.** A free name can be tied to a Hedera account id; the gateway answers with the address Hedera reports for that account at the time of the lookup.
+- **Free routes:** `GET /names/free`, `GET /names/free/<label>`, `POST /names/free/claim` (`{label, owner}`); `PUT` and `DELETE /names/free/<label>` with the desk's token; `GET /ccip/{sender}/{data}.json` for resolvers.
+- **Status: rehearsed on a fork of Sepolia (45 checks, [`test/rehearse-free-names.sh`](test/rehearse-free-names.sh)), not deployed.** Off in `agent/market.json` (`names.free`). Going live needs the contract deployed, the gateway hosted at a public address, a signing key for it, and bankon.eth's resolver set to the contract.
+- **What a free name depends on:** the gateway being up and its key being safe. Whoever holds the key can answer anything for any free name. If the gateway is down, free names do not resolve; paid names and bankon.eth itself are unaffected.
+
 ## ENS names in the application
 The agent resolves ENS names, following the ENS documentation (docs.ens.domains: address lookup, primary names, name processing): input is normalised before use, resolution goes through the Universal Resolver by way of viem, so wildcard and offchain names work, and a reverse lookup is reported only when the name points back to the address.
 
