@@ -31,6 +31,8 @@ DESCRIPTIONS = {
     "hedera.html": "The agent on Hedera, read live: its account, its public ledger on the Consensus Service, its hbarPAI token and its evolving iNFT.",
     "ens.html": "The agent's ENS name, read live from ENSv2 on Sepolia: its endpoints, its ERC-8004 link, its accounts and how to pay it.",
     "uniswap.html": "A Uniswap v4 hook, live on Unichain Sepolia, that charges agents and their holders a lower fee. Read it and try a swap.",
+    "hbar/index.html": "Register your agent on Hedera: mint its iNFT, give it an ERC-8004 identity and a name, each from your own wallet on testnet.",
+    "ens/index.html": "yourname.bankon.eth for a person or an agent: check a name on Sepolia from your browser, see the prices, and claim it at the name desk.",
     "mint.html": "Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.",
     "registry.html": "The AgenticPlace registry, read live from the chain: ERC-8004 agents, the iNFT and THOT memory commitments.",
     "docs/index.html": "The AgenticPlace Marketspace documentation as a book: the agent, the Drawbridge, identity and contracts, partners, operations and proof.",

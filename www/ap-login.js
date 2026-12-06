@@ -43,9 +43,15 @@
   function api(path, init) {
     return fetch(BASE + path, init).catch(function () {
       // the browser gives no reason: the server is down, or it does not allow this page to call it
-      throw new Error('the sign-in server (' + BASE.replace(/^https?:\/\//, '') + ') did not answer this page. Signing in is optional; a wallet can still connect on the page');
+      var e = new Error('the sign-in server (' + BASE.replace(/^https?:\/\//, '') + ') did not answer this page. Signing in is optional; a wallet can still connect on the page');
+      e.noServer = true; throw e;
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('login333 answered ' + r.status)); return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok) return j;
+        var e = new Error(j.error || ('the sign-in server answered ' + r.status));
+        if (!j.error) e.noServer = true;   // no JSON error: this host has no sign-in server (a plain 404 page)
+        throw e;
+      });
     });
   }
   function save(s) { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ } }
@@ -75,11 +81,18 @@
       return p.request({ method: 'eth_chainId' }).catch(function () { return '0x1'; }).then(function (hex) {
         var id = parseInt(hex, 16);
         // the message names the wallet's chain when login333 knows it; Ethereum otherwise (EOA signatures are chain-free)
-        return api('/health').then(function (h) {
+        return api('/health').catch(function (e) {
+          // No sign-in server on this host: connect with the address alone. Nothing is signed, no session is made,
+          // and no rung is given, so every gated control stays closed.
+          if (e && e.noServer) return null;
+          throw e;
+        }).then(function (h) {
+          if (!h) return { offline: true, address: address, chain: 'eip155:' + id };
           var known = h.chains.filter(function (c) { return c.module === 'evm'; }).map(function (c) { return Number(c.id.split(':')[1]); });
           return api('/challenge?chain=' + (known.indexOf(id) >= 0 ? id : 1) + '&address=' + address);
         });
       }).then(function (ch) {
+        if (ch.offline) return { address: ch.address, chain: ch.chain, token: null, unverified: true };
         status('sign the message in ' + via + ' (free, nothing is sent)');
         // sign with the address exactly as the wallet gave it: some wallets compare it letter for letter
         return p.request({ method: 'personal_sign', params: [hexUtf8(ch.message), address] }).then(function (sig) {
@@ -101,7 +114,7 @@
   function finish(v, via, p) {
     provider = p || null; if (p) attach(p);
     var rec = v.recognition || {};
-    current = { address: v.address, chain: v.chain, evm: v.evm || null, token: v.token, exp: v.exp, via: via, rung: rec.rung || null, recognized: rec.recognized || [], errors: rec.errors || [] };
+    current = { address: v.address, chain: v.chain, evm: v.evm || null, token: v.token, exp: v.exp, via: via, unverified: !!v.unverified, rung: rec.rung || null, recognized: rec.recognized || [], errors: rec.errors || [] };
     save(current); manual = null; status(''); emit();
     return current;
   }
@@ -110,7 +123,7 @@
   function manualOpen() {
     manual = { step: 'pick', chains: [], chain: '', address: '' }; status('');
     api('/chains').then(function (c) { manual.chains = c; manual.chain = (c.find(function (x) { return x.id === 'eip155:1'; }) || c[0] || {}).id; render(); })
-      .catch(function (e) { status('login333: ' + e.message, true); });
+      .catch(function (e) { status('sign-in: ' + e.message, true); });
   }
   function manualChallenge() {
     var a = ui.querySelector('#apl-addr'), c = ui.querySelector('#apl-chain');
@@ -213,11 +226,11 @@
     if (open) {
       if (current) {
         var rec = (current.recognized || []);
-        panel = el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'connected')),
+        panel = el('div', { class: 'p' }, el('div', { class: 'h' }, 'Marketspace sign-in', el('span', {}, 'connected')),
           el('div', {}, el('b', {}, short(current.address)), current.rung ? el('span', { class: 'r' }, current.rung.label) : null),
           current.chain ? el('div', { class: 'm' }, current.chain + (current.evm ? ' · EVM ' + short(current.evm) : '') + ' · ' + (current.via || '')) : null,
-          el('div', { class: 'm' }, current.rung && current.rung.by ? current.rung.by : 'signed in'),
-          rec.length ? el('ul', {}, rec.map(function (h) { return el('li', {}, h.label, el('span', { class: 'm' }, ' · ' + h.detail)); })) : el('div', { class: 'm' }, 'No holdings recognised: a signed wallet is a member.'),
+          el('div', { class: 'm' }, current.unverified ? 'Connected with the address only: nothing was signed, so no rung is given.' : current.rung && current.rung.by ? current.rung.by : 'signed in'),
+          rec.length ? el('ul', {}, rec.map(function (h) { return el('li', {}, h.label, el('span', { class: 'm' }, ' · ' + h.detail)); })) : current.unverified ? null : el('div', { class: 'm' }, 'No holdings recognised: a signed wallet is a member.'),
           (current.errors || []).length ? el('div', { class: 'm' }, 'Unchecked (RPC did not answer): ' + current.errors.map(function (e) { return e.id; }).join(', ')) : null,
           provider ? null : el('div', { class: 'm' }, 'Restored session: reconnect a wallet to sign transactions.'),
           el('button', { on: { click: signOut } }, 'Sign out'));
@@ -227,7 +240,7 @@
           return el('button', { on: { click: function () { signIn(w.provider, w.info.name).catch(function () {}); } } }, icon, w.info.name);
         });
         var hasWC = /^[0-9a-f]{32}$/i.test(meta('walletconnect-project-id'));
-        panel = manual ? el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'any wallet or tool')), manualPanel()) : el('div', { class: 'p' }, el('div', { class: 'h' }, 'login333', el('span', {}, 'connect a wallet')),
+        panel = manual ? el('div', { class: 'p' }, el('div', { class: 'h' }, 'Marketspace sign-in', el('span', {}, 'any wallet or tool')), manualPanel()) : el('div', { class: 'p' }, el('div', { class: 'h' }, 'Marketspace sign-in', el('span', {}, 'connect a wallet')),
           el('div', { class: 'm' }, 'Sign a free message to prove the wallet is yours. AgenticPlace then reads what it holds, live, and shows your rung.'),
           list.length ? list : el('div', { class: 'm' }, 'No browser wallet found in this browser.'),
           list.length ? null : openInWallet(),

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yourname.bankon.eth: a name for you or your agent</title>
+<link rel="stylesheet" href="../ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="yourname.bankon.eth for a person or an agent: check a name on Sepolia from your browser, see the prices, and claim it at the name desk.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/ens/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="yourname.bankon.eth: a name for you or your agent">
+<meta property="og:description" content="yourname.bankon.eth for a person or an agent: check a name on Sepolia from your browser, see the prices, and claim it at the name desk.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/ens/">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="yourname.bankon.eth: a name for you or your agent">
+<meta name="twitter:description" content="yourname.bankon.eth for a person or an agent: check a name on Sepolia from your browser, see the prices, and claim it at the name desk.">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Ens","item":"https://agenticplace.pythai.net/marketspace/ens/"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="../ap-shell.js" data-root="../" data-page="names"></script>
+<header class="top">
+  <div class="wrap">
+    <h1>yourname.bankon.eth</h1>
+    <p class="sub">A name for a person or an agent, under bankon.eth. It points at your address and carries your records. An agent you minted in the Marketspace can carry it as its public name.</p>
+  </div>
+</header>
+<main class="wrap jd">
+  <h2>Is the name free?</h2>
+  <div class="jd-row"><input id="bn-label" type="text" placeholder="yourname" aria-label="The name you want" autocomplete="off" spellcheck="false"><button type="button" id="bn-check">Check on Sepolia</button></div>
+  <p id="bn-out" class="jd-msg" role="status"></p>
+  <p id="bn-next"></p>
+  <h2>What a name costs</h2>
+  <table class="jd-kv">
+    <tr><td>10 or more letters and digits</td><td>free, kept by the desk</td></tr>
+    <tr><td>6 to 9 characters</td><td>1 PAI, once, yours on chain</td></tr>
+    <tr><td>5 characters</td><td>20 PAI</td></tr>
+    <tr><td>4 characters</td><td>50 PAI</td></tr>
+    <tr><td>1 to 3 characters</td><td>100 PAI</td></tr>
+  </table>
+  <p class="muted">1 PAI is 1 USDC. On the test network both are test money.</p>
+  <h2>From an agent to its name</h2>
+  <ol>
+    <li><a href="../hbar/index.html">Register your agent on Hedera</a>: mint its iNFT and its ERC-8004 identity.</li>
+    <li>Choose a name here and claim it at the <a href="../names.html">name desk</a>, for the address that holds the agent.</li>
+    <li>The name's records then say what the agent does, where to reach it, and which registry entry it is. <a href="../ens.html">See agent-8004's name, read live</a>.</li>
+  </ol>
+  <p class="jd-note">State on 2026-12-06: the check above reads Sepolia from your browser and works now. Claiming a name goes through the name desk, which runs with the agent and is not hosted publicly yet. Names are on Sepolia under a test copy of bankon.eth; mainnet bankon.eth names need the owner's signature and are not offered yet.</p>
+</main>
+<script src="../ap-login.js"></script>
+<script type="module" src="bankon.js"></script>
+</body>
+</html>
