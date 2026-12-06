@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>yourname.bankon.eth: a name for you or your agent</title>
-<link rel="stylesheet" href="../ap.css?v=c799f1113c">
+<link rel="stylesheet" href="../ap.css?v=af2433a4b0">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="yourname.bankon.eth for a person or an agent: check a name on Sepolia from your browser, see the prices, and claim it at the name desk.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/ens/">
@@ -45,7 +45,8 @@
 </header>
 <main class="wrap jd">
   <h2>Is the name free?</h2>
-  <div class="jd-row"><input id="bn-label" type="text" placeholder="yourname" aria-label="The name you want" autocomplete="off" spellcheck="false"><button type="button" id="bn-check">Check on Sepolia</button></div>
+  <div class="jd-row"><input id="bn-label" type="search" placeholder="yourname, or any name.eth" aria-label="The name you want, or any .eth name or 0x address to look up" autocomplete="off" spellcheck="false"><button type="button" id="bn-check">Check</button></div>
+  <p class="jd-note">Type a word to check <code>word.bankon.eth</code> on Sepolia. Type a whole name such as <code>nick.eth</code>, or a 0x address, to look it up on Ethereum and Sepolia.</p>
   <p id="bn-out" class="jd-msg" role="status"></p>
   <p id="bn-next"></p>
   <h2>What a name costs</h2>
@@ -71,6 +72,6 @@
   <p class="jd-note">State on 2026-12-06: the check above reads Sepolia from your browser and works now. The name desk is hosted at agents.agenticplace.pythai.net and gives prices and payment steps. A request for <code>yourname.bankon.eth</code> is paid in test PAI into an escrow contract on Base Sepolia, and waits for bankon.eth's wallet to accept or reject it. An accepted name is not registered on Ethereum yet: that step needs the owner's signature.</p>
 </main>
 <script src="../ap-login.js?v=fb231975f9"></script>
-<script type="module" src="bankon.js?v=a859c6ab1f"></script>
+<script type="module" src="bankon.js?v=a8fd21fe54"></script>
 </body>
 </html>

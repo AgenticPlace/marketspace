@@ -56,4 +56,5 @@ async function lookUp() {
 for (const p of PICKS) { const b = el('button', p); b.type = 'button'; b.onclick = () => { $('en-name').value = p; lookUp(); }; $('en-picks').append(b); }
 $('en-go').addEventListener('click', lookUp);
 $('en-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookUp(); });
+{ const q = new URLSearchParams(location.search).get('name'); if (q) $('en-name').value = q; } // ens.html?name=nick.eth opens on that name
 lookUp();

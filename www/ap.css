@@ -497,3 +497,5 @@ input.switch:checked::after{transform:translateX(18px);background:var(--acc-ink)
 .jd-why span{color:var(--mute);font-size:.93rem}
 .jd-start{font:inherit;font-size:1.05rem;font-weight:700;padding:.75rem 1.3rem;border-radius:var(--r-m);border:0;background:var(--acc);color:var(--acc-ink);cursor:pointer}
 .jd-start[disabled]{opacity:.55;cursor:progress}
+
+.hold{margin-top:.5rem}.hold summary{cursor:pointer}.hold ul{margin:.35rem 0;padding-left:1.1rem}.hold li{margin:.15rem 0;overflow-wrap:anywhere}

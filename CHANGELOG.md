@@ -26,6 +26,8 @@ Every address and transaction is in [`testnet/proof.json`](testnet/proof.json) a
 - Resolve any ENS name on Sepolia in the browser; check and request `yourname.bankon.eth`.
 - Ask the v4 hook what fee an address pays, mint a pass, swap.
 - Diagnostics and the OVERLORD page read every contract, lane and limit live.
+- The bridge card, from Hedera, lists what the connected wallet really holds there (its account, HBAR and every token, from the mirror node), says which token crosses, and says so plainly when the address has no Hedera account.
+- The name chooser also looks up any whole `.eth` name on Ethereum and Sepolia, and a 0x address for its primary name.
 - [Contracts](www/contracts.html): all 35 live testnet contracts in one place, each with its explorer link and the page that uses it.
 
 ### Not in this release

@@ -168,6 +168,50 @@ async function readChain() {
   } else { S.usdcBal = 0n; S.allowance = 0n; }
   // hbarPAI: hbarPAI.balanceAsPAI gives the HTS balance in 18-decimal PAI units (hbar_pai.sol:135)
   S.paiBal = !S.paiAddr ? 0n : await pub.readContract({ address: S.paiAddr, abi: ABI, functionName: SRC.key === 'hedera' ? 'balanceAsPAI' : 'balanceOf', args: [S.me] }).catch(() => 0n);
+  if (SRC.key === 'hedera') await readHoldings();
+}
+// What the connected address really holds on Hedera, from the mirror node: its account, its HBAR and every token.
+// The contract read above stays the source for the amount that can cross; when it gives nothing and the mirror node
+// shows hbarPAI, the mirror's figure is used (6 decimals on Hedera, 18 in PAI units).
+const tokenMeta = {};
+async function readHoldings() {
+  const me = S.me, hold = { me, account: null, hbar: 0n, tokens: [], more: 0, err: '' };
+  try {
+    const r = await fetch(`${CFG.mirror}/accounts/${me}?transactions=false`);
+    if (r.status === 404) hold.err = 'none';
+    else if (!r.ok) hold.err = `the mirror node answered ${r.status}`;
+    else {
+      const a = await r.json();
+      hold.account = a.account; hold.hbar = BigInt(a.balance?.balance ?? 0); hold.slots = a.max_automatic_token_associations;
+      const paiId = S.hpaiToken ? `0.0.${BigInt(S.hpaiToken)}` : null;
+      const held = (a.balance?.tokens || []).filter((t) => t.balance > 0 || t.token_id === paiId);
+      held.sort((x, y) => (y.token_id === paiId) - (x.token_id === paiId));
+      hold.more = Math.max(0, held.length - 12);
+      for (const t of held.slice(0, 12)) {
+        const m = tokenMeta[t.token_id] || (tokenMeta[t.token_id] = await fetch(`${CFG.mirror}/tokens/${t.token_id}`).then((x) => (x.ok ? x.json() : null)).then((j) => (j ? { symbol: j.symbol, decimals: Number(j.decimals), nft: j.type === 'NON_FUNGIBLE_UNIQUE' } : { symbol: t.token_id, decimals: 0, nft: false })).catch(() => ({ symbol: t.token_id, decimals: 0, nft: false })));
+        hold.tokens.push({ id: t.token_id, bal: BigInt(t.balance), ...m, crosses: t.token_id === paiId });
+      }
+      hold.paiKnown = !!paiId; hold.paiAssociated = (a.balance?.tokens || []).some((t) => t.token_id === paiId);
+      const p = hold.tokens.find((t) => t.crosses);
+      if (p && p.bal > 0n && S.paiBal === 0n) S.paiBal = p.bal * 10n ** BigInt(18 - p.decimals);
+    }
+  } catch (e) { hold.err = 'the mirror node could not be reached'; }
+  if (S.me === me) S.hold = hold;
+}
+function holdingsRow() {
+  const h = S.hold;
+  if (SRC.key !== 'hedera' || !S.me || !h || h.me !== S.me) return null;
+  if (h.err === 'none') return el('div', { class: 'small bad', role: 'status' }, `Hedera has no account for ${short(S.me)} yet. This wallet address has never received HBAR on Hedera testnet, so it holds nothing here. If your tokens are in a Hedera account made with another key (for example an ED25519 account in HashPack), connect that account's own EVM wallet: a different key is a different address.`);
+  if (h.err) return el('div', { class: 'small muted', role: 'status' }, `Your holdings could not be listed: ${h.err}.`);
+  const fmt = (t) => (t.nft ? `${t.bal} NFT` : formatUnits(t.bal, t.decimals));
+  return el('details', { class: 'small hold', open: true },
+    el('summary', {}, `Your wallet on Hedera: account ${h.account}`),
+    el('ul', {},
+      el('li', {}, `${formatUnits(h.hbar, 8)} HBAR `, el('span', { class: 'muted' }, '(pays the toll and gas; does not cross)')),
+      h.tokens.map((t) => el('li', {}, `${fmt(t)} ${t.symbol} `, el('span', { class: 'muted' }, `${t.id}${t.crosses ? ' · crosses to Base as basePAI, 1 for 1' : ' · does not cross: swap it for hbarPAI on SaucerSwap first'}`))),
+      h.more ? el('li', { class: 'muted' }, `and ${h.more} more tokens`) : null),
+    h.paiKnown && !h.paiAssociated ? el('div', { class: 'muted' }, h.slots === -1 || h.slots > 0 ? 'This account has not held hbarPAI yet. It can receive it: it takes new tokens automatically.' : 'This account is not associated with hbarPAI, so it holds none and cannot receive any until you associate the token in your wallet.') : null,
+    el('div', { class: 'muted' }, 'Only hbarPAI crosses this bridge. Paying with HBAR or another token in one step is not built on the Hedera side.'));
 }
 
 // ---------------------------------------------------------------- drawbridge DOWN / UP (FINDINGS.md 29)
@@ -943,7 +987,8 @@ function drawSwap() {
       el('div', { class: 'row' }, el('input', { id: 'xamt', class: 'amt', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', 'aria-label': 'Amount to send', pattern: '[0-9]*[.]?[0-9]*', on: { beforeinput: (e) => { if (e.data && e.data.length === 1 && /[^0-9.,]/.test(e.data)) e.preventDefault(); }, input: (e) => { numbersOnly(e.target); clearMsg(); drawSwapFoot(); requote(); } } }),
         el('span', { class: 'asset' }, el('b', {}, tk(hed ? 'hbarPAI' : 'USDC')),
           el('select', { class: 'chain', 'aria-label': 'Send from', on: { change: (e) => switchSource(e.target.value) } }, Object.values(SOURCES).map((x) => el('option', { value: x.key, selected: x.key === SRC.key }, x.name))))),
-      el('div', { class: 'sub' }, el('span', {}, 'Balance: ', bal), S.me ? el('button', { class: 'link', on: { click: () => { $('xamt').value = hed ? pai(S.paiBal) : usd(S.usdcBal + S.paiBal / SCALE); drawSwapFoot(); requote(); } } }, 'Max') : null)),
+      el('div', { class: 'sub' }, el('span', {}, 'Balance: ', bal), S.me ? el('button', { class: 'link', on: { click: () => { $('xamt').value = hed ? pai(S.paiBal) : usd(S.usdcBal + S.paiBal / SCALE); drawSwapFoot(); requote(); } } }, 'Max') : null),
+      holdingsRow()),
     el('button', { class: 'flip', title: 'Swap direction', 'aria-label': 'Swap direction', on: { click: flip } }, '↓'),
     el('div', { class: 'pane get' },
       el('div', { class: 'lbl' }, 'You receive'),
@@ -966,7 +1011,7 @@ function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawZapHints(
 function switchSource(key, walletDone = false) {
   if (!SOURCES[key] || SRC.key === key) return;
   keepForm(); SRC = SOURCES[key]; pub = pubs[key];
-  Object.assign(S, { lanes: {}, paiAddr: null, hpaiToken: null, mine: [], usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n });
+  Object.assign(S, { lanes: {}, paiAddr: null, hpaiToken: null, hold: null, mine: [], usdcBal: 0n, paiBal: 0n, allowance: 0n, eth: 0n });
   S.form.xdest = '';
   const u = new URL(location.href); if (key === 'hedera') u.searchParams.set('from', 'hedera'); else u.searchParams.delete('from'); history.replaceState(null, '', u);
   log(`crossing from ${SRC.name}`); render(); refresh();
