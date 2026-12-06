@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).
-Last checked: **2026-12-06 12:14 UTC**. 2 entries disagree.
+Last checked: **2026-12-06 12:20 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -231,8 +231,8 @@ Last checked: **2026-12-06 12:14 UTC**. 2 entries disagree.
 |---|---|---|---|---|---|---|---|
 | hedera-testnet | Nick's CREATE2 proxy | [`0x4e59b44847b379578588920cA78FbF26c0B4956C`](https://hashscan.io/testnet/contract/0x4e59b44847b379578588920cA78FbF26c0B4956C) | third party | Places Create3d at the same address as on Ethereum and Base | 69 bytes of code | ✅ verified | `—` |
 | hedera-testnet | ERC-8004 IdentityRegistry | [`0x8004A818BFB912233c491871b3d84c89A494BD9e`](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e) | third party | Agent identity registry; agent-8004 registers here (ENSIP-25 link) | 130 bytes of code | ✅ verified | `—` |
-| hedera-testnet | Create3d | [`0xa5A2581d564248801cc5e06DbB764c99c170320A`]() | ours | Deterministic deployer; code hash 0xf037271d…63a7 as on Ethereum and Base | could not read: HTTP Error 500: Internal Server Error · 0.0.11718620 · deploy tx `0.0.7314364@1796329949.499637802` | ❌ mismatch | `hedera/deployments/296.json` |
-| hedera-testnet | iNFT_7857 | [`0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953`]() | ours | Agent iNFTs (ERC-7857); roles to bankon.eth | could not read: HTTP Error 500: Internal Server Error · 0.0.11718625 · deploy tx `0.0.7314364@1796329990.735540007` | ❌ mismatch | `hedera/deployments/296.json` |
+| hedera-testnet | Create3d | [`0xa5A2581d564248801cc5e06DbB764c99c170320A`](https://hashscan.io/testnet/contract/0xa5A2581d564248801cc5e06DbB764c99c170320A) | ours | Deterministic deployer; code hash 0xf037271d…63a7 as on Ethereum and Base | 1,160 bytes of code; Sourcify exact_match · 0.0.11718620 · deploy tx `0.0.7314364@1796329949.499637802` | ✅ verified | `hedera/deployments/296.json` |
+| hedera-testnet | iNFT_7857 | [`0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953`](https://hashscan.io/testnet/contract/0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953) | ours | Agent iNFTs (ERC-7857); roles to bankon.eth | 24,076 bytes of code; Sourcify match · 0.0.11718625 · deploy tx `0.0.7314364@1796329990.735540007` | ✅ verified | `hedera/deployments/296.json` |
 | hedera-testnet | THOT_v1 | [`0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6`](https://hashscan.io/testnet/contract/0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6) | ours | Memory commitments | 5,255 bytes of code; Sourcify exact_match · 0.0.11718627 · deploy tx `0.0.7314364@1796329995.000149635` | ✅ verified | `hedera/deployments/296.json` |
 | hedera-testnet | Agency | [`0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD`](https://hashscan.io/testnet/contract/0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD) | ours | Minting agency (holds MINTER_ROLE) | 15,155 bytes of code; Sourcify exact_match · 0.0.11718629 · deploy tx `0.0.7314364@1796329998.774307561` | ✅ verified | `hedera/deployments/296.json` |
 | hedera-testnet | ERC6551Registry | [`0xB326b72FCC6C241A80DB92B67DBe361E4858b788`](https://hashscan.io/testnet/contract/0xB326b72FCC6C241A80DB92B67DBe361E4858b788) | ours | Token-bound account registry (the canonical one is absent on Hedera); no owner, no roles | 806 bytes of code; Sourcify exact_match · 0.0.11718632 · deploy tx `0.0.7314364@1796330004.426822030` | ✅ verified | `hedera/deployments/296.json` |
