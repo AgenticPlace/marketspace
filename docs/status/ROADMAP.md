@@ -302,6 +302,9 @@ Open:
 - [ ] Config filled with no TODOs left (C): contracts filled 2026-12-03; agentId, tokenId and TBA wait on their chain events. Browser check done in Chrome 2026-12-03: all five Hedera contracts "code present", balance and ledger line read live, no console errors (`test/logs/2026-12-03/markets-live-check.log`)
 - [ ] 🔒 Upload to agenticplace.pythai.net/markets/ via `hpanel.py` (C→OP). **Proof:** the sha256 of each live file equals the local file
 - [ ] The page shows the ENS name and records, the HCS ledger lines (earn, spend, defi, bridge), the HashScan balance, the contract links and the hook pool (C)
+- [x] Mint, iNFT and dNFT pages on the live site (2026-12-06): `mint.html` opens on one "iNFT builder" button; `inft.html?id=` and `dnft.html?id=` read one agent token live from Hedera testnet. Sends from a real wallet extension are not yet tried (C)
+- [x] The ENS page answers as you type on Sepolia or Ethereum; the ENS contract map (`docs/reference/ENS_CONTRACTS.md`); the bankon.eth mainnet handoff written from the official docs and the chain (`ens/HANDOFF_BANKON.md`) (C)
+- [ ] 🔒 bankon.eth on Ethereum: renew it (registration ends 2027-01-20), then one test subname by hand, as `ens/HANDOFF_BANKON.md` steps 1 and 2. The holder `0x5416…2A99` signs (**OP**)
 
 ---
 

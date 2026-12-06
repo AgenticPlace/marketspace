@@ -153,3 +153,10 @@ An agent running this project's signer pays the claim URL through `POST /buy {"u
 - The accept and reject buttons were not clicked in a browser; the page's request and its reading of pending requests were run against a local chain.
 - Accepting on Base does not register the name on Ethereum by itself; registration through NameDesk follows, by hand.
 - bankon.eth is not on sale. The steps that put it on sale, each the operator's, are in [contracts/README.md](contracts/README.md). Until the parent is Locked, a `bankon.eth` subname can be replaced or removed by the holder of `bankon.eth`.
+
+## Corrections from the mainnet review (2026-12-06)
+Read [HANDOFF_BANKON.md](HANDOFF_BANKON.md) before anything is done on Ethereum. Where this page and that one differ, that one is right:
+- The real `bankon.eth` is **held** by `0x5416…2A99` in the ENSv1 Name Wrapper and **resolves to** `0x10f7…D169`. Only the holder can issue subnames or approve a contract.
+- A paid name registered on mainnet through NameDesk would be a Name Wrapper token with no fuses on the shared resolver. The parent's holder could replace or remove it. The "own registry and resolver" description above is true of the Sepolia copy only.
+- NameEscrow and mintPAI are live on Base Sepolia; NameDesk is deployed nowhere.
+- The registration of `bankon.eth` ends 2027-01-20. Renew it before any name is sold.

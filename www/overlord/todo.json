@@ -112,6 +112,11 @@
    "yours": true
   },
   {
+   "section": "3.4 `/markets/` live (the ENS prize requires a live demo link)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> bankon.eth on Ethereum: renew it (registration ends 2027-01-20), then one test subname by hand, as <code>ens/HANDOFF_BANKON.md</code> steps 1 and 2. The holder <code>0x5416…2A99</code> signs (<strong>OP</strong>)",
+   "yours": true
+  },
+  {
    "section": "3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](../project/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))",
    "html": "<strong>Decide the third partner: Uniswap or ParticleCS</strong> (OP). Only 3 can be picked; Hedera and ENS are in",
    "yours": true

@@ -1,0 +1,64 @@
+/* dnft.css: the few rules dnft.html needs on top of ap.css */
+.dn .card{margin-top:1rem}
+.dn h2 .tag{vertical-align:middle;margin-left:.4rem}
+.dn code{overflow-wrap:anywhere;word-break:break-all}
+.dn button[disabled],.dn input[disabled],.dn textarea[disabled],.dn select[disabled]{opacity:.5;cursor:not-allowed}
+.dn-pick{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:1rem}
+.dn-pick input{width:7rem}
+.dn-sub{display:block;color:var(--mute);font-size:.88em;margin-top:.15rem}
+
+.dn-token{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:1.2rem;align-items:start}
+.dn-art{aspect-ratio:1;border:1px solid var(--line);border-radius:var(--r-m);background:var(--sunk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.8rem;text-align:center;overflow:hidden}
+.dn-art img{max-width:100%;max-height:100%;border-radius:var(--r-s)}
+.dn-art b{font-family:var(--serif);font-size:3rem;line-height:1;font-variant-numeric:tabular-nums}
+.dn-art .dn-cap{font-size:.8rem;color:var(--mute)}
+.dn table.jd-kv{width:100%}
+.dn table.jd-kv td{vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.dn table.jd-kv td:first-child{width:11rem;white-space:normal}
+.dn table.data{width:100%}
+.dn table.data td{vertical-align:top;overflow-wrap:anywhere}
+.dn table.dn-traits td:first-child,.dn table.dn-attr td:first-child{white-space:nowrap;font-weight:600}
+.dn table.dn-attr td:nth-child(2),.dn table.dn-attr td:nth-child(4){white-space:nowrap}
+.dn-raw{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;font-size:.8rem;max-height:22rem;overflow:auto}
+.dn details summary{cursor:pointer;color:var(--mute);font-size:.9rem;margin-top:.4rem}
+
+.dn-line{list-style:none;margin:1rem 0 0;padding:0}
+.dn-line>li{position:relative;padding:0 0 1.3rem 1.7rem;border-left:2px solid var(--line);margin-left:.5rem}
+.dn-line>li:last-child{border-left-color:transparent;padding-bottom:.2rem}
+.dn-line>li::before{content:"";position:absolute;left:-.48rem;top:.25rem;width:.8rem;height:.8rem;border-radius:50%;background:var(--panel);border:2px solid var(--mute)}
+.dn-line>li.dn-now::before{background:var(--acc);border-color:var(--acc)}
+.dn-line>li.dn-wait{border-left-color:transparent;color:var(--mute)}
+.dn-line h3{margin:0;font-size:1.05rem}
+.dn-line h3 .tag{vertical-align:middle;margin-left:.4rem;font-weight:400}
+.dn-when{color:var(--mute);font-size:.88rem;margin:.1rem 0 .4rem}
+.dn-line ul{margin:.2rem 0 0;padding-left:1.1rem}
+.dn-line ul li{margin:.15rem 0;overflow-wrap:anywhere}
+
+.dn-act{border-top:1px solid var(--line);margin-top:1rem;padding-top:.2rem}
+.dn-form{display:grid;gap:.3rem;max-width:44rem}
+.dn-form label{font-size:.9rem;margin-top:.4rem}
+.dn-form input,.dn-form textarea,.dn-form select{width:100%;box-sizing:border-box}
+.dn-form textarea{resize:vertical;font-family:var(--mono);font-size:.85rem}
+.dn-form [hidden]{display:none}
+.dn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+.dn-why{min-height:1.2em;margin:.5rem 0 0}
+.dn-list{list-style:none;margin:.5rem 0 0;padding:0}
+.dn-list li{padding:.3rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.dn-list li:last-child{border-bottom:0}
+
+@media (max-width:640px){
+  .dn-token{grid-template-columns:1fr}
+  .dn-art{aspect-ratio:auto;min-height:7rem;max-width:14rem}
+  .dn table.jd-kv,.dn table.jd-kv tbody,.dn table.jd-kv tr,.dn table.jd-kv td{display:block;width:auto}
+  .dn table.jd-kv td:first-child{width:auto;padding-bottom:0;font-size:.88em}
+  .dn table.jd-kv tr{padding:.35rem 0;border-bottom:1px solid var(--line)}
+  .dn table.jd-kv td{border:0;padding-left:0;padding-right:0}
+  .dn table.data thead{display:none}
+  .dn table.data,.dn table.data tbody,.dn table.data tr,.dn table.data td{display:block;width:auto}
+  .dn table.data tr{padding:.45rem 0;border-bottom:1px solid var(--line)}
+  .dn table.data td{border:0;padding:.05rem 0;white-space:normal}
+  .dn table.dn-attr td:nth-child(2)::before{content:"Kind: ";color:var(--mute)}
+  .dn table.dn-attr td:nth-child(4)::before{content:"Counts: ";color:var(--mute)}
+  .dn table.dn-attr td:nth-child(5)::before{content:"Set: ";color:var(--mute)}
+  .dn-row button{flex:1 1 100%}
+}

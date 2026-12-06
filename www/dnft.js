@@ -1,0 +1,553 @@
+/* dnft.js: the evolution of one iNFT, read live from Hedera testnet, at dnft.html?id=<iNFT tokenId> (default 1).
+ *
+ *   iNFTEvolution   versionCount, versionAt(1..n), current     the version history; version 0 is the iNFT's genesis
+ *   dNFTEvolution   ownerOf, locked, versionOf, tokenURI       one locked token per iNFT, metadata built on chain
+ *   iNFTAttributes  keysOf, get, hasFromHolder                 named attributes
+ *
+ * Who may write (iNFTEvolution._requireEvolver and iNFTAttributes._authorized, the same four callers): the iNFT's
+ * holder, the iNFT's own account, the address approved for the token, or an operator approved for all the holder's
+ * tokens. The page reads those four for the connected address and keeps the forms disabled for everyone else.
+ * Each write is run as an eth_call from the connected address first; the wallet opens only from the second button.
+ * Library: viem 2.58.8 pinned on esm.sh, as the other pages. */
+import { createPublicClient, createWalletClient, custom, http, parseAbi, keccak256, stringToHex, hexToBytes, decodeAbiParameters, getAddress, isAddress, zeroAddress, zeroHash } from 'https://esm.sh/viem@2.58.8';
+
+const CHAIN = 296, MIRROR = 'https://testnet.mirrornode.hedera.com/api/v1';
+const DEP = {   // used when chains.json cannot be read; the same addresses as testnet/proof.json
+  network: 'Hedera testnet', rpc: 'https://testnet.hashio.io/api', explorer: 'https://hashscan.io/testnet',
+  iNFT_7857: '0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953', iNFTEvolution: '0xe740A0f4869032096d2A7F11a6F5C7495b74bA27',
+  dNFTEvolution: '0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9', iNFTAttributes: '0xA8407fD779f9C288EE4c6c9A67ef936983Dd4585',
+};
+const THOT = '0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6';   // not in chains.json
+const MAX_VERSIONS = 40;   // the newest versions read in one go
+
+const INFT = parseAbi([
+  'struct Payload { bytes32 contentRoot; string storageURI; bytes32 metadataRoot; uint256 dimensions; uint8 parallelUnits; uint40 mintedAt; bytes32 sealedKeyHash; bool verified; }',
+  'function exists(uint256 tokenId) view returns (bool)',
+  'function totalMinted() view returns (uint256)',
+  'function ownerOf(uint256 tokenId) view returns (address)',
+  'function getApproved(uint256 tokenId) view returns (address)',
+  'function isApprovedForAll(address owner, address operator) view returns (bool)',
+  'function openMint(uint256 tokenId) view returns (bool)',
+  'function paused() view returns (bool)',
+  'function getPayload(uint256 tokenId) view returns (Payload)',
+]);
+const EVO = parseAbi([
+  'struct Evolution { bytes32 contentRoot; string storageURI; bytes32 sealedKeyHash; uint256 thotTokenId; bytes32 attestation; }',
+  'struct Version { bytes32 contentRoot; bytes32 sealedKeyHash; address sealedFor; uint256 thotTokenId; bytes32 thotRoot; bytes32 attestation; uint40 evolvedAt; address evolvedBy; string storageURI; }',
+  'function evolve(uint256 tokenId, Evolution e, uint256 deadline, bytes oracleSignature) returns (uint256 version)',
+  'function versionCount(uint256 tokenId) view returns (uint256)',
+  'function versionAt(uint256 tokenId, uint256 v) view returns (Version)',
+  'function current(uint256 tokenId) view returns (uint256 version, bytes32 contentRoot, string storageURI, bytes32 sealedKeyHash, bool keyCurrent)',
+  'function accountOf(uint256 tokenId) view returns (address)',
+  'error ZeroRoot()', 'error RootAlreadyUsed(bytes32 root)', 'error BadURI(uint256 length)', 'error NotAuthorized(address caller)',
+  'error InftPaused()', 'error OpenStaysOpen()', 'error SealedNeedsKey()', 'error OracleUnset()', 'error Expired(uint256 deadline)',
+  'error BadOracleSignature()', 'error ThotNotHeldByAgent(uint256 thotTokenId, address holder, address agentAccount)',
+  'error ERC721NonexistentToken(uint256 tokenId)',
+]);
+const DNFT = parseAbi([
+  'function mint(uint256 tokenId)',
+  'function ownerOf(uint256 tokenId) view returns (address)',
+  'function locked(uint256 tokenId) view returns (bool)',
+  'function versionOf(uint256 tokenId) view returns (uint256)',
+  'function tokenURI(uint256 tokenId) view returns (string)',
+  'error Bound()', 'error NoSuchAgent(uint256 tokenId)', 'error ERC721NonexistentToken(uint256 tokenId)',
+]);
+const ATTR = parseAbi([
+  'struct Attribute { uint8 kind; address source; uint256 id; uint40 setAt; address setBy; bytes value; }',
+  'function set(uint256 tokenId, string key, uint8 kind, address source, uint256 id, bytes value)',
+  'function keysOf(uint256 tokenId) view returns (string[])',
+  'function get(uint256 tokenId, string key) view returns (bool counts, Attribute attribute, bytes current)',
+  'function hasFromHolder(uint256 tokenId, string key) view returns (bool)',
+  'error NotAuthorized()', 'error BadKey()', 'error BadAttribute()', 'error ValueTooLong()', 'error NotHeld()', 'error NoSuchAttribute()',
+]);
+const WORDS = {
+  NotAuthorized: 'The contract refused this address. Only the holder, the iNFT\'s own account, or an address the holder approved may write.',
+  ZeroRoot: 'The content root is empty.',
+  RootAlreadyUsed: 'That content root was used before, here or as an iNFT genesis. Each version needs a root of its own: change the text.',
+  BadURI: 'The storage link must be 1 to 2048 bytes long.',
+  InftPaused: 'The iNFT contract is paused. No version can be recorded until it is unpaused.',
+  OpenStaysOpen: 'An open iNFT cannot take a sealed key.',
+  SealedNeedsKey: 'This iNFT is sealed. A new version needs a sealed key and the oracle\'s signature.',
+  OracleUnset: 'The iNFT has no oracle set.', Expired: 'The oracle signature has expired.', BadOracleSignature: 'The oracle signature is not valid.',
+  ThotNotHeldByAgent: 'The iNFT\'s account does not hold that THOT.',
+  ERC721NonexistentToken: 'That token does not exist.',
+  Bound: 'The dNFT of this iNFT is already minted. It can be minted once and never moves.',
+  NoSuchAgent: 'That iNFT does not exist.',
+  BadKey: 'The key must be 1 to 64 bytes, and an iNFT can have 256 keys at most.',
+  BadAttribute: 'The contract refused the attribute: a kind other than Value takes no value and needs a contract address that is not the iNFT, the attribute registry or the account itself.',
+  ValueTooLong: 'The value is over 1024 bytes.',
+  NotHeld: 'The iNFT\'s account does not hold that now. A token must be held by the account, a contract must be owned by it, and a version must exist.',
+  NoSuchAttribute: 'There is no attribute under that key.',
+};
+const KIND = ['none', 'value', 'THOT', 'held token (ERC-721)', 'held token (ERC-1155)', 'owned contract', 'version'];
+const TOPIC_TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const TOPIC_EVOLVED = keccak256(stringToHex('Evolved(uint256,uint256,bytes32,bytes32,uint256,bytes32,address)'));
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
+const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
+const byteLen = (s) => new TextEncoder().encode(s).length;
+const isRoot = (s) => /^0x[0-9a-fA-F]{64}$/.test(s);
+const topicOf = (n) => '0x' + BigInt(n).toString(16).padStart(64, '0');
+function when(sec) { return new Date(Number(sec) * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC'); }
+function link(href, text, outside) { const a = el('a', text); a.href = href; if (outside) { a.target = '_blank'; a.rel = 'noopener'; } return a; }
+function tag(id, text, cls) { const t = $(id); t.textContent = text; t.className = 'tag' + (cls ? ' ' + cls : ''); }
+function say(id, text, cls) { const m = $(id); m.textContent = text || ''; m.className = (m.classList.contains('dn-why') ? 'small dn-why' : 'jd-msg') + (cls ? ' ' + cls : ''); }
+function sub(text) { return el('span', text, 'dn-sub'); }
+function kv(body, k, ...v) { const tr = el('tr'); tr.append(el('td', k)); const td = el('td'); td.append(...v); tr.append(td); body.append(tr); return td; }
+function provider() { return (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || window.ethereum || null; }
+function reason(e) {
+  let name = null;
+  if (e && typeof e.walk === 'function') { const c = e.walk((x) => x && x.data && x.data.errorName); name = c && c.data && c.data.errorName; }
+  if (name && WORDS[name]) return WORDS[name];
+  const text = (e && (e.shortMessage || e.message)) || String(e);
+  if ((e && e.code === 4001) || /user rejected|user denied|rejected the request/i.test(text)) return 'You closed the wallet without confirming. Nothing was sent.';
+  return text.split('\n')[0];
+}
+function errName(e) { const c = e && typeof e.walk === 'function' && e.walk((x) => x && x.data && x.data.errorName); return (c && c.data && c.data.errorName) || null; }
+
+let dep = DEP, pub = null, S = null, account = null, role = null, evoSim = null, setSim = null, mintSim = null, busy = false;
+const qId = new URLSearchParams(location.search).get('id');
+const idOk = qId === null || /^[1-9]\d{0,30}$/.test(qId);
+const id = idOk && qId ? BigInt(qId) : 1n;
+
+/* an address with what it is, linked to HashScan */
+function who(a) {
+  const wrap = el('span');
+  if (!a || same(a, zeroAddress)) { wrap.textContent = 'none'; return wrap; }
+  const known = S && same(a, S.owner) ? 'the holder of iNFT #' + id : S && same(a, S.acct) ? 'the iNFT\'s own account'
+    : same(a, dep.dNFTEvolution) ? 'dNFTEvolution' : same(a, dep.iNFTEvolution) ? 'iNFTEvolution' : same(a, dep.iNFT_7857) ? 'iNFT_7857'
+    : same(a, dep.iNFTAttributes) ? 'iNFTAttributes' : same(a, THOT) ? 'THOT_v1' : '';
+  const c = el('code', a, 'addr'); const l = link(dep.explorer + '/address/' + a, '', true); l.append(c); wrap.append(l);
+  if (known) wrap.append(' ', el('span', '(' + known + ')', 'muted'));
+  return wrap;
+}
+/* a holder-written link: only https becomes clickable */
+function uri(u) {
+  if (/^https:\/\/[^\s<>"]+$/.test(u)) return link(u, u, true);
+  return el('code', u);
+}
+const read = (address, abi, functionName, args) => pub.readContract({ address, abi, functionName, args: args || [] });
+const soft = (p) => p.then((v) => ({ ok: true, v }), (e) => ({ ok: false, e }));
+
+/* ---------- the transaction behind a record: the mirror node needs a time window to search by topic ---------- */
+
+async function findLog(address, at, topics) {
+  const t = Number(at);
+  let u = MIRROR + '/contracts/' + address + '/results/logs?order=asc&limit=25&timestamp=gte:' + (t - 30) + '&timestamp=lte:' + (t + 300);
+  topics.forEach((x, i) => { if (x) u += '&topic' + i + '=' + x; });
+  const r = await fetch(u); if (!r.ok) return null;
+  const j = await r.json(); return (j.logs && j.logs[0]) || null;
+}
+async function sender(hash) {
+  const r = await fetch(MIRROR + '/contracts/results/' + hash); if (!r.ok) return null;
+  const j = await r.json(); return j.from && /^0x[0-9a-fA-F]{40}$/.test(j.from) ? getAddress(j.from) : null;
+}
+
+/* ---------- read ---------- */
+
+async function load() {
+  S = null; evoSim = setSim = mintSim = null;
+  $('dn-id-h').textContent = String(id); $('dn-id').value = String(id);
+  document.title = 'The dNFT of iNFT #' + id + ': its versions, its current state and its named attributes';
+  tag('dn-state', 'reading…');
+  const [ex, total] = await Promise.all([soft(read(dep.iNFT_7857, INFT, 'exists', [id])), soft(read(dep.iNFT_7857, INFT, 'totalMinted'))]);
+  if (total.ok) $('dn-total').textContent = total.v === 0n ? 'No iNFT has been minted yet.' : total.v === 1n ? 'One iNFT is minted: id 1.' : total.v + ' iNFTs are minted: ids 1 to ' + total.v + '.';
+  if (!ex.ok) return fail('Hedera testnet could not be read just now (' + reason(ex.e) + '). The public RPC is slow at times. Reload the page to try again.');
+  if (!ex.v) return fail('iNFT #' + id + ' does not exist on Hedera testnet, so it has no versions, no dNFT and no attributes.' + (total.ok && total.v > 0n ? ' Try an id from 1 to ' + total.v + '.' : ''));
+
+  const I = dep.iNFT_7857, E = dep.iNFTEvolution, D = dep.dNFTEvolution, A = dep.iNFTAttributes;
+  const [owner, open, payload, paused, count, cur, acct, dOwner, keys] = await Promise.all([
+    soft(read(I, INFT, 'ownerOf', [id])), soft(read(I, INFT, 'openMint', [id])), soft(read(I, INFT, 'getPayload', [id])), soft(read(I, INFT, 'paused')),
+    soft(read(E, EVO, 'versionCount', [id])), soft(read(E, EVO, 'current', [id])), soft(read(E, EVO, 'accountOf', [id])),
+    soft(read(D, DNFT, 'ownerOf', [id])), soft(read(A, ATTR, 'keysOf', [id])),
+  ]);
+  if (!owner.ok || !acct.ok) return fail('The holder of iNFT #' + id + ' could not be read just now (' + reason((owner.e || acct.e)) + '). Reload the page to try again.');
+  S = { owner: owner.v, acct: acct.v, open: open.ok ? open.v : null, paused: paused.ok ? paused.v : null, payload: payload.ok ? payload.v : null,
+    count: count.ok ? count.v : null, cur: cur.ok ? cur.v : null, minted: dOwner.ok, dOwner: dOwner.ok ? dOwner.v : null,
+    dUnread: !dOwner.ok && errName(dOwner.e) !== 'ERC721NonexistentToken' };
+  tag('dn-state', 'read from chain ' + CHAIN + ' just now', 'ok');
+  $('dn-fail').hidden = true;
+
+  await Promise.all([drawDnft(), drawLine(), drawAttr(keys)].map((p) => p.catch((e) => console.warn(e))));
+  drawLinks();
+  permit().catch((e) => console.warn(e));
+}
+
+function fail(text) {
+  tag('dn-state', 'not shown', 'warn');
+  const f = $('dn-fail'); f.textContent = text; f.hidden = false;
+  for (const s of ['dn-s-dnft', 'dn-s-line', 'dn-s-attr', 'dn-s-act', 'dn-s-links']) $(s).hidden = true;
+}
+
+/* ---------- the dNFT ---------- */
+
+function decodeTokenURI(u) {
+  const m = /^data:application\/json(;charset=[^;,]+)?(;base64)?,(.*)$/s.exec(u);
+  if (!m) return null;
+  let text;
+  if (m[2]) { const bin = atob(m[3]); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); text = new TextDecoder().decode(b); }
+  else text = decodeURIComponent(m[3]);
+  return { text, json: JSON.parse(text) };
+}
+function imageSrc(u) {
+  if (typeof u !== 'string') return null;
+  if (/^https:\/\/[^\s<>"]+$/.test(u) || /^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/.test(u)) return u;
+  if (/^ipfs:\/\/[^\s<>"]+$/.test(u)) return 'https://ipfs.io/ipfs/' + u.slice(7).replace(/^ipfs\//, '');
+  return null;
+}
+
+async function drawDnft() {
+  const t = $('dn-dnft'), art = $('dn-art'); t.textContent = '';
+  const D = dep.dNFTEvolution;
+  kv(t, 'Contract', who(D), sub('ERC-721 "iNFT Evolution" (dEVO). It has no owner and cannot be changed.'));
+  if (!S.minted) {
+    art.textContent = ''; art.append(el('span', 'no dNFT', 'dn-cap'));
+    $('dn-traits-wrap').hidden = true; $('dn-raw-box').hidden = true;
+    if (S.dUnread) { tag('dn-dnft-state', 'could not be read', 'warn'); $('dn-meta-note').textContent = 'The dNFT could not be read just now. Reload the page to try again.'; return; }
+    tag('dn-dnft-state', 'not minted', 'warn');
+    kv(t, 'Token id', 'dNFT #' + id + ' is not minted yet.');
+    kv(t, 'Where it would go', who(S.acct), sub('The mint sends it to the iNFT\'s own account and it never moves from there.'));
+    $('dn-meta-note').textContent = 'There is no metadata to show until the dNFT is minted.';
+    $('dn-mint-box').hidden = false;
+    return;
+  }
+  $('dn-mint-box').hidden = true;
+  const [locked, version, tu] = await Promise.all([soft(read(D, DNFT, 'locked', [id])), soft(read(D, DNFT, 'versionOf', [id])), soft(read(D, DNFT, 'tokenURI', [id]))]);
+  const inAcct = same(S.dOwner, S.acct);
+  tag('dn-dnft-state', locked.ok && locked.v ? 'minted and locked' : 'minted', 'ok');
+  kv(t, 'Token id', 'dNFT #' + id, sub('The same id as the iNFT it describes.'));
+  kv(t, 'Held by', who(S.dOwner), sub(inAcct ? 'This is the account that iNFT #' + id + ' itself controls, so the dNFT goes wherever the iNFT goes.' : 'This is not the iNFT\'s own account, which the contract should make impossible. Treat it with care.'));
+  kv(t, 'Locked', locked.ok ? (locked.v ? 'Yes (ERC-5192). Every transfer reverts with Bound(). Only the mint moved it.' : 'The contract answered no.') : 'could not be read');
+  kv(t, 'Version it shows', version.ok ? (version.v === 0n ? '0, still the genesis' : String(version.v)) : 'could not be read');
+  kv(t, 'iNFT held by', who(S.owner));
+
+  art.textContent = '';
+  if (!tu.ok) { $('dn-meta-note').textContent = 'The metadata could not be read just now (' + reason(tu.e) + ').'; art.append(el('span', 'metadata not read', 'dn-cap')); return; }
+  let meta = null;
+  try { meta = decodeTokenURI(tu.v); } catch (e) { meta = null; }
+  if (!meta || !meta.json || typeof meta.json !== 'object') {
+    $('dn-meta-note').textContent = 'tokenURI did not return on-chain JSON. It returned:'; $('dn-raw').textContent = tu.v; $('dn-raw-box').hidden = false; $('dn-raw-box').open = true;
+    art.append(el('span', 'metadata not decoded', 'dn-cap')); return;
+  }
+  const j = meta.json, src = imageSrc(j.image);
+  if (src) { const img = el('img'); img.alt = typeof j.name === 'string' ? j.name : 'dNFT #' + id; img.src = src; img.onerror = () => { art.textContent = ''; art.append(el('span', 'The image in the metadata did not load.', 'dn-cap')); }; art.append(img); }
+  else { art.append(el('span', 'version', 'dn-cap'), el('b', version.ok ? String(version.v) : '?'), el('span', j.image ? 'The metadata names an image this page will not load.' : 'The metadata carries no image.', 'dn-cap')); }
+  $('dn-meta-note').textContent = 'tokenURI returns a data: link holding JSON. The contract writes it from iNFTEvolution.current on every read, so there is nothing stored to go stale.';
+  const tb = $('dn-traits'); tb.textContent = '';
+  const row = (k, v) => { const tr = el('tr'); tr.append(el('td', k)); const td = el('td'); td.append(v); tr.append(td); tb.append(tr); };
+  if (typeof j.name === 'string') row('name', j.name);
+  if (typeof j.description === 'string') row('description', j.description);
+  if (Array.isArray(j.attributes)) for (const a of j.attributes) {
+    if (!a || typeof a !== 'object') continue;
+    const v = String(a.value);
+    row(String(a.trait_type), /^0x[0-9a-fA-F]+$/.test(v) ? el('code', v) : /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? uri(v) : v);
+  }
+  $('dn-traits-wrap').hidden = false;
+  $('dn-raw').textContent = JSON.stringify(j, null, 2); $('dn-raw-box').hidden = false;
+}
+
+/* ---------- version history ---------- */
+
+function entry(title, now) {
+  const li = el('li'); if (now) li.className = 'dn-now';
+  const h = el('h3', title); if (now) h.append(el('span', 'current', 'tag ok'));
+  const at = el('p', '', 'dn-when'), ul = el('ul');
+  li.append(h, at, ul); return { li, at, ul, add: (...n) => { const x = el('li'); x.append(...n); ul.append(x); return x; } };
+}
+function txLine(at, text, by, promise) {
+  at.textContent = text + ' ';
+  if (by) at.append('by ', by, ' ');
+  const slot = el('span', '· looking up the transaction…'); at.append(slot);
+  promise.then((r) => {
+    slot.textContent = '';
+    if (!r || !r.hash) { slot.append('· the transaction was not found on the mirror node'); return; }
+    if (r.by) slot.append('by ', r.by, ' ');
+    slot.append('· ', link(dep.explorer + '/transaction/' + r.hash, 'view on HashScan', true));
+  }, () => { slot.textContent = '· the mirror node could not be read for the transaction'; });
+}
+
+async function drawLine() {
+  const ol = $('dn-line');
+  if (S.count === null) { ol.textContent = ''; ol.append(el('li', 'The version count could not be read just now. Reload the page to try again.', 'dn-wait')); tag('dn-line-state', 'could not be read', 'warn'); return; }
+  const n = Number(S.count), from = Math.max(1, n - MAX_VERSIONS + 1);
+  const list = await Promise.all(Array.from({ length: n - from + 1 }, (_, i) => soft(read(dep.iNFTEvolution, EVO, 'versionAt', [id, BigInt(from + i)]))));
+  ol.textContent = '';
+  tag('dn-line-state', n === 0 ? 'genesis only' : n === 1 ? 'genesis and 1 version' : 'genesis and ' + n + ' versions', 'ok');
+
+  // version 0: the genesis on the iNFT itself
+  const g = entry('Version 0: genesis', n === 0), p = S.payload;
+  if (p) {
+    txLine(g.at, 'Minted ' + when(p.mintedAt), null, findLog(dep.iNFT_7857, p.mintedAt, [TOPIC_TRANSFER, topicOf(0), null, topicOf(id)]).then(async (log) => {
+      if (!log) return null;
+      const by = await sender(log.transaction_hash).catch(() => null);
+      return { hash: log.transaction_hash, by: by ? who(by) : null };
+    }));
+    g.add('Content root ', el('code', p.contentRoot));
+    g.add('Stored at ', uri(p.storageURI));
+    g.add(S.open === false ? 'Sealed: the content key is held under a sealed key hash.' : S.open ? 'Open: no sealed key.' : 'Open or sealed could not be read.');
+    g.add('This record is on the iNFT and cannot be changed.');
+  } else { g.at.textContent = 'The genesis could not be read just now.'; }
+  ol.append(g.li);
+  if (from > 1) ol.append(el('li', 'Versions 1 to ' + (from - 1) + ' are not shown. This page reads the newest ' + MAX_VERSIONS + '.', 'dn-wait'));
+
+  let prev = from === 1 && p ? { contentRoot: p.contentRoot, storageURI: p.storageURI } : null;
+  list.forEach((r, i) => {
+    const v = from + i, e = entry('Version ' + v, v === n);
+    if (!r.ok) { e.at.textContent = 'This version could not be read just now.'; ol.append(e.li); prev = null; return; }
+    const x = r.v;
+    txLine(e.at, 'Recorded ' + when(x.evolvedAt), who(x.evolvedBy), findLog(dep.iNFTEvolution, x.evolvedAt, [TOPIC_EVOLVED, topicOf(id), topicOf(v)]).then((log) => log && { hash: log.transaction_hash }));
+    e.add('New content root ', el('code', x.contentRoot));
+    if (prev && prev.storageURI === x.storageURI) e.add('Storage link unchanged: ', uri(x.storageURI));
+    else e.add(prev ? 'Storage link changed to ' : 'Stored at ', uri(x.storageURI));
+    if (x.thotTokenId === 0n) e.add('No THOT attached.');
+    else e.add('THOT #' + x.thotTokenId + ' attached, root ', el('code', x.thotRoot));
+    if (x.attestation === zeroHash) e.add('No attestation.'); else e.add('Attestation ', el('code', x.attestation));
+    if (x.sealedKeyHash === zeroHash) e.add('Open: no sealed key.');
+    else e.add('Sealed key hash ', el('code', x.sealedKeyHash), ', sealed for ', who(x.sealedFor), v === n && S.cur && !S.cur[4] ? '. The iNFT has changed hands since, so the key is not current.' : '');
+    ol.append(e.li); prev = x;
+  });
+}
+
+/* ---------- named attributes ---------- */
+
+function printable(hex) {
+  if (hex === '0x') return { text: '', empty: true };
+  try { const s = new TextDecoder('utf-8', { fatal: true }).decode(hexToBytes(hex)); if (!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s)) return { text: s }; } catch (e) { /* not text */ }
+  return { hex };
+}
+function valueNow(a, current) {
+  const out = el('span'), k = a.kind;
+  try {
+    if (k === 1) {
+      const p = printable(current);
+      if (p.empty) out.append(el('span', 'empty', 'muted'));
+      else if (p.hex) out.append(el('code', p.hex), sub((p.hex.length - 2) / 2 + ' bytes, not text'));
+      else out.append(p.text, sub('text, ' + (current.length - 2) / 2 + ' bytes'));
+    } else if (k === 6) {
+      const [v, latest] = decodeAbiParameters([{ type: 'uint256' }, { type: 'bool' }], current);
+      out.append('Version ' + v + (latest ? ', the latest' : ', not the latest any more'), sub('in iNFTEvolution'));
+    } else if (k === 2 && current.length === 66) {
+      out.append('THOT #' + a.id + ', root ', el('code', current));
+    } else {
+      const [src, tid] = decodeAbiParameters([{ type: 'address' }, { type: 'uint256' }], current);
+      if (k === 5) out.append(who(src), sub('a contract whose owner() or admin role is the iNFT\'s account'));
+      else if (k === 2) out.append('THOT #' + tid + ' in ', who(src), sub('this THOT contract has no rootOf, so no root is shown'));
+      else out.append('Token #' + tid + ' in ', who(src));
+    }
+  } catch (e) { out.textContent = ''; out.append(el('code', current)); }
+  return out;
+}
+
+async function drawAttr(keys) {
+  const note = $('dn-attr-note'), body = $('dn-attr'); body.textContent = '';
+  if (!keys.ok) { note.textContent = 'The attribute keys could not be read just now. Reload the page to try again.'; tag('dn-attr-state', 'could not be read', 'warn'); return; }
+  const A = dep.iNFTAttributes;
+  if (!keys.v.length) { note.textContent = 'iNFT #' + id + ' has no named attributes.'; $('dn-attr-wrap').hidden = true; tag('dn-attr-state', 'none set', ''); return; }
+  const rows = await Promise.all(keys.v.map((k) => Promise.all([soft(read(A, ATTR, 'get', [id, k])), soft(read(A, ATTR, 'hasFromHolder', [id, k]))])));
+  let counting = 0;
+  rows.forEach(([g, h], i) => {
+    const tr = el('tr'); tr.append(el('td', keys.v[i]));
+    if (!g.ok) { const td = el('td', 'could not be read'); td.colSpan = 4; tr.append(td); body.append(tr); return; }
+    const [counts, a, current] = g.v;
+    if (counts) counting++;
+    const v = el('td'); v.append(valueNow(a, current));
+    const c = el('td'); c.append(el('span', counts ? 'yes' : 'no', counts ? 'ok' : 'bad'));
+    if (counts && h.ok && !h.v) c.append(sub('set by an earlier holder'));
+    const s = el('td'); s.append(when(a.setAt), sub('by '), who(a.setBy));
+    tr.append(el('td', KIND[a.kind] || 'kind ' + a.kind), v, c, s); body.append(tr);
+  });
+  note.textContent = keys.v.length === 1 ? 'One key, in the order it was set.' : keys.v.length + ' keys, in the order the contract lists them.';
+  $('dn-attr-wrap').hidden = false;
+  tag('dn-attr-state', counting + ' of ' + keys.v.length + ' count', counting === keys.v.length ? 'ok' : 'warn');
+}
+
+/* ---------- links ---------- */
+
+function drawLinks() {
+  const ul = $('dn-links'); ul.textContent = '';
+  const add = (href, text, outside) => { const li = el('li'); li.append(link(href, text, outside)); ul.append(li); };
+  add('inft.html?id=' + id, 'iNFT #' + id + ': the identity, its holder and its account');
+  add('mint.html', 'Mint an iNFT of your own');
+  add('hedera.html', 'Everything this site has on Hedera testnet');
+  add('contracts.html', 'Every contract address');
+  add(dep.explorer + '/contract/' + dep.iNFTEvolution, 'iNFTEvolution on HashScan', true);
+  add(dep.explorer + '/contract/' + dep.dNFTEvolution, 'dNFTEvolution on HashScan', true);
+  add(dep.explorer + '/contract/' + dep.iNFTAttributes, 'iNFTAttributes on HashScan', true);
+}
+
+/* ---------- who may write ---------- */
+
+const EVO_IDS = ['dn-text', 'dn-root', 'dn-uri', 'dn-att', 'dn-evo-check'], SET_IDS = ['dn-key', 'dn-kind', 'dn-val', 'dn-src', 'dn-num', 'dn-set-check'];
+function enable(ids, yes) { for (const i of ids) $(i).disabled = !yes; }
+
+async function permit() {
+  if (!S) return;
+  const rule = $('dn-rule'); rule.textContent = '';
+  rule.append('Who can write for iNFT #' + id + ': its holder ', who(S.owner), ', an address the holder approved for this token or for all its tokens, or the iNFT\'s own account ', who(S.acct), '. The two contracts check the same four callers and refuse everyone else.');
+  role = null; evoSim = setSim = null; $('dn-evo').disabled = true; $('dn-set').disabled = true;
+  $('dn-connect').hidden = !!account;
+  if (!account) {
+    enable(EVO_IDS, false); enable(SET_IDS, false);
+    $('dn-who').textContent = 'No wallet connected.'; tag('dn-act-state', 'read only', '');
+    say('dn-evo-why', 'Disabled: connect the wallet that holds iNFT #' + id + ' to record a version.');
+    say('dn-set-why', 'Disabled: connect the wallet that holds iNFT #' + id + ' to set an attribute.');
+    return;
+  }
+  const me = account;
+  if (same(me, S.owner)) role = 'It holds iNFT #' + id + '.';
+  else if (same(me, S.acct)) role = 'It is the iNFT\'s own account.';
+  else {
+    $('dn-who').textContent = 'Wallet ' + short(me) + ' connected. Reading its approvals…';
+    const [ap, all] = await Promise.all([soft(read(dep.iNFT_7857, INFT, 'getApproved', [id])), soft(read(dep.iNFT_7857, INFT, 'isApprovedForAll', [S.owner, me]))]);
+    if (me !== account) return;
+    if (ap.ok && same(ap.v, me)) role = 'The holder approved it for iNFT #' + id + '.';
+    else if (all.ok && all.v) role = 'The holder approved it for all its iNFTs.';
+    else if (!ap.ok || !all.ok) {
+      enable(EVO_IDS, false); enable(SET_IDS, false); tag('dn-act-state', 'could not be read', 'warn');
+      $('dn-who').textContent = 'Wallet ' + short(me) + ' connected. Its approvals could not be read just now, so the forms stay disabled. Reload to try again.';
+      say('dn-evo-why', ''); say('dn-set-why', ''); return;
+    }
+  }
+  if (!role) {
+    enable(EVO_IDS, false); enable(SET_IDS, false); tag('dn-act-state', 'read only for this wallet', 'warn');
+    $('dn-who').textContent = 'Wallet ' + short(me) + ' is connected and cannot write for iNFT #' + id + '.';
+    const why = 'Disabled: ' + short(me) + ' is not the holder, not approved by the holder, and not the iNFT\'s account. The contract would revert with NotAuthorized. The holder is ' + S.owner + '.';
+    say('dn-evo-why', why); say('dn-set-why', why);
+    return;
+  }
+  $('dn-who').textContent = 'Wallet ' + short(me) + ' connected. ' + role + ' It may write.';
+  tag('dn-act-state', 'this wallet may write', 'ok');
+  enable(SET_IDS, true); say('dn-set-why', ''); kindFields();
+  if (S.open === false) { enable(EVO_IDS, false); say('dn-evo-why', 'Disabled: iNFT #' + id + ' is sealed. Each new version of a sealed iNFT needs the oracle\'s signature, and this site runs no oracle service.'); }
+  else if (S.open === null) { enable(EVO_IDS, false); say('dn-evo-why', 'Disabled: whether iNFT #' + id + ' is open or sealed could not be read. Reload to try again.'); }
+  else if (S.paused) { enable(EVO_IDS, false); say('dn-evo-why', 'Disabled: the iNFT contract is paused, and evolve reverts while it is.'); }
+  else { enable(EVO_IDS, true); say('dn-evo-why', 'This would be version ' + (S.count === null ? 'next' : String(S.count + 1n)) + '. No THOT is attached and no sealed key is set.'); }
+}
+
+function setAccount(a) {
+  let next = null; try { next = a ? getAddress(a) : null; } catch (e) { next = null; }
+  if (next === account) return;
+  account = next; permit().catch((e) => console.warn(e));
+}
+
+/* ---------- write: dry run, then the wallet ---------- */
+
+const hederaChain = () => ({ id: CHAIN, name: dep.network, nativeCurrency: { name: 'HBAR', symbol: 'HBAR', decimals: 18 }, rpcUrls: { default: { http: [dep.rpc] } } });
+
+async function send(sim, msgId, done) {
+  if (busy || !sim) return; busy = true;
+  try {
+    say(msgId, 'Opening the wallet on ' + dep.network + '…');
+    const p = provider();
+    const a = getAddress(await window.APChains.connect(CHAIN, p || undefined));
+    if (!same(a, sim.from)) { say(msgId, 'The wallet is now on ' + short(a) + ', not the address the dry run used. Run the dry run again.', 'warn'); setAccount(a); return; }
+    const wallet = createWalletClient({ account: a, chain: hederaChain(), transport: custom(p) });
+    const hash = await wallet.writeContract(sim.request);
+    const m = $(msgId); m.className = 'jd-msg'; m.textContent = 'Sent. Waiting for Hedera to confirm… '; m.append(link(dep.explorer + '/transaction/' + hash, 'view on HashScan', true));
+    const rc = await pub.waitForTransactionReceipt({ hash, timeout: 120000 });
+    if (rc.status !== 'success') { m.className = 'jd-msg bad'; m.textContent = 'The transaction was mined and reverted. Nothing changed. '; m.append(link(dep.explorer + '/transaction/' + hash, 'view on HashScan', true)); return; }
+    m.className = 'jd-msg ok'; m.textContent = done + ' '; m.append(link(dep.explorer + '/transaction/' + hash, 'view on HashScan', true));
+    await load();
+  } catch (e) { say(msgId, reason(e), 'bad'); }
+  finally { busy = false; }
+}
+
+function evoStale() { evoSim = null; $('dn-evo').disabled = true; $('dn-evo').classList.remove('primary'); }
+async function evoCheck() {
+  evoStale();
+  const root = $('dn-root').value.trim(), link_ = $('dn-uri').value.trim(), att = $('dn-att').value.trim();
+  if (!isRoot(root)) return say('dn-evo-msg', 'Write the text of the new version, or paste a content root of 32 bytes (0x and 64 hex digits).', 'warn');
+  if (root === zeroHash) return say('dn-evo-msg', WORDS.ZeroRoot, 'warn');
+  const n = byteLen(link_);
+  if (n < 1 || n > 2048) return say('dn-evo-msg', WORDS.BadURI, 'warn');
+  if (att && !isRoot(att)) return say('dn-evo-msg', 'The attestation must be 32 bytes (0x and 64 hex digits), or left empty.', 'warn');
+  const from = account;
+  say('dn-evo-msg', 'Running the dry call from ' + short(from) + '…');
+  try {
+    const sim = await pub.simulateContract({ address: dep.iNFTEvolution, abi: EVO, functionName: 'evolve', account: from,
+      args: [id, { contentRoot: root, storageURI: link_, sealedKeyHash: zeroHash, thotTokenId: 0n, attestation: att || zeroHash }, 0n, '0x'] });
+    if (from !== account) return;
+    evoSim = { request: { ...sim.request, chain: hederaChain() }, from };
+    $('dn-evo').disabled = false; $('dn-evo').classList.add('primary');
+    say('dn-evo-msg', 'The dry call passed: the contract would record version ' + sim.result + ' of iNFT #' + id + '. Nothing has been sent yet.', 'ok');
+  } catch (e) { say('dn-evo-msg', 'The dry call was refused. ' + reason(e), 'bad'); }
+}
+
+function kindFields() {
+  const k = $('dn-kind').value;
+  for (const n of document.querySelectorAll('.dn-form [data-for]')) n.hidden = !n.getAttribute('data-for').split(' ').includes(k);
+  $('dn-num-label').textContent = k === '6' ? 'Version number (1 to ' + (S && S.count !== null ? S.count : 'the latest') + ')' : k === '2' ? 'THOT token id' : 'Token id';
+}
+function setStale() { setSim = null; $('dn-set').disabled = true; $('dn-set').classList.remove('primary'); }
+async function setCheck() {
+  setStale();
+  const key = $('dn-key').value, k = Number($('dn-kind').value), src = $('dn-src').value.trim(), num = $('dn-num').value.trim();
+  const kn = byteLen(key);
+  if (kn < 1 || kn > 64) return say('dn-set-msg', 'The key must be 1 to 64 bytes.', 'warn');
+  let source = zeroAddress, tid = 0n, value = '0x';
+  if (k === 1) {
+    value = stringToHex($('dn-val').value);
+    if ((value.length - 2) / 2 > 1024) return say('dn-set-msg', WORDS.ValueTooLong, 'warn');
+  } else {
+    if (k === 3 || k === 4 || k === 5) { if (!isAddress(src)) return say('dn-set-msg', 'Write the contract address (0x and 40 hex digits).', 'warn'); source = getAddress(src); }
+    if (k !== 5) { if (!/^\d+$/.test(num)) return say('dn-set-msg', k === 6 ? 'Write the version number.' : 'Write the token id.', 'warn'); tid = BigInt(num); }
+  }
+  const from = account;
+  say('dn-set-msg', 'Running the dry call from ' + short(from) + '…');
+  try {
+    const sim = await pub.simulateContract({ address: dep.iNFTAttributes, abi: ATTR, functionName: 'set', account: from, args: [id, key, k, source, tid, value] });
+    if (from !== account) return;
+    setSim = { request: { ...sim.request, chain: hederaChain() }, from };
+    $('dn-set').disabled = false; $('dn-set').classList.add('primary');
+    say('dn-set-msg', 'The dry call passed: the contract would set "' + key + '" as a ' + KIND[k] + '. Nothing has been sent yet.', 'ok');
+  } catch (e) { say('dn-set-msg', 'The dry call was refused. ' + reason(e), 'bad'); }
+}
+
+async function connect() {
+  try { setAccount(await window.APChains.connect(CHAIN, provider() || undefined)); }
+  catch (e) { $('dn-who').textContent = reason(e); }
+}
+async function mintCheck() {
+  mintSim = null; $('dn-mint').disabled = true;
+  if (!account) { say('dn-mint-msg', 'Connect a wallet first. Any address may mint it.', 'warn'); return connect(); }
+  const from = account;
+  say('dn-mint-msg', 'Running the dry call from ' + short(from) + '…');
+  try {
+    const sim = await pub.simulateContract({ address: dep.dNFTEvolution, abi: DNFT, functionName: 'mint', account: from, args: [id] });
+    mintSim = { request: { ...sim.request, chain: hederaChain() }, from };
+    $('dn-mint').disabled = false; $('dn-mint').classList.add('primary');
+    say('dn-mint-msg', 'The dry call passed: dNFT #' + id + ' would be minted to ' + S.acct + '. Nothing has been sent yet.', 'ok');
+  } catch (e) { say('dn-mint-msg', 'The dry call was refused. ' + reason(e), 'bad'); }
+}
+
+/* ---------- start ---------- */
+
+$('dn-pick').addEventListener('submit', (e) => { e.preventDefault(); const v = $('dn-id').value.trim(); if (/^[1-9]\d*$/.test(v)) location.search = '?id=' + v; });
+$('dn-text').addEventListener('input', () => { const t = $('dn-text').value; $('dn-root').value = t ? keccak256(stringToHex(t)) : ''; evoStale(); });
+$('dn-root').addEventListener('input', () => { $('dn-text').value = ''; evoStale(); });
+for (const i of ['dn-uri', 'dn-att']) $(i).addEventListener('input', evoStale);
+for (const i of ['dn-key', 'dn-val', 'dn-src', 'dn-num']) $(i).addEventListener('input', setStale);
+$('dn-kind').addEventListener('change', () => { kindFields(); setStale(); });
+$('dn-evo-check').addEventListener('click', () => evoCheck().catch((e) => say('dn-evo-msg', reason(e), 'bad')));
+$('dn-set-check').addEventListener('click', () => setCheck().catch((e) => say('dn-set-msg', reason(e), 'bad')));
+$('dn-evo').addEventListener('click', () => send(evoSim, 'dn-evo-msg', 'The new version is recorded. The page has read the chain again.'));
+$('dn-set').addEventListener('click', () => send(setSim, 'dn-set-msg', 'The attribute is set. The page has read the chain again.'));
+$('dn-mint-check').addEventListener('click', () => mintCheck().catch((e) => say('dn-mint-msg', reason(e), 'bad')));
+$('dn-mint').addEventListener('click', () => send(mintSim, 'dn-mint-msg', 'The dNFT is minted. The page has read the chain again.'));
+$('dn-connect').addEventListener('click', connect);
+kindFields();
+
+document.addEventListener('aplogin', (e) => { setAccount(e.detail && (e.detail.evm || e.detail.address)); });
+if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => setAccount(a && a[0]));
+
+(async () => {
+  try { const d = window.APChains && await window.APChains.inft(CHAIN); if (d && d.iNFTEvolution && d.dNFTEvolution && d.iNFTAttributes) dep = { ...DEP, ...d }; } catch (e) { /* the built-in addresses are used */ }
+  pub = createPublicClient({ transport: http(dep.rpc, { batch: true, timeout: 25000 }) });
+  const st = window.APLogin && window.APLogin.state && window.APLogin.state();
+  if (st) setAccount(st.evm || st.address);
+  else if (window.ethereum) window.ethereum.request({ method: 'eth_accounts' }).then((a) => { if (a && a[0]) setAccount(a[0]); }).catch(() => {});
+  if (!idOk) return fail('"' + qId + '" is not a token id. Use a whole number from 1, for example dnft.html?id=1.');
+  await load();
+})().catch((e) => fail('The page could not read Hedera testnet (' + reason(e) + '). Reload to try again.'));

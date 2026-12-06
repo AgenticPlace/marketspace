@@ -4,32 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mint an iNFT: choose a chain, connect, and give your agent an identity it owns</title>
-<link rel="stylesheet" href="ap.css?v=2276de780c">
-<style>
-.mt-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch}
-.mt-row input,.mt label input,.mt label textarea{flex:1 1 14rem;min-width:0;font:inherit;padding:.6rem .7rem;border:1px solid var(--line,#8886);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
-.mt label{display:block;margin:.7rem 0 0}
-.mt label.check{display:flex;gap:.5rem;align-items:center}
-.mt label.check input{width:auto;flex:none}
-.mt button{font:inherit;padding:.5rem .9rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
-.mt button[disabled]{opacity:.5;cursor:not-allowed}
-.mt-chains{list-style:none;margin:.8rem 0 0;padding:0;max-height:22rem;overflow:auto;border:1px solid var(--line,#8886);border-radius:10px}
-.mt-chains li{display:flex;gap:.7rem;align-items:center;padding:.45rem .8rem;border-bottom:1px solid var(--line,#8883)}
-.mt-chains li:last-child{border-bottom:0}
-.mt-chains li[aria-selected=true]{outline:2px solid currentColor;outline-offset:-2px}
-.mt-chains .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-.mt-chains .id{opacity:.7;font-size:.85em;white-space:nowrap}
-.mt-chains button{padding:.2rem .7rem;font-size:.9em}
-.mt-live{font-size:.8em;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
-#mt-msg{min-height:1.5em;margin:.8rem 0 0}
-#mt-msg.bad{font-weight:600}
-.mt-steps li{margin:.3rem 0}
-.mt-steps a{overflow-wrap:anywhere}
-table.mt-t td{padding:.3rem .8rem .3rem 0;vertical-align:top;overflow-wrap:anywhere}
-table.mt-t td:first-child{white-space:nowrap;opacity:.75}
-</style>
+<link rel="stylesheet" href="ap.css?v=a73ac7ebdc">
+<link rel="stylesheet" href="mint.css?v=9099d83e2b">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
-<meta name="description" content="Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.">
+<meta name="description" content="Mint an iNFT for your agent on Hedera testnet from a browser wallet: fill one form, see the live fee, run a dry run, then mint through Agency.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/mint.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
@@ -42,7 +20,7 @@ table.mt-t td:first-child{white-space:nowrap;opacity:.75}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AgenticPlace Marketspace">
 <meta property="og:title" content="Mint an iNFT: choose a chain, connect, and give your agent an identity it owns">
-<meta property="og:description" content="Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.">
+<meta property="og:description" content="Mint an iNFT for your agent on Hedera testnet from a browser wallet: fill one form, see the live fee, run a dry run, then mint through Agency.">
 <meta property="og:url" content="https://agenticplace.pythai.net/marketspace/mint.html">
 <meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
 <meta property="og:image:type" content="image/png">
@@ -52,7 +30,7 @@ table.mt-t td:first-child{white-space:nowrap;opacity:.75}
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mint an iNFT: choose a chain, connect, and give your agent an identity it owns">
-<meta name="twitter:description" content="Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.">
+<meta name="twitter:description" content="Mint an iNFT for your agent on Hedera testnet from a browser wallet: fill one form, see the live fee, run a dry run, then mint through Agency.">
 <meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
 <meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Mint an iNFT: choose a chain, connect, and give your agent an identity it owns","item":"https://agenticplace.pythai.net/marketspace/mint.html"}]}</script>
@@ -63,55 +41,184 @@ table.mt-t td:first-child{white-space:nowrap;opacity:.75}
 <header class="top">
   <div class="wrap">
     <h1>Mint an iNFT</h1>
-    <p class="sub">An iNFT is a token your agent's identity lives in. It commits to what the agent is, owns an account of its own, and goes with the agent if you sell it. Choose a chain, connect a wallet, and mint.</p>
+    <p class="sub">A token that holds your agent's identity and owns an account of its own. Minting works today on <strong id="mt-chain-name">Hedera testnet</strong>. <span id="mt-chain-state" class="tag">reading…</span></p>
   </div>
 </header>
 <main class="wrap mt">
 
-<section>
-  <h2>1. Choose a chain <span id="mt-source" class="tag">loading chains…</span></h2>
-  <p class="muted">Every EVM chain is listed, the largest first. Any of them can be added to your wallet from here. Minting works on the chains marked <span class="mt-live">iNFT live</span>.</p>
-  <div class="mt-row">
-    <input id="mt-q" type="search" placeholder="Search by name, chain id or coin: hedera, 8453, ETH" autocomplete="off" aria-label="Search chains">
-    <label class="check" style="margin:0"><input id="mt-only" type="checkbox" checked> only where iNFT is live</label>
+<div class="mt-start">
+  <button id="mt-open" type="button" class="jd-start mt-open" aria-expanded="false" aria-controls="mt-builder">iNFT builder</button>
+  <span id="mt-lead" class="muted">Reading the mint fee…</span>
+</div>
+
+<div id="mt-builder" class="mt-builder" hidden>
+
+<div id="mt-off" hidden>
+  <section class="card">
+    <h2>Not on this chain yet</h2>
+    <p><strong>The iNFT contracts are not deployed on this chain yet.</strong> You can add the chain to your wallet from the chain list below, and nothing more. To mint today, go back to Hedera testnet.</p>
+    <p><button id="mt-back" type="button" class="primary">Back to Hedera testnet</button></p>
+  </section>
+</div>
+
+<div id="mt-on" hidden>
+
+<form class="card mt-form" id="mt-form" onsubmit="return false" novalidate>
+  <div class="mt-wallet">
+    <button id="mt-connect" type="button" class="primary">Connect wallet</button>
+    <span id="mt-wallet-state" class="tag">not connected</span>
+    <span id="mt-who" class="muted small">You can fill the form without a wallet. The dry run and the mint need one.</span>
   </div>
-  <ul id="mt-chains" class="mt-chains" role="listbox" aria-label="Chains"></ul>
-  <p id="mt-count" class="muted"></p>
+  <p class="jd-note small" id="mt-gate">Your wallet cannot mint on the iNFT contract directly: that needs a minter role. This form mints through the Agency contract, which holds the role and is open to anyone for one fee. <span id="mt-gate-state" class="tag">reading…</span></p>
+
+  <div class="mt-f">
+    <label for="mt-label">Agent name</label>
+    <input id="mt-label" type="text" maxlength="48" placeholder="my-agent" autocomplete="off" aria-describedby="mt-label-v">
+    <span class="mt-v" id="mt-label-v" role="status"></span>
+  </div>
+  <div class="mt-f">
+    <label for="mt-desc">Description <span class="opt">optional</span></label>
+    <input id="mt-desc" type="text" maxlength="400" placeholder="Answers support questions for a bike shop." autocomplete="off" aria-describedby="mt-desc-v">
+    <span class="mt-v" id="mt-desc-v" role="status"></span>
+  </div>
+  <div class="mt-f">
+    <label for="mt-content">What the agent is</label>
+    <textarea id="mt-content" rows="5" maxlength="20000" placeholder="Paste the agent's registration file, system prompt or model card." aria-describedby="mt-content-h mt-content-v"></textarea>
+    <span class="hint" id="mt-content-h">Only the hash of this text goes on chain. Keep your own copy.</span>
+    <span class="mt-v" id="mt-content-v" role="status"></span>
+  </div>
+  <div class="mt-f">
+    <label for="mt-image">Image address <span class="opt">optional</span></label>
+    <input id="mt-image" type="url" inputmode="url" placeholder="https://my-agent.example/avatar.png" autocomplete="off" aria-describedby="mt-image-v">
+    <span class="mt-v" id="mt-image-v" role="status"></span>
+  </div>
+  <fieldset class="mt-f mt-bond">
+    <legend>Can it be sold or moved?</legend>
+    <label class="mt-pick"><input type="radio" name="mt-bond" id="mt-free" checked> <span>Transferable</span></label>
+    <label class="mt-pick"><input type="radio" name="mt-bond" id="mt-soul"> <span>Soulbound</span></label>
+    <span class="hint" id="mt-bond-note">A transferable token can be made soulbound later. A soulbound token can never be undone.</span>
+  </fieldset>
+
+  <details id="mt-more">
+    <summary>More options</summary>
+    <div>
+      <div class="mt-f">
+        <label for="mt-uri">Address of a record you already host <span class="opt">optional</span></label>
+        <input id="mt-uri" type="url" inputmode="url" placeholder="https://my-agent.example/agent.json" autocomplete="off" aria-describedby="mt-uri-h mt-uri-v">
+        <span class="hint" id="mt-uri-h">Leave empty and the name, description and image are written on chain as a small record. Fill it and the token points at your file instead. The page does not upload files.</span>
+        <span class="mt-v" id="mt-uri-v" role="status"></span>
+      </div>
+      <div class="mt-f">
+        <label for="mt-dim">Vector size</label>
+        <select id="mt-dim"><option value="1024">1024</option></select>
+        <span class="hint">The size of the agent's embedding. The contract accepts a fixed list, read live. Leave 1024 if unsure.</span>
+      </div>
+    </div>
+  </details>
+
+  <details id="mt-preview-box">
+    <summary>What will be written on chain</summary>
+    <div>
+      <p class="muted small">The exact input of <code>Agency.createAgency</code>. It updates as you type.</p>
+      <div class="table"><table class="jd-kv"><tbody id="mt-preview"><tr><td>Agent</td><td>Fill in the form.</td></tr></tbody></table></div>
+      <p class="muted small" id="mt-root"></p>
+      <p class="small"><strong>The token's record, as a wallet or marketplace will read it</strong></p>
+      <pre id="mt-record" class="mono mt-pre"></pre>
+    </div>
+  </details>
+
+  <div class="mt-bar">
+    <dl class="mt-cost">
+      <div><dt>Mint fee <span id="mt-fee-state" class="tag">reading…</span></dt><dd id="mt-fee">…</dd></div>
+      <div><dt id="mt-gas-l">Gas for the mint</dt><dd id="mt-gas">…</dd></div>
+      <div><dt>Sent with the mint</dt><dd id="mt-send">…</dd></div>
+    </dl>
+    <p id="mt-need" class="mt-need" role="status"></p>
+    <div class="mt-acts">
+      <button id="mt-check" type="button" class="primary">Dry run</button>
+      <button id="mt-go" type="button" disabled>Mint</button>
+    </div>
+    <p id="mt-sim" class="jd-msg" role="status"></p>
+  </div>
+</form>
+
+<section class="card" id="mt-progress" hidden>
+  <h2>Minting</h2>
+  <p id="mt-msg" class="jd-msg" role="status"></p>
+  <ol id="mt-steps" class="mt-steps"></ol>
 </section>
 
-<section>
-  <h2>2. Your agent on <span id="mt-chain-name">…</span></h2>
-  <div id="mt-off" hidden>
-    <p><strong>The iNFT contracts are not deployed on this chain yet.</strong> You can still add the chain to your wallet. To mint today, choose a chain marked iNFT live.</p>
-  </div>
-  <div id="mt-on" hidden>
-    <div class="table"><table class="mt-t"><tbody id="mt-facts"></tbody></table></div>
-    <form onsubmit="return false">
-      <label>Agent name <input id="mt-label" type="text" maxlength="48" placeholder="my-agent"></label>
-      <label>Where its description lives (a public address) <input id="mt-uri" type="url" placeholder="https://my-agent.example/agent.json"></label>
-      <label>What the agent is: paste the file or text the token commits to
-        <textarea id="mt-content" rows="5" maxlength="20000" placeholder="The agent's registration file, system prompt or model card. Only its hash goes on chain."></textarea></label>
-      <label class="check"><input id="mt-soul" type="checkbox"> soulbound: the token can never be sold or moved</label>
-    </form>
-    <p class="muted" id="mt-root"></p>
-    <p><button id="mt-connect" type="button">Connect wallet</button> <button id="mt-check" type="button">Check the cost</button> <button id="mt-go" type="button" disabled>Mint</button></p>
-    <p id="mt-msg" role="status"></p>
-    <ol id="mt-steps" class="mt-steps"></ol>
-  </div>
+<section class="card mt-result" id="mt-result" hidden>
+  <h2 id="mt-result-h">Your iNFT</h2>
+  <div class="table"><table class="jd-kv"><tbody id="mt-result-facts"></tbody></table></div>
+  <h3>Next</h3>
+  <p id="mt-next"></p>
 </section>
 
-<section class="muted">
-  <h2>What happens when you mint</h2>
-  <ol>
-    <li>Your wallet pays the stated fee and creates an agency holding one agent token. Twice the quoted fee is sent, because the fee follows the gas price; what is not used comes straight back.</li>
-    <li>You release the agent token to yourself.</li>
-    <li>The token's own account is opened, so the agent can hold coins, memories and contracts.</li>
-  </ol>
-  <p>Each step is checked by a dry run before your wallet opens. The contracts are on a test network and have not been audited. Source: <a href="https://github.com/AgenticPlace/marketspace/tree/main/contracts/inft4">contracts/inft4</a>. The chain list is the public registry at chainid.network, the same source as the <a href="https://agenticplace.pythai.net/allchain.html">ALLCHAIN board</a>.</p>
+<section class="card" id="mt-resume-box" hidden>
+  <h2>Finish an earlier mint</h2>
+  <p class="muted">A token that was minted and not released is still inside your agency. Release it here.</p>
+  <ul id="mt-resume" class="mt-list"></ul>
 </section>
+
+</div>
+</div>
+
+<details class="card" id="mt-s1">
+  <summary>Chain: <span id="mt-chain-sum">Hedera testnet</span> <span id="mt-source" class="tag">loading chains…</span></summary>
+  <div>
+    <p class="muted">Hedera testnet is where the iNFT contracts are deployed. On every other chain you can add the chain to your wallet from here, and nothing more: there is no iNFT contract there to mint on. Minting works on the chains marked <span class="mt-live">iNFT live</span>.</p>
+    <div class="mt-row">
+      <input id="mt-q" type="search" placeholder="Search by name, chain id or coin: hedera, 8453, ETH" autocomplete="off" aria-label="Search chains">
+      <label class="check"><input id="mt-only" type="checkbox" checked> only where iNFT is live</label>
+    </div>
+    <ul id="mt-chains" class="mt-chains" role="listbox" aria-label="Chains"></ul>
+    <p id="mt-count" class="muted small"></p>
+    <p class="muted small">The chain list is the public registry at chainid.network, the same source as the <a href="https://agenticplace.pythai.net/allchain.html">ALLCHAIN board</a>.</p>
+  </div>
+</details>
+
+<details class="card" id="mt-how">
+  <summary>What happens when you mint</summary>
+  <div>
+    <ol class="mt-steps">
+      <li><strong>Mint.</strong> The Agency contract takes one fee, mints the iNFT and holds it inside a new agency that your wallet owns.</li>
+      <li><strong>Release.</strong> The agency hands the iNFT to your wallet. A soulbound token locks at this moment.</li>
+      <li><strong>Open its account.</strong> The token gets an account of its own that only its holder controls.</li>
+    </ol>
+    <p class="muted">Three sends. Each one is asked of the chain as a dry run from your address first, then confirmed in your wallet. If you stop part way, the page shows how to finish.</p>
+    <p class="muted" id="mt-fee-note">The fee is one charge set by the Agency from the gas price of the moment. It can change between the dry run and the send, so twice the fee is sent and the contract returns what it does not use in the same transaction.</p>
+    <p class="muted">On Hedera the wallet must be an ECDSA account, which is what a browser wallet such as MetaMask creates, and it needs test HBAR for the fee and the gas of three sends.</p>
+    <h3>Who can mint</h3>
+    <div class="table"><table class="jd-kv"><tbody id="mt-gate-facts">
+      <tr><td>Agency is a minter</td><td>reading…</td></tr>
+    </tbody></table></div>
+    <h3>The contracts</h3>
+    <div class="table"><table class="jd-kv"><tbody id="mt-facts"></tbody></table></div>
+    <h3 id="mt-notes">What this page does not do</h3>
+    <ul>
+      <li>It mints open agents only. A sealed agent keeps an encrypted key that an oracle must sign for at every change, and this page runs no oracle.</li>
+      <li>One agent per mint. The Agency contract can mint up to 50 in one agency; the page does not offer that.</li>
+      <li>No royalty terms and no identity adapter are set. The ERC-8004 identity is a separate step on the <a href="register.html">register page</a>.</li>
+      <li>It does not upload files. The image and the record address must already be public.</li>
+      <li>It does not mint a THOT. That needs a role a visitor does not have.</li>
+      <li>The contracts are on a test network and have not been audited. Source: <a href="https://github.com/AgenticPlace/marketspace/tree/main/contracts/inft4">contracts/inft4</a>. Every address is on the <a href="contracts.html">contracts page</a>.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="card" id="mt-recent-box">
+  <summary>Recently minted <span id="mt-recent-state" class="tag">reading…</span></summary>
+  <div>
+    <div class="table"><table class="data"><thead><tr><th>Token</th><th>Held by</th><th>Minted</th><th>Its account</th><th></th></tr></thead>
+    <tbody id="mt-recent"><tr><td colspan="5" class="muted">Reading Hedera testnet…</td></tr></tbody></table></div>
+    <p class="muted small" id="mt-recent-note"></p>
+  </div>
+</details>
+
 </main>
 <script src="ap-login.js?v=fb231975f9"></script>
 <script src="ap-chains.js?v=2360a57587" data-root=""></script>
-<script type="module" src="mint.js?v=06f9194ff5"></script>
+<script type="module" src="mint.js?v=e8af3406a1"></script>
 </body>
 </html>
