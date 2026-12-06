@@ -158,12 +158,12 @@
   },
   {
    "section": "4.2 Submission package",
-   "html": "Record the video <strong>in your own voice</strong> (no TTS) and upload it (<strong>OP</strong>)",
+   "html": "Record the demo video <strong>in your own voice</strong> (no TTS) and replace the one submitted (<strong>OP</strong>). <strong>State 2026-12-06:</strong> the submitted video is the OVERLORD song, not a demo; left as it is, the entry is likely ineligible. The script for a 3:20 screencast of the live pages is in <code>drafts/ethglobal-video-script.md</code>",
    "yours": true
   },
   {
    "section": "4.2 Submission package",
-   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Submit on the ETHGlobal dashboard and pick <strong>Hedera, ENS, Uniswap</strong> (<strong>OP</strong>) by <strong>16:00 UTC</strong>",
+   "html": "Replace the submitted images with real screenshots of the live pages (<strong>OP</strong>); five were taken 2026-12-06 into <code>drafts/screenshots/</code>",
    "yours": true
   }
  ]

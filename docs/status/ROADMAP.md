@@ -1,6 +1,6 @@
 # Roadmap: TODO to submission
 
-**Deadline: Sun Dec 6 2026, 12:00 EST (17:00 UTC).** Updated 2026-12-05 13:30 UTC: about **27 hours** left. Stop building at **Dec 6 14:00 UTC**; submit by **16:00 UTC** (one hour of buffer).
+**Deadline: Sun Dec 6 2026, 12:00 EST (17:00 UTC).** Updated 2026-12-06 05:20 UTC: **submitted to all three partner prizes; the submission can still be edited for about 12 hours.** Two parts of the submission are placeholders and must be replaced before editing locks (see "Submitted, with two placeholders" below).
 
 Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: **Hedera** (home), **Base** (the x402 USDC rail, bridged to Hedera), **0G** (the iNFT's home, a bridge branch).
 
@@ -19,8 +19,28 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 
 ---
 
+## Submitted, with two placeholders
+Updated 2026-12-06 05:20 UTC. The project is entered for Hedera, ENS and Uniswap. What the three tracks ask for is built and live on public testnets, with the exceptions listed under "Not met". Two things in the submission itself are not what the form asks for:
+
+| Part of the submission | State now | Why it matters | What closes it |
+|---|---|---|---|
+| **Demo video** | ❌ a video of the OVERLORD song, not a demo | ETHGlobal asks for a 2 to 4 minute demo in a real human voice. A video that does not show the project working is the likeliest reason to be ruled ineligible for every prize. It still brings attention and search traffic the moment it is public, but that does not make the entry eligible | **OP:** record the screencast from the script in `drafts/ethglobal-video-script.md` (about 3:20; every shot is a live page) and replace the video before editing locks |
+| **Screenshots** | ❌ the images uploaded are not screenshots of the project | Judges look at these first | **OP:** upload the five screenshots of the live pages taken 2026-12-06 (`drafts/screenshots/`, local only), or retake them at full size |
+
+**Met, live and checkable (2026-12-06):**
+- **Hedera:** the agent's account, its ledger on the Consensus Service, hbarPAI on the Token Service, the bridge, the iNFT suite, and new this week the agent's evolution as a dynamic NFT with named attributes. Page: <https://agenticplace.pythai.net/marketspace/hedera.html>.
+- **ENS:** `agent-8004.agenticplace.eth` on ENSv2 (Sepolia) with its records, protected subnames under a test copy of `bankon.eth`, and a live page that resolves any name in the visitor's browser: <https://agenticplace.pythai.net/marketspace/ens.html>.
+- **Uniswap:** swapPAI on Uniswap v3 (Base Sepolia), and the v4 fee hook live on Unichain Sepolia with two real swaps at 0.1618% and 0.0618%: <https://agenticplace.pythai.net/marketspace/uniswap.html>.
+- **The site** is live at <https://agenticplace.pythai.net/marketspace/>; its entry page sends each judge to their chain.
+
+**Not met, and said so wherever it is claimed:**
+- No payment from an outside customer: the agent's one sale is from our own test buyer. The Most Profitable Agent prize asks for outside revenue.
+- The handoff of the testnet bridge and the iNFT roles to bankon.eth is not done: those signatures are the operator's.
+- The v4 hook's holder token on Unichain Sepolia is a labelled stand-in for the iNFT, which is on Hedera only. Nothing new this week is audited.
+- Buying a name on the site, and the agent's `mcp` and `a2a` endpoints, need the agent hosted publicly.
+
 ## Status at a glance
-Updated 2026-12-05 13:30 UTC. Every on-chain claim is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md). What the operator must do, step by step: [operator_todo.md](../../operator_todo.md). What each prize asks for and where we stand: the track pages under [docs/project](../project/) (`TRACK_*.md`).
+Updated 2026-12-06 05:20 UTC. Every on-chain claim is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md). What the operator must do, step by step: [operator_todo.md](../../operator_todo.md). What each prize asks for and where we stand: the track pages under [docs/project](../project/) (`TRACK_*.md`).
 
 **Branches.** `main` is production (the next bridge deployment, not deployed). `testnet` holds the source deployed at the testnet addresses. `next` is where work lands before `main`.
 
@@ -39,18 +59,19 @@ Updated 2026-12-05 13:30 UTC. Every on-chain claim is re-checked live in [TESTNE
 | Uniswap v4 hook | 🟢 live on Unichain Sepolia since 2026-12-06 (stand-in holder token; two real swaps at 0.1618% and 0.0618%); 66 tests pass on `main` (hook 24, lookups 28, router 14) | [TRACK_UNISWAP.md](../project/TRACK_UNISWAP.md) | decide the hook chain (3.2); 🔒 deploy |
 | swapPAI (Uniswap v3 route) | ✅ live on Base Sepolia `0x8869…4797` | testnet.json | nothing |
 | Governed account (Bloxchain) | 🟡 scripts updated for the redeployed bridge; the handoff must be repeated for it | `bloxchain/README.md` | 🔒 bankon.eth's steps |
-| `/markets/` and `www/` | 🟡 current in the repo, not uploaded | `markets/README.md` upload checklist | 🔒 upload (3.4) |
-| Submission (README, video, form) | 🟡 README current; [SUBMISSION.md](../project/SUBMISSION.md) drafted; video not recorded | README | Phase 4 |
+| `www/` | ✅ live at <https://agenticplace.pythai.net/marketspace/> since 2026-12-06 (entry page with a four-chain chooser; pages for Hedera, ENS, Uniswap; Mint an iNFT) | `test/logs/2026-12-06/marketspace-upload.log` | re-upload after each change |
+| `/markets/` | 🟡 current in the repo, not uploaded | `markets/README.md` upload checklist | 🔒 upload (3.4) |
+| Submission (README, video, form) | 🟡 **submitted 2026-12-06**, but the video is a song video and the screenshots are not screenshots: both must be replaced before editing locks | "Submitted, with two placeholders" above | **OP:** record the demo, upload the screenshots |
 
 **Not independently checked.** The 2026-12-05 agent work (ENS, agent, Uniswap, Hedera, markets, Bloxchain, vault, contracts) was committed after its own tests but before a second-pass review. Reviewed since, by reading the diff: the signer, the swap, transfer and bridge policy code and `agent/policy.json`. Every change there tightens a check or is a comment; none loosens one. The rest is still unreviewed. Re-run on the merged `main` on 2026-12-05: the ten bridge suites (100 tests) and the three Uniswap hook suites (66 tests) all pass. The new contracts tests pass too (Create3d 20, ERC-6551 registry 11, RoyalT 21).
 
 ## Blocked on you (OP)
 All of it, with commands and links, in [operator_todo.md](../../operator_todo.md). In order of urgency:
 1. **Host the agent and get one outside payment.** Without it the Most Profitable Agent requirement is not met.
-2. **Submission:** the video in your own voice, the Uniswap feedback form, the ETHGlobal form. Submit by 2026-12-06 16:00 UTC.
-3. **Uploads:** `www/` and `/markets/` to agenticplace.pythai.net (the ENS prize needs a live demo link).
+2. **Replace the video and the screenshots before editing locks (about 2026-12-06 17:00 UTC).** The entry is submitted; these two parts are placeholders. Also the Uniswap feedback form.
+3. **Uploads:** `www/` is live under `/marketspace/` (done 2026-12-06). `/markets/` is still not uploaded.
 4. **Decisions:**
-   - The Uniswap hook chain (3.2).
+   - (Done 2026-12-06: the hook chain is Unichain Sepolia.)
    - bankon.eth: moving it to ENSv2 and locking it in the v1 NameWrapper exclude each other, and the move is one-way. Its renewal is now paid in USDC through a new renewer contract.
    - When to hand the testnet bridge to its owners.
 5. **Signatures only you can give:** bankon.eth's Bloxchain steps for the redeployed bridge; the ENS spawn and prune demo if it is to run from bankon.eth.
@@ -342,9 +363,10 @@ Open:
 - [x] `AI_ATTRIBUTION.md` updated with files and parts per tool: the team's decisions and approvals vs Claude Code's work, per area, with imports excluded (C)
 - [x] The test README's final results table: a final run of every fast suite, 163 passed, 0 failed, per suite and per file, plus the failures kept on purpose (C). **Proof:** `test/logs/2026-12-03/final/`
 - [x] Video script, 3:45: the problem, the agent earning live, the ledger, the sweep swap, ENS resolution, the hook swap, the vault's no-key signing, each with a fallback shot that is true before the deploys (C). **File:** `docs/project/VIDEO_SCRIPT.md`
-- [ ] Record the video **in your own voice** (no TTS) and upload it (**OP**)
+- [ ] Record the demo video **in your own voice** (no TTS) and replace the one submitted (**OP**). **State 2026-12-06:** the submitted video is the OVERLORD song, not a demo; left as it is, the entry is likely ineligible. The script for a 3:20 screencast of the live pages is in `drafts/ethglobal-video-script.md`
+- [ ] Replace the submitted images with real screenshots of the live pages (**OP**); five were taken 2026-12-06 into `drafts/screenshots/`
 - [ ] Walk through `~/.claude/skills/ethglobal/templates/submission-checklist.md` item by item (C+OP)
-- [ ] 🔒 Submit on the ETHGlobal dashboard and pick **Hedera, ENS, Uniswap** (**OP**) by **16:00 UTC**
+- [x] 🔒 Submitted on the ETHGlobal dashboard for **Hedera, ENS, Uniswap** (**OP**, 2026-12-06). Editing stays open for about 12 hours; the prize answers are in `drafts/ethglobal-prizes.md`
 
 ---
 
@@ -385,6 +407,7 @@ Testnet estimates, from fees read on chain (2026-12-03, at 4.88¢/HBAR). Faucet 
 ## Open risks
 | Risk | Mitigation |
 |---|---|
+| **The submitted video is not a demo and the images are not screenshots** | Replace both before editing locks; the script and five screenshots are ready. A song video may bring attention, but it does not meet the demo rule |
 | No third-party payers | Announce early (Dec 4); buy from other teams first, since they often reciprocate; list in the directory |
 | Funding falls short (~350 HBAR on Hedera) | Fund early; the pool can be seeded smaller (`--hpai`); the pool fee is fixed at $10 |
 | Blocky402 is down | x402 v2 lets another facilitator be swapped in through `FACILITATOR_URL` |
