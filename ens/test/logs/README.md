@@ -5,7 +5,8 @@ Results are kept by UTC date. Each file is the output of one command.
 ## 2026-12-06
 | Log | Command | Result |
 |---|---|---|
-| [`rehearse-name-desk.log`](2026-12-06/rehearse-name-desk.log) | `ens/test/rehearse-name-desk.sh` | 36 passed, 0 failed (mainnet fork) |
+| [`rehearse-name-desk.log`](2026-12-06/rehearse-name-desk.log) | `ens/test/rehearse-name-desk.sh` | 37 passed, 0 failed (mainnet fork) |
+| [`rehearse-name-escrow.log`](2026-12-06/rehearse-name-escrow.log) | `ens/test/rehearse-name-escrow.sh` | 56 passed, 0 failed (local chain) |
 
 ## 2026-12-05
 | Log | Command | Result |

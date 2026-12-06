@@ -7,7 +7,7 @@
   var meta = document.querySelector('meta[name="name-desk"]');
   var DESK = ((function () { try { return localStorage.getItem('nameDesk'); } catch (e) { return null; } })() || (meta && meta.content) || '').replace(/\/$/, '');
   var BASE = 'eip155:84532', BASE_HEX = '0x14a34';
-  var quote = null, busy = false, offers = [];
+  var quote = null, busy = false, offers = [], escrowPanel = null;
   function parent() { return $('nd-parent').value; }
   function offerNote() {
     var lines = offers.map(function (o) { return o.parent + ': names are on ' + o.network + (o.onSale ? '' : '. ' + (o.note || 'Not on sale yet.')); });
@@ -35,6 +35,17 @@
       var sel = $('nd-parent'); sel.innerHTML = ''; offers = r.body.offers || [];
       offers.forEach(function (o) { var op = document.createElement('option'); op.value = o.parent; op.textContent = '.' + o.parent + (o.onSale ? '' : ' (not on sale yet)'); op.disabled = !o.onSale; sel.appendChild(op); });
       offerNote();
+      var eo = offers.filter(function (o) { return o.escrow; })[0], et = $('nd-escrow-prices').tBodies[0];
+      if (eo) {
+        et.innerHTML = ''; var from = eo.minLength || 1;
+        eo.escrow.prices.forEach(function (p) { var tr2 = document.createElement('tr'); cell(tr2, p.maxLength ? (from === p.maxLength ? from + ' characters' : from + ' to ' + p.maxLength + ' characters') : from + ' or more characters'); cell(tr2, p.amount + ' ' + eo.escrow.symbol + ' (' + p.amount + ' USD)'); tr2.firstChild.textContent = tr2.firstChild.textContent.replace(/^1 characters/, '1 character'); et.appendChild(tr2); from = (p.maxLength || from) + 1; });
+        $('nd-escrow-title').textContent = 'yourname.' + eo.parent + ': ' + (eo.term || 'paid once');
+        if (window.NameEscrowUI && !escrowPanel) {
+          escrowPanel = window.NameEscrowUI.panel(eo, { table: 'nd-pending', msg: 'nd-pending-msg', who: 'nd-pending-who', connect: 'nd-connect',
+            available: function (label) { return get('/names/search?parent=' + encodeURIComponent(eo.parent) + '&q=' + encodeURIComponent(label)).then(function (r) { var x = (r.body.results || [])[0]; return x && x.label === label ? 'on ' + eo.network + ': ' + (WORDS[x.status] || x.status) : 'availability unknown: check before accepting'; }); } });
+          escrowPanel.draw();
+        }
+      }
       var tb = $('nd-prices').tBodies[0]; tb.innerHTML = '';
       var prev = r.body.minLength;
       r.body.tiers.forEach(function (t) {
@@ -62,9 +73,15 @@
     var label = $('nd-label').value.trim().toLowerCase(); $('nd-label').value = label;
     if (!label) { say('Type the name you want.', true); button('Check a name first', false); return; }
     say('Checking ' + label + '…');
+    search(label);
     get('/names/quote?parent=' + encodeURIComponent(parent()) + '&label=' + encodeURIComponent(label)).then(function (r) {
       if (!r.ok) { say(r.body.error || 'The desk refused this name.', true); button('Check a name first', false); return; }
       quote = r.body;
+      if (quote.pay && quote.pay.how === 'escrow') {
+        say(quote.name + ' is free. It costs ' + quote.price.amount + ' ' + quote.price.token + ', ' + (quote.term || 'paid once') + '. The payment waits in the escrow until ' + offerOf(parent()).parent + "'s wallet accepts or rejects the request.");
+        button(window.ethereum ? 'Pay ' + quote.price.amount + ' ' + quote.price.token + ' and request ' + quote.name : 'No browser wallet found: pay as an agent, below', !!window.ethereum);
+        curl(label); return;
+      }
       var u = priceOn(quote.prices, 'eip155'), h = priceOn(quote.prices, 'hedera');
       say(quote.name + ' is free. It costs ' + [u && usdc(u.amount), h && hbar(h.amount)].filter(Boolean).join(' or ') + '.');
       if (!window.ethereum) button('No browser wallet found: pay as an agent, below', false);
@@ -72,6 +89,34 @@
       else button('Pay ' + usdc(u.amount) + ' and order ' + quote.name, true);
       curl(label);
     }).catch(deskDown);
+  }
+
+  function offerOf(p) { for (var i = 0; i < offers.length; i++) if (offers[i].parent === p) return offers[i]; return {}; }
+  var WORDS = { available: 'available', registered: 'already registered', ordered: 'already ordered', reserved: 'kept back, not sold', 'not valid': 'not a valid name here', unknown: 'could not be checked' };
+  function search(q) {
+    var tb = $('nd-results').tBodies[0];
+    get('/names/search?parent=' + encodeURIComponent(parent()) + '&q=' + encodeURIComponent(q)).then(function (r) {
+      tb.innerHTML = '';
+      (r.body.results || []).forEach(function (x) {
+        var tr = document.createElement('tr'); cell(tr, x.name); cell(tr, WORDS[x.status] || x.status); cell(tr, x.status === 'available' ? pretty(x.price) : '');
+        var td = document.createElement('td');
+        if (x.status === 'available' && x.label !== $('nd-label').value) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Choose'; b.addEventListener('click', function () { $('nd-label').value = x.label; check(); }); td.appendChild(b); }
+        tr.appendChild(td); tb.appendChild(tr);
+      });
+    }).catch(function () { tb.innerHTML = ''; });
+  }
+  function pretty(p) { return String(p || '').replace(/(\d+) eip155:\d+/, function (m, n) { return usdc(n); }).replace(/(\d+) hedera:\w+/, function (m, n) { return hbar(n); }); }
+
+  function payEscrow() {
+    busy = true; button('Working…', false);
+    var q = quote;
+    window.NameEscrowUI.request(q, $('nd-owner').value.trim(), say).then(function (r) {
+      say('Requested. ' + q.name + ' for ' + r.owner + ' is pending: ' + q.price.amount + ' ' + q.price.token + ' is held by the escrow until the request is accepted or rejected. A rejection returns all of it.');
+      quote = null; button('Check a name first', false); if (escrowPanel) escrowPanel.draw();
+    }).catch(function (e) {
+      say(e && e.code === 4001 ? 'You declined in the wallet. Nothing more was paid.' : (e && e.message) || 'Something went wrong.', true);
+      if (quote) button('Pay ' + q.price.amount + ' ' + q.price.token + ' and request ' + q.name, true);
+    }).then(function () { busy = false; });
   }
 
   function curl(label) {
@@ -88,6 +133,7 @@
 
   function pay() {
     if (busy || !quote) return;
+    if (quote.pay && quote.pay.how === 'escrow') return payEscrow();
     var owner = $('nd-owner').value.trim(), account, req, url;
     busy = true; button('Working…', false);
     rpc('eth_requestAccounts').then(function (a) {

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkLabel, checkOwner, NameRefused, OrderBook, recordsFor, tierFor, vet, type NamesConfig } from "../src/names.js";
+import { checkLabel, checkOwner, escrowPrice, NameRefused, OrderBook, recordsFor, suggest, tierFor, vet, type NameEscrow, type NamesConfig } from "../src/names.js";
 
 const cfg: NamesConfig = { enabled: true, minLength: 3,
     offers: [{ parent: "agenticplace.eth", network: "sepolia", chainId: 11155111, kind: "ensv2", registry: "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2", enabled: true },
@@ -82,4 +82,25 @@ test("a name is sold only under a parent that is on offer and on sale", async ()
     b.add({ v: 1, name: "abcde.bankon.eth", label: "abcde", owner: OWNER, product: "name5", ts: 1 });
     assert.equal(await code(vet("abcde", OWNER, "name5", open, b, free, "bankon.eth")), "taken");
     assert.equal((await vet("abcde", OWNER, "name5", open, b, free, "agenticplace.eth")).name, "abcde.agenticplace.eth"); // the same label under another parent is a different name
+});
+
+const escrow: NameEscrow = { chainId: 84532, network: "Base Sepolia", address: "0x00000000000000000000000000000000000000E5", token: "0x00000000000000000000000000000000000000A2", symbol: "basePAI", decimals: 18, approver: OWNER,
+    prices: [{ maxLength: 3, amount: "100" }, { maxLength: 4, amount: "50" }, { maxLength: 5, amount: "20" }, { amount: "1" }] };
+
+test("escrow prices: 100 for 1 to 3 letters, 50 for 4, 20 for 5, 1 for 6 or more", () => {
+    assert.deepEqual(["a", "ab", "abc", "abcd", "abcde", "abcdef", "a".repeat(63)].map((l) => escrowPrice(l, escrow)), ["100", "100", "100", "50", "20", "1", "1"]);
+});
+
+test("an escrow offer takes one-letter names and is never paid at the x402 claim address", async () => {
+    const open = { ...cfg, offers: cfg.offers.map((o) => (o.parent === "bankon.eth" ? { ...o, enabled: true, minLength: 1, escrow } : o)) };
+    assert.equal((await vet("a", OWNER, undefined, open, book(), free, "bankon.eth")).name, "a.bankon.eth");
+    assert.equal(await code(vet("a", OWNER, undefined, open, book(), free, "agenticplace.eth")), "label"); // still 3 or more there
+    assert.equal(await code(vet("abcdef", OWNER, "name5", open, book(), free, "bankon.eth")), "tier");
+});
+
+test("search suggestions are valid labels, start with the query, and do not repeat", () => {
+    const s = suggest("Zebra!");
+    assert.equal(s[0], "zebra"); assert.equal(new Set(s).size, s.length); assert.ok(s.length > 3 && s.length <= 8);
+    for (const l of s) assert.match(l, /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/);
+    assert.deepEqual(suggest("  "), []); assert.deepEqual(suggest("---"), []);
 });

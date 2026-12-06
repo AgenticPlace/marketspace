@@ -12,6 +12,7 @@
 .nd-name{display:flex;flex:1 1 16rem;border:1px solid var(--line,#8886);border-radius:6px;overflow:hidden}
 .nd-name input{border:0;border-radius:0;flex:1 1 auto}
 .nd-name select{font:inherit;padding:.6rem .5rem;border:0;border-left:1px solid var(--line,#8886);background:transparent;color:inherit}
+.nd button{font:inherit;padding:.25rem .6rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .nd-row button{font:inherit;padding:.6rem 1rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .nd-row button[disabled]{opacity:.5;cursor:not-allowed}
 #nd-msg{min-height:1.5em;margin:.8rem 0 0}
@@ -67,12 +68,16 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
   <button id="nd-pay" type="button" disabled>Check a name first</button>
 </div>
 <p id="nd-msg" role="status" aria-live="polite"></p>
+<table class="nd" id="nd-results" aria-label="Names like the one you typed"><tbody></tbody></table>
 <p class="muted small" id="nd-offer-note"></p>
 <p class="muted small" id="nd-desk-note"></p>
 </section>
 
 <section class="card wide" id="prices"><h2>What a name costs</h2>
 <table class="nd" id="nd-prices"><thead><tr><th>Length</th><th>USDC (Base Sepolia)</th><th>HBAR (Hedera testnet)</th></tr></thead><tbody><tr><td colspan="3">Reading the desk's prices…</td></tr></tbody></table>
+<h3 id="nd-escrow-title">yourname.bankon.eth</h3>
+<table class="nd" id="nd-escrow-prices"><thead><tr><th>Length</th><th>Price, paid once</th></tr></thead><tbody><tr><td colspan="2">Reading…</td></tr></tbody></table>
+<p class="muted small">1 PAI is 1 USDC. A bankon.eth name is paid in PAI into an escrow and is pending until bankon.eth's own wallet accepts or rejects it. A rejection returns the whole payment; so does 7 days without a decision. There is no renewal fee: the name lasts as long as bankon.eth itself is registered.</p>
 <p class="muted small">Prices are read from the desk when you open the page; the desk raises them when the agent's balance is low. A name is lowercase a to z, 0 to 9 and hyphens, at least 3 characters. Some names are kept back and are not sold.</p>
 </section>
 
@@ -91,11 +96,20 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <p>An agent that runs this project's signer buys a name the way it buys anything: <code>POST /buy {"url": "&lt;the claim URL&gt;"}</code> on its own admin port. Its spending policy applies. Any other x402 client works the same way, in HBAR or in USDC.</p>
 </section>
 
+<section class="card wide" id="pending"><h2>Pending requests</h2>
+<p id="nd-pending-who" class="muted small"></p>
+<div class="nd-row"><button id="nd-connect" type="button">Connect a wallet to decide or to take a payment back</button></div>
+<table class="nd" id="nd-pending"><tbody><tr><td>Reading…</td></tr></tbody></table>
+<p id="nd-pending-msg" role="status" aria-live="polite"></p>
+<p class="muted small">Only the approver's wallet can accept or reject, and the contract checks that, not this page. Accepting sends the payment to the payee. Rejecting sends all of it back to the address that paid.</p>
+</section>
+
 <section class="card wide" id="orders"><h2>Paid orders</h2>
 <table class="nd" id="nd-orders"><tbody><tr><td>Reading…</td></tr></tbody></table>
 </section>
 
 </main>
+<script src="names-escrow.js"></script>
 <script src="names.js"></script>
 </body>
 </html>

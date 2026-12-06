@@ -86,3 +86,4 @@ Each needs a signature, funds, hosting or a decision. Nothing here is done witho
 - Built: subnames sold over x402, with a page and an agent path. See [NAME_DESK.md](NAME_DESK.md).
 - Next: one real test purchase; grant the desk's account the register role and register the first paid name (operator's OK); automatic registration and refunds.
 - Built 2026-12-06: the `bankon.eth` offer. NameDesk contract, 36 checks on a mainnet fork; the desk and the page take `parent=bankon.eth`. Off until deployed and approved: [contracts/README.md](contracts/README.md).
+- Built 2026-12-06: name search; `bankon.eth` names paid in PAI through NameEscrow with a pending state, accept or reject from bankon.eth's wallet, and a full refund on rejection. Next: deploy NameEscrow on Base Sepolia (needs an OK), then a first real request, accept and reject.

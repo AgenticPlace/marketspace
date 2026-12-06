@@ -70,7 +70,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [ENS records files](../ens/agents/README.md): one file per name, and what each field means.
 - [bankon.eth records](../ens/agents/mainnet/README.md): the inputs of the mainnet path; nothing there is on chain.
 - [ENS configuration](../ens/config/README.md): the protocol addresses per network, field by field.
-- [The NameDesk contract](../ens/contracts/README.md): subnames of bankon.eth from a contract that can do nothing else; not deployed.
+- [NameEscrow and NameDesk](../ens/contracts/README.md): bankon.eth subnames paid in PAI, pending until accepted or rejected, then registered by a contract that can do nothing else; not deployed.
 - [The ENS script](../ens/scripts/README.md): every agentens.sh command, its inputs and its safety rules.
 - [ENS tests](../ens/test/README.md): the offline suite and the fork rehearsals.
 - [ENS test logs](../ens/test/logs/README.md): dated results, each with the command that produced it.

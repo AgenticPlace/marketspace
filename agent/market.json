@@ -44,7 +44,7 @@
   ],
   "_builderAccounts": "The builder's own accounts (operator testnet 0.0.11597507, bankon.eth 0.0.11711689 / 0x10f7\u2026D169, the bankon.eth mainnet holder 0x5416\u20262A99). A payment from any of them is booked as kind \"test\", never \"earn\": revenue must come from other counterparties. Add a self-test buyer account here before using it.",
   "names": {
-    "_comment": "The name desk: subnames sold over x402 under each enabled offer. The price is set by the label's length, through the products name3 (3 characters), name4 (4) and name5 (5 or more) in `prices` (tinybars) and `base.prices` (USDC units). The desk pays the registry's gas. reserved labels are never sold. offers: kind ensv2 registers through the parent's ENSv2 subname registry; kind wrapper registers through the NameDesk contract at `desk` for a wrapped ENSv1 parent.",
+    "_comment": "The name desk: subnames sold over x402 under each enabled offer. The price is set by the label's length, through the products name3 (3 characters), name4 (4) and name5 (5 or more) in `prices` (tinybars) and `base.prices` (USDC units). The desk pays the registry's gas. reserved labels are never sold. offers: kind ensv2 registers through the parent's ENSv2 subname registry; kind wrapper registers through the NameDesk contract at `desk` for a wrapped ENSv1 parent. An offer with `escrow` is paid in that token through the NameEscrow contract: the request is pending until `approver` accepts it or rejects it with a full refund; its `prices` are whole tokens by label length.",
     "enabled": true,
     "offers": [
       {
@@ -63,7 +63,35 @@
         "registry": "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e",
         "desk": "",
         "enabled": false,
-        "note": "Not on sale yet: the NameDesk contract is not deployed on Ethereum and bankon.eth's holder has not approved it. Rehearsed on a mainnet fork (ens/test/rehearse-name-desk.sh)."
+        "note": "Not on sale yet: the NameEscrow contract is not deployed, and on Ethereum the NameDesk contract is not deployed or approved by bankon.eth's holder. Both are rehearsed (ens/test/rehearse-name-escrow.sh, rehearse-name-desk.sh).",
+        "minLength": 1,
+        "term": "for as long as bankon.eth is registered; no renewal fee",
+        "escrow": {
+          "chainId": 84532,
+          "network": "Base Sepolia",
+          "address": "",
+          "token": "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
+          "symbol": "basePAI",
+          "decimals": 18,
+          "approver": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+          "prices": [
+            {
+              "maxLength": 3,
+              "amount": "100"
+            },
+            {
+              "maxLength": 4,
+              "amount": "50"
+            },
+            {
+              "maxLength": 5,
+              "amount": "20"
+            },
+            {
+              "amount": "1"
+            }
+          ]
+        }
       }
     ],
     "minLength": 3,

@@ -1,21 +1,53 @@
-# ens/contracts: NameDesk
+# ens/contracts: NameDesk and NameEscrow
 
-One contract, [`src/name_desk.sol`](src/name_desk.sol): it registers subnames of **one** wrapped ENS name and can do nothing else. It is how the agent's [name desk](../NAME_DESK.md) offers `yourname.bankon.eth` while `bankon.eth` is an ENSv1 name in the NameWrapper.
+Two contracts make the `yourname.bankon.eth` offer of the agent's [name desk](../NAME_DESK.md). Neither imports anything, and **neither is deployed on any network.**
 
-**Not deployed on any network.** Rehearsed on a local fork of Ethereum mainnet on 2026-12-06: 36 checks pass ([`../test/logs/2026-12-06/rehearse-name-desk.log`](../test/logs/2026-12-06/rehearse-name-desk.log)).
+| Contract | Chain it is for | What it does |
+|---|---|---|
+| [`src/name_escrow.sol`](src/name_escrow.sol) | where PAI is (Base) | takes the payment in PAI and holds it while the request is pending; the approver accepts or rejects |
+| [`src/name_desk.sol`](src/name_desk.sol) | where `bankon.eth` is (Ethereum) | registers the accepted name; can do nothing else |
 
-## How it follows the ENS documentation
+## NameEscrow: pay, pending, accept or reject
+
+| Length | Price, paid once |
+|---|---|
+| 1 to 3 characters | 100 PAI |
+| 4 characters | 50 PAI |
+| 5 characters | 20 PAI |
+| 6 or more | 1 PAI |
+
+1 PAI is 1 USDC. The four prices are fixed at deployment and cannot be changed afterwards.
+
+1. **Request.** The buyer allows the escrow to take the price, then calls `request(label, owner)`. The PAI moves into the escrow and the request is pending. One pending request per label; a sold label cannot be requested again.
+2. **Decide.** Only the approver can call `accept(id)` or `reject(id)`. The approver is set at deployment to the wallet `bankon.eth` resolves to, `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`.
+   - **Accept:** the payment goes to the payee (the approver, unless it names another address).
+   - **Reject:** the whole payment goes back to the address that paid, and the label is free again.
+3. **No decision.** After 7 days the requester calls `withdraw(id)` and takes the whole payment back. The approver cannot prevent this.
+
+Those are the only three ways money leaves the contract. The approver has two more powers and no others: name another payee, and offer the approver role to another address, which must accept it.
+
+Rehearsed on a local chain on 2026-12-06 with a test token in place of PAI: 56 checks pass ([`../test/logs/2026-12-06/rehearse-name-escrow.log`](../test/logs/2026-12-06/rehearse-name-escrow.log)). A request cost about 223,000 gas, an acceptance 93,000, a rejection 51,000.
+
+**What it does not do:** it cannot see Ethereum, so it does not know whether a name is free there and it does not register anything. The approver checks before accepting (the page shows availability beside each request), and the name is registered through NameDesk afterwards. If a request is accepted and the registration then fails, the payment has already gone to the payee and a refund is the approver's to send.
+
+## NameDesk
+
+[`src/name_desk.sol`](src/name_desk.sol) registers subnames of **one** wrapped ENS name and can do nothing else. It is how the agent's [name desk](../NAME_DESK.md) offers `yourname.bankon.eth` while `bankon.eth` is an ENSv1 name in the NameWrapper.
+
+Rehearsed on a local fork of Ethereum mainnet on 2026-12-06: 37 checks pass ([`../test/logs/2026-12-06/rehearse-name-desk.log`](../test/logs/2026-12-06/rehearse-name-desk.log)).
+
+### How it follows the ENS documentation
 It is the pattern of the ENS guide "Creating a Subname Registrar" (docs.ens.domains/wrapper/creating-subname-registrar), written in-house with no imports:
 1. the holder of the parent keeps the name and calls `setApprovalForAll(NameDesk, true)` on the NameWrapper;
 2. `register` creates the subname held by the contract, writes its address record on the Public Resolver, then hands the subname to its owner with a second `setSubnodeRecord`;
 3. the contract is an ERC-1155 receiver, because the NameWrapper mints the subname to it for a moment.
 
-Payment is not in the contract. The agent's desk takes it over x402 before it calls `register`.
+Payment is not in this contract; NameEscrow takes it.
 
-## What it can and cannot do
+### What it can and cannot do
 | | |
 |---|---|
-| `register(label, owner)` | only the desk account; only a label of 3 to 63 characters of `a-z 0-9 -`; only when nothing exists at that name |
+| `register(label, owner)` | only the desk account; only a label of 1 to 63 characters of `a-z 0-9 -`; only when nothing exists at that name |
 | `setDesk(address)` | only the account that holds the parent in the NameWrapper now; `address(0)` closes the desk |
 | Not possible | transferring, unwrapping, renewing or changing the parent; burning a fuse; replacing or removing an existing subname. There is no function for any of these |
 | Owner, upgrade | none. Control follows the parent name: whoever holds it names the desk |
@@ -25,7 +57,7 @@ The holder stops everything at any time, either with `setDesk(address(0))` or by
 ## What a buyer should know
 - **The approval is wide; the code is narrow.** `setApprovalForAll` covers every wrapped name the holder has. The contract is written to touch only the one parent fixed at deployment, and that cannot be changed.
 - **A subname is as permanent as the parent's holder makes it.** `bankon.eth` is not Locked, so subnames are created with no fuses and the holder of `bankon.eth` can still replace or remove one. Guaranteeing otherwise needs the parent Locked, which is irreversible and is the operator's decision.
-- **A subname cannot outlive `bankon.eth`**, whose registration ends 2027-01-20 unless renewed.
+- **"Lifetime" means the lifetime of `bankon.eth`.** A subname has no expiry and no renewal fee of its own, and it cannot outlive `bankon.eth`, whose current registration ends 2027-01-20. It lasts for as long as `bankon.eth` keeps being renewed.
 - An owner that is a contract unable to receive ERC-1155 tokens makes `register` revert.
 
 ## ENSv1 or ENSv2
@@ -36,12 +68,15 @@ ENSv2 also allows subnames with no token at all, as records in the parent's reso
 ## Build and rehearse
 ```bash
 cd ens/contracts && forge build --offline      # no libraries, nothing to install
+ens/test/rehearse-name-escrow.sh               # local chain, test token in place of PAI
 ens/test/rehearse-name-desk.sh                 # anvil fork of mainnet; nothing is sent to mainnet
 ```
 Gas measured on the fork: deployment 842,101; one registration about 250,000.
 
 ## To put it on sale (each step is the operator's)
+0. Deploy NameEscrow where PAI is, with the PAI address, the approver and the four prices, and set its address as `escrow.address` on the offer. On Base Sepolia this costs test ETH only; it still needs an OK.
 1. Deploy NameDesk on Ethereum with the NameWrapper, the ENS registry, the Public Resolver and `namehash(bankon.eth)`. Needs ETH and an OK.
 2. From the holder of `bankon.eth`: `setApprovalForAll(NameDesk, true)` on the NameWrapper, and `setDesk(<the agent's account>)` on NameDesk. The holder's signatures.
 3. Set `desk` and `enabled: true` on the `bankon.eth` offer in `agent/market.json`.
-4. Decide what the names are paid in. The agent's rails today are test money (Base Sepolia USDC, Hedera testnet HBAR); a real name on Ethereum should not be sold for test money without that being a deliberate choice.
+4. Decide what the names are paid in. PAI exists only on testnets today (basePAI on Base Sepolia, hbarPAI on Hedera testnet), so until PAI is on a mainnet a real `bankon.eth` name would be sold for test money. That should be a deliberate choice.
+5. The approver in the escrow is the wallet `bankon.eth` resolves to (`0x10f7…D169`); the wrapped name itself is held by `0x5416…2A99`, which is the wallet that approves NameDesk. Both are needed.

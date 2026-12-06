@@ -11,7 +11,10 @@ export type NameTier = { maxLength?: number; product: string }; // the first tie
  *  kind "ensv2":   `registry` is the parent's ENSv2 subname registry; findOwner(label) is zero while a label is free.
  *  kind "wrapper": the parent is a wrapped ENSv1 name; `registry` is the ENS registry, owner(namehash) is zero while a
  *                  name is free, and `desk` is the NameDesk contract that registers (ens/contracts/src/name_desk.sol). */
-export type NameOffer = { parent: string; network: string; chainId: number; kind: "ensv2" | "wrapper"; registry: string; desk?: string; enabled: boolean; note?: string };
+/** An offer paid through the NameEscrow contract (ens/contracts/src/name_escrow.sol) instead of x402: the buyer pays
+ *  `prices` in the token, the request is pending, and the approver accepts it or rejects it with a full refund. */
+export type NameEscrow = { chainId: number; network: string; address: string; token: string; symbol: string; decimals: number; approver: string; prices: { maxLength?: number; amount: string }[] };
+export type NameOffer = { parent: string; network: string; chainId: number; kind: "ensv2" | "wrapper"; registry: string; desk?: string; enabled: boolean; note?: string; minLength?: number; term?: string; escrow?: NameEscrow };
 export type NamesConfig = {
     enabled: boolean;
     offers: NameOffer[]; // the first enabled offer is the default parent
@@ -29,10 +32,11 @@ export class NameRefused extends Error {
 
 /** The label rule: lowercase a-z, 0-9 and hyphen, no hyphen first or last, within the length limits. This subset of
  *  ENS names needs no Unicode normalisation; anything outside it is refused. */
-export function checkLabel(raw: string, cfg: NamesConfig): string {
+export function checkLabel(raw: string, cfg: NamesConfig, offer?: NameOffer): string {
+    const min = offer?.minLength ?? cfg.minLength;
     const label = String(raw ?? "").trim();
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(label)) throw new NameRefused("label", "a name is lowercase a-z, 0-9 and hyphens, and does not start or end with a hyphen");
-    if (label.length < cfg.minLength) throw new NameRefused("label", `a name has at least ${cfg.minLength} characters`);
+    if (label.length < min) throw new NameRefused("label", `a name has at least ${min} character${min === 1 ? "" : "s"}`);
     if (label.length > 63) throw new NameRefused("label", "a name has at most 63 characters");
     if (cfg.reserved.includes(label)) throw new NameRefused("reserved", `${label} is kept back and is not for sale`);
     return label;
@@ -82,14 +86,30 @@ export function offerFor(cfg: NamesConfig, parent?: string): NameOffer {
 export async function vet(rawLabel: string, rawOwner: string | undefined, product: string | undefined, cfg: NamesConfig, book: OrderBook, registered: (name: string, offer: NameOffer) => Promise<boolean>, parent?: string) {
     if (!cfg.enabled) throw new NameRefused("disabled", "the name desk is closed");
     const offer = offerFor(cfg, parent);
-    const label = checkLabel(rawLabel, cfg);
-    const tier = tierFor(label, cfg);
+    const label = checkLabel(rawLabel, cfg, offer);
+    if (offer.escrow && product !== undefined) throw new NameRefused("tier", `names under ${offer.parent} are paid through the escrow, not at this address: ask for a quote`);
+    const tier = offer.escrow ? { product: "escrow" } : tierFor(label, cfg);
     if (product !== undefined && product !== tier.product) throw new NameRefused("tier", `${label} is sold as ${tier.product}, not ${product}`);
     const owner = rawOwner === undefined ? undefined : checkOwner(rawOwner);
     const name = `${label}.${offer.parent}`;
     if (book.has(name)) throw new NameRefused("taken", `${name} is already ordered`);
     if (await registered(name, offer)) throw new NameRefused("taken", `${name} is already registered`);
     return { label, name, owner, tier, offer };
+}
+
+/** The escrow price of a label, in whole tokens: the first price whose maxLength fits. */
+export function escrowPrice(label: string, e: NameEscrow): string {
+    const p = e.prices.find((x) => x.maxLength === undefined || label.length <= x.maxLength);
+    if (!p) throw new NameRefused("tier", "no price is set for a name of this length");
+    return p.amount;
+}
+
+/** Names to look at when searching for `q`: the query itself, then near variants. Only valid labels, no duplicates. */
+export function suggest(q: string, max = 8): string[] {
+    const base = String(q ?? "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
+    if (!base) return [];
+    const out = [base, `${base}-ai`, `agent-${base}`, `${base}-agent`, `the${base}`, `${base}1`, `${base}-x`, `my${base}`, `${base}-eth`, `${base}0`];
+    return [...new Set(out)].filter((l) => /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(l) && l.length <= 63).slice(0, max);
 }
 
 /** The records file the ENS script takes to register an ordered name to its owner (ens/scripts/agentens.sh agent). */

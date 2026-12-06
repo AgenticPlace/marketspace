@@ -70,8 +70,10 @@ tx "$DESK" "$ND" 'register(string,address)' alice "$BUYER2"; refused "a register
 expect "the buyer still holds alice.bankon.eth" "$(c "$WRAPPER" 'ownerOf(uint256)(address)' "$ALICE")" "$BUYER"
 tx "$OUTSIDER" "$ND" 'register(string,address)' bob "$OUTSIDER"; refused "an outsider cannot register"
 tx "$HOLDER" "$ND" 'register(string,address)' bob "$HOLDER"; refused "even the holder registers only through the desk account"
-for l in ab Alice a_b -ab ab- a.b; do tx "$DESK" "$ND" 'register(string,address)' "$l" "$BUYER"; refused "the label '$l' is refused"; done
+for l in Alice a_b -ab ab- a.b; do tx "$DESK" "$ND" 'register(string,address)' "$l" "$BUYER"; refused "the label '$l' is refused"; done
 tx "$DESK" "$ND" 'register(string,address)' carol "$ZERO"; refused "the zero address cannot be an owner"
+tx "$DESK" "$ND" 'register(string,address)' q7 "$BUYER"; sent "a two-character name can be registered"
+expect "q7.bankon.eth resolves to the buyer" "$(c "$RESOLVER" 'addr(bytes32)(address)' "$(cast namehash q7.bankon.eth)")" "$BUYER"
 expect "bankon.eth is still held by the same holder" "$(c "$WRAPPER" 'ownerOf(uint256)(address)' "$PARENT")" "$HOLDER"
 expect "bankon.eth still resolves to the same address" "$(c "$RESOLVER" 'addr(bytes32)(address)' "$PARENT")" "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169"
 n=$(jq -r '[.abi[] | select(.type=="function" and (.stateMutability=="nonpayable" or .stateMutability=="payable")) | .name] | sort | join(",")' "$HERE/../contracts/out/name_desk.sol/NameDesk.json")

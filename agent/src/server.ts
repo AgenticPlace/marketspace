@@ -37,7 +37,7 @@ import { uds } from "./uds.js";
 import { loginFromEnv } from "./login-wire.js";
 import { cors } from "hono/cors";
 import { encodeFunctionData, namehash, parseAbi } from "viem";
-import { NameRefused, offerFor, OrderBook, vet, type NameOffer, type NamesConfig } from "./names.js";
+import { checkLabel, escrowPrice, NameRefused, offerFor, OrderBook, suggest, tierFor, vet, type NameOffer, type NamesConfig } from "./names.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -248,6 +248,22 @@ const nameRegistered = async (name: string, offer: NameOffer) => {
     if (!j.result || j.result.length !== 66) throw new Error(j.error?.message ?? "no answer from the registry");
     return BigInt(j.result) !== 0n;
 };
+// What a buyer does to request a name through the escrow: two transactions on the escrow's chain.
+const ESCROW_ABI = parseAbi(["function approve(address spender, uint256 amount) returns (bool)", "function request(string label, address owner) returns (uint256)"]);
+const escrowQuote = (label: string, owner: string | undefined, e: NonNullable<NameOffer["escrow"]>) => {
+    const whole = escrowPrice(label, e), units = BigInt(whole) * 10n ** BigInt(e.decimals);
+    return {
+        price: { amount: whole, units: units.toString(), token: e.symbol, tokenAddress: e.token, chainId: e.chainId, network: e.network },
+        pay: {
+            how: "escrow", escrow: e.address, approver: e.approver,
+            what: "The payment is held by the escrow until the approver accepts or rejects the request. A rejection returns all of it; so does 7 days without a decision, on the requester's own withdrawal.",
+            steps: [
+                { what: `allow the escrow to take ${whole} ${e.symbol}`, to: e.token, data: encodeFunctionData({ abi: ESCROW_ABI, functionName: "approve", args: [e.address as `0x${string}`, units] }) },
+                { what: `request the name`, to: e.address, data: owner ? encodeFunctionData({ abi: ESCROW_ABI, functionName: "request", args: [label, owner as `0x${string}`] }) : "give an owner to get this calldata" },
+            ],
+        },
+    };
+};
 const refusal = (c: any, e: unknown) => e instanceof NameRefused
     ? c.json({ error: e.message, code: e.code }, e.code === "taken" ? 409 : e.code === "disabled" || e.code === "parent" ? 404 : 400)
     : c.json({ error: `the name registry could not be read, so nothing is sold right now: ${(e as Error).message}` }, 503);
@@ -256,7 +272,7 @@ if (names?.enabled) {
     app.use("/names", cors({ origin: "*" }));
     const pricesOf = async (product: string) => (await liveOffers(product)()).map((o) => ({ network: o.network, amount: o.price.amount, asset: o.price.asset, payTo: o.payTo }));
     app.get("/names", async (c) => c.json({
-        offers: names.offers.map((o) => ({ parent: o.parent, network: o.network, chainId: o.chainId, onSale: o.enabled, note: o.note })),
+        offers: names.offers.map((o) => ({ parent: o.parent, network: o.network, chainId: o.chainId, onSale: o.enabled, note: o.note, minLength: o.minLength ?? names.minLength, term: o.term, pay: o.escrow ? "escrow" : "x402", escrow: o.escrow })),
         minLength: names.minLength, mode: await currentMode(),
         tiers: await Promise.all(names.tiers.map(async (t) => ({ ...t, prices: await pricesOf(t.product) }))),
         note: "The price is paid once and includes the registry's gas, which the desk pays. A name is registered to the owner address given with the claim.",
@@ -264,9 +280,28 @@ if (names?.enabled) {
     app.get("/names/quote", async (c) => {
         try {
             const v = await vet(String(c.req.query("label") ?? ""), c.req.query("owner"), undefined, names, orders, nameRegistered, c.req.query("parent"));
+            if (v.offer.escrow) return c.json({ name: v.name, available: true, term: v.offer.term, ...escrowQuote(v.label, v.owner, v.offer.escrow) });
             const q = `?parent=${v.offer.parent}&label=${v.label}&owner=${v.owner ?? "<0x address>"}`;
             return c.json({ name: v.name, available: true, product: v.tier.product, prices: await pricesOf(v.tier.product), claim: `${PUBLIC_URL}/names/claim/${v.tier.product}${q}` });
         } catch (e) { return refusal(c, e); }
+    });
+    // Search: the name asked for and near variants, each with whether it can be had and what it costs. Read-only, and
+    // answered for every listed parent, on sale or not.
+    app.get("/names/search", async (c) => {
+        const parent = c.req.query("parent");
+        const offer = parent ? names.offers.find((o) => o.parent === parent.trim().toLowerCase()) : names.offers.find((o) => o.enabled);
+        if (!offer) return c.json({ error: `this desk does not list names under ${parent}`, code: "parent" }, 404);
+        const results = await Promise.all(suggest(String(c.req.query("q") ?? "")).map(async (label) => {
+            const name = `${label}.${offer.parent}`;
+            try {
+                checkLabel(label, names, offer);
+                if (orders.has(name)) return { name, label, status: "ordered" };
+                if (await nameRegistered(name, offer)) return { name, label, status: "registered" };
+                const price = offer.escrow ? `${escrowPrice(label, offer.escrow)} ${offer.escrow.symbol}` : (await pricesOf(tierFor(label, names).product)).map((p) => `${p.amount} ${p.network}`).join(" or ");
+                return { name, label, status: "available", price };
+            } catch (e) { return { name, label, status: e instanceof NameRefused ? (e.code === "reserved" ? "reserved" : "not valid") : "unknown", why: (e as Error).message }; }
+        }));
+        return c.json({ parent: offer.parent, onSale: offer.enabled, results });
     });
     app.get("/names/orders", (c) => c.json({ orders: orders.all().map((o) => ({ name: o.name, owner: o.owner, tx: o.tx, network: o.network, ts: o.ts })) }));
     app.use("/names/claim/:product", async (c, next) => {

@@ -13,9 +13,27 @@ What differs here: the names are on ENSv2 (Sepolia), where a name's own registry
 | Parent | Where | How a name is registered | On sale |
 |---|---|---|---|
 | `agenticplace.eth` | Sepolia, ENSv2 | the desk's account holds the register role on the name's own registry (PLAN.md section 3a) | yes, for test money |
-| `bankon.eth` | Ethereum, ENSv1 NameWrapper | the [NameDesk contract](contracts/README.md), approved by the name's holder, called by the desk's account | no: the contract is not deployed and the holder has not approved it |
+| `bankon.eth` | Ethereum, ENSv1 NameWrapper | paid in PAI into the [NameEscrow contract](contracts/README.md) and pending until bankon.eth's wallet accepts or rejects; then registered by the [NameDesk contract](contracts/README.md) | no: neither contract is deployed |
 
 Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; without it the first offer on sale is used. An offer that is listed but not on sale answers `404` and takes no payment. The same label under two parents is two different names.
+
+## bankon.eth: prices, pending, accept or reject
+| Length | Price in PAI, paid once |
+|---|---|
+| 1 to 3 characters | 100 |
+| 4 characters | 50 |
+| 5 characters | 20 |
+| 6 or more | 1 |
+
+- **Pending:** the payment is held by the escrow, not by the agent or by bankon.eth, until the request is decided.
+- **Decided by hand:** the wallet `bankon.eth` resolves to connects on `www/names.html`, sees each pending request with its owner, payer, amount and whether the name is still free, and accepts or rejects it. The contract enforces who may decide; the page only shows the buttons.
+- **Rejected:** the whole payment returns to the address that paid. **Accepted:** the payment goes to bankon.eth's payee.
+- **Not decided in 7 days:** the requester takes the payment back themselves.
+- **Lifetime:** no renewal fee; the name lasts as long as `bankon.eth` is registered.
+- These names are **not** paid over x402: x402 settles at once and cannot hold a payment pending, so the claim route refuses them and the quote gives the two escrow transactions instead.
+
+## Search
+`GET /names/search?parent=&q=` answers for the name asked for and up to seven near variants: available with its price, already registered, already ordered, kept back, or not valid. It reads the registry live, takes no payment, and works for a parent that is listed but not yet on sale. The page shows the results under the search box, each available one with a Choose button.
 
 ## Parts
 | Part | File |
@@ -23,10 +41,10 @@ Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; w
 | Rules: label, price tier, owner, order book | `agent/src/names.ts` |
 | HTTP routes and the x402 gate | `agent/src/server.ts` (the name desk section) |
 | Prices and settings | `agent/market.json`: `names`, and the products `name3`, `name4`, `name5` in `prices` and `base.prices` |
-| Page | `www/names.html`, `www/names.js` |
+| Page | `www/names.html`, `www/names.js`, `www/names-escrow.js` (pay in PAI, pending requests, accept or reject) |
 | Terminal tool | `agent/src/tools/names.ts` |
-| Contract for a wrapped parent | `ens/contracts/src/name_desk.sol` |
-| Tests | `agent/test/names.test.ts` (9); `ens/test/rehearse-name-desk.sh` (36 checks on a mainnet fork) |
+| Contracts for bankon.eth | `ens/contracts/src/name_escrow.sol`, `ens/contracts/src/name_desk.sol` |
+| Tests | `agent/test/names.test.ts` (12); `ens/test/rehearse-name-escrow.sh` (56 checks); `ens/test/rehearse-name-desk.sh` (37 checks on a mainnet fork) |
 
 ## Prices
 The price depends only on the label's length and is paid once. It includes the registry's gas, which the desk pays (a registration with its resolver measured about 1.07 million gas on a Sepolia fork: `ens/test/logs/2026-12-05/rehearse-fork.log`).
@@ -45,6 +63,7 @@ These are testnet list prices from `agent/market.json`. Like every product, they
 | `GET /names` | free | the offers, the tiers and the current price of each on every rail |
 | `GET /names/quote?parent=&label=&owner=` | free | whether the name can be bought, its price, and the claim URL |
 | `GET /names/claim/<product>?parent=&label=&owner=` | the tier's price, x402 | `402` with the price until paid; then the order |
+| `GET /names/search?parent=&q=` | free | the name and near variants, each with its status and price |
 | `GET /names/orders` | free | paid orders: name, owner, payment transaction |
 
 There is one claim route per tier because an x402 route has one price. A label is accepted only on the route of its own tier, so a 3-character name cannot be bought at the 5-character price.
@@ -78,4 +97,6 @@ An agent running this project's signer pays the claim URL through `POST /buy {"u
 - Registration after payment is manual. If the desk cannot register a paid name there is no automatic refund.
 - Two buyers can pass the checks for the same label at the same moment; the first settled payment gets the order and the second is logged for the operator to refund.
 - Names are registered for the term in `ens/config/sepolia.json` and cannot outlive the parent; renewal is not sold.
-- bankon.eth is not on sale. The four steps that put it on sale, each the operator's, are in [contracts/README.md](contracts/README.md). Until the parent is Locked, a `bankon.eth` subname can be replaced or removed by the holder of `bankon.eth`.
+- The accept and reject buttons were not clicked in a browser; the page's request and its reading of pending requests were run against a local chain.
+- Accepting on Base does not register the name on Ethereum by itself; registration through NameDesk follows, by hand.
+- bankon.eth is not on sale. The steps that put it on sale, each the operator's, are in [contracts/README.md](contracts/README.md). Until the parent is Locked, a `bankon.eth` subname can be replaced or removed by the holder of `bankon.eth`.

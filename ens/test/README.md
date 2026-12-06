@@ -7,7 +7,8 @@
 | [`vectors.json`](vectors.json) | 6 known-answer vectors for the encodings | |
 | [`rehearse-fork.sh`](rehearse-fork.sh) | spawn, prune and the minting service on a fork of Sepolia. 34 checks | `anvil`, a Sepolia RPC to fork |
 | [`rehearse-mainnet-fork.sh`](rehearse-mainnet-fork.sh) | `bankon.eth` moved to ENSv2 and `agent-8004.bankon.eth` created, on a fork of mainnet. 26 checks | `anvil`, a mainnet RPC to fork |
-| [`rehearse-name-desk.sh`](rehearse-name-desk.sh) | the NameDesk contract for `bankon.eth` subnames on a fork of mainnet: deploy, approve, register, every refusal, both ways to stop it. 36 checks | `anvil`, `forge`, a mainnet RPC to fork |
+| [`rehearse-name-desk.sh`](rehearse-name-desk.sh) | the NameDesk contract for `bankon.eth` subnames on a fork of mainnet: deploy, approve, register, every refusal, both ways to stop it. 37 checks | `anvil`, `forge`, a mainnet RPC to fork |
+| [`rehearse-name-escrow.sh`](rehearse-name-escrow.sh) | the NameEscrow contract on a local chain: prices, pending, accept, reject with refund, refund after 7 days, who may decide. 56 checks | `anvil`, `forge`; no RPC |
 | [`lib-fork.sh`](lib-fork.sh) | shared by the two rehearsals: starts the fork, impersonates the sender | |
 | [`logs/`](logs/README.md) | dated results | |
 
@@ -16,9 +17,10 @@ ens/test/run.sh
 ens/test/rehearse-fork.sh
 ens/test/rehearse-mainnet-fork.sh
 ens/test/rehearse-name-desk.sh
+ens/test/rehearse-name-escrow.sh
 ```
 Run one rehearsal at a time; each starts its own `anvil`.
 
 **What a rehearsal proves:** the script runs in its dry-run mode against the fork, and the rehearsal sends exactly the `to` and `calldata` it prints, from an impersonated account. So the bytes the operator would sign are the bytes that were tried. Nothing is sent to a real network and no key is used.
 
-The name desk's rules are tested with the agent: `agent/test/names.test.ts` (9 tests). See [`../NAME_DESK.md`](../NAME_DESK.md).
+The name desk's rules are tested with the agent: `agent/test/names.test.ts` (12 tests). See [`../NAME_DESK.md`](../NAME_DESK.md).

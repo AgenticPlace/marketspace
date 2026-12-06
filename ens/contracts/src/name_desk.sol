@@ -72,11 +72,11 @@ contract NameDesk {
         return REGISTRY.owner(nodeOf(label)) == address(0);
     }
 
-    /// @notice The label rule: 3 to 63 characters of a-z, 0-9 and hyphen, with no hyphen first or last.
+    /// @notice The label rule: 1 to 63 characters of a-z, 0-9 and hyphen, with no hyphen first or last.
     function valid(string calldata label) public pure returns (bool) {
         bytes calldata b = bytes(label);
         uint256 n = b.length;
-        if (n < 3 || n > 63 || b[0] == "-" || b[n - 1] == "-") return false;
+        if (n == 0 || n > 63 || b[0] == "-" || b[n - 1] == "-") return false;
         for (uint256 i; i < n; ++i) {
             bytes1 ch = b[i];
             if (!((ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9") || ch == "-")) return false;
