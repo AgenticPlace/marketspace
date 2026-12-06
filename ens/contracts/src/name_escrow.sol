@@ -116,16 +116,27 @@ contract NameEscrow {
     // ── the requester ───────────────────────────────────────────────────────────────────────────────────────
     /// @notice Pay for `label.PARENT`, to be registered to `owner`. Approve this contract for price(label) first.
     function request(string calldata label, address owner) external returns (uint256 id) {
+        return _request(label, owner, msg.sender);
+    }
+
+    /// @notice The same, paid by the caller on behalf of `refundTo`: a rejection or a withdrawal pays `refundTo`, and
+    ///         only `refundTo` can withdraw. Used by mintPAI, which pays in PAI it has just made from another coin.
+    function requestFor(string calldata label, address owner, address refundTo) external returns (uint256 id) {
+        if (refundTo == address(0)) revert BadOwner();
+        return _request(label, owner, refundTo);
+    }
+
+    function _request(string calldata label, address owner, address requester) private returns (uint256 id) {
         uint256 amount = price(label);
         if (owner == address(0)) revert BadOwner();
         bytes32 h = keccak256(bytes(label));
         if (sold[h]) revert AlreadySold();
         if (pendingOf[h] != 0) revert AlreadyPending();
         id = _requests.length;
-        _requests.push(Request(msg.sender, owner, amount, uint64(block.timestamp), State.Pending, label));
+        _requests.push(Request(requester, owner, amount, uint64(block.timestamp), State.Pending, label));
         pendingOf[h] = id + 1;
         _pull(msg.sender, amount);
-        emit Requested(id, label, msg.sender, owner, amount);
+        emit Requested(id, label, requester, owner, amount);
     }
 
     /// @notice Take the payment back when the approver has not decided within WAIT.

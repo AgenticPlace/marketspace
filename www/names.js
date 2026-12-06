@@ -69,7 +69,7 @@
   }
 
   function check() {
-    quote = null;
+    quote = null; $('nd-coin').hidden = true;
     var label = $('nd-label').value.trim().toLowerCase(); $('nd-label').value = label;
     if (!label) { say('Type the name you want.', true); button('Check a name first', false); return; }
     say('Checking ' + label + '…');
@@ -79,7 +79,10 @@
       quote = r.body;
       if (quote.pay && quote.pay.how === 'escrow') {
         say(quote.name + ' is free. It costs ' + quote.price.amount + ' ' + quote.price.token + ', ' + (quote.term || 'paid once') + '. The payment waits in the escrow until ' + offerOf(parent()).parent + "'s wallet accepts or rejects the request.");
-        button(window.ethereum ? 'Pay ' + quote.price.amount + ' ' + quote.price.token + ' and request ' + quote.name : 'No browser wallet found: pay as an agent, below', !!window.ethereum);
+        var sel = $('nd-coin'); sel.innerHTML = '';
+        (quote.pay.options || []).forEach(function (o) { var op = document.createElement('option'); op.value = o.coin; op.disabled = !!o.unavailable; op.textContent = o.unavailable ? o.coin + ' (' + o.unavailable + ')' : 'Pay ' + o.amount + ' ' + o.coin + (o.note ? ' · ' + o.note : ''); sel.appendChild(op); });
+        sel.hidden = false;
+        button(window.ethereum ? 'Pay and request ' + quote.name : 'No browser wallet found: pay as an agent, below', !!window.ethereum);
         curl(label); return;
       }
       var u = priceOn(quote.prices, 'eip155'), h = priceOn(quote.prices, 'hedera');
@@ -110,12 +113,23 @@
   function payEscrow() {
     busy = true; button('Working…', false);
     var q = quote;
-    window.NameEscrowUI.request(q, $('nd-owner').value.trim(), say).then(function (r) {
+    var coin = $('nd-coin').value, owner = $('nd-owner').value.trim(), label = q.name.split('.')[0];
+    rpc('eth_requestAccounts').then(function (a) {
+      if (!owner) { owner = a[0]; $('nd-owner').value = owner; }
+      // The desk builds the transactions for this owner and this way to pay; an ENS name as owner is resolved there.
+      return get('/names/quote?parent=' + encodeURIComponent(parent()) + '&label=' + encodeURIComponent(label) + '&owner=' + encodeURIComponent(owner));
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.body.error || 'The desk refused this request.');
+      var opt = (r.body.pay.options || []).filter(function (o) { return o.coin === coin && !o.unavailable; })[0];
+      if (!opt) throw new Error('Paying in ' + coin + ' is not available right now.');
+      return window.NameEscrowUI.request(r.body.price.chainId, opt.steps, say);
+    }).then(function (r) {
+      r.owner = owner;
       say('Requested. ' + q.name + ' for ' + r.owner + ' is pending: ' + q.price.amount + ' ' + q.price.token + ' is held by the escrow until the request is accepted or rejected. A rejection returns all of it.');
       quote = null; button('Check a name first', false); if (escrowPanel) escrowPanel.draw();
     }).catch(function (e) {
       say(e && e.code === 4001 ? 'You declined in the wallet. Nothing more was paid.' : (e && e.message) || 'Something went wrong.', true);
-      if (quote) button('Pay ' + q.price.amount + ' ' + q.price.token + ' and request ' + q.name, true);
+      if (quote) button('Pay and request ' + q.name, true);
     }).then(function () { busy = false; });
   }
 
@@ -139,7 +153,10 @@
     rpc('eth_requestAccounts').then(function (a) {
       account = a[0];
       if (!owner) { owner = account; $('nd-owner').value = owner; }
-      if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) throw new Error('The owner must be a 0x address.');
+      return owner.indexOf('.') < 0 ? null : get('/ens/resolve?name=' + encodeURIComponent(owner));
+    }).then(function (r) {
+      if (r) { if (!r.ok || !r.body.address) throw new Error((r.body && r.body.error) || owner + ' has no address record.'); owner = r.body.address; }
+      if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) throw new Error('The owner must be a 0x address or an ENS name.');
       url = DESK + '/names/claim/' + quote.product + '?parent=' + encodeURIComponent(parent()) + '&label=' + encodeURIComponent(quote.name.split('.')[0]) + '&owner=' + owner;
       say('Asking the desk for the price…');
       return fetch(url);
@@ -185,7 +202,17 @@
   $('nd-label').addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
   $('nd-label').addEventListener('input', function () { quote = null; button('Check a name first', false); });
   $('nd-parent').addEventListener('change', function () { quote = null; button('Check a name first', false); curl($('nd-label').value.trim()); });
-  $('nd-owner').addEventListener('input', function () { curl($('nd-label').value.trim()); });
+  $('nd-owner').addEventListener('input', function () { curl($('nd-label').value.trim()); $('nd-owner-note').textContent = ''; });
+  // An ENS name typed as the owner is resolved (on Ethereum mainnet) and shown, so the buyer sees who will own the name.
+  $('nd-owner').addEventListener('change', function () {
+    var v = $('nd-owner').value.trim(), note = $('nd-owner-note');
+    if (v.indexOf('.') < 0) { note.textContent = ''; return; }
+    note.textContent = 'Looking up ' + v + '…';
+    get('/ens/resolve?name=' + encodeURIComponent(v)).then(function (r) {
+      if ($('nd-owner').value.trim() !== v) return;
+      note.textContent = r.ok && r.body.address ? r.body.name + ' is ' + r.body.address + ' (Ethereum mainnet). The name will be registered to that address.' : (r.body.error || v + ' has no address record, so it cannot be an owner.');
+    }).catch(function () { note.textContent = 'The name could not be looked up: the desk is not answering.'; });
+  });
   $('nd-pay').addEventListener('click', pay);
   curl('');
   loadPrices().then(loadOrders).catch(deskDown);

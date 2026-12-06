@@ -36,6 +36,8 @@ As the prize rules ask, here are the exact contracts and lines.
 Details, the design choices, the deployment plan and the known risks are in [hook/README.md](hook/README.md). The page written for the judges of this track, with every requirement and its evidence, is [docs/project/TRACK_UNISWAP.md](../docs/project/TRACK_UNISWAP.md).
 
 ## swapPAI: the Uniswap v3 integration that is live
+
+**Built on it, not deployed:** [`mintPAI`](../ens/contracts/README.md) pays for a `bankon.eth` name with ETH or any token that has a Uniswap v3 path to USDC. It calls `swapPAI.payWith`, puts exactly the price in PAI into an escrow, and returns the rest to the payer. Rehearsed on a Base Sepolia fork against the live pool: 27 checks.
 PAI is the project's credit unit: one PAI is always one USDC, deposited into and redeemed from a contract called the CreditWell, which holds only USDC. `swapPAI` stands beside the well and lets a holder leave or enter in another coin at the Uniswap market price, in one transaction, without changing the well.
 
 | Call | What happens | Uniswap call |

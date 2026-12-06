@@ -1,0 +1,39 @@
+# fork of chain 84532 at block 67998332 on http://127.0.0.1:8576
+# NameEscrow 0xc5883f1a3c7fd984bbf8df90ced24dd199479611, mintPAI 0xff516731e96e572bcf277642f438b2de158ee900; live CreditWell 0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979, swapPAI 0x88695F29e3A56F38411C27b1a9b03eC9C6854797, PAI 0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE, USDC 0x036CbD53842c5426634e7929541eC2318f3dCF7e
+ok   mintPAI reads PAI from the live CreditWell
+ok   a 4-letter name is quoted at 50 PAI and 50 USDC
+
+## 1. pay in the chain's coin: ETH -> USDC on Uniswap -> PAI at the CreditWell -> escrow
+ok   too little ETH for the price is refused, and nothing is taken
+ok   0.005 ETH pays for zebra-77.bankon.eth (1 PAI) (490108 gas)
+ok   the escrow holds exactly the price, 1 PAI
+ok   the PAI over the price came back to the buyer: 14.398794000000000000 PAI
+ok   mintPAI keeps no PAI
+ok   mintPAI keeps no USDC
+ok   mintPAI keeps no ETH
+ok   the request is pending
+ok   the buyer, not mintPAI, is the one refunded
+
+## 2. pay in USDC, 1:1
+ok   the buyer holds 200 test USDC on the fork
+ok   without an allowance nothing is taken
+ok   50 USDC pays for abcd.bankon.eth (279748 gas)
+ok   50 USDC left the buyer
+ok   the escrow holds 51 PAI
+
+## 3. rejected: the buyer is refunded in PAI, and PAI is USDC again at the CreditWell
+ok   the approver rejects abcd (57492 gas)
+ok   the buyer got the 50 PAI
+ok   the buyer redeems 50 PAI at the CreditWell (65744 gas)
+ok   the buyer has all 200 USDC again
+
+## 4. pay in PAI, and accept
+ok   20 PAI pays for abcde.bankon.eth (211968 gas)
+ok   the approver accepts abcde (99243 gas)
+ok   the approver accepts zebra-77 (77331 gas)
+ok   bankon.eth's wallet received 21 PAI
+ok   the escrow holds nothing
+ok   a sold name cannot be paid for again
+ok   mintPAI's only state-changing functions
+
+rehearse-mint-pai: 27 passed, 0 failed (local fork only; nothing was sent to a real network)

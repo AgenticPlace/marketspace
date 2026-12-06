@@ -90,7 +90,16 @@
             {
               "amount": "1"
             }
-          ]
+          ],
+          "mint": {
+            "address": "",
+            "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "weth": "0x4200000000000000000000000000000000000006",
+            "quoter": "0xC5290058841028F1614F3A6F0F5816cAd0df5E27",
+            "poolFee": 3000,
+            "rpc": "https://sepolia.base.org",
+            "coin": "ETH"
+          }
         }
       }
     ],

@@ -36,7 +36,8 @@ import { registrationFile } from "./registration.js";
 import { uds } from "./uds.js";
 import { loginFromEnv } from "./login-wire.js";
 import { cors } from "hono/cors";
-import { encodeFunctionData, namehash, parseAbi } from "viem";
+import { createResolver, EnsInputError, ensNetwork } from "./ens-resolve.js";
+import { encodeFunctionData, formatUnits, getAddress, isAddress, namehash, parseAbi } from "viem";
 import { checkLabel, escrowPrice, NameRefused, offerFor, OrderBook, suggest, tierFor, vet, type NameOffer, type NamesConfig } from "./names.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -221,11 +222,32 @@ app.use("*", async (c, next) => {
     // A settled claim at the name desk becomes a paid order.
     const claim = resource.match(/^\/names\/claim\/([a-z0-9]+)$/);
     if (claim && names?.enabled) {
-        const u = new URL(c.req.url), label = String(u.searchParams.get("label") ?? ""), owner = String(u.searchParams.get("owner") ?? "");
+        const u = new URL(c.req.url), label = String(u.searchParams.get("label") ?? ""), owner = (await ownerOf(String(u.searchParams.get("owner") ?? "")).catch(() => undefined)) ?? String(u.searchParams.get("owner") ?? "");
         try { orders.add({ v: 1, name: `${label}.${offerFor(names, u.searchParams.get("parent") ?? undefined).parent}`, label, owner, product: claim[1], payer: settled.payer, tx: settled.transaction, network: settled.network, amount: earn.amount, asset: earn.asset, ts: Date.now() }); }
         catch (e) { console.error(`name desk: a paid claim for ${label} could not be recorded: ${(e as Error).message}`); }
     }
 });
+// ── ENS name resolution: free, read-only ──────────────────────────────────────────────────────────────────────
+//   GET /ens/resolve?name=nick.eth[&network=sepolia][&coinType=60]   name -> address
+//   GET /ens/reverse?address=0x…[&network=sepolia]                    address -> primary name (verified forward)
+const ensResolver = createResolver({ mainnet: process.env.ENS_RPC_1, sepolia: process.env.ENS_RPC_11155111 ?? process.env.ENS_RPC });
+const ensAnswer = async (c: any, f: () => Promise<object>) => {
+    try { return c.json(await f()); } catch (e) { return e instanceof EnsInputError ? c.json({ error: e.message }, 400) : c.json({ error: `the name could not be resolved right now: ${(e as Error).message.split("\n")[0]}` }, 502); }
+};
+app.use("/ens/*", cors({ origin: "*" }));
+app.get("/ens/resolve", (c) => ensAnswer(c, () => ensResolver.resolve(String(c.req.query("name") ?? ""), ensNetwork(c.req.query("network")), c.req.query("coinType") ? BigInt(c.req.query("coinType")!) : undefined)));
+app.get("/ens/reverse", (c) => ensAnswer(c, () => ensResolver.reverse(String(c.req.query("address") ?? ""), ensNetwork(c.req.query("network")))));
+// An owner given to the name desk may be an ENS name; it is resolved on mainnet before anything else is checked.
+const ownerOf = async (raw: string | undefined) => {
+    if (raw !== undefined && /^0x[0-9a-fA-F]{40}$/.test(raw.trim())) {
+        // An address in mixed case carries a checksum; a wrong one is most likely a typing mistake, so it is refused.
+        if (!isAddress(raw.trim())) throw new NameRefused("owner", "the owner address has a wrong checksum: give it all in lower case, or correctly checksummed");
+        return getAddress(raw.trim()) as string;
+    }
+    if (raw === undefined || !raw.includes(".")) return raw;
+    try { return (await ensResolver.toAddress(raw)).address as string; } catch (e) { throw new NameRefused("owner", e instanceof EnsInputError ? e.message : `the owner name ${raw} could not be resolved right now`); }
+};
+
 // ── the name desk ──────────────────────────────────────────────────────────────────────────────────────────
 // Free: /names (what is sold), /names/quote (one name), /names/orders (what has been paid for).
 // Paid: /names/claim/<product>?label=&owner=. Everything is checked BEFORE the payment middleware runs, so a name that
@@ -248,19 +270,59 @@ const nameRegistered = async (name: string, offer: NameOffer) => {
     if (!j.result || j.result.length !== 66) throw new Error(j.error?.message ?? "no answer from the registry");
     return BigInt(j.result) !== 0n;
 };
-// What a buyer does to request a name through the escrow: two transactions on the escrow's chain.
-const ESCROW_ABI = parseAbi(["function approve(address spender, uint256 amount) returns (bool)", "function request(string label, address owner) returns (uint256)"]);
-const escrowQuote = (label: string, owner: string | undefined, e: NonNullable<NameOffer["escrow"]>) => {
+// What a buyer does to request a name through the escrow. Every way to pay is a list of transactions the buyer sends
+// on the escrow's chain. PAI goes straight to the escrow; USDC and the chain's coin go through mintPAI, which turns
+// them into PAI first (USDC at the CreditWell 1:1, the coin through Uniswap) and pays the escrow for the buyer.
+const PAY_ABI = parseAbi([
+    "function approve(address spender, uint256 amount) returns (bool)",
+    "function request(string label, address owner) returns (uint256)",
+    "function payWithUSDC(string label, address owner) returns (uint256)",
+    "function payWithCoin(string label, address owner, bytes path, uint256 amountIn, uint256 deadline) payable returns (uint256)",
+    "function quoteExactOutput(bytes path, uint256 amountOut) returns (uint256 amountIn, uint160[] sqrtPriceX96AfterList, uint32[] initializedTicksCrossedList, uint256 gasEstimate)",
+]);
+const FEE_BUDGET = 500_000_000_000_000n; // 0.0005 of the coin for swapPAI's fee; what is not used returns in the same transaction
+type PayStep = { what: string; to: string; data: string; value?: string };
+const escrowQuote = async (label: string, owner: string | undefined, e: NonNullable<NameOffer["escrow"]>) => {
     const whole = escrowPrice(label, e), units = BigInt(whole) * 10n ** BigInt(e.decimals);
+    const own = owner as `0x${string}` | undefined, esc = e.address as `0x${string}`;
+    const need = <T,>(f: (o: `0x${string}`) => T) => (own ? f(own) : "give an owner to get this calldata");
+    const options: { coin: string; amount: string; note?: string; steps?: PayStep[]; unavailable?: string }[] = [{
+        coin: e.symbol, amount: whole,
+        steps: [
+            { what: `allow the escrow to take ${whole} ${e.symbol}`, to: e.token, data: encodeFunctionData({ abi: PAY_ABI, functionName: "approve", args: [esc, units] }) },
+            { what: "request the name", to: e.address, data: need((o) => encodeFunctionData({ abi: PAY_ABI, functionName: "request", args: [label, o] })) as string },
+        ],
+    }];
+    const m = e.mint;
+    if (m?.address) {
+        const mint = m.address as `0x${string}`, usdcUnits = (units + 10n ** 12n - 1n) / 10n ** 12n;
+        options.push({ coin: "USDC", amount: whole, note: "1 USDC becomes 1 PAI at the CreditWell", steps: [
+            { what: `allow mintPAI to take ${whole} USDC`, to: m.usdc, data: encodeFunctionData({ abi: PAY_ABI, functionName: "approve", args: [mint, usdcUnits] }) },
+            { what: "pay in USDC and request the name", to: m.address, data: need((o) => encodeFunctionData({ abi: PAY_ABI, functionName: "payWithUSDC", args: [label, o] })) as string },
+        ] });
+        try {
+            // How much of the coin buys exactly the price on Uniswap now, plus 3% for movement; what the swap gives over the price returns as PAI.
+            const hex = (x: string, n: number) => x.replace(/^0x/, "").padStart(n, "0");
+            const outPath = `0x${hex(m.usdc, 40)}${hex(m.poolFee.toString(16), 6)}${hex(m.weth, 40)}` as `0x${string}`; // exact-output paths run backwards
+            const inPath = `0x${hex(m.weth, 40)}${hex(m.poolFee.toString(16), 6)}${hex(m.usdc, 40)}` as `0x${string}`;
+            const r = await fetch(m.rpc, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(10000),
+                body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: m.quoter, data: encodeFunctionData({ abi: PAY_ABI, functionName: "quoteExactOutput", args: [outPath, usdcUnits] }) }, "latest"] }) });
+            const j = (await r.json()) as { result?: string; error?: { message?: string } };
+            if (!j.result || j.result.length < 66) throw new Error(j.error?.message ?? "no quote");
+            const amountIn = (BigInt(j.result.slice(0, 66)) * 103n) / 100n, value = amountIn + FEE_BUDGET;
+            options.push({ coin: m.coin, amount: formatUnits(amountIn, 18), note: `about this much ${m.coin}, swapped on Uniswap; anything over the price returns as ${e.symbol}`, steps: [
+                { what: `pay about ${formatUnits(amountIn, 18)} ${m.coin} and request the name`, to: m.address, value: `0x${value.toString(16)}`,
+                  data: need((o) => encodeFunctionData({ abi: PAY_ABI, functionName: "payWithCoin", args: [label, o, inPath, amountIn, BigInt(Math.floor(Date.now() / 1000) + 1800)] })) as string },
+            ] });
+        } catch (err) { options.push({ coin: m.coin, amount: "?", unavailable: `no Uniswap quote right now: ${(err as Error).message.split("\n")[0]}` }); }
+    }
+    options.push({ coin: "HBAR", amount: "?", unavailable: "not built: it needs this escrow and a swap into hbarPAI on Hedera" });
     return {
         price: { amount: whole, units: units.toString(), token: e.symbol, tokenAddress: e.token, chainId: e.chainId, network: e.network },
         pay: {
             how: "escrow", escrow: e.address, approver: e.approver,
-            what: "The payment is held by the escrow until the approver accepts or rejects the request. A rejection returns all of it; so does 7 days without a decision, on the requester's own withdrawal.",
-            steps: [
-                { what: `allow the escrow to take ${whole} ${e.symbol}`, to: e.token, data: encodeFunctionData({ abi: ESCROW_ABI, functionName: "approve", args: [e.address as `0x${string}`, units] }) },
-                { what: `request the name`, to: e.address, data: owner ? encodeFunctionData({ abi: ESCROW_ABI, functionName: "request", args: [label, owner as `0x${string}`] }) : "give an owner to get this calldata" },
-            ],
+            what: "The payment is held by the escrow, in PAI, until the approver accepts or rejects the request. A rejection returns all of it as PAI; so does 7 days without a decision, on the requester's own withdrawal.",
+            options, steps: options[0].steps,
         },
     };
 };
@@ -279,8 +341,8 @@ if (names?.enabled) {
     }));
     app.get("/names/quote", async (c) => {
         try {
-            const v = await vet(String(c.req.query("label") ?? ""), c.req.query("owner"), undefined, names, orders, nameRegistered, c.req.query("parent"));
-            if (v.offer.escrow) return c.json({ name: v.name, available: true, term: v.offer.term, ...escrowQuote(v.label, v.owner, v.offer.escrow) });
+            const v = await vet(String(c.req.query("label") ?? ""), await ownerOf(c.req.query("owner")), undefined, names, orders, nameRegistered, c.req.query("parent"));
+            if (v.offer.escrow) return c.json({ name: v.name, available: true, term: v.offer.term, ...(await escrowQuote(v.label, v.owner, v.offer.escrow)) });
             const q = `?parent=${v.offer.parent}&label=${v.label}&owner=${v.owner ?? "<0x address>"}`;
             return c.json({ name: v.name, available: true, product: v.tier.product, prices: await pricesOf(v.tier.product), claim: `${PUBLIC_URL}/names/claim/${v.tier.product}${q}` });
         } catch (e) { return refusal(c, e); }
@@ -305,7 +367,7 @@ if (names?.enabled) {
     });
     app.get("/names/orders", (c) => c.json({ orders: orders.all().map((o) => ({ name: o.name, owner: o.owner, tx: o.tx, network: o.network, ts: o.ts })) }));
     app.use("/names/claim/:product", async (c, next) => {
-        try { await vet(String(c.req.query("label") ?? ""), String(c.req.query("owner") ?? ""), c.req.param("product"), names, orders, nameRegistered, c.req.query("parent")); } catch (e) { return refusal(c, e); }
+        try { await vet(String(c.req.query("label") ?? ""), (await ownerOf(String(c.req.query("owner") ?? ""))) ?? "", c.req.param("product"), names, orders, nameRegistered, c.req.query("parent")); } catch (e) { return refusal(c, e); }
         await next();
     });
 }
@@ -316,7 +378,7 @@ for (const product of nameProducts) {
     // chain is the desk's next step (src/tools/names.ts).
     app.get(`/names/claim/${product}`, async (c) => {
         try {
-            const v = await vet(String(c.req.query("label") ?? ""), String(c.req.query("owner") ?? ""), product, names!, orders, nameRegistered, c.req.query("parent"));
+            const v = await vet(String(c.req.query("label") ?? ""), (await ownerOf(String(c.req.query("owner") ?? ""))) ?? "", product, names!, orders, nameRegistered, c.req.query("parent"));
             return c.json({ ordered: v.name, owner: v.owner, status: "paid: the desk registers the name to the owner next", orders: `${PUBLIC_URL}/names/orders` });
         } catch (e) { return refusal(c, e); }
     });

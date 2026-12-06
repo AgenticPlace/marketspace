@@ -1,10 +1,11 @@
-# ens/contracts: NameDesk and NameEscrow
+# ens/contracts: NameEscrow, mintPAI and NameDesk
 
-Two contracts make the `yourname.bankon.eth` offer of the agent's [name desk](../NAME_DESK.md). Neither imports anything, and **neither is deployed on any network.**
+Three contracts make the `yourname.bankon.eth` offer of the agent's [name desk](../NAME_DESK.md). None imports anything, and **none is deployed on any network.**
 
 | Contract | Chain it is for | What it does |
 |---|---|---|
 | [`src/name_escrow.sol`](src/name_escrow.sol) | where PAI is (Base) | takes the payment in PAI and holds it while the request is pending; the approver accepts or rejects |
+| [`src/mint_pai.sol`](src/mint_pai.sol) | the same chain as the escrow | takes USDC, the chain's coin or a Uniswap-swappable token, turns it into PAI, and pays the escrow for the buyer |
 | [`src/name_desk.sol`](src/name_desk.sol) | where `bankon.eth` is (Ethereum) | registers the accepted name; can do nothing else |
 
 ## NameEscrow: pay, pending, accept or reject
@@ -18,7 +19,7 @@ Two contracts make the `yourname.bankon.eth` offer of the agent's [name desk](..
 
 1 PAI is 1 USDC. The four prices are fixed at deployment and cannot be changed afterwards.
 
-1. **Request.** The buyer allows the escrow to take the price, then calls `request(label, owner)`. The PAI moves into the escrow and the request is pending. One pending request per label; a sold label cannot be requested again.
+1. **Request.** The buyer allows the escrow to take the price, then calls `request(label, owner)`. (`requestFor(label, owner, refundTo)` is the same, paid by one address for another; mintPAI uses it.) The PAI moves into the escrow and the request is pending. One pending request per label; a sold label cannot be requested again.
 2. **Decide.** Only the approver can call `accept(id)` or `reject(id)`. The approver is set at deployment to the wallet `bankon.eth` resolves to, `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`.
    - **Accept:** the payment goes to the payee (the approver, unless it names another address).
    - **Reject:** the whole payment goes back to the address that paid, and the label is free again.
@@ -26,9 +27,30 @@ Two contracts make the `yourname.bankon.eth` offer of the agent's [name desk](..
 
 Those are the only three ways money leaves the contract. The approver has two more powers and no others: name another payee, and offer the approver role to another address, which must accept it.
 
-Rehearsed on a local chain on 2026-12-06 with a test token in place of PAI: 56 checks pass ([`../test/logs/2026-12-06/rehearse-name-escrow.log`](../test/logs/2026-12-06/rehearse-name-escrow.log)). A request cost about 223,000 gas, an acceptance 93,000, a rejection 51,000.
+Rehearsed on a local chain on 2026-12-06 with a test token in place of PAI: 61 checks pass ([`../test/logs/2026-12-06/rehearse-name-escrow.log`](../test/logs/2026-12-06/rehearse-name-escrow.log)). A request cost about 223,000 gas, an acceptance 93,000, a rejection 51,000.
 
 **What it does not do:** it cannot see Ethereum, so it does not know whether a name is free there and it does not register anything. The approver checks before accepting (the page shows availability beside each request), and the name is registered through NameDesk afterwards. If a request is accepted and the registration then fails, the payment has already gone to the payee and a refund is the approver's to send.
+
+## mintPAI: pay with something other than PAI
+PAI is what pays; mintPAI makes the PAI. It is named by the project's rule for anything built on PAI (`swapPAI`, `mintPAI`).
+
+| Function | What comes in | How it becomes PAI |
+|---|---|---|
+| `payWithPAI(label, owner)` | PAI | it already is |
+| `payWithUSDC(label, owner)` | USDC, exactly the price | the CreditWell, 1 USDC for 1 PAI |
+| `payWithCoin(label, owner, path, amountIn, deadline)` | the chain's coin (ETH on Base) | swapped to USDC on Uniswap v3 and deposited, through the live `swapPAI` |
+| `payWithToken(label, owner, path, amountIn, deadline)` | any token with a Uniswap v3 path to USDC | the same |
+
+- Exactly the price goes into the escrow, as a request made **for the payer**: a rejection or a late withdrawal pays the payer, in PAI, which the CreditWell redeems for USDC at 1:1.
+- A swap that gives more than the price returns the rest to the payer as PAI in the same transaction. A swap that gives less reverts, and nothing is taken.
+- mintPAI holds nothing between calls and has no owner and no setting.
+
+Rehearsed on a fork of Base Sepolia on 2026-12-06 against the live CreditWell, swapPAI, PAI, Circle's test USDC and the Uniswap USDC/WETH pool: 27 checks pass ([`../test/logs/2026-12-06/rehearse-mint-pai.log`](../test/logs/2026-12-06/rehearse-mint-pai.log)). Paying in ETH cost about 490,000 gas.
+
+**What it is not:**
+- **Not HBAR.** Paying in HBAR needs an escrow on Hedera and a swap into hbarPAI there; that is not built.
+- **Not the Uniswap v4 hook.** The swap is Uniswap v3 through `swapPAI`. The project's v4 hook is not deployed and is not on this path.
+- **Not x402.** x402 settles a payment at once, so it cannot hold one pending; names sold over x402 are the `agenticplace.eth` ones.
 
 ## NameDesk
 
@@ -69,12 +91,13 @@ ENSv2 also allows subnames with no token at all, as records in the parent's reso
 ```bash
 cd ens/contracts && forge build --offline      # no libraries, nothing to install
 ens/test/rehearse-name-escrow.sh               # local chain, test token in place of PAI
+ens/test/rehearse-mint-pai.sh                  # anvil fork of Base Sepolia; nothing is sent there
 ens/test/rehearse-name-desk.sh                 # anvil fork of mainnet; nothing is sent to mainnet
 ```
 Gas measured on the fork: deployment 842,101; one registration about 250,000.
 
 ## To put it on sale (each step is the operator's)
-0. Deploy NameEscrow where PAI is, with the PAI address, the approver and the four prices, and set its address as `escrow.address` on the offer. On Base Sepolia this costs test ETH only; it still needs an OK.
+0. Deploy NameEscrow where PAI is, with the PAI address, the approver and the four prices, and set its address as `escrow.address` on the offer. On Base Sepolia this costs test ETH only; it still needs an OK. Then deploy mintPAI beside it (the escrow, the CreditWell, swapPAI) and set `escrow.mint.address`.
 1. Deploy NameDesk on Ethereum with the NameWrapper, the ENS registry, the Public Resolver and `namehash(bankon.eth)`. Needs ETH and an OK.
 2. From the holder of `bankon.eth`: `setApprovalForAll(NameDesk, true)` on the NameWrapper, and `setDesk(<the agent's account>)` on NameDesk. The holder's signatures.
 3. Set `desk` and `enabled: true` on the `bankon.eth` offer in `agent/market.json`.

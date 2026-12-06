@@ -6,7 +6,8 @@ Results are kept by UTC date. Each file is the output of one command.
 | Log | Command | Result |
 |---|---|---|
 | [`rehearse-name-desk.log`](2026-12-06/rehearse-name-desk.log) | `ens/test/rehearse-name-desk.sh` | 37 passed, 0 failed (mainnet fork) |
-| [`rehearse-name-escrow.log`](2026-12-06/rehearse-name-escrow.log) | `ens/test/rehearse-name-escrow.sh` | 56 passed, 0 failed (local chain) |
+| [`rehearse-name-escrow.log`](2026-12-06/rehearse-name-escrow.log) | `ens/test/rehearse-name-escrow.sh` | 61 passed, 0 failed (local chain) |
+| [`rehearse-mint-pai.log`](2026-12-06/rehearse-mint-pai.log) | `ens/test/rehearse-mint-pai.sh` | 27 passed, 0 failed (Base Sepolia fork) |
 
 ## 2026-12-05
 | Log | Command | Result |

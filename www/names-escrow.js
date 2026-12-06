@@ -25,8 +25,10 @@
       .then(function (r) { return r.json(); }).then(function (j) { if (!j.result) throw new Error((j.error && j.error.message) || 'The chain did not answer.'); return j.result; });
   }
   function wallet(method, params) { return root.ethereum.request({ method: method, params: params || [] }); }
-  function send(e, from, to, data) {
-    return wallet('wallet_switchEthereumChain', [{ chainId: chainHex(e.chainId) }]).then(function () { return wallet('eth_sendTransaction', [{ from: from, to: to, data: data }]); }).then(function (hash) {
+  function send(e, from, to, data) { return sendTx(e, from, to, data); }
+  function sendTx(e, from, to, data, value) {
+    var tx = { from: from, to: to, data: data }; if (value && value !== '0x0') tx.value = value;
+    return wallet('wallet_switchEthereumChain', [{ chainId: chainHex(e.chainId) }]).then(function () { return wallet('eth_sendTransaction', [tx]); }).then(function (hash) {
       return new Promise(function (ok, fail) {
         var tries = 0;
         (function poll() {
@@ -40,20 +42,21 @@
     });
   }
 
-  /* The buyer: allow the escrow to take the price, then make the request. */
-  function request(quote, owner, say) {
-    var e = quote.pay, p = quote.price, label = quote.name.split('.')[0], from;
-    if (!root.ethereum) return Promise.reject(new Error('No browser wallet found. An agent can send the two transactions listed under "For an agent".'));
-    var esc = { chainId: p.chainId, address: e.escrow };
+  /* The buyer: send, in order, the transactions the desk listed for the chosen way to pay. Each is shown by the
+   * wallet before it is sent; `say` tells the buyer what each one is. */
+  function request(chainId, steps, say) {
+    if (!root.ethereum) return Promise.reject(new Error('No browser wallet found. An agent can send the transactions listed under "For an agent".'));
+    var esc = { chainId: chainId }, from, last = null;
     return wallet('eth_requestAccounts').then(function (a) {
-      from = a[0]; owner = owner || from;
-      if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) throw new Error('The owner must be a 0x address.');
-      say('Step 1 of 2: your wallet asks to allow the escrow to take ' + p.amount + ' ' + p.token + '.');
-      return send(esc, from, p.tokenAddress, SEL.approve + pad(e.escrow) + num(p.units));
-    }).then(function () {
-      say('Step 2 of 2: your wallet asks to request ' + quote.name + ' for ' + owner + '. ' + p.amount + ' ' + p.token + ' moves into the escrow.');
-      return send(esc, from, e.escrow, SEL.request + num(64) + pad(owner) + str(label));
-    }).then(function (hash) { return { hash: hash, owner: owner }; });
+      from = a[0];
+      return steps.reduce(function (p, st, i) {
+        return p.then(function () {
+          if (!/^0x[0-9a-fA-F]*$/.test(st.data)) throw new Error('The desk did not give a transaction for this step.');
+          say('Step ' + (i + 1) + ' of ' + steps.length + ': your wallet asks to ' + st.what + '.');
+          return wallet('wallet_switchEthereumChain', [{ chainId: chainHex(chainId) }]).then(function () { return sendTx(esc, from, st.to, st.data, st.value); }).then(function (h) { last = h; });
+        });
+      }, Promise.resolve());
+    }).then(function () { return { hash: last, from: from }; });
   }
 
   function getRequest(e, id) {

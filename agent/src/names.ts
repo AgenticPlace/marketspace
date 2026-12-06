@@ -13,7 +13,9 @@ export type NameTier = { maxLength?: number; product: string }; // the first tie
  *                  name is free, and `desk` is the NameDesk contract that registers (ens/contracts/src/name_desk.sol). */
 /** An offer paid through the NameEscrow contract (ens/contracts/src/name_escrow.sol) instead of x402: the buyer pays
  *  `prices` in the token, the request is pending, and the approver accepts it or rejects it with a full refund. */
-export type NameEscrow = { chainId: number; network: string; address: string; token: string; symbol: string; decimals: number; approver: string; prices: { maxLength?: number; amount: string }[] };
+export type NameEscrow = { chainId: number; network: string; address: string; token: string; symbol: string; decimals: number; approver: string; prices: { maxLength?: number; amount: string }[];
+    /** mintPAI (ens/contracts/src/mint_pai.sol): takes USDC or the chain's coin, turns it into PAI and pays the escrow. */
+    mint?: { address: string; usdc: string; weth: string; quoter: string; poolFee: number; rpc: string; coin: string } };
 export type NameOffer = { parent: string; network: string; chainId: number; kind: "ensv2" | "wrapper"; registry: string; desk?: string; enabled: boolean; note?: string; minLength?: number; term?: string; escrow?: NameEscrow };
 export type NamesConfig = {
     enabled: boolean;

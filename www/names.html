@@ -14,6 +14,7 @@
 .nd-name select{font:inherit;padding:.6rem .5rem;border:0;border-left:1px solid var(--line,#8886);background:transparent;color:inherit}
 .nd button{font:inherit;padding:.25rem .6rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .nd-row button{font:inherit;padding:.6rem 1rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.nd-row select{font:inherit;padding:.6rem .5rem;border:1px solid var(--line,#8886);border-radius:6px;background:transparent;color:inherit;max-width:100%}
 .nd-row button[disabled]{opacity:.5;cursor:not-allowed}
 #nd-msg{min-height:1.5em;margin:.8rem 0 0}
 #nd-msg.bad{font-weight:600}
@@ -64,9 +65,11 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
   <button id="nd-check" type="button">Check name</button>
 </div>
 <div class="nd-row" style="margin-top:.5rem">
-  <input id="nd-owner" autocomplete="off" spellcheck="false" placeholder="Owner: 0x address (your wallet, once connected)" aria-label="The address that will own the name">
+  <input id="nd-owner" autocomplete="off" spellcheck="false" placeholder="Owner: 0x address or ENS name (your wallet, if left empty)" aria-label="The address or ENS name that will own the name">
+  <select id="nd-coin" aria-label="What to pay with" hidden></select>
   <button id="nd-pay" type="button" disabled>Check a name first</button>
 </div>
+<p class="muted small" id="nd-owner-note" aria-live="polite"></p>
 <p id="nd-msg" role="status" aria-live="polite"></p>
 <table class="nd" id="nd-results" aria-label="Names like the one you typed"><tbody></tbody></table>
 <p class="muted small" id="nd-offer-note"></p>
@@ -77,7 +80,7 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <table class="nd" id="nd-prices"><thead><tr><th>Length</th><th>USDC (Base Sepolia)</th><th>HBAR (Hedera testnet)</th></tr></thead><tbody><tr><td colspan="3">Reading the desk's prices…</td></tr></tbody></table>
 <h3 id="nd-escrow-title">yourname.bankon.eth</h3>
 <table class="nd" id="nd-escrow-prices"><thead><tr><th>Length</th><th>Price, paid once</th></tr></thead><tbody><tr><td colspan="2">Reading…</td></tr></tbody></table>
-<p class="muted small">1 PAI is 1 USDC. A bankon.eth name is paid in PAI into an escrow and is pending until bankon.eth's own wallet accepts or rejects it. A rejection returns the whole payment; so does 7 days without a decision. There is no renewal fee: the name lasts as long as bankon.eth itself is registered.</p>
+<p class="muted small">1 PAI is 1 USDC. A bankon.eth name can be paid with PAI, USDC or ETH: whatever you pay with becomes PAI first, and the PAI goes into an escrow and is pending until bankon.eth's own wallet accepts or rejects it. A rejection returns the whole payment; so does 7 days without a decision. There is no renewal fee: the name lasts as long as bankon.eth itself is registered.</p>
 <p class="muted small">Prices are read from the desk when you open the page; the desk raises them when the agent's balance is low. A name is lowercase a to z, 0 to 9 and hyphens, at least 3 characters. Some names are kept back and are not sold.</p>
 </section>
 

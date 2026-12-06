@@ -30,7 +30,20 @@ Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; w
 - **Rejected:** the whole payment returns to the address that paid. **Accepted:** the payment goes to bankon.eth's payee.
 - **Not decided in 7 days:** the requester takes the payment back themselves.
 - **Lifetime:** no renewal fee; the name lasts as long as `bankon.eth` is registered.
+- **Pay with PAI, USDC or ETH.** PAI goes straight to the escrow. USDC and ETH go through the [mintPAI contract](contracts/README.md), which turns them into PAI first (USDC at the CreditWell 1:1, ETH through Uniswap) and pays the escrow for the buyer. The quote lists each way to pay as ready-to-send transactions, with a live Uniswap quote for ETH plus 3%; what the swap gives over the price returns as PAI. HBAR is not built for these names.
 - These names are **not** paid over x402: x402 settles at once and cannot hold a payment pending, so the claim route refuses them and the quote gives the two escrow transactions instead.
+
+## ENS names in the application
+The agent resolves ENS names, following the ENS documentation (docs.ens.domains: address lookup, primary names, name processing): input is normalised before use, resolution goes through the Universal Resolver by way of viem, so wildcard and offchain names work, and a reverse lookup is reported only when the name points back to the address.
+
+| Route | Answer |
+|---|---|
+| `GET /ens/resolve?name=nick.eth[&network=sepolia][&coinType=60]` | the name's address, or `null` when it has none |
+| `GET /ens/reverse?address=0x…[&network=sepolia]` | the address's primary name, or `null` |
+
+Mainnet is the default; Sepolia is offered because this project's own names live there. Code: `agent/src/ens-resolve.ts`. Wherever the desk takes an owner, an ENS name works: `owner=bankon.eth` is resolved on mainnet first, and the page shows the address it resolved to before anything is paid. An owner address in mixed case with a wrong checksum is refused.
+
+Read live on 2026-12-06: `bankon.eth` resolves to `0x10f7…D169` and that address's primary name is `bankon.eth`; `agent-8004.agenticplace.eth` resolves on Sepolia to the agent's address.
 
 ## Search
 `GET /names/search?parent=&q=` answers for the name asked for and up to seven near variants: available with its price, already registered, already ordered, kept back, or not valid. It reads the registry live, takes no payment, and works for a parent that is listed but not yet on sale. The page shows the results under the search box, each available one with a Choose button.
@@ -43,8 +56,9 @@ Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; w
 | Prices and settings | `agent/market.json`: `names`, and the products `name3`, `name4`, `name5` in `prices` and `base.prices` |
 | Page | `www/names.html`, `www/names.js`, `www/names-escrow.js` (pay in PAI, pending requests, accept or reject) |
 | Terminal tool | `agent/src/tools/names.ts` |
-| Contracts for bankon.eth | `ens/contracts/src/name_escrow.sol`, `ens/contracts/src/name_desk.sol` |
-| Tests | `agent/test/names.test.ts` (12); `ens/test/rehearse-name-escrow.sh` (56 checks); `ens/test/rehearse-name-desk.sh` (37 checks on a mainnet fork) |
+| ENS resolution | `agent/src/ens-resolve.ts` |
+| Contracts for bankon.eth | `ens/contracts/src/name_escrow.sol`, `ens/contracts/src/mint_pai.sol`, `ens/contracts/src/name_desk.sol` |
+| Tests | `agent/test/names.test.ts` (12), `agent/test/ens-resolve.test.ts` (3); `ens/test/rehearse-name-escrow.sh` (61 checks); `ens/test/rehearse-mint-pai.sh` (27 checks on a Base Sepolia fork); `ens/test/rehearse-name-desk.sh` (37 checks on a mainnet fork) |
 
 ## Prices
 The price depends only on the label's length and is paid once. It includes the registry's gas, which the desk pays (a registration with its resolver measured about 1.07 million gas on a Sepolia fork: `ens/test/logs/2026-12-05/rehearse-fork.log`).
