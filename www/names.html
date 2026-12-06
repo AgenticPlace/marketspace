@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Names: register a subname of agenticplace.eth or bankon.eth, paid over x402</title>
-<link rel="stylesheet" href="ap.css?v=f38c2b55e0">
+<link rel="stylesheet" href="ap.css?v=14a4423a6f">
 <meta name="name-desk" content="https://agents.agenticplace.pythai.net">
 <style>
 .nd-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch}
@@ -105,6 +105,24 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <tr><td>How to pay it</td><td>Which coins and chains it accepts</td><td><a href="https://docs.ens.domains/ensip/31" rel="noopener">ENSIP-31: Payment Preferences</a></td></tr>
 </tbody></table></div>
 <p><a class="cta alt" href="ens.html?name=agent-8004.agenticplace.eth">See a live agent's name</a> <a class="cta alt" href="register.html">Register the agent first</a> <a class="cta alt" href="mint.html">Mint its iNFT</a></p>
+<div id="nr" class="nm">
+  <h3>Write your agent's records <span id="nr-state" class="tag">…</span></h3>
+  <p>For a name you own under agenticplace.eth, on Sepolia. The records go to the name's own resolver in one wallet step. Other agents read them from the name.</p>
+  <div class="nd-row"><label class="nd-name"><input id="nr-name" autocomplete="off" spellcheck="false" maxlength="63" placeholder="yourname" aria-label="Your name under agenticplace.eth"><span class="nr-suffix">.agenticplace.eth</span></label></div>
+  <div id="nr-form" class="nr-form" hidden>
+    <label>What the agent does<input id="nr-description" maxlength="300" autocomplete="off"></label>
+    <label>Its page<input id="nr-url" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+    <label>Its picture<input id="nr-avatar" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+    <label>Web endpoint<input id="nr-web" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+    <label>MCP server<input id="nr-mcp" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+    <label>Agent-to-agent card<input id="nr-a2a" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+    <label>Its agent id in the ERC-8004 registry on Hedera testnet<input id="nr-agent" inputmode="numeric" placeholder="such as 222; leave empty if it is not registered" autocomplete="off"></label>
+    <p class="muted small">The agent id ties the name to the registry entry (ENSIP-25). The tie holds only when the registry entry names this ENS name too: set that on <a href="register.html">the register page</a>.</p>
+    <p><button id="nr-save" class="cta" type="button" disabled>Save</button></p>
+  </div>
+  <p id="nr-msg" class="muted" role="status" aria-live="polite"></p>
+  <p id="nr-out"></p>
+</div>
 <details><summary>How subnames are issued: the official ENS pages</summary>
 <ul>
 <li><a href="https://docs.ens.domains/web/subdomains" rel="noopener">Subdomains</a>: what a subname is and where one is used.</li>
@@ -190,6 +208,7 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 
 </main>
 <script src="names-escrow.js?v=2056bb030e"></script>
+<script type="module" src="name-records.js?v=8ee08aec43"></script>
 <script src="name-mint.js?v=895d3af756"></script>
 <script src="names.js?v=0bd84cd1e0"></script>
 </body>

@@ -103,3 +103,14 @@ minting anything: the registration ends 2027-01-20.
 Tested on a private fork of mainnet, including bankon.eth's own address, which carries an EIP-7702 delegation and still
 receives the name token: [`ens/test/logs/2026-12-06/overlord-names-page-fork.log`](test/logs/2026-12-06/overlord-names-page-fork.log).
 Not tested with a real wallet; nothing was sent on mainnet.
+
+## After the mint: the agent's records (Sepolia)
+
+The Names page has a form, **Write your agent's records**, for a name under agenticplace.eth. It finds the name's own resolver
+(`getResolver(label)` on the registry), shows what is set now, and sends only what changed as one `multicall` of
+`setText(bytes name, string key, string value)`: `description`, `url`, `avatar`, `agent-endpoint[web|mcp|a2a]` (ENSIP-26) and
+`agent-registration[<registry>][<agentId>] = 1` (ENSIP-25, for the ERC-8004 registry on Hedera testnet). A dry run comes first;
+a wallet that does not own the name is refused before anything is sent. The ENS page reads the same keys back.
+
+With this the testnet path is whole: register the agent ([register](../www/register.html)), mint its name, write its records,
+read it ([ens](../www/ens.html)). Log, with a live Sepolia transaction: [`ens/test/logs/2026-12-06/name-records.log`](test/logs/2026-12-06/name-records.log).

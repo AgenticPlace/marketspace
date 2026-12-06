@@ -1,0 +1,18 @@
+The agent-records form on the Names page (www/name-records.js). 2026-12-06, about 22:16-22:25 UTC.
+
+1. Private fork of Sepolia (anvil, port 8578); headless Brave; the wallet was anvil's dev account. Nothing sent to Sepolia in this part.
+   - a name nobody minted -> "not minted", no form. PASS
+   - recordtest.agenticplace.eth, minted on the fork through AgentNames -> form opens with the resolver's address. PASS
+   - an http:// endpoint -> refused in words, Save disabled. PASS
+   - owner saves description, web endpoint, MCP endpoint and agent id 531: one wallet step, multicall 0xac9650d8.
+     Read back through the Universal Resolver resolve(bytes,bytes):
+       description = "A test agent that sells signals"
+       agent-endpoint[web] = https://agent.example/     agent-endpoint[mcp] = https://agent.example/mcp
+       agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][531] = "1"   PASS
+   - another wallet tries to save -> the dry run fails, the page says so, nothing is sent. PASS
+   - phone width 390 px: no sideways scroll; console errors: none.
+2. Live on Sepolia, same calldata shape, signed by agent-8004's test key from the vault:
+   marketspace.agenticplace.eth, resolver 0x71dCe72a2154e772AE7B1f34eDAA7E9F5d8BD543, multicall of three setText
+   (description, url, agent-endpoint[web]). Dry run ok, then
+   tx 0x3758e4f739d108b2579abf2dc913ecace12a1983b3387eee2be7e4af5e4041e8, status 1, gas 1,290,290.
+Not tested: a real browser wallet pressing Save.

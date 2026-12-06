@@ -1846,6 +1846,15 @@
         "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
       },
       "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x3758e4f739d108b2579abf2dc913ecace12a1983b3387eee2be7e4af5e4041e8",
+      "what": "The owner writes agent records to marketspace.agenticplace.eth's own resolver in one multicall (description, url, agent-endpoint[web]): the call the Names page's records form sends. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/name-records.log"
     }
   ],
   "contracts": [

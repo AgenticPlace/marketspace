@@ -5,6 +5,7 @@
 - `docs/TESTNET_PROOF.md` exists again: a short page with the last result that points to the full page in `docs/status/`. The checker writes both.
 - `/marketplace` and `/markets/` on agenticplace.pythai.net: forwarding pages to `/marketspace/` are written in `deploy/docroot/`. Not uploaded yet: the site root needs the operator's OK. The earlier pages are not brought back.
 - OVERLORD: a page to mint `name.bankon.eth` by hand, from wallet recognition through a signature to the mint (`www/overlord/names.html`). Tested on a mainnet fork; nothing sent on mainnet.
+- Names page: a form where a name's owner writes its agent records (endpoints, the ERC-8004 tie) to its own resolver on Sepolia in one wallet step. Tested on a fork; the same call sent live for marketspace.agenticplace.eth.
 - Bridge page: says what an empty wallet needs and where to get it; checks that the receiving Hedera account can hold hbarPAI before the wallet opens.
 
 ## v1.0.0 · 2026-12-06 · the ETHGlobal Agentic Markets 2026 release

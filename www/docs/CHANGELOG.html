@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog · AgenticPlace documentation</title>
 <meta name="generator" content="docs/review/build.py from CHANGELOG.md; edit the source, not this file">
-<link rel="stylesheet" href="../ap.css?v=f38c2b55e0">
+<link rel="stylesheet" href="../ap.css?v=14a4423a6f">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="The hackathon version. Everything below is on public testnets and can be used from a browser at &lt; https://agenticplace.pythai.net/marketspace/&gt; ;. Nothing is…">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/docs/CHANGELOG.html">
@@ -46,6 +46,8 @@
 <li><code>/marketplace</code> and <code>/markets/</code> on agenticplace.pythai.net: forwarding pages to <code>/marketspace/</code> are written in <code>deploy/docroot/</code>. Not uploaded yet: the site root needs the operator's OK. The earlier pages are not brought back.
 </li>
 <li>OVERLORD: a page to mint <code>name.bankon.eth</code> by hand, from wallet recognition through a signature to the mint (<code>www/overlord/names.html</code>). Tested on a mainnet fork; nothing sent on mainnet.
+</li>
+<li>Names page: a form where a name's owner writes its agent records (endpoints, the ERC-8004 tie) to its own resolver on Sepolia in one wallet step. Tested on a fork; the same call sent live for marketspace.agenticplace.eth.
 </li>
 <li>Bridge page: says what an empty wallet needs and where to get it; checks that the receiving Hedera account can hold hbarPAI before the wallet opens.
 </li></ul>

@@ -2,7 +2,7 @@
 
 Every account, topic, transaction and contract AgenticPlace has on a public testnet, or plans to, **checked live against the network**
 (Hedera mirror node; chain JSON-RPC). Source: [`testnet/proof.json`](../../testnet/proof.json). Checker: [`docs/review/testnet_proof.py`](../review/testnet_proof.py).
-Last checked: **2026-12-06 22:15 UTC**. All entries agree with the chain.
+Last checked: **2026-12-06 22:27 UTC**. All entries agree with the chain.
 
 ✅ verified on chain · ⏳ planned: predicted or rehearsed, not deployed yet (no code at that address, as expected) · 🆕 on chain: a planned contract now has code · ❌ the chain disagrees
 
@@ -224,6 +224,7 @@ Last checked: **2026-12-06 22:15 UTC**. All entries agree with the chain.
 | [`0xa95da57ca9fb9cedd3f0a7abd95b6d16f0639222c71a9b04d3e28508f5f4ce13`](https://sepolia.etherscan.io/tx/0xa95da57ca9fb9cedd3f0a7abd95b6d16f0639222c71a9b04d3e28508f5f4ce13) | agenticplace.eth's registry grants AgentNames ROLE_REGISTRAR (grantRootRoles). 2026-12-06 | status 0x1, block 12282170, 0 ETH 0x80040c… → 0x4191e5… | ✅ verified | `ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log` |
 | [`0x7f59c56febffe905b95459fc0ab4b8931b8963b944184140cde927bb02c0d4d9`](https://sepolia.etherscan.io/tx/0x7f59c56febffe905b95459fc0ab4b8931b8963b944184140cde927bb02c0d4d9) | AgentNames is opened. 2026-12-06 | status 0x1, block 12282171, 0 ETH 0x80040c… → 0x2ecb07… | ✅ verified | `ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log` |
 | [`0x5e560df61ee77df80353946f5feedbba558634c74de2cbe0c4b4538d4054574d`](https://sepolia.etherscan.io/tx/0x5e560df61ee77df80353946f5feedbba558634c74de2cbe0c4b4538d4054574d) | First mint through AgentNames: marketspace.agenticplace.eth, paid 0.00005 ETH, with its own resolver; our own test mint. 2026-12-06 | status 0x1, block 12282176, 5e-05 ETH 0x80040c… → 0x2ecb07… | ✅ verified | `ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log` |
+| [`0x3758e4f739d108b2579abf2dc913ecace12a1983b3387eee2be7e4af5e4041e8`](https://sepolia.etherscan.io/tx/0x3758e4f739d108b2579abf2dc913ecace12a1983b3387eee2be7e4af5e4041e8) | The owner writes agent records to marketspace.agenticplace.eth's own resolver in one multicall (description, url, agent-endpoint[web]): the call the Names page's records form sends. 2026-12-06 | status 0x1, block 12284938, 0 ETH 0x80040c… → 0x71dce7… | ✅ verified | `ens/test/logs/2026-12-06/name-records.log` |
 
 ## Contracts
 

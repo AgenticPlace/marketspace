@@ -1,4 +1,4 @@
-OVERLORD mint page (www/overlord/names.html) on a private fork of Ethereum mainnet. 2026-12-06 22:10-22:20 UTC.
+OVERLORD mint page (www/overlord/names.html) on a private fork of Ethereum mainnet. 2026-12-06 22:08-22:13 UTC.
 Fork: anvil --fork-url https://ethereum-rpc.publicnode.com --port 8577 (chain id 1). Nothing was sent to mainnet.
 Browser: headless Brave; the wallet was anvil's first dev account, with its mainnet delegation code cleared on the fork.
 

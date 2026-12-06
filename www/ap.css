@@ -551,3 +551,5 @@ button.copy{font-size:.78rem;padding:.1rem .5rem}
 #desk.nm-live #nd-msg,#desk.nm-live #nd-answer,#desk.nm-live #nd-results,#desk.nm-live #nd-pay,#desk.nm-live #nd-coin,#desk.nm-live #nd-check{display:none}
 /* overlord names: long addresses wrap on a phone */
 #on-facts td{overflow-wrap:anywhere;word-break:break-word}#on-steps li{overflow-wrap:anywhere}
+/* names: the agent records form */
+.nr-form{display:grid;gap:.6rem;margin:.8rem 0}.nr-form label{display:grid;gap:.25rem;font-size:.92rem;color:var(--mut,inherit)}.nr-form input{width:100%;min-width:0}.nr-suffix{padding:0 .7rem;white-space:nowrap;align-self:center}
