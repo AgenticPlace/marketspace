@@ -1,0 +1,138 @@
+/* names.js: the name desk's page. Talks to the agent's desk (agent/src/server.ts: /names, /names/quote, /names/claim/<product>,
+ * /names/orders) and pays a claim over x402 with a browser wallet: one EIP-3009 USDC authorisation on Base Sepolia, which the
+ * desk's facilitator settles. No dependencies, nothing loaded from another site. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var meta = document.querySelector('meta[name="name-desk"]');
+  var DESK = ((function () { try { return localStorage.getItem('nameDesk'); } catch (e) { return null; } })() || (meta && meta.content) || '').replace(/\/$/, '');
+  var BASE = 'eip155:84532', BASE_HEX = '0x14a34';
+  var quote = null, busy = false;
+
+  function say(text, bad) { var m = $('nd-msg'); m.textContent = text; m.className = bad ? 'bad' : ''; }
+  function button(label, on) { var b = $('nd-pay'); b.textContent = label; b.disabled = !on; }
+  function usdc(units) { return (Number(units) / 1e6).toFixed(2) + ' USDC'; }
+  function hbar(tiny) { return (Number(tiny) / 1e8).toString() + ' HBAR'; }
+  function priceOn(prices, net) { for (var i = 0; i < prices.length; i++) if (prices[i].network.indexOf(net) === 0) return prices[i]; return null; }
+  function get(path) { return fetch(DESK + path).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); }); }
+  function cell(row, text) { var td = document.createElement('td'); td.textContent = text; row.appendChild(td); return td; }
+
+  function deskDown() {
+    say('The name desk is not answering at ' + DESK + '. It runs with the agent (see "For an agent" below); nothing can be bought until it is up.', true);
+    button('Desk unavailable', false);
+    $('nd-prices').tBodies[0].innerHTML = '<tr><td colspan="3">The desk is not answering, so there are no prices to show.</td></tr>';
+    $('nd-orders').tBodies[0].innerHTML = '<tr><td>The desk is not answering.</td></tr>';
+  }
+
+  function loadPrices() {
+    return get('/names').then(function (r) {
+      if (!r.ok) throw new Error('closed');
+      $('nd-parent').textContent = '.' + r.body.parent;
+      var tb = $('nd-prices').tBodies[0]; tb.innerHTML = '';
+      var prev = r.body.minLength;
+      r.body.tiers.forEach(function (t) {
+        var tr = document.createElement('tr');
+        cell(tr, t.maxLength ? (prev === t.maxLength ? prev + ' characters' : prev + ' to ' + t.maxLength + ' characters') : prev + ' or more characters');
+        var u = priceOn(t.prices, 'eip155'), h = priceOn(t.prices, 'hedera');
+        cell(tr, u ? usdc(u.amount) : 'not offered'); cell(tr, h ? hbar(h.amount) : 'not offered');
+        tb.appendChild(tr); prev = (t.maxLength || prev) + 1;
+      });
+      $('nd-desk-note').textContent = 'Desk: ' + DESK + (r.body.mode && r.body.mode !== 'normal' ? ' · prices are currently ' + r.body.mode : '');
+    });
+  }
+
+  function loadOrders() {
+    return get('/names/orders').then(function (r) {
+      var tb = $('nd-orders').tBodies[0]; tb.innerHTML = '';
+      var list = (r.body.orders || []).slice().reverse();
+      if (!list.length) { var tr = document.createElement('tr'); cell(tr, 'No name has been paid for yet.'); tb.appendChild(tr); return; }
+      list.forEach(function (o) { var tr = document.createElement('tr'); cell(tr, o.name); cell(tr, 'owner ' + o.owner); cell(tr, new Date(o.ts).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'); cell(tr, o.tx ? 'payment ' + o.tx : ''); tb.appendChild(tr); });
+    });
+  }
+
+  function check() {
+    quote = null;
+    var label = $('nd-label').value.trim().toLowerCase(); $('nd-label').value = label;
+    if (!label) { say('Type the name you want.', true); button('Check a name first', false); return; }
+    say('Checking ' + label + '…');
+    get('/names/quote?label=' + encodeURIComponent(label)).then(function (r) {
+      if (!r.ok) { say(r.body.error || 'The desk refused this name.', true); button('Check a name first', false); return; }
+      quote = r.body;
+      var u = priceOn(quote.prices, 'eip155'), h = priceOn(quote.prices, 'hedera');
+      say(quote.name + ' is free. It costs ' + [u && usdc(u.amount), h && hbar(h.amount)].filter(Boolean).join(' or ') + '.');
+      if (!window.ethereum) button('No browser wallet found: pay as an agent, below', false);
+      else if (!u) button('This desk takes HBAR only: pay as an agent, below', false);
+      else button('Pay ' + usdc(u.amount) + ' and order ' + quote.name, true);
+      curl(label);
+    }).catch(deskDown);
+  }
+
+  function curl(label) {
+    var o = $('nd-owner').value.trim() || '0xYOUR_ADDRESS', p = quote ? quote.product : 'name5';
+    $('nd-curl').textContent =
+      '# what is sold, and one name\ncurl ' + DESK + '/names\ncurl "' + DESK + '/names/quote?label=' + (label || 'yourname') + '"\n\n' +
+      '# the claim: 402 with the price in the payment-required header until it is paid\ncurl -i "' + DESK + '/names/claim/' + p + '?label=' + (label || 'yourname') + '&owner=' + o + '"\n\n' +
+      '# from this repository, with no key\ncd agent && node --import tsx src/tools/names.ts quote ' + (label || 'yourname') + ' ' + o;
+  }
+
+  function b64(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+  function unb64(s) { return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+  function rpc(method, params) { return window.ethereum.request({ method: method, params: params || [] }); }
+
+  function pay() {
+    if (busy || !quote) return;
+    var owner = $('nd-owner').value.trim(), account, req, url;
+    busy = true; button('Working…', false);
+    rpc('eth_requestAccounts').then(function (a) {
+      account = a[0];
+      if (!owner) { owner = account; $('nd-owner').value = owner; }
+      if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) throw new Error('The owner must be a 0x address.');
+      url = DESK + '/names/claim/' + quote.product + '?label=' + encodeURIComponent(quote.name.split('.')[0]) + '&owner=' + owner;
+      say('Asking the desk for the price…');
+      return fetch(url);
+    }).then(function (r) {
+      if (r.status !== 402) return r.json().then(function (j) { throw new Error(j.error || 'The desk did not ask for payment (HTTP ' + r.status + ').'); });
+      var h = r.headers.get('payment-required');
+      if (!h) throw new Error('The desk asked for payment but the price could not be read.');
+      req = unb64(h);
+      var acc = null; req.accepts.forEach(function (a) { if (a.network === BASE && a.scheme === 'exact') acc = a; });
+      if (!acc || !acc.extra || !acc.extra.name) throw new Error('This desk does not take USDC on Base Sepolia. Pay as an agent, below.');
+      req.acc = acc;
+      return rpc('wallet_switchEthereumChain', [{ chainId: BASE_HEX }]);
+    }).then(function () {
+      var a = req.acc, nonce = '0x' + Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      var auth = { from: account, to: a.payTo, value: String(a.amount), validAfter: '0', validBefore: String(Math.floor(Date.now() / 1000) + (a.maxTimeoutSeconds || 300)), nonce: nonce };
+      req.auth = auth;
+      say('Your wallet shows one USDC authorisation: ' + usdc(a.amount) + ' to ' + a.payTo + ' for ' + quote.name + ', owner ' + owner + '.');
+      return rpc('eth_signTypedData_v4', [account, JSON.stringify({
+        types: {
+          EIP712Domain: [{ name: 'name', type: 'string' }, { name: 'version', type: 'string' }, { name: 'chainId', type: 'uint256' }, { name: 'verifyingContract', type: 'address' }],
+          TransferWithAuthorization: [{ name: 'from', type: 'address' }, { name: 'to', type: 'address' }, { name: 'value', type: 'uint256' }, { name: 'validAfter', type: 'uint256' }, { name: 'validBefore', type: 'uint256' }, { name: 'nonce', type: 'bytes32' }]
+        },
+        primaryType: 'TransferWithAuthorization',
+        domain: { name: a.extra.name, version: a.extra.version, chainId: 84532, verifyingContract: a.asset },
+        message: auth
+      })]);
+    }).then(function (signature) {
+      say('Paying and recording the order…');
+      return fetch(url, { headers: { 'payment-signature': b64({ x402Version: 2, resource: req.resource, accepted: req.acc, payload: { authorization: req.auth, signature: signature } }) } });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 200) { say('Paid. ' + (j.ordered || quote.name) + ' is ordered for ' + owner + '. The desk registers it next; it is listed under Paid orders.'); quote = null; button('Check a name first', false); return loadOrders(); }
+        if (r.status === 402) throw new Error('The payment was not accepted. Check that this wallet holds enough test USDC on Base Sepolia; nothing was taken.');
+        throw new Error(j.error || 'The desk refused the order (HTTP ' + r.status + ').');
+      });
+    }).catch(function (e) {
+      say(e && e.code === 4001 ? 'You declined in the wallet. Nothing was paid.' : (e && e.message) || 'Something went wrong; nothing was paid.', true);
+      if (quote) check();
+    }).then(function () { busy = false; });
+  }
+
+  $('nd-check').addEventListener('click', check);
+  $('nd-label').addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+  $('nd-label').addEventListener('input', function () { quote = null; button('Check a name first', false); });
+  $('nd-owner').addEventListener('input', function () { curl($('nd-label').value.trim()); });
+  $('nd-pay').addEventListener('click', pay);
+  curl('');
+  loadPrices().then(loadOrders).catch(deskDown);
+})();

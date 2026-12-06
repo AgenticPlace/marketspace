@@ -66,6 +66,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [The OVERLORD handoff](../contracts/inft4/OVERLORD_HANDOFF.md): the roles bankon.eth holds and how they were handed over, with the Hedera testnet section.
 - [ENS](../ens/README.md): what the agent's ENS name carries.
 - [ENS plan](../ens/PLAN.md): the records and the flow on ENSv2 Sepolia.
+- [The name desk](../ens/NAME_DESK.md): subnames of agenticplace.eth sold over x402, with prices, routes, the page and the agent's path.
 - [agent-2, the context record](../ens/agents/agent-2.context.md): the text record of the second agent, for the spawn and prune demo.
 - [agent-8004's context record](../ens/agents/agent-8004.context.md): the text published as the agent's ENSIP-26 context.
 

@@ -3,13 +3,19 @@
   "agent": "agent-8004",
   "prices": {
     "signal": "5000000",
-    "research": "20000000"
+    "research": "20000000",
+    "name3": "2000000000",
+    "name4": "500000000",
+    "name5": "100000000"
   },
   "base": {
     "enabled": true,
     "prices": {
       "signal": "10000",
-      "research": "50000"
+      "research": "50000",
+      "name3": "1000000",
+      "name4": "250000",
+      "name5": "50000"
     }
   },
   "facilitators": [
@@ -32,7 +38,64 @@
     "0.0.11597507",
     "0.0.11711689",
     "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-    "0x54165AdA93FA752cfec95F3f3bAE2676D3752A99", "0.0.11753293", "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507"
+    "0x54165AdA93FA752cfec95F3f3bAE2676D3752A99",
+    "0.0.11753293",
+    "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507"
   ],
-  "_builderAccounts": "The builder's own accounts (operator testnet 0.0.11597507, bankon.eth 0.0.11711689 / 0x10f7…D169, the bankon.eth mainnet holder 0x5416…2A99). A payment from any of them is booked as kind \"test\", never \"earn\": revenue must come from other counterparties. Add a self-test buyer account here before using it."
+  "_builderAccounts": "The builder's own accounts (operator testnet 0.0.11597507, bankon.eth 0.0.11711689 / 0x10f7\u2026D169, the bankon.eth mainnet holder 0x5416\u20262A99). A payment from any of them is booked as kind \"test\", never \"earn\": revenue must come from other counterparties. Add a self-test buyer account here before using it.",
+  "names": {
+    "_comment": "The name desk: subnames of `parent` sold over x402. The price is set by the label's length, through the products name3 (3 characters), name4 (4) and name5 (5 or more) in `prices` (tinybars) and `base.prices` (USDC units). The desk pays the registry's gas. reserved labels are never sold. registry is the parent's subname registry (its UserRegistry on ENSv2), which the desk reads to see whether a label is taken.",
+    "enabled": true,
+    "parent": "agenticplace.eth",
+    "network": "sepolia",
+    "minLength": 3,
+    "tiers": [
+      {
+        "maxLength": 3,
+        "product": "name3"
+      },
+      {
+        "maxLength": 4,
+        "product": "name4"
+      },
+      {
+        "product": "name5"
+      }
+    ],
+    "reserved": [
+      "admin",
+      "root",
+      "overlord",
+      "overseer",
+      "bankon",
+      "mindx",
+      "deltaverse",
+      "agenticplace",
+      "parsec",
+      "rage",
+      "gpt",
+      "pythai",
+      "scientific",
+      "treasury",
+      "dao",
+      "daio",
+      "www",
+      "mail",
+      "api",
+      "app",
+      "registry",
+      "resolver",
+      "gateway",
+      "relayer",
+      "vault",
+      "wallet",
+      "token",
+      "nft",
+      "inft",
+      "agent-8004",
+      "agent-2"
+    ],
+    "registry": "0x4191e5AbE53c9d8f93276c7834e3b37A3AD0eCa2",
+    "chainId": 11155111
+  }
 }

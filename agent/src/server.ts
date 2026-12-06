@@ -35,6 +35,9 @@ import { A2AEndpoint, agentCard, type Skill } from "./a2a.js";
 import { registrationFile } from "./registration.js";
 import { uds } from "./uds.js";
 import { loginFromEnv } from "./login-wire.js";
+import { cors } from "hono/cors";
+import { encodeFunctionData, parseAbi } from "viem";
+import { NameRefused, OrderBook, vet, type NamesConfig } from "./names.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -145,7 +148,12 @@ function httpAccepts(p: string) {
         price: async () => (await liveOffers(p)())[i].price,
     }));
 }
+// The name desk (src/names.ts): one paid route per price tier, so the 402 for a name carries that name's price.
+const names = (market as any).names as NamesConfig | undefined;
+const nameProducts = names?.enabled ? names.tiers.map((t) => t.product) : [];
+const nameRoutes = Object.fromEntries(nameProducts.map((p) => [`GET /names/claim/${p}`, { description: `Register a subname of ${names!.parent} (${p}), pay once in ${rails}`, accepts: httpAccepts(p) }]));
 const routes = {
+    ...nameRoutes,
     "GET /signal": { description: `Hedera network signal (mirror-node data), pay per call in ${rails}`, accepts: httpAccepts("signal"), ...routeDiscovery("signal") },
     "GET /research": { description: `A research note signed by the agent's vault key, pay per call in ${rails}`, accepts: httpAccepts("research"), ...routeDiscovery("research") },
 };
@@ -210,8 +218,66 @@ app.use("*", async (c, next) => {
     if (!sig) return;
     const earn = earnFromAccepted(decodePaymentSignatureHeader(sig).accepted, network); // what the buyer signed
     book({ v: 1, agent: AGENT, kind: earnKind(settled.payer, market.builderAccounts), ...earn, mode: await currentMode(), counterparty: settled.payer, tx: settled.transaction, resource, thot, ts: Date.now() }).catch((e) => console.error(e));
+    // A settled claim at the name desk becomes a paid order.
+    const claim = resource.match(/^\/names\/claim\/([a-z0-9]+)$/);
+    if (claim && names?.enabled) {
+        const u = new URL(c.req.url), label = String(u.searchParams.get("label") ?? ""), owner = String(u.searchParams.get("owner") ?? "");
+        try { orders.add({ v: 1, name: `${label}.${names.parent}`, label, owner, product: claim[1], payer: settled.payer, tx: settled.transaction, network: settled.network, amount: earn.amount, asset: earn.asset, ts: Date.now() }); }
+        catch (e) { console.error(`name desk: a paid claim for ${label} could not be recorded: ${(e as Error).message}`); }
+    }
 });
+// ── the name desk ──────────────────────────────────────────────────────────────────────────────────────────
+// Free: /names (what is sold), /names/quote (one name), /names/orders (what has been paid for).
+// Paid: /names/claim/<product>?label=&owner=. Everything is checked BEFORE the payment middleware runs, so a name that
+// is invalid, reserved, taken or priced in another tier is refused with no payment asked or taken.
+const orders = new OrderBook(process.env.NAME_ORDERS ?? join(HERE, "..", "state", "name-orders.jsonl"));
+const ENS_RPC = process.env.ENS_RPC ?? "https://ethereum-sepolia-rpc.publicnode.com";
+// A label is taken while the parent's subname registry names an owner for it (ENSv2 UserRegistry.findOwner).
+const nameRegistered = async (name: string) => {
+    const label = name.slice(0, name.indexOf("."));
+    const data = encodeFunctionData({ abi: parseAbi(["function findOwner(string label) view returns (address)"]), functionName: "findOwner", args: [label] });
+    const r = await fetch(ENS_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: names!.registry, data }, "latest"] }), signal: AbortSignal.timeout(10000) });
+    const j = (await r.json()) as { result?: string; error?: { message?: string } };
+    if (!j.result || j.result.length !== 66) throw new Error(j.error?.message ?? "no answer from the registry");
+    return BigInt(j.result) !== 0n;
+};
+const refusal = (c: any, e: unknown) => e instanceof NameRefused
+    ? c.json({ error: e.message, code: e.code }, e.code === "taken" ? 409 : e.code === "disabled" ? 404 : 400)
+    : c.json({ error: `the name registry could not be read, so nothing is sold right now: ${(e as Error).message}` }, 503);
+if (names?.enabled) {
+    app.use("/names/*", cors({ origin: "*", allowHeaders: ["payment-signature", "content-type"], exposeHeaders: ["payment-required", "payment-response"] }));
+    app.use("/names", cors({ origin: "*" }));
+    const pricesOf = async (product: string) => (await liveOffers(product)()).map((o) => ({ network: o.network, amount: o.price.amount, asset: o.price.asset, payTo: o.payTo }));
+    app.get("/names", async (c) => c.json({
+        parent: names.parent, network: names.network, minLength: names.minLength, mode: await currentMode(),
+        tiers: await Promise.all(names.tiers.map(async (t) => ({ ...t, prices: await pricesOf(t.product) }))),
+        note: "The price is paid once and includes the registry's gas, which the desk pays. A name is registered to the owner address given with the claim.",
+    }));
+    app.get("/names/quote", async (c) => {
+        try {
+            const v = await vet(String(c.req.query("label") ?? ""), c.req.query("owner"), undefined, names, orders, nameRegistered);
+            const q = v.owner ? `?label=${v.label}&owner=${v.owner}` : `?label=${v.label}&owner=<0x address>`;
+            return c.json({ name: v.name, available: true, product: v.tier.product, prices: await pricesOf(v.tier.product), claim: `${PUBLIC_URL}/names/claim/${v.tier.product}${q}` });
+        } catch (e) { return refusal(c, e); }
+    });
+    app.get("/names/orders", (c) => c.json({ orders: orders.all().map((o) => ({ name: o.name, owner: o.owner, tx: o.tx, network: o.network, ts: o.ts })) }));
+    app.use("/names/claim/:product", async (c, next) => {
+        try { await vet(String(c.req.query("label") ?? ""), String(c.req.query("owner") ?? ""), c.req.param("product"), names, orders, nameRegistered); } catch (e) { return refusal(c, e); }
+        await next();
+    });
+}
 app.use("*", paymentMiddleware(routes as any, x402Server));
+for (const product of nameProducts) {
+    // Reached only with a verified payment. The middleware settles it after this handler; the order is written once
+    // the settlement has succeeded (the booking step above), with the payer and the transaction. Registration on
+    // chain is the desk's next step (src/tools/names.ts).
+    app.get(`/names/claim/${product}`, async (c) => {
+        try {
+            const v = await vet(String(c.req.query("label") ?? ""), String(c.req.query("owner") ?? ""), product, names!, orders, nameRegistered);
+            return c.json({ ordered: v.name, owner: v.owner, status: "paid: the desk registers the name to the owner next", orders: `${PUBLIC_URL}/names/orders` });
+        } catch (e) { return refusal(c, e); }
+    });
+}
 app.get("/signal", async (c) => c.json(await signal()));
 app.get("/research", async (c) => {
     const r = await research(String(c.req.query("q") ?? "state of the Hedera network"));

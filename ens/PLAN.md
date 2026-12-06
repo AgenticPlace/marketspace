@@ -110,7 +110,7 @@ The operator wants subname minting under its names, and minting offered as a ser
 - **Take it back:** `agentens.sh service-revoke --service <ADDR> --sender <HOLDER>` sends `revokeRootRoles(0x1001, <ADDR>)`.
 - **Read it:** `agentens.sh service-status --service <ADDR>`.
 - **Rehearsed** on a fork of Sepolia with `agenticplace.eth`, and on a fork of mainnet with `bankon.eth` (section 5a): before the grant the service's registration reverts; after it the service spawns and prunes `agent-3`; it cannot pass the roles on or call `setParent`; after the revoke its registration reverts again.
-- **What this is not:** a paid storefront. Nothing here takes a fee from a customer or sells a subname to the public. A contract that holds `ROLE_REGISTRAR` and charges for each mint is not written.
+- **Selling names:** the grant itself takes no fee. The paid storefront is the agent's name desk, which charges over x402 and registers with this role: [NAME_DESK.md](NAME_DESK.md). No contract that charges per mint is written.
 
 ## 4. Record keys and value encodings
 

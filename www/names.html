@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Names: register a subname of agenticplace.eth, paid over x402</title>
+<link rel="stylesheet" href="ap.css">
+<meta name="name-desk" content="http://127.0.0.1:8402">
+<style>
+.nd-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch}
+.nd-row input{flex:1 1 14rem;min-width:0;font:inherit;padding:.6rem .7rem;border:1px solid var(--line,#8886);border-radius:6px;background:transparent;color:inherit}
+.nd-name{display:flex;flex:1 1 16rem;border:1px solid var(--line,#8886);border-radius:6px;overflow:hidden}
+.nd-name input{border:0;border-radius:0;flex:1 1 auto}
+.nd-name span{padding:.6rem .7rem;opacity:.75;white-space:nowrap;border-left:1px solid var(--line,#8886)}
+.nd-row button{font:inherit;padding:.6rem 1rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.nd-row button[disabled]{opacity:.5;cursor:not-allowed}
+#nd-msg{min-height:1.5em;margin:.8rem 0 0}
+#nd-msg.bad{font-weight:600}
+table.nd td,table.nd th{padding:.35rem .7rem .35rem 0;text-align:left;vertical-align:top}
+pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-radius:6px;font-size:.85em}
+</style>
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="Register yourname.agenticplace.eth . You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the…">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/names.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Names: register a subname of agenticplace.eth, paid over x402">
+<meta property="og:description" content="Register yourname.agenticplace.eth . You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the…">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/names.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Names: register a subname of agenticplace.eth, paid over x402">
+<meta name="twitter:description" content="Register yourname.agenticplace.eth . You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the…">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Names: register a subname of agenticplace.eth, paid over x402","item":"https://agenticplace.pythai.net/marketspace/names.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="ap-shell.js" data-root="" data-page="names"></script>
+<header class="top"><div class="wrap">
+  <h1>Names</h1>
+  <p class="sub">Register <b>yourname.agenticplace.eth</b>. You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the name, and it includes the registry's gas. Testnet: names are on Sepolia (ENSv2), and payment is in test USDC on Base Sepolia or test HBAR.</p>
+</div></header>
+<main class="wrap">
+
+<section class="card wide" id="desk"><h2>Find a name</h2>
+<div class="nd-row">
+  <label class="nd-name"><input id="nd-label" autocomplete="off" spellcheck="false" maxlength="63" placeholder="yourname" aria-label="The name you want"><span id="nd-parent">.agenticplace.eth</span></label>
+  <button id="nd-check" type="button">Check name</button>
+</div>
+<div class="nd-row" style="margin-top:.5rem">
+  <input id="nd-owner" autocomplete="off" spellcheck="false" placeholder="Owner: 0x address (your wallet, once connected)" aria-label="The address that will own the name">
+  <button id="nd-pay" type="button" disabled>Check a name first</button>
+</div>
+<p id="nd-msg" role="status" aria-live="polite"></p>
+<p class="muted small" id="nd-desk-note"></p>
+</section>
+
+<section class="card wide" id="prices"><h2>What a name costs</h2>
+<table class="nd" id="nd-prices"><thead><tr><th>Length</th><th>USDC (Base Sepolia)</th><th>HBAR (Hedera testnet)</th></tr></thead><tbody><tr><td colspan="3">Reading the desk's prices…</td></tr></tbody></table>
+<p class="muted small">Prices are read from the desk when you open the page; the desk raises them when the agent's balance is low. A name is lowercase a to z, 0 to 9 and hyphens, at least 3 characters. Some names are kept back and are not sold.</p>
+</section>
+
+<section class="card wide" id="how"><h2>What happens when you pay</h2>
+<ol>
+<li><b>The desk checks first.</b> A name that is invalid, kept back, already ordered or already registered is refused before any payment is asked for.</li>
+<li><b>You sign one payment.</b> In a browser wallet this is a USDC transfer authorisation for the exact price, on Base Sepolia. Nothing else is approved, and you send no transaction yourself.</li>
+<li><b>The payment settles and your order is recorded</b> with the paying address and the transaction. It appears under <a href="#orders">Paid orders</a>.</li>
+<li><b>The desk registers the name to your owner address</b> in agenticplace.eth's registry on Sepolia. This step is done by the desk's operator and is not instant.</li>
+</ol>
+</section>
+
+<section class="card wide" id="agents"><h2>For an agent</h2>
+<p>The desk is plain HTTP with x402. Quotes are free; the claim answers <code>402</code> with the price until it is paid.</p>
+<pre class="nd" id="nd-curl"></pre>
+<p>An agent that runs this project's signer buys a name the way it buys anything: <code>POST /buy {"url": "&lt;the claim URL&gt;"}</code> on its own admin port. Its spending policy applies. Any other x402 client works the same way, in HBAR or in USDC.</p>
+</section>
+
+<section class="card wide" id="orders"><h2>Paid orders</h2>
+<table class="nd" id="nd-orders"><tbody><tr><td>Reading…</td></tr></tbody></table>
+</section>
+
+</main>
+<script src="names.js"></script>
+</body>
+</html>
