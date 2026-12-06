@@ -1,0 +1,30 @@
+## contracts/create3d  07:09:19Z
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 15.53ms (4.31ms CPU time)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 27.85ms (27.42ms CPU time)
+Ran 2 test suites in 60.74ms (43.38ms CPU time): 20 tests passed, 0 failed, 0 skipped (20 total tests)
+exit 0
+## ens/contracts  07:09:20Z
+no forge tests here: these contracts are proven by the rehearsals ens/test/rehearse-name-escrow.sh (66 pass) and rehearse-mint-pai.sh (27 pass), logs in ens/test/logs/2026-12-06/
+exit 1
+## uniswap/hook  07:09:20Z
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 36.35ms (25.89ms CPU time)
+Suite result: ok. 28 passed; 0 failed; 0 skipped; finished in 79.26ms (76.18ms CPU time)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 293.10ms (290.38ms CPU time)
+Ran 3 test suites in 410.47ms (408.70ms CPU time): 66 tests passed, 0 failed, 0 skipped (66 total tests)
+exit 0
+## bridge/drawbridge  07:09:31Z
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 2.19s (2.15s CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.81s (1.79s CPU time)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 1.23s (1.23s CPU time)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 43.79ms (38.10ms CPU time)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 24.32ms (14.90ms CPU time)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 32.42ms (26.62ms CPU time)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 825.47ms (816.66ms CPU time)
+Suite result: ok. 0 passed; 0 failed; 2 skipped; finished in 7.56ms (3.45ms CPU time)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 1.16s (1.16s CPU time)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 1.60s (1.60s CPU time)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 93.64s (93.63s CPU time)
+Suite result: ok. 0 passed; 0 failed; 13 skipped; finished in 4.06ms (3.39ms CPU time)
+Ran 12 test suites in 102.59s (102.56s CPU time): 100 tests passed, 0 failed, 15 skipped (115 total tests)
+exit 0
+## agent  07:49:35Z

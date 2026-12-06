@@ -231,3 +231,15 @@ Each one found a problem. The fix is in the commit named, and the suite now pass
 | `2026-12-04/drawbridge-layerzero-evidence.log` | Every LayerZero message of the live crossings, from receipts (`script/lz-evidence.mjs`): send library, executor and DVN fees, the moat's `AckFunded` | totals = the fees paid, to the unit |
 | `2026-12-04/drawbridge-live-crossings.log` | First live crossings, Base → Hedera and Hedera → Base, with delivery and confirmation transactions, timings, costs, and the redeem | both closed; backing exact |
 | `2026-12-04/drawbridge-bridge-card-fork.log` | The From/To Bridge card and its transaction tracker, driven in headless Brave on a Base Sepolia fork | 3 steps ticked, no errors |
+
+## Release v1.0.0, 2026-12-06 (`logs/2026-12-06/release-v1.0.0-tests.log`)
+Run one suite after another before the tag. iNFT4 was not run again: its source has not changed since the runs above.
+
+| Suite | Result |
+|---|---|
+| `contracts/create3d` | 20 passed, 0 failed |
+| `uniswap/hook` | 66 passed, 0 failed |
+| `bridge/drawbridge` | 100 passed, 0 failed, 15 skipped (the skipped tests read live forks) |
+| `agent` | 151 passed, 0 failed |
+| `ens/contracts` (rehearsals on a fork, `ens/test/logs/2026-12-06/`) | NameEscrow 66 checks pass, mintPAI 27 pass |
+| Live site, all 22 pages in a headless browser | no script errors, no failed requests (one optional settings file is absent by design) |
