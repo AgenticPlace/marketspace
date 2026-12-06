@@ -240,3 +240,12 @@ One sweep has run on the current pool: line 3 of the ledger topic is a `defi.swa
 Two fixtures are records, not configuration. `test/fixtures/drawbridge-receipts.json` holds three receipts of real crossings on the first bridge deployment (2026-12-04), so its addresses are that deployment's and stay as they are: the cost calculator is checked against what those transactions actually paid. `test/fixtures/saucer-abi.json` is the reference encoding the SaucerSwap ABI code is compared with.
 
 Built from the BlockyDevs x402 workshop's reference (`wad2026-x402-workshop`, Apache-2.0, read, not copied) and `@x402/*` 2.16.0. The difference: spend caps live in the process holding the key, not in the agent.
+
+## The public desk host (no key)
+
+`https://agents.agenticplace.pythai.net` runs this server with `NO_SALES=1` beside `test/run/fakes/readonly-signerd.mjs`,
+a stand-in signer that holds no key and refuses to sign. Open there: `/names`, `/names/quote`, `/names/search`,
+`/names/orders`, `/login333`, `/ens/*` and the agent's public files. Refused with 503 there: `/signal`, `/research`,
+`/mcp`, `/a2a`, `/buy`, `/names/claim/*`, because a sale could not be written to the ledger without the key.
+`agent/deploy/vps-desk.sh` installs it as the user `marketspace` (two systemd services, low priority, memory caps,
+Apache proxy, Let's Encrypt). The agent's key stays in the vault on the operator's machine.

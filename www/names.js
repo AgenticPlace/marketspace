@@ -5,7 +5,9 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var meta = document.querySelector('meta[name="name-desk"]');
-  var DESK = ((function () { try { return localStorage.getItem('nameDesk'); } catch (e) { return null; } })() || (meta && meta.content) || '').replace(/\/$/, '');
+  // the page on this machine talks to the desk on this machine; the published page talks to the hosted desk (the meta tag)
+  var LOCAL = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+  var DESK = ((function () { try { return localStorage.getItem('nameDesk'); } catch (e) { return null; } })() || (LOCAL ? 'http://127.0.0.1:8402' : (meta && meta.content)) || '').replace(/\/$/, '');
   var BASE = 'eip155:84532', BASE_HEX = '0x14a34';
   var quote = null, busy = false, offers = [], escrowPanel = null;
   function parent() { return $('nd-parent').value; }

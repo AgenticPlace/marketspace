@@ -1,0 +1,14 @@
+# code: the committed agent/ folder and the stand-in signer
+# dependencies: copied from this machine (the host has one busy core; nothing is built there)
+desk: active, /names answers 000
+Enabling site agents.agenticplace.pythai.net.
+Syntax OK
+DNS for agents.agenticplace.pythai.net does not resolve here yet: run this script again for the https site
+# check from outside
+https://agents.agenticplace.pythai.net/names -> 000 in 0.063889s
+# code: the committed agent/ folder and the stand-in signer
+# dependencies: copied from this machine (the host has one busy core; nothing is built there)
+desk: active, /names answers 200
+DNS for agents.agenticplace.pythai.net does not resolve here yet: run this script again for the https site
+# check from outside
+https://agents.agenticplace.pythai.net/names -> 000 in 0.031550s

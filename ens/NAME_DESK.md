@@ -27,7 +27,9 @@ Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; w
 
 The approver and payee are the wallet bankon.eth resolves to (`0x10f7…D169`). Two requests of our own are pending there, 2 PAI held: `marketspacejudge.bankon.eth` (paid 1 PAI) and `judgesrequest.bankon.eth` (paid 1 USDC through mintPAI). Both were sent exactly as the desk lists the transactions ([log](test/logs/2026-12-06/escrow-base-sepolia-requests.log)). Deploy with [`scripts/deploy-escrow-base-sepolia.sh`](scripts/deploy-escrow-base-sepolia.sh); addresses are kept in [`deployments/84532.json`](deployments/84532.json).
 
-**Not done:** an accepted name is not registered on Ethereum. NameDesk is not deployed there, and bankon.eth's holder has not approved it. The desk itself is not hosted publicly, so the page cannot be used from the live site yet.
+**Not done:** an accepted name is not registered on Ethereum. NameDesk is not deployed there, and bankon.eth's holder has not approved it. 
+
+**Hosted since 2026-12-06:** the desk answers at `https://agents.agenticplace.pythai.net` (quotes, name search, the escrow's payment steps, sign-in, ENS lookups), and the [names page](https://agenticplace.pythai.net/marketspace/names.html) uses it. That host holds no key: it runs with `NO_SALES=1` beside a stand-in signer, so `/signal`, `/research`, `/mcp`, `/a2a` and `/names/claim/*` answer 503 there, and the x402 name offer is listed as not on sale. Installed by [`agent/deploy/vps-desk.sh`](../agent/deploy/vps-desk.sh).
 
 | Length | Price in PAI, paid once |
 |---|---|

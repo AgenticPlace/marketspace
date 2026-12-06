@@ -97,9 +97,8 @@ C
 a2ensite -q "$HOST_NAME.conf"; apache2ctl configtest 2>&1 | tail -1; systemctl reload apache2
 fi
 if [[ ! -f /etc/apache2/sites-available/$HOST_NAME-le-ssl.conf ]]; then
-  if [[ $(getent hosts "$HOST_NAME" | awk '{print $1}') == $(curl -s -m 10 -4 https://api.ipify.org || hostname -I | awk '{print $1}') ]] || getent hosts "$HOST_NAME" >/dev/null; then
-    certbot --apache -d "$HOST_NAME" --non-interactive --agree-tos --register-unsafely-without-email --redirect 2>&1 | tail -3 || echo "certbot did not finish: run this script again once DNS has spread"
-  else echo "DNS for $HOST_NAME does not resolve here yet: run this script again for the https site"; fi
+  # Let's Encrypt looks the name up itself; this host's own resolver may still hold the old "no such name" answer
+  certbot --apache -d "$HOST_NAME" --non-interactive --agree-tos --register-unsafely-without-email --redirect 2>&1 | tail -3 || echo "certbot did not finish: run this script again once DNS has spread"
 fi
 REMOTE
 echo "# check from outside"
