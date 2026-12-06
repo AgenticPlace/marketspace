@@ -28,16 +28,14 @@ interface IWETH9 {
 }
 
 /// @title swapPAI: redeem PAI into another coin, or pay for PAI with another coin, in one transaction.
-/// @notice It stands beside the CreditWell and changes nothing about the peg: every PAI still enters and leaves
-///         through the well at exactly 1 USDC.
-///         - redeemAs(): PAI -> CreditWell.redeem (1:1) -> USDC -> Uniswap v3 -> the coin asked for.
-///         - payWith():  a coin -> Uniswap v3 -> USDC -> CreditWell.deposit (1:1) -> PAI.
-///         The pool sets the price; there is no oracle. The caller names the least they accept, and below it the
+/// @notice It stands beside the CreditWell and leaves the peg alone: every PAI enters and leaves at exactly 1 USDC.
+///         - redeemAs() is: PAI -> CreditWell.redeem (1:1) -> USDC -> Uniswap v3 -> the coin asked for.
+///         - payWith() is: a coin -> Uniswap v3 -> USDC -> CreditWell.deposit (1:1) -> PAI.
+///         The pool sets the price; there is no oracle. The caller names the least they accept. Below it the
 ///         whole transaction reverts and nothing moves.
-///         The phi fee: besides the network's gas, the caller pays 16.18...% of this call's gas fee, in the chain's
-///         coin, to the Treasury (treasury.sol). The caller sends at least that much with the call; what the fee does
-///         not use is returned in the same transaction.
-///         No owner, no setter, no pause, no upgrade. It holds no coin or token between transactions.
+///         The phi fee is 16.18% of this call's gas fee, in the chain's coin, paid to the Treasury (treasury.sol).
+///         The caller sends at least that much; what the fee does not use returns in the same transaction.
+///         No owner, no setter, no pause, no upgrade. It holds nothing between transactions.
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§8 the page, swapPAI)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
@@ -86,8 +84,8 @@ contract swapPAI {
         _;
     }
 
-    /// @dev Charge the phi fee on the gas used since `g0`. `budget` is the coin the caller sent for it: the fee goes
-    ///      to the Treasury, the rest back to the caller. Reverts SWAP/fee if the budget is short.
+    /// @dev Charge the phi fee on the gas used since `g0`. `budget` is the coin the caller sent for it.
+    ///      The fee goes to the Treasury and the rest back to the caller. Reverts SWAP/fee if the budget is short.
     function _phiFee(uint256 g0, uint256 budget) private {
         uint256 gasFee = (g0 - gasleft() + FEE_OVERHEAD_GAS) * tx.gasprice;
         uint256 fee = gasFee * PHI_FEE_WAD / 1e18;
@@ -106,13 +104,13 @@ contract swapPAI {
         require(msg.sender == weth, "SWAP/only-weth"); // coin arrives only from unwrapping WETH
     }
 
-    /// @notice Take `paiIn` PAI from the caller (needs an allowance), redeem it for USDC at 1:1, swap the USDC along
+    /// @notice Take `paiIn` PAI from the caller (needs an allowance), redeem it 1:1 for USDC, swap the USDC along
     ///         `path`, and send the result to `to`. msg.value is the budget for the phi fee.
     /// @param paiIn    PAI to redeem: a whole multiple of 1e12.
     /// @param path     A Uniswap v3 path (token, fee, token, ...) that starts with USDC.
     /// @param minOut   The least of the final coin the caller accepts.
     /// @param to       Who receives it.
-    /// @param asEth    True to receive the chain's coin: the path must end in WETH, which is unwrapped.
+    /// @param asEth    True is: receive the chain's coin. The path must end in WETH, which is unwrapped.
     /// @param deadline The latest block time at which this may run.
     function redeemAs(uint256 paiIn, bytes calldata path, uint256 minOut, address to, bool asEth, uint256 deadline)
         external
@@ -144,14 +142,14 @@ contract swapPAI {
         _phiFee(g0, msg.value);
     }
 
-    /// @notice Swap `amountIn` of a coin along `path` into USDC and deposit all of it for PAI at 1:1, minted to `to`.
+    /// @notice Swap `amountIn` of a coin along `path` into USDC and deposit all of it 1:1 for PAI, minted to `to`.
     /// @param path     A Uniswap v3 path that ends with USDC.
-    /// @param amountIn How much of the first coin to spend. For a token, the caller's allowance is used and only what
-    ///                 arrives is spent.
+    /// @param amountIn How much of the first coin to spend. For a token the caller's allowance is used, and only
+    ///                 what arrives is spent.
     /// @param minPai   The least PAI the caller accepts (18 decimals).
     /// @param to       Who receives the PAI.
-    /// @param withEth  True to pay in the chain's coin: the path starts with WETH, and msg.value carries `amountIn`
-    ///                 plus the budget for the phi fee. False: msg.value is the fee budget alone.
+    /// @param withEth  True is: pay in the chain's coin. The path starts with WETH, and msg.value is `amountIn`
+    ///                 plus the budget for the phi fee. False is: msg.value is the fee budget alone.
     /// @param deadline The latest block time at which this may run.
     function payWith(bytes calldata path, uint256 amountIn, uint256 minPai, address to, bool withEth, uint256 deadline)
         external

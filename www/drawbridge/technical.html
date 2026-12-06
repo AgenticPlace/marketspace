@@ -296,7 +296,7 @@ BRIDGE_OWNER=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 BRIDGE_OWNER_IS_EOA=1 BR
 <div class="table"><table><thead><tr><th>Role</th><th>Can</th><th>Can't</th></tr></thead><tbody>
 <tr><td><strong>Owner</strong></td><td>propose a lane (live after <code>LANE_DELAY</code>), set limits (tighter now, looser after the delay), set the guardian, set the minimum delivery gas (enforced options), freeze a lane, hand over ownership</td><td>mint, move anyone's PAI or USDC, repoint an active lane, withdraw the moat, skip a delay</td></tr>
 <tr><td><strong>Guardian</strong></td><td>brake only: <code>freezeLane</code>, <code>lowerLimits</code></td><td>anything that loosens</td></tr>
-<tr><td><strong>LayerZero delegate</strong></td><td>the OApp's verifier and library config at the endpoint</td><td>— it always follows the owner: <code>transferOwnership</code> calls <code>endpoint.setDelegate(newOwner)</code> (drawbridge.sol:281)</td></tr>
+<tr><td><strong>LayerZero delegate</strong></td><td>the OApp's verifier and library config at the endpoint</td><td>— it always follows the owner: <code>transferOwnership</code> calls <code>endpoint.setDelegate(newOwner)</code> (drawbridge.sol:277)</td></tr>
 </tbody></table></div>
 <p><strong>Decided owners (operator, 2026-12-04):</strong> on Base Sepolia, agent-8004's <strong>HITL governed account</strong> <code>0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2</code> (Bloxchain BasicAccount clone, the same address as on Sepolia); on Hedera, bankon.eth (Bloxchain has no factory on Hedera). The guardian is bankon.eth on both.</p>
 <p><strong>Why a governed account:</strong> every owner call becomes a <em>request</em> that waits the account's <strong>24 h timelock</strong>, and <strong>bankon.eth approves or cancels</strong> it (or approves it sooner). The agent can propose rule changes; only the human can make them happen. bankon.eth is also the account's recovery, so it can always take the account back. (Design and the Sepolia run of the same account: <code>bloxchain/DESIGN.md</code>.)</p>
@@ -334,7 +334,7 @@ BRIDGE_OWNER=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 BRIDGE_OWNER_IS_EOA=1 BR
 </tbody></table></div>
 <p><strong>The sender's total = gas (every source step; + the L1 data fee on Base) + LayerZero fee + Troll fee.</strong></p>
 <ul>
-<li><strong>Troll fee</strong> (troll.sol:43): <code>toll = callFee × 1.1618…</code>, with <code>callFee = (raise&#x27;s gas + 42,000) × gas price</code> (drawbridge.sol <code>raise</code>). <code>callFee</code> plus 61.8 % of the surcharge goes to the source's moat; the other 38.2 % goes to the Treasury (the surcharge is the Tfee).2 % to RoyalT. Emitted as <code>TollTaken(payer, callFee, toll, toMoat, toRoyalT)</code>.
+<li><strong>Troll fee</strong> (troll.sol:41): <code>toll = callFee × 1.1618…</code>, with <code>callFee = (raise&#x27;s gas + 42,000) × gas price</code> (drawbridge.sol <code>raise</code>). <code>callFee</code> plus 61.8 % of the surcharge goes to the source's moat; the other 38.2 % goes to the Treasury (the surcharge is the Tfee).2 % to RoyalT. Emitted as <code>TollTaken(payer, callFee, toll, toMoat, toRoyalT)</code>.
 </li>
 <li><strong>LayerZero fee:</strong> <code>ExecutorFeePaid</code> + Σ <code>DVNFeePaid</code> in the raise; on both live crossings this equals exactly the value the bridge forwarded to the endpoint.
 </li>

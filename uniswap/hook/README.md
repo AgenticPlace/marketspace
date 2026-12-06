@@ -21,14 +21,14 @@ Proposed defaults: `baseFee = 1618` (0.1618%) and `holderFee = 618` (0.0618%), t
 
 | What | File and lines |
 |---|---|
-| Contract, inherits `BaseOverrideFee` → `BaseHook` | [`src/AgentHolderFeeHook.sol:53`](src/AgentHolderFeeHook.sol#L53) |
-| Immutable config and its checks (no owner, no setters) | [`src/AgentHolderFeeHook.sol:62-124`](src/AgentHolderFeeHook.sol#L62-L124) |
-| `getHookPermissions`: afterInitialize + beforeSwap | [`src/AgentHolderFeeHook.sol:129-146`](src/AgentHolderFeeHook.sol#L129-L146) |
-| Fee choice (`_getFee`) | [`src/AgentHolderFeeHook.sol:152-159`](src/AgentHolderFeeHook.sol#L152-L159) |
+| Contract, inherits `BaseOverrideFee` → `BaseHook` | [`src/AgentHolderFeeHook.sol:48`](src/AgentHolderFeeHook.sol#L48) |
+| Immutable config and its checks (no owner, no setters) | [`src/AgentHolderFeeHook.sol:57-119`](src/AgentHolderFeeHook.sol#L57-L119) |
+| `getHookPermissions`: afterInitialize + beforeSwap | [`src/AgentHolderFeeHook.sol:125-142`](src/AgentHolderFeeHook.sol#L125-L142) |
+| Fee choice (`_getFee`) | [`src/AgentHolderFeeHook.sol:148-155`](src/AgentHolderFeeHook.sol#L148-L155) |
 | Fee returned with `OVERRIDE_FEE_FLAG` (inherited) | OpenZeppelin `src/fee/BaseOverrideFee.sol:56-65` |
 | Non-dynamic-fee pools rejected (inherited) | OpenZeppelin `src/fee/BaseOverrideFee.sol:35-43` |
-| Swapper resolution (trusted router → `msgSender()`) | [`src/AgentHolderFeeHook.sol:169-179`](src/AgentHolderFeeHook.sol#L169-L179), [`:204-219`](src/AgentHolderFeeHook.sol#L204-L219) |
-| Holder check (iNFT, THOT, ERC-6551 account) | [`src/AgentHolderFeeHook.sol:181-201`](src/AgentHolderFeeHook.sol#L181-L201), [`:224-256`](src/AgentHolderFeeHook.sol#L224-L256) |
+| Swapper resolution (trusted router → `msgSender()`) | [`src/AgentHolderFeeHook.sol:165-175`](src/AgentHolderFeeHook.sol#L165-L175), [`:200-215`](src/AgentHolderFeeHook.sol#L200-L215) |
+| Holder check (iNFT, THOT, ERC-6551 account) | [`src/AgentHolderFeeHook.sol:177-197`](src/AgentHolderFeeHook.sol#L177-L197), [`:220-252`](src/AgentHolderFeeHook.sol#L220-L252) |
 | Router that reports its caller | [`src/HolderSwapRouter.sol:40-99`](src/HolderSwapRouter.sol#L40-L99) |
 | Fees through a real v4 `PoolManager` (v4-core `Deployers`): configuration, holders, routers, the ERC-6551 account | [`test/AgentHolderFeeHook.t.sol`](test/AgentHolderFeeHook.t.sol) |
 | The lookups at their edges: tokens and routers that revert, burn gas or answer in the wrong shape; unset options; near-miss accounts; wrong address flags | [`test/AgentHolderFeeHookLookups.t.sol`](test/AgentHolderFeeHookLookups.t.sol) |
@@ -60,7 +60,7 @@ A trusted router that does not implement `msgSender()` resolves to address(0), s
 
 ### The agent treasury (ERC-6551)
 
-An agent's earnings sit in its `iNFTAccount` (`contracts/inft4/src/iNFTAccount.sol`). That account does not hold the iNFT: the iNFT's holder controls the account. So the hook also counts as a holder any address that is the ERC-6551 account of an iNFT or THOT token on this chain. To check, it reads the salt, chainId, token contract and tokenId from the account's own 128-byte code footer, then recomputes the registry's CREATE2 address using the trusted `accountImplementation` (`src/AgentHolderFeeHook.sol:224-256`). The two addresses match only if the registry deployed exactly that proxy for that implementation. A copy of an account's code at another address, an account from a different registry, a different implementation, an account made for another chain id, and a token from another collection all fail the check (each has a test in `test/AgentHolderFeeHookLookups.t.sol` or `test/AgentHolderFeeHook.t.sol`). The check proves which token an account is bound to. It does not ask whether that token has been minted: the account of a token nobody holds counts as a holder, but it has no holder to act for it, so nobody can swap from it. The layout is the same as `contracts/inft4/src/ERC6551Registry.sol:49-68`.
+An agent's earnings sit in its `iNFTAccount` (`contracts/inft4/src/iNFTAccount.sol`). That account does not hold the iNFT: the iNFT's holder controls the account. So the hook also counts as a holder any address that is the ERC-6551 account of an iNFT or THOT token on this chain. To check, it reads the salt, chainId, token contract and tokenId from the account's own 128-byte code footer, then recomputes the registry's CREATE2 address using the trusted `accountImplementation` (`src/AgentHolderFeeHook.sol:220-252`). The two addresses match only if the registry deployed exactly that proxy for that implementation. A copy of an account's code at another address, an account from a different registry, a different implementation, an account made for another chain id, and a token from another collection all fail the check (each has a test in `test/AgentHolderFeeHookLookups.t.sol` or `test/AgentHolderFeeHook.t.sol`). The check proves which token an account is bound to. It does not ask whether that token has been minted: the account of a token nobody holds counts as a holder, but it has no holder to act for it, so nobody can swap from it. The layout is the same as `contracts/inft4/src/ERC6551Registry.sol:49-68`.
 
 ## Hook address flags (HookMiner step)
 

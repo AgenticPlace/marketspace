@@ -9,13 +9,13 @@ import {BalanceDelta} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
 import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {CurrencySettler} from "@openzeppelin/uniswap-hooks/src/utils/CurrencySettler.sol";
 
-/// @title  HolderSwapRouter
-/// @notice A minimal exact-input ERC-20 swap router that reports its caller through `msgSender()`
-///         (the v4-periphery IMsgSender convention), so AgentHolderFeeHook can judge the real swapper.
-///         Deploy it before the hook and pass its address in `Config.trustedRouters`.
+/// @title  HolderSwapRouter: a minimal exact-input ERC-20 swap router that names its caller.
+/// @notice `msgSender()` is the caller of the swap in progress (the v4-periphery IMsgSender convention), so
+///         AgentHolderFeeHook can judge the real swapper. Deploy it before the hook and pass its address in
+///         `Config.trustedRouters`.
 /// @dev    The caller always pays and always receives: there is no payer or recipient argument, so a caller
-///         can only spend its own approved tokens. ERC-20 pools only (a pool whose currency0 is native is
-///         refused). One swap at a time; `msgSender()` is address(0) outside a swap.
+///         spends only its own approved tokens. ERC-20 pools only: a native currency0 is refused.
+///         One swap at a time. `msgSender()` is address(0) outside a swap.
 contract HolderSwapRouter is IUnlockCallback {
     using CurrencySettler for Currency;
 
@@ -70,8 +70,8 @@ contract HolderSwapRouter is IUnlockCallback {
         if (amountOut < minAmountOut) revert InsufficientOutput(amountOut, minAmountOut);
     }
 
-    /// @dev Only the PoolManager calls this, and only inside an unlock this router opened, so `payer` is the
-    ///      `msg.sender` of swapExactIn.
+    /// @dev Only the PoolManager calls this, and only inside an unlock this router opened.
+    ///      So `payer` is the `msg.sender` of swapExactIn.
     function unlockCallback(bytes calldata data) external returns (bytes memory) {
         if (msg.sender != address(poolManager)) revert NotPoolManager();
         (address payer, PoolKey memory key, SwapParams memory params, bytes memory hookData) =

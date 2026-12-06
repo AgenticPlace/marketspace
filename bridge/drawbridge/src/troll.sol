@@ -3,16 +3,14 @@ pragma solidity 0.8.26;
 
 import {Coin} from "./base/coin.sol";
 
-/// @title Troll: the bridge's tollkeeper. Takes the toll, keeps the moat, pays the Treasury its share of the Tfee.
-/// @notice One Troll per Drawbridge, and only that Drawbridge can call it.
-///         - collect(): the Drawbridge passes the gas fee it measured for a crossing (`callFee`). The toll is
-///           callFee x 1.161803398874989485, in the chain's coin: the gas fee once more, which goes to the moat,
-///           plus the Tfee (the troll fee), 16.18...% of the gas fee. 61.8% of the Tfee goes to the moat and 38.2%
-///           to the Treasury, in the same call. Anything paid above the toll is returned to the Drawbridge, which
-///           returns it to the payer.
-///         - fundAck(): the moat's only way out. It pays the LayerZero fee for the message the Drawbridge sends back
-///           to the origin chain to settle a crossing.
-///         Coin sent straight to this contract is added to the moat. Nothing here can be withdrawn by anyone.
+/// @title Troll: the bridge's tollkeeper. It takes the toll, keeps the moat, and pays the Treasury its share.
+/// @notice One Troll per Drawbridge. Only that Drawbridge can call it.
+///         - The toll is callFee x 1.161803398874989485, in the chain's coin. callFee is the crossing's gas fee.
+///         - The Tfee is the 16.18% above the gas fee. 61.8% of it goes to the moat and 38.2% to the Treasury.
+///         - The moat is the coin held to pay return messages. It receives the gas-fee part of every toll.
+///         - collect() takes the toll and returns anything above it to the Drawbridge, which returns it to the payer.
+///         - fundAck() is the moat's only way out: it pays the LayerZero fee of one return message.
+///         Coin sent straight here joins the moat. Nothing here can be withdrawn by anyone.
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§4 fees, the toll and the moat)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json

@@ -24,11 +24,11 @@ As the prize rules ask, here are the exact contracts and lines.
 
 | What | File and lines |
 |---|---|
-| Hook contract on OpenZeppelin `BaseOverrideFee`, which extends `BaseHook` | [`hook/src/AgentHolderFeeHook.sol:53`](hook/src/AgentHolderFeeHook.sol#L53) |
-| Constructor: fees checked against `LPFeeLibrary.MAX_LP_FEE`, every parameter immutable | [`hook/src/AgentHolderFeeHook.sol:100-122`](hook/src/AgentHolderFeeHook.sol#L100-L122) |
-| Hook permissions: `afterInitialize` and `beforeSwap` | [`hook/src/AgentHolderFeeHook.sol:129-146`](hook/src/AgentHolderFeeHook.sol#L129-L146) |
-| The fee decision for each swap (`_getFee`) | [`hook/src/AgentHolderFeeHook.sol:152-159`](hook/src/AgentHolderFeeHook.sol#L152-L159) |
-| Who the swapper is, and the holder check | [`hook/src/AgentHolderFeeHook.sol:169-187`](hook/src/AgentHolderFeeHook.sol#L169-L187), internals at [`:193-255`](hook/src/AgentHolderFeeHook.sol#L193-L255) |
+| Hook contract on OpenZeppelin `BaseOverrideFee`, which extends `BaseHook` | [`hook/src/AgentHolderFeeHook.sol:48`](hook/src/AgentHolderFeeHook.sol#L48) |
+| Constructor: fees checked against `LPFeeLibrary.MAX_LP_FEE`, every parameter immutable | [`hook/src/AgentHolderFeeHook.sol:95-117`](hook/src/AgentHolderFeeHook.sol#L95-L117) |
+| Hook permissions: `afterInitialize` and `beforeSwap` | [`hook/src/AgentHolderFeeHook.sol:125-142`](hook/src/AgentHolderFeeHook.sol#L125-L142) |
+| The fee decision for each swap (`_getFee`) | [`hook/src/AgentHolderFeeHook.sol:148-155`](hook/src/AgentHolderFeeHook.sol#L148-L155) |
+| Who the swapper is, and the holder check | [`hook/src/AgentHolderFeeHook.sol:165-183`](hook/src/AgentHolderFeeHook.sol#L165-L183), internals at [`:189-251`](hook/src/AgentHolderFeeHook.sol#L189-L251) |
 | Router: `PoolManager.unlock`, then `swap` inside `unlockCallback`, then settle and take | [`hook/src/HolderSwapRouter.sol:40-98`](hook/src/HolderSwapRouter.sol#L40-L98) |
 | Tests on v4-core's own `PoolManager` (66 in three files) | [`hook/test/`](hook/test/) |
 | Flag mining (CREATE2 salt) and deployment | [`hook/script/DeployAgentHolderFeeHook.s.sol:47-52`](hook/script/DeployAgentHolderFeeHook.s.sol#L47-L52), `mine` at [`:69-78`](hook/script/DeployAgentHolderFeeHook.s.sol#L69-L78) |
@@ -44,14 +44,14 @@ PAI is the project's credit unit: one PAI is always one USDC, deposited into and
 
 | Call | What happens | Uniswap call |
 |---|---|---|
-| `redeemAs` ([`swap_pai.sol:117`](../bridge/drawbridge/src/swap_pai.sol#L117)) | Takes PAI from the caller, redeems it for USDC at one to one, swaps the USDC along the caller's v3 path, and sends the result to the recipient. With `asEth`, the path must end in WETH, which is unwrapped. | `router.exactInput` at [`:134`](../bridge/drawbridge/src/swap_pai.sol#L134) |
-| `payWith` ([`swap_pai.sol:156`](../bridge/drawbridge/src/swap_pai.sol#L156)) | Takes a coin (or the chain's coin, wrapped to WETH), swaps it along the path into USDC, deposits all of that USDC into the well, and mints the PAI to the recipient. | `router.exactInput` at [`:179`](../bridge/drawbridge/src/swap_pai.sol#L179) |
+| `redeemAs` ([`swap_pai.sol:115`](../bridge/drawbridge/src/swap_pai.sol#L115)) | Takes PAI from the caller, redeems it for USDC at one to one, swaps the USDC along the caller's v3 path, and sends the result to the recipient. With `asEth`, the path must end in WETH, which is unwrapped. | `router.exactInput` at [`:132`](../bridge/drawbridge/src/swap_pai.sol#L132) |
+| `payWith` ([`swap_pai.sol:154`](../bridge/drawbridge/src/swap_pai.sol#L154)) | Takes a coin (or the chain's coin, wrapped to WETH), swaps it along the path into USDC, deposits all of that USDC into the well, and mints the PAI to the recipient. | `router.exactInput` at [`:177`](../bridge/drawbridge/src/swap_pai.sol#L177) |
 
 What the code does and does not do:
 
 - The router is Uniswap v3 **SwapRouter02**, fixed at deployment. Its `exactInput` takes no deadline, so `swapPAI` checks one itself (`swap_pai.sol:14`, `:84-87`).
 - The pool sets the price. The contract uses no oracle and calls no quoter. The caller names the least they accept (`minOut` or `minPai`), and below that the whole transaction reverts. The bridge's page gets its quote from Uniswap's QuoterV2 before sending; that is in the page, not in the contract.
-- Besides network gas, the caller pays the φ fee: 16.18% of the call's gas fee, in the chain's coin, to the Treasury. What the caller sends beyond the fee is returned in the same transaction (`swap_pai.sol:91-98`). This fee belongs to `swapPAI`. It is separate from the bridge's Tfee.
+- Besides network gas, the caller pays the φ fee: 16.18% of the call's gas fee, in the chain's coin, to the Treasury. What the caller sends beyond the fee is returned in the same transaction (`swap_pai.sol:89-96`). This fee belongs to `swapPAI`. It is separate from the bridge's Tfee.
 - It has no owner, no setter, no pause and no upgrade path, and it holds no coin or token between transactions.
 
 Read on chain (Base Sepolia, 2026-12-05, read-only calls): the contract has code; `router()` is `0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4` (SwapRouter02), `weth()` is `0x4200000000000000000000000000000000000006`, `well()` is `0xBD9d33b95F1998e2B6dabAd873f9067cE85ab979`, and `treasury()` is `0xa1cA102D17D5Deb5636bfD85D76432BeaD2B9BF3`.

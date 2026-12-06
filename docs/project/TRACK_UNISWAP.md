@@ -29,10 +29,10 @@ PAI is deposited into and redeemed from a contract called the CreditWell, which 
 | What | File and lines (this branch) |
 |---|---|
 | The SwapRouter02 interface the contract uses (`exactInput`, four-field struct, no deadline) | [`swap_pai.sol:13-22`](../../bridge/drawbridge/src/swap_pai.sol#L13-L22) |
-| The deadline the contract checks itself, because SwapRouter02's `exactInput` has none | [`swap_pai.sol:84-87`](../../bridge/drawbridge/src/swap_pai.sol#L84-L87) |
-| `redeemAs`: PAI to USDC at the well, then `router.exactInput` along the caller's path | [`swap_pai.sol:117-145`](../../bridge/drawbridge/src/swap_pai.sol#L117-L145), the Uniswap call at [`:134`](../../bridge/drawbridge/src/swap_pai.sol#L134) |
-| `payWith`: `router.exactInput` into USDC, then deposit into the well | [`swap_pai.sol:156-188`](../../bridge/drawbridge/src/swap_pai.sol#L156-L188), the Uniswap call at [`:179`](../../bridge/drawbridge/src/swap_pai.sol#L179) |
-| The v3 path is checked on chain: it must start or end with USDC | [`swap_pai.sol:190-199`](../../bridge/drawbridge/src/swap_pai.sol#L190-L199) |
+| The deadline the contract checks itself, because SwapRouter02's `exactInput` has none | [`swap_pai.sol:82-85`](../../bridge/drawbridge/src/swap_pai.sol#L82-L85) |
+| `redeemAs`: PAI to USDC at the well, then `router.exactInput` along the caller's path | [`swap_pai.sol:115-143`](../../bridge/drawbridge/src/swap_pai.sol#L115-L143), the Uniswap call at [`:132`](../../bridge/drawbridge/src/swap_pai.sol#L132) |
+| `payWith`: `router.exactInput` into USDC, then deposit into the well | [`swap_pai.sol:154-186`](../../bridge/drawbridge/src/swap_pai.sol#L154-L186), the Uniswap call at [`:177`](../../bridge/drawbridge/src/swap_pai.sol#L177) |
+| The v3 path is checked on chain: it must start or end with USDC | [`swap_pai.sol:188-197`](../../bridge/drawbridge/src/swap_pai.sol#L188-L197) |
 | The page quotes all four fee tiers through QuoterV2 and uses the best | [`www/drawbridge/drawbridge-cross.js:534-538`](../../www/drawbridge/drawbridge-cross.js#L534-L538) |
 | Fork tests against the real router and pools on Base Sepolia (13 tests) | [`bridge/drawbridge/test/swapPAI.fork.t.sol`](../../bridge/drawbridge/test/swapPAI.fork.t.sol); the last recorded run is in `test/logs/2026-12-05/bridge-audit.log` ("13 passed"). They were not run again for this page |
 
@@ -78,12 +78,12 @@ The hook has no owner and no setter; every parameter is immutable. Its lookups a
 
 | What | File and lines |
 |---|---|
-| The hook contract on `BaseOverrideFee` | [`AgentHolderFeeHook.sol:53`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L53) |
-| Constructor: fees checked against `LPFeeLibrary.MAX_LP_FEE`, everything immutable | [`:100-122`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L100-L122) |
-| Hook permissions: `afterInitialize` and `beforeSwap` | [`:129-146`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L129-L146) |
-| The fee decision for each swap (`_getFee`) | [`:152-159`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L152-L159) |
-| Who the swapper is (`resolveSwapper`) and the holder check (`isHolder`) | [`:176-187`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L176-L187) |
-| The gas-capped lookups, and the ERC-6551 account proof | [`:193-218`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L193-L218), [`:224-255`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L224-L255) |
+| The hook contract on `BaseOverrideFee` | [`AgentHolderFeeHook.sol:48`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L48) |
+| Constructor: fees checked against `LPFeeLibrary.MAX_LP_FEE`, everything immutable | [`:95-117`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L95-L117) |
+| Hook permissions: `afterInitialize` and `beforeSwap` | [`:125-142`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L125-L142) |
+| The fee decision for each swap (`_getFee`) | [`:148-155`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L148-L155) |
+| Who the swapper is (`resolveSwapper`) and the holder check (`isHolder`) | [`:172-183`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L172-L183) |
+| The gas-capped lookups, and the ERC-6551 account proof | [`:189-214`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L189-L214), [`:220-251`](../../uniswap/hook/src/AgentHolderFeeHook.sol#L220-L251) |
 | The router: `msgSender()`, `PoolManager.unlock`, `swap` inside `unlockCallback`, settle and take | [`HolderSwapRouter.sol:40-98`](../../uniswap/hook/src/HolderSwapRouter.sol#L40-L98) |
 | Salt mining for the address flags, and deployment through the CREATE2 proxy | [`DeployAgentHolderFeeHook.s.sol:47-52`](../../uniswap/hook/script/DeployAgentHolderFeeHook.s.sol#L47-L52), `mine` at [`:69-78`](../../uniswap/hook/script/DeployAgentHolderFeeHook.s.sol#L69-L78) |
 | Pool creation with `DYNAMIC_FEE_FLAG`, and the swap script | [`PoolAndSwap.s.sol`](../../uniswap/hook/script/PoolAndSwap.s.sol) |

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-// The part of LayerZero V2 this bridge uses, written out here so the bridge imports nothing. The types and function
-// shapes are LayerZero's (EndpointV2, deployed on each chain); the code is ours.
+// The part of LayerZero V2 this bridge uses, written out here so the bridge imports nothing.
+// The types and function shapes are LayerZero's (EndpointV2, deployed on each chain); the code is ours.
 
 struct Origin {
     uint32 srcEid; // the sending chain's endpoint id
@@ -41,17 +41,16 @@ interface ILzEndpoint {
     function send(MessagingParams calldata params, address refundAddress) external payable returns (MessagingReceipt memory);
 }
 
-/// @title LzClient: sending and receiving LayerZero V2 messages, the lane's minimum options, and timelocked settings.
+/// @title LzClient: sends and receives LayerZero V2 messages, enforces a lane's minimum options, and delays settings.
 /// @notice What a contract needs to be a LayerZero application, and no more:
-///         - peers: the one application on each other chain whose messages are accepted. Set by the inheriting
-///           contract only (_setPeer).
-///         - lzReceive(): accepts a message only from the endpoint and only from that chain's peer.
-///         - _lzSend(), _lzFee(): send a message, paying the fee in the chain's coin from this contract's balance.
-///         - enforcedOptions: the minimum options (delivery gas) for each lane and message kind, added to whatever a
-///           caller asks for.
-///         - LayerZero settings (which libraries, which verifiers): this application never names a delegate. A
-///           settings call is proposed by the inheriting contract, waits out a delay in public, and is then sent to
-///           the endpoint by this contract itself. Only three endpoint calls can be proposed.
+///         - A peer is the one application on another chain whose messages are accepted. Only the inheriting
+///           contract sets it (_setPeer).
+///         - lzReceive() accepts a message only from the endpoint, and only from that chain's peer.
+///         - _lzSend() and _lzFee() send a message and price it. The fee is paid from this contract's balance.
+///         - enforcedOptions is the minimum delivery gas per lane and message kind, added to what a caller asks.
+///         - Settings (libraries, verifiers): this application never names a delegate. A settings call is proposed
+///           by the inheriting contract, waits a public delay, and is then sent to the endpoint by this contract.
+///           Only three endpoint calls can be proposed.
 /// @author Professor Codephreak
 abstract contract LzClient {
     /// @notice The LayerZero V2 endpoint on this chain.
@@ -141,8 +140,8 @@ abstract contract LzClient {
         return ILzEndpoint(endpoint).quote(MessagingParams(eid, _peerOrRevert(eid), message, options, false), address(this)).nativeFee;
     }
 
-    /// @dev Send `message` to the peer on `eid`, paying `fee` from this contract's balance. What the endpoint does
-    ///      not use is returned to `refundTo`.
+    /// @dev Send `message` to the peer on `eid`, paying `fee` from this contract's balance.
+    ///      What the endpoint does not use is returned to `refundTo`.
     function _lzSend(uint32 eid, bytes memory message, bytes memory options, uint256 fee, address refundTo) internal {
         if (address(this).balance < fee) revert NotEnoughNative(address(this).balance);
         ILzEndpoint(endpoint).send{value: fee}(MessagingParams(eid, _peerOrRevert(eid), message, options, false), refundTo);

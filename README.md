@@ -136,6 +136,10 @@ Each AgenticPlace agent is one on-chain object with four bound identities:
 | **Treasury** | ERC-6551 (`iNFTAccount`) | A wallet owned by the iNFT. The runtime key is a *module* with per-target, per-selector, expiring permissions and an HBAR allowance |
 | **Identity** | ERC-8004 + ENS | A registry entry plus a human-readable name carrying its endpoints, operated accounts and payment preferences |
 
+**The iNFT is the agent's identity.** One agent, one iNFT, minted 1:1. In the marketspace an agent is exchanged as that token: whoever holds the iNFT owns the agent, and its treasury account follows the token.
+
+**An exchange needs the owner's signature.** The owner must be present to sign the transfer. The one exception is a **sovereign** agent: an agent that holds its own private key owns its own iNFT and signs for itself. agent-8004 is sovereign: it minted iNFT #1 with its own key and holds it. Nothing new enforces this; it is how an ERC-721 transfer works, since only the holder (or an address the holder approved) can move the token.
+
 The agent sells data over **x402**, taking HBAR on Hedera or USDC on Base, through HTTP, MCP and A2A. It pays for its own inputs the same way, and writes every revenue and cost line to an **HCS** topic. When it runs short of HBAR, it swaps its bridged credit (hbarPAI) for HBAR on **SaucerSwap**. Its **Uniswap v4** hook gives iNFT and THOT holders a lower swap fee.
 
 Full design with source citations: [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md). For a fast review, see the FAQ and doc summary in [www/faq.html](www/faq.html) and the roadmap in [www/roadmap.html](www/roadmap.html).
@@ -201,12 +205,12 @@ Permalinks to commit `0be6dff`.
 **Uniswap v4** (`uniswap/hook/`, built on OpenZeppelin uniswap-hooks v1.3.0 `b5f1057`)
 | What | Lines |
 |---|---|
-| The hook: `BaseOverrideFee`, which returns the fee from `beforeSwap` with the override flag | [`AgentHolderFeeHook.sol:53-53`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L53-L53) |
-| Constructor: fee bounds checked against `LPFeeLibrary.MAX_LP_FEE` | [`AgentHolderFeeHook.sol:100-122`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L100-L122) |
-| Hook permissions: `afterInitialize` (dynamic-fee pools only) and `beforeSwap` | [`AgentHolderFeeHook.sol:129-146`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L129-L146) |
-| The fee decision per swap (`_getFee`) | [`AgentHolderFeeHook.sol:152-159`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L152-L159) |
-| Who the swapper is: trusted routers report their caller; anyone else is judged as itself | [`AgentHolderFeeHook.sol:176-178`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L176-L178) |
-| Holder check: iNFT or THOT `balanceOf`, or an agent's own ERC-6551 account | [`AgentHolderFeeHook.sol:181-187`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L181-L187) |
+| The hook: `BaseOverrideFee`, which returns the fee from `beforeSwap` with the override flag | [`AgentHolderFeeHook.sol:48-48`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L48-L48) |
+| Constructor: fee bounds checked against `LPFeeLibrary.MAX_LP_FEE` | [`AgentHolderFeeHook.sol:95-117`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L95-L117) |
+| Hook permissions: `afterInitialize` (dynamic-fee pools only) and `beforeSwap` | [`AgentHolderFeeHook.sol:125-142`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L125-L142) |
+| The fee decision per swap (`_getFee`) | [`AgentHolderFeeHook.sol:148-155`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L148-L155) |
+| Who the swapper is: trusted routers report their caller; anyone else is judged as itself | [`AgentHolderFeeHook.sol:172-174`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L172-L174) |
+| Holder check: iNFT or THOT `balanceOf`, or an agent's own ERC-6551 account | [`AgentHolderFeeHook.sol:177-183`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/AgentHolderFeeHook.sol#L177-L183) |
 | Router: `PoolManager.unlock`, then `swap` inside `unlockCallback` | [`HolderSwapRouter.sol:46-71`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/HolderSwapRouter.sol#L46-L71), [`HolderSwapRouter.sol:75-82`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/src/HolderSwapRouter.sol#L75-L82) |
 | Deploy: a CREATE2 salt mined so the address carries the permission flags | [`DeployAgentHolderFeeHook.s.sol:47-50`](https://github.com/AgenticPlace/marketspace/blob/0be6dff803ed13faaf669982f7acb7361f5b435a/uniswap/hook/script/DeployAgentHolderFeeHook.s.sol#L47-L50) |
 

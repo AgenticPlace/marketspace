@@ -295,7 +295,7 @@ Then 1 basePAI redeemed for 1 USDC. Afterwards CreditWell USDC 0 = basePAI 0 + h
 |---|---|---|
 | **Owner** | propose a lane (live after `LANE_DELAY`), set limits (tighter now, looser after the delay), set the guardian, set the minimum delivery gas (enforced options), freeze a lane, hand over ownership | mint, move anyone's PAI or USDC, repoint an active lane, withdraw the moat, skip a delay |
 | **Guardian** | brake only: `freezeLane`, `lowerLimits` | anything that loosens |
-| **LayerZero delegate** | the OApp's verifier and library config at the endpoint | — it always follows the owner: `transferOwnership` calls `endpoint.setDelegate(newOwner)` (drawbridge.sol:281) |
+| **LayerZero delegate** | the OApp's verifier and library config at the endpoint | — it always follows the owner: `transferOwnership` calls `endpoint.setDelegate(newOwner)` (drawbridge.sol:277) |
 
 **Decided owners (operator, 2026-12-04):** on Base Sepolia, agent-8004's **HITL governed account** `0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2` (Bloxchain BasicAccount clone, the same address as on Sepolia); on Hedera, bankon.eth (Bloxchain has no factory on Hedera). The guardian is bankon.eth on both.
 
@@ -348,7 +348,7 @@ A crossing is three hops. The sender pays on the source chain; everything after 
 
 **The sender's total = gas (every source step; + the L1 data fee on Base) + LayerZero fee + Troll fee.**
 
-- **Troll fee** (troll.sol:43): `toll = callFee × 1.1618…`, with `callFee = (raise's gas + 42,000) × gas price` (drawbridge.sol `raise`). `callFee` plus 61.8 % of the surcharge goes to the source's moat; the other 38.2 % goes to the Treasury (the surcharge is the Tfee).2 % to RoyalT. Emitted as `TollTaken(payer, callFee, toll, toMoat, toRoyalT)`.
+- **Troll fee** (troll.sol:41): `toll = callFee × 1.1618…`, with `callFee = (raise's gas + 42,000) × gas price` (drawbridge.sol `raise`). `callFee` plus 61.8 % of the surcharge goes to the source's moat; the other 38.2 % goes to the Treasury (the surcharge is the Tfee).2 % to RoyalT. Emitted as `TollTaken(payer, callFee, toll, toMoat, toRoyalT)`.
 - **LayerZero fee:** `ExecutorFeePaid` + Σ `DVNFeePaid` in the raise; on both live crossings this equals exactly the value the bridge forwarded to the endpoint.
 - **Refund:** the raise is sent with a padded budget (`value`), and `value − LayerZero − toll` comes back in the same transaction.
 

@@ -118,7 +118,7 @@
 </li>
 <li>Optional, and the only step that makes the v4 integration live: choose the hook's chain (the dry run passes on Sepolia, Base Sepolia and Unichain Sepolia), have a holder token on it, then in uniswap/hook run: INFT=0x... forge script script/DeployAgentHolderFeeHook.s.sol --rpc-url &lt;rpc&gt; --account &lt;keystore&gt; --broadcast; then HOOK=.. ROUTER=.. forge script script/PoolAndSwap.s.sol:CreatePool ... --broadcast; then HOOK=.. ROUTER=.. TOKEN0=.. TOKEN1=.. forge script script/PoolAndSwap.s.sol:Swap ... --broadcast once as a holder and once as a non-holder. Forge estimated about 6.46 million gas in total on Base Sepolia. Record the transactions in testnet/proof.json and replace the 'not deployed' statements.
 </li>
-<li>Decide whether the swapPAI source mismatch matters for judging: the live contract was compiled from commit 9d23de0 (solmate transfers), while main and next hold a later text with the same Uniswap calls and the in-house Coin library. Both readmes now say so; deployments/testnet.json still gives sourceLine src/swap_pai.sol:45, which matches neither text (44 in both), and I did not edit that file.
+<li>Decide whether the swapPAI source mismatch matters for judging: the live contract was compiled from commit 9d23de0 (solmate transfers), while main and next hold a later text with the same Uniswap calls and the in-house Coin library. Both readmes now say so; deployments/testnet.json still gives sourceLine src/swap_pai.sol:43, which matches neither text (44 in both), and I did not edit that file.
 </li></ul>
 <h2 id="needed-in-other-folders">Needed in other folders</h2>
 <ul>

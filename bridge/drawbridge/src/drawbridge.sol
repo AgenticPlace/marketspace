@@ -19,32 +19,30 @@ interface ITroll {
 /// @title Drawbridge: moves PAI between chains by burning it on one and minting it on the other.
 /// @notice A LayerZero V2 application. The same contract runs on every chain, and each is the others' peer.
 ///
-///         A crossing starts on the originating chain and ends there:
-///         1. raise() burns the sender's PAI on the origin, records the crossing as OPEN, counts it in `inFlight`,
-///            and sends a TRANSIT message. The sender pays the LayerZero fee and the toll (troll.sol).
-///         2. The destination mints to the recipient and answers CONFIRM. If it cannot or must not mint (the lane is
-///            frozen, the inbound limit is full, the transit is older than RECLAIM_DELAY, or the token refuses the
-///            recipient) it mints nothing and answers BOUNCE. The destination's moat pays for the answer.
-///         3. Back on the origin, CONFIRM deletes the crossing; BOUNCE mints the PAI back to the sender and deletes
-///            it. Either way `inFlight` falls by the amount and nothing about the crossing remains.
-///         4. If no answer comes within RECLAIM_DELAY, anyone can call slam(): the origin asks the destination to
-///            settle, and the destination answers CONFIRM if it minted, or cancels the crossing and answers BOUNCE.
-///         The destination keeps one record per crossing (`landed`), so a crossing is minted or cancelled exactly
-///         once, never both, whatever order messages arrive in.
+///         A crossing is one transfer. It starts and ends on the origin chain:
+///         1. raise() burns the sender's PAI, records the crossing, counts it in `inFlight`, and sends TRANSIT.
+///            The sender pays the LayerZero fee and the toll (troll.sol).
+///         2. The destination mints to the recipient and answers CONFIRM. If the lane is frozen, the inbound limit
+///            is full, the transit is older than RECLAIM_DELAY, or the token refuses the recipient, it mints
+///            nothing and answers BOUNCE. The destination's moat pays for the answer.
+///         3. On the origin, CONFIRM deletes the crossing. BOUNCE mints the PAI back to the sender, then deletes it.
+///         4. With no answer after RECLAIM_DELAY, anyone can call slam(): the destination confirms if it minted,
+///            or cancels the crossing and bounces it.
+///         `landed` is the destination's record per crossing: minted or cancelled, once, in any message order.
 ///
-///         Lanes. A lane is the peer on one other chain. The owner proposes it; after LANE_DELAY anyone activates
-///         it; once active it can never be repointed or removed, only frozen, one way. A frozen lane takes no new
-///         crossings and mints nothing, but answers for crossings already in flight still settle.
+///         A lane is the peer on one other chain. The owner proposes it; after LANE_DELAY anyone activates it.
+///         An active lane cannot be repointed or removed, only frozen, one way. A frozen lane takes no new
+///         crossings and mints nothing; answers for crossings in flight still settle.
 ///
-///         Limits. Each lane has a value limit per time window, out and in, which refills linearly. A lane with no
-///         limit carries nothing. Over the outbound limit raise() reverts; over the inbound limit the crossing
-///         bounces. Lowering a limit is immediate; raising one on an active lane waits LANE_DELAY.
+///         A limit is the value a lane may carry per time window, out and in. It refills linearly.
+///         No limit is no traffic. Over the outbound limit raise() reverts; over the inbound limit the crossing
+///         bounces. Lowering is immediate; raising on an active lane waits LANE_DELAY.
 ///
-///         Roles. The owner proposes lanes, sets limits, the guardian and the enforced message options. The guardian
-///         can only freeze a lane and lower its limits. Neither can mint, move a balance, or touch a crossing.
+///         The owner proposes lanes and sets limits, the guardian and the minimum delivery gas.
+///         The guardian only freezes a lane or lowers its limits. Neither can mint, move a balance, or touch a
+///         crossing.
 ///
-///         Amounts are PAI units with 18 decimals, in whole multiples of 1e12 (the 6-decimal step of USDC and of
-///         hbarPAI on Hedera).
+///         Amounts are PAI units, 18 decimals, in whole multiples of 1e12 (the 6-decimal step of USDC and hbarPAI).
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§3 messages and state machine, §5 drawbridge DOWN/UP, §6 limits and roles)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
@@ -82,7 +80,7 @@ contract Drawbridge is LzClient, Owned {
     IPAI public immutable pai;
     /// @notice The tollkeeper and moat on this chain.
     ITroll public immutable troll;
-    /// @notice How long a crossing may stay open before slam() is allowed, and the age past which a transit is refused.
+    /// @notice How long a crossing may stay open before slam() is allowed. Also the age past which a transit bounces.
     uint256 public constant RECLAIM_DELAY = 30 days;
 
     /// @notice Crossings raised here and not yet settled, by id. A settled crossing is deleted.
@@ -159,16 +157,15 @@ contract Drawbridge is LzClient, Owned {
     }
 
     // ── powers the owner can give up ──────────────────────────────────────────────────────────────────────────────
-    // Each owner power that could harm the bridge can be given up on its own, for good. A power given up is gone
-    // for every later owner too. The brake (freezeLane, lowerLimits) is not a power in this list: it only ever
-    // stops or slows the bridge, and it stays.
+    // Each owner power that could harm the bridge can be given up on its own, for good, for every later owner too.
+    // The brake (freezeLane, lowerLimits) is not in this list: it only stops or slows the bridge, and it stays.
 
     /// @notice Add a lane: proposeLane(). A lane's peer can mint here, within the lane's limit.
     uint256 public constant POWER_LANES = 1;
-    /// @notice Raise a lane's limits or shorten its window: setLimits() beyond what is already set, and applyLimits().
+    /// @notice Raise a lane's limits or shorten its window: setLimits() beyond what is set, and applyLimits().
     uint256 public constant POWER_LIMITS = 2;
-    /// @notice Change the LayerZero settings: the libraries and verifiers that decide which messages are real
-    ///         (proposeConfig(), applyConfig()).
+    /// @notice Change the LayerZero settings, the libraries and verifiers that decide which messages are real:
+    ///         proposeConfig(), applyConfig().
     uint256 public constant POWER_VERIFIERS = 4;
     /// @notice Set the minimum delivery gas: setEnforcedOptions().
     uint256 public constant POWER_OPTIONS = 8;
@@ -182,9 +179,9 @@ contract Drawbridge is LzClient, Owned {
     event PowersRenounced(uint256 powers, uint256 renounced);
 
     /// @notice Owner. Give up `powers` (a sum of POWER_ constants) for good. There is no way back.
-    /// @dev    After POWER_VERIFIERS is given up the LayerZero settings stay as they are at that moment, and a
-    ///         proposal still waiting never applies. Pin every lane's libraries and verifiers first: a lane left on
-    ///         LayerZero's defaults keeps following the defaults.
+    /// @dev    After POWER_VERIFIERS is given up the LayerZero settings stay as they are, and a waiting proposal
+    ///         never applies. Pin every lane's libraries and verifiers first: a lane left on LayerZero's defaults
+    ///         keeps following the defaults.
     function renounce(uint256 powers) external onlyOwner {
         require(powers != 0 && powers <= ALL_POWERS, "DB/powers");
         renounced |= powers;
@@ -203,22 +200,21 @@ contract Drawbridge is LzClient, Owned {
         super.renounceOwnership();
     }
 
-    /// @notice Owner, while it holds POWER_OPTIONS. Set the minimum LayerZero options (delivery gas) for lanes and
-    ///         message kinds: 1 a crossing, 2 an answer (CONFIRM or BOUNCE), 4 a reclaim request.
+    /// @notice Owner, while it holds POWER_OPTIONS. Set the minimum delivery gas per lane and message kind:
+    ///         1 a crossing, 2 an answer (CONFIRM or BOUNCE), 4 a reclaim request.
     function setEnforcedOptions(EnforcedOptionParam[] calldata params) external onlyOwner {
         require(_holds(POWER_OPTIONS), "DB/renounced");
         _setEnforcedOptions(params);
     }
 
     // ── LayerZero settings ─────────────────────────────────────────────────────────────────────────────────────
-    // This bridge has no LayerZero delegate, and never can: no call here names one. The libraries and verifiers are
-    // changed only by a call that the owner proposes, that then waits LANE_DELAY in public, and that anyone may
-    // then apply. So a verifier can be replaced (when a signature scheme has to be retired, for one) without moving
-    // any PAI, and never at once and never in secret.
+    // This bridge has no LayerZero delegate and never can: no call here names one. Libraries and verifiers change
+    // only by a call the owner proposes, that waits LANE_DELAY in public, and that anyone then applies. A verifier
+    // can be replaced without moving any PAI, never at once and never in secret.
 
     /// @notice Owner, while it holds POWER_VERIFIERS. Propose a settings call to the endpoint for this bridge:
-    ///         setConfig, setSendLibrary or setReceiveLibrary, with this contract as the application. `call` is the
-    ///         whole call data. It may be applied LANE_DELAY later.
+    ///         setConfig, setSendLibrary or setReceiveLibrary, with this contract as the application.
+    ///         `call` is the whole call data. It may be applied LANE_DELAY later.
     function proposeConfig(bytes calldata call) external onlyOwner returns (bytes32 id) {
         require(_holds(POWER_VERIFIERS), "DB/renounced");
         return _proposeConfig(call, LANE_DELAY);
@@ -238,8 +234,8 @@ contract Drawbridge is LzClient, Owned {
 
     // ── lanes ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// @notice Owner. Propose `peer` as the Drawbridge on chain `eid`. Replaces an earlier proposal that is not yet
-    ///         active, and restarts its delay. Reverts once the lane is active.
+    /// @notice Owner. Propose `peer` as the Drawbridge on chain `eid`. Replaces a proposal that is not yet active
+    ///         and restarts its delay. Reverts once the lane is active.
     function proposeLane(uint32 eid, bytes32 peer) external onlyOwner {
         require(_holds(POWER_LANES), "DB/renounced");
         require(peer != bytes32(0), "DB/zero-peer");
@@ -261,8 +257,8 @@ contract Drawbridge is LzClient, Owned {
         emit LaneActivated(eid, l.peer);
     }
 
-    /// @notice Owner or guardian. Freeze an active lane, for good. It then takes no new crossings and mints
-    ///         nothing; a transit that arrives bounces, and answers for crossings in flight still settle.
+    /// @notice Owner or guardian. Freeze an active lane, for good. It takes no new crossings and mints nothing.
+    ///         A transit that arrives bounces. Answers for crossings in flight still settle.
     function freezeLane(uint32 eid) external {
         require(msg.sender == owner || msg.sender == guardian, "DB/not-brake");
         require(lanes[eid].active, "DB/not-active");
@@ -270,16 +266,16 @@ contract Drawbridge is LzClient, Owned {
         emit LaneFrozen(eid);
     }
 
-    /// @notice Owner. Name the guardian; the zero address means none.
+    /// @notice Owner. Name the guardian. Zero is: no guardian.
     function setGuardian(address g) external onlyOwner {
         require(_holds(POWER_GUARDIAN), "DB/renounced");
         guardian = g;
         emit GuardianSet(g);
     }
 
-    /// @notice Owner. Set a lane's limits (PAI units per `window` seconds), out and in. They apply at once if the
-    ///         lane is not yet active, or if neither limit rises and the window does not shrink. Otherwise they wait
-    ///         LANE_DELAY as a pending change, which anyone then applies with applyLimits().
+    /// @notice Owner. Set a lane's limits (PAI units per `window` seconds), out and in.
+    ///         They apply at once if the lane is not active, or if neither limit rises and the window does not
+    ///         shrink. Otherwise they wait LANE_DELAY, and anyone then applies them with applyLimits().
     function setLimits(uint32 eid, uint128 outLimit, uint128 inLimit, uint64 window) external onlyOwner {
         require(window > 0, "DB/window");
         Lane storage l = lanes[eid];
@@ -345,10 +341,10 @@ contract Drawbridge is LzClient, Owned {
     }
 
     // ── drawbridge DOWN / UP ────────────────────────────────────────────────────────────────────────────────────
-    // A crossing settles only when the destination sends its answer, and the destination's moat pays for that. So a
-    // lane carries value end to end only when it is active, not frozen, has room in its limit, and the moat can pay
-    // an answer. gate() reports this side's half; a client reads it on both chains before it raises. These are
-    // views and move nothing. If a moat is dry the answer waits in LayerZero until the moat is refilled.
+    // Down is: a crossing can be raised and will settle. Up is: it cannot. A crossing settles only when the
+    // destination answers, and the destination's moat pays for that. So a lane is down only when it is active, not
+    // frozen, has room in its limit, and the moat can pay an answer. gate() reports this side's half; a client reads
+    // both chains before it raises. These are views and move nothing. With a dry moat the answer waits in LayerZero.
 
     bytes32 public constant GATE_DOWN = "DOWN";
     bytes32 public constant GATE_NO_LANE = "UP:NO_LANE";
@@ -397,7 +393,7 @@ contract Drawbridge is LzClient, Owned {
     // ── a crossing, from the originating chain ───────────────────────────────────────────────────────────────────
 
     /// @notice Start a crossing: burn `amt` of the caller's PAI here and send it to `to` on chain `dstEid`.
-    ///         msg.value must cover the LayerZero fee and the toll; what is left over is returned.
+    ///         msg.value covers the LayerZero fee and the toll. What is left over is returned.
     /// @param dstEid  The destination's LayerZero endpoint id. Its lane must be active and not frozen.
     /// @param to      The recipient on the destination. Not the zero address.
     /// @param amt     PAI units (18 decimals): above zero, a whole multiple of 1e12, within the outbound limit.
@@ -426,7 +422,7 @@ contract Drawbridge is LzClient, Owned {
         uint256 lzFee = _lzFee(dstEid, payload, opts);
         _lzSend(dstEid, payload, opts, lzFee, address(this));
 
-        // the toll is charged on this call's gas fee; 42,000 stands for the gas the call cannot measure itself
+        // the toll is charged on this call's gas fee; 42,000 is the gas the call cannot measure itself
         uint256 callFee = (g0 - gasleft() + 42_000) * tx.gasprice;
         uint256 refund = troll.collect{value: msg.value - lzFee}(msg.sender, callFee);
         if (refund > 0) Coin.send(msg.sender, refund);
@@ -447,8 +443,8 @@ contract Drawbridge is LzClient, Owned {
             (, bytes32 id, address to, uint128 amt, uint64 openedAt) =
                 abi.decode(payload, (uint8, bytes32, address, uint128, uint64));
 
-            // Destination. Refuse, and cancel for good, a transit that was already cancelled, that comes from a
-            // frozen lane, or that is older than RECLAIM_DELAY (the origin may already be reclaiming it).
+            // Destination. Cancel for good a transit that was already cancelled, that comes from a frozen lane,
+            // or that is older than RECLAIM_DELAY (the origin may already be reclaiming it).
             if (landed[id] == LANDED_CANCELLED || lanes[origin.srcEid].frozen || block.timestamp > openedAt + RECLAIM_DELAY) {
                 landed[id] = LANDED_CANCELLED;
                 _ackBack(origin.srcEid, MSG_BOUNCE, id);
@@ -483,8 +479,8 @@ contract Drawbridge is LzClient, Owned {
             emit GateConfirmed(id);
             _close(id);
         } else if (kind == MSG_RECLAIM) {
-            // Destination. The origin asks for a late crossing to be settled: confirm again if it was minted;
-            // otherwise cancel it, so a transit that turns up later bounces, and tell the origin to refund.
+            // Destination. The origin asks to settle a late crossing. Minted: confirm again.
+            // Not minted: cancel it, so a transit that turns up later bounces, and tell the origin to refund.
             (, bytes32 id) = abi.decode(payload, (uint8, bytes32));
             if (landed[id] == LANDED_MINTED) {
                 _ackBack(origin.srcEid, MSG_CONFIRM, id);
@@ -515,10 +511,10 @@ contract Drawbridge is LzClient, Owned {
         emit GateClosed(id, inFlight);
     }
 
-    /// @notice Anyone, for a crossing still open RECLAIM_DELAY after it was raised: ask the destination to settle
-    ///         it. If the destination minted, it confirms and the crossing closes; if not, it cancels the crossing
-    ///         and the origin refunds the sender. msg.value pays this request's LayerZero fee, and the rest is
-    ///         returned; the destination's moat pays the answer.
+    /// @notice Anyone, for a crossing still open RECLAIM_DELAY after it was raised: ask the destination to settle it.
+    ///         Minted: it confirms and the crossing closes. Not minted: it cancels, and the origin refunds the sender.
+    ///         msg.value pays this request's LayerZero fee; the rest is returned. The destination's moat pays the
+    ///         answer.
     /// @dev    The origin never refunds on the timer alone: only the destination knows whether it minted.
     /// @param options Extra LayerZero options, added to the enforced minimum for this lane.
     function slam(bytes32 id, bytes calldata options) external payable {
@@ -534,7 +530,7 @@ contract Drawbridge is LzClient, Owned {
         emit ReclaimRequested(id);
     }
 
-    /// @dev Send an answer (CONFIRM or BOUNCE) to `dstEid`, paid from the moat. Reverts if the moat is dry, and
+    /// @dev Send an answer (CONFIRM or BOUNCE) to `dstEid`, paid from the moat. Reverts if the moat is dry;
     ///      LayerZero then keeps the incoming message for a retry.
     function _ackBack(uint32 dstEid, uint8 kind, bytes32 id) internal {
         bytes memory payload = abi.encode(kind, id);
@@ -545,7 +541,7 @@ contract Drawbridge is LzClient, Owned {
     }
 
     /// @notice Destination gas bought for an answer on a lane with no minimum set for answers (message kind 2).
-    ///         Handling a CONFIRM or a BOUNCE must fit in what is bought.
+    ///         Handling a CONFIRM or a BOUNCE must fit in it.
     uint128 public constant ACK_GAS = 150_000;
 
     /// @dev The options an answer to `eid` is sent with: the lane's minimum for answers, or ACK_GAS if none is set.
@@ -554,9 +550,9 @@ contract Drawbridge is LzClient, Owned {
         if (o.length == 0) o = _gasOptions(ACK_GAS);
     }
 
-    // The LayerZero fee is paid from this contract's balance (LzClient._lzSend): raise() carries fee and toll together
-    // in msg.value, and an answer is sent with no msg.value, funded by the moat just before. raise() cannot spend
-    // coin that is not the caller's: if msg.value is below the fee, `msg.value - lzFee` underflows and the call reverts.
+    // The LayerZero fee is paid from this contract's balance (LzClient._lzSend). raise() carries fee and toll in
+    // msg.value. An answer is sent with no msg.value, funded by the moat just before. raise() cannot spend coin that
+    // is not the caller's: below the fee, `msg.value - lzFee` underflows and the call reverts.
 
     /// @dev Receives the moat's payment for an answer, and refunds from LayerZero and the Troll.
     receive() external payable {}

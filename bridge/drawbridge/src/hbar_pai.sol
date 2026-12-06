@@ -9,18 +9,17 @@ interface IHTSFacade {
 }
 
 /// @title hbarPAI: PAI on Hedera, as a native Hedera Token Service (HTS) token.
-/// @notice This contract creates the hbarPAI token and is its treasury. It holds the token's supply key and wipe
-///         key, and the token has no other key: no admin, freeze, pause, KYC or fee key, so nothing about it can be
-///         changed after creation.
+/// @notice This contract creates the token and is its treasury. It holds the supply key and the wipe key.
+///         The token has no other key (no admin, freeze, pause, KYC or fee key): nothing about it can change.
 ///         - Only the Drawbridge can call mint() and burn(). There is no owner.
-///         - The bridge counts PAI with 18 decimals; the token has 6, because HTS amounts are int64. One token unit
-///           is 1e12 PAI units. An amount that is not a whole multiple of 1e12, is zero, or exceeds int64 reverts.
-///         - mint() mints to this contract, then transfers to the recipient. If HTS refuses (for example the
-///           recipient cannot hold the token), it reverts, and the Drawbridge returns the crossing to its origin.
-///         - burn() wipes the amount from the holder's account. The Drawbridge calls it only for the account that
-///           raised the crossing.
+///         - One token unit (6 decimals) is 1e12 PAI units (18 decimals), because HTS amounts are int64.
+///           An amount that is zero, not a whole multiple of 1e12, or above int64 reverts.
+///         - mint() is: mint to this contract, then transfer to the recipient. If HTS refuses (the recipient
+///           cannot hold the token), it reverts and the Drawbridge returns the crossing to its origin.
+///         - burn() is: wipe the amount from the holder's account. The Drawbridge calls it only for the account
+///           that raised the crossing.
 ///         - Any HTS response other than SUCCESS (22) reverts with HTSFailed.
-///         init() creates the token once, by anyone, paying Hedera's creation fee in HBAR with the call.
+///         init() creates the token once. Anyone may call it, paying Hedera's creation fee in HBAR.
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§7 Hedera specifics)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
@@ -54,7 +53,7 @@ contract hbarPAI {
     error HTSFailed(bytes4 op, int64 responseCode);
     error BadText();
 
-    /// @param _name   The token's name: 1 to 100 bytes, no NUL byte (HTS limits), checked here so a bad value
+    /// @param _name   The token's name: 1 to 100 bytes, no NUL byte (HTS limits). Checked here, so a bad value
     ///                fails at deployment and not inside the payable init().
     /// @param _symbol The token's symbol, same limits.
     constructor(address _drawbridge, string memory _name, string memory _symbol) {
@@ -75,8 +74,8 @@ contract hbarPAI {
     /// @notice HBAR sent here pays the token's auto-renewal. Nothing can withdraw it.
     receive() external payable {}
 
-    /// @notice Create the HTS token. Once only; anyone may call. msg.value pays Hedera's creation fee, and what
-    ///         the fee does not use stays here for auto-renewal.
+    /// @notice Create the HTS token. Once only; anyone may call. msg.value pays Hedera's creation fee.
+    ///         What the fee does not use stays here for auto-renewal.
     function init() external payable returns (address created) {
         if (token != address(0)) revert AlreadyInitialized();
         IHTS.TokenKey[] memory keys = new IHTS.TokenKey[](1);

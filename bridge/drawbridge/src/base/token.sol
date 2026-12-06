@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-/// @title Token: a plain ERC-20, written for PAI with no imports.
+/// @title Token: a plain ERC-20 for PAI. No imports.
 /// @notice Balances, allowances, transfer, transferFrom, approve, and internal _mint and _burn. Nothing else.
-///         - There is no permit(): approvals are given only by a transaction from the holder, so the token has no
-///           signature check that a future signature scheme could not replace.
-///         - An allowance of the largest uint256 is never reduced by transferFrom.
-///         - Arithmetic is checked: a transfer or burn above the balance, or a spend above the allowance, reverts.
-///           totalSupply always equals the sum of all balances.
+///         - No permit(): only a transaction from the holder approves, so there is no signature check to outlive.
+///         - An allowance of the largest uint256 is never reduced.
+///         - Arithmetic is checked: spending above a balance or an allowance reverts.
+///         totalSupply is always the sum of all balances.
 /// @author Professor Codephreak
 abstract contract Token {
     string public name;

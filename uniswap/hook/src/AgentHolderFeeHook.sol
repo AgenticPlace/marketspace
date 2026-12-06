@@ -11,9 +11,8 @@ import {SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {LPFeeLibrary} from "@uniswap/v4-core/src/libraries/LPFeeLibrary.sol";
 import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 
-/// @dev The interface v4-periphery routers expose so a hook can learn who called the router
-///      (v4-periphery src/interfaces/IMsgSender.sol:6). Declared here so the hook does not depend on
-///      v4-periphery; the selector is the same.
+/// @dev The call a v4-periphery router answers so a hook can learn who called it
+///      (v4-periphery src/interfaces/IMsgSender.sol:6). Declared here: same selector, no dependency.
 interface IMsgSender {
     function msgSender() external view returns (address);
 }
@@ -24,40 +23,36 @@ interface IERC721Balance {
     function balanceOf(address owner) external view returns (uint256);
 }
 
-/// @title  AgentHolderFeeHook
-/// @notice A Uniswap v4 dynamic-fee hook for AgenticPlace pools. Every swap pays `baseFee`, except a swap
-///         whose swapper holds an AgenticPlace iNFT (iNFT_7857) or a THOT, or is the ERC-6551 account of one,
-///         which pays `holderFee`. The fee is returned from `beforeSwap` with the override flag, so the pool
-///         must be created with `LPFeeLibrary.DYNAMIC_FEE_FLAG`; `afterInitialize` rejects any other pool.
+/// @title  AgentHolderFeeHook: a Uniswap v4 fee hook. Holders of an agent token pay less.
+/// @notice Every swap pays `baseFee`. A holder's swap pays `holderFee`.
+///         A holder is an address that holds an iNFT (iNFT_7857) or a THOT, or that is the ERC-6551 account of one.
+///         The fee is returned from `beforeSwap` with the override flag, so the pool must be created with
+///         `LPFeeLibrary.DYNAMIC_FEE_FLAG`. `afterInitialize` rejects any other pool.
 ///
-/// @dev    Who is "the swapper". The `sender` the PoolManager passes to `beforeSwap` is the contract that
-///         called `PoolManager.swap`, which is almost always a router, not the person. The hook resolves it so:
-///           1. `sender` is one of up to three routers fixed at deploy (`trustedRouter0..2`): the hook asks the
-///              router `msgSender()` (the v4-periphery IMsgSender convention) and judges that address. The
-///              router is trusted to report honestly; that is why the list is immutable and short.
-///           2. Any other `sender` is judged as itself. A contract that unlocks the PoolManager and swaps
-///              directly (an agent's own swap contract) gets the discount if it holds the token. An untrusted
-///              router is never asked who its caller is, so it cannot lie a stranger into the discount.
-///         The resolved address is a holder when it holds an iNFT or THOT (`balanceOf > 0`), or when it is the
-///         canonical ERC-6551 account of an iNFT or THOT token on this chain, created by `accountRegistry`
-///         with `accountImplementation`. That last case is the agent treasury: an iNFTAccount holds the
-///         agent's earnings but not the iNFT itself (its holder does).
+/// @dev    The swapper is the address the hook judges. `sender` in `beforeSwap` is the PoolManager's caller,
+///         which is usually a router, not the person. So:
+///           1. A trusted router (`trustedRouter0..2`, fixed at deploy) is asked `msgSender()`, and that address
+///              is judged. The router is trusted to answer honestly: the list is immutable and short.
+///           2. Any other `sender` is judged as itself. A contract that swaps directly gets the discount if it
+///              holds the token. An untrusted router is never asked, so it cannot lie a stranger into it.
+///         The ERC-6551 account case is the agent's treasury: an iNFTAccount holds the agent's earnings, while
+///         the iNFT itself is held by the agent's owner.
 ///
-///         No owner, no setters, no upgrade path: every parameter is immutable. The hook keeps no state.
-///         External lookups are `staticcall`s with a gas cap; a token or router that reverts or returns
-///         nonsense yields the base fee, never a reverted swap.
+///         No owner, no setters, no upgrade: every parameter is immutable. The hook keeps no state.
+///         Lookups are `staticcall`s with a gas cap. A token or router that reverts or returns nonsense yields
+///         the base fee, never a reverted swap.
 ///
-///         Not addressed (see uniswap/hook/README.md, "Risks"): a holder can route other people's swaps through
-///         a contract it owns and share its discount; quoters that simulate through a router not on the list
-///         quote the base fee.
+///         Not addressed (uniswap/hook/README.md, "Risks"): a holder can route other people's swaps through a
+///         contract it owns and share its discount; a quoter that simulates through a router not on the list
+///         quotes the base fee.
 contract AgentHolderFeeHook is BaseOverrideFee {
-    /// @notice Deploy-time configuration. Packed into a struct to keep the constructor's stack small.
+    /// @notice Deploy-time configuration, in a struct to keep the constructor's stack small.
     /// @param baseFee               Fee for everyone, in hundredths of a bip (3000 = 0.30%).
-    /// @param holderFee             Fee for holders, in hundredths of a bip; must be <= baseFee.
+    /// @param holderFee             Fee for holders, in hundredths of a bip; at most baseFee.
     /// @param inft                  The iNFT_7857 contract on this chain. Required.
-    /// @param thot                  The THOT contract on this chain, or address(0) for none.
-    /// @param accountRegistry       The ERC-6551 registry, or address(0) to disable the account path.
-    /// @param accountImplementation The ERC-6551 account implementation (iNFTAccount); zero iff the registry is.
+    /// @param thot                  The THOT contract on this chain. Zero is: none.
+    /// @param accountRegistry       The ERC-6551 registry. Zero is: no account path.
+    /// @param accountImplementation The ERC-6551 account implementation (iNFTAccount). Zero iff the registry is.
     /// @param trustedRouters        Up to three routers that implement IMsgSender honestly.
     struct Config {
         uint24 baseFee;
@@ -74,9 +69,9 @@ contract AgentHolderFeeHook is BaseOverrideFee {
     /// @dev Gas forwarded to each balanceOf / msgSender lookup. An ERC-721 balanceOf costs ~2.6k cold.
     uint256 private constant LOOKUP_GAS = 50_000;
 
-    /// @dev ERC-6551 account runtime: a 45-byte ERC-1167 proxy (0x2d) followed by a 128-byte footer
-    ///      (salt, chainId, tokenContract, tokenId), 0xad bytes in all (EIP-6551; same layout as
-    ///      contracts/inft4/src/ERC6551Registry.sol:49-64).
+    /// @dev ERC-6551 account runtime: a 45-byte ERC-1167 proxy (0x2d), then a 128-byte footer
+    ///      (salt, chainId, tokenContract, tokenId): 0xad bytes in all
+    ///      (EIP-6551; contracts/inft4/src/ERC6551Registry.sol:49-64).
     uint256 private constant ACCOUNT_CODE_SIZE = 0xad;
     uint256 private constant ACCOUNT_FOOTER_OFFSET = 0x2d;
 
@@ -123,9 +118,10 @@ contract AgentHolderFeeHook is BaseOverrideFee {
 
     // ───────────────────────────── permissions ─────────────────────────────
 
-    /// @notice afterInitialize (reject non-dynamic-fee pools, BaseOverrideFee.sol:35-43) and beforeSwap (the fee).
+    /// @notice afterInitialize rejects pools without a dynamic fee (BaseOverrideFee.sol:35-43).
+    ///         beforeSwap sets the fee.
     ///         The deployed address must carry exactly these flags: AFTER_INITIALIZE_FLAG | BEFORE_SWAP_FLAG
-    ///         (1 << 12 | 1 << 7 = 0x1080 in its low 14 bits); BaseHook's constructor checks it.
+    ///         (1 << 12 | 1 << 7 = 0x1080 in its low 14 bits). BaseHook's constructor checks it.
     function getHookPermissions() public pure override returns (Hooks.Permissions memory) {
         return Hooks.Permissions({
             beforeInitialize: false,
@@ -171,8 +167,8 @@ contract AgentHolderFeeHook is BaseOverrideFee {
     }
 
     /// @notice The address the hook judges for a swap whose PoolManager caller is `sender`.
-    /// @dev    For a trusted router this is its `msgSender()`, which is address(0) outside a swap for a
-    ///         router that clears it (HolderSwapRouter does), so the base fee applies.
+    /// @dev    For a trusted router this is its `msgSender()`. A router that clears it (HolderSwapRouter does)
+    ///         answers address(0) outside a swap, so the base fee applies.
     function resolveSwapper(address sender) public view returns (address) {
         return isTrustedRouter(sender) ? _reportedSender(sender) : sender;
     }
@@ -217,10 +213,10 @@ contract AgentHolderFeeHook is BaseOverrideFee {
         return address(uint160(raw));
     }
 
-    /// @dev True when `account` is the ERC-6551 account the registry deploys for an iNFT or THOT token on this
-    ///      chain with the trusted implementation. Reads salt and token from the account's own code footer,
-    ///      then recomputes the CREATE2 address; a match proves the registry deployed exactly that proxy, so
-    ///      the account is controlled by the token's holder through `accountImplementation`.
+    /// @dev True is: `account` is the ERC-6551 account the registry deploys for an iNFT or THOT token on this chain
+    ///      with the trusted implementation. Reads salt and token from the account's own code footer, then
+    ///      recomputes the CREATE2 address. A match proves the registry deployed exactly that proxy, so the token's
+    ///      holder controls the account through `accountImplementation`.
     function _isBoundAccount(address account) private view returns (bool) {
         address registry = accountRegistry;
         if (registry == address(0)) return false;

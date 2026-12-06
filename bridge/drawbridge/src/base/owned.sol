@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.26;
 
-/// @title Owned: one owner, changed in two steps. Written for this bridge, with no imports.
-/// @notice - transferOwnership(next): the owner offers ownership. Nothing changes yet; a new offer replaces the last.
-///         - acceptOwnership(): the offered address takes it. Ownership never moves to an address that cannot act.
-///         - renounceOwnership(): the owner gives ownership up for good.
-///         The error and event names are the ones wallets and explorers already know.
+/// @title Owned: one owner, changed in two steps. No imports.
+/// @notice - transferOwnership(next) is the offer. Nothing changes yet; a new offer replaces the last.
+///         - acceptOwnership() is the acceptance: ownership never moves to an address that cannot act.
+///         - renounceOwnership() gives ownership up for good.
+///         Error and event names are the ones wallets and explorers already know.
 /// @author Professor Codephreak
 abstract contract Owned {
     address public owner;

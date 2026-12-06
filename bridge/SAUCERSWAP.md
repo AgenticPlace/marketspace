@@ -95,7 +95,7 @@ The bridge is not the problem: DrawbridgeV2 already talks to PAI only through `I
   - Mints to the treasury, then calls `transferToken(treasury → to)`.
 - **`burn(from, amt18)`** (bridge only): `wipeTokenAccount(from, amt6)`.
   - Wipe is what keeps `raise` the same shape as on the EVM chains, where the bridge burns from `msg.sender`.
-  - The bridge only ever calls burn with `from = msg.sender` (drawbridge.sol:159), so the wipe key can't be used against anyone else.
+  - The bridge only ever calls burn with `from = msg.sender` (drawbridge.sol:157), so the wipe key can't be used against anyone else.
 - **Every HTS response code other than SUCCESS (22) reverts.**
   - **Correction (2026-12-03):** this note first claimed the bridge already bounced a failed destination mint. It didn't: the frozen-lane bounce is a check made before minting, and a mint that reverted rolled back the whole LayerZero delivery, leaving the message stuck. The bridge now wraps the mint in `try/catch` and bounces (`drawbridge.sol`, TRANSIT). A mutation test proves it: with the old bare mint, the unassociated-recipient test fails with HTS code 184.
 - **Bridge change:** `raise` refuses amounts that aren't multiples of 1e12 on every lane. That's a one-line guard, and the CreditWell already works in those units.

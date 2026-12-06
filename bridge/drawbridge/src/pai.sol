@@ -5,10 +5,10 @@ import {Token} from "./base/token.sol";
 
 /// @title PAI: the PAI token on an EVM chain. 1 PAI is 1 USDC held in the CreditWell.
 /// @notice An ERC-20 with 18 decimals and two minters, both fixed at deployment:
-///         - `well`, the CreditWell: mints when USDC is deposited, burns when PAI is redeemed.
-///         - `drawbridge`, the bridge: burns when PAI leaves this chain, mints when it arrives.
-///         No owner, no setter, no pause, no upgrade. The symbol carries the chain as a prefix: basePAI on Base,
-///         gPAI on 0G. On Hedera PAI is an HTS token behind hbar_pai.sol, not this contract.
+///         - `well` is the CreditWell: it mints on deposit and burns on redeem.
+///         - `drawbridge` is the bridge: it burns when PAI leaves this chain and mints when it arrives.
+///         No owner, no setter, no pause, no upgrade. The symbol is the chain's prefix plus PAI: basePAI on Base.
+///         On Hedera PAI is an HTS token behind hbar_pai.sol, not this contract.
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§1 what it is, §2 contracts)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
@@ -38,8 +38,8 @@ contract PAI is Token {
         _mint(to, amt);
     }
 
-    /// @notice Destroy `amt` of `from`'s balance, without an allowance. Well or Drawbridge only; each calls it
-    ///         only with from == its own caller.
+    /// @notice Destroy `amt` of `from`'s balance, with no allowance. Well or Drawbridge only.
+    ///         Each calls it only with `from` equal to its own caller.
     function burn(address from, uint256 amt) external onlyMinter {
         _burn(from, amt);
     }

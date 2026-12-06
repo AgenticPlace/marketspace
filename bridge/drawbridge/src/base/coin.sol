@@ -10,12 +10,11 @@ interface IERC20 {
     function approve(address spender, uint256 amount) external returns (bool);
 }
 
-/// @title Coin: sending the chain's coin and moving ERC-20 tokens, with every failure turned into a revert.
-/// @notice Written for this bridge, with no imports.
-///         - send(): a call with value and no data. All remaining gas is forwarded, so the receiver may be a contract
-///           that counts what it receives (the Treasury, the Troll).
-///         - transfer(), transferFrom(), approve(): the token call succeeds only if it did not revert, the token has
-///           code, and it returned nothing (as USDT does) or true.
+/// @title Coin: sends the chain's coin and moves ERC-20 tokens. Every failure is a revert. No imports.
+/// @notice - send() is a call with value and no data. All remaining gas is forwarded, so the receiver may be a
+///           contract that counts what it receives (the Treasury, the Troll).
+///         - transfer(), transferFrom() and approve() succeed only if the call did not revert, the token has code,
+///           and it returned nothing (as USDT does) or true.
 /// @author Professor Codephreak
 library Coin {
     error CoinNotSent(address to, uint256 amount);

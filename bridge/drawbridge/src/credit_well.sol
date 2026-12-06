@@ -8,12 +8,12 @@ interface IPAI {
     function burn(address from, uint256 amt) external;
 }
 
-/// @title CreditWell: USDC in, PAI out, 1:1. The peg.
-/// @notice deposit() takes USDC and mints the same value of PAI. redeem() burns PAI and pays the same value of USDC.
-///         USDC has 6 decimals and PAI 18, so 1 USDC unit is exactly 1e12 PAI units, in both directions.
-///         No owner, no fee, no pause, no upgrade: the rate is this code and nothing can change it.
-///         Backing, at all times: USDC held here x 1e12 = PAI on every chain + PAI in flight on the bridge.
-///         On a chain with no well (usdc is the zero address) both functions refuse, and PAI arrives only by bridge.
+/// @title CreditWell: the peg. USDC in, PAI out, 1:1.
+/// @notice deposit() is USDC in, PAI minted. redeem() is PAI burned, USDC out.
+///         1 USDC unit (6 decimals) is exactly 1e12 PAI units (18 decimals), both ways.
+///         No owner, no fee, no pause, no upgrade: the rate is this code.
+///         Backing is: USDC held here x 1e12 = PAI on every chain + PAI in flight on the bridge.
+///         A zero `usdc` is: no well on this chain. Both functions refuse, and PAI arrives only by bridge.
 /// @author Professor Codephreak
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§1 what it is, §2 contracts)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
@@ -40,7 +40,7 @@ contract CreditWell {
     }
 
     /// @notice Take `usdcIn` USDC from the caller (needs an allowance) and mint usdcIn x 1e12 PAI to `to`.
-    /// @dev    Reverts unless exactly `usdcIn` arrived, so PAI is never minted against USDC that did not.
+    /// @dev    Reverts unless exactly `usdcIn` arrived: PAI is never minted against USDC that did not.
     function deposit(uint256 usdcIn, address to) external hasWell returns (uint256 paiOut) {
         require(usdcIn > 0 && to != address(0), "WELL/bad-args");
         uint256 before = usdc.balanceOf(address(this));
@@ -52,7 +52,7 @@ contract CreditWell {
     }
 
     /// @notice Burn `paiIn` PAI from the caller and pay paiIn / 1e12 USDC to `to`.
-    /// @dev    `paiIn` must be a whole multiple of 1e12, so nothing is burned that USDC cannot pay for.
+    /// @dev    `paiIn` is a whole multiple of 1e12: nothing is burned that USDC cannot pay for.
     function redeem(uint256 paiIn, address to) external hasWell returns (uint256 usdcOut) {
         require(paiIn > 0 && paiIn % SCALE == 0 && to != address(0), "WELL/bad-args");
         usdcOut = paiIn / SCALE;

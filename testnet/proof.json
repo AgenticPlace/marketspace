@@ -1877,7 +1877,7 @@
       "name": "[first deployment, superseded 2026-12-05] Troll (Base Sepolia)",
       "owner": "ours",
       "status": "deployed",
-      "role": "tollkeeper; keeps the moat that pays return messages; source src/troll.sol:15",
+      "role": "tollkeeper; keeps the moat that pays return messages; source src/troll.sol:13",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0xf4dfbbfd8c0dff13e9f22489084dde49f448167dd470d88af778267a28e9e000",
       "sourcify": "match"
@@ -1932,7 +1932,7 @@
       "name": "[first deployment, superseded 2026-12-05] Troll (Hedera testnet)",
       "owner": "ours",
       "status": "deployed",
-      "role": "tollkeeper; keeps the moat that pays return messages; source src/troll.sol:15",
+      "role": "tollkeeper; keeps the moat that pays return messages; source src/troll.sol:13",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0x514082576ce8221b9e7fa71213d1fb5d50973def6bcf3a8cd5e86c8853d34710",
       "sourcify": "match"
@@ -2012,7 +2012,7 @@
       "name": "Treasury (Base Sepolia)",
       "owner": "ours",
       "status": "deployed",
-      "role": "holds 38.2% of each Tfee (troll.sol) and swapPAI's phi fee; only the OVERLORD (bankon.eth) redeems, and can pass the right on in two steps; source src/treasury.sol:22",
+      "role": "holds 38.2% of each Tfee (troll.sol) and swapPAI's phi fee; only the OVERLORD (bankon.eth) redeems, and can pass the right on in two steps; source src/treasury.sol:17",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0xf30c606d962e2f48ce2c969dc7cdf02ab6b815880df201e3e495350ae53ef883"
     },
@@ -2022,7 +2022,7 @@
       "name": "Troll (Base Sepolia)",
       "owner": "ours",
       "status": "deployed",
-      "role": "the tollkeeper: takes the toll, keeps the moat, pays the Treasury its share of the Tfee; source src/troll.sol:19",
+      "role": "the tollkeeper: takes the toll, keeps the moat, pays the Treasury its share of the Tfee; source src/troll.sol:17",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0x6145e62d286626f3cca250a6fda8e25c56b42b59b359919384e671b295a10ab4"
     },
@@ -2052,7 +2052,7 @@
       "name": "Drawbridge (Base Sepolia)",
       "owner": "ours",
       "status": "deployed",
-      "role": "the bridge (LayerZero V2): raise, deliver, confirm, bounce, reclaim; lanes, limits, gate(); source src/drawbridge.sol:54",
+      "role": "the bridge (LayerZero V2): raise, deliver, confirm, bounce, reclaim; lanes, limits, gate(); source src/drawbridge.sol:49",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0x41e33935ab915bdc40d6c447ccdb5bcc172201b072c95ad58fb0986787c4f7f6"
     },
@@ -2062,7 +2062,7 @@
       "name": "swapPAI (Base Sepolia)",
       "owner": "ours",
       "status": "deployed",
-      "role": "redeem PAI as another coin or pay for PAI with one, through the well and Uniswap v3; phi fee to the Treasury; source src/swap_pai.sol:45",
+      "role": "redeem PAI as another coin or pay for PAI with one, through the well and Uniswap v3; phi fee to the Treasury; source src/swap_pai.sol:43",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0xb133a754e082561030b0ed290effbdba96f85597f9fbadee6731db12b3bf34e0"
     },
@@ -2072,7 +2072,7 @@
       "name": "Treasury (Hedera testnet)",
       "owner": "ours",
       "status": "deployed",
-      "role": "holds 38.2% of each Tfee (troll.sol) and swapPAI's phi fee; only the OVERLORD (bankon.eth) redeems, and can pass the right on in two steps; source src/treasury.sol:22",
+      "role": "holds 38.2% of each Tfee (troll.sol) and swapPAI's phi fee; only the OVERLORD (bankon.eth) redeems, and can pass the right on in two steps; source src/treasury.sol:17",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0x918a4e05b9d485397b36621a087dbb905d10821644143d3acc549f511785a686"
     },
@@ -2082,7 +2082,7 @@
       "name": "Troll (Hedera testnet)",
       "owner": "ours",
       "status": "deployed",
-      "role": "the tollkeeper: takes the toll, keeps the moat, pays the Treasury its share of the Tfee; source src/troll.sol:19",
+      "role": "the tollkeeper: takes the toll, keeps the moat, pays the Treasury its share of the Tfee; source src/troll.sol:17",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0xbfb276ea6875fe972624ebe9a3a1804969e2617706176c966a286aebbf7fe8bd"
     },
@@ -2092,7 +2092,7 @@
       "name": "hbarPAI (Hedera testnet)",
       "owner": "ours",
       "status": "deployed",
-      "role": "creates the hbarPAI HTS token 0.0.11740529 and mints and burns it for the Drawbridge; source src/hbar_pai.sol:27",
+      "role": "creates the hbarPAI HTS token 0.0.11740529 and mints and burns it for the Drawbridge; source src/hbar_pai.sol:26",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0xc26a86625584c8ea8e52307f3310d246a180498e5568ef2632f106be4dba7a3e"
     },
@@ -2102,7 +2102,7 @@
       "name": "Drawbridge (Hedera testnet)",
       "owner": "ours",
       "status": "deployed",
-      "role": "the bridge (LayerZero V2): raise, deliver, confirm, bounce, reclaim; lanes, limits, gate(); source src/drawbridge.sol:54",
+      "role": "the bridge (LayerZero V2): raise, deliver, confirm, bounce, reclaim; lanes, limits, gate(); source src/drawbridge.sol:49",
       "evidence": "bridge/drawbridge/deployments/testnet.json",
       "deployTx": "0x91ee4afe853869a76950c55c355788e6cf2a18d1fc3b6a48dbc12fb569607868"
     },

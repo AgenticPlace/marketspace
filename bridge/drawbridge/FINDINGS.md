@@ -195,7 +195,7 @@ Operator: "calculate the amount of gas used in the bridge hops ... include the t
 - **Fix applied (no contract change) for Hedera → Base:** the crossing prepays Base's return fare with a LayerZero native drop to Base's Troll (page and signer; guard test). **Base → Hedera can't:** the executor caps drops into Hedera at 0.01 HBAR (`Executor_NativeAmountExceedsCap`, read from a live quote), against a 2.15 HBAR fare, so the Hedera moat is topped up by hand. TECHNICAL.md §14.
 - **Enforced delivery gas into Hedera raised to 1,400,000** (operator's OK; tx 0xdcebef03214063677b9b146856666c045dc3d292ffb426eeb9978d722c258354), so a crossing needs no caller-added gas; the page's Standard speed now sends none (LayerZero fee 0.000195 → 0.000169 ETH).
 - **Gas-speed tip compounding (caught on a fork before shipping):** multiplying `eth_maxPriorityFeePerGas` fed our own last tip back (4 → 16 → 64 gwei). Tiers now use `eth_feeHistory` percentiles over 10 blocks, the floor when blocks are under the 50 % target, and a ceiling (TECHNICAL.md §14, Gas settings).
-- **The page's Troll-fee wording said 1.618×; the multiplier is 1.1618× (troll.sol:17).** The numbers were right, the text wrong; corrected.
+- **The page's Troll-fee wording said 1.618×; the multiplier is 1.1618× (troll.sol:15).** The numbers were right, the text wrong; corrected.
 - **Dates:** the deploy, the crossings and this work happened on 2026-12-04 UTC; the earlier docs and log folder said 2026-12-05 by mistake and were corrected.
 
 ## 32. TPS hammer, the gas.station, and LayerZero's share of the cost (2026-12-04)
