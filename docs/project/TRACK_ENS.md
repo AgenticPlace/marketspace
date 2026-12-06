@@ -34,6 +34,9 @@ subname and edits its records through roles on its own resolver.
 | Payment preferences (ENSIP-31) | Met | HBAR and USDC on Hedera |
 | Minting as a service (ours, beyond the list) | Built, rehearsed, not sent | `service-grant`, `service-revoke`, `service-status`: a name's holder lets a service register and unregister subnames, with no admin role |
 
+## What ENS said they look for
+Notes from the ENS workshop for this event, with each point set against what we built: [`../reference/ENS_WORKSHOP.md`](../reference/ENS_WORKSHOP.md).
+
 ## Tests
 
 - Offline: 28 of 28 (`ens/test/run.sh`), including 44 function signatures checked against the deployed contracts.

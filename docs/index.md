@@ -118,6 +118,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 
 ## 8. Reference
 
+- [ENS workshop notes](reference/ENS_WORKSHOP.md): what the ENS speakers said at Agentic Markets 2026, point by point against this project, and the links they named.
 - [References](reference/REFERENCES.md): the primary sources, as a map of the local mirror.
 - [x402 URL map](reference/X402_MAP.md): the x402 documentation mapped to the mirror.
 - [Hedera docs map](reference/HEDERA_DOCS_MAP.md): the Hedera documentation mapped to the mirror (generated).

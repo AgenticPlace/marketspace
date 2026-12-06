@@ -91,6 +91,11 @@ A paraphrased requirements reference is kept in the hackathon repo at `docs/proj
 | https://docs.ens.domains/building-with-ai/ | docs/docs.ens.domains/building-with-ai.txt | |
 | (deployments) https://docs.ens.domains/learn/deployments | docs/docs.ens.domains/learn/deployments.txt | |
 | (EAC) …/ensv2/enhanced-access-control, …/ensv2/permissioned-resolver | docs/docs.ens.domains/ensv2/*.txt | contracts-v2 `contracts/src/access-control/EnhancedAccessControl.sol`, `contracts/src/resolver/PermissionedResolver.sol` |
+| (registries) …/ensv2/permissioned-registry, …/ensv2/subnames, …/ensv2/mutable-token-ids, …/ensv2/tutorial-app-developers | in docs/docs.ens.domains/llms-full.txt (no page copy) | contracts-v2 `contracts/src/registry/`, deployments in `contracts/deployments/sepolia/` |
+| (resolution) …/resolvers/quickstart, …/resolvers/ccip-read, …/resolvers/writing | in docs/docs.ens.domains/llms-full.txt | contracts-v2 `contracts/src/universalResolver/AbstractNormalizedUniversalResolver.sol` |
+| (machine-readable index) https://docs.ens.domains/llms.txt | docs/docs.ens.domains/llms.txt | |
+| (addresses by coin type) https://docs.ens.domains/ensip/9, …/ensip/11 | in docs/docs.ens.domains/llms-full.txt | src/ensdomains_ensips/ensips/9.md, 11.md |
+| (workshop) https://www.youtube.com/watch?v=sCr12VXB-Ek | notes: [ENS_WORKSHOP.md](ENS_WORKSHOP.md) in this repository | |
 
 **Full docs dump:** docs/docs.ens.domains/llms-full.txt (1.8 MB).
 
