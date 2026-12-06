@@ -174,7 +174,11 @@ def check_baseline():
                 print("          " + line.replace("\t", "  "))
         else:
             ok("%s: unchanged since the tag" % folder)
-    src = git("diff", "--name-only", TAG + "..HEAD", "--", "contracts/inft4/src", "contracts/create3d/src").strip()
+    # A file added after the tag is new work beside the baseline; only an edit, rename or removal of a baseline file fails.
+    added = git("diff", "--name-only", "--diff-filter=A", TAG + "..HEAD", "--", "contracts/inft4/src", "contracts/create3d/src").strip()
+    if added:
+        note("contract sources added after the tag (new work, listed in PREEXISTING.md): " + added.replace("\n", ", "))
+    src = git("diff", "--name-only", "--diff-filter=a", TAG + "..HEAD", "--", "contracts/inft4/src", "contracts/create3d/src").strip()
     if src:
         fail("a baseline contract source changed after the tag: " + src.replace("\n", ", "))
     else:

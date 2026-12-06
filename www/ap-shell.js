@@ -11,6 +11,7 @@
     ['pai', 'pai.html', 'PAI'],
     ['agents', 'registry.html', 'Agents'],
     ['register', 'register.html', 'Register'],
+    ['mint', 'mint.html', 'Mint'],
     ['names', 'names.html', 'Names'],
     ['docs', 'docs/index.html', 'Docs'],
     ['faq', 'faq.html', 'FAQ']

@@ -74,3 +74,11 @@ later change to these paths is new work.
 |---|---|---|---|---|
 | `bridge/drawbridge/` | DeltaVerse · `contracts-evm/drawbridge` (bridge files only) | `a26e000` (2026-07-18) | 2026-12-03 | DrawbridgeV2 (LayerZero V2 burn-and-mint with two-phase closure), Troll (golden toll + moat), RoyalT, PAIm, DeterministicBreaker, their tests, deploy scripts, design docs. The CDP modules (vat, abacus, oracle, collateral factory, spring, toll dial, canonical PAI) were left out. See `bridge/drawbridge/IMPORT.md`. Since the import, 51 later commits have changed this folder. `pai_multichain.sol`, the two deploy scripts and the scaffold invariant test are no longer in it: `pai.sol`, `hbar_pai.sol`, `DeployDrawbridge.s.sol` and the new test files took their place. `royalt.sol` was moved out of the bridge to `contracts/royalt/` |
 | `www/gfx/fav/` | DeltaVerse · `gfx/chainmarketcap/chainmarketcap-glyph.png` (the chain-link $ mark) | `d127b0b` | 2026-12-05 | the site icon: the operator's own mark, cropped and resized into `favicon.ico`, 32/96 px PNGs, the Apple touch icon and the 192/512 px app icons. It is also in the sharing image `www/gfx/og-drawbridge.png`, which was made during the event |
+
+## Data taken from the operator's earlier work, 2026-12-06
+
+`www/chains.json` orders its chain list with twenty round figures from the operator's ALLCHAIN board data (DeltaVerse `deploy/chain-marketcap.json`). The figures only order the list and are never shown. The connector `www/ap-chains.js` and the page `www/mint.html` are new, written during the event; the chain list itself is read live from chainid.network.
+
+## New contracts beside the imported iNFT suite, 2026-12-06
+
+`contracts/inft4/src/iNFTAttributes.sol` and `contracts/inft4/src/dNFTEvolution.sol` were written during the event and sit in the imported folder. No imported source file was edited: `check-continuity.py` fails on any edit to a baseline source and lists added files separately.

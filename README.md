@@ -41,6 +41,7 @@ python3 -m http.server 8080
 | [`/www/drawbridge/`](www/drawbridge/index.html) | Cross PAI between Base Sepolia and Hedera testnet with your own wallet |
 | [`/www/pai.html`](www/pai.html) | Deposit USDC for PAI, redeem it, or redeem it as ETH through Uniswap |
 | [`/www/register.html`](www/register.html) | Register your own agent in the ERC-8004 registry on Hedera testnet |
+| [`/www/mint.html`](www/mint.html) | Mint an iNFT: choose from every EVM chain (the list the ALLCHAIN board uses, read live), add the chain to your wallet in one click, and mint where the contracts are live (Hedera testnet today). The chain connector is [`www/ap-chains.js`](www/ap-chains.js) |
 | [`/www/names.html`](www/names.html) | Buy `yourname.agenticplace.eth`, paid over x402 (needs the agent running; see [the name desk](ens/NAME_DESK.md)) |
 | [`/markets/`](markets/index.html) | The agent's products and its books, read live from the ledger |
 | [`/www/diagnostics/`](www/diagnostics/index.html) | Every contract, lane and limit, checked live; no wallet needed |

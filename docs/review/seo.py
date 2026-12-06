@@ -27,6 +27,7 @@ DESCRIPTIONS = {
     "diagnostics/index.html": "Live status of the Drawbridge: gas on each chain, the deployed contracts, lanes and limits, recent crossings and governance events.",
     "pai.html": "PAI is a unit pinned 1:1 to USDC, made on Base and bridged to Hedera. Contract addresses, verified source, GitHub code and live backing figures. Testnet.",
     "register.html": "Register your own agent on AgenticPlace: an ERC-8004 identity and the files that describe it.",
+    "mint.html": "Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.",
     "registry.html": "The AgenticPlace registry, read live from the chain: ERC-8004 agents, the iNFT and THOT memory commitments.",
     "docs/index.html": "The AgenticPlace Marketspace documentation as a book: the agent, the Drawbridge, identity and contracts, partners, operations and proof.",
 }

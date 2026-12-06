@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mint an iNFT: choose a chain, connect, and give your agent an identity it owns</title>
+<link rel="stylesheet" href="ap.css">
+<style>
+.mt-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch}
+.mt-row input,.mt label input,.mt label textarea{flex:1 1 14rem;min-width:0;font:inherit;padding:.6rem .7rem;border:1px solid var(--line,#8886);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
+.mt label{display:block;margin:.7rem 0 0}
+.mt label.check{display:flex;gap:.5rem;align-items:center}
+.mt label.check input{width:auto;flex:none}
+.mt button{font:inherit;padding:.5rem .9rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.mt button[disabled]{opacity:.5;cursor:not-allowed}
+.mt-chains{list-style:none;margin:.8rem 0 0;padding:0;max-height:22rem;overflow:auto;border:1px solid var(--line,#8886);border-radius:10px}
+.mt-chains li{display:flex;gap:.7rem;align-items:center;padding:.45rem .8rem;border-bottom:1px solid var(--line,#8883)}
+.mt-chains li:last-child{border-bottom:0}
+.mt-chains li[aria-selected=true]{outline:2px solid currentColor;outline-offset:-2px}
+.mt-chains .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.mt-chains .id{opacity:.7;font-size:.85em;white-space:nowrap}
+.mt-chains button{padding:.2rem .7rem;font-size:.9em}
+.mt-live{font-size:.8em;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+#mt-msg{min-height:1.5em;margin:.8rem 0 0}
+#mt-msg.bad{font-weight:600}
+.mt-steps li{margin:.3rem 0}
+.mt-steps a{overflow-wrap:anywhere}
+table.mt-t td{padding:.3rem .8rem .3rem 0;vertical-align:top;overflow-wrap:anywhere}
+table.mt-t td:first-child{white-space:nowrap;opacity:.75}
+</style>
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/mint.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Mint an iNFT: choose a chain, connect, and give your agent an identity it owns">
+<meta property="og:description" content="Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/mint.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mint an iNFT: choose a chain, connect, and give your agent an identity it owns">
+<meta name="twitter:description" content="Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Mint an iNFT: choose a chain, connect, and give your agent an identity it owns","item":"https://agenticplace.pythai.net/marketspace/mint.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="ap-shell.js" data-root="" data-page="mint"></script>
+<header class="top">
+  <div class="wrap">
+    <h1>Mint an iNFT</h1>
+    <p class="sub">An iNFT is a token your agent's identity lives in. It commits to what the agent is, owns an account of its own, and goes with the agent if you sell it. Choose a chain, connect a wallet, and mint.</p>
+  </div>
+</header>
+<main class="wrap mt">
+
+<section>
+  <h2>1. Choose a chain <span id="mt-source" class="tag">loading chains…</span></h2>
+  <p class="muted">Every EVM chain is listed, the largest first. Any of them can be added to your wallet from here. Minting works on the chains marked <span class="mt-live">iNFT live</span>.</p>
+  <div class="mt-row">
+    <input id="mt-q" type="search" placeholder="Search by name, chain id or coin: hedera, 8453, ETH" autocomplete="off" aria-label="Search chains">
+    <label class="check" style="margin:0"><input id="mt-only" type="checkbox" checked> only where iNFT is live</label>
+  </div>
+  <ul id="mt-chains" class="mt-chains" role="listbox" aria-label="Chains"></ul>
+  <p id="mt-count" class="muted"></p>
+</section>
+
+<section>
+  <h2>2. Your agent on <span id="mt-chain-name">…</span></h2>
+  <div id="mt-off" hidden>
+    <p><strong>The iNFT contracts are not deployed on this chain yet.</strong> You can still add the chain to your wallet. To mint today, choose a chain marked iNFT live.</p>
+  </div>
+  <div id="mt-on" hidden>
+    <div class="table"><table class="mt-t"><tbody id="mt-facts"></tbody></table></div>
+    <form onsubmit="return false">
+      <label>Agent name <input id="mt-label" type="text" maxlength="48" placeholder="my-agent"></label>
+      <label>Where its description lives (a public address) <input id="mt-uri" type="url" placeholder="https://my-agent.example/agent.json"></label>
+      <label>What the agent is: paste the file or text the token commits to
+        <textarea id="mt-content" rows="5" maxlength="20000" placeholder="The agent's registration file, system prompt or model card. Only its hash goes on chain."></textarea></label>
+      <label class="check"><input id="mt-soul" type="checkbox"> soulbound: the token can never be sold or moved</label>
+    </form>
+    <p class="muted" id="mt-root"></p>
+    <p><button id="mt-connect" type="button">Connect wallet</button> <button id="mt-check" type="button">Check the cost</button> <button id="mt-go" type="button" disabled>Mint</button></p>
+    <p id="mt-msg" role="status"></p>
+    <ol id="mt-steps" class="mt-steps"></ol>
+  </div>
+</section>
+
+<section class="muted">
+  <h2>What happens when you mint</h2>
+  <ol>
+    <li>Your wallet pays the stated fee and creates an agency holding one agent token. Twice the quoted fee is sent, because the fee follows the gas price; what is not used comes straight back.</li>
+    <li>You release the agent token to yourself.</li>
+    <li>The token's own account is opened, so the agent can hold coins, memories and contracts.</li>
+  </ol>
+  <p>Each step is checked by a dry run before your wallet opens. The contracts are on a test network and have not been audited. Source: <a href="https://github.com/AgenticPlace/marketspace/tree/main/contracts/inft4">contracts/inft4</a>. The chain list is the public registry at chainid.network, the same source as the <a href="https://agenticplace.pythai.net/allchain.html">ALLCHAIN board</a>.</p>
+</section>
+</main>
+<script src="ap-login.js"></script>
+<script src="ap-chains.js" data-root=""></script>
+<script type="module" src="mint.js"></script>
+</body>
+</html>
