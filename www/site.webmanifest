@@ -5,8 +5,8 @@
   "start_url": "drawbridge/index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1722",
-  "theme_color": "#0f1722",
+  "background_color": "#0E1117",
+  "theme_color": "#0E1117",
   "categories": [
     "finance",
     "utilities"

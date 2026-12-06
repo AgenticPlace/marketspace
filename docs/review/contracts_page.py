@@ -24,16 +24,19 @@ USE = [  # name starts with -> (page, label): where a visitor can use the contra
     ("AgentHolderFeeHook", "uniswap.html", "Uniswap"), ("AgentPass", "uniswap.html", "Uniswap"),
     ("HolderSwapRouter", "uniswap.html", "Uniswap"), ("agenticplace.eth", "ens.html", "ENS"),
     ("agent-8004.agenticplace.eth", "ens.html", "ENS"), ("agent-8004's Bloxchain", "hitl.html", "HITL"),
-    ("agent-8004 TBA", "hedera.html", "Hedera"), ("iNFTEvolution", "hedera.html", "Hedera"),
-    ("dNFTEvolution", "hedera.html", "Hedera"), ("iNFTAttributes", "hedera.html", "Hedera"),
-    ("THOT", "registry.html", "Agents"), ("Agency", "registry.html", "Agents"), ("SaucerSwap", "hedera.html", "Hedera"),
+    ("agent-8004 TBA", "inft.html?id=1", "iNFT"), ("iNFTEvolution", "dnft.html?id=1", "dNFT"),
+    ("dNFTEvolution", "dnft.html?id=1", "dNFT"), ("iNFTAttributes", "dnft.html?id=1", "dNFT"),
+    ("THOT", "inft.html?id=1", "iNFT"), ("ERC6551Registry", "inft.html?id=1", "iNFT"), ("iNFTAccount", "inft.html?id=1", "iNFT"), ("Agency", "registry.html", "Agents"), ("SaucerSwap", "hedera.html", "Hedera"),
 ]
 e = html.escape
 
 
 def row(c, link):
     a = c["address"]
-    use = next((f'<a href="{p}">{e(l)}</a>' for k, p, l in USE if c["name"].startswith(k)), "")
+    hit = next(((p, l) for k, p, l in USE if c["name"].startswith(k)), None)
+    if hit and not (ROOT / "www" / hit[0].split("?")[0]).exists():  # a page still being built: point at the Hedera page
+        hit = ("hedera.html", "Hedera")
+    use = f'<a href="{hit[0]}">{e(hit[1])}</a>' if hit else ""
     return (f'<tr><td>{e(c["name"])}</td><td><a class="mono" href="{link.format(a=a)}" rel="noopener">{a}</a> '
             f'<button type="button" class="copy" data-copy="{a}" aria-label="Copy the address of {e(c["name"])}">Copy</button></td>'
             f'<td>{e(c.get("role", ""))}</td><td>{use}</td></tr>')
@@ -77,17 +80,17 @@ def main():
 <section><h2>Check them yourself</h2>
 <p>This page is written from <a href="https://github.com/AgenticPlace/marketspace/blob/main/testnet/proof.json">testnet/proof.json</a>. The same record is checked against the chains in <a href="docs/docs/status/TESTNET_PROOF.html">Proof of testnet</a>, and <a href="diagnostics/index.html">Diagnostics</a> reads the bridge's contracts live in your browser.</p></section>
 </main>
-<script>
-document.addEventListener('click', function (ev) {{
-  var b = ev.target.closest('button.copy'); if (!b) return;
-  navigator.clipboard.writeText(b.dataset.copy).then(function () {{ b.textContent = 'Copied'; setTimeout(function () {{ b.textContent = 'Copy'; }}, 1500); }},
-    function () {{ b.textContent = 'Select and copy'; }});
-}});
-</script>
 </body>
 </html>
 """
     (ROOT / "www" / "contracts.html").write_text(page)
+    # the Hedera page carries the same rows for Hedera testnet, between two markers
+    hp = ROOT / "www" / "hedera.html"; h = hp.read_text(); b0, b1 = "<!--HEDERA-CONTRACTS:BEGIN-->", "<!--HEDERA-CONTRACTS:END-->"
+    if b0 in h and b1 in h:
+        key, _, _, link, _ = NETS[0]
+        rows = "".join(row(c, link) for c in d["contracts"] if c["network"] == key and not old(c))
+        table = '<div class="table"><table><thead><tr><th>Contract</th><th>Address</th><th>What it does</th><th>Use it</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        hp.write_text(h[: h.index(b0) + len(b0)] + table + h[h.index(b1):])
     print(f"contracts.html: {total} live contracts on {len(NETS)} testnets")
 
 

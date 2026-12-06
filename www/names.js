@@ -71,15 +71,37 @@
     });
   }
 
+  // The answer under the field: one row per fact, so one typed word gives the whole picture before any button.
+  function answer(rows, steps) {
+    var box = $('nd-answer'); if (!box) return; box.innerHTML = '';
+    if (!rows) return;
+    var dl = document.createElement('dl'); dl.className = 'nd-facts';
+    rows.forEach(function (r) { if (!r[1]) return; var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; dl.append(dt, dd); });
+    box.append(dl);
+    if (steps && steps.length) { var ol = document.createElement('ol'); ol.className = 'nd-next'; steps.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.append(li); }); box.append(ol); }
+  }
+  var checkSeq = 0, typing = null;
   function check() {
+    var mine = ++checkSeq;
     quote = null; $('nd-coin').hidden = true;
     var label = $('nd-label').value.trim().toLowerCase(); $('nd-label').value = label;
-    if (!label) { say('Type the name you want.', true); button('Check a name first', false); return; }
+    if (!label) { say('Type the name you want.', true); button('Check a name first', false); answer(null); $('nd-results').tBodies[0].innerHTML = ''; return; }
     say('Checking ' + label + '…');
     search(label);
     get('/names/quote?parent=' + encodeURIComponent(parent()) + '&label=' + encodeURIComponent(label)).then(function (r) {
-      if (!r.ok) { say(r.body.error || 'The desk refused this name.', true); button('Check a name first', false); return; }
+      if (mine !== checkSeq) return; // a newer keystroke has asked again
+      if (!r.ok) { say(r.body.error || 'The desk refused this name.', true); button('Check a name first', false); answer([['Name', label + '.' + parent()], ['Answer', r.body.error || 'The desk refused this name.']]); return; }
       quote = r.body;
+      var opts = (quote.pay && quote.pay.options) || [];
+      answer([
+        ['Name', quote.name], ['Status', quote.available === false ? 'not available' : 'available'],
+        ['Price', quote.price ? quote.price.amount + ' ' + quote.price.token + ' on ' + quote.price.network : (quote.prices || []).map(function (x) { return pretty(x.amount + ' ' + x.network); }).join(' or ')],
+        ['Term', quote.term || 'paid once'],
+        ['Pay with', opts.length ? opts.map(function (o) { return o.unavailable ? o.coin + ' (not built)' : o.amount + ' ' + o.coin + ' in ' + (o.steps || []).length + ' wallet step' + ((o.steps || []).length === 1 ? '' : 's'); }).join(' · ') : 'USDC on Base Sepolia or HBAR on Hedera testnet, over x402'],
+        ['Owner', $('nd-owner').value.trim() || 'your connected wallet']
+      ], quote.pay && quote.pay.how === 'escrow'
+        ? ['Press "Pay and request". Your wallet opens on Base Sepolia and shows each step before you approve it.', 'The payment is held by the escrow contract, not by us.', "bankon.eth's wallet accepts or rejects the request. Rejected, or not answered in 7 days, you take the payment back.", 'Accepted names are not registered on Ethereum yet: that last step is not live.']
+        : ['Press the pay button and sign one USDC authorisation. No transaction is sent from your wallet.', 'The desk registers the name on Sepolia and it appears under "Names sold" below.']);
       if (quote.pay && quote.pay.how === 'escrow') {
         say(quote.name + ' is available. It costs ' + quote.price.amount + ' ' + quote.price.token + ', ' + (quote.term || 'paid once') + '. The payment waits in the escrow until ' + offerOf(parent()).parent + "'s wallet accepts or rejects the request.");
         var sel = $('nd-coin'); sel.innerHTML = '';
@@ -275,6 +297,8 @@
   $('nd-look').addEventListener('keydown', function (e) { if (e.key === 'Enter') lookUp(); });
 
   $('nd-check').addEventListener('click', check);
+  // typing answers by itself: no button needed
+  $('nd-label').addEventListener('input', function () { clearTimeout(typing); typing = setTimeout(check, 500); });
   $('nd-label').addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
   $('nd-label').addEventListener('input', function () { quote = null; button('Check a name first', false); });
   $('nd-parent').addEventListener('change', function () { quote = null; button('Check a name first', false); curl($('nd-label').value.trim()); });
@@ -294,7 +318,11 @@
   loadPrices().then(loadOrders).catch(deskDown).then(function () {
     // names.html?parent=bankon.eth&label=word (the search bar's link) opens checked, with the pay button ready
     var q = new URLSearchParams(location.search), label = q.get('label'), par = q.get('parent');
-    if (!label) return;
+    if (!label) { // no name given: start on the offer this desk can sell today
+      var sel0 = $('nd-parent'), cur = offerOf(sel0.value), live = offers.filter(function (o) { return o.onSale; })[0];
+      if (live && !cur.onSale && live.parent !== sel0.value) { sel0.value = live.parent; sel0.dispatchEvent(new Event('change')); }
+      return;
+    }
     if (par && Array.prototype.some.call($('nd-parent').options, function (o) { return o.value === par; })) { $('nd-parent').value = par; $('nd-parent').dispatchEvent(new Event('change')); }
     $('nd-label').value = label; $('nd-check').click(); $('nd-label').scrollIntoView({ block: 'center' });
     setTimeout(function () { if ($('nd-pay').disabled && $('nd-label').value === label) $('nd-check').click(); }, 8000); // one more try if the registry was slow

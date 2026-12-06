@@ -96,8 +96,8 @@ def block(rel: str, doc: str) -> tuple[str, str]:
         f'<meta name="description" content="{esc(desc)}">',
         f'<link rel="canonical" href="{esc(url)}">',
         f'<meta name="robots" content="{robots}">',
-        '<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">',
-        '<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">',
+        '<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">',
+        '<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">',
         f'<link rel="icon" href="{up}gfx/fav/favicon.ico" sizes="48x48">',
         f'<link rel="icon" type="image/png" sizes="32x32" href="{up}gfx/fav/favicon-32.png">',
         f'<link rel="icon" type="image/png" sizes="96x96" href="{up}gfx/fav/favicon-96.png">',
@@ -156,7 +156,7 @@ def main() -> int:
         f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
     open(os.path.join(WWW, "site.webmanifest"), "w", encoding="utf-8").write(json.dumps({
         "name": "DRAWBRIDGE", "short_name": "DRAWBRIDGE", "description": DESCRIPTIONS["drawbridge/index.html"],
-        "start_url": "drawbridge/index.html", "scope": "./", "display": "standalone", "background_color": "#0f1722", "theme_color": "#0f1722",
+        "start_url": "drawbridge/index.html", "scope": "./", "display": "standalone", "background_color": "#0E1117", "theme_color": "#0E1117",
         "categories": ["finance", "utilities"],
         "icons": [{"src": "gfx/fav/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
                   {"src": "gfx/fav/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}, indent=2) + "\n")

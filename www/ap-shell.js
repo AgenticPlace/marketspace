@@ -111,6 +111,20 @@
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
-  function ready() { foot(); colours(); }
+  // "Copy" buttons anywhere: <button class="copy" data-copy="0x…">
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button.copy'); if (!b || !navigator.clipboard) return;
+    navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }, function () { b.textContent = 'Select and copy'; });
+  });
+  // The command field (ap-uif.js: <ultimate-input> in the site's colours). UIF_V changes when those three files do,
+  // because the host caches scripts for seven days and the build's ?v= stamp only covers tags written in the pages.
+  var UIF_V = '1';
+  function command() {
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + 'ap-uif.css?v=' + UIF_V; document.head.appendChild(l);
+    var a = document.createElement('script'); a.src = root + 'ultimate-input.js?v=' + UIF_V;
+    a.onload = function () { var b = document.createElement('script'); b.src = root + 'ap-uif.js?v=' + UIF_V; b.setAttribute('data-root', root); document.body.appendChild(b); };
+    document.body.appendChild(a);
+  }
+  function ready() { foot(); colours(); command(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();

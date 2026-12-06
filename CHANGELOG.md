@@ -29,6 +29,10 @@ Every address and transaction is in [`testnet/proof.json`](testnet/proof.json) a
 - The bridge card, from Hedera, lists what the connected wallet really holds there (its account, HBAR and every token, from the mirror node), says which token crosses, and says so plainly when the address has no Hedera account.
 - The name chooser also looks up any whole `.eth` name on Ethereum and Sepolia, and a 0x address for its primary name.
 - A search bar at the top of the entry page and the name chooser: type a word, see names under bankon.eth with their price, and pick one to open the name desk on it, ready to pay. It is the [ragebar](https://github.com/GATERAGE/ragebar) (Apache-2.0, copied unchanged) pointed at the name desk.
+- The site wears the colours and type of agenticplace.pythai.net (dark `#0E1117`, panels `#1b1f23`, green `#00cc00`, Inter and Fira Code), with a light scheme of its own.
+- A command field on every page (the `<ultimate-input>` element, skinned): type a name, or `mint`, `quote`, `balance`, `deliveries`, `lookup`, `bridge`. It reads both chains and the name desk; it signs nothing.
+- The names page answers as you type: status, price, each way to pay and what happens next.
+- The Hedera page opens with four things to do on Hedera testnet and lists every Hedera contract with its HashScan link.
 - [Contracts](www/contracts.html): all 35 live testnet contracts in one place, each with its explorer link and the page that uses it.
 
 ### Not in this release

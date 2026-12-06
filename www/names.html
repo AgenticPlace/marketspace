@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Names: register a subname of agenticplace.eth or bankon.eth, paid over x402</title>
-<link rel="stylesheet" href="ap.css?v=e494b1d111">
+<link rel="stylesheet" href="ap.css?v=2276de780c">
 <meta name="name-desk" content="https://agents.agenticplace.pythai.net">
 <style>
 .nd-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch}
@@ -39,8 +39,8 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <meta name="description" content="Register yourname.agenticplace.eth . You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the…">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/names.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="gfx/fav/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="gfx/fav/favicon-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="gfx/fav/favicon-96.png">
@@ -66,16 +66,16 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <!-- /seo -->
 </head>
 <body>
-<script src="ap-shell.js?v=67446b5b76" data-root="" data-page="names"></script>
+<script src="ap-shell.js?v=20a764ec47" data-root="" data-page="names"></script>
 <header class="top"><div class="wrap">
   <h1>Names</h1>
-  <p class="sub">A name for a person or an agent: <b>yourname.agenticplace.eth</b> or <b>yourname.bankon.eth</b>. The name points at your address, carries your profile, and for an agent says what it does and how to reach it. Short names are paid once and are yours on chain. Long names under bankon.eth are free and kept by the desk. This is a testnet: names are on Sepolia (ENSv2) and payments are in test money.</p>
+  <p class="sub">A name for a person or an agent. Type it below: the answer, the price and how to pay appear as you type.</p>
 </div></header>
 <main class="wrap">
 
 <section class="card wide" id="desk"><h2>Find a name</h2>
 <div class="nd-row">
-  <label class="nd-name"><input id="nd-label" autocomplete="off" spellcheck="false" maxlength="63" placeholder="yourname" aria-label="The name you want"><select id="nd-parent" aria-label="The name it is registered under"><option value="agenticplace.eth">.agenticplace.eth</option></select></label>
+  <label class="nd-name"><input id="nd-label" autocomplete="off" spellcheck="false" maxlength="63" placeholder="yourname" aria-label="The name you want" autofocus><select id="nd-parent" aria-label="The name it is registered under"><option value="agenticplace.eth">.agenticplace.eth</option></select></label>
   <button id="nd-check" type="button">Check name</button>
 </div>
 <div class="nd-row" style="margin-top:.5rem">
@@ -85,6 +85,7 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 </div>
 <p class="muted small" id="nd-owner-note" aria-live="polite"></p>
 <p id="nd-msg" role="status" aria-live="polite"></p>
+<div id="nd-answer" aria-live="polite"></div>
 <table class="nd" id="nd-results" aria-label="Names like the one you typed"><tbody></tbody></table>
 <p class="muted small" id="nd-offer-note"></p>
 <p class="muted small" id="nd-desk-note"></p>
@@ -163,6 +164,6 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 
 </main>
 <script src="names-escrow.js?v=2056bb030e"></script>
-<script src="names.js?v=85c1593f7f"></script>
+<script src="names.js?v=33374d03c1"></script>
 </body>
 </html>

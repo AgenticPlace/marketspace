@@ -2,20 +2,26 @@
    own materials. Dark by default, light by preference; no web fonts, no CDN. Sections: tokens, base, shell, page head,
    layout, cards, forms, tables, status, bridge card, documents (FAQ, roadmap, technical, the book), landing. */
 :root{
-  --bg:#0f1722;--panel:#172231;--sunk:#111b28;--line:#2a3a4d;--ink:#e9ecea;--mute:#98a6b3;
-  --acc:#58b0cc;--acc-ink:#07222c;--timber:#d6975a;--ok:#4fae7a;--warn:#d6975a;--bad:#e5695b;--lock:#d6975a;--code:#1b2838;
-  --serif:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  /* The colours of agenticplace.pythai.net (its :root: #0E1117, #1b1f23, #00cc00, #30363d, #f0b90b, #ef4444, #3b82f6,
+     #836EF9; Inter and Fira Code), which Marketspace is the marketspace of. Marketspace's own additions start from
+     them: a sunk tone for wells, a readable grey for secondary text, and a light scheme the main site does not have. */
+  --bg:#0E1117;--panel:#1b1f23;--sunk:#14181d;--line:#30363d;--ink:#ffffff;--mute:#9aa3ad;
+  --acc:#00cc00;--acc-ink:#031a06;--timber:#f0b90b;--ok:#00cc00;--warn:#f0b90b;--bad:#ef4444;--lock:#f0b90b;--code:#1b1f23;
+  --blue:#3b82f6;--purple:#836EF9;
+  --serif:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --sans:Inter,"SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:"Fira Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --r-s:8px;--r-m:14px;--r-l:22px;color-scheme:dark light}
 @media (prefers-color-scheme:light){:root{
-  --bg:#f5f6f2;--panel:#fdfdfb;--sunk:#e9ece6;--line:#d5dad2;--ink:#1c2530;--mute:#566371;
-  --acc:#1c6f8c;--acc-ink:#fff;--timber:#8a531c;--ok:#22703f;--warn:#8a531c;--bad:#b3372f;--lock:#8a531c;--code:#e4e8e2}}
+  --bg:#f6f8f7;--panel:#ffffff;--sunk:#ebefec;--line:#d0d7de;--ink:#0E1117;--mute:#57606a;
+  --acc:#0a7d14;--acc-ink:#fff;--timber:#8a6100;--ok:#0a7d14;--warn:#8a6100;--bad:#c62828;--lock:#8a6100;--code:#eaeef2;
+  --blue:#1d4ed8;--purple:#5b3fd6}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:1rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.005em;line-height:1.2}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+h1{font-weight:900}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
 code,.mono{font:0.86em var(--mono)}
@@ -513,3 +519,11 @@ input.switch:checked::after{transform:translateX(18px);background:var(--acc-ink)
 .ap-search .ragebar-input::placeholder{color:var(--mute)}
 .ap-search-note,.rb-whole{color:var(--mute);font-size:.9rem;margin:.5rem 0 0}
 .rb-whole:empty{display:none}
+
+/* names: a large field and a structured answer */
+#desk .nd-name input{font-size:1.35rem;padding:.7rem .8rem}
+#desk .nd-name select{font-size:1.05rem}
+.nd-facts{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:.8rem 0 .4rem;padding:.9rem 1rem;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-s)}
+.nd-facts dt{color:var(--mute)}.nd-facts dd{margin:0;overflow-wrap:anywhere}
+.nd-next{margin:.4rem 0 0;padding-left:1.3rem;color:var(--mute);font-size:.93rem}.nd-next li{margin:.2rem 0}
+@media (max-width:520px){.nd-facts{grid-template-columns:1fr}.nd-facts dt{margin-top:.3rem}}
