@@ -4,6 +4,8 @@
 
 # Uniswap contribution
 
+> **Update 2026-12-06: the hook is live on Unichain Sepolia (chain 1301)**, deployed by agent-8004 against Uniswap's own PoolManager `0x00B036B58a818B1BC34d502D3fE730Db729e62AC`. Hook [`0x233A6D2917b136143eFfC3124A0417fC1c805080`](https://unichain-sepolia.blockscout.com/address/0x233A6D2917b136143eFfC3124A0417fC1c805080), router [`0x3baB97Cf0FdF447cD952e14F57B502F189edC221`](https://unichain-sepolia.blockscout.com/address/0x3baB97Cf0FdF447cD952e14F57B502F189edC221), pool id `0x94d441ea421abeb42c024f49256eecd10e67d478e6b1b93a7d00ec2fa419bb0e`. Two real swaps by the same wallet show the rule: [0.1618% without an agent pass](https://unichain-sepolia.blockscout.com/tx/0x79e8a0519a073fe197818aca7828d1cdb3dd2d527f1fd09c18a94d96bbe30118) and [0.0618% with one](https://unichain-sepolia.blockscout.com/tx/0xcec3f603d237d91ec65b60a162d77d09f3cfe02a536338173235ba969ccb0331). The holder token there is `AgentPass` [`0xA39c827a67724E1995a05dBdc1C3957993795a1C`](https://unichain-sepolia.blockscout.com/address/0xA39c827a67724E1995a05dBdc1C3957993795a1C), a testnet stand-in for iNFT_7857 (which is on Hedera testnet only) that anyone may mint once; the pool's two tokens are test tokens anyone can mint. Not audited. Record: [`uniswap/hook/deployments/1301.json`](hook/deployments/1301.json); log `test/logs/2026-12-06/hook-unichain-sepolia-live.log`; try it at <https://agenticplace.pythai.net/marketspace/uniswap.html>. Statements below that say "not deployed" describe the state before this.
+
 > Prize pool: [ethglobal.com/events/agenticmarkets/prizes#uniswap-foundation](https://ethglobal.com/events/agenticmarkets/prizes#uniswap-foundation) · Track: **Build with Uniswap** (and the Continuity pool)
 
 ## What we are building with Uniswap

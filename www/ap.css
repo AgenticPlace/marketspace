@@ -455,3 +455,26 @@ input.switch:checked::after{transform:translateX(18px);background:var(--acc-ink)
 :root{--c-eth:#4a5fc1}
 @media (prefers-color-scheme:dark){:root{--c-eth:#8a9bf0}}
 .tk-eth .pre{color:var(--c-eth)}.tk-eth .coin{--ring:var(--c-eth)}
+
+/* judges' pages: the gateway (index.html) and the three track pages */
+.jd-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.9rem;margin:1.2rem 0}
+.jd-door{border:1px solid var(--line);border-radius:var(--r-m);background:var(--panel);padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.jd-door h2{margin:0;font-size:1.2rem}
+.jd-door p{margin:0;color:var(--mute);font-size:.93rem;flex:1 1 auto}
+.jd-door button{font:inherit;font-weight:600;padding:.55rem .9rem;border-radius:var(--r-s);border:0;background:var(--acc);color:var(--acc-ink);cursor:pointer}
+.jd-door button[disabled]{opacity:.55;cursor:progress}
+.jd-door a.plain{font-size:.88rem}
+.jd-msg{min-height:1.5em;font-weight:600}
+.jd-kv td{padding:.32rem .9rem .32rem 0;vertical-align:top;overflow-wrap:anywhere}
+.jd-kv td:first-child{white-space:nowrap;color:var(--mute)}
+.jd-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch;margin:.6rem 0}
+.jd-row input{flex:1 1 16rem;min-width:0;font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:var(--r-s);background:transparent;color:inherit}
+.jd button.act,.jd-row button{font:inherit;padding:.5rem .9rem;border-radius:var(--r-s);border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.jd button[disabled]{opacity:.5;cursor:not-allowed}
+.jd-picks{display:flex;flex-wrap:wrap;gap:.4rem}
+.jd-picks button{font:inherit;font-size:.85em;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}
+.jd-ledger{list-style:none;padding:0;margin:.6rem 0}
+.jd-ledger li{border-bottom:1px solid var(--line);padding:.45rem 0;overflow-wrap:anywhere;font-size:.92rem}
+.jd-ledger li b{margin-right:.5rem}
+.jd-fee{font-size:2rem;font-weight:700;margin:.3rem 0}
+.jd-note{border-left:3px solid var(--warn);padding:.2rem 0 .2rem .8rem;color:var(--mute)}

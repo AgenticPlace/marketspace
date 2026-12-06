@@ -10,7 +10,7 @@
   "contextFile": "agent-8004.context.md",
   "$contextFile": "ENSIP-26 agent-context. Path relative to this JSON file. Keep it short: every 32 bytes stored costs ~20k gas.",
   "endpoints": {
-    "web": "https://agenticplace.pythai.net/markets/",
+    "web": "https://agenticplace.pythai.net/marketspace/",
     "mcp": "https://agents.agenticplace.pythai.net/mcp",
     "a2a": "https://agents.agenticplace.pythai.net/.well-known/agent-card.json"
   },

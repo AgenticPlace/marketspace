@@ -21,6 +21,9 @@
     ['overlord', 'overlord/index.html', 'OVERLORD']
   ];
   var FOOT = [
+    ['hedera.html', 'Hedera'],
+    ['ens.html', 'ENS'],
+    ['uniswap.html', 'Uniswap'],
     ['roadmap.html', 'Roadmap'],
     ['drawbridge/faq.html', 'Bridge FAQ'],
     ['drawbridge/technical.html', 'Technical reference'],

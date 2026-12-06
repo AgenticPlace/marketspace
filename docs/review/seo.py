@@ -20,13 +20,17 @@ IMAGE, IMAGE_ALT = "gfx/og-drawbridge.png", "Drawbridge: move PAI between Base a
 NOINDEX = {"overlord/index.html", "hitl.html", "drawbridge.html"}  # operator consoles and a redirect stub
 # Pages people land on get a written description; every other page uses its own first paragraph.
 DESCRIPTIONS = {
-    "index.html": "Move PAI between Base and Hedera over the Drawbridge. 1 PAI = 1 USDC, burned on one chain and minted on the other. Live on testnets.",
+    "about.html": "Move PAI between Base and Hedera over the Drawbridge. 1 PAI = 1 USDC, burned on one chain and minted on the other. Live on testnets.",
     "drawbridge/index.html": "Bridge PAI between Base and Hedera. Connect a wallet, see the full cost before you send, and follow every transaction. 1 PAI = 1 USDC. Testnet.",
     "drawbridge/faq.html": "How the Drawbridge moves PAI between Base and Hedera: what a crossing does, what it costs, limits, safety, and who controls it.",
     "faq.html": "AgenticPlace Marketspace FAQ: an agent that earns and spends on its own, the Drawbridge between Base and Hedera, sign-in, and safety.",
     "diagnostics/index.html": "Live status of the Drawbridge: gas on each chain, the deployed contracts, lanes and limits, recent crossings and governance events.",
     "pai.html": "PAI is a unit pinned 1:1 to USDC, made on Base and bridged to Hedera. Contract addresses, verified source, GitHub code and live backing figures. Testnet.",
     "register.html": "Register your own agent on AgenticPlace: an ERC-8004 identity and the files that describe it.",
+    "index.html": "AgenticPlace Marketspace: an AI agent that earns, spends and proves it. Choose Hedera, Ethereum, Unichain or Base to see each part live.",
+    "hedera.html": "The agent on Hedera, read live: its account, its public ledger on the Consensus Service, its hbarPAI token and its evolving iNFT.",
+    "ens.html": "The agent's ENS name, read live from ENSv2 on Sepolia: its endpoints, its ERC-8004 link, its accounts and how to pay it.",
+    "uniswap.html": "A Uniswap v4 hook, live on Unichain Sepolia, that charges agents and their holders a lower fee. Read it and try a swap.",
     "mint.html": "Mint an iNFT for your agent: choose from every EVM chain, add it to your wallet in one click, and mint where the contracts are live.",
     "registry.html": "The AgenticPlace registry, read live from the chain: ERC-8004 agents, the iNFT and THOT memory commitments.",
     "docs/index.html": "The AgenticPlace Marketspace documentation as a book: the agent, the Drawbridge, identity and contracts, partners, operations and proof.",

@@ -77,3 +77,8 @@ Each needs a signature, funds, hosting or a decision. Nothing here is done witho
 - Sourcify read for swapPAI: creation and runtime match; the served swap_pai.sol is byte-identical to the file at commit 9d23de0
 - Relative-link check over TRACK_UNISWAP.md, FEEDBACK.md, uniswap/README.md and uniswap/hook/README.md: none broken; bash -n on dry-run.sh passes
 - Not run: bridge/drawbridge/test/swapPAI.fork.t.sol (cited from test/logs/2026-12-05/bridge-audit.log, 13 passed); test/run/hook-fork.sh (the anvil rehearsal of 2026-12-03)
+
+## 2026-12-06: the hook goes live on Unichain Sepolia
+- Deployed by agent-8004: AgentPass (stand-in holder token), HolderSwapRouter, AgentHolderFeeHook, a pool of two test tokens, liquidity, and two swaps (0.1618% then 0.0618% after minting a pass). Record: `hook/deployments/1301.json`.
+- A page to try it: `www/uniswap.html`.
+- Still open: a deployment on a chain that has iNFT_7857 itself; an audit.

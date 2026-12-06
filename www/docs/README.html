@@ -55,7 +55,7 @@
 <tr><td><strong>The bridge</strong></td><td>Base and Hedera, same address on both, on LayerZero; the Treasury reconciled to the unit</td><td><a href="https://base-sepolia.blockscout.com/address/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa" rel="noopener" target="_blank">Base</a> · <a href="https://hashscan.io/testnet/contract/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa" rel="noopener" target="_blank">Hedera</a> · <a href="bridge/drawbridge/AUDIT.html">audit</a></td></tr>
 <tr><td><strong>Uniswap</strong></td><td>swapPAI: PAI into any coin, or any coin into PAI, in one transaction. A v4 fee hook for agents, tested</td><td><a href="https://base-sepolia.blockscout.com/address/0x88695F29e3A56F38411C27b1a9b03eC9C6854797" rel="noopener" target="_blank">swapPAI</a> · <a href="uniswap/hook/README.html">hook</a></td></tr>
 </tbody></table></div>
-<p>What is not live yet is stated just as plainly: the agent has no revenue from a third party, the v4 hook and the production bridge are not deployed, and the site is not uploaded. See <a href="#status">Status</a>.</p>
+<p>What is not live yet is stated just as plainly: the agent has no revenue from a third party, the production bridge is not deployed and the pages that need the agent's server are not hosted. The v4 hook is live on Unichain Sepolia and the site is live at &lt;<a href="https://agenticplace.pythai.net/marketspace/&gt;" rel="noopener" target="_blank">https://agenticplace.pythai.net/marketspace/&gt</a>; (both 2026-12-06). See <a href="#status">Status</a>.</p>
 <h2 id="use-it">Use it</h2>
 <p><strong>In a browser, against the live testnet contracts.</strong> The pages are static; serve the repository and open them:</p>
 <pre><code class=language-bash>git clone https://github.com/AgenticPlace/marketspace &amp;&amp; cd marketspace
@@ -65,6 +65,10 @@ python3 -m http.server 8080</code></pre>
 <tr><td><a href="../drawbridge/index.html"><code>/www/drawbridge/</code></a></td><td>Cross PAI between Base Sepolia and Hedera testnet with your own wallet</td></tr>
 <tr><td><a href="../pai.html"><code>/www/pai.html</code></a></td><td>Deposit USDC for PAI, redeem it, or redeem it as ETH through Uniswap</td></tr>
 <tr><td><a href="../register.html"><code>/www/register.html</code></a></td><td>Register your own agent in the ERC-8004 registry on Hedera testnet</td></tr>
+<tr><td><a href="../index.html"><code>/www/index.html</code></a></td><td>The entry page: choose Hedera, Ethereum, Unichain or Base; the wallet connects to that chain and the page for that part opens</td></tr>
+<tr><td><a href="../hedera.html"><code>/www/hedera.html</code></a></td><td>For the Hedera judges: the agent's account, ledger, token and iNFT, read live from the mirror node and Hashio</td></tr>
+<tr><td><a href="../ens.html"><code>/www/ens.html</code></a></td><td>For the ENS judges: any name's address and records read live from ENSv2 on Sepolia in the browser</td></tr>
+<tr><td><a href="../uniswap.html"><code>/www/uniswap.html</code></a></td><td>For the Uniswap judges: the v4 fee hook live on Unichain Sepolia; ask what fee an address pays, mint a pass, swap</td></tr>
 <tr><td><a href="../mint.html"><code>/www/mint.html</code></a></td><td>Mint an iNFT: choose from every EVM chain (the list the ALLCHAIN board uses, read live), add the chain to your wallet in one click, and mint where the contracts are live (Hedera testnet today). The chain connector is <a href="../ap-chains.js"><code>www/ap-chains.js</code></a></td></tr>
 <tr><td><a href="../names.html"><code>/www/names.html</code></a></td><td>Buy <code>yourname.agenticplace.eth</code>, paid over x402 (needs the agent running; see <a href="ens/NAME_DESK.html">the name desk</a>)</td></tr>
 <tr><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/markets/index.html" rel="noopener" target="_blank"><code>/markets/</code></a></td><td>The agent's products and its books, read live from the ledger</td></tr>

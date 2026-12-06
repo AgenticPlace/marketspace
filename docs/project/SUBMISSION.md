@@ -27,7 +27,7 @@ The operator submits; nothing here is sent by itself. Re-read the live prize pag
 > - **ENS:** the agent is `agent-8004.agenticplace.eth` on ENSv2 (Sepolia), with endpoint records (ENSIP-26), a
 >   two-way link to its ERC-8004 entry (ENSIP-25) and account consent (ENSIP-28). The page resolves these live.
 > - **Uniswap:** swapPAI redeems PAI into any coin, or pays for PAI with any coin, through Uniswap v3 in one
->   transaction (live on Base Sepolia). A v4 hook gives agents and iNFT holders a lower fee (tested, not deployed).
+>   transaction (live on Base Sepolia). A v4 hook gives agents and holders of an agent token a lower fee (live on Unichain Sepolia since 2026-12-06).
 > - **The bridge:** our own contracts on LayerZero V2. The toll is a share of the gas fee, split between a fund that
 >   pays for return messages and a Treasury.
 > - **Keys:** a vault and a signer process; the agent's logic never sees a key. Built with Claude Code, with every
@@ -60,7 +60,7 @@ The operator submits; nothing here is sent by itself. Re-read the live prize pag
 - **The agent has no revenue from a third party.** Its ledger has three lines: one fee and two swaps. The Most
   Profitable Agent prize requires a payment from someone else. Until one arrives, say "a test buyer" in the video and
   do not call it revenue.
-- **The v4 hook is not deployed.** Say "tested".
+- The v4 hook is live on Unichain Sepolia since 2026-12-06, with a testnet stand-in (`AgentPass`) as the holder token, because the iNFT is on Hedera only. Say "live on a testnet, with a stand-in for the agent token", and "not audited".
 - **The production bridge on `main` is not deployed.** What is live on testnet is the code on the branch `testnet`.
 - The site was uploaded on 2026-12-06 to `https://agenticplace.pythai.net/marketspace/` (164 files; log `test/logs/2026-12-06/marketspace-upload.log`). The pages that need the agent running (buying a name, signing in) still need its host; `/markets/` is not uploaded.
 - The bridge does not carry the cypherpunk4096 mark ([CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md)).

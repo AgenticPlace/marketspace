@@ -24,7 +24,7 @@ ETHGlobal **Agentic Markets 2026** · **Ship a Feature** (Continuity) · **Heder
 | **The bridge** | Base and Hedera, same address on both, on LayerZero; the Treasury reconciled to the unit | [Base](https://base-sepolia.blockscout.com/address/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa) · [Hedera](https://hashscan.io/testnet/contract/0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa) · [audit](bridge/drawbridge/AUDIT.md) |
 | **Uniswap** | swapPAI: PAI into any coin, or any coin into PAI, in one transaction. A v4 fee hook for agents, tested | [swapPAI](https://base-sepolia.blockscout.com/address/0x88695F29e3A56F38411C27b1a9b03eC9C6854797) · [hook](uniswap/hook/README.md) |
 
-What is not live yet is stated just as plainly: the agent has no revenue from a third party, the v4 hook and the production bridge are not deployed, and the site is not uploaded. See [Status](#status).
+What is not live yet is stated just as plainly: the agent has no revenue from a third party, the production bridge is not deployed and the pages that need the agent's server are not hosted. The v4 hook is live on Unichain Sepolia and the site is live at <https://agenticplace.pythai.net/marketspace/> (both 2026-12-06). See [Status](#status).
 
 ## Use it
 
@@ -41,6 +41,10 @@ python3 -m http.server 8080
 | [`/www/drawbridge/`](www/drawbridge/index.html) | Cross PAI between Base Sepolia and Hedera testnet with your own wallet |
 | [`/www/pai.html`](www/pai.html) | Deposit USDC for PAI, redeem it, or redeem it as ETH through Uniswap |
 | [`/www/register.html`](www/register.html) | Register your own agent in the ERC-8004 registry on Hedera testnet |
+| [`/www/index.html`](www/index.html) | The entry page: choose Hedera, Ethereum, Unichain or Base; the wallet connects to that chain and the page for that part opens |
+| [`/www/hedera.html`](www/hedera.html) | For the Hedera judges: the agent's account, ledger, token and iNFT, read live from the mirror node and Hashio |
+| [`/www/ens.html`](www/ens.html) | For the ENS judges: any name's address and records read live from ENSv2 on Sepolia in the browser |
+| [`/www/uniswap.html`](www/uniswap.html) | For the Uniswap judges: the v4 fee hook live on Unichain Sepolia; ask what fee an address pays, mint a pass, swap |
 | [`/www/mint.html`](www/mint.html) | Mint an iNFT: choose from every EVM chain (the list the ALLCHAIN board uses, read live), add the chain to your wallet in one click, and mint where the contracts are live (Hedera testnet today). The chain connector is [`www/ap-chains.js`](www/ap-chains.js) |
 | [`/www/names.html`](www/names.html) | Buy `yourname.agenticplace.eth`, paid over x402 (needs the agent running; see [the name desk](ens/NAME_DESK.md)) |
 | [`/markets/`](markets/index.html) | The agent's products and its books, read live from the ledger |

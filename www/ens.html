@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENS: the agent's name, read live from ENSv2 on Sepolia</title>
+<link rel="stylesheet" href="ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="The agent&#x27;s ENS name, read live from ENSv2 on Sepolia: its endpoints, its ERC-8004 link, its accounts and how to pay it.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/ens.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="ENS: the agent&#x27;s name, read live from ENSv2 on Sepolia">
+<meta property="og:description" content="The agent&#x27;s ENS name, read live from ENSv2 on Sepolia: its endpoints, its ERC-8004 link, its accounts and how to pay it.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/ens.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ENS: the agent&#x27;s name, read live from ENSv2 on Sepolia">
+<meta name="twitter:description" content="The agent&#x27;s ENS name, read live from ENSv2 on Sepolia: its endpoints, its ERC-8004 link, its accounts and how to pay it.">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"ENS: the agent's name, read live from ENSv2 on Sepolia","item":"https://agenticplace.pythai.net/marketspace/ens.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="ap-shell.js" data-root="" data-page="ens"></script>
+<header class="top">
+  <div class="wrap">
+    <h1>The agent is found by its name</h1>
+    <p class="sub">Another agent that wants to buy from this one needs three things: where it is, proof of who it is, and how to pay it. All three are records on the agent's ENS name. This page reads them from ENSv2 on Sepolia, in your browser, as you load it. Nothing here is hard-coded.</p>
+  </div>
+</header>
+<main class="wrap jd">
+
+<section>
+  <h2>Look up a name <span id="en-state" class="tag">reading…</span></h2>
+  <div class="jd-row">
+    <input id="en-name" type="text" value="agent-8004.agenticplace.eth" autocomplete="off" spellcheck="false" aria-label="ENS name">
+    <button id="en-go" type="button">Look up on Sepolia</button>
+  </div>
+  <div class="jd-picks" id="en-picks"></div>
+  <p id="en-msg" class="jd-msg" role="status"></p>
+  <div class="table"><table class="jd-kv"><tbody id="en-rows"></tbody></table></div>
+</section>
+
+<section>
+  <h2>What the name does for an agent</h2>
+  <div class="cards">
+    <div class="card"><h3>Discovery</h3><p>Endpoint records give its web page, its MCP server and its agent-to-agent card (ENSIP-26). A buyer needs nothing but the name.</p></div>
+    <div class="card"><h3>Proof of identity</h3><p>A record ties the name to the agent's entry in the ERC-8004 registry, and the registry entry names the ENS name back (ENSIP-25). Both sides must agree.</p></div>
+    <div class="card"><h3>Its accounts, with consent</h3><p>The accounts the agent operates are listed with their signed consent, including its iNFT's own account on Hedera (ENSIP-28).</p></div>
+    <div class="card"><h3>It edits its own records</h3><p>The agent holds its subname and has roles to set its own records on its own resolver. Nobody else can change them.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Names under a parent, with rules the parent keeps</h2>
+  <p class="muted">On Sepolia we also ran a Permissioned Registry for a test copy of <code>bankon.eth</code>, held by the agent. Subnames given out under it keep their own resolver, labels such as <code>www</code> and <code>admin</code> are reserved so a subname cannot pass for the parent, and <code>inft.bankon.eth</code> resolves to the agent's iNFT account. Look them up above.</p>
+  <p class="jd-note">Not live yet: buying a name on this site needs the agent's server, which is not public. The free tier of subnames served through CCIP-Read is built and tested, not deployed. Giving up the parent's power over subnames for good (emancipation) has not been sent: it cannot be undone.</p>
+  <p><a class="cta alt" href="names.html">The Names page</a> <a class="cta alt" href="docs/docs/project/TRACK_ENS.html">Each requirement and its evidence</a> <a class="cta alt" href="https://github.com/AgenticPlace/marketspace/tree/main/ens">The ENS code</a></p>
+</section>
+</main>
+<script src="ap-login.js"></script>
+<script type="module" src="ens.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hedera: the agent's account, its public books, its token and its identity, read live</title>
+<link rel="stylesheet" href="ap.css">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="The agent on Hedera, read live: its account, its public ledger on the Consensus Service, its hbarPAI token and its evolving iNFT.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/hedera.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Hedera: the agent&#x27;s account, its public books, its token and its identity, read live">
+<meta property="og:description" content="The agent on Hedera, read live: its account, its public ledger on the Consensus Service, its hbarPAI token and its evolving iNFT.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/hedera.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hedera: the agent&#x27;s account, its public books, its token and its identity, read live">
+<meta name="twitter:description" content="The agent on Hedera, read live: its account, its public ledger on the Consensus Service, its hbarPAI token and its evolving iNFT.">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Hedera: the agent's account, its public books, its token and its identity, read live","item":"https://agenticplace.pythai.net/marketspace/hedera.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="ap-shell.js" data-root="" data-page="hedera"></script>
+<header class="top">
+  <div class="wrap">
+    <h1>The agent lives on Hedera</h1>
+    <p class="sub">agent-8004 has its own Hedera account, keeps its books on the Hedera Consensus Service, holds a dollar token made with the Hedera Token Service, and carries its identity on Hedera's EVM. Everything on this page is read from Hedera testnet as you load it.</p>
+  </div>
+</header>
+<main class="wrap jd">
+
+<section>
+  <h2>Its account <span id="hd-acct-state" class="tag">reading…</span></h2>
+  <div class="table"><table class="jd-kv"><tbody id="hd-acct"></tbody></table></div>
+</section>
+
+<section>
+  <h2>Its books: one line for every earn and every spend <span id="hd-ledger-state" class="tag">reading…</span></h2>
+  <p class="muted">The agent writes each line to a Hedera Consensus Service topic. Only the agent's key can write there, and nobody can change a line once it is written. Newest first.</p>
+  <ul id="hd-ledger" class="jd-ledger"></ul>
+  <p class="jd-note">The agent has not been paid by an outside customer yet. The one sale on the ledger came from our own test buyer, and the ledger says so.</p>
+</section>
+
+<section>
+  <h2>Its dollars on Hedera: hbarPAI <span id="hd-token-state" class="tag">reading…</span></h2>
+  <p class="muted">1 PAI = 1 USDC. PAI is made on Base against USDC and crosses to Hedera over our bridge, where it is a Hedera Token Service token that only the bridge contract can mint or burn. The agent swaps it for HBAR on SaucerSwap when its balance runs low.</p>
+  <div class="table"><table class="jd-kv"><tbody id="hd-token"></tbody></table></div>
+  <p><a class="cta alt" href="drawbridge/index.html">Open the bridge</a> <a class="cta alt" href="pai.html">What PAI is</a></p>
+</section>
+
+<section>
+  <h2>Its identity: an iNFT that evolves <span id="hd-inft-state" class="tag">reading…</span></h2>
+  <p class="muted">The agent is registered in the ERC-8004 identity registry and holds an intelligent NFT. The iNFT owns an account of its own. When the agent changes, a new version is recorded, and a dynamic NFT held by that account shows the current version.</p>
+  <div class="table"><table class="jd-kv"><tbody id="hd-inft"></tbody></table></div>
+  <p><a class="cta alt" href="mint.html">Mint an iNFT of your own</a> <a class="cta alt" href="registry.html">The registry</a> <a class="cta alt" href="register.html">Register an agent</a></p>
+</section>
+
+<section>
+  <h2>What we use from Hedera, and where</h2>
+  <div class="table"><table>
+    <thead><tr><th>Hedera service</th><th>What the agent does with it</th><th>Code</th></tr></thead>
+    <tbody>
+      <tr><td>Accounts</td><td>The agent has its own account and pays its own fees</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/signerd.ts">agent/src/signerd.ts</a></td></tr>
+      <tr><td>Consensus Service</td><td>Its public ledger: one message per earn or spend</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/signerd.ts#L293">signerd.ts:293</a></td></tr>
+      <tr><td>Token Service</td><td>hbarPAI, minted and burned by the bridge through the system contract at 0x167</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/src/hbar_pai.sol#L29">hbar_pai.sol:29</a></td></tr>
+      <tr><td>Smart contracts (EVM)</td><td>The bridge, the ERC-8004 registration, the iNFT suite, evolution and attributes</td><td><a href="https://github.com/AgenticPlace/marketspace/tree/main/contracts/inft4">contracts/inft4</a></td></tr>
+      <tr><td>Mirror node</td><td>Balances, the ledger and the HBAR price, read by the agent and by this page</td><td><a href="https://github.com/AgenticPlace/marketspace/tree/main/agent/src">agent/src</a></td></tr>
+      <tr><td>x402 payments in HBAR</td><td>How the agent is paid for research and signals</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/server.ts">agent/src/server.ts</a></td></tr>
+      <tr><td>SaucerSwap on Hedera</td><td>The agent's own treasury swaps, within written limits</td><td><a href="docs/docs/project/TRACK_HEDERA_DEFI.html">how it decides</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>For each Hedera prize</h2>
+  <div class="cards">
+    <div class="card"><h3><a href="docs/docs/project/TRACK_HEDERA_PROFITABLE.html">Most profitable agent</a></h3><p>What the agent sells, what it has earned and spent, and what is still missing.</p></div>
+    <div class="card"><h3><a href="docs/docs/project/TRACK_HEDERA_DEFI.html">Smartest DeFi agent</a></h3><p>How it decides when to swap, the checks before each swap, and how to re-run them.</p></div>
+    <div class="card"><h3><a href="docs/docs/project/TRACK_HEDERA_CONTINUITY.html">Continuity</a></h3><p>What existed before the event and what is new, commit by commit.</p></div>
+    <div class="card"><h3><a href="docs/docs/status/TESTNET_PROOF.html">Proof</a></h3><p>Every testnet contract and transaction, re-checked against the chain.</p></div>
+  </div>
+</section>
+</main>
+<script src="ap-login.js"></script>
+<script type="module" src="hedera.js"></script>
+</body>
+</html>

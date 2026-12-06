@@ -1641,6 +1641,87 @@
         "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
       },
       "evidence": "test/logs/2026-12-06/hedera-attributes-testnet.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0x26c631b810e2a80e6493394aa2338be4dcc8797e1ea0f774bb112beffd136139",
+      "what": "v4 hook live: deploy HolderSwapRouter. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hook-unichain-sepolia-live.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0xade877c6716b18f04c49f19f0858232a08c21c707a80a73f0afaeae5e1e1eb99",
+      "what": "v4 hook live: deploy AgentHolderFeeHook through the CREATE2 proxy. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hook-unichain-sepolia-live.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0x59aca2493d3a1fad3503045c103cc4cae4e3278f169d61e7c5418803fd413764",
+      "what": "v4 hook live: create the pool on Uniswap's PoolManager. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hook-unichain-sepolia-live.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0x3c5f0dd5172cb25f4772c567e614e9e9ae7eb74628399a85e244ea8b474529be",
+      "what": "v4 hook live: add liquidity. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hook-unichain-sepolia-live.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0x79e8a0519a073fe197818aca7828d1cdb3dd2d527f1fd09c18a94d96bbe30118",
+      "what": "v4 hook live: swap as agent-8004 without a pass: fee 0.1618%. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hook-unichain-sepolia-live.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0xcec3f603d237d91ec65b60a162d77d09f3cfe02a536338173235ba969ccb0331",
+      "what": "v4 hook live: swap as agent-8004 holding a pass: fee 0.0618%. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hook-unichain-sepolia-live.log"
+    },
+    {
+      "network": "unichain-sepolia",
+      "id": "0x97a1f33e2b15c2a22a568919181af19e4509d7dbfcabbc1969aada236edce3e7",
+      "what": "v4 hook live: agent-8004 mints an agent pass. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-06/hook-unichain-sepolia-live.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xb32477d6206308db429f504b57b70419f0abb0477979805cb9bd8c5146f8ac4c",
+      "what": "agent-8004.agenticplace.eth: agent-endpoint[web] now names the live site /marketspace/. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/sepolia-web-endpoint.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x0960a1d2fb7db6d21fb9598db3b4d51215841456e67b8f7634b9af8a6f1c90b1",
+      "what": "agent8004.bankon.eth: agent-endpoint[web] now names the live site /marketspace/. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/sepolia-web-endpoint.log"
     }
   ],
   "contracts": [
@@ -2066,6 +2147,30 @@
       "owner": "iNFT #1's account 0x023E…1459",
       "status": "deployed",
       "role": "A small Ownable contract deployed and owned by iNFT #1's account: the owned-contract attribute's example. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "unichain-sepolia",
+      "address": "0xA39c827a67724E1995a05dBdc1C3957993795a1C",
+      "name": "AgentPass, Unichain Sepolia",
+      "owner": "none: no owner, nothing can be changed",
+      "status": "deployed",
+      "role": "Testnet stand-in for iNFT_7857 as the hook's holder token; anyone may mint one. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "unichain-sepolia",
+      "address": "0x3baB97Cf0FdF447cD952e14F57B502F189edC221",
+      "name": "HolderSwapRouter, Unichain Sepolia",
+      "owner": "none: no owner, nothing can be changed",
+      "status": "deployed",
+      "role": "Swap router that reports the real swapper to the hook. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "unichain-sepolia",
+      "address": "0x233A6D2917b136143eFfC3124A0417fC1c805080",
+      "name": "AgentHolderFeeHook, Unichain Sepolia",
+      "owner": "none: no owner, nothing can be changed",
+      "status": "deployed",
+      "role": "Uniswap v4 dynamic-fee hook: 0.1618% for everyone, 0.0618% for agents and holders. Deployed by agent-8004 2026-12-06. Not audited."
     }
   ]
 }

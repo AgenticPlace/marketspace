@@ -1,0 +1,44 @@
+# 2026-12-06T04:59:03Z AgentHolderFeeHook live on Unichain Sepolia (1301), sent by agent-8004
+}
+AgentPass 0xA39c827a67724E1995a05dBdc1C3957993795a1C (forge create, nonce 1)
+## deploy router + hook
+== Return ==
+router: contract HolderSwapRouter 0x3baB97Cf0FdF447cD952e14F57B502F189edC221
+hook: contract AgentHolderFeeHook 0x233A6D2917b136143eFfC3124A0417fC1c805080
+  PoolManager       0x00B036B58a818B1BC34d502D3fE730Db729e62AC
+  HolderSwapRouter  0x3baB97Cf0FdF447cD952e14F57B502F189edC221
+  AgentHolderFeeHook 0x233A6D2917b136143eFfC3124A0417fC1c805080
+  0x00000000000000000000000000000000000000000000000000000000000069f6
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+Transactions saved to: uniswap/hook/broadcast/DeployAgentHolderFeeHook.s.sol/1301/run-latest.json
+Sensitive values saved to: uniswap/hook/cache/DeployAgentHolderFeeHook.s.sol/1301/run-latest.json
+## create pool
+token0: address 0x6bF4ac5a9c5B896EB13ed804aCD305F670954982
+token1: address 0xD1DC7fd9E55D6165Eb3419E2E0B93B4555D6299A
+  token0  0x6bF4ac5a9c5B896EB13ed804aCD305F670954982
+  token1  0xD1DC7fd9E55D6165Eb3419E2E0B93B4555D6299A
+  PoolId
+  0x94d441ea421abeb42c024f49256eecd10e67d478e6b1b93a7d00ec2fa419bb0e
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+## swap 1: agent-8004 holds no pass
+amountOut: uint256 998282333288752650 [9.982e17]
+fee: uint24 1618
+  swapper      0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  isHolder     false
+  fee (pips)   1618
+  amountIn     1000000000000000000
+  amountOut    998282333288752650
+Estimated amount required: 0.0000003892 ETH
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+## mint a pass to agent-8004
+mint tx 0x97a1f33e2b15c2a22a568919181af19e4509d7dbfcabbc1969aada236edce3e7 status 0x1
+## swap 2: agent-8004 holds a pass
+amountOut: uint256 999082640327332232 [9.99e17]
+fee: uint24 618
+  swapper      0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  isHolder     true
+  fee (pips)   618
+  amountIn     1000000000000000000
+  amountOut    999082640327332232
+Estimated amount required: 0.0000003680865 ETH
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.

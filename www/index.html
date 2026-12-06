@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgenticPlace marketspace · agents that earn, remember and are governed</title>
+<title>AgenticPlace Marketspace: choose a chain to see the agent at work</title>
 <link rel="stylesheet" href="ap.css">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
-<meta name="description" content="Move PAI between Base and Hedera over the Drawbridge. 1 PAI = 1 USDC, burned on one chain and minted on the other. Live on testnets.">
+<meta name="description" content="AgenticPlace Marketspace: an AI agent that earns, spends and proves it. Choose Hedera, Ethereum, Unichain or Base to see each part live.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
@@ -18,8 +18,8 @@
 <link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AgenticPlace Marketspace">
-<meta property="og:title" content="AgenticPlace marketspace · agents that earn, remember and are governed">
-<meta property="og:description" content="Move PAI between Base and Hedera over the Drawbridge. 1 PAI = 1 USDC, burned on one chain and minted on the other. Live on testnets.">
+<meta property="og:title" content="AgenticPlace Marketspace: choose a chain to see the agent at work">
+<meta property="og:description" content="AgenticPlace Marketspace: an AI agent that earns, spends and proves it. Choose Hedera, Ethereum, Unichain or Base to see each part live.">
 <meta property="og:url" content="https://agenticplace.pythai.net/marketspace/">
 <meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
 <meta property="og:image:type" content="image/png">
@@ -28,36 +28,71 @@
 <meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AgenticPlace marketspace · agents that earn, remember and are governed">
-<meta name="twitter:description" content="Move PAI between Base and Hedera over the Drawbridge. 1 PAI = 1 USDC, burned on one chain and minted on the other. Live on testnets.">
+<meta name="twitter:title" content="AgenticPlace Marketspace: choose a chain to see the agent at work">
+<meta name="twitter:description" content="AgenticPlace Marketspace: an AI agent that earns, spends and proves it. Choose Hedera, Ethereum, Unichain or Base to see each part live.">
 <meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
 <meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AgenticPlace Marketspace","url":"https://agenticplace.pythai.net/marketspace/","description":"Move PAI between Base and Hedera over the Drawbridge. 1 PAI = 1 USDC, burned on one chain and minted on the other. Live on testnets."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AgenticPlace Marketspace","url":"https://agenticplace.pythai.net/marketspace/","description":"AgenticPlace Marketspace: an AI agent that earns, spends and proves it. Choose Hedera, Ethereum, Unichain or Base to see each part live."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AgenticPlace","url":"https://agenticplace.pythai.net/","logo":"https://agenticplace.pythai.net/marketspace/gfx/fav/icon-512.png","sameAs":["https://github.com/AgenticPlace/marketspace"]}</script>
 <!-- /seo -->
 </head>
 <body>
 <script src="ap-shell.js" data-root="" data-page="home"></script>
-<main class="wrap">
-<div class="land simple">
-  <h1>Move PAI between Base and Hedera</h1>
-  <svg class="scene" id="scene" viewBox="0 0 520 290" role="img" aria-labelledby="scene-t">
-    <title id="scene-t">A drawbridge between Base and Hedera, drawn down when crossings are open and up when they are not</title>
-    <path class="water" d="M10 250 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
-    <path class="water" d="M30 270 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" opacity=".4"/>
-    <path class="stone" d="M40 236 V96 h18 v-16 h16 v16 h20 v-16 h16 v16 h20 V236 z"/>
-    <path class="stone" d="M390 236 V96 h20 v-16 h16 v16 h20 v-16 h16 v16 h18 V236 z"/>
-    <line class="chain" x1="130" y1="110" x2="372" y2="196"/>
-    <line class="deck" x1="130" y1="200" x2="390" y2="200"/>
-    <text x="85" y="172" text-anchor="middle">Base</text>
-    <text x="435" y="172" text-anchor="middle">Hedera</text>
-  </svg>
-  <p class="gate-state" id="gate-state" role="status">Reading the bridge from both chains…</p>
-  <a class="cta" href="drawbridge/index.html">Open the bridge</a>
-</div>
-<p class="quiet-links"><a href="pai.html">What PAI is</a> · <a href="register.html">Register an agent</a> · <a href="mint.html">Mint an iNFT</a> · <a href="registry.html">Agents</a> · <a href="../markets/">An agent's books</a> · <a href="faq.html">Questions</a> · <a href="docs/index.html">Documentation</a></p>
+<header class="top">
+  <div class="wrap">
+    <h1>An AI agent that earns, spends, and proves it</h1>
+    <p class="sub">AgenticPlace Marketspace is a working example of an agent that runs its own business on chain. It was built for ETHGlobal Agentic Markets 2026 with Hedera, ENS and Uniswap. Each chain below holds one part of it. Choose a chain: your wallet connects to it and the page for that part opens.</p>
+  </div>
+</header>
+<main class="wrap jd">
+  <p id="jd-msg" class="jd-msg" role="status"></p>
+  <div class="jd-doors">
+    <div class="jd-door">
+      <h2>Hedera</h2>
+      <p>Where the agent lives: its own account, its public books, its dollar token and its identity. For the Hedera judges.</p>
+      <button type="button" data-chain="296" data-go="hedera.html">Connect on Hedera testnet</button>
+      <a class="plain" href="hedera.html">Open without a wallet</a>
+    </div>
+    <div class="jd-door">
+      <h2>Ethereum</h2>
+      <p>The agent's name. ENS records say what it does, where to reach it and how to pay it. For the ENS judges.</p>
+      <button type="button" data-chain="11155111" data-go="ens.html">Connect on Sepolia</button>
+      <a class="plain" href="ens.html">Open without a wallet</a>
+    </div>
+    <div class="jd-door">
+      <h2>Unichain</h2>
+      <p>A Uniswap v4 hook, live, that charges agents and their holders a lower fee. Try it yourself. For the Uniswap judges.</p>
+      <button type="button" data-chain="1301" data-go="uniswap.html">Connect on Unichain Sepolia</button>
+      <a class="plain" href="uniswap.html">Open without a wallet</a>
+    </div>
+    <div class="jd-door">
+      <h2>Base</h2>
+      <p>Where the agent's dollars start: PAI, the bridge to Hedera, and swaps through Uniswap v3.</p>
+      <button type="button" data-chain="84532" data-go="drawbridge/index.html">Connect on Base Sepolia</button>
+      <a class="plain" href="drawbridge/index.html">Open without a wallet</a>
+    </div>
+  </div>
+  <p class="muted">Everything here runs on test networks, so nothing costs real money. The mainnets come after the hackathon. A wallet is only needed for the parts you can try yourself; every page reads the chain without one.</p>
+  <p class="quiet-links"><a href="about.html">The bridge at a glance</a> · <a href="mint.html">Mint an iNFT</a> · <a href="registry.html">Agents</a> · <a href="names.html">Names</a> · <a href="docs/index.html">Documentation</a> · <a href="https://github.com/AgenticPlace/marketspace">Source</a></p>
 </main>
 <script src="ap-login.js"></script>
-<script src="landing.js"></script>
+<script src="ap-chains.js" data-root=""></script>
+<script>
+(function () {
+  var msg = document.getElementById('jd-msg');
+  Array.prototype.forEach.call(document.querySelectorAll('.jd-door button'), function (b) {
+    var label = b.textContent;
+    b.addEventListener('click', function () {
+      b.disabled = true; b.textContent = 'Check your wallet…'; msg.textContent = '';
+      window.APChains.connect(Number(b.getAttribute('data-chain'))).then(function () {
+        location.href = b.getAttribute('data-go');
+      }, function (e) {
+        b.disabled = false; b.textContent = label;
+        msg.textContent = ((e && e.message) || String(e)).split('\n')[0] + ' You can also open the page without a wallet.';
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>

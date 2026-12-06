@@ -2,14 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://agenticplace.pythai.net/marketspace/</loc><lastmod>2026-12-05</lastmod><priority>1.0</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/drawbridge/</loc><lastmod>2026-12-04</lastmod><priority>1.0</priority></url>
+<url><loc>https://agenticplace.pythai.net/marketspace/about.html</loc><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/diagnostics/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/drawbridge/faq.html</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+<url><loc>https://agenticplace.pythai.net/marketspace/ens.html</loc><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/faq.html</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+<url><loc>https://agenticplace.pythai.net/marketspace/hedera.html</loc><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/mint.html</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/pai.html</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/register.html</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/registry.html</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+<url><loc>https://agenticplace.pythai.net/marketspace/uniswap.html</loc><priority>0.8</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/AI_ATTRIBUTION.html</loc><lastmod>2026-12-05</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/FEEDBACK.html</loc><lastmod>2026-12-05</lastmod><priority>0.5</priority></url>
 <url><loc>https://agenticplace.pythai.net/marketspace/docs/PREEXISTING.html</loc><lastmod>2026-12-05</lastmod><priority>0.5</priority></url>

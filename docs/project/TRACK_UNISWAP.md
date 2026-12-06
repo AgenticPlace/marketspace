@@ -1,5 +1,7 @@
 # Uniswap Foundation track: Build with Uniswap
 
+> **Update 2026-12-06: the hook is live on Unichain Sepolia (chain 1301)**, deployed by agent-8004 against Uniswap's own PoolManager `0x00B036B58a818B1BC34d502D3fE730Db729e62AC`. Hook [`0x233A6D2917b136143eFfC3124A0417fC1c805080`](https://unichain-sepolia.blockscout.com/address/0x233A6D2917b136143eFfC3124A0417fC1c805080), router [`0x3baB97Cf0FdF447cD952e14F57B502F189edC221`](https://unichain-sepolia.blockscout.com/address/0x3baB97Cf0FdF447cD952e14F57B502F189edC221), pool id `0x94d441ea421abeb42c024f49256eecd10e67d478e6b1b93a7d00ec2fa419bb0e`. Two real swaps by the same wallet show the rule: [0.1618% without an agent pass](https://unichain-sepolia.blockscout.com/tx/0x79e8a0519a073fe197818aca7828d1cdb3dd2d527f1fd09c18a94d96bbe30118) and [0.0618% with one](https://unichain-sepolia.blockscout.com/tx/0xcec3f603d237d91ec65b60a162d77d09f3cfe02a536338173235ba969ccb0331). The holder token there is `AgentPass` [`0xA39c827a67724E1995a05dBdc1C3957993795a1C`](https://unichain-sepolia.blockscout.com/address/0xA39c827a67724E1995a05dBdc1C3957993795a1C), a testnet stand-in for iNFT_7857 (which is on Hedera testnet only) that anyone may mint once; the pool's two tokens are test tokens anyone can mint. Not audited. Record: [`uniswap/hook/deployments/1301.json`](../../uniswap/hook/deployments/1301.json); log `test/logs/2026-12-06/hook-unichain-sepolia-live.log`; try it at <https://agenticplace.pythai.net/marketspace/uniswap.html>. Statements below that say "not deployed" describe the state before this.
+
 A page for the judges of this track. It lists what the prize asks for, what this repository has for each item, where to look, and how to check it without a key. Written 2026-12-05 (UTC). Every on-chain statement below was read from Base Sepolia by a read-only call on that day, and the command to repeat it is given. Nothing on this page is claimed as deployed unless it was read on chain.
 
 ## In one paragraph
@@ -12,7 +14,7 @@ The prize text is recorded in [`PRIZES.md`](PRIZES.md) (section "Uniswap Foundat
 
 | Requirement | State | Evidence |
 |---|---|---|
-| Build on or integrate any part of the Uniswap stack (the list names the v2/v3/v4 AMM and new v4 hooks) | Met for v3, live. Partly met for v4: built, tested and dry-run, not deployed | v3: [`bridge/drawbridge/src/swap_pai.sol`](../../bridge/drawbridge/src/swap_pai.sol), live at `0x88695F29e3A56F38411C27b1a9b03eC9C6854797` on Base Sepolia. v4: [`uniswap/hook/src/AgentHolderFeeHook.sol`](../../uniswap/hook/src/AgentHolderFeeHook.sol) |
+| Build on or integrate any part of the Uniswap stack (the list names the v2/v3/v4 AMM and new v4 hooks) | Met for v3, live. Met for v4 on a testnet since 2026-12-06: live on Unichain Sepolia with a stand-in holder token | v3: [`bridge/drawbridge/src/swap_pai.sol`](../../bridge/drawbridge/src/swap_pai.sol), live at `0x88695F29e3A56F38411C27b1a9b03eC9C6854797` on Base Sepolia. v4: [`uniswap/hook/src/AgentHolderFeeHook.sol`](../../uniswap/hook/src/AgentHolderFeeHook.sol) |
 | A public GitHub repository with open-source code | Met | https://github.com/AgenticPlace/marketspace. The hook and its router are MIT; `swapPAI` is Apache-2.0 (the SPDX line of each file) |
 | A `FEEDBACK.md` file in the repository | Met | [`FEEDBACK.md`](../../FEEDBACK.md) at the repository root: what we used, eight things that worked, twelve points of friction with file and line, docs gaps, eight suggestions, time lost, and a section for agent builders |
 | A completed Uniswap Developer Feedback Form that links to that `FEEDBACK.md` | Not met: only the operator can submit it | The factual answers are prepared in `FEEDBACK.md`, section "Answers prepared for the feedback form". See "What the operator still has to do" below |
@@ -64,7 +66,7 @@ Both were sent by agent-8004 (`0x80040C8C06B886654bCc48fFf648514b7A2dC9F0`) on 2
 
 Deployment transaction: [`0xb133a754…bf34e0`](https://base-sepolia.blockscout.com/tx/0xb133a754e082561030b0ed290effbdba96f85597f9fbadee6731db12b3bf34e0). The user-facing description is on the site page `www/pai.html` (section on leaving in another coin), and the form that calls it is on the bridge page.
 
-## Integration 2: AgentHolderFeeHook on Uniswap v4 (tested and dry-run, not deployed)
+## Integration 2: AgentHolderFeeHook on Uniswap v4 (live on Unichain Sepolia since 2026-12-06)
 
 A v4 pool's hook sees only the contract that called the PoolManager, which is nearly always a router. An agent in this project keeps its money in an ERC-6551 account, which is a contract that never appears as `tx.origin`. The hook therefore does three things:
 
@@ -121,7 +123,7 @@ Limits of the dry run, stated plainly: the holder token in it is a stand-in (`sc
 
 ## What is not done
 
-- **The hook is not deployed on any chain**, so there is no real holder swap and no real non-holder swap to show. Two decisions are the operator's: which chain, and which holder token on that chain.
+- The hook is live on one testnet (Unichain Sepolia) with a stand-in holder token and test tokens; it is not on a chain where iNFT_7857 itself is deployed, and it is not audited. (Before 2026-12-06 it was not deployed anywhere.) Two decisions are the operator's: which chain, and which holder token on that chain.
 - **The feedback form has not been submitted.**
 - **The agent's own treasury does not swap on Uniswap.** Its money is on Hedera, so it swaps hbarPAI for HBAR on SaucerSwap V2 there. The v4 pool with this hook is a market for agents and holders on the hook's chain.
 - **Not tested:** the hook with Universal Router or PositionManager as a trusted router, and exact-output swaps (the router has none).

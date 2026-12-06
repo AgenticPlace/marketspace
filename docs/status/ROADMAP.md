@@ -36,7 +36,7 @@ Updated 2026-12-05 13:30 UTC. Every on-chain claim is re-checked live in [TESTNE
 | hbarPAI | ✅ live: HTS token 0.0.11740529 | testnet.json | nothing |
 | SaucerSwap pool + treasury rule | ✅ pool 0.0.11740619; the floor rule has swapped twice | ledger lines 2 and 3; [TRACK_HEDERA_DEFI.md](../project/TRACK_HEDERA_DEFI.md) | the pool is ours and tiny: a demonstration, not a market |
 | ENS (ENSv2 Sepolia) | ✅ agent-8004.agenticplace.eth live with 11 records. Built and rehearsed on forks, not sent: a second agent (spawn and prune), minting as a service, the bankon.eth move to ENSv2 | `ens/PLAN.md` section 8; `ens/test/` 28 offline, forks 34 and 26 | 🔒 the spawn and prune demo on Sepolia; decide bankon.eth (see below) |
-| Uniswap v4 hook | 🟡 tested and fork-rehearsed, not deployed; 66 tests pass on `main` (hook 24, lookups 28, router 14) | [TRACK_UNISWAP.md](../project/TRACK_UNISWAP.md) | decide the hook chain (3.2); 🔒 deploy |
+| Uniswap v4 hook | 🟢 live on Unichain Sepolia since 2026-12-06 (stand-in holder token; two real swaps at 0.1618% and 0.0618%); 66 tests pass on `main` (hook 24, lookups 28, router 14) | [TRACK_UNISWAP.md](../project/TRACK_UNISWAP.md) | decide the hook chain (3.2); 🔒 deploy |
 | swapPAI (Uniswap v3 route) | ✅ live on Base Sepolia `0x8869…4797` | testnet.json | nothing |
 | Governed account (Bloxchain) | 🟡 scripts updated for the redeployed bridge; the handoff must be repeated for it | `bloxchain/README.md` | 🔒 bankon.eth's steps |
 | `/markets/` and `www/` | 🟡 current in the repo, not uploaded | `markets/README.md` upload checklist | 🔒 upload (3.4) |
