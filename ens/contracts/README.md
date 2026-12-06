@@ -1,6 +1,6 @@
 # ens/contracts: NameEscrow, mintPAI and NameDesk
 
-Three contracts make the `yourname.bankon.eth` offer of the agent's [name desk](../NAME_DESK.md). None imports anything, and **none is deployed on any network.**
+Three contracts make the `yourname.bankon.eth` offer of the agent's [name desk](../NAME_DESK.md). None imports anything. **NameEscrow and mintPAI are live on Base Sepolia since 2026-12-06** (`0xb51aee635743Ba1628faAbD833d08D2EfBBA614F` and `0x5F703253C2002A239d4AE4121d287eD886a2A9FA`, [addresses](../deployments/84532.json)); NameDesk is not deployed on any network.
 
 | Contract | Chain it is for | What it does |
 |---|---|---|
@@ -105,7 +105,7 @@ ens/test/rehearse-name-desk.sh                 # anvil fork of mainnet; nothing 
 Gas measured on the fork: deployment 842,101; one registration about 250,000.
 
 ## To put it on sale (each step is the operator's)
-0. Deploy NameEscrow where PAI is, with the PAI address, the approver and the nine prices, and set its address as `escrow.address` on the offer. On Base Sepolia this costs test ETH only; it still needs an OK. Then deploy mintPAI beside it (the escrow, the CreditWell, swapPAI) and set `escrow.mint.address`.
+0. (Done on Base Sepolia, 2026-12-06, with `ens/scripts/deploy-escrow-base-sepolia.sh`.) Deploy NameEscrow where PAI is, with the PAI address, the approver and the nine prices, and set its address as `escrow.address` on the offer. On Base Sepolia this costs test ETH only; it still needs an OK. Then deploy mintPAI beside it (the escrow, the CreditWell, swapPAI) and set `escrow.mint.address`.
 1. Deploy NameDesk on Ethereum with the NameWrapper, the ENS registry, the Public Resolver and `namehash(bankon.eth)`. Needs ETH and an OK.
 2. From the holder of `bankon.eth`: `setApprovalForAll(NameDesk, true)` on the NameWrapper, and `setDesk(<the agent's account>)` on NameDesk. The holder's signatures.
 3. Set `desk` and `enabled: true` on the `bankon.eth` offer in `agent/market.json`.

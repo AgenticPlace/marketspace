@@ -18,6 +18,17 @@ What differs here: the names are on ENSv2 (Sepolia), where a name's own registry
 Offers are `names.offers` in `agent/market.json`. Every route takes `parent=`; without it the first offer on sale is used. An offer that is listed but not on sale answers `404` and takes no payment. The same label under two parents is two different names.
 
 ## bankon.eth: prices, pending, accept or reject
+**Live on Base Sepolia since 2026-12-06** (deployed by agent-8004; not audited):
+
+| Contract | Address | Deploy transaction |
+|---|---|---|
+| NameEscrow | [`0xb51aee635743Ba1628faAbD833d08D2EfBBA614F`](https://base-sepolia.blockscout.com/address/0xb51aee635743Ba1628faAbD833d08D2EfBBA614F) | [`0x0d5ddb62…fedbc`](https://base-sepolia.blockscout.com/tx/0x0d5ddb62e8ce722b800437b60037943b3f32fbce7c603ae30a41710f00afedbc) |
+| mintPAI | [`0x5F703253C2002A239d4AE4121d287eD886a2A9FA`](https://base-sepolia.blockscout.com/address/0x5F703253C2002A239d4AE4121d287eD886a2A9FA) | [`0xec3a7fcb…5a2c`](https://base-sepolia.blockscout.com/tx/0xec3a7fcbf4f47c81f49e77421ccc608641b638084ca2798f83b58dbfdb745a2c) |
+
+The approver and payee are the wallet bankon.eth resolves to (`0x10f7…D169`). Two requests of our own are pending there, 2 PAI held: `marketspacejudge.bankon.eth` (paid 1 PAI) and `judgesrequest.bankon.eth` (paid 1 USDC through mintPAI). Both were sent exactly as the desk lists the transactions ([log](test/logs/2026-12-06/escrow-base-sepolia-requests.log)). Deploy with [`scripts/deploy-escrow-base-sepolia.sh`](scripts/deploy-escrow-base-sepolia.sh); addresses are kept in [`deployments/84532.json`](deployments/84532.json).
+
+**Not done:** an accepted name is not registered on Ethereum. NameDesk is not deployed there, and bankon.eth's holder has not approved it. The desk itself is not hosted publicly, so the page cannot be used from the live site yet.
+
 | Length | Price in PAI, paid once |
 |---|---|
 | 1 to 3 characters | 100 |

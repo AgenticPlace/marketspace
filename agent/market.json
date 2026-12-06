@@ -62,14 +62,14 @@
         "kind": "wrapper",
         "registry": "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e",
         "desk": "",
-        "enabled": false,
-        "note": "Not on sale yet: the NameEscrow contract is not deployed, and on Ethereum the NameDesk contract is not deployed or approved by bankon.eth's holder. Both are rehearsed (ens/test/rehearse-name-escrow.sh, rehearse-name-desk.sh).",
+        "enabled": true,
+        "note": "Requests are open on Base Sepolia: the payment, in test PAI, is held by the NameEscrow contract until bankon.eth's wallet accepts or rejects it. An accepted name is not registered on Ethereum yet: the NameDesk contract is not deployed there and bankon.eth's holder has not approved it. This is a testnet rehearsal of the offer.",
         "minLength": 1,
         "term": "for as long as bankon.eth is registered; no renewal fee",
         "escrow": {
           "chainId": 84532,
           "network": "Base Sepolia",
-          "address": "",
+          "address": "0xb51aee635743Ba1628faAbD833d08D2EfBBA614F",
           "token": "0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE",
           "symbol": "basePAI",
           "decimals": 18,
@@ -112,7 +112,7 @@
             }
           ],
           "mint": {
-            "address": "",
+            "address": "0x5F703253C2002A239d4AE4121d287eD886a2A9FA",
             "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
             "weth": "0x4200000000000000000000000000000000000006",
             "quoter": "0xC5290058841028F1614F3A6F0F5816cAd0df5E27",

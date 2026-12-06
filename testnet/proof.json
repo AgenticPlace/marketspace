@@ -1722,6 +1722,60 @@
         "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
       },
       "evidence": "ens/test/logs/2026-12-06/sepolia-web-endpoint.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x0d5ddb62e8ce722b800437b60037943b3f32fbce7c603ae30a41710f00afedbc",
+      "what": "NameEscrow deployed on Base Sepolia: yourname.bankon.eth requests, paid in PAI, nine prices by length. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/deploy-escrow-base-sepolia.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xec3a7fcbf4f47c81f49e77421ccc608641b638084ca2798f83b58dbfdb745a2c",
+      "what": "mintPAI deployed on Base Sepolia: pays the escrow from USDC, ETH or a token. 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/deploy-escrow-base-sepolia.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x83baac26b42d23dbf484f4fa68bed60a9db443295a73609a8846be835130e8aa",
+      "what": "agent-8004 allows the escrow to take 1 PAI (our own test request). 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/escrow-base-sepolia-requests.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xa2988c80e0a0953458074a69f625be83a10fd2def31f97812cc6aba9441631cd",
+      "what": "Request for marketspacejudge.bankon.eth, paid 1 PAI, pending in the escrow (our own test request). 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/escrow-base-sepolia-requests.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x2b9a39894e9c3060da6e93bb2bfef98cf5f6812d2fce678df22dae4b9865d11b",
+      "what": "agent-8004 allows mintPAI to take 1 USDC (our own test request). 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/escrow-base-sepolia-requests.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x2e33430eec5c6d80ba2d6feba68c08bfbe509682d8c9f62cbacedd2907cdce22",
+      "what": "Request for judgesrequest.bankon.eth, paid 1 USDC through mintPAI, pending in the escrow (our own test request). 2026-12-06",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-06/escrow-base-sepolia-requests.log"
     }
   ],
   "contracts": [
@@ -2171,6 +2225,22 @@
       "owner": "none: no owner, nothing can be changed",
       "status": "deployed",
       "role": "Uniswap v4 dynamic-fee hook: 0.1618% for everyone, 0.0618% for agents and holders. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0xb51aee635743Ba1628faAbD833d08D2EfBBA614F",
+      "name": "NameEscrow, Base Sepolia",
+      "owner": "none; the approver (bankon.eth's wallet 0x10f7…D169) decides requests",
+      "status": "deployed",
+      "role": "Holds the PAI paid for a yourname.bankon.eth request until the approver accepts or rejects it; after 7 days the requester can take it back. Deployed by agent-8004 2026-12-06. Not audited."
+    },
+    {
+      "network": "base-sepolia",
+      "address": "0x5F703253C2002A239d4AE4121d287eD886a2A9FA",
+      "name": "mintPAI, Base Sepolia",
+      "owner": "none: no owner, nothing can be changed",
+      "status": "deployed",
+      "role": "Turns USDC, ETH or a token into PAI and pays the NameEscrow for the buyer. Deployed by agent-8004 2026-12-06. Not audited."
     }
   ]
 }

@@ -1,0 +1,5 @@
+marketspacejudge.bankon.eth (basePAI) allow the escrow to take 1 basePAI: 0x83baac26b42d23dbf484f4fa68bed60a9db443295a73609a8846be835130e8aa
+marketspacejudge.bankon.eth (basePAI) request the name: 0xa2988c80e0a0953458074a69f625be83a10fd2def31f97812cc6aba9441631cd
+judgesrequest.bankon.eth (USDC) allow mintPAI to take 1 USDC: 0x2b9a39894e9c3060da6e93bb2bfef98cf5f6812d2fce678df22dae4b9865d11b
+judgesrequest.bankon.eth (USDC) pay in USDC and request the name: 0x2e33430eec5c6d80ba2d6feba68c08bfbe509682d8c9f62cbacedd2907cdce22
+escrow holds 2000000000000000000 PAI units

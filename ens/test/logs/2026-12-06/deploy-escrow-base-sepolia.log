@@ -1,0 +1,12 @@
+sent   NameEscrow 0xb51aee635743Ba1628faAbD833d08D2EfBBA614F (tx 0x0d5ddb62e8ce722b800437b60037943b3f32fbce7c603ae30a41710f00afedbc)
+sent   mintPAI 0x5F703253C2002A239d4AE4121d287eD886a2A9FA (tx 0xec3a7fcbf4f47c81f49e77421ccc608641b638084ca2798f83b58dbfdb745a2c)
+check  approver 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169  payee 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169  parent "bankon.eth"
+check  3 characters cost 100000000000000000000 PAI units
+check  4 characters cost 50000000000000000000 PAI units
+check  5 characters cost 20000000000000000000 PAI units
+check  6 characters cost 10000000000000000000 PAI units
+check  7 characters cost 5000000000000000000 PAI units
+check  8 characters cost 4000000000000000000 PAI units
+check  9 characters cost 3000000000000000000 PAI units
+check  10 characters cost 2000000000000000000 PAI units
+check  11 characters cost 1000000000000000000 PAI units
