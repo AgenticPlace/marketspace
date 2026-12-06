@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ENS: the agent's name, read live from ENSv2 on Sepolia</title>
-<link rel="stylesheet" href="ap.css?v=2276de780c">
+<link rel="stylesheet" href="ap.css?v=a73ac7ebdc">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="The agent&#x27;s ENS name, read live from ENSv2 on Sepolia: its endpoints, its ERC-8004 link, its accounts and how to pay it.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/ens.html">
@@ -40,20 +40,23 @@
 <header class="top">
   <div class="wrap">
     <h1>The agent is found by its name</h1>
-    <p class="sub">Another agent that wants to buy from this one needs three things: where it is, proof of who it is, and how to pay it. All three are records on the agent's ENS name. This page reads them from ENSv2 on Sepolia, in your browser, as you load it. Nothing here is hard-coded.</p>
+    <p class="sub">Where it is, proof of who it is, and how to pay it: three records on one name. Read from ENS in your browser as you type.</p>
   </div>
 </header>
 <main class="wrap jd">
 
 <section>
   <h2>Look up a name <span id="en-state" class="tag">reading…</span></h2>
-  <div class="jd-row">
-    <input id="en-name" type="text" value="agent-8004.agenticplace.eth" autocomplete="off" spellcheck="false" aria-label="ENS name">
-    <button id="en-go" type="button">Look up on Sepolia</button>
+  <div class="jd-row en-search">
+    <input id="en-name" type="search" value="agent-8004.agenticplace.eth" autocomplete="off" spellcheck="false" aria-label="An ENS name, or a 0x address" placeholder="name.eth, or a 0x address">
+    <select id="en-net" aria-label="The network to read"><option value="sepolia">Sepolia</option><option value="mainnet">Ethereum</option></select>
+    <button id="en-go" type="button">Look up</button>
   </div>
   <div class="jd-picks" id="en-picks"></div>
   <p id="en-msg" class="jd-msg" role="status"></p>
-  <div class="table"><table class="jd-kv"><tbody id="en-rows"></tbody></table></div>
+  <div id="en-card" class="en-card" hidden></div>
+  <details class="en-all"><summary>Every record read, as a table</summary>
+  <div class="table"><table class="jd-kv"><tbody id="en-rows"></tbody></table></div></details>
 </section>
 
 <section>
@@ -69,13 +72,13 @@
 <section>
   <h2>Names under a parent, with rules the parent keeps</h2>
   <p class="muted">On Sepolia we also ran a Permissioned Registry for a test copy of <code>bankon.eth</code>, held by the agent. Subnames given out under it keep their own resolver, labels such as <code>www</code> and <code>admin</code> are reserved so a subname cannot pass for the parent, and <code>inft.bankon.eth</code> resolves to the agent's iNFT account. Look them up above.</p>
-  <p class="jd-note">Not live yet: buying a name on this site needs the agent's server, which is not public. The free tier of subnames served through CCIP-Read is built and tested, not deployed. Giving up the parent's power over subnames for good (emancipation) has not been sent: it cannot be undone.</p>
+  <p class="jd-note">Requests for <code>yourname.bankon.eth</code> are open on the <a href="names.html">Names page</a>: the payment waits in an escrow on Base Sepolia until bankon.eth's wallet accepts or rejects it, and an accepted name is not registered on Ethereum yet. The free tier of subnames served through CCIP-Read is built and tested, not deployed. Giving up the parent's power over subnames for good (emancipation) has not been sent: it cannot be undone.</p>
   <p><a class="cta alt" href="names.html">The Names page</a> <a class="cta alt" href="docs/docs/project/TRACK_ENS.html">Each requirement and its evidence</a> <a class="cta alt" href="https://github.com/AgenticPlace/marketspace/tree/main/ens">The ENS code</a></p>
 </section>
 </main>
 <script src="ap-login.js?v=fb231975f9"></script>
 <script src="ap-chains.js?v=2360a57587" data-root=""></script>
 <script src="ap-tour.js?v=40c73e55dd" data-step="ens"></script>
-<script type="module" src="ens.js?v=3fcfe6a020"></script>
+<script type="module" src="ens.js?v=f1fd493e14"></script>
 </body>
 </html>
