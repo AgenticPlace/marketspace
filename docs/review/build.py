@@ -197,6 +197,15 @@ class Renderer:
             if re.match(r"^---+\s*$", line):
                 flush(); close(); out.append("<hr>"); i += 1
                 continue
+            # an accordion, written as GitHub renders it too: <details> / <summary>text</summary> / </details>, each on its own line
+            acc = re.match(r"^<(details(?: open)?|/details)>\s*$", line)
+            if acc:
+                flush(); close(); out.append("</div></details>" if acc.group(1) == "/details" else f"<{acc.group(1)}>"); i += 1
+                continue
+            summ = re.match(r"^<summary>(.*)</summary>\s*$", line)
+            if summ:
+                flush(); close(); out.append(f"<summary>{self.inline(summ.group(1))}</summary><div>"); i += 1
+                continue
             if line.startswith(">"):
                 flush(); close()
                 j, q = i, []

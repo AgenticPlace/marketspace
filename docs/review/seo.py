@@ -40,6 +40,7 @@ DESCRIPTIONS = {
     "names.html": "Request yourname.bankon.eth from your own wallet, or mint yourname.agenticplace.eth on Sepolia. One field, one button, the price read live.",
     "keys.html": "Bring your own API key: saved encrypted in your browser, never sent to AgenticPlace, and used to ask the Marketspace questions.",
     "names-records.html": "agenticrecords: write your agent's records to its bankon.eth name on Sepolia, send the name to someone else, or put it up for sale.",
+    "overlord-names.html": "Mint a name under overlord on ar.io: check a name, run a dry run, and mint it from the owner's Solana wallet. 61 slots, read live.",
     "names-desk.html": "The name desk: live prices for names, free names, pending bankon.eth requests read from the chain, paid orders, and the calls an agent makes.",
     "names-faq.html": "Names FAQ: minting a subname of agenticplace.eth, requesting one under bankon.eth, what a name costs, and the records an agent keeps on it.",
     "mint-recent.html": "The newest iNFTs on Hedera testnet, read live: who holds each one, when it was minted, and its own account.",

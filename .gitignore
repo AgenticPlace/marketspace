@@ -14,3 +14,6 @@ __pycache__/
 
 # The built site is published live only; it stays out of the repository (operator, 2026-12-07).
 www/
+
+# THOT work imported from private repositories; local only (operator, 2026-12-07).
+thot/
