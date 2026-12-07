@@ -1,0 +1,27 @@
+2026-12-06 23:32 to 23:37 UTC, Hedera testnet. Read from the mirror node at 23:41 UTC.
+Four transactions signed by the operator in a browser wallet (bankon.eth's wallet 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169, Hedera account 0.0.11711689)
+on the pages uploaded to https://agenticplace.pythai.net/marketspace/ the same evening. Not signed by Claude. All ETHEREUMTRANSACTION, SUCCESS.
+
+1. Register an agent (register.html). 23:32:51 UTC
+   Transaction 0.0.7314364-1796599967-447236525 (consensus 1796599971.083321262), fee 1.01710830 HBAR, gas used 598299.
+   EVM hash 0x4d9752f5ee9739ebcdae4661cdfd6adb5444a059fc94b8fc0269bae1c6135e0d
+   Call: register(string) 0xf2c298be on the ERC-8004 IdentityRegistry 0x8004A818BFB912233c491871b3d84c89A494BD9e.
+   Registration file (data: URI, decoded): {"type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1", "name": "professor-codephreak", "description": "Platform Architect Software Engineer", "image": "", "services": "[{\"name\": \"web\", \"endpoint\": \"https://github.com/professor-codephreak\"}, {\"name\": \"ENS\", \"endpoint\": \"bankon.eeth\", \"version\": \"v1\"}, {\"name\": \"agentWallet\",...", "x402Support": true, "active": true, "registrations": [], "supportedTrust": ["reputation"]}
+   Event Transfer(0x0 -> 0x10f7ee226b16bea7f365dc1edef159fc1957d169, agentId 629). ownerOf(629) read back: the same address.
+
+2. Mint an iNFT (mint.html), three wallet steps.
+   a. 23:36:43 UTC. Transaction 0.0.7314364-1796600200-416268041 (consensus 1796600203.568570607), fee 1.27570890 HBAR, gas used 750417,
+      0.06472132 HBAR sent with the call (the amount the page showed: twice the 0.03236066 HBAR mint fee).
+      EVM hash 0x8d4aa45bc95c254d6ef233755b116eb0489ceae3e97c534e9ecd22376806ed22
+      Call 0x19a739b5 on the Agency 0x7Da6A164D9B2ED2Fbc9841947C9e90FF4CFaf4DD.
+      Event Transfer(0x0 -> the Agency, iNFT #2) on iNFT_7857 0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953.
+   b. 23:36:53 UTC. Transaction 0.0.7314364-1796600205-012736830 (consensus 1796600213.108366104), fee 0.19616810 HBAR, gas used 115393.
+      EVM hash 0x56bbf92d2d4c7b16fdb77362f0eba9b41662293db47bec3cc822a6489baecf7a
+      Call 0x2045a63a on the Agency. Event Transfer(the Agency -> 0x10f7ee226b16bea7f365dc1edef159fc1957d169, iNFT #2).
+   c. 23:37:14 UTC. Transaction 0.0.7314364-1796600227-231802913 (consensus 1796600234.739846279), fee 0.16316770 HBAR, gas used 95981.
+      EVM hash 0x48d75229ef407bc9471d1cb1e10aeea6bed52b63c416aa82f6f85e2c6ff57c87
+      Call createAccount 0x8a54c52f on the ERC6551Registry 0xB326b72FCC6C241A80DB92B67DBe361E4858b788
+      (implementation iNFTAccount 0x9f8D1B97AD9A02AaAAE587404a1ef6927c311678, salt 0, chain 296, iNFT_7857, token 2).
+      Account created: 0xf3aaa6b44986622b9a0abd06c511f904246c1b03.
+   Read back: iNFT_7857.ownerOf(2) = 0x10f7ee226b16bea7f365dc1edef159fc1957d169; the account's owner() = the same address;
+   the account's token() = (296, 0xb2fb2f2bfa5b69df50eb267c815506dbf189a953, 2).

@@ -44,7 +44,7 @@ The approver and payee are the wallet bankon.eth resolves to (`0x10f7…D169`). 
 | 11 or more | 1 |
 
 - **Pending:** the payment is held by the escrow, not by the agent or by bankon.eth, until the request is decided.
-- **Decided by hand:** the wallet `bankon.eth` resolves to connects on `www/names.html`, sees each pending request with its owner, payer, amount and whether the name is still free, and accepts or rejects it. The contract enforces who may decide; the page only shows the buttons.
+- **Decided by hand:** the wallet `bankon.eth` resolves to connects on `www/names-desk.html`, sees each pending request with its owner, payer, amount and whether the name is still free, and accepts or rejects it. The contract enforces who may decide; the page only shows the buttons.
 - **Rejected:** the whole payment returns to the address that paid. **Accepted:** the payment goes to bankon.eth's payee.
 - **Not decided in 7 days:** the requester takes the payment back themselves.
 - **Lifetime:** no renewal fee; the name lasts as long as `bankon.eth` is registered.
@@ -93,7 +93,7 @@ Read live on 2026-12-06: `bankon.eth` resolves to `0x10f7…D169` and that addre
 | Rules: label, price tier, owner, order book | `agent/src/names.ts` |
 | HTTP routes and the x402 gate | `agent/src/server.ts` (the name desk section) |
 | Prices and settings | `agent/market.json`: `names`, and the products `name3`, `name4`, `name5` in `prices` and `base.prices` |
-| Page | `www/names.html`, `www/names.js`, `www/names-escrow.js` (pay in PAI, pending requests, accept or reject) |
+| Page | `www/names.html` (ask for a name and pay), `www/names-desk.html` (prices, free names, pending requests with accept or reject, paid orders, the calls for an agent), `www/names.js`, `www/names-escrow.js` |
 | Terminal tool | `agent/src/tools/names.ts` |
 | ENS resolution | `agent/src/ens-resolve.ts` |
 | Contracts for bankon.eth | `ens/contracts/src/name_escrow.sol`, `ens/contracts/src/mint_pai.sol`, `ens/contracts/src/name_desk.sol` |
@@ -159,4 +159,4 @@ Read [HANDOFF_BANKON.md](HANDOFF_BANKON.md) before anything is done on Ethereum.
 - The real `bankon.eth` is **held** by `0x5416…2A99` in the ENSv1 Name Wrapper and **resolves to** `0x10f7…D169`. Only the holder can issue subnames or approve a contract.
 - A paid name registered on mainnet through NameDesk would be a Name Wrapper token with no fuses on the shared resolver. The parent's holder could replace or remove it. The "own registry and resolver" description above is true of the Sepolia copy only.
 - NameEscrow and mintPAI are live on Base Sepolia; NameDesk is deployed nowhere.
-- The registration of `bankon.eth` ends 2027-01-20. Renew it before any name is sold.
+- The registration of `bankon.eth` ends 2030-01-20 (renewed 2026-12-07).

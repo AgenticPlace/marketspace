@@ -1,0 +1,3 @@
+# NameMarket for the test copy of bankon.eth on Sepolia. 2026-12-07 08:02 UTC. Signed by agent-8004's keystore. Rehearsed first on a fork: ens/test/logs/2026-12-07/rehearse-name-market.log (32 passed).
+deploy 0x1 0x4a1e35225c312ac6957cd0e482647f5b54830635f7d449ab917f6cebe26abc82 0xb6414f4bfc1718768d11f0f87445931eb2c0f90f gas 0x8cbfd2
+page test (headless browser, stand-in wallet, local copy of Sepolia): list we at 0.02 ETH, a second address buys it, i sent to agent-8004.agenticplace.eth: all three completed

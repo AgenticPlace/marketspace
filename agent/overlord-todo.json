@@ -1,0 +1,175 @@
+{
+ "source": "docs/status/ROADMAP.md",
+ "items": [
+  {
+   "section": "2.1 Run it",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Host it publicly: A) the VPS under systemd with TLS, or B) a tunnel for the demo (C→OP). <strong>Proof:</strong> a public URL that returns <code>402</code> with <code>payment-required</code>",
+   "yours": true
+  },
+  {
+   "section": "2.1 Run it",
+   "html": "Move the signer socket and the vault to the host; the key never leaves the vault (C→OP)",
+   "yours": true
+  },
+  {
+   "section": "2.3 Revenue from third parties (required: self-payments don't count)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Post it in the ETHGlobal Discord, the partner channels and the agent directory (<strong>OP</strong>)",
+   "yours": true
+  },
+  {
+   "section": "2.3 Revenue from third parties (required: self-payments don't count)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Buy from at least 2 other teams' x402 agents through <code>POST /buy</code>, within the caps (C→OP). <strong>Proof:</strong> spend lines on HCS",
+   "yours": true
+  },
+  {
+   "section": "2.5 Base rail for x402 (buyers pay USDC on Base)",
+   "html": "Base Sepolia ETH and Circle testnet USDC for a self-test from a second account (<strong>OP</strong>)",
+   "yours": true
+  },
+  {
+   "section": "3.2 Uniswap (Build with Uniswap)",
+   "html": "<strong>Decide the hook chain</strong> (OP): <strong>Unichain Sepolia</strong> (Uniswap's own chain) or <strong>Sepolia</strong> (where the ENS names are). Both are funded and rehearsed, so B2 is no longer needed. The hook needs THOT on that chain: deploy THOT there through Create3d, or use a stand-in ERC-20 labelled honestly. <em>Base Sepolia keeps the demo on chains we already use.</em>",
+   "yours": true
+  },
+  {
+   "section": "3.2 Uniswap (Build with Uniswap)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Deploy THOT (or the stand-in) on the hook chain (C→OP)",
+   "yours": true
+  },
+  {
+   "section": "3.2 Uniswap (Build with Uniswap)",
+   "html": "Mine the salt and <span class=\"lock\" title=\"needs your explicit OK\">🔒</span> deploy <code>AgentHolderFeeHook</code> + <code>HolderSwapRouter</code> with <code>script/DeployAgentHolderFeeHook.s.sol</code> (C→OP). <strong>Proof:</strong> the address's low bits = <code>0x1080</code>, verified source",
+   "yours": true
+  },
+  {
+   "section": "3.2 Uniswap (Build with Uniswap)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Initialise a dynamic-fee pool and add liquidity (C→OP)",
+   "yours": true
+  },
+  {
+   "section": "3.2 Uniswap (Build with Uniswap)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Two swaps: a holder (discount) and a non-holder (base fee), with the fee difference shown from the logs (C→OP). <strong>Proof:</strong> 2 tx links in the README",
+   "yours": true
+  },
+  {
+   "section": "3.2 Uniswap (Build with Uniswap)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Submit the form at developers.uniswap.org/hackathon-feedback with the FEEDBACK.md link (<strong>OP</strong>)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Hand the redeployed bridge to its owners: the governed account on Base, bankon.eth on Hedera (OP says go, C sends)",
+   "yours": false
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "Try the Bridge card with a real wallet extension and watch one live crossing reach Completed (C→OP: the send needs the operator's OK)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> A live crossing to a recipient that is not the sender, recorded in the proof (C→OP: needs the operator's OK for the send)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Upload <code>www/</code> to <code>/marketspace/</code> on the live site (C→OP: needs the operator's OK for the upload)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Bloxchain Base step 6: bankon.eth sends <code>transferOwnershipRequest()</code> (data <code>0x538cdba8</code>) to 0x2B18…cBa2 on Base Sepolia (<strong>OP</strong>, bankon.eth signs)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "Approve or cancel governed request txId 9 after 2026-12-05 12:19 UTC (bankon.eth once step 7 is done) (OP)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Bootstrap Create3d on 0G Galileo and deploy the bridge there (C→OP)",
+   "yours": true
+  },
+  {
+   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> 0G ↔ Hedera message-only crossing (a THOT commitment), after the 0G deploy (C→OP)",
+   "yours": true
+  },
+  {
+   "section": "2.7 Agent accounts: Hedera's work recognised (`docs/project/AGENT_ACCOUNTS.md`)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Owner grants the budget: <code>hcli hbar allowance --amount 200 --spender 0.0.11711769 --owner &lt;owner&gt;</code> from the owner's wallet, then <code>policy.allowance.owner</code> (OP)",
+   "yours": true
+  },
+  {
+   "section": "3.4 `/markets/` live (the ENS prize requires a live demo link)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Upload to agenticplace.pythai.net/markets/ via <code>hpanel.py</code> (C→OP). <strong>Proof:</strong> the sha256 of each live file equals the local file",
+   "yours": true
+  },
+  {
+   "section": "3.4 `/markets/` live (the ENS prize requires a live demo link)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> bankon.eth on Ethereum: one test subname by hand, as <code>ens/HANDOFF_BANKON.md</code> step 2. The holder <code>0x5416…2A99</code> signs (<strong>OP</strong>)",
+   "yours": true
+  },
+  {
+   "section": "3.4 `/markets/` live (the ENS prize requires a live demo link)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Deploy NameMint on Ethereum and open it: <code>ens/scripts/deploy-name-mint.sh</code>, then the holder's five calls, then the address into <code>www/name-mint.json</code> (<code>ens/NAME_MINT.md</code>). Not audited (<strong>OP</strong>)",
+   "yours": true
+  },
+  {
+   "section": "3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](../project/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))",
+   "html": "<strong>Decide the third partner: Uniswap or ParticleCS</strong> (OP). Only 3 can be picked; Hedera and ENS are in",
+   "yours": true
+  },
+  {
+   "section": "3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](../project/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))",
+   "html": "Prove the Unichain withdrawal once a dispute game covers it (about 2026-12-04 01:45 UTC); finalize after the 7-day proof maturity (about 2026-12-11, after the deadline) (C→OP, each an on-chain send)",
+   "yours": true
+  },
+  {
+   "section": "3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](../project/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Deploy the marketspace to <code>agenticplace.pythai.net/marketspace/</code>, a subfolder, because the live <code>/register</code> is a different page. Host login333 on the agent's public host (OP: hosting decision; each upload needs an OK)",
+   "yours": false
+  },
+  {
+   "section": "3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](../project/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))",
+   "html": "Operator: a Reown (WalletConnect) project ID for the console, in <code>www/hitl.config.json</code> (<code>walletConnectProjectId</code>). It is public, not a secret; browser wallets work without it (OP)",
+   "yours": true
+  },
+  {
+   "section": "3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](../project/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Real run on Sepolia, each tx on its own OK (C→OP). <strong>Proof:</strong> links for allowed <code>setText</code>, <code>TargetNotWhitelisted</code> revert, <code>SignerNotAuthorized</code> revert, CANCELLED and COMPLETED held transfers",
+   "yours": true
+  },
+  {
+   "section": "3.5 Governed treasury on Bloxchain (ParticleCS, candidate partner; [PRIZES.md](../project/PRIZES.md#particlecs-1750-️-best-governed-agentic-app-with-bloxchain-protocol-1k--500--250))",
+   "html": "FEEDBACK.md gains a Bloxchain section; <span class=\"lock\" title=\"needs your explicit OK\">🔒</span> the <a href=\"https://forms.gle/DKkTisEkeEeh7nay7\" rel=\"noopener\" target=\"_blank\">Builder Feedback Form</a> (<strong>OP</strong>)",
+   "yours": true
+  },
+  {
+   "section": "4.1 Mainnet (bonus only; each tx asked for separately)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Hedera mainnet: agent account, HCS topic, a Create3d deploy of the suite (C→OP)",
+   "yours": true
+  },
+  {
+   "section": "4.1 Mainnet (bonus only; each tx asked for separately)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> bankon.eth subnames and subname minting as a service (operator decision 2026-12-03): the facts read live and the 7 operator steps are in <a href=\"https://github.com/AgenticPlace/marketspace/blob/main/ens/PLAN.md\" rel=\"noopener\" target=\"_blank\">ens/PLAN.md §6a</a>. The holder wallet is <code>0x5416…2A99</code>. The name is Emancipated but not Locked, and registration ends ~2027-01-20. Pre-existing <code>BankonSubnameRegistrar</code> and <code>BankonDomainHosting</code> do the minting (OP signs; C prepares and rehearses on a mainnet fork)",
+   "yours": false
+  },
+  {
+   "section": "4.1 Mainnet (bonus only; each tx asked for separately)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> <code>&lt;agent&gt;.bankon.eth</code>. <strong>Not written yet:</strong> the existing-name path for ENSv2 (ens/PLAN §6). The operator signs, since Claude never holds bankon.eth. Do it only if Phase 3 finished by Dec 5 night; otherwise Sepolia stands",
+   "yours": false
+  },
+  {
+   "section": "4.2 Submission package",
+   "html": "Record the demo video <strong>in your own voice</strong> (no TTS) and replace the one submitted (<strong>OP</strong>). <strong>State 2026-12-06:</strong> the submitted video is the OVERLORD song, not a demo; left as it is, the entry is likely ineligible. The script for a 3:20 screencast of the live pages is in <code>drafts/ethglobal-video-script.md</code>",
+   "yours": true
+  },
+  {
+   "section": "4.2 Submission package",
+   "html": "Replace the submitted images with real screenshots of the live pages (<strong>OP</strong>); five were taken 2026-12-06 into <code>drafts/screenshots/</code>",
+   "yours": true
+  }
+ ]
+}

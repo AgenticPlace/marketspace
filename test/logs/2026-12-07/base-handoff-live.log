@@ -1,0 +1,33 @@
+# Base Sepolia handoff, steps 3, 5, 6 and 7, live. 2026-12-07 06:11 UTC. On the operator's OK ("run the handoff").
+## step 3: bloxchain/base-rebind.sh live
+prepared w1 (guard, 5 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 8, deadline 2026-12-07T07:08:59.000Z, message 0x95d268c19d3dfb47f111a6a1fecb82001bd996dd6b3e38e6d491e7857b01dc85
+w1: signature recovers agent-8004; eth_call from K ok; estimateGas 1390706; calldata 3236 bytes
+w1 sent 0x98646c128ee9be59bc1f21d6dc564c47c114d1c01acf7cff24a8ad2cd12e9c6b
+outer success block 68509398 gasUsed 1303941; inner [11:COMPLETED]
+OK
+prepared w2 (guard, 2 actions): signer 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0, nonce 9, deadline 2026-12-07T07:09:18.000Z, message 0x553cd12bca27c0328dda43b751d492a0ef8e3aca8a4c1a1e159c8101e956a11b
+w2: signature recovers agent-8004; eth_call from K ok; estimateGas 841352; calldata 2084 bytes
+w2 sent 0x780ab7e9ea4408aa30ed1f6f8f3ee5ebae958bb55a03a960995fdcd9721acdf5
+outer success block 68509498 gasUsed 771115; inner [12:COMPLETED]
+OK
+account owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; recovery 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169; AGENT_ROLE(agent-8004) true
+  whitelist proposeLane(uint32,bytes32)                  [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa]
+  whitelist setLimits(uint32,uint128,uint128,uint64)     [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa]
+  whitelist lowerLimits(uint32,uint128,uint128)          [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa]
+  whitelist setGuardian(address)                         [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa]
+  whitelist freezeLane(uint32)                           [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa]
+  whitelist setEnforcedOptions((uint32,uint16,bytes)[])  [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa]
+  whitelist transferOwnership(address)                   [0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39, 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa]
+Drawbridge 0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa owner 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0; endpoint delegate 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+left to do:
+  1. Drawbridge.transferOwnership(0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2) by 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0
+  2. optional, batches x1..: remove the previous bridge 0xEA9a955071335A5aC47fe72af4B5BF117fFdcA39 from 7 whitelists
+  3. bankon.eth transferOwnershipRequest() on the account, then the approval (steps 6 and 7)
+exit 0
+## step 5: transferOwnership 0x607c3c05441f38dcbe421ca1034b59ff1928c5e76aef5c106421137f512e0597
+## step 6 (the operator, bankon.eth): 0x6b75881ebccaa547efb5f10014812279c3da99dec4e3f298d7ce96b4f4c49ad6, request #10
+   added 08:40 UTC after reading the transaction: bankon.eth's address is a smart account on Base Sepolia (EIP-7702), so it did not sign the transaction itself. It signed a delegation for exactly this one call (to the account, value 0, data 0x538cdba8, once, before a deadline, by one of three named relayers); a relayer sent it through the delegation contract 0xdb9B…7dB3, which checked that signature, and the call into the account came from 0x10f7…D169.
+## step 7: approval 0x451131d6b8e5943113f7fd0095e18e232162daf9f33316565011f3cc77219d63, inner [10:COMPLETED]
+## read back
+account owner 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169
+bridge owner 0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2

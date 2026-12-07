@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OVERLORD · AgenticPlace</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E1117">
+<link rel="icon" href="/marketspace/gfx/fav/favicon.ico">
+<link rel="stylesheet" href="/marketspace/ap.css">
+<style>
+  .ov{position:relative;min-height:calc(100vh - 9rem);display:grid;place-items:center;overflow:hidden;padding:2rem 1rem}
+  .ov::before{content:"";position:absolute;inset:-20%;pointer-events:none;
+    background:radial-gradient(38rem 24rem at 50% 38%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),
+      repeating-linear-gradient(0deg,transparent 0 39px,color-mix(in srgb,var(--line) 55%,transparent) 39px 40px),
+      repeating-linear-gradient(90deg,transparent 0 39px,color-mix(in srgb,var(--line) 55%,transparent) 39px 40px);
+    -webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent);mask-image:radial-gradient(closest-side,#000 35%,transparent)}
+  .ov-in{position:relative;text-align:center;width:min(40rem,100%)}
+  .ov-eye{font:600 .78rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.42em;color:var(--mute);margin:0 0 1.1rem;text-transform:uppercase}
+  .ov h1{font:800 clamp(2.6rem,10vw,5.6rem)/1 var(--sans);letter-spacing:.14em;margin:0 0 0 .14em;
+    background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--acc) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ov-rule{width:5rem;height:2px;margin:1.5rem auto;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+  #ov-connect{font:800 clamp(1.15rem,3.6vw,1.6rem)/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;cursor:pointer;
+    padding:1.25rem 3.2rem 1.25rem 3.46rem;border-radius:999px;border:2px solid var(--acc);color:var(--acc-ink);background:var(--acc);
+    box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent);animation:ov-pulse 2.6s ease-out infinite;transition:transform .15s}
+  #ov-connect:hover,#ov-connect:focus-visible{transform:translateY(-2px) scale(1.02)}
+  #ov-connect[disabled]{animation:none;opacity:.55;cursor:default;transform:none}
+  @keyframes ov-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}70%,100%{box-shadow:0 0 0 1.5rem transparent}}
+  @media (prefers-reduced-motion:reduce){#ov-connect{animation:none}}
+  .ov-verdict{font:700 1.5rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;margin:1.7rem 0 .3rem;min-height:1.9rem}
+  .ov-verdict.yes{color:var(--ok)}.ov-verdict.no{color:var(--bad)}
+  .ov-note{margin:.3rem 0 0;color:var(--mute);font-size:.92rem;min-height:1.4rem}
+  #ov-doc{white-space:pre-wrap;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:70vh;overflow:auto}
+</style>
+</head><body>
+<!-- The entrance to the OVERLORD pages. A wallet signs in with the OVERLORD protocol (login333: a free signed message,
+     nothing sent on chain). This page holds nothing but the entrance: what lies behind it is sent by gate.php, on the
+     server, to a session the agent server recognises, and to no other. Source: deploy/docroot/overlord/. -->
+<script src="/marketspace/ap-shell.js" data-root="/marketspace/" data-page="overlord"></script>
+<script src="/marketspace/ap-login.js"></script>
+<main class="ov" id="ov">
+  <div class="ov-in">
+    <p class="ov-eye">AgenticPlace</p>
+    <h1>OVERLORD</h1>
+    <div class="ov-rule"></div>
+    <button id="ov-connect" type="button">Connect</button>
+    <div class="ov-verdict" id="ov-verdict" role="status" aria-live="assertive"></div>
+    <p class="ov-note" id="ov-note">Sign in with your wallet.</p>
+  </div>
+</main>
+<div id="ov-stage" hidden></div>
+<script>
+(function () {
+  'use strict';
+  var GATE = '/overlord/gate.php?f=', OUT = '/marketspace/';
+  var $ = function (id) { return document.getElementById(id); };
+  var asked = '', done = false, token = '';
+  function say(text, cls, line) { $('ov-verdict').textContent = text; $('ov-verdict').className = 'ov-verdict' + (cls ? ' ' + cls : ''); $('ov-note').textContent = line || ''; }
+  function get(name) { return fetch(GATE + encodeURIComponent(name), { method: 'POST', cache: 'no-store', body: new URLSearchParams({ token: token }) }); }
+  $('ov-connect').addEventListener('click', function () {
+    var b = document.querySelector('#ap-login > button');
+    if (b) setTimeout(function () { b.click(); b.scrollIntoView({ block: 'nearest' }); }, 0);
+  });
+  function enter(html) {
+    done = true; say('ACCESS GRANTED', 'yes');
+    window.overlordGet = function (name) { return get(name).then(function (r) { if (!r.ok) throw new Error('the gate answered ' + r.status); return r; }); };
+    setTimeout(function () {
+      var stage = $('ov-stage'); stage.innerHTML = html; stage.hidden = false; $('ov').hidden = true;
+      stage.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-gated]'); if (!a) return; e.preventDefault();
+        window.overlordGet(a.getAttribute('data-gated')).then(function (r) { return r.text(); }).then(function (t) {
+          var d = $('ov-doc'); if (!d) { d = document.createElement('section'); d.className = 'card wide'; d.id = 'ov-doc'; (stage.querySelector('main') || stage).append(d); }
+          d.textContent = t; d.scrollIntoView({ behavior: 'smooth' });
+        }).catch(function () {});
+      });
+      window.overlordGet('deploy.js').then(function (r) { return r.text(); }).then(function (js) {
+        var s = document.createElement('script'); s.type = 'module'; s.src = URL.createObjectURL(new Blob([js], { type: 'text/javascript' })); document.body.append(s);
+      });
+    }, 900);
+  }
+  function decide(s) {
+    if (done) return;
+    $('ov-connect').disabled = false;
+    if (!s || !s.token || s.unverified) { asked = ''; return say('', '', 'Sign in with your wallet.'); }
+    if (asked === s.token) return;
+    asked = token = s.token; $('ov-connect').disabled = true; say('', '', 'Reading recognition…');
+    // the server decides: it asks the agent server what this session is, and sends the page or refuses
+    get('deploy.html').then(function (r) {
+      if (r.ok) return r.text().then(enter);
+      if (r.status === 403) { done = true; say('ACCESS DENIED', 'no'); return setTimeout(function () { location.replace(OUT); }, 1500); }
+      asked = ''; $('ov-connect').disabled = false;
+      say('', '', r.status === 401 ? 'Sign in with your wallet.' : 'Recognition could not be read. Try again in a moment.');
+    }).catch(function () { asked = ''; $('ov-connect').disabled = false; say('', '', 'Recognition could not be read. Try again in a moment.'); });
+  }
+  document.addEventListener('aplogin', function (e) { decide(e.detail); });
+  var t = setInterval(function () { if (window.APLogin) { clearInterval(t); decide(window.APLogin.state()); } }, 200);
+})();
+</script>
+</body></html>

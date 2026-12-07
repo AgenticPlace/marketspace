@@ -1,0 +1,28 @@
+2026-12-07 00:42 to 00:44 UTC. Bridge test 1 from the live Drawbridge page: 1 USDC on Base Sepolia to 1 hbarPAI on Hedera testnet.
+Read from the Base Sepolia RPC, the LayerZero testnet scan and the Hedera mirror node at 00:50 UTC.
+Signed by the operator in a browser wallet on https://agenticplace.pythai.net/marketspace/drawbridge/index.html. Not signed by Claude.
+
+The account that acted is bankon.eth's address 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169. On Base Sepolia that address carries an
+EIP-7702 delegation (its code reads 0xef0100 63c0c19a282a1b52b07dd5a65b58948a07dae32b), so the wallet sent each step as a relayed
+smart-account call: the transaction's "from" is a relayer and its "to" is 0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3 (selector
+0xcef6d209). The events inside each transaction name 0x10f7 as the owner of the funds.
+
+1. Approve. 00:42:45 UTC, block 68411481, status 1, gas used 218162.
+   0xd371f5a8f18645862a0d86760fac9e521c29056dff2fc4b43d481ee119b1369c   relayer 0xb42f812a44c22cc6b861478900401ee759ebead6
+   USDC 0x036CbD53842c5426634e7929541eC2318f3dCF7e: Approval(0x10f7 -> CreditWell 0xbd9d33b9..., 1000000) = 1 USDC.
+
+2. USDC into PAI. 00:43:06 UTC, block 68411588, status 1, gas used 249799.
+   0x81745729a9fb2236da4f2c9b746d575c55249becadbb2f54b0d6ee311b8ef6ff   relayer 0xb01caea8c6c47bbf4f4b4c5080ca642043359c2e
+   USDC Transfer(0x10f7 -> CreditWell, 1000000). PAI 0xeD02b6f99C2BA04EDf4A5c947B3D468B47De59aE: Transfer(0x0 -> 0x10f7, 1e18) = 1 PAI minted.
+
+3. Cross. 00:43:18 UTC, block 68411646, status 1, gas used 591057.
+   0xaca50510a9b189a16fbd00ac52a21eb1643bd8fb5dbbef2b208d624b282396a2   relayer 0xc066ac5d385419b1a8c43a0e146fa439837a8b8c
+   PAI Transfer(0x10f7 -> 0x0, 1e18) = 1 PAI burned; events from the LayerZero endpoint, the Treasury, the Troll and the Drawbridge.
+   LayerZero message: Base Sepolia (eid 40245) -> Hedera testnet (eid 40285), nonce 3,
+   guid 0xf2e585998a6a04627aa3c92e66c87f918a5018475ddd9c525c7b8d7ee8540a07, status DELIVERED.
+
+4. Delivery on Hedera testnet. 00:44:00 UTC, 42 seconds after the crossing was sent.
+   Transaction 0.0.3038782-1796604236-992855473 (EVM hash 0x6ab9adc601db3847167bd3ca64293f25e249968a2bb8667257f4f0ddd8c692e9):
+   ETHEREUMTRANSACTION SUCCESS (fee 1.82216403 HBAR, paid by the executor), TOKENMINT SUCCESS on hbarPAI 0.0.11740529,
+   CRYPTOTRANSFER SUCCESS: 1000000 (1.000000 hbarPAI) from 0.0.11740524 to 0.0.11711689, which is 0x10f7's Hedera account.
+   Read back: 0.0.11711689 holds 1.000000 hbarPAI; the token was associated automatically at this delivery.

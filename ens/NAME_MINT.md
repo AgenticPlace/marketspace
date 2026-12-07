@@ -53,7 +53,7 @@ The Name Wrapper takes orders about a name from the wallet that holds its token,
 ## What a buyer gets, stated plainly
 - A Name Wrapper token for `label.bankon.eth`, with its address record set to the owner, on the resolver `bankon.eth` already uses.
 - **No fuses.** `bankon.eth` is not Locked, so the Name Wrapper does not let any name under it be made independent. The holder of `bankon.eth` can replace or remove a minted name. A buyer is trusting the holder.
-- The name lasts while `bankon.eth` is registered. Its registration ends 2027-01-20 unless renewed.
+- The name lasts while `bankon.eth` is registered. Its registration ends 2030-01-20 (renewed 2026-12-07) unless renewed again.
 - If `bankon.eth` later moves to ENSv2, names minted here do not move with it. They would have to be issued again there (HANDOFF_BANKON.md, section 3).
 
 ## Rehearsed
@@ -98,7 +98,7 @@ takes the order straight from the wallet. The page [`www/overlord/names.html`](.
 **What has to be true on Ethereum first ("the registrant context").** No contract. One approval:
 the wallet where the name sits calls `setApprovalForAll(0x10f7…D169, true)` on the Name Wrapper (the page offers that button to
 that wallet only), or moves the name to bankon.eth's address. Until then only `0x5416…2A99` can mint. Renew bankon.eth before
-minting anything: the registration ends 2027-01-20.
+minting anything: the registration ends 2030-01-20 (renewed 2026-12-07).
 
 Tested on a private fork of mainnet, including bankon.eth's own address, which carries an EIP-7702 delegation and still
 receives the name token: [`ens/test/logs/2026-12-06/overlord-names-page-fork.log`](test/logs/2026-12-06/overlord-names-page-fork.log).
@@ -106,7 +106,7 @@ Not tested with a real wallet; nothing was sent on mainnet.
 
 ## After the mint: the agent's records (Sepolia)
 
-The Names page has a form, **Write your agent's records**, for a name under agenticplace.eth. It finds the name's own resolver
+The agent records page (`www/names-records.html`) is a form for a name under agenticplace.eth. It finds the name's own resolver
 (`getResolver(label)` on the registry), shows what is set now, and sends only what changed as one `multicall` of
 `setText(bytes name, string key, string value)`: `description`, `url`, `avatar`, `agent-endpoint[web|mcp|a2a]` (ENSIP-26) and
 `agent-registration[<registry>][<agentId>] = 1` (ENSIP-25, for the ERC-8004 registry on Hedera testnet). A dry run comes first;

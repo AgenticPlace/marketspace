@@ -13,7 +13,7 @@ What it writes (all under www/, self-contained: no CDN, no webfonts):
 - www/roadmap.html              from docs/status/ROADMAP.md, with progress and filters.
 - www/drawbridge/technical.html from bridge/drawbridge/TECHNICAL.md.
 - www/faq.html                  hand-written; only the block between <!--STATS:BEGIN--> and <!--STATS:END--> is refreshed.
-- www/overlord/todo.json        the operator's open items (need an OK, or are the operator's own), from the roadmap.
+- agent/overlord-todo.json     the operator's open items, from the roadmap. Not in www/: served to a signed-in OVERLORD.
 
 The check fails the build if a tracked .md is missing from the book, a relative link or anchor in a .md is broken, or a
 page under www/ links to a file that is not there.
@@ -37,6 +37,21 @@ TECHNICAL = "bridge/drawbridge/TECHNICAL.md"
 REPO = "https://github.com/AgenticPlace/marketspace/"
 # chapters that keep their own page (and template) outside www/docs/
 SPECIAL = {ROADMAP: "roadmap.html", TECHNICAL: "drawbridge/technical.html"}
+# Operator-only material is not published on the site. These documents get no page, a link to one opens the OVERLORD
+# console instead, and the roadmap's "Blocked on you" section is left out of both of its pages. The OVERLORD reads the
+# open items after signing in: the agent server answers GET /login333/overlord/todo for a session recognised at that
+# rung (agent/src/login-wire.ts), from agent/overlord-todo.json, which build_todo writes below.
+PRIVATE = {"operator_todo.md", "deploy/OVERLORD_HANDOFF.md"}
+PRIVATE_SECTIONS = {ROADMAP: ("Blocked on you (OP)",)}
+GATED = "overlord/index.html"
+TODO_OUT = ROOT / "agent" / "overlord-todo.json"
+
+
+def public_md(src: str, md: str) -> str:
+    """The document as the site may show it: without its operator-only sections."""
+    for name in PRIVATE_SECTIONS.get(src, ()):
+        md = re.sub(r"(?ms)^## " + re.escape(name) + r"[ \t]*\n.*?(?=^## |\Z)", "", md)
+    return md
 SIBLING_OK = ("../markets/",)  # the one link that may leave www/: the markets page is served beside it
 
 
@@ -182,6 +197,15 @@ class Renderer:
             if re.match(r"^---+\s*$", line):
                 flush(); close(); out.append("<hr>"); i += 1
                 continue
+            # an accordion, written as GitHub renders it too: <details> / <summary>text</summary> / </details>, each on its own line
+            acc = re.match(r"^<(details(?: open)?|/details)>\s*$", line)
+            if acc:
+                flush(); close(); out.append("</div></details>" if acc.group(1) == "/details" else f"<{acc.group(1)}>"); i += 1
+                continue
+            summ = re.match(r"^<summary>(.*)</summary>\s*$", line)
+            if summ:
+                flush(); close(); out.append(f"<summary>{self.inline(summ.group(1))}</summary><div>"); i += 1
+                continue
             if line.startswith(">"):
                 flush(); close()
                 j, q = i, []
@@ -283,6 +307,9 @@ def out_of(path: str) -> str:
 class Site:
     def __init__(self):
         self.parts = manifest()
+        for p in self.parts:
+            p["chapters"] = [c for c in p["chapters"] if c["path"] not in PRIVATE]
+        self.parts = [p for p in self.parts if p["chapters"]]
         self.chapters = [c for p in self.parts for c in p["chapters"]]
         self.by_path = {c["path"]: c for c in self.chapters}
         self.assets: set[str] = set()
@@ -302,6 +329,8 @@ class Site:
             if frag and target.endswith(".md"):
                 frag = re.sub(r"[^\w\-]", "", frag, flags=re.UNICODE)  # the same characters slug() keeps
             tail = "#" + frag if frag else ""
+            if target in PRIVATE:
+                return rel(GATED)
             if target == INDEX:
                 return rel("docs/index.html") + tail
             if target in self.by_path:
@@ -328,7 +357,7 @@ class Site:
     def render(self, src: str, out: str) -> tuple[str, list]:
         link, asset = self.linker(src, out)
         r = Renderer(link, asset)
-        return r.render((ROOT / src).read_text()), r.toc
+        return r.render(public_md(src, (ROOT / src).read_text())), r.toc
 
 
 def root_of(out: str) -> str:
@@ -463,7 +492,6 @@ def stats_html(s: dict) -> str:
             f'<div><b>{pct}%</b><span>of roadmap items done</span></div>'
             f'<div><b>{s["done"]}</b><span>done and verified</span></div>'
             f'<div><b>{s["open"]}</b><span>open</span></div>'
-            f'<div><b>{s["ok"]}</b><span>open items needing your OK 🔒</span></div>'
             f'</div><ul class="phases">{"".join(rows)}</ul></div>')
 
 
@@ -478,8 +506,7 @@ FILTER_JS = """
 (function(){var q=document.getElementById('q'),chips=document.querySelectorAll('[data-f]'),f='all';
 function apply(){var s=q.value.trim().toLowerCase();
 document.querySelectorAll('main li').forEach(function(li){
- var ok=f==='all'||(f==='open'&&li.classList.contains('open'))||(f==='done'&&li.classList.contains('done'))||
-  (f==='ok'&&li.classList.contains('needs-ok')&&li.classList.contains('open'))||(f==='op'&&li.classList.contains('op')&&li.classList.contains('open'));
+ var ok=f==='all'||(f==='open'&&li.classList.contains('open'))||(f==='done'&&li.classList.contains('done'));
  if(f!=='all'&&!li.classList.contains('task'))ok=false;
  if(ok&&s)ok=li.textContent.toLowerCase().indexOf(s)>=0;
  li.hidden=!ok;});
@@ -500,14 +527,12 @@ def build_roadmap(site: Site, s: dict) -> None:
     title = plain(toc[0][1]) if toc else "Roadmap"
     head = f"""<header class="top"><div class="wrap">
   <h1>{html.escape(title)}</h1>
-  <p class="sub">Every item with its proof. Generated from <a href="{REPO}blob/main/{ROADMAP}" rel="noopener" target="_blank"><code>{ROADMAP}</code></a>; part of <a href="docs/index.html">the documentation</a>. <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
+  <p class="sub">Where we got to, where this goes, and every item with its proof. Generated from <a href="{REPO}blob/main/{ROADMAP}" rel="noopener" target="_blank"><code>{ROADMAP}</code></a>; part of <a href="docs/index.html">the documentation</a>. <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
   {stats_html(s)}
   <div class="tools" role="toolbar" aria-label="Filter roadmap items">
     <button data-f="all" aria-pressed="true">All</button>
     <button data-f="open" aria-pressed="false">Open</button>
     <button data-f="done" aria-pressed="false">Done</button>
-    <button data-f="ok" aria-pressed="false">Needs your OK 🔒</button>
-    <button data-f="op" aria-pressed="false">Yours (OP)</button>
     <input id="q" type="search" placeholder="Search the roadmap…" aria-label="Search the roadmap">
   </div>
 </div></header>
@@ -531,7 +556,8 @@ def build_technical(site: Site) -> None:
 
 
 def build_todo(md: str) -> int:
-    """The operator's open items that need an OK or are the operator's own, for the OVERLORD page."""
+    """The operator's open items that need an OK or are the operator's own. Not written into www/: the agent server
+    serves the file to a signed-in OVERLORD only."""
     r = Renderer(lambda u: u if re.match(r"^(https?:|#)", u) else REPO + "blob/main/" + norm(ROADMAP, u.split("#")[0]))
     items, section = [], ""
     for line in md.split("\n"):
@@ -542,9 +568,7 @@ def build_todo(md: str) -> int:
         m = re.match(r"^\s*- \[ \] (.*)$", line)
         if m and ("🔒" in m.group(1) or "op" in Renderer.li_classes("[ ] " + m.group(1))):
             items.append({"section": section, "html": r.inline(m.group(1)), "yours": "op" in Renderer.li_classes("[ ] " + m.group(1))})
-    d = WWW / "overlord"
-    d.mkdir(exist_ok=True)
-    (d / "todo.json").write_text(json.dumps({"source": ROADMAP, "items": items}, ensure_ascii=False, indent=1) + "\n")
+    TODO_OUT.write_text(json.dumps({"source": ROADMAP, "items": items}, ensure_ascii=False, indent=1) + "\n")
     return len(items)
 
 
@@ -561,7 +585,7 @@ def check(site: Site) -> list[str]:
     errs: list[str] = []
     mds = tracked_md()
     for p in mds:
-        if p != INDEX and p not in site.by_path:
+        if p != INDEX and p not in site.by_path and p not in PRIVATE:
             errs.append(f"not in the book (add it to {INDEX}): {p}")
     for c in site.chapters:
         if not (ROOT / c["path"]).is_file():
@@ -627,11 +651,13 @@ def main() -> int:
             return 1
         faq_p.write_text(faq[: faq.index(a) + len(a)] + stats_html(s) + faq[faq.index(b):])
         print(f"book: {n} chapters + contents in www/docs/ ({len(site.assets)} images); roadmap.html: {s['done']} done, {s['open']} open, "
-              f"{s['ok']} open needing OK; drawbridge/technical.html; overlord/todo.json: {todo} items; faq.html stats refreshed")
+              f"drawbridge/technical.html; agent/overlord-todo.json: {todo} items (not public); faq.html stats refreshed")
         import contracts_page  # docs/review/contracts_page.py: www/contracts.html from testnet/proof.json
         contracts_page.main()
         import seo  # docs/review/seo.py: search and sharing tags, sitemap.xml, robots.txt, site.webmanifest
         seo.main()
+        import rage_index  # docs/review/rage_index.py: www/rage-index.json, the index the RAGE panel searches in the browser
+        rage_index.main()
         import stamp  # docs/review/stamp.py: ?v=<hash> on local scripts and stylesheets, so the CDN's 7-day cache cannot serve an old file
         import contextlib, io
         with contextlib.redirect_stdout(io.StringIO()):

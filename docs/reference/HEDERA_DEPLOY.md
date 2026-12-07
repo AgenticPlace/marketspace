@@ -19,7 +19,7 @@ Each entry links to its source in the docs. ✔ means it answered from this mach
 | What | Where | Notes |
 |---|---|---|
 | **Account and keys** | 🌐 [portal.hedera.com](https://portal.hedera.com/register) | Hedera Developer Portal. Create an **ECDSA** testnet account. Seal the key in an encrypted keystore (`keycreator/`), never in `.env` |
-| **Test HBAR** | 🌐 [portal.hedera.com/faucet](https://portal.hedera.com/faucet) | Paste an EVM address and press *Receive 100 testnet HBAR*. A new address becomes a hollow account (§2). Guide: [Get test HBAR](https://docs.hedera.com/evm/quickstart/get-test-hbar) ✔ |
+| **Test HBAR** | 🌐 [portal.hedera.com/faucet](https://portal.hedera.com/faucet) | **Signed in at the portal, the faucet sends up to 1,000 testnet HBAR every 24 hours to any of your accounts** (operator, 2026-12-07; the limit is shared with the faucet CLI). The public form without sign-in: paste an EVM address and press *Receive 100 testnet HBAR*. A new address becomes a hollow account (§2). Guide: [Get test HBAR](https://docs.hedera.com/evm/quickstart/get-test-hbar) ✔ |
 | **JSON-RPC (Hashio)** | `https://testnet.hashio.io/api` ✔ | `eth_chainId` returns `0x128` (296). Development only and rate-limited. A plain GET returns 405; use POST |
 | **JSON-RPC (alternative)** | `https://296.rpc.thirdweb.com` ✔ | Also returns `0x128` |
 | **Mirror node REST** | `https://testnet.mirrornode.hedera.com/api/v1` ✔ | Accounts, transactions, topics (HCS), tokens and contract results |
@@ -79,7 +79,7 @@ The agent's key was made first, with no network at all: `keycreator/keycreator.s
 | Production RPC | a commercial relay, or a self-hosted [Hiero JSON-RPC relay](https://github.com/hiero-ledger/hiero-json-rpc-relay) | same |
 | Mirror node REST | `https://testnet.mirrornode.hedera.com/api/v1` | `https://mainnet.mirrornode.hedera.com/api/v1` (50 rps per IP) |
 | Explorer | `https://hashscan.io/testnet/…` | `https://hashscan.io/mainnet/…` |
-| Funding | Faucet: 100 testnet HBAR per request | Buy HBAR and send it to the account's EVM address (§2) |
+| Funding | Portal faucet, signed in: up to 1,000 testnet HBAR every 24 hours. Public form: 100 per request | Buy HBAR and send it to the account's EVM address (§2) |
 
 - Previewnet is chain 297. A local network is 298 (`CHAINID` table, llms-full:1561).
 - **Testnet is reset periodically** (`networks/testnet`, mirrored at `docs/docs.hedera.com/networks/testnet.md`).

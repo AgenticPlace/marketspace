@@ -1855,6 +1855,225 @@
         "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
       },
       "evidence": "ens/test/logs/2026-12-06/name-records.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796599967.447236525",
+      "what": "The operator registers a second agent from the live register page with a real browser wallet: bankon.eth's wallet (0.0.11711689) calls register(string) on the ERC-8004 IdentityRegistry and receives agentId 629, name \"professor-codephreak\" (EVM hash 0x4d9752f5…5e0d). 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796600200.416268041",
+      "what": "The operator mints iNFT #2 from the live iNFT page (mint.html) with a real browser wallet, step 1 of 3: bankon.eth's wallet calls the Agency with 0.06472132 HBAR and iNFT #2 is minted into the Agency (EVM hash 0x8d4aa45b…ed22). The first mint through the page by a wallet that is not the agent's. 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796600205.012736830",
+      "what": "iNFT #2, step 2 of 3: the Agency hands iNFT #2 to bankon.eth's wallet (EVM hash 0x56bbf92d…cf7a). 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.7314364@1796600227.231802913",
+      "what": "iNFT #2, step 3 of 3: createAccount on the ERC6551Registry gives iNFT #2 its own account 0xf3aaa6b44986622b9a0abd06c511f904246c1b03, owned by bankon.eth's wallet (EVM hash 0x48d75229…7c87). 2026-12-06",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xd371f5a8f18645862a0d86760fac9e521c29056dff2fc4b43d481ee119b1369c",
+      "what": "Bridge test 1 from the live Drawbridge page, step 1 of 3: bankon.eth's address 0x10f7…D169 (an EIP-7702 smart account there, so the call is relayed) approves 1 USDC to the CreditWell. Signed by the operator in a browser wallet. 2026-12-07",
+      "expect": {
+        "to": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3"
+      },
+      "evidence": "test/logs/2026-12-07/operator-bridge-test-1.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x81745729a9fb2236da4f2c9b746d575c55249becadbb2f54b0d6ee311b8ef6ff",
+      "what": "Bridge test 1, step 2 of 3: 1 USDC goes into the CreditWell and 1 PAI is minted to 0x10f7…D169. 2026-12-07",
+      "expect": {
+        "to": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3"
+      },
+      "evidence": "test/logs/2026-12-07/operator-bridge-test-1.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xaca50510a9b189a16fbd00ac52a21eb1643bd8fb5dbbef2b208d624b282396a2",
+      "what": "Bridge test 1, step 3 of 3: 1 PAI is burned and the Drawbridge sends the crossing to Hedera testnet (LayerZero nonce 3, guid 0xf2e58599…0a07, DELIVERED). 2026-12-07",
+      "expect": {
+        "to": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3"
+      },
+      "evidence": "test/logs/2026-12-07/operator-bridge-test-1.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.3038782@1796604236.992855473",
+      "what": "Bridge test 1, the delivery: 42 seconds after the crossing was sent, 1.000000 hbarPAI is minted and paid to 0.0.11711689 (0x10f7…D169's Hedera account), which now holds it (EVM hash 0x6ab9adc6…92e9). The first crossing through the live page by a wallet that is not the agent's. 2026-12-07",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-07/operator-bridge-test-1.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x98646c128ee9be59bc1f21d6dc564c47c114d1c01acf7cff24a8ad2cd12e9c6b",
+      "what": "Bloxchain Base handoff step 3 for the bridge in use, batch w1: agent-8004 signed off-chain from the vault, relayer K submitted; the governed account whitelists Drawbridge 0xA3c0…DFaa for five owner functions. Inner tx 11 COMPLETED. 2026-12-07, on the operator's OK",
+      "expect": {
+        "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+        "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+      },
+      "evidence": "test/logs/2026-12-07/base-handoff-live.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x780ab7e9ea4408aa30ed1f6f8f3ee5ebae958bb55a03a960995fdcd9721acdf5",
+      "what": "Bloxchain Base handoff step 3, batch w2: the remaining two owner functions whitelisted for Drawbridge 0xA3c0…DFaa. Inner tx 12 COMPLETED. 2026-12-07",
+      "expect": {
+        "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+        "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+      },
+      "evidence": "test/logs/2026-12-07/base-handoff-live.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x607c3c05441f38dcbe421ca1034b59ff1928c5e76aef5c106421137f512e0597",
+      "what": "Bloxchain Base handoff step 5: agent-8004 sends Drawbridge.transferOwnership(governed account); owner() and the LayerZero delegate now read 0x2B18…cBa2. 2026-12-07, on the operator's OK",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+        "to": "0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa"
+      },
+      "evidence": "test/logs/2026-12-07/base-handoff-live.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x6b75881ebccaa547efb5f10014812279c3da99dec4e3f298d7ce96b4f4c49ad6",
+      "what": "Bloxchain Base handoff step 6: the operator, as bankon.eth, sends transferOwnershipRequest() to the governed account from the live OVERLORD page; request 10 PENDING. 2026-12-07 Read from the chain 2026-12-07: bankon.eth's address is a smart account on Base Sepolia (EIP-7702), so it did not sign the transaction itself. It signed a delegation for exactly this one call (to the account, value 0, data 0x538cdba8, once, before a deadline, by one of three named relayers); a relayer sent it through the delegation contract 0xdb9B…7dB3, which checked that signature, and the call into the account came from 0x10f7…D169.",
+      "expect": {
+        "to": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3"
+      },
+      "evidence": "test/logs/2026-12-07/base-handoff-live.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x451131d6b8e5943113f7fd0095e18e232162daf9f33316565011f3cc77219d63",
+      "what": "Bloxchain Base handoff step 7: agent-8004 signed the approval of request 10 off-chain from the vault, relayer K submitted; inner tx 10 COMPLETED and the governed account's owner() reads bankon.eth 0x10f7…D169. agent-8004 keeps only AGENT_ROLE. 2026-12-07, on the operator's OK",
+      "expect": {
+        "from": "0xB10cB75dF2287a56a2811F7fDB196e7860463F80",
+        "to": "0x2B18f33EcA6C6ca7C7871309dEBefF689Ea9cBa2"
+      },
+      "evidence": "test/logs/2026-12-07/base-handoff-live.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x8191b281c4d465e3c2e230762a99ba7a1ecc754b164c6dcca8de3212f5c1b7ea",
+      "what": "AgentNames deployed for the test copy of bankon.eth on Sepolia (term 100 years, controller agent-8004). 2026-12-07",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-07/bankon-names-sepolia.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0xf890ec7983f2cbcfe4cf2e075d0a3478b3f2595054a9d33ae3f32aa2137473c7",
+      "what": "agent-8004, holder of the Sepolia copy of bankon.eth, grants the registrar ROLE_REGISTRAR on bankon.eth's UserRegistry. 2026-12-07",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-07/bankon-names-sepolia.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x033d8ac37c9d84c99d6f5019f3835f031e04b26316d67e58921af9cd118be15b",
+      "what": "The bankon.eth registrar on Sepolia is opened for minting (prices, payee and reserved labels set in the three transactions before it). 2026-12-07",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-07/bankon-names-sepolia.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x901850959767bb84fd1634ecb9d9b3f821a00be60f6f57d5a5cefcc0fe1ab7be",
+      "what": "First mint: agent-8004.bankon.eth on Sepolia, paid 0.0001 ETH; the Universal Resolver resolves it to agent-8004 through its own resolver 0x85c7…e0D8. 2026-12-07",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-07/bankon-names-sepolia.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xdb0bcbd1159030bc3acca6fa593ec47fee52677d45dabfc93e2ebe4a5965fc3d",
+      "what": "Quote check A: agent-8004 raises 1 hbarPAI to Base Sepolia with the return fare prepaid. Charged 6.7296 HBAR in all against 7.0613 shown before; the measurement that corrected the page's quote. 2026-12-07",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-07/drawbridge-quote-vs-receipt.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x5544070bd77be68a6f5de1958c7a007ae6558f22266200b57148594ff7e315d8",
+      "what": "Quote check A, the delivery: 1 basePAI minted to agent-8004 on Base Sepolia by the LayerZero executor (nonce 5). 2026-12-07",
+      "expect": {
+        "from": "0xf5e8a439c599205c1ab06b535de46681aed1007a"
+      },
+      "evidence": "test/logs/2026-12-07/drawbridge-quote-vs-receipt.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x27f24e42b344150b975d32fd3cc8a42a91dbbe0b45a69b857f5e78fba4ad4fcd",
+      "what": "Quote check B: agent-8004 raises 1 basePAI to Hedera testnet. Charged 0.00017866 ETH in all against 0.00017923 shown; the toll alone was shown 19 % high. 2026-12-07",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-07/drawbridge-quote-vs-receipt.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x66a3e8c748f6bfa66b220b3d82c603bb8c5887b83b10956a8d28cd38a7049ebf",
+      "what": "Quote check B, the delivery: 1 hbarPAI minted to agent-8004 on Hedera testnet by the LayerZero executor (nonce 5). 2026-12-07",
+      "expect": {
+        "from": "0xF5E8A439C599205C1aB06b535DE46681Aed1007a"
+      },
+      "evidence": "test/logs/2026-12-07/drawbridge-quote-vs-receipt.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0x2001f2b48bbd2763d481cbd5cb047eec84b646497853b58be9d40f52c95c1d68",
+      "what": "500 testnet HBAR from 0.0.11688210 to bankon.eth's address 0x10f7…D169 (0.0.11711689), on the operator's instruction with the operator's key. 2026-12-07",
+      "expect": {
+        "from": "0xE9BaF35c7c48FF2766A8213B36F1AeA34B76cF25",
+        "to": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169"
+      },
+      "evidence": "test/logs/2026-12-07/drawbridge-quote-vs-receipt.log"
+    },
+    {
+      "network": "hedera-testnet-evm",
+      "id": "0xfc41a386d7dde8ca8ef1624733c94bf9d5b511b495a62f08a0661252b213087f",
+      "what": "The rest of 0.0.11688210, 499.8748 testnet HBAR, to agent-8004, on the operator's instruction. 2026-12-07",
+      "expect": {
+        "from": "0xE9BaF35c7c48FF2766A8213B36F1AeA34B76cF25",
+        "to": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "test/logs/2026-12-07/drawbridge-quote-vs-receipt.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.11597507@1796627532.116240937",
+      "what": "999.9 testnet HBAR from the operator's ED25519 account 0.0.11597507 to agent-8004 (0.0.11711769), on the operator's instruction. 2026-12-07",
+      "expect": "CRYPTOTRANSFER",
+      "evidence": "test/logs/2026-12-07/drawbridge-quote-vs-receipt.log"
+    },
+    {
+      "network": "sepolia",
+      "id": "0x4a1e35225c312ac6957cd0e482647f5b54830635f7d449ab917f6cebe26abc82",
+      "what": "NameMarket deployed for the test copy of bankon.eth on Sepolia. 2026-12-07",
+      "expect": {
+        "from": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+      },
+      "evidence": "ens/test/logs/2026-12-07/name-market-sepolia.log"
     }
   ],
   "contracts": [
@@ -2329,6 +2548,24 @@
       "status": "deployed",
       "role": "ENSv2 registrar: anyone mints yourname.agenticplace.eth by paying the price in one transaction and receives the token and its own resolver; holds ROLE_REGISTRAR on agenticplace.eth's UserRegistry; source ens/contracts/src/agent_names.sol; not audited",
       "evidence": "ens/test/logs/2026-12-06/agent-names-sepolia-deploy.log"
+    },
+    {
+      "network": "sepolia",
+      "address": "0x0410b4d0b73a54d0e6679d43e6aba68ea8fd43cc",
+      "name": "AgentNames for bankon.eth, Sepolia",
+      "owner": "controller agent-8004; it can hand control on",
+      "status": "deployed",
+      "role": "ENSv2 registrar for the test copy of bankon.eth on Sepolia: anyone mints yourname.bankon.eth by paying the price in one transaction and receives the token, registered for 100 years, and its own resolver; holds ROLE_REGISTRAR on that name's UserRegistry 0xA1b0…530c; source ens/contracts/src/agent_names.sol; not audited. Mainnet bankon.eth is not touched",
+      "evidence": "test/logs/2026-12-07/bankon-names-sepolia.log"
+    },
+    {
+      "network": "sepolia",
+      "address": "0xb6414f4bfc1718768d11f0f87445931eb2c0f90f",
+      "name": "NameMarket for bankon.eth, Sepolia",
+      "owner": "none: no owner, no settings, no fee",
+      "status": "deployed",
+      "role": "Send a yourname.bankon.eth name to someone else or sell it at a listed price, on the test copy of bankon.eth on Sepolia: the receiver gets the token and a fresh resolver only they can edit; the seller is paid in the same transaction; holds no money. Needs the name owner's approval on the registry. Source ens/contracts/src/name_market.sol; not audited",
+      "evidence": "ens/test/logs/2026-12-07/name-market-sepolia.log"
     }
   ]
 }

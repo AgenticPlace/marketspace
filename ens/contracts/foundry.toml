@@ -9,3 +9,17 @@ evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
 bytecode_hash = "none"
+
+# NameRegistry is built for every EVM chain: the "paris" EVM has none of the newer opcodes some chains lack.
+#   FOUNDRY_PROFILE=allchain forge build
+[profile.allchain]
+src = "src"
+test = "test"
+out = "out-allchain"
+cache_path = "cache-allchain"
+libs = []
+solc = "0.8.24"
+evm_version = "paris"
+optimizer = true
+optimizer_runs = 200
+bytecode_hash = "none"

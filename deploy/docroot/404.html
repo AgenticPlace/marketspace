@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not found · AgenticPlace</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/marketspace/gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/marketspace/gfx/fav/favicon-32.png">
+<meta http-equiv="refresh" content="6;url=/">
+<style>
+  /* Self-contained: this page is served for any missing address, at any depth, so it loads nothing that could itself be missing. Colours are AgenticPlace's (www/ap.css). Source: deploy/docroot/404.html */
+  :root{--bg:#0E1117;--panel:#1b1f23;--line:#30363d;--ink:#fff;--mute:#9aa3ad;--acc:#00cc00;--acc-ink:#031a06}
+  @media (prefers-color-scheme:light){:root{--bg:#f6f8f7;--panel:#fff;--line:#d0d7de;--ink:#0E1117;--mute:#57606a;--acc:#0a7d14;--acc-ink:#fff}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding:1.25rem}
+  main{width:min(34rem,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2rem 1.75rem;text-align:center}
+  .brand{font:700 .8rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.3em;color:var(--acc);text-transform:uppercase}
+  h1{font-size:3.4rem;line-height:1;margin:1.1rem 0 .3rem;font-weight:800;letter-spacing:.04em}
+  p{margin:.5rem 0;color:var(--mute)}
+  code{font:.85rem ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);word-break:break-all}
+  .go{display:inline-block;margin-top:1.2rem;padding:.7rem 1.2rem;border-radius:9px;background:var(--acc);color:var(--acc-ink);font-weight:700;text-decoration:none}
+  .go:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  nav{margin-top:1.1rem;font-size:.9rem}
+  nav a{color:var(--acc);margin:0 .5rem}
+</style>
+</head><body>
+<main>
+  <div class="brand">AgenticPlace</div>
+  <h1>404</h1>
+  <p>Nothing is at <code id="where">this address</code>.</p>
+  <p id="count">Taking you to agenticplace.pythai.net in a few seconds.</p>
+  <a class="go" href="/">Go to AgenticPlace now</a>
+  <nav><a href="/marketspace/">Marketspace</a><a href="/marketspace/names.html">Names</a><a href="/marketspace/mint.html">iNFT</a><a href="/marketspace/docs/index.html">Docs</a></nav>
+</main>
+<script>
+(function () {
+  var w = document.getElementById('where'), c = document.getElementById('count'), n = 5;
+  if (w) w.textContent = location.pathname.slice(0, 120);
+  var t = setInterval(function () {
+    n -= 1;
+    if (n <= 0) { clearInterval(t); location.replace('/'); return; }
+    c.textContent = 'Taking you to agenticplace.pythai.net in ' + n + (n === 1 ? ' second.' : ' seconds.');
+  }, 1000);
+})();
+</script>
+</body></html>
