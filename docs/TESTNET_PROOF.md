@@ -5,7 +5,7 @@ by [`docs/review/testnet_proof.py`](review/testnet_proof.py), from the list in [
 
 **The full page, entry by entry: [status/TESTNET_PROOF.md](status/TESTNET_PROOF.md).**
 
-Last checked: **2026-12-06 23:45 UTC**. 257 entries; all agree with the chain.
+Last checked: **2026-12-07 00:56 UTC**. 261 entries; all agree with the chain.
 
 Run it yourself, with no key: `python3 docs/review/testnet_proof.py`. Every test run is logged under [`test/logs/`](../test/logs/) and listed in [`test/README.md`](../test/README.md).
 

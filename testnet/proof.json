@@ -1883,6 +1883,40 @@
       "what": "iNFT #2, step 3 of 3: createAccount on the ERC6551Registry gives iNFT #2 its own account 0xf3aaa6b44986622b9a0abd06c511f904246c1b03, owned by bankon.eth's wallet (EVM hash 0x48d75229…7c87). 2026-12-06",
       "expect": "ETHEREUMTRANSACTION",
       "evidence": "test/logs/2026-12-06/operator-register-629-inft-2.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xd371f5a8f18645862a0d86760fac9e521c29056dff2fc4b43d481ee119b1369c",
+      "what": "Bridge test 1 from the live Drawbridge page, step 1 of 3: bankon.eth's address 0x10f7…D169 (an EIP-7702 smart account there, so the call is relayed) approves 1 USDC to the CreditWell. Signed by the operator in a browser wallet. 2026-12-07",
+      "expect": {
+        "to": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3"
+      },
+      "evidence": "test/logs/2026-12-07/operator-bridge-test-1.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0x81745729a9fb2236da4f2c9b746d575c55249becadbb2f54b0d6ee311b8ef6ff",
+      "what": "Bridge test 1, step 2 of 3: 1 USDC goes into the CreditWell and 1 PAI is minted to 0x10f7…D169. 2026-12-07",
+      "expect": {
+        "to": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3"
+      },
+      "evidence": "test/logs/2026-12-07/operator-bridge-test-1.log"
+    },
+    {
+      "network": "base-sepolia",
+      "id": "0xaca50510a9b189a16fbd00ac52a21eb1643bd8fb5dbbef2b208d624b282396a2",
+      "what": "Bridge test 1, step 3 of 3: 1 PAI is burned and the Drawbridge sends the crossing to Hedera testnet (LayerZero nonce 3, guid 0xf2e58599…0a07, DELIVERED). 2026-12-07",
+      "expect": {
+        "to": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3"
+      },
+      "evidence": "test/logs/2026-12-07/operator-bridge-test-1.log"
+    },
+    {
+      "network": "hedera-testnet",
+      "id": "0.0.3038782@1796604236.992855473",
+      "what": "Bridge test 1, the delivery: 42 seconds after the crossing was sent, 1.000000 hbarPAI is minted and paid to 0.0.11711689 (0x10f7…D169's Hedera account), which now holds it (EVM hash 0x6ab9adc6…92e9). The first crossing through the live page by a wallet that is not the agent's. 2026-12-07",
+      "expect": "ETHEREUMTRANSACTION",
+      "evidence": "test/logs/2026-12-07/operator-bridge-test-1.log"
     }
   ],
   "contracts": [
