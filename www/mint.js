@@ -7,8 +7,8 @@
  * Each of the three is simulated from the connected address before the wallet opens. On Hedera the fee is quoted in
  * tinybar and msg.value travels in weibar, so the value is the quote x 10^10 (chains.json: valueScale).
  * Everything shown is read from the chain; nothing is sent until the visitor presses Mint, Release or Open.
- * The page opens on one button, "iNFT builder", which reveals the form in place. The form opens by itself when the
- * address carries ?name= or ?id=, or when a wallet is already connected.
+ * Two pages load this file: mint.html (the form) and mint-recent.html (the newest tokens, and nothing else).
+ * Explanations are not on the page: they are popup notes in mint.html and the questions in mint-faq.html.
  * Library: viem 2.58.8 pinned on esm.sh, as the other pages. */
 import { createPublicClient, createWalletClient, custom, http, parseAbi, keccak256, stringToHex, encodeFunctionData, decodeFunctionResult, formatUnits, getAddress, zeroAddress, zeroHash } from 'https://esm.sh/viem@2.58.8';
 
@@ -76,7 +76,15 @@ const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const HOME = 296;          // Hedera testnet: the chain where the iNFT suite is deployed
 const RECENT = 5;          // how many tokens the "Recently minted" list reads
 const SCAN = 20;           // how many of the newest agencies are checked for an unreleased token
-const $ = (id) => document.getElementById(id);
+// A part that is not on this page gets a stand-in that is never shown, so the parts that are here run unchanged.
+const absent = {};
+const has = (id) => !!document.getElementById(id);
+const $ = (id) => {
+  const e = document.getElementById(id); if (e) return e;
+  if (!absent[id]) { absent[id] = document.createElement('table'); absent[id].appendChild(document.createElement('tbody')); absent[id].value = ''; }
+  return absent[id];
+};
+const FORM = has('mt-form'), LIST = has('mt-recent');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
 const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
@@ -112,12 +120,10 @@ function provider() { return (window.APLogin && window.APLogin.provider && windo
 function read(address, functionName, args) { return pub.readContract({ address, abi: ABI, functionName, args: args || [] }); }
 function stale() { quoted = null; $('mt-go').disabled = true; $('mt-go').classList.remove('primary'); $('mt-check').classList.add('primary'); }
 
-/* ---------- the one button: open the builder in place ---------- */
+/* ---------- the form is on the page from the start; this puts the cursor in it ---------- */
 
 function openBuilder(yes, focus) {
-  const box = $('mt-builder'), b = $('mt-open');
-  box.hidden = !yes; b.setAttribute('aria-expanded', String(!!yes));
-  if (yes && focus && dep) { const f = $('mt-label').value ? $('mt-content') : $('mt-label'); f.focus({ preventScroll: true }); $('mt-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  if (yes && focus && dep && FORM) { const f = $('mt-label').value ? $('mt-content') : $('mt-label'); f.focus({ preventScroll: true }); }
 }
 
 /* ---------- 1. the chain ---------- */
@@ -147,11 +153,10 @@ async function choose(c) {
   dep = await window.APChains.inft(c.chainId);
   $('mt-chain-name').textContent = dep ? dep.network : 'Hedera testnet';
   $('mt-chain-sum').textContent = c.name + ' (chain ' + c.chainId + ')';
-  tag('mt-chain-state', dep ? 'iNFT live on chain ' + c.chainId : 'you chose ' + c.name + ': no iNFT contracts there', dep ? 'ok' : 'warn');
-  $('mt-on').hidden = !dep; $('mt-off').hidden = !!dep; $('mt-how').hidden = !dep; $('mt-recent-box').hidden = !dep;
+  tag('mt-chain-state', dep ? 'iNFT live' : 'no iNFT contracts on ' + c.name, dep ? 'ok' : 'warn');
+  $('mt-on').hidden = !dep; $('mt-off').hidden = !!dep;
   draw();
-  if (!dep) { $('mt-lead').textContent = 'Nothing to mint on ' + c.name + ' yet.'; openBuilder(true); return; }
-  $('mt-lead').textContent = 'Reading the mint fee on ' + dep.network + '…';
+  if (!dep) { openBuilder(true); return; }
   pub = createPublicClient({ transport: http(dep.rpc, { batch: true, timeout: 25000 }) });
   const t = $('mt-facts'); t.textContent = '';
   kv(t, 'Network', dep.network + ' (chain ' + c.chainId + ')');
@@ -161,7 +166,8 @@ async function choose(c) {
   preview();
   const here = dep;
   const guard = (p) => p.catch((e) => { if (dep === here) console.warn(e); });
-  guard(gate()); guard(readFee()); guard(dims()); guard(recent()); guard(wallet()); guard(resume());
+  if (FORM) { guard(gate()); guard(readFee()); guard(dims()); guard(wallet()); guard(resume()); }
+  guard(recent());
   const id = new URLSearchParams(location.search).get('id');
   if (id && /^\d+$/.test(id)) { openBuilder(true); guard(showToken(BigInt(id), null)); }
 }
@@ -198,12 +204,31 @@ async function setAccount(a) {
   if (!dep) return;
   const here = dep;
   const guard = (p) => p.catch((e) => { if (dep === here) console.warn(e); });
-  guard(wallet()); guard(gate()); guard(resume()); guard(recent());
+  if (FORM) { guard(wallet()); guard(gate()); guard(resume()); }
+  guard(recent());
+}
+
+/* The chain the wallet is on right now, beside the address: its name, then TESTNET or MAINNET in a solid badge, so
+ * test money and real money cannot be confused. It is the wallet's own chain, which may differ from the chain picked
+ * on this page; when it does, the badge says so. */
+async function net() {
+  const box = $('mt-net'), p = provider();
+  if (!account || !p) { box.hidden = true; return; }
+  let id; try { id = Number(await p.request({ method: 'eth_chainId' })); } catch (e) { box.hidden = true; return; }
+  const c = await window.APChains.get(id).catch(() => null);
+  const test = c ? !!c.testnet : null, name = c ? c.name : 'chain ' + id;
+  box.textContent = '';
+  box.append(el('span', name, 'nm'), el('span', test === null ? 'UNKNOWN CHAIN' : test ? 'TESTNET' : 'MAINNET', 'kind'));
+  if (chosen && id !== chosen.chainId) box.append(el('span', 'not ' + chosen.name, 'off'));
+  box.className = 'mt-net ' + (test === null ? 'unknown' : test ? 'testnet' : 'mainnet');
+  box.title = test === null ? 'This page does not know chain ' + id + '.' : test ? 'A test network: the coins here have no value.' : 'A live network: transactions here spend real money.';
+  box.hidden = false;
 }
 
 async function wallet() {
   $('mt-connect').classList.toggle('primary', !account);
-  if (!account) { tag('mt-wallet-state', 'not connected'); $('mt-who').textContent = 'You can fill the form without a wallet. The dry run and the mint need one.'; $('mt-connect').textContent = 'Connect wallet'; return; }
+  net().catch(() => {});
+  if (!account) { tag('mt-wallet-state', 'not connected'); $('mt-who').textContent = ''; $('mt-connect').textContent = 'Connect wallet'; return; }
   tag('mt-wallet-state', short(account), 'ok');
   $('mt-connect').textContent = 'Switch wallet to ' + dep.network;
   $('mt-who').textContent = account + ': reading the balance…';
@@ -256,7 +281,7 @@ function spec() {
 }
 
 function preview() {
-  if (!dep) return;
+  if (!dep || !FORM) return;
   const s = spec(), a = s.agents[0], t = $('mt-preview'); t.textContent = '';
   const where = s.hosted ? el('code', s.pointer) : 'a record written on chain as a data address, ' + bytes(s.pointer) + ' bytes (shown below)';
   kv(t, 'Agency label', s.label || 'not given yet');
@@ -302,8 +327,8 @@ function hint(s) {
   const n = $('mt-need'); let text, cls = '';
   if (busy) return;
   if (s.need.length) text = 'Still needed: ' + s.need.join('; ') + '.';
-  else if (!account) text = 'The form is complete. Connect a wallet to run the dry run.';
-  else if (!quoted) text = 'Ready. Dry run asks the chain what the mint would do from your address. Nothing is sent.';
+  else if (!account) text = 'Connect a wallet to run the dry run.';
+  else if (!quoted) text = '';
   else text = '';
   n.textContent = text; n.className = 'mt-need' + cls;
 }
@@ -335,13 +360,11 @@ async function readFee() {
     $('mt-fee').textContent = amount(fee.total, 8);
     $('mt-send').textContent = amount(fee.total * 2n, 8);
     if (!quoted) { $('mt-gas').textContent = 'after the dry run'; $('mt-gas-l').textContent = 'Gas for the mint'; }
-    $('mt-lead').textContent = 'Mint fee now: ' + amount(fee.total, 8) + ', plus gas. Read live from ' + dep.network + '.';
     $('mt-fee-note').textContent = 'The fee is ' + amount(fee.creation, 8) + ' for the agency plus ' + amount(fee.seat, 8) + ' for the agent' + (dep.feeUnit ? ' (' + fee.raw + ' ' + dep.feeUnit + ' in all)' : '') + ', set by the Agency from the gas price of the moment, ' + amount(fee.gasPrice * 1000000n, 4) + ' per million gas. It can change between the dry run and the send, so twice the fee is sent and the contract returns what it does not use in the same transaction.';
     tag('mt-fee-state', 'live', 'ok');
     return fee;
   } catch (e) {
     $('mt-fee').textContent = $('mt-send').textContent = 'not read';
-    $('mt-lead').textContent = 'The mint fee could not be read from ' + dep.network + ' just now.';
     tag('mt-fee-state', 'not read', 'warn'); throw e;
   }
 }
@@ -414,7 +437,7 @@ async function openAccount(w, tokenId) {
   if (code && code !== '0x') return { tba, hash: null };
   await pub.simulateContract({ address: dep.ERC6551Registry, abi: ABI, functionName: 'createAccount', args, account });
   const hash = await w.wallet.writeContract({ chain: w.chain, address: dep.ERC6551Registry, abi: ABI, functionName: 'createAccount', args });
-  await landed(hash, 'The account was not opened. The token is yours; open its account from the list below.');
+  await landed(hash, 'The account was not opened. The token is yours; open its account on the recently minted page.');
   return { tba, hash };
 }
 
@@ -448,9 +471,8 @@ async function mint() {
     say('Done. iNFT #' + tokenId + ' on ' + chosen.name + ' is yours.', 'ok');
   } catch (e) {
     const left = stage === 1 ? ' iNFT #' + tokenId + ' is minted and still inside your agency #' + agencyId + ': release it under "Finish an earlier mint" below.'
-      : stage === 2 ? ' iNFT #' + tokenId + ' is yours; its account is not open yet. Open it from the "Recently minted" list below.' : '';
+      : stage === 2 ? ' iNFT #' + tokenId + ' is yours; its account is not open yet. Open it on the recently minted page.' : '';
     say(reason(e) + left, 'bad');
-    if (stage === 2) $('mt-recent-box').open = true;
     if (stage === 0 && quoted) $('mt-go').disabled = false; else stale();
   }
   busy = false; $('mt-check').disabled = false; preview();
@@ -488,7 +510,7 @@ async function showToken(tokenId, fresh) {
   go('inft.html?id=' + id, 'Its token page');
   go('dnft.html?id=' + id, 'Its evolution', true);
   go('register.html', 'Give it an ERC-8004 identity', true);
-  go('ens/index.html', 'Give it a name', true);
+  go('names.html', 'Give it a name', true);
   if (fresh) box.scrollIntoView({ block: 'nearest' });
 }
 
@@ -521,6 +543,7 @@ async function resume() {
 /* ---------- recently minted, read live ---------- */
 
 async function recent() {
+  if (!LIST) return;
   const body = $('mt-recent');
   tag('mt-recent-state', 'reading…');
   try {
@@ -570,8 +593,8 @@ $('mt-only').addEventListener('change', draw);
 $('mt-connect').addEventListener('click', connect);
 $('mt-check').addEventListener('click', check);
 $('mt-go').addEventListener('click', mint);
+{ const p0 = provider(); if (p0 && p0.on) p0.on('chainChanged', () => { net().catch(() => {}); }); }
 $('mt-back').addEventListener('click', async () => { const c = await window.APChains.get(HOME); if (c) choose(c); });
-$('mt-open').addEventListener('click', () => openBuilder($('mt-builder').hidden, true));
 for (const id of ['mt-label', 'mt-desc', 'mt-uri', 'mt-image', 'mt-content', 'mt-soul', 'mt-free', 'mt-dim']) {
   const on = () => { stale(); say('', '', 'mt-sim'); preview(); if (id === 'mt-content') askRoot(); };
   $(id).addEventListener('input', on);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DRAWBRIDGE technical reference · AgenticPlace</title>
 <meta name="generator" content="docs/review/build.py from bridge/drawbridge/TECHNICAL.md; edit the source, not this file">
-<link rel="stylesheet" href="../ap.css?v=14a4423a6f">
+<link rel="stylesheet" href="../ap.css?v=7b4fc26c01">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="Generated from bridge/drawbridge/TECHNICAL.md ; part of the documentation . Links to code open on GitHub.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/drawbridge/technical.html">
@@ -37,7 +37,7 @@
 <!-- /seo -->
 </head>
 <body>
-<script src="../ap-shell.js?v=20a764ec47" data-root="../" data-page="bridge-tech"></script>
+<script src="../ap-shell.js?v=96b0325bd3" data-root="../" data-page="bridge-tech"></script>
 <header class="top"><div class="wrap">
   <p class="crumb"><span><a href="index.html">Bridge</a> / <a href="faq.html">Bridge FAQ</a> / Technical reference</span></p>
   <h1>Drawbridge: full technical reference</h1>
@@ -179,7 +179,8 @@
 <h2 id="8-the-client-page-wwwdrawbridge">8. The client page: <code>www/drawbridge/</code></h2>
 <p>Since 2026-12-04 the site is split by audience, with one header, footer and stylesheet (<code>www/ap-shell.js</code>, <code>www/ap.css</code>) on every page:</p>
 <div class="table"><table><thead><tr><th>Page</th><th>For</th><th>What is on it</th></tr></thead><tbody>
-<tr><td><code>www/drawbridge/index.html</code></td><td>someone crossing</td><td>one column: the Bridge card, then (closed until opened) balances and recent crossings, find a crossing, and the log (<code>drawbridge-cross.js</code>)</td></tr>
+<tr><td><code>www/drawbridge/index.html</code></td><td>someone crossing</td><td>the Bridge card alone, with popup notes and the activity log in a note (<code>drawbridge-cross.js</code>)</td></tr>
+<tr><td><code>www/drawbridge/crossings.html</code></td><td>someone who crossed</td><td>balances and recent crossings of the connected wallet, and find a crossing by its id (the same script)</td></tr>
 <tr><td><code>www/diagnostics/index.html</code></td><td>anyone checking</td><td>gas station (<code>gasstation.js</code>), lanes, contracts checked live, recent crossings (<code>drawbridge.js</code>), bridge and governance events (<code>governance.js</code>)</td></tr>
 <tr><td><code>www/overlord/index.html</code></td><td>the operator</td><td>who controls the bridge and the handoff steps (<code>governance.js</code>), requests waiting for a decision, the guardian brake, the agent's limits, the open operator items (<code>overlord/overlord.js</code>)</td></tr>
 </tbody></table></div>
@@ -218,7 +219,7 @@
 <p><strong>Cost before you commit.</strong> With an amount entered, the card lists what is sent, what the recipient gets, network gas, the LayerZero fee, the bridge toll and the total, from the same quote the transaction uses. If the wallet's native balance is below the quoted value, the button says so and stays off.</p>
 <p><strong>Progress and result.</strong> Each step (approve, deposit, raise, delivery, confirmation) shows its explorer link as soon as its transaction hash is known, with LayerZero Scan for the message, and the card ends with <em>Completed</em> or <em>Failed</em> in words (a bounce is a failure that returns the PAI to the sender).</p>
 <p><strong>The receive address.</strong> The sender is the recipient by default. <em>Change</em> opens a field for a <code>0x…</code> address or, towards Hedera, an account <code>0.0.N</code> (resolved through the mirror node). It is checked as you type; a custom address that is empty or invalid disables the button, and the full address is shown before the wallet opens and written to the log. A recipient that cannot hold hbarPAI makes the crossing bounce back to the sender.</p>
-<p><strong>OVERLORD layout.</strong> A strip of six numbers first (who owns the account, handoff progress, requests waiting, time to the next release, lanes open and frozen, the timelock), then tables: requests waiting, the brake (one row per lane with its limits), roles, and the handoff steps with their transactions. The open-items list is fetched and shown only after a sign-in that login333 recognises as OVERLORD (rung 7 or above); everyone else gets a link to the public documents that hold the same items. That gate is on the page, not secrecy: the items are public in <code>operator_todo.md</code> and the roadmap, and <code>www/overlord/todo.json</code> is a static file.</p>
+<p><strong>OVERLORD layout.</strong> A strip of six numbers first (who owns the account, handoff progress, requests waiting, time to the next release, lanes open and frozen, the timelock), then tables: requests waiting, the brake (one row per lane with its limits), roles, and the handoff steps with their transactions. The open-items list is fetched and shown only after a sign-in that login333 recognises as OVERLORD (rung 7 or above); everyone else gets a link to the public documents that hold the same items. That gate is the OVERLORD protocol: the list is not on the site. The page sends the login333 session to the agent server, which recognises the wallet again and answers <code>GET /login333/overlord/todo</code> only at the OVERLORD rung or above (<code>agent/src/login-wire.ts</code>, tested in <code>agent/test/overlord-gate.test.ts</code>). The site publishes neither the operator's to-do nor the roadmap's "Blocked on you" section; both remain in the source repository.</p>
 <p><strong>OVERLORD actions.</strong> Anyone can read the page; a button is enabled only for the wallet that holds the role, and the contracts enforce it regardless. Each action is simulated with <code>eth_call</code> first, and the exact call (network, to, data) is shown for other wallets: handoff step 6 (<code>transferOwnershipRequest</code>), approve and cancel of a governed request or of the handover, <code>lowerLimits</code> and <code>freezeLane</code>. Role-gated reads (<code>getPendingTransactions</code>, <code>getTransaction</code>) are made <code>from</code> the recovery address. Rehearsed on a fork: <code>test/run/overlord-fork.sh</code>, 25 checks (§11).</p>
 <p>A keyless page (viem 2.58.8 pinned on esm.sh; the wallet signs; sign-in via login333). <strong>"From"</strong> picker: Base Sepolia or Hedera testnet (<code>?from=hedera</code>).</p>
 <div class="table"><table><thead><tr><th>Action</th><th>Base</th><th>Hedera</th></tr></thead><tbody>
@@ -447,6 +448,6 @@ BRIDGE_OWNER=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 BRIDGE_OWNER_IS_EOA=1 BR
 <li><strong>One crossing's full LayerZero bill is both messages:</strong> Base → Hedera = 0.00019544 ETH (sender) + 2.1460 HBAR (Hedera's moat); Hedera → Base = 2.2392 HBAR (sender) + 0.00011374 ETH (Base's moat). The toll is sized to refill the source moat; the imbalance between moats, and the prepaid return fare that fixes it where the executor allows, are in §14.
 </li></ul>
 </main></div>
-<script src="../ap-login.js?v=fb231975f9"></script>
+<script src="../ap-login.js?v=522d2e12de"></script>
 </body>
 </html>

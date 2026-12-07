@@ -1,6 +1,56 @@
-# Roadmap: TODO to submission
+# Roadmap: where we got to, and where this goes
 
-**Deadline: Sun Dec 6 2026, 12:00 EST (17:00 UTC).** Updated 2026-12-06 05:20 UTC: **submitted to all three partner prizes; the submission can still be edited for about 12 hours.** Two parts of the submission are placeholders and must be replaced before editing locks (see "Submitted, with two placeholders" below).
+Updated 2026-12-07 00:40 UTC. The hackathon deadline passed on 2026-12-06 at 17:00 UTC. The project was submitted to **Hedera, ENS and Uniswap**, and work has continued on the live site since.
+
+This page is for three readers: the operator, the judges, and anyone who arrives from the site. The short version comes first. The full record, every task with the proof that closed it, follows from "Status at a glance" down.
+
+- **Where we got to:** six steps, each finished on public testnets and checkable by anyone. What is still open inside a step is said beside it.
+- **Where this goes:** the same system on live chains. Nothing is on a mainnet today and nothing is audited.
+
+## Where we got to: six steps
+
+Each step names what the chain itself shows. Every address and transaction behind this table is re-checked live in [TESTNET_PROOF.md](TESTNET_PROOF.md): 257 entries, 0 failing at the last run. All 36 live contracts are on the [Contracts page](https://agenticplace.pythai.net/marketspace/contracts.html).
+
+| Step | What is done and proven | Still open inside it |
+|---|---|---|
+| **1. A key and an account of its own** ([Phase 0](#phase-0-done-before-and-on-dec-3-verified), [1.1](#11-agent-key)) | The agent, agent-8004, has its own Hedera account, `0.0.11711769`. Its key is held in the BANKON vault only | nothing |
+| **2. Its contracts on Hedera** ([1.2](#12-contracts-on-hedera-testnet-296)) | The iNFT4 suite, Create3d and the ERC-6551 registry are deployed and verified on Hedera testnet (chain 296) | nothing |
+| **3. An identity it owns** ([1.3](#13-agent-identity-on-hedera)) | ERC-8004 agentId 222, iNFT #1 bound to it, and the token's own account | nothing |
+| **4. An economy: earn, spend, keep books** ([Phase 2](#phase-2-the-agent-economy-is-live-hedera-most-profitable-agent-smartest-defi-agent)) | A public ledger on the Hedera Consensus Service that only the agent can write (topic `0.0.11711903`). One x402 payment settled on testnet. hbarPAI on the Token Service. A SaucerSwap pool, and a treasury rule that has swapped twice | **No outside customer yet:** the one sale is from our own test buyer. The public host holds no key, so it quotes and sells nothing |
+| **5. A name, a market and a bridge** ([Phase 3](#phase-3-ens-uniswap-the-bridge-and-the-live-page)) | `agent-8004.agenticplace.eth` on ENSv2 (Sepolia) with 11 records, and a registrar that mints `yourname.agenticplace.eth`. A Uniswap v4 fee hook on Unichain Sepolia with two real swaps, and swapPAI on Uniswap v3. The Drawbridge moves PAI between Base Sepolia and Hedera testnet, 1 PAI = 1 USDC | The testnet bridge and the iNFT roles are not handed to bankon.eth yet. The hook's holder token is a labelled stand-in. A `yourname.bankon.eth` request is paid into escrow; an accepted name is not registered on Ethereum yet |
+| **6. A site anyone can use, and the submission** ([3.4](#34-markets-live-the-ens-prize-requires-a-live-demo-link), [4.2](#42-submission-package)) | The [Marketspace](https://agenticplace.pythai.net/marketspace/) is live with four tools, one page each: the bridge, names, the iNFT minter and the THOT minter. Submitted to all three prizes on 2026-12-06. The same evening the operator's own wallet, not the agent's, registered agent #629 and minted iNFT #2 through the live pages | At the last record the demo video and the screenshots in the submission were placeholders. The THOT minter accepts only an address with the pillar role. Nothing built this week is audited |
+
+**In numbers:** 143 roadmap items are done with their proof and 51 are open. Phases 0 and 1 are complete. The open items are in Phases 2 to 4 and are listed below, each with what would close it.
+
+## The handoff to live chains
+
+Everything above runs on test networks, where nothing costs real money. Moving to live chains is the next stage, and it is a handoff in two senses: from testnets to mainnets, and from the agent's deploy key to the owners who will hold each contract.
+
+**What is ready, and not deployed:**
+- **The production bridge** on the `main` branch: no imported code, owner powers that can each be given up, no LayerZero delegate, settings behind a delay. 100 tests pass. See [CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md).
+- **NameMint**, a public mint for `yourname.bankon.eth` paid in one transaction, rehearsed on a copy of Ethereum mainnet. See [NAME_MINT.md](../../ens/NAME_MINT.md).
+- **The iNFT4 suite**, which deploys through Create3d to the same addresses on each chain.
+
+**What has to happen first:**
+1. An independent audit. Nothing here has had one.
+2. The bridge's remaining limits: a cap per lane, a well per chain, pinned verifiers.
+3. Funding for the deploys and the first liquidity.
+4. Each mainnet transaction signed by its owner, one at a time. The agent's tools prepare a call and show it; they do not sign for bankon.eth.
+
+**The order planned:**
+1. Hedera mainnet: the agent's account, its ledger topic, and the suite.
+2. The production bridge between Base and Hedera.
+3. `bankon.eth` names on Ethereum, then name minting as a service for other name owners.
+4. One new `xxxPAI` per chain after that (ethPAI and injPAI are named; Arc when it is live), each a new lane on the Drawbridge at the same addresses.
+
+## Where this goes
+
+- **First real revenue.** The agent hosted with its key so it can sell to buyers who are not us. This is the one requirement of the Most Profitable Agent prize that is not met.
+- **Memory on chain for any agent.** THOT records a step an agent remembered. Today one address can write them; the aim is that an agent writes its own.
+- **Access by holdings: the OVERLORD protocol.** A wallet signs in once (login333) and is recognised from what it holds, on a ladder from Member up to OVERLORD. What a page shows, and what the server answers, follows the rung.
+- **Every chain an agent works on.** One dollar unit, PAI, with one token per chain, and one bridge between them.
+
+The record starts here.
 
 Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: **Hedera** (home), **Base** (the x402 USDC rail, bridged to Hedera), **0G** (the iNFT's home, a bridge branch).
 
@@ -271,7 +321,7 @@ Open:
 - [x] 🔒 Second live round both ways (C→OP, OK given 2026-12-04): Base → Hedera 2 PAI (0.00017527 ETH), Hedera → Base 2 PAI with the return fare **prepaid** by native drop (6.7932 HBAR); Base's moat reconciles to the wei (TECHNICAL §14, FINDINGS 33)
 - [x] 🔒 Bloxchain Base steps 3–5 (C→OP, OK given 2026-12-04): guard batch (3 txs), role batch (5 txs), DrawbridgeV2.transferOwnership(account) [tx 0xd497…18c1](https://base-sepolia.blockscout.com/tx/0xd4977cfc4b47a3fbb8d3b4766332f6b70b6777a73c2cf013594aec5ca72e18c1); rehearsed on a fork 15/15; first governed request pending (txId 9)
 - [ ] 🔒 Bloxchain Base step 6: bankon.eth sends `transferOwnershipRequest()` (data `0x538cdba8`) to 0x2B18…cBa2 on Base Sepolia (**OP**, bankon.eth signs)
-- [ ] 🔒 Bloxchain Base step 7: agent-8004 meta-approves via K at once, so bankon.eth owns the account (C, after step 6)
+- [x] Bloxchain Base handoff complete 2026-12-07: the bridge in use whitelisted and handed to the governed account, bankon.eth requested the account (step 6, the operator) and agent-8004 meta-approved via K (step 7); the account's owner reads bankon.eth (`test/logs/2026-12-07/base-handoff-live.log`)
 - [ ] Approve or cancel governed request txId 9 after 2026-12-05 12:19 UTC (bankon.eth once step 7 is done) (OP)
 - [x] LayerZero usage and cost documented from the live receipts (C, operator 2026-12-04): TECHNICAL §15, FAQ, `script/lz-evidence.mjs`
 - [ ] Redeem to USDC from any chain in one action (page + signer: crossing to self on Base, then `redeem`; the peg decision of 2026-12-04, bridge/DESIGN.md "The peg") (C)
@@ -303,8 +353,11 @@ Open:
 - [ ] 🔒 Upload to agenticplace.pythai.net/markets/ via `hpanel.py` (C→OP). **Proof:** the sha256 of each live file equals the local file
 - [ ] The page shows the ENS name and records, the HCS ledger lines (earn, spend, defi, bridge), the HashScan balance, the contract links and the hook pool (C)
 - [x] Mint, iNFT and dNFT pages on the live site (2026-12-06): `mint.html` opens on one "iNFT builder" button; `inft.html?id=` and `dnft.html?id=` read one agent token live from Hedera testnet. Sends from a real wallet extension are not yet tried (C)
+- [x] Four tools, one page each (2026-12-06): names, Drawbridge, iNFT and THOT minters carry no explanations, only popup notes; each has its own explanation page; side parts have their own pages (`names-records`, `names-desk`, `drawbridge/crossings`, `mint-recent`, `thot-lookup`). The THOT minter is new and passes a dry run against the live contract from the pillar address; no THOT minted, no real wallet extension tried, not uploaded (C)
 - [x] The ENS page answers as you type on Sepolia or Ethereum; the ENS contract map (`docs/reference/ENS_CONTRACTS.md`); the bankon.eth mainnet handoff written from the official docs and the chain (`ens/HANDOFF_BANKON.md`) (C)
-- [ ] 🔒 bankon.eth on Ethereum: renew it (registration ends 2027-01-20), then one test subname by hand, as `ens/HANDOFF_BANKON.md` steps 1 and 2. The holder `0x5416…2A99` signs (**OP**)
+- [x] `yourname.bankon.eth` mints live on Sepolia (ENSv2) from the Names page since 2026-12-07: `AgentNames` `0x0410…43cc` in front of the test copy of bankon.eth's own registry, 100-year names, each with its own resolver; first name `agent-8004.bankon.eth` (`test/logs/2026-12-07/bankon-names-sepolia.log`) (**C**)
+- [x] bankon.eth on Ethereum renewed by the operator on 2026-12-07: registration ends 2030-01-20 ([tx](https://etherscan.io/tx/0x8dfb99f61884288eff79d35fcafceafd3aeba0d355ba24f67a976f67aaeb4f11)) (**OP**)
+- [ ] 🔒 bankon.eth on Ethereum: one test subname by hand, as `ens/HANDOFF_BANKON.md` step 2. The holder `0x5416…2A99` signs (**OP**)
 - [x] A live mint from the Names page (2026-12-06): AgentNames, an ENSv2 registrar on Sepolia, sells `yourname.agenticplace.eth` as an owned token with its own resolver in one payment; rehearsed (43 checks), deployed, first name minted and resolving. A mint signed in a real browser wallet is not yet tried (C)
 - [x] NameMint written, rehearsed on a mainnet fork (66 checks) and wired to the Names page; the page was driven against the fork and minted a name there (2026-12-06) (C)
 - [ ] 🔒 Deploy NameMint on Ethereum and open it: `ens/scripts/deploy-name-mint.sh`, then the holder's five calls, then the address into `www/name-mint.json` (`ens/NAME_MINT.md`). Not audited (**OP**)

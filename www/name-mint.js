@@ -1,4 +1,4 @@
-/* name-mint.js: the direct mint on the Names page. For the parent named in name-mint.json (bankon.eth) the visitor
+/* name-mint.js: the direct mint on names.html. For a parent that name-mint.json gives a contract address the visitor
  * pays the price and receives the subname in one transaction, from their own wallet, through the NameMint contract
  * (ens/contracts/src/name_mint.sol). The page reads the contract's own quote, dry-runs the mint from the connected
  * address, and only then opens the wallet. No server takes part. Nothing is sent while the config has no address. */
@@ -8,7 +8,7 @@
   var box = $('nm'); if (!box) return;
   var SEL = { quote: '0x088f0dc2', mint: '0x1c351a9d', allowance: '0xdd62ed3e', approve: '0x095ea7b3', balanceOf: '0x70a08231' };
   var ERR = { '0x1cdde67b': 'minting is closed', '0x7b2002ce': 'that name is taken', '0x6fc70753': 'that label is not allowed', '0x73cb018f': 'that owner address cannot be used', '0x0a858f85': 'that label is reserved', '0xc149905d': 'no price is set for that length', '0x788a686f': 'the payment does not equal the price', '0xf499da20': 'the payment did not go through' };
-  var J = null, C = null, seq = 0, account = null, last = null, busy = false;
+  var J = null, C = null, seq = 0, account = null, last = null, busy = false, kept = '';
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function word(n) { return BigInt(n).toString(16).padStart(64, '0'); }
   function addrWord(a) { return a.toLowerCase().replace(/^0x/, '').padStart(64, '0'); }
@@ -25,38 +25,51 @@
     return whole + (frac ? '.' + frac.slice(0, 6) : '') + ' ' + C.symbol;
   }
   function short(a) { return a.slice(0, 6) + '…' + a.slice(-4); }
-  function label() { return ($('nd-label').value || '').trim().toLowerCase(); }
-  function isParent() { C = null; var p = $('nd-parent').value; (J ? J.mints : []).forEach(function (m) { if (m.parent === p) C = m; }); if (C) $('nm-title').textContent = 'Mint on ' + C.network + ', straight to your wallet'; return !!C; }
+  function label() { return ($('nd-label').value || '').trim().toLowerCase().replace(/\s+/g, '-'); } // a phrase is joined with hyphens
+  function isParent() { C = null; var p = $('nd-parent').value; (J ? J.mints : []).forEach(function (m) { if (m.parent === p) C = m; }); return !!C; }
   // The desk lists a parent as "not on sale" when its own server cannot sell it. A parent with a live mint contract is
-  // on sale here regardless: enable it in the chooser, and open on it unless the link or the visitor chose another.
+  // on sale here regardless: enable it in the chooser. The page opens on the first parent the desk sells (bankon.eth); only
+  // when that one cannot be sold does it move to a parent with a live mint contract.
   var chose = /[?&]parent=/.test(location.search);
   function chooser() {
     var sel = $('nd-parent'), first = null;
-    (J ? J.mints : []).forEach(function (m) { if (!m.address) return; for (var i = 0; i < sel.options.length; i++) { var o = sel.options[i]; if (o.value === m.parent) { o.disabled = false; o.textContent = '.' + m.parent + ' (mint now, ' + m.network + ')'; first = first || m.parent; } } });
-    if (first && !chose && sel.value !== first) { var live = false; (J.mints).forEach(function (m) { if (m.parent === sel.value && m.address) live = true; }); if (!live) { sel.value = first; sel.dispatchEvent(new Event('change')); } }
+    (J ? J.mints : []).forEach(function (m) { if (!m.address) return; for (var i = 0; i < sel.options.length; i++) { var o = sel.options[i]; if (o.value === m.parent) { o.disabled = false; o.textContent = '.' + m.parent; first = first || m.parent; } } });
+    if (first && !chose && sel.value !== first) { var live = false; (J.mints).forEach(function (m) { if (m.parent === sel.value && m.address) live = true; }); var cur = sel.options[sel.selectedIndex]; if (!live && (!cur || cur.disabled)) { sel.value = first; sel.dispatchEvent(new Event('change')); } } // a parent the desk sells (bankon.eth) stays chosen
   }
   function state(text, cls) { var s = $('nm-state'); s.textContent = text; s.className = 'tag ' + (cls || ''); }
   function say(text, bad) { var m = $('nm-msg'); m.textContent = text; m.className = bad ? 'bad' : 'muted'; }
   function btn(text, on) { var b = $('nm-go'); b.textContent = text; b.disabled = !on; }
   function why(e) { var d = typeof e.data === 'string' ? e.data.slice(0, 10) : ''; return ERR[d] || (e.shortMessage || e.message || String(e)).split('\n')[0]; }
 
+  // The price table, read from the minter: prices(0..8) are 1 to 3 characters, 4, 5 ... 10, and 11 or more.
+  var priced = '';
+  function prices() {
+    var t = $('nm-prices'); if (!t) return; if (!C || !C.address) { t.hidden = true; return; }
+    if (priced === C.address) { mark(); return; } var at = C.address; priced = at;
+    Promise.all([0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return rpc('eth_call', [{ to: at, data: '0xbc31c1c1' + word(i) }, 'latest']); })).then(function (r) {
+      if (priced !== at) return; var b = t.tBodies[0]; b.innerHTML = '';
+      r.forEach(function (x, i) { var tr = el('tr'); tr.setAttribute('data-i', i);
+        tr.appendChild(el('td', '', i === 0 ? '1 to 3 characters' : i === 8 ? '11 or more, and agenticnames: 12 to 63, phrases and addresses' : (i + 3) + ' characters'));
+        tr.appendChild(el('td', '', amount(BigInt(x)))); b.appendChild(tr); });
+      t.hidden = false; mark();
+    }).catch(function () { priced = ''; t.hidden = true; });
+  }
+  function mark() { var n = label().length, i = !n ? -1 : n <= 3 ? 0 : n >= 11 ? 8 : n - 3; var rows = $('nm-prices').tBodies[0].rows; for (var k = 0; k < rows.length; k++) rows[k].className = k === i ? 'on' : ''; }
+
   function draw() {
-    box.hidden = !isParent(); var desk = $('desk'); if (desk) desk.classList.toggle('nm-live', !box.hidden && !!C.address); if (box.hidden) return;
-    var l = label(), mine = ++seq; last = null; $('nm-out').textContent = '';
-    if (!C.address) {
-      state('not open yet', 'warn'); btn('Mint on ' + C.network, false);
-      say('Minting ' + (l || 'yourname') + '.' + C.parent + ' straight to your wallet on ' + C.network + ' is built and rehearsed on a copy of the chain. It opens when the holder of ' + C.parent + ' deploys the mint contract and approves it. Until then, use the request below: it is held in escrow on Base Sepolia.');
-      return;
-    }
-    if (!l) { state('ready'); btn('Type a name', false); say('Type a name above. The price is read from the contract on ' + C.network + '.'); return; }
+    // The panel shows only for a parent with a live mint contract; any other parent is asked for at the desk (names.js).
+    box.hidden = !isParent() || !C.address; var desk = $('desk'); if (desk) desk.classList.toggle('nm-live', !box.hidden); if (box.hidden) return;
+    prices(); var l = label(), mine = ++seq; last = null; $('nm-out').textContent = '';
+    if (!l) { state('…'); btn('Type a name', false); say(''); return; }
     state('reading…'); btn('Checking…', false);
     rpc('eth_call', [{ to: C.address, data: encQuote(l) }, 'latest']).then(function (r) {
       if (mine !== seq) return;
       var h = r.slice(2), w = function (i) { return BigInt('0x' + h.slice(i * 64, i * 64 + 64)); };
       var q = { can: w(0) === 1n, price: w(1), valid: w(2) === 1n, free: w(3) === 1n, reserved: w(4) === 1n, open: w(5) === 1n }; last = { label: l, q: q };
-      if (q.can) { state('free · ' + amount(q.price), 'ok'); btn('Mint ' + l + '.' + C.parent + ' for ' + amount(q.price), !busy); say('One payment in ' + C.symbol + ' on ' + C.network + (C.token ? ', after one approval of the exact amount' : '') + '. ' + (C.gets ? C.gets + ' ' : '') + 'The name goes to the owner address above, or to your wallet if that is empty. The page dry-runs the mint before your wallet opens.'); return; }
+      if (q.can) { state(amount(q.price) + ' on ' + C.network, 'ok'); btn('Mint ' + l + '.' + C.parent, !busy); say(kept, !!kept); kept = ''; return; }
       state(!q.valid ? 'not a valid label' : !q.free ? 'taken' : q.reserved ? 'reserved' : !q.open ? 'closed' : 'no price set', 'warn'); btn('Mint on ' + C.network, false);
       say(!q.valid ? 'Use 1 to 63 characters: a to z, 0 to 9 and hyphens, with no hyphen first or last.' : !q.free ? l + '.' + C.parent + ' already exists.' : q.reserved ? 'That label is reserved by the holder of ' + C.parent + '.' : !q.open ? 'The holder of ' + C.parent + ' has closed minting for now.' : 'No price is set for names of this length.', true);
+      if (q.valid && !q.free) { var o = $('nm-out'), a = el('a', '', 'See ' + l + '.' + C.parent + ': who holds it and whether it is for sale'); a.href = 'names-records.html?records=' + encodeURIComponent(l); o.textContent = ''; o.appendChild(a); }
     }).catch(function (e) { if (mine !== seq) return; state('could not read', 'warn'); btn('Mint on ' + C.network, false); say('The contract could not be read on ' + C.network + ' (' + why(e) + '). Try again in a moment.', true); });
   }
 
@@ -89,10 +102,12 @@
         return wallet('eth_sendTransaction', [{ from: account, to: C.token, data: SEL.approve + addrWord(C.address) + word(price) }]).then(waitFor);
       });
     }).then(function () {
-      var tx = { from: account, to: C.address, data: encMint(l, owner) }; if (!C.token) tx.value = '0x' + price.toString(16);
+      var tx = { from: account, to: C.address, data: encMint(l, owner) };
+      // a contract that prices in dollars and is paid in the coin (name-mint.json "headroomBps") returns what is sent over the price, so a little more is sent in case the rate moves before the transaction lands
+      if (!C.token) tx.value = '0x' + (price + price * BigInt(C.headroomBps || 0) / 10000n).toString(16);
       say('Dry run from ' + short(account) + '…'); btn('Checking…', false);
       return rpc('eth_call', [tx, 'latest']).catch(function (e) { throw new Error('The dry run failed: ' + why(e) + '. Nothing was sent.'); }).then(function () {
-        say('Confirm the mint of ' + l + '.' + C.parent + ' for ' + amount(price) + ' in your wallet.'); btn('Confirm in your wallet…', false);
+        say('Confirm the mint of ' + l + '.' + C.parent + ' for ' + amount(price) + ' in your wallet.' + (!C.token && C.headroomBps ? ' The wallet shows ' + (C.headroomBps / 100) + '% more: the price follows the market, and whatever is over the price comes straight back.' : '')); btn('Confirm in your wallet…', false);
         return wallet('eth_sendTransaction', [tx]);
       });
     }).then(function (hash) {
@@ -103,9 +118,9 @@
       busy = false; state('minted', 'ok'); btn('Minted', false); say('');
       var out = $('nm-out'); out.textContent = '';
       out.appendChild(el('strong', null, l + '.' + C.parent + ' is yours. '));
-      [['The transaction', C.explorer + '/tx/' + hash], ['Open it in the ENS app', C.ensApp + l + '.' + C.parent], ['Look it up here', 'ens.html?name=' + l + '.' + C.parent + '&net=' + C.net]].forEach(function (x) { var a = el('a', null, x[0]); a.href = x[1]; if (/^https/.test(x[1])) { a.target = '_blank'; a.rel = 'noopener'; } out.appendChild(a); out.appendChild(document.createTextNode(' · ')); });
+      [['The transaction', C.explorer + '/tx/' + hash], ['Open it in the ENS app', C.ensApp + l + '.' + C.parent], ['Look it up', 'ens.html?name=' + l + '.' + C.parent + '&net=' + C.net], ['Write its agenticrecords', 'names-records.html?records=' + l]].forEach(function (x) { var a = el('a', null, x[0]); a.href = x[1]; if (/^https/.test(x[1])) { a.target = '_blank'; a.rel = 'noopener'; } out.appendChild(a); out.appendChild(document.createTextNode(' · ')); });
       out.removeChild(out.lastChild);
-    }).catch(function (e) { busy = false; var m = e && e.code === 4001 ? 'You declined in the wallet. Nothing was sent.' : (e.message || String(e)); draw(); setTimeout(function () { say(m, true); }, 50); });
+    }).catch(function (e) { busy = false; var m = e && e.code === 4001 ? 'You declined in the wallet. Nothing was sent.' : (e.message || String(e)); kept = m; draw(); say(m, true); }); // the message stays through the re-read that draw() starts
   }
 
   var t = null;

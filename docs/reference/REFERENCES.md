@@ -93,6 +93,13 @@ A paraphrased requirements reference is kept in the hackathon repo at `docs/proj
 | (EAC) …/ensv2/enhanced-access-control, …/ensv2/permissioned-resolver | docs/docs.ens.domains/ensv2/*.txt | contracts-v2 `contracts/src/access-control/EnhancedAccessControl.sol`, `contracts/src/resolver/PermissionedResolver.sol` |
 | (registries) …/ensv2/permissioned-registry, …/ensv2/subnames, …/ensv2/mutable-token-ids, …/ensv2/tutorial-app-developers | in docs/docs.ens.domains/llms-full.txt (no page copy) | contracts-v2 `contracts/src/registry/`, deployments in `contracts/deployments/sepolia/` |
 | (resolution) …/resolvers/quickstart, …/resolvers/ccip-read, …/resolvers/writing | in docs/docs.ens.domains/llms-full.txt | contracts-v2 `contracts/src/universalResolver/AbstractNormalizedUniversalResolver.sol` |
+| (subnames: the three kinds, L1, L2, offchain) https://docs.ens.domains/web/subdomains | in docs/docs.ens.domains/llms-full.txt, "## Subdomains" | used by `ens/NAME_REGISTRY.md` |
+| (subnames on ENSv2) https://docs.ens.domains/ensv2/subnames, …/ensv2/registry-hierarchy, …/ensv2/registry-template, …/ensv2/permissioned-registry | in llms-full.txt | contracts-v2 `contracts/src/registry/` |
+| (subnames on the Name Wrapper, legacy) https://docs.ens.domains/wrapper/creating-subname-registrar, …/wrapper/overview, …/wrapper/states, …/wrapper/fuses, …/wrapper/expiry, …/wrapper/contracts | in llms-full.txt | src/ensdomains_ens-contracts `contracts/wrapper/NameWrapper.sol` |
+| (the registry and registrars) https://docs.ens.domains/registry/ens, …/registry/eth, …/registry/reverse, …/registry/dns | in llms-full.txt | src/ensdomains_ens-contracts `contracts/registry/ENSRegistry.sol` |
+| (custom resolvers and wildcard) https://docs.ens.domains/resolvers/writing, …/resolvers/interfaces, https://docs.ens.domains/ensip/10 | in llms-full.txt | src/ensdomains_ensips/ensips/10.md; ours: `ens/contracts/src/name_registry.sol` |
+| (names on a layer 2 or offchain) https://docs.ens.domains/learn/ccip-read, …/resolvers/ccip-read, https://eips.ethereum.org/EIPS/eip-3668, https://durin.dev/ | in llms-full.txt (Durin and the EIP not mirrored) | |
+| (listing names, naming contracts) https://docs.ens.domains/web/enumerate, …/web/naming-contracts | in llms-full.txt | |
 | (machine-readable index) https://docs.ens.domains/llms.txt | docs/docs.ens.domains/llms.txt | |
 | (addresses by coin type) https://docs.ens.domains/ensip/9, …/ensip/11 | in docs/docs.ens.domains/llms-full.txt | src/ensdomains_ensips/ensips/9.md, 11.md |
 | (workshop) https://www.youtube.com/watch?v=sCr12VXB-Ek | notes: [ENS_WORKSHOP.md](ENS_WORKSHOP.md) in this repository | |
@@ -194,3 +201,142 @@ These are untrusted third-party code: read them, and never run scripts from insi
 | URL | Local | Note |
 |---|---|---|
 | https://docs.hedera.com/networks/testnet | `docs/docs.hedera.com/networks/testnet.md` | Testnet resets (announced 2–4 weeks ahead on status.hedera.com; last completed 2024-02-01), throttles |
+
+## ETHGlobal resources page (added 2026-12-07)
+
+Every link on https://ethglobal.com/events/agenticmarkets/info/resources ("Helpful Tools & Resources"), read in a browser on 2026-12-07 (the site answers 403 to scripts): 83 links in 8 groups. The page gives a title and a bare link. Added here: the full address, whether it answered that day (one request each, following redirects), and where it belongs in this work. A link with nothing in the last column is general reading. Only the two pages on hosts this mirror already holds were fetched; the rest are sites, videos and books, linked and not copied.
+
+
+### General Ethereum
+Starting points and tooling. Scaffold-ETH and Remix are the template tools for a fast start.
+
+| Resource | Link | State | Where it belongs here |
+|---|---|---|---|
+| ETHGlobal YouTube | https://www.youtube.com/channel/UCfF9ZO8Ug4xk_AJd4aeT5HA | answers |  |
+| Ethereum.org Getting Started | https://ethereum.org/en/developers/learning-tools/ | answers |  |
+| Ethereum Remix IDE | https://remix.ethereum.org/ | answers | quick contract checks without a build |
+| Dev Resources on Ethereum.org | https://ethereum.org/en/developers/ | answers |  |
+| Scaffold ETH | https://scaffoldeth.io/ | answers | template for the next event (skill: templates/) |
+| CryptoZombies | https://cryptozombies.io/ | answers |  |
+| Eth.wiki (Inevitable Ethereum) | https://inevitableeth.com/ | answers |  |
+| Alchemy University | https://www.alchemy.com/university | answers |  |
+| OurNetwork | https://www.ournetwork.xyz/ | the site now forwards to its X account |  |
+| Staking with Ethereum | https://ethereum.org/en/staking/ | answers |  |
+| Ethereum Wallets | https://ethereum.org/en/wallets/ | answers |  |
+| CryptoCanon | https://a16zcrypto.com/posts/article/crypto-readings-resources/ | answers, now at a16zfrontier.com |  |
+
+### NFTs and DAOs
+Background for the iNFT work: `contracts/inft4/`, `www/mint.html`, RoyalT.
+
+| Resource | Link | State | Where it belongs here |
+|---|---|---|---|
+| NFT Primer | https://ethereum.org/en/nft/ | answers | `contracts/inft4/` |
+| DAO Primer | https://ethereum.org/en/dao/ | answers | governance: `bloxchain/`, the DAIO plan |
+| DAPP Primer | https://ethereum.org/en/dapps/ | answers |  |
+| Simple NFT Example | https://github.com/scaffold-eth/scaffold-eth-challenges/tree/challenge-0-simple-nft | answers | reference only; never copied (prior-art policy) |
+| NFT/DAO Media Structure | https://darkstar.mirror.xyz/srmoGiN_1pg_toQGzCupkjWFOaf8xi0mM60zYpn_pwI | refuses automated readers (403); open in a browser |  |
+| Linda Xie's NFT Guide | https://linda.mirror.xyz/df649d61efb92c910464a4e74ae213c4cab150b9cbcc4b7fb6090fc77881a95d | refuses automated readers (403); open in a browser |  |
+| r/NFT Reddit: what are NFTs | https://www.reddit.com/r/NFT/comments/kw8tu3/what_are_nfts_how_to_mint_an_nft_why_are_nfts/ | answers |  |
+| Chainlink NFT Guide | https://blog.chain.link/build-deploy-and-sell-your-own-dynamic-nft/ | the article is gone: the address now opens the blog's front page (chain.link/blog) | dNFT: `www/dnft.html`, iNFTEvolution |
+
+### Ethereum R&D
+Standards and protocol sources: where an ERC or EIP we cite is defined or argued.
+
+| Resource | Link | State | Where it belongs here |
+|---|---|---|---|
+| Ethereum Whitepaper | https://ethereum.org/en/whitepaper/ | answers |  |
+| Ethereum Yellow Paper | https://ethereum.github.io/yellowpaper/paper.pdf | answers | gas and opcode rules behind `gascost.js` |
+| Ethereum Foundation (EF) Blog | https://blog.ethereum.org/ | answers |  |
+| How Does Ethereum Work Anyway? | https://preethikasireddy.medium.com/how-does-ethereum-work-anyway-22d1df506369 | refuses automated readers (403); open in a browser |  |
+| Vitalik Buterin's website | https://vitalik.eth.limo/ | answers |  |
+| Fellowship of Ethereum Magicians | https://ethereum-magicians.org/ | answers | discussion threads of the ERCs we implement |
+| Ethereum Research | https://ethresear.ch/top | answers |  |
+| EF Research AMA | https://www.reddit.com/r/ethereum/comments/1f81ntr/ama_we_are_ef_research_pt_12_05_september_2024/ | answers |  |
+| Ethereum Protocol Fellowship | https://github.com/eth-protocol-fellows/cohort-three/blob/master/program-guide/program-details.md | answers |  |
+| Next Billion Fellowship | https://nxbn.ethereum.foundation/fellowship | answers |  |
+| Ethereum Improvement Proposals (EIPs) | https://ethereum.org/en/eips/ | answers | ERC-8004, ERC-7857, ERC-6551, EIP-7702 as cited in `docs/` |
+| Ethereum Protocol Call Channel | https://www.youtube.com/@EthereumProtocol/featured | answers |  |
+| Messari | https://messari.io/research | refuses automated readers (429); open in a browser; now at app.blockworks.com |  |
+
+### Layer 2 and Scaling
+Background for the bridge and the chains it reaches: `bridge/drawbridge/`, the allchain plan.
+
+| Resource | Link | State | Where it belongs here |
+|---|---|---|---|
+| Ethereum for Everyone (layer 2) | https://ethereum.org/en/layer-2/ | answers | `bridge/DESIGN.md` |
+| Optimism | https://optimism.io/ | answers | Base and Unichain are OP-stack chains: the L1 data fee in `gascost.js` |
+| L2Beat | https://l2beat.com/scaling/tvl | answers, now at ethbeat.org | choosing the next chain for xxxPAI |
+| Vitalik on Rollups | https://vitalik.eth.limo/general/2021/01/05/rollup.html | answers |  |
+| zkSync | https://zksync.io/ | answers |  |
+| Raiden Network | https://raiden.network/ | answers |  |
+| Perun | https://perun.network/ | answers |  |
+| Everclear | https://www.everclear.org/ | did not answer on 2026-12-07 |  |
+| Vitalik on zk-SNARKs | https://vitalik.eth.limo/general/2021/01/26/snarks.html | answers |  |
+| Paradigm Research | https://www.paradigm.xyz/ | answers |  |
+| Scaling Ethereum on L2 | https://medium.com/interdax/ethereum-l2-optimistic-and-zk-rollups-dffa58870c93 | refuses automated readers (403); open in a browser |  |
+| ArbOS | https://docs.arbitrum.io/how-arbitrum-works/arbos/introduction | answers | Arbitrum One is a NameRegistry target (`deploy/handoff.json` step 7) |
+| Loopring | https://loopring.org/ | answers |  |
+| StarkDEX Alpha | https://www.starkdex.io/ | answers |  |
+| Zero Knowledge Proofs | https://blog.goodaudience.com/understanding-zero-knowledge-proofs-through-simple-examples-df673f796d99 | did not answer on 2026-12-07 |  |
+| Vitalik on PLONK | https://vitalik.eth.limo/general/2019/09/22/plonk.html | answers |  |
+| Learn to build using ZKS | https://weijiek.medium.com/how-i-learned-zk-snarks-from-scratch-177a01c5514e | refuses automated readers (403); open in a browser |  |
+
+### Educational
+Language and learning references; the Solidity docs are the manual for every contract here.
+
+| Resource | Link | State | Where it belongs here |
+|---|---|---|---|
+| Ethereum.org Learn Hub | https://ethereum.org/en/learn/ | answers |  |
+| Find an Ethereum Wallet | https://ethereum.org/en/wallets/find-wallet/ | answers |  |
+| useWeb3.xyz | https://www.useweb3.xyz/ | answers |  |
+| freeCodeCamp | https://www.freecodecamp.org/ | answers |  |
+| SpeedRunEthereum | https://speedrunethereum.com/ | answers |  |
+| 100 Days Web3 Development | https://tranqui.xyz/posts/100-days-of-code | answers |  |
+| Solidity Docs | https://docs.soliditylang.org/ | answers | every contract; cite the version in use (0.8.24) |
+| Solidity By Example | https://solidity-by-example.org/ | answers | patterns, to be checked against the docs before use |
+
+### Podcasts and Books
+Reading and listening; nothing here is cited by the build.
+
+| Resource | Link | State | Where it belongs here |
+|---|---|---|---|
+| Daily Gwei | https://www.youtube.com/@TheDailyGwei | answers |  |
+| Bankless | https://www.youtube.com/@Bankless | answers |  |
+| The Zero Knowledge Podcast | https://zeroknowledge.fm/ | answers |  |
+| Mastering Ethereum | https://github.com/ethereumbook/ethereumbook | answers |  |
+| The Infinite Machine | https://www.goodreads.com/book/show/50175330-the-infinite-machine | answers |  |
+| Proof of Stake | https://www.penguinrandomhouse.com/books/714151/proof-of-stake-by-vitalik-buterin/ | answers |  |
+| Virtual Economies | https://www.goodreads.com/book/show/18699243-virtual-economies | answers |  |
+
+### Miscellaneous
+Gas, storage and ideas: the gas papers and trackers sit beside `www/drawbridge/gasstation.js`.
+
+| Resource | Link | State | Where it belongs here |
+|---|---|---|---|
+| Web3 Startup Ideas | https://alliance.xyz/ideas | answers |  |
+| Privacy Builder Pack | https://build.web3privacy.info/ | answers | key custody and the vault (`vault/AGENTICPLACE.md`) |
+| EIPs, the full list | https://eips.ethereum.org/all | answers | ERC-8004, ERC-7857, ERC-6551, EIP-7702 as cited in `docs/` |
+| Off-Chain Data Storage: Ethereum & IPFS | https://didil.medium.com/off-chain-data-storage-ethereum-ipfs-570e030432cf | refuses automated readers (403); open in a browser | THOT and agent metadata storage |
+| Broken Metre (gas mispricing paper) | https://arxiv.org/abs/1909.07220 | answers | gas limits sized for the costly case (`bridge/drawbridge/TECHNICAL.md`) |
+| OpBench (opcode CPU benchmark) | https://www.researchgate.net/publication/336007166_OpBench_A_CPU_Performance_Benchmark_for_Ethereum_Smart_Contract_Operation_Code | refuses automated readers (403); open in a browser | as above |
+| Etherscan Gas Tracker | https://etherscan.io/gastracker | answers | mainnet gas before a live deployment (`deploy/OVERLORD_HANDOFF.md`) |
+| Ultrasound.Money | https://ultrasound.money/ | answers |  |
+| ETHGlobal Developer Survey Report 2020 | https://trentv.medium.com/ethglobal-developer-survey-report-2020-f7bf4f7cf821 | refuses automated readers (403); open in a browser |  |
+
+### Grants, Bounties and Prizes
+Funding after the hackathon: one row per chain we deploy on.
+
+| Resource | Link | State | Where it belongs here |
+|---|---|---|---|
+| Ecosystem Support Program (ESP) | https://esp.ethereum.foundation/ | answers | public goods: the ENS registry and login333 |
+| Gitcoin | https://www.gitcoin.co/ | answers | public goods funding rounds |
+| Ethereum Bug Bounty Program | https://ethereum.org/en/bug-bounty/ | answers | model for our own disclosure policy |
+| Arbitrum Grants | https://arbitrum.questbook.app/ | answers | if PAI or names go to Arbitrum One |
+| Optimism Atlas Superchain Grants | https://atlas.optimism.io/ | forwards to optimism.io: the grants page has moved | Base and Unichain work (Superchain) |
+| Polygon Community Growth | https://polygon.technology/grow | **leads to another site (hadronfc.com): treat as gone, do not follow** | if PAI or names go to Polygon |
+| Starknet Seed Grants Program | https://www.starknet.io/grants/seed-grants/ | answers |  |
+| Base Builder Support | https://docs.base.org/get-started/get-funded | answers | Base: `bloxchain/`, basePAI, the name escrow · local copy: `docs/docs.base.org/get-started/get-funded.html` |
+| Uniswap Grants | https://www.uniswapfoundation.org/grants | answers | the v4 hook: `uniswap/` · local copy: `docs/uniswapfoundation.org/grants.html` |
+
+Of the 83: 72 answered (4 of them at an address that no longer shows what the page promises, marked above), 9 refuse automated readers and 2 did not answer. The page names its "Solidity Docs" link "Solidty Docs"; the title is corrected here.
+

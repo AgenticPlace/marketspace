@@ -40,7 +40,10 @@
       return json(cfg.feed.chains, 15000).then(function (raw) {
         var seen = {}, chains = [];
         builtin.forEach(function (c) { seen[c.chainId] = c; });
+        var gone = cfg.removed || {}, names = gone.names || [], syms = (gone.symbols || []).map(function (x) { return String(x).toUpperCase(); });
         raw.forEach(function (c) {
+          var nm = String(c.name || '').toLowerCase(), sy = String((c.nativeCurrency || {}).symbol || '').toUpperCase();
+          if (syms.indexOf(sy) >= 0 || names.some(function (x) { return nm.indexOf(x) >= 0; })) return; // chains.json "removed"
           var n = norm(c, cfg);
           if (seen[n.chainId]) { if (!n.rpc.length) n.rpc = seen[n.chainId].rpc; if (!n.explorers.length) n.explorers = seen[n.chainId].explorers; n.testnet = n.testnet || seen[n.chainId].testnet; delete seen[n.chainId]; }
           chains.push(n);

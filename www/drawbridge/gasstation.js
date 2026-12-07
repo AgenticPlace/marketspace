@@ -17,10 +17,11 @@
  */
 import { createPublicClient, http, parseAbi, encodeAbiParameters, keccak256, toHex, formatEther } from 'https://esm.sh/viem@2.58.8';
 import { baseSepolia, hederaTestnet } from 'https://esm.sh/viem@2.58.8/chains';
-import { tierTip } from './gascost.js';
+import { tierTip, expectedToll } from './gascost.js?v=1830cc0b8c';
 
 const DRAW = '0xA3c0B8D9d9f4F68f3b62739E47b282c5208CDFaa';
 const T = { Lowered: '0x5e6381ef8a9e7a477ee6e9415d5f9a1e3164e18729f6285d3dc9f4e8681f4eae', GateClosed: '0x6665f0eccd2fda18203547dc9644532c1f4308a42f60711e3f7c8899571b7556', GateOpened: '0xc35b11c0258ab307bb11648910029f44424423c271cf7686b465c29003b6d564' };
+const TROLL = '0x8C82CB82eE72B1d1bfFb7347EC1604978f9D9fc0';
 const ACK_GAS = 150000n, MARGIN_NUM = 5n, MARGIN_DEN = 4n; // recommended = largest observed × 1.25
 export const CHAINS = {
   base: { key: 'base', name: 'Base Sepolia', eid: 40245, chain: baseSepolia, rpc: 'https://sepolia.base.org', native: 'ETH', toWire: 1n,
@@ -84,7 +85,9 @@ async function readChain(c) {
     const st = await fetch(`${c.scan}/api/v2/stats`).then((r) => r.json()).catch(() => null);
     s.scanPrices = st?.gas_prices || null; s.scanBlockMs = st?.average_block_time ?? null;
   } else {
-    s.gasPrice = await p.getGasPrice(); // weibars; fixed by the network
+    // the price the network charges (mirror node); the relay's eth_gasPrice adds its own buffer (179 against 170 on 2026-12-07)
+    const fee = await fetch(`${c.mirror}/api/v1/network/fees`).then((x) => x.json()).then((j) => (j.fees || []).find((f) => f.transaction_type === 'EthereumTransaction')?.gas).catch(() => null);
+    s.gasPrice = fee ? BigInt(fee) * 10n ** 10n : await p.getGasPrice(); // weibars
     const r = await fetch(`${c.mirror}/api/v1/network/exchangerate`).then((x) => x.json()).catch(() => null);
     if (r?.current_rate) GS.usd.hedera = r.current_rate.cent_equivalent / r.current_rate.hbar_equivalent / 100;
   }
@@ -109,7 +112,9 @@ async function readLane(src, dst) { // crossings from src to dst
   const acks = await receiptsGas(src, await eventTxs(src, T.GateClosed));
   L.ackMax = acks.reduce((a, b) => (b > a ? b : a), 0n);
   // the LayerZero fee for a crossing now, at the enforced options (+ the adaptive extra)
-  const extra = L.adaptiveExtra > 0n ? `0x0003010011${'01'}${L.adaptiveExtra.toString(16).padStart(32, '0')}` : '0x0003';
+  let extra = L.adaptiveExtra > 0n ? `0x0003010011${'01'}${L.adaptiveExtra.toString(16).padStart(32, '0')}` : '0x0003';
+  // from Hedera the Bridge card prepays the return fare (fare + 10 %, dropped into the far Troll), so the fee here holds it too
+  if (src === 'hedera') extra += `01003102${(fare + fare / 10n).toString(16).padStart(32, '0')}${TROLL.slice(2).toLowerCase().padStart(64, '0')}`;
   const opts = await pubs[src].readContract({ address: DRAW, abi: ABI, functionName: 'combineOptions', args: [d.eid, 1, extra] });
   const message = encodeAbiParameters([{ type: 'uint8' }, { type: 'bytes32' }, { type: 'address' }, { type: 'uint128' }, { type: 'uint64' }], [1, keccak256(toHex('gas.station')), DRAW, 10n ** 18n, 1796376000n]);
   const q = await pubs[src].readContract({ address: s.endpoint, abi: ABI, functionName: 'quote', args: [{ dstEid: d.eid, receiver: peer, message, options: opts, payInLzToken: false }, DRAW] });
@@ -118,7 +123,7 @@ async function readLane(src, dst) { // crossings from src to dst
   const raises = await receiptsGas(src, await eventTxs(src, T.GateOpened));
   L.raiseGas = raises.length ? raises.sort((a, b) => (a < b ? -1 : 1))[raises.length >> 1] : 470000n;
   const gp = GS.chains[src]?.gasPrice ?? 0n;
-  L.gasCost = L.raiseGas * gp; L.toll = ((L.raiseGas + 42000n) * gp * 1161803398874989485n) / 10n ** 18n;
+  L.gasCost = L.raiseGas * gp; L.toll = expectedToll(L.raiseGas, gp);
   L.total = L.gasCost + L.lzFee + L.toll;
   return L;
 }
@@ -173,6 +178,6 @@ function drawStation() {
   });
   box.replaceChildren(el('div', { class: 'gs-grid' }, cards),
     el('table', {}, el('thead', {}, el('tr', {}, ['Lane', 'Enforced delivery gas', 'Largest recent delivery', 'Recommended', 'Confirmation gas / ACK_GAS', 'LayerZero fee now', 'Return fare · moat', 'A crossing now (all-in)'].map((x) => el('th', {}, x)))), el('tbody', {}, lanes)),
-    el('p', { class: 'muted small' }, `Read ${new Date(GS.at).toLocaleTimeString()}; refreshed every 15 s. A crossing now = the raise's gas (median of recent raises) × the gas price + the LayerZero fee + the Troll fee. The Bridge card adds the recommended extra delivery gas automatically.`));
+    el('p', { class: 'muted small' }, `Read ${new Date(GS.at).toLocaleTimeString()}; refreshed every 15 s. A crossing now = the raise's gas (median of recent raises) × the gas price + the LayerZero fee (from Hedera it holds the prepaid return fare) + the Troll fee. The Bridge card adds the recommended extra delivery gas automatically.`));
 }
 if ($('gasstation')) { const go = () => refreshStation().then(drawStation).catch(() => {}); go(); setInterval(go, 15000); }

@@ -1,0 +1,34 @@
+NameMarket 0x427b598a7f1f0506e09fa258a11281c7b94d3548  runtime 5681 bytes
+ok    we is the operator's before
+ok    list without approval is refused
+ok    send without approval is refused
+ok    owner approves the market on the registry
+ok    a stranger cannot list it
+ok    a stranger cannot send it
+ok    a price of zero is refused
+ok    buying an unlisted name is refused
+ok    owner lists we at 0.001 ETH
+ok    quote shows it can be bought
+ok    underpaying is refused
+ok    overpaying is refused
+ok    a stranger cannot take the listing down
+ok    buyer pays and receives we
+ok    the buyer owns we.bankon.eth
+ok    the seller was paid the price
+ok    the market holds no money
+ok    ENS resolves we.bankon.eth to the buyer
+ok    the seller cannot edit the new resolver
+ok    the buyer can edit it
+ok    the listing is gone
+ok    it cannot be bought twice
+ok    the seller cannot send it any more
+ok    owner sends i to a friend, free
+ok    the friend owns i.bankon.eth
+ok    ENS resolves i.bankon.eth to the friend
+ok    sending to yourself is refused
+ok    the friend lists i, then takes it down
+ok    a listing dies when approval is withdrawn
+ok    and a buyer is refused, keeping the money
+ok    a listing dies when the name moves away
+ok    bankon.eth itself is unchanged
+32 passed, 0 failed

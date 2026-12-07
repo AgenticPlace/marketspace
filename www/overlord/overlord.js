@@ -127,22 +127,45 @@ async function refresh() {
 }
 
 // ---------------------------------------------------------------- writes: check the chain, simulate, then the wallet signs
-async function ensureChain(c) {
+// The page never moves the wallet to another chain on its own. When an action needs a chain the wallet is not on, it asks
+// first in a choice popup: Do you want to connect to "<chain>"? YES sends the wallet's own switch request and then reads
+// the wallet's chain back, so "connected" is what the wallet says, not what was asked. NO (or Escape, or a click outside)
+// closes the popup, puts the focus back where it was and leaves the wallet, the session and the page as they were.
+let asking = null; // one popup at a time: a second ask while one is open gets the same answer
+function askChain(name) {
+  if (asking) return asking;
+  const back = document.activeElement;
+  const yes = el('button', { class: 'primary', type: 'button', value: 'yes' }, 'YES'), no = el('button', { type: 'button', value: 'no' }, 'NO');
+  const d = el('dialog', { class: 'chain-ask', 'aria-labelledby': 'chain-ask-q' },
+    el('p', { id: 'chain-ask-q' }, 'Do you want to connect to ', el('b', {}, `"${name}"`), '?'),
+    el('p', { class: 'muted small' }, 'YES asks your wallet to switch network. NO changes nothing.'),
+    el('div', { class: 'row' }, yes, no));
+  asking = new Promise((resolve) => {
+    const done = (v) => { if (!d.isConnected) return; d.close(); d.remove(); asking = null; try { back?.focus?.(); } catch { /* gone */ } resolve(v); };
+    yes.addEventListener('click', () => done(true)); no.addEventListener('click', () => done(false));
+    d.addEventListener('cancel', (e) => { e.preventDefault(); done(false); }); // Escape
+    d.addEventListener('click', (e) => { if (e.target === d) done(false); }); // the backdrop
+    document.addEventListener('aplogout', () => done(false), { once: true }); // signed out meanwhile: nothing left to switch
+    document.body.append(d); d.showModal(); no.focus(); // the safe answer holds the focus
+  });
+  return asking;
+}
+const chainOf = (c) => (c.chain ? { id: c.chain.id, name: c.name, rpc: c.chain.rpcUrls.default.http[0], native: c.chain.nativeCurrency, explorer: c.addr.replace(/address\/$/, '') } : c);
+async function ensureChain(c0) { // true only when the wallet itself reports the wanted chain
   if (!S.provider) { log('connect a wallet first (top right)', 'e'); return false; }
-  const want = `0x${c.chain.id.toString(16)}`;
-  try {
-    if ((await S.provider.request({ method: 'eth_chainId' })) === want) return true;
-    await S.provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] });
-    return true;
-  } catch (e) {
-    if (e?.code === 4902) {
-      try {
-        await S.provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: want, chainName: c.name, rpcUrls: [c.chain.rpcUrls.default.http[0]], nativeCurrency: c.chain.nativeCurrency, blockExplorerUrls: [c.addr.replace(/address\/$/, '')] }] });
-        return true;
-      } catch (e2) { log(`could not add ${c.name}: ${explain(e2)}`, 'e'); return false; }
-    }
-    log(`switch your wallet to ${c.name}: ${explain(e)}`, 'e'); return false;
+  const c = chainOf(c0), want = `0x${Number(c.id).toString(16)}`, p = S.provider;
+  const on = async () => { try { return Number(await p.request({ method: 'eth_chainId' })) === Number(c.id); } catch { return false; } };
+  if (await on()) return true;
+  if (!(await askChain(c.name))) { log(`not connected to ${c.name}: you chose NO. Nothing was changed`); return false; }
+  if (p !== S.provider) return false; // the wallet was let go while the popup was open
+  try { await p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] }); }
+  catch (e) {
+    if (e?.code !== 4902 && e?.data?.originalError?.code !== 4902) { log(`not connected to ${c.name}: ${explain(e)}`, 'e'); return false; }
+    try { await p.request({ method: 'wallet_addEthereumChain', params: [{ chainId: want, chainName: c.name, rpcUrls: [c.rpc], nativeCurrency: c.native, ...(c.explorer ? { blockExplorerUrls: [c.explorer] } : {}) }] }); }
+    catch (e2) { log(`could not add ${c.name}: ${explain(e2)}`, 'e'); return false; }
   }
+  if (await on()) { log(`wallet connected to ${c.name}`, 'o'); return true; }
+  log(`the wallet did not move to ${c.name}`, 'e'); return false;
 }
 async function write(c, out, address, abi, functionName, args, label) {
   if (!S.me) return say(out, 'e', 'Connect a wallet first (top right).');
@@ -150,7 +173,7 @@ async function write(c, out, address, abi, functionName, args, label) {
   let request;
   try { ({ request } = await c.pub.simulateContract({ address, abi, functionName, args, account: S.me })); }
   catch (e) { log(`${label} not sent: ${explain(e)}`, 'e'); return say(out, 'e', `✗ Not sent: ${explain(e)}. Nothing was spent.`); }
-  if (!(await ensureChain(c))) return say(out, 'e', `✗ Not sent: switch your wallet to ${c.name}.`);
+  if (!(await ensureChain(c))) return say(out, 'e', `✗ Not sent: the wallet is not on ${c.name}. Nothing was spent.`);
   try {
     say(out, '', 'The dry run passed. Confirm it in your wallet…');
     const wallet = createWalletClient({ account: S.me, chain: c.chain, transport: custom(S.provider) });
@@ -201,6 +224,8 @@ function draw() {
   const c = CHAINS.base, a = S.acct, abi = S.abi?.account;
   const iOwn = same(S.me, a.owner), iRecover = same(S.me, a.recovery);
   const handed = same(a.owner, a.recovery), requested = S.pending.some((t) => t.params.operationType === OWNERSHIP_TRANSFER);
+  const bridgeIn = same(S.bridge.base?.owner, ACCOUNT); // steps 3 and 5: the bridge in use is whitelisted in the account and owned by it
+  document.dispatchEvent(new CustomEvent('aphandoff', { detail: { requested } }));
   if ($('me')) {
     const roles = [iOwn && 'account owner', iRecover && 'account recovery', ...Object.values(CHAINS).flatMap((x) => [same(S.me, S.bridge[x.key]?.guardian) && `guardian (${x.name})`, same(S.me, S.bridge[x.key]?.owner) && `bridge owner (${x.name})`])].filter(Boolean);
     put($('me'), S.me ? [el('b', {}, WHO[S.me.toLowerCase()] || 'Wallet'), ' ', el('span', { class: 'mono' }, short(S.me)), ' · ', roles.length ? roles.join(' · ') : 'no role: read-only']
@@ -213,7 +238,7 @@ function draw() {
     const next = S.pending.length ? S.pending.reduce((m, t) => (t.releaseTime < m ? t.releaseTime : m), S.pending[0].releaseTime) : null;
     put($('kpi'),
       tile(WHO[a.owner.toLowerCase()] || short(a.owner), 'owns the governed account', handed ? 'ok' : 'warn'),
-      tile(handed ? '7 / 7' : requested ? '6 / 7' : '5 / 7', handed ? 'handoff steps done' : requested ? 'handoff: step 7 is next' : 'handoff: step 6 is next (bankon.eth)', handed ? 'ok' : 'warn'),
+      tile(handed ? '7 / 7' : `${3 + (bridgeIn ? 2 : 0) + (requested ? 1 : 0)} / 7`, handed ? 'handoff steps done' : !bridgeIn ? 'handoff: steps 3 and 5 are open (the new bridge)' : requested ? 'handoff: step 7 is next' : 'handoff: step 6 is next (bankon.eth)', handed ? 'ok' : 'warn'),
       tile(String(S.pending.length), S.pending.length === 1 ? 'request waiting' : 'requests waiting', S.pending.length ? 'warn' : 'ok'),
       tile(next === null ? 'none' : until(next), next === null ? 'next release' : Number(next) * 1000 <= Date.now() + S.skew ? 'next release: can be approved' : 'until the next release'),
       tile(`${open} open`, frozen ? `lanes · ${frozen} frozen` : 'lanes · none frozen', frozen ? 'bad' : 'ok'),
@@ -222,7 +247,9 @@ function draw() {
   // handoff step 6
   if ($('step6') && a.owner) {
     put($('step6'), handed ? el('span', { class: 'ok' }, '✓ Step 6 and 7 done')
-      : requested ? el('span', { class: 'ok' }, '✓ Step 6 requested. Step 7 (agent-8004, through relayer K) is next.')
+      : requested ? [el('div', { class: 'ok' }, '✓ Step 6 is on chain: bankon.eth has asked for the account.'),
+        el('div', {}, el('b', {}, 'Step 7 '), 'is not a wallet step, so there is no button for it here. agent-8004 signs the approval in the vault and relayer K sends it, from the operator\'s machine: ', el('code', {}, 'bloxchain/base-rebind.sh approve'), '. This page ticks it when the account\'s owner reads bankon.eth.'),
+        bridgeIn ? null : el('div', { class: 'warn' }, 'Before step 7: the bridge in use (', el('span', { class: 'mono' }, short(DRAW)), ') is not yet whitelisted in the account or owned by it (steps 3 and 5). Done now, agent-8004 signs them. Done after step 7, each needs bankon.eth\'s signature. The request stays pending meanwhile.')]
       : [el('div', { class: 'row' }, el('button', { class: 'primary', disabled: !iRecover, title: iRecover ? '' : 'Only the recovery address (bankon.eth)', on: { click: () => write(c, 'step6out', ACCOUNT, abi, 'transferOwnershipRequest', [], 'ownership request') } }, 'Step 6: request ownership'),
           el('span', { class: 'muted small' }, iRecover ? 'Dry-run first, then your wallet.' : 'Needs bankon.eth.')),
         el('output', { id: 'step6out' }), rawCall(c, ACCOUNT, abi, 'transferOwnershipRequest', [])]);
@@ -282,36 +309,209 @@ function draw() {
 }
 
 // ---------------------------------------------------------------- the operator's open items (built from the roadmap)
-// Shown only after a sign-in that login333 recognises as OVERLORD (rung 7) or above. The same items are in the public
-// docs (operator_todo.md, the roadmap); this gate keeps them off the page for everyone else, it is not secrecy.
+// The OVERLORD protocol: the list is not on the site. After a login333 sign-in the page asks the sign-in server for it
+// with the session token; the server recognises the wallet again, there, and answers only at the OVERLORD rung (7) or
+// above (agent/src/login-wire.ts, GET /login333/overlord/todo). The check on this page only decides what to show.
 const isOverlord = () => { const r = window.APLogin?.state?.()?.rung; return !!r && (Number(r.rank) >= 7 || /OVERLORD|MASTERMIND/i.test(r.label || '')); };
 let todoLoaded = false;
 async function todo() {
   const box = $('todo'); if (!box) return;
   if (!isOverlord()) {
     todoLoaded = false;
-    return put(box, el('span', { class: 'tag lock' }, 'OVERLORD only'), ' ', window.APLogin?.state?.() ? 'This sign-in is not recognised as OVERLORD.' : 'Sign in as OVERLORD (top right) to open the list here.',
-      ' The same items are public in ', el('a', { href: '../docs/operator_todo.html' }, 'the operator\'s to-do'), ' and ', el('a', { href: '../roadmap.html' }, 'the roadmap'), '.');
+    return put(box, el('span', { class: 'tag lock' }, 'OVERLORD only'), ' ', window.APLogin?.state?.() ? 'This sign-in is not recognised as OVERLORD.' : 'Sign in as OVERLORD (top right) to open the list here.');
   }
   if (todoLoaded) return;
   try {
-    const j = await (await fetch('todo.json', { cache: 'no-cache' })).json();
+    const st = window.APLogin.state();
+    const res = await fetch(window.APLogin.base + '/overlord/todo', { headers: { authorization: 'Bearer ' + st.token }, cache: 'no-store' });
+    if (res.status === 401 || res.status === 403) { todoLoaded = false; return put(box, el('span', { class: 'tag lock' }, 'OVERLORD only'), ' The sign-in server did not recognise this session as OVERLORD. Sign in again.'); }
+    if (!res.ok) throw new Error('status ' + res.status);
+    const j = await res.json();
     const mine = j.items.filter((it) => it.yours).length, groups = new Map();
     for (const it of j.items) { if (!groups.has(it.section)) groups.set(it.section, []); groups.get(it.section).push(it); }
     todoLoaded = true;
     put(box, el('details', {}, el('summary', {}, `Open items: ${j.items.length}, ${mine} yours`), el('div', {},
       [...groups].map(([name, items]) => el('div', {}, el('h3', {}, name), el('ul', {}, items.map((it) => { const li = el('li', {}); li.innerHTML = it.html; if (it.yours) li.prepend(el('span', { class: 'tag lock' }, 'yours'), ' '); return li; })))))));
-  } catch (e) { box.textContent = 'Not loaded. It is in the roadmap.'; }
+  } catch (e) { box.textContent = 'Not loaded: the sign-in server did not answer.'; }
+}
+
+// ---------------------------------------------------------------- live deployments waiting for bankon.eth
+// The handoff (deploy/OVERLORD_HANDOFF.md) as requests waiting: one per prepared deployment, one row per step. Like the
+// open items it is operator-only, so it is not in the site's files: the page asks the server gate for it with the
+// session token (/overlord/gate.php?f=handoff.json; the gate asks the sign-in server and answers only at the OVERLORD
+// rung). Each step's state is then read here from the chains named in the file. Nothing in this section sends a
+// transaction: a step's button only moves the wallet to the step's chain, after the choice popup, and the signature
+// itself is given in the deployer.
+const H = { state: 'idle', data: null, checks: {}, readAt: 0 };
+const rpcCall = (url, method, params) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
+  .then((r) => r.json()).then((j) => { if (j.error) throw new Error(j.error.message); return j.result; });
+/** One step's check against the chains. true = done, false = not done, null = could not be read. Exported for the tests. */
+export async function checkStep(check, target, rpc, call = rpcCall) {
+  if (!check) return null;
+  const url = (id) => rpc[id]?.[1];
+  try {
+    if (check.kind === 'code') {
+      const ids = check.all || check.any, got = await Promise.all(ids.map((id) => call(url(id), 'eth_getCode', [target, 'latest']).then((x) => x.length > 2, () => null)));
+      if (check.any) return got.some((x) => x === true) ? true : got.some((x) => x === null) ? null : false;
+      return got.every((x) => x === true) ? true : got.some((x) => x === null) ? null : false;
+    }
+    if (check.kind === 'call') {
+      const out = await call(url(check.chain), 'eth_call', [{ to: check.to || target, data: check.data }, 'latest']);
+      if (!out || out === '0x') return false; // no contract there yet
+      if (check.expect === 'nonzero') return BigInt(out) !== 0n;
+      if (check.expect === 'target') return BigInt(out) === BigInt(target);
+      return out.toLowerCase() === check.expect.toLowerCase();
+    }
+  } catch { return null; }
+  return null;
+}
+/** done | next | waits | manual, per step, in order: the first step that is not done is the next one. Exported for the tests. */
+export function stepStates(steps, results) {
+  let open = null;
+  return steps.map((st, i) => {
+    const done = !!st.done || results[i] === true;
+    if (done) return 'done';
+    if (open === null) { open = st.n; return 'next'; }
+    return 'waits';
+  });
+}
+async function readHandoff() {
+  if (!H.data) return;
+  for (const r of H.data.requests) H.checks[r.id] = await Promise.all(r.steps.map((st) => (st.done ? true : checkStep(st.check, r.target, H.data.rpc))));
+  H.readAt = Date.now(); drawHandoff();
+}
+async function handoff() {
+  const box = $('handoff-req'); if (!box) return;
+  if (!isOverlord()) { H.state = 'idle'; H.data = null; return put(box); }
+  if (H.state === 'loading' || H.state === 'ok') return;
+  H.state = 'loading'; drawHandoff();
+  try {
+    const res = await fetch('/overlord/gate.php?f=handoff.json', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(window.APLogin.state().token), cache: 'no-store' });
+    const isJson = (res.headers.get('content-type') || '').includes('json');
+    if (res.status === 200 && isJson) { H.data = await res.json(); H.state = 'ok'; drawHandoff(); return readHandoff(); }
+    H.state = (res.status === 401 || res.status === 403) && isJson ? 'refused' : 'absent';
+  } catch { H.state = 'absent'; }
+  drawHandoff();
+}
+function drawHandoff() {
+  const box = $('handoff-req'); if (!box) return;
+  const head = el('h3', {}, 'Live deployments waiting for bankon.eth');
+  if (H.state === 'loading') return put(box, head, el('p', { class: 'muted' }, 'Asking the server gate…'));
+  if (H.state === 'refused') return put(box, head, el('p', {}, el('span', { class: 'tag lock' }, 'OVERLORD only'), ' The server gate did not recognise this session as OVERLORD. Sign in again.'));
+  if (H.state === 'absent') return put(box, head, el('p', { class: 'muted' }, 'Not loaded: the handoff is served by the server gate on this host (/overlord/), and it did not answer with it. It is not kept in the site\'s public files.'));
+  if (H.state !== 'ok' || !H.data) return put(box);
+  const D = H.data, name = (id) => D.rpc[id]?.[0] || `chain ${id}`;
+  const signer = (st) => (/^0x[0-9a-fA-F]{40}$/.test(st.signer) ? [WHO[st.signer.toLowerCase()] || 'wallet', ' ', el('span', { class: 'mono' }, short(st.signer))] : st.signerNote || st.signer);
+  const blocks = D.requests.map((r) => {
+    const res = H.checks[r.id] || [], states = stepStates(r.steps, res), left = states.filter((x) => x !== 'done').length;
+    const rows = r.steps.map((st, i) => {
+      const s = states[i], unread = !st.done && st.check && res[i] === null, mine = /^0x[0-9a-fA-F]{40}$/.test(st.signer) && same(S.me, st.signer);
+      const status = s === 'done' ? ['ok', st.done ? ['✓ done ', st.done.link ? el('a', { href: st.done.link, target: '_blank', rel: 'noopener' }, 'transaction') : null, st.done.note ? el('div', { class: 'muted small' }, st.done.note) : null] : '✓ read on chain']
+        : unread ? ['muted', H.readAt ? 'not read' : 'reading…'] : s === 'next' ? ['warn', st.check ? 'waiting: next' : 'waiting: next (not readable from a chain)'] : ['muted', 'waits on the steps before it'];
+      const out = `ho-${r.id}-${st.n}`;
+      const act = s !== 'next' ? null
+        : st.where === 'deployer' && st.chain ? el('div', { class: 'row' },
+          el('button', { class: 'mini primary', type: 'button', disabled: !mine, title: mine ? '' : `Needs ${typeof signer(st) === 'string' ? signer(st) : 'bankon.eth'}`,
+            on: { click: async () => { const c = D.rpc[st.chain]; const ok = await ensureChain({ id: Number(st.chain), name: c[0], rpc: c[1], native: { name: c[2], symbol: c[2], decimals: 18 } });
+              say(out, ok ? 'o' : '', ...(ok ? [`✓ Wallet on ${c[0]}. `, el('a', { class: 'cta', href: '/overlord/' }, 'Open the deployer'), ' to confirm and sign this step.'] : [`Not connected to ${c[0]}. Nothing was changed.`])); } } }, `Connect to ${name(st.chain)}`))
+          : el('span', { class: 'muted small' }, st.where === 'deployer' ? ['One chain at a time, in ', el('a', { href: '/overlord/' }, 'the deployer')] : `Signed in ${st.where}`);
+      return [el('tr', {}, el('td', { class: 'num' }, String(st.n)), el('td', {}, st.what, el('div', { class: 'muted small' }, `Undo: ${st.undo}`)), el('td', {}, signer(st)),
+        el('td', {}, st.chain ? name(st.chain) : st.check?.all ? st.check.all.map(name).join(', ') : '—'), el('td', { class: status[0] }, status[1]), el('td', {}, act)),
+        s === 'next' ? el('tr', {}, el('td', { colspan: '6' }, el('output', { id: out }))) : null];
+    });
+    return [el('p', {}, el('b', {}, r.title), ' ', el('span', { class: left ? 'warn' : 'ok' }, left ? `${left} of ${r.steps.length} steps waiting` : 'all steps done'),
+      el('div', { class: 'muted small' }, `Asks ${r.asks} · goes to `, el('span', { class: 'mono' }, r.target), ` · ${r.ready}`)),
+      el('div', { class: 'table' }, el('table', { class: 'data' }, th('#', 'Step', 'Who signs', 'On', 'Status', 'Decide'), el('tbody', {}, rows)))];
+  });
+  put(box, head, blocks,
+    D.notPrepared?.length ? el('p', { class: 'muted small' }, 'Not prepared, so not waiting on a signature yet: ', D.notPrepared.map((x) => `${x.title} (${x.why})`).join(' · '), '.') : null,
+    el('p', { class: 'muted small' }, `A live deployment is bankon.eth's signature, given in the deployer after its own confirmation. This list sends nothing. States read from the chains${H.readAt ? ` at ${new Date(H.readAt).toLocaleTimeString()}` : ''}; record of ${D.updated}.`));
+  Object.keys(S.out).filter((k) => k.startsWith('ho-')).forEach(showOut);
 }
 
 // ---------------------------------------------------------------- start
 function setMe(d) { S.me = d?.address ? getAddress(d.address) : null; S.provider = d?.provider || window.APLogin?.provider?.() || null; draw(); }
-document.addEventListener('aplogin', (e) => { setMe(e.detail); todo(); });
-(async () => {
-  try { S.abi = await (await fetch('../hitl-abi.json')).json(); } catch (e) { return say('acct', 'e', `Could not load the account's ABI: ${explain(e)}`); }
-  const st = window.APLogin?.state?.(); if (st?.address) { S.me = getAddress(st.address); S.provider = window.APLogin.provider?.() || null; }
-  todo();
+// ── after the testnet handoff: the move to mainnet, one row per tool ─────────────────────────────────────────────────
+// Each row says what a live chain shows today (read here) and what the repository's own records say is still missing
+// (deploy/OVERLORD_HANDOFF.md, bridge/drawbridge/AUDIT.md, contracts/inft4/audit.json). A row opens the deployer only
+// when its contract has an artifact, a salt and a rehearsal. A live deployment is bankon.eth's signature, in the
+// deployer, after its confirmation there; nothing on this page sends one.
+const CREATE3D = '0xa5A2581d564248801cc5e06DbB764c99c170320A', NAME_REGISTRY = '0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888';
+const MAINNETS = { eth: ['Ethereum', 'https://ethereum-rpc.publicnode.com'], base: ['Base', 'https://mainnet.base.org'], hedera: ['Hedera', 'https://mainnet.hashio.io/api'] };
+const M = { read: false, code: {} };
+const hasCode = (rpc, a) => fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getCode', params: [a, 'latest'] }) }).then((r) => r.json()).then((j) => (j.result ? j.result.length > 2 : null)).catch(() => null);
+async function readMainnet() {
+  const jobs = Object.entries(MAINNETS).map(([k, v]) => hasCode(v[1], CREATE3D).then((x) => { M.code['f:' + k] = x; }));
+  jobs.push(hasCode(MAINNETS.eth[1], NAME_REGISTRY).then((x) => { M.code.names = x; }));
+  // is the gated deployer on this host, and does it open for this session? Asked of the server; it decides
+  const tok = window.APLogin?.state?.().token;
+  if (tok) jobs.push(fetch('/overlord/gate.php?f=deploy.html', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(tok) })
+    .then((r) => { M.deployer = r.status === 200 ? 'open' : r.status === 401 || r.status === 403 && (r.headers.get('content-type') || '').includes('json') ? 'refused' : 'absent'; }).catch(() => { M.deployer = 'absent'; }));
+  await Promise.all(jobs); M.read = true; drawMainnet();
+}
+function drawMainnet() {
+  const box = $('mainnet'); if (!box) return;
+  const yn = (x) => (x === null || x === undefined ? 'not read' : x ? 'yes' : 'no');
+  const rail = Object.entries(MAINNETS).map(([k, v]) => `${v[0]}: ${yn(M.code['f:' + k])}`).join(' · ');
+  const doc = (href, text) => el('a', { href }, text);
+  const rows = [
+    { n: 8, tool: 'Names', what: 'NameRegistry for bankon.eth names, on Ethereum', state: M.code.names ? ['ok', 'LIVE on Ethereum'] : ['warn', 'prepared: awaits bankon.eth in the deployer'],
+      left: M.code.names ? 'Set prices and payee, open the sale, point bankon.eth at it, then put the address on the Names page.' : 'Artifact, salt and a 135-check fork rehearsal exist. bankon.eth is renewed to 2030-01-20. Before it: deploy a testnet copy first.',
+      act: M.deployer === 'open' ? el('a', { class: 'cta', href: '/overlord/' }, 'Open the deployer') : el('span', { class: 'muted small' }, !M.read ? 'checking…' : M.deployer === 'refused' ? 'The deployer did not recognise this session as OVERLORD.' : 'The deployer is built and gated on the server, but not uploaded to this host yet.'), ref: el('span', { class: 'muted' }, 'Its steps are under Requests waiting, above.') },
+    { n: 9, tool: 'Bridge', what: 'Drawbridge, Troll, Treasury and PAI, on Base and Hedera', state: ['bad', 'not prepared'],
+      left: 'Its own review says an independent audit is still needed before mainnet, and that the LayerZero libraries and verifiers must be pinned (finding 2, open). No mainnet salts, artifact or fork rehearsal yet.' + (M.code['f:hedera'] === false ? ' Create3d is not on Hedera mainnet: it is placed first.' : ''),
+      act: null, ref: doc('../docs/bridge/drawbridge/AUDIT.html', 'bridge review') },
+    { n: 10, tool: 'iNFT', what: 'the iNFT4 suite (iNFT_7857, Fee, Agency)', state: ['bad', 'not cleared'],
+      left: 'contracts/inft4/audit.json reads cleared: false, with blockers B1 to B5 listed. The vanity salts are valid for bankon.eth as deployer only.',
+      act: null, ref: doc('../docs/contracts/inft4/AUDIT.html', 'iNFT4 audit') },
+    { n: 11, tool: 'THOT', what: 'THOT_v1, deployed with the iNFT4 suite', state: ['bad', 'not cleared'],
+      left: 'Same suite, same blockers as step 10. The pillar role is granted by bankon.eth after the deploy.',
+      act: null, ref: doc('../docs/contracts/inft4/AUDIT.html', 'iNFT4 audit') },
+    { n: 12, tool: 'The site', what: 'each tool\'s page says LIVE and uses its mainnet address', state: ['muted', 'after each row above'],
+      left: 'One tool at a time, when its row is done: the address goes into the page\'s configuration, the Testnet label goes, and one real use is read back from the chain.',
+      act: null, ref: null },
+  ];
+  put(box,
+    el('p', { class: 'muted small' }, 'Steps 8 to 12 follow the testnet handoff. Each deployment is one confirmation and one signature by bankon.eth in the deployer; nothing on this page sends a transaction. The deployment rail (Create3d) is present on: ', M.read ? rail : 'reading…'),
+    el('div', { class: 'table' }, el('table', { class: 'data' }, th('#', 'Tool', 'State', 'What is left', ''),
+      el('tbody', {}, rows.map((r) => el('tr', {}, el('td', { class: 'num' }, String(r.n)), el('td', {}, el('b', {}, r.tool), el('div', { class: 'muted small' }, r.what)),
+        el('td', { class: r.state[0] }, r.state[1]), el('td', { class: 'small' }, r.left, r.ref ? [' ', r.ref] : null), el('td', {}, r.act)))))));
+}
+// ── the doorway ──────────────────────────────────────────────────────────────────────────────────────────────────
+// Until the sign-in is recognised as OVERLORD the page is the site's header and footer and one door: a CONNECT button.
+// Nothing of the console is drawn or read before that. The button has two states: up (not connected) and down (held
+// down while a wallet is connected; pressing it again lets go, which is the clean exit of ap-login.js).
+let started = false, timers = [];
+async function start() {
+  if (started) return; started = true;
+  if (!S.abi) { try { S.abi = await (await fetch('../hitl-abi.json')).json(); } catch (e) { return say('acct', 'e', `Could not load the account's ABI: ${explain(e)}`); } }
+  todo(); handoff(); drawMainnet(); readMainnet();
   await refresh();
-  setInterval(refresh, 30000);
-  setInterval(() => { if ($('pending') && S.pending.length && !$('pending').contains(document.activeElement)) draw(); }, 60000); // the countdowns
-})();
+  timers = [setInterval(refresh, 30000), setInterval(readHandoff, 120000),
+    setInterval(() => { if ($('pending') && S.pending.length && !$('pending').contains(document.activeElement)) draw(); }, 60000)]; // the countdowns
+}
+function stop() { timers.forEach(clearInterval); timers = []; started = false; }
+function door(note, bad) {
+  const st = window.APLogin?.state?.(), inside = isOverlord(), b = $('ov-connect');
+  $('ov-door').hidden = inside; $('ov-in').hidden = !inside;
+  if (inside) return start();
+  stop();
+  b.setAttribute('aria-pressed', String(!!st)); b.removeAttribute('aria-busy');
+  $('ov-connect-t').textContent = st ? short(st.address) : 'CONNECT';
+  b.title = st ? 'Connected. Press to let go: sign out and disconnect.' : 'Connect a wallet and sign a free message';
+  const say0 = note || (st ? (st.unverified ? 'Connected with the address only, so no rung is given. Press the button to let go, then connect and sign.' : 'This wallet is not recognised as OVERLORD. Press the button to let go and try another.') : 'Sign a free message. Nothing is sent.');
+  $('ov-say').textContent = say0; $('ov-say').className = 'door-say' + (bad || (st && !note) ? ' bad' : '');
+}
+$('ov-connect').addEventListener('click', async () => {
+  const L = window.APLogin, b = $('ov-connect');
+  if (!L) return door('The sign-in did not load. Reload the page.', true);
+  if (b.getAttribute('aria-busy') === 'true') return;
+  if (L.state()) { b.setAttribute('aria-busy', 'true'); await L.cleanExit({ reload: false }).catch(() => {}); return door(); }
+  if (!window.ethereum) { document.querySelector('#ap-login button')?.click(); return door('No wallet in this browser. Choose a way to connect at the top right.'); }
+  b.setAttribute('aria-busy', 'true'); b.setAttribute('aria-pressed', 'true'); $('ov-connect-t').textContent = 'SIGN…';
+  $('ov-say').textContent = 'Approve the connection, then sign the message in your wallet.'; $('ov-say').className = 'door-say';
+  try { await L.signIn(window.ethereum, 'your wallet'); door(); }
+  catch (e) { door(`Not connected: ${explain(e)}`, true); }
+});
+document.addEventListener('aplogin', (e) => { setMe(e.detail); door(); if (started) { todo(); handoff(); drawHandoff(); } });
+{ const st = window.APLogin?.state?.(); if (st?.address) { S.me = getAddress(st.address); S.provider = window.APLogin.provider?.() || null; } door(); }

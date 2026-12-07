@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DRAWBRIDGE: bridge PAI between Base and Hedera</title>
-<link rel="stylesheet" href="../ap.css?v=14a4423a6f">
+<link rel="stylesheet" href="../ap.css?v=7b4fc26c01">
+<link rel="stylesheet" href="../ap-tool.css?v=6323e2f9b0">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="Bridge PAI between Base and Hedera. Connect a wallet, see the full cost before you send, and follow every transaction. 1 PAI = 1 USDC. Testnet.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/drawbridge/">
@@ -37,22 +38,42 @@
 <!-- /seo -->
 </head>
 <body>
-<script src="../ap-shell.js?v=20a764ec47" data-root="../" data-page="bridge"></script>
+<script src="../ap-shell.js?v=96b0325bd3" data-root="../" data-page="bridge"></script>
 <main class="wrap">
-<noscript><div class="bridge solo"><p>The Drawbridge moves <b>PAI</b> between <b>Base</b> and <b>Hedera</b>: 1 PAI = 1 USDC, burned on the chain you leave and minted on the chain you reach, carried by LayerZero. This page needs JavaScript and a wallet to send a crossing. Without them you can still read <a href="faq.html">how it works</a>, the <a href="technical.html">technical reference</a> and the <a href="../diagnostics/index.html">live bridge status</a>.</p></div></noscript>
+<noscript><div class="bridge solo"><p>The Drawbridge moves <b>PAI</b> between <b>Base</b> and <b>Hedera</b>. This page needs JavaScript and a wallet to send a crossing. Without them you can still read <a href="faq.html">how it works</a>, the <a href="technical.html">technical reference</a> and the <a href="../diagnostics/index.html">live bridge status</a>.</p></div></noscript>
 <div class="bridge solo">
-  <header class="bridge-head"><h1>DRAWBRIDGE</h1><p>Move PAI between Base and Hedera. 1 PAI = 1 USDC.</p></header>
-  <div id="swap"><p class="muted">Loading the bridge…</p></div>
-  <p class="muted small bridge-links"><a href="faq.html">How it works</a> · <a href="../pai.html">PAI contracts</a> · <a href="../diagnostics/index.html">Bridge status</a> · Testnet: test money only</p>
-  <details><summary>Your balances and recent crossings</summary><div id="mine" class="muted">Loading…</div></details>
-  <details><summary>Find a crossing</summary><div>
-    <div class="form"><input id="xlookup" placeholder="Crossing id: 0x and 64 characters" aria-label="Crossing id" style="flex:1;min-width:12rem"> <button id="xlookupBtn">Look up</button></div>
-    <div id="xlookupOut" class="muted small" style="margin-top:.6rem"></div>
-  </div></details>
-  <details><summary>Details: everything this page did</summary><div><div id="xlog" class="mono"></div></div></details>
+  <header class="bridge-head"><h1>DRAWBRIDGE <button type="button" class="q" popovertarget="b-what" aria-label="About the Drawbridge">?</button></h1><div id="b-who" class="bridge-who" aria-live="polite"></div></header>
+  <div id="swap"><p class="muted">Loading…</p></div>
+  <p class="muted small bridge-links tool-links"><a href="faq.html">How it works</a> <a href="crossings.html">Your crossings</a> <button type="button" class="link" popovertarget="b-log">Activity</button> <a href="../diagnostics/index.html">Status</a> <span>Testnet</span></p>
 </div>
 </main>
-<script src="../ap-login.js?v=fb231975f9"></script>
-<script type="module" src="drawbridge-cross.js?v=ac70618dd5"></script>
+
+<div id="b-wallet" popover class="note wallet"><h2>Your wallet</h2><div id="b-wallet-body"></div>
+<p class="more"><a href="crossings.html">Your crossings</a><button type="button" popovertarget="b-wallet" popovertargetaction="hide">Close</button></p></div>
+<div id="b-key" popover class="note"><h2>Connected address</h2>
+<p>The public address of the wallet this page is connected to. A crossing is sent from it and, unless you change "Receive at", arrives at the same address on the other chain.</p>
+<p>The page only reads it. Nothing is signed until you press the button in the card. Press the address to open your wallet: what it holds on both chains, its network, and the buttons to copy, switch and disconnect.</p>
+<p class="more"><a href="faq.html#what">How it works</a><button type="button" popovertarget="b-key" popovertargetaction="hide">Close</button></p></div>
+<div id="b-net" popover class="note"><h2>Wallet network</h2>
+<p>The network your wallet is on right now. A crossing is sent from the network chosen under "You send". When the wallet is on another one, this turns amber and the page asks the wallet to switch before anything is sent.</p>
+<p><b>Reconnect</b> means the page remembers your address from an earlier visit but the wallet is not connected: it can show balances, and cannot sign until you reconnect.</p>
+<p class="more"><a href="faq.html#what">How it works</a><button type="button" popovertarget="b-net" popovertargetaction="hide">Close</button></p></div>
+<div id="b-what" popover class="note"><h2>The Drawbridge</h2>
+<p>Moves PAI between Base and Hedera. 1 PAI = 1 USDC. A crossing burns PAI on the chain you leave and mints the same amount on the chain you reach, carried by LayerZero. It takes 1 to 5 minutes.</p>
+<p>From Base you may start with USDC: the page turns it into PAI first. Every step is run as a dry run before your wallet opens.</p>
+<p class="more"><a href="faq.html#what">How it works</a><button type="button" popovertarget="b-what" popovertargetaction="hide">Close</button></p></div>
+
+<div id="b-gas" popover class="note"><h2>Gas on arrival</h2>
+<p>Sends a little of the destination chain's own coin with your PAI, to the receive address, in the same crossing. Money that lands in an empty wallet can then be moved. Its cost is in the cost list before you send.</p>
+<p>It works into Base, up to 0.01 ETH. It is not offered into Hedera: the most that can be delivered there is less than one transaction costs, so the recipient needs HBAR from somewhere else.</p>
+<p class="more"><a href="faq.html#what">More in the FAQ</a><button type="button" popovertarget="b-gas" popovertargetaction="hide">Close</button></p></div>
+
+<div id="b-log" popover class="note"><h2>Activity</h2>
+<p class="muted small">Everything this page did since it was opened, newest first.</p>
+<div id="xlog" class="mono"></div>
+<p class="more"><a href="crossings.html">Your crossings</a><button type="button" popovertarget="b-log" popovertargetaction="hide">Close</button></p></div>
+
+<script src="../ap-login.js?v=522d2e12de"></script>
+<script type="module" src="drawbridge-cross.js?v=671f16f138"></script>
 </body>
 </html>

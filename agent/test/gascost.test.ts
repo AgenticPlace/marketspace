@@ -19,6 +19,11 @@ test("Base raise: gas + L1 fee, LayerZero fee, Troll fee and its split, refund",
     assert.deepEqual(c.toll, { callFee: 2601138000000n, toll: 3022010969342n, toMoat: 2861251799999n, tfee: 160759169343n });
     assert.equal(c.toll.toMoat + c.toll.tfee, c.toll.toll, "the split conserves the toll");
     assert.equal(c.refund, 3000000000000000n - c.lzFee - c.toll.toll);
+    assert.equal(c.relayed, false);
+    // the same raise inside a relayer's transaction (a smart account): outer value 0, another sender: no refund is claimed
+    const r = costOf({ ...fx.baseRaise.receipt, from: "0xb01caea8c6c47bbf4f4b4c5080ca642043359c2e" }, { ...fx.baseRaise.tx, value: "0x0" }, 1n);
+    assert.equal(r.relayed, true);
+    assert.equal(r.refund, null);
 });
 
 test("Hedera raise: tinybar events scaled to weibars; gas cost = the mirror node's charged fee", () => {
@@ -38,8 +43,13 @@ test("Hedera delivery (hop 1): executor-paid gas and the moat-paid return fee", 
     assert.equal(c.toll, null);
 });
 
-test("expected toll before sending = (gas + 42,000) × price × 1.1618…, matching TollTaken's ratio", () => {
-    assert.equal(expectedToll(100000n, 10n ** 9n), (142000n * 10n ** 9n * 1161803398874989485n) / 10n ** 18n);
+test("expected toll before sending = (the raise's gas - 28,000) × price × 1.1618…, within 2 % of the live tolls, never below", () => {
+    assert.equal(expectedToll(100000n, 10n ** 9n), (72000n * 10n ** 9n * 1161803398874989485n) / 10n ** 18n);
+    // live raises, 2026-12-07 (test/logs/2026-12-07/drawbridge-quote-vs-receipt.log): gas used, charged price, toll taken
+    for (const [gasUsed, price, toll] of [[435950n, 170n, 80461809n], [422701n, 6000000n, 2750790n * 10n ** 6n]] as const) {
+        const e = expectedToll(gasUsed, price);
+        assert.ok(e >= toll && e * 100n <= toll * 102n, `expected ${e}, charged ${toll}`);
+    }
     const c = costOf(fx.baseRaise.receipt, fx.baseRaise.tx, 1n);
     assert.equal(c.toll.toll, (c.toll.callFee * 1161803398874989485n) / 10n ** 18n);
 });

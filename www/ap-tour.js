@@ -35,7 +35,8 @@
     nav.appendChild(n);
   }
   var main = document.querySelector('main');
-  if (main) main.insertBefore(nav, main.firstChild);
+  var slot = document.getElementById('ap-tour-slot'); // a page may say where the steps go
+  if (slot) slot.appendChild(nav); else if (main) main.insertBefore(nav, main.firstChild);
 
   var account = null;
   function short(a) { return a.slice(0, 6) + '…' + a.slice(-4); }

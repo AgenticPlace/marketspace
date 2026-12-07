@@ -18,7 +18,7 @@ Addresses were checked against docs.ens.domains/learn/deployments ("Mainnet (ENS
 | Fuses | `196608` = `0x30000` = `PARENT_CANNOT_CONTROL` (65536) + `IS_DOT_ETH` (131072). `CANNOT_UNWRAP` is not burned. No owner-controlled fuse is burned. | NameWrapper `getData(uint256)` |
 | State | Emancipated, not Locked (docs: /wrapper/states) | from the fuses |
 | Wrapper expiry | `1808179583` = 2027-04-20 00:06:23 UTC (registration end plus 90 days) | NameWrapper `getData(uint256)` |
-| Registration end | `1800403583` = 2027-01-20 00:06:23 UTC, 45 days from today | BaseRegistrar `nameExpires(uint256)` |
+| Registration end | `1895097983` = 2030-01-20 00:06:23 UTC (renewed 2026-12-07; it was 2027-01-20) | BaseRegistrar `nameExpires(uint256)` |
 | BaseRegistrar token owner | the NameWrapper | BaseRegistrar `ownerOf(uint256)` |
 | Wrapped on | 2026-01-20, block 24272297, tx `0x9f63ff36…4b81` | NameWrapper `NameWrapped` log (Blockscout) |
 | `addr(bankon.eth)` | `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`; its primary name is `bankon.eth` | resolver `addr(bytes32)`; `cast lookup-address` |

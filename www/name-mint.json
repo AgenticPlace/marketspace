@@ -1,6 +1,22 @@
 {
-  "$what": "Where a name is minted directly from the Names page, by parent. A parent with an empty address shows 'not open yet'. token is the ERC-20 the price is paid in, or empty for the chain's coin; it must equal what the contract takes.",
+  "$what": "Where a name is minted directly from the Names page, by parent. A parent with an empty address shows 'not open yet'. token is the ERC-20 the price is paid in, or empty for the chain's coin; it must equal what the contract takes. headroomBps: for a contract priced in dollars and paid in the coin, how much over the quoted price the page sends (in hundredths of a percent); the contract returns the excess in the same transaction. Only for a contract that does so.",
   "mints": [
+    {
+      "parent": "bankon.eth",
+      "contract": "AgentNames (ens/contracts/src/agent_names.sol), an ENSv2 registrar in front of bankon.eth's own registry, on the test copy of bankon.eth on Sepolia. Mainnet is not open: the plan and its steps are in deploy/OVERLORD_HANDOFF.md",
+      "chainId": 11155111,
+      "network": "Sepolia",
+      "net": "sepolia",
+      "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+      "explorer": "https://sepolia.etherscan.io",
+      "ensApp": "https://sepolia.app.ens.domains/",
+      "address": "0x0410b4d0b73a54d0e6679d43e6aba68ea8fd43cc",
+      "token": "",
+      "symbol": "ETH",
+      "decimals": 18,
+      "gets": "A test name on Sepolia: a token you own for 100 years, with its own resolver that only you can edit. You can send it to someone else or put it up for sale. bankon.eth on Ethereum mainnet is not open yet.",
+      "market": "0xb6414f4bfc1718768d11f0f87445931eb2c0f90f"
+    },
     {
       "parent": "agenticplace.eth",
       "contract": "AgentNames (ens/contracts/src/agent_names.sol), an ENSv2 registrar",
@@ -15,21 +31,6 @@
       "symbol": "ETH",
       "decimals": 18,
       "gets": "The name is a token you own for one year, with its own resolver that only you can edit."
-    },
-    {
-      "parent": "bankon.eth",
-      "contract": "NameMint (ens/contracts/src/name_mint.sol), on the ENSv1 Name Wrapper",
-      "chainId": 1,
-      "network": "Ethereum",
-      "net": "mainnet",
-      "rpc": "https://ethereum-rpc.publicnode.com",
-      "explorer": "https://etherscan.io",
-      "ensApp": "https://app.ens.domains/",
-      "address": "",
-      "token": "",
-      "symbol": "ETH",
-      "decimals": 18,
-      "gets": ""
     }
   ]
 }

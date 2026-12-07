@@ -214,9 +214,19 @@ if (cmd === 'plan') {
   // steps 6 and 7 on the fork: bankon.eth requests the account; after 24 h agent-8004 approves (plain delayed approval here;
   // the live step 7 is agent-8004's meta-approval submitted by K, as on Sepolia)
   const ownReq = encodeFunctionData({ abi: ABIS.BasicAccount as any, functionName: 'transferOwnershipRequest', args: [] });
-  rec = await send(BANKON, ACCT, ownReq);
-  const H = txIdFromReceipt(rec, { address: ACCT }) as bigint;
-  check('step 6: bankon.eth transferOwnershipRequest → PENDING', rec.status === 'success' && Number(((await gc.getTransaction(H)) as any).status) === TxStatus.PENDING, `txId ${H}`);
+  // if bankon.eth has already sent step 6 on the live chain, the fork carries that request and a second one is refused: use it
+  const readHeld = (fn: string, args: unknown[] = []) => pub.readContract({ address: ACCT, abi: ABIS.BasicAccount as any, functionName: fn, args, account: AGENT }) as Promise<any>;
+  const held = (await Promise.all(((await readHeld('getPendingTransactions')) as bigint[]).map((id) => readHeld('getTransaction', [id]))))
+    .find((t: any) => t.params.operationType === keccak256(toHex('OWNERSHIP_TRANSFER')) && Number(t.status) === TxStatus.PENDING);
+  let H: bigint;
+  if (held) {
+    H = held.txId as bigint;
+    check('step 6: already on chain, sent by bankon.eth → PENDING', getAddress(held.params.requester) === BANKON, `txId ${H}`);
+  } else {
+    rec = await send(BANKON, ACCT, ownReq);
+    H = txIdFromReceipt(rec, { address: ACCT }) as bigint;
+    check('step 6: bankon.eth transferOwnershipRequest → PENDING', rec.status === 'success' && Number(((await gc.getTransaction(H)) as any).status) === TxStatus.PENDING, `txId ${H}`);
+  }
   await rpc('evm_increaseTime', [86401]); await rpc('evm_mine', []);
   rec = await send(AGENT, ACCT, encodeFunctionData({ abi: ABIS.BasicAccount as any, functionName: 'transferOwnershipDelayedApproval', args: [H] }));
   check('step 7: agent-8004 approves → the account is owned by bankon.eth', rec.status === 'success' && getAddress(await gc.owner()) === BANKON, `owner ${await gc.owner()}`);

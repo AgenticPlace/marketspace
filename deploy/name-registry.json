@@ -1,0 +1,273 @@
+{
+ "$what": "Machine twin of deploy/OVERLORD_HANDOFF.md, section ENS: where NameRegistry goes and what state each chain is in. Nothing here is deployed until a row says so with a transaction. Refresh the reads with ens/scripts/deploy-name-registry.sh (dry run).",
+ "contract": "NameRegistry",
+ "artifact": "deploy/artifacts/name-registry/NameRegistry.json",
+ "source": "ens/contracts/src/name_registry.sol",
+ "parent": "bankon.eth",
+ "parentNode": "0x79c178642317fc2d61d186f3b412440f06590d8314f126362d6a88929a6cbe1a",
+ "factory": {
+  "name": "Create3d",
+  "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+  "runtimeCodeHash": "0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7",
+  "doc": "contracts/create3d/README.md"
+ },
+ "deployer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+ "owner": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+ "salt": "bankon.names.11wof0o",
+ "saltBytes32": "0x3253dee1295aba73710afb5f00351c28ff7035d30636f8c701e952dbc39b5f6b",
+ "address": "0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888",
+ "addressRule": "Create3d.addressOf(deployer, saltBytes32): the same on every chain where the factory is at its address. It does not depend on the code or the constructor arguments. Another deployer gives another address.",
+ "deployScript": "ens/scripts/deploy-name-registry.sh",
+ "rehearsal": "ens/test/rehearse-name-registry.sh (forks of Ethereum and Base, 2026-12-07)",
+ "readAt": "2026-12-07 01:26 UTC",
+ "chains": {
+  "1": {
+   "name": "Ethereum",
+   "factory": true,
+   "deployed": false,
+   "role": "canonical: the only chain where ENS resolves the names; public sale opens here",
+   "ens": {
+    "nameWrapper": "0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401",
+    "currentResolver": "0x231b0Ee14048e9dCcD1d247744d114a4EB5E8E63",
+    "wrappedNameSitsIn": "0x54165AdA93FA752cfec95F3f3bAE2676D3752A99",
+    "renewer": "0x56c447f308f463a01121c41e72b0e7e7557fcb68",
+    "baseRegistrar": "0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147eA85",
+    "renewToken": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "renewTokenSymbol": "USDC",
+    "renewTokenDecimals": 6,
+    "label": "bankon",
+    "renewNote": "ETHRenewerV1 (ensdomains/contracts-v2, deploy/mainnet-v2-20261002): renews a name not yet migrated to ENSv2, in both systems, paid in USDC by whoever calls. Rehearsed on a mainnet fork 2026-12-07: one year, 8.000021 USDC, registration end 2027-01-20 -> 2028-01-20."
+   }
+  },
+  "10": {
+   "name": "Optimism",
+   "factory": true,
+   "deployed": false,
+   "role": "local copy; grants by the owner only until a cross-chain rule exists"
+  },
+  "137": {
+   "name": "Polygon",
+   "factory": true,
+   "deployed": false,
+   "role": "local copy; grants only"
+  },
+  "42161": {
+   "name": "Arbitrum One",
+   "factory": true,
+   "deployed": false,
+   "role": "local copy; grants only"
+  },
+  "8453": {
+   "name": "Base",
+   "factory": true,
+   "deployed": false,
+   "role": "local copy; grants only"
+  },
+  "84532": {
+   "name": "Base Sepolia",
+   "factory": true,
+   "deployed": false,
+   "role": "testnet"
+  },
+  "296": {
+   "name": "Hedera testnet",
+   "factory": true,
+   "deployed": false,
+   "role": "testnet"
+  },
+  "56": {
+   "name": "BNB Smart Chain",
+   "factory": false,
+   "deployed": false,
+   "role": "place the Create3d factory first"
+  },
+  "43114": {
+   "name": "Avalanche C-Chain",
+   "factory": false,
+   "deployed": false,
+   "role": "place the Create3d factory first"
+  },
+  "11155111": {
+   "name": "Sepolia",
+   "factory": false,
+   "deployed": false,
+   "role": "place the Create3d factory first"
+  },
+  "295": {
+   "name": "Hedera mainnet",
+   "factory": false,
+   "deployed": false,
+   "role": "place the Create3d factory first"
+  }
+ },
+ "page": {
+  "file": "www/name-mint.json",
+  "entry": "bankon.eth",
+  "set": "address = the registry on Ethereum, once deployed and opened"
+ },
+ "saltChosen": {
+  "by": "the DeltaVerse salt grinder's chooser (scripts/vanity-choose.mjs --choose), 2026-12-07",
+  "record": "~/DeltaVerse/deploy/bankon-names-salt.json",
+  "why": "The address opens 137 (EIP-137 is the ENS specification) and closes 88888 (an 8 on its side is the sign for forever): the eternal registry of bankon.eth names. Ground for this registry with the salt stem bankon.names. on 2026-12-07; the operator's choice. A create3d address is f(factory, deployer, salt) only.",
+  "verify": "node scripts/vanity-choose.mjs --verify bankon-names (in ~/DeltaVerse)"
+ },
+ "defaults": {
+  "$what": "What the deploy script and the deploy page offer unless told otherwise. Names are priced in dollars and paid for in the chain's own coin (ETH on Ethereum, HBAR on Hedera) through a rate contract, with no token in between. The price currency (coin or one token) is fixed for good when a copy is deployed; the rate contract, prices, payee and reserved labels can be changed by the owner afterwards.",
+  "reserved": [
+   "admin",
+   "root",
+   "overlord",
+   "overseer",
+   "bankon",
+   "mindx",
+   "deltaverse",
+   "agenticplace",
+   "parsec",
+   "rage",
+   "gpt",
+   "pythai",
+   "scientific",
+   "treasury",
+   "dao",
+   "daio",
+   "www",
+   "mail",
+   "api",
+   "app",
+   "registry",
+   "resolver",
+   "gateway",
+   "relayer",
+   "vault",
+   "wallet",
+   "token",
+   "nft",
+   "inft",
+   "agent-8004",
+   "agent-2",
+   "ens",
+   "eth",
+   "support",
+   "help",
+   "security",
+   "official"
+  ],
+  "reservedFrom": "agent/market.json (the name desk's list) plus ens, eth, support, help, security, official",
+  "coinPrices": [
+   "0.04",
+   "0.02",
+   "0.008",
+   "0.004",
+   "0.002",
+   "0.0016",
+   "0.0012",
+   "0.0008",
+   "0.0004"
+  ],
+  "coinPricesNote": "Placeholders in the chain's coin, for a copy priced in the coin. Set your own.",
+  "byChain": {
+   "1": {
+    "unit": "USD",
+    "unitDecimals": 6,
+    "prices": [
+     "100",
+     "50",
+     "20",
+     "10",
+     "5",
+     "4",
+     "3",
+     "2",
+     "1"
+    ],
+    "rate": {
+     "contract": "CoinRate",
+     "salt": "bankon.names.rate.eth-usd.v1",
+     "feed": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+     "feedName": "ETH / USD (Chainlink, 8 decimals)",
+     "coinPerUnit": false,
+     "coinDecimals": 18,
+     "maxAge": 10800
+    },
+    "alternative": {
+     "unit": "BTC",
+     "unitDecimals": 8,
+     "prices": [
+      "0.002",
+      "0.001",
+      "0.0004",
+      "0.0002",
+      "0.0001",
+      "0.00008",
+      "0.00006",
+      "0.00004",
+      "0.00002"
+     ],
+     "rate": {
+      "contract": "CoinRate",
+      "salt": "bankon.names.rate.btc-eth.v1",
+      "feed": "0xdeb288F737066589598e9214E782fa5A8eD689e8",
+      "feedName": "BTC / ETH (Chainlink, 18 decimals)",
+      "coinPerUnit": true,
+      "coinDecimals": 18,
+      "maxAge": 93600
+     },
+     "note": "Priced in bitcoin, paid in ETH. Rehearsed. The amounts are examples; not offered by the page yet."
+    },
+    "why": "ens/NAME_DESK.md prices a bankon.eth name at 100 down to 1 by length, in a dollar unit. Operator, 2026-12-07: collect directly in ETH, not USDC."
+   },
+   "296": {
+    "unit": "USD",
+    "unitDecimals": 6,
+    "prices": [
+     "100",
+     "50",
+     "20",
+     "10",
+     "5",
+     "4",
+     "3",
+     "2",
+     "1"
+    ],
+    "rate": {
+     "contract": "HbarRate",
+     "salt": "bankon.names.rate.hbar-usd.v1"
+    },
+    "why": "Paid in HBAR at Hedera's own dollar rate (system contract 0x168). Inside a contract HBAR amounts are tinybars."
+   },
+   "295": {
+    "unit": "USD",
+    "unitDecimals": 6,
+    "prices": [
+     "100",
+     "50",
+     "20",
+     "10",
+     "5",
+     "4",
+     "3",
+     "2",
+     "1"
+    ],
+    "rate": {
+     "contract": "HbarRate",
+     "salt": "bankon.names.rate.hbar-usd.v1"
+    },
+    "why": "Paid in HBAR at Hedera's own dollar rate (system contract 0x168). Inside a contract HBAR amounts are tinybars."
+   }
+  }
+ },
+ "rates": {
+  "CoinRate": {
+   "source": "ens/contracts/src/coin_rate.sol",
+   "artifact": "deploy/artifacts/name-registry/CoinRate.json",
+   "constructor": "(address feed, bool coinPerUnit, uint8 unitDecimals, uint8 coinDecimals, uint256 maxAge)"
+  },
+  "HbarRate": {
+   "source": "ens/contracts/src/hbar_rate.sol",
+   "artifact": "deploy/artifacts/name-registry/HbarRate.json",
+   "constructor": "(uint8 unitDecimals)"
+  }
+ }
+}

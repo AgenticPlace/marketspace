@@ -114,3 +114,15 @@
   .mt-chains button{flex:1 1 auto}
   .mt-list button,.mt-result .cta{flex:1 1 100%;text-align:center}
 }
+/* the wallet's chain, beside its address: name, then a solid TESTNET or MAINNET badge */
+.mt-net{display:inline-flex;align-items:center;gap:.4rem;font-size:.86rem;font-weight:600;color:var(--ink)}
+.mt-net[hidden]{display:none}
+.mt-net .kind{font-size:.72rem;font-weight:700;letter-spacing:.08em;padding:.12rem .55rem;border-radius:999px;color:#fff}
+.mt-net.testnet .kind{background:#b45309}
+.mt-net.mainnet .kind{background:#b91c1c}
+.mt-net.unknown .kind{background:#525866}
+.mt-net .off{font-size:.74rem;font-weight:600;color:var(--warn)}
+/* the heading line: the title on the left, the chain and whether the iNFT contracts are live there on the right */
+.mt-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
+.mt-head .mt-chainline{flex-wrap:nowrap;align-items:center;white-space:nowrap;padding:0;margin-left:auto}
+.mt-head .mt-chainline .tag{margin:0}

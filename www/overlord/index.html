@@ -4,7 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OVERLORD · who controls the bridge, and the operator's duties · AgenticPlace</title>
-<link rel="stylesheet" href="../ap.css?v=14a4423a6f">
+<link rel="stylesheet" href="../ap.css?v=7b4fc26c01">
+<style>
+/* the doorway: all a visitor sees until the sign-in is recognised as OVERLORD */
+.door[hidden],#ov-in[hidden]{display:none}
+.door{display:grid;place-items:center;min-height:calc(100vh - 16rem);padding-top:2rem;padding-bottom:2rem}
+.arch{display:grid;justify-items:center;gap:1.6rem;width:min(100%,34rem);padding:3.2rem 1.5rem 2.6rem;border:1px solid var(--line);border-bottom-width:3px;
+  border-radius:17rem 17rem var(--r-m,12px) var(--r-m,12px);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 9%,var(--panel)),var(--panel) 62%);
+  box-shadow:inset 0 0 0 .5rem color-mix(in srgb,var(--line) 45%,transparent),0 30px 70px -30px #000a}
+.door-name{margin:1.2rem 0 0;font:800 1.05rem/1 var(--sans);letter-spacing:.42em;text-indent:.42em;color:var(--mute)}
+.door-say{margin:0;min-height:2.8em;max-width:24rem;text-align:center;color:var(--mute);font-size:.95rem}
+.door-say.bad{color:var(--warn)}
+/* CONNECT: two states. Up: raised on a dark base, a band of light crossing it. Down (pressed, and held while connected): sunk into the base. */
+.bigc{--d:.7rem;position:relative;border:0;padding:0;background:none;cursor:pointer;border-radius:1.5rem;font:inherit;-webkit-tap-highlight-color:transparent;
+  width:min(100%,24rem);margin-bottom:var(--d)}
+.bigc::before{content:"";position:absolute;inset:0;top:var(--d);border-radius:inherit;background:color-mix(in srgb,var(--acc) 38%,#000);box-shadow:0 1.2rem 2.4rem -0.6rem color-mix(in srgb,var(--acc) 55%,transparent)}
+.bigc::after{content:"";position:absolute;inset:-.5rem;border-radius:2rem;border:2px solid var(--acc);opacity:0;pointer-events:none}
+.bigc-face{position:relative;display:grid;place-items:center;min-height:6.2rem;padding:1.3rem 2rem;border-radius:inherit;overflow:hidden;
+  font:900 clamp(1.9rem,7vw,2.9rem)/1 var(--sans);letter-spacing:.2em;text-indent:.2em;color:var(--acc-ink);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 84%,#000));
+  box-shadow:inset 0 2px 0 #fff6,inset 0 -3px 0 #0003;transform:translateY(0);transition:transform .09s ease-out,filter .15s}
+.bigc-face::before{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent 0,#fff0 20%,#ffffffb8 50%,#fff0 80%,transparent 100%);transform:translateX(-130%) skewX(-18deg);animation:bigc-shine 3.2s ease-in-out infinite}
+@keyframes bigc-shine{0%{transform:translateX(-130%) skewX(-18deg)}55%,100%{transform:translateX(330%) skewX(-18deg)}}
+/* beckoning: the ring breathes outward and the key lifts toward the hand */
+.bigc:hover .bigc-face,.bigc:focus-visible .bigc-face{transform:translateY(-.25rem);filter:brightness(1.07)}
+.bigc:hover .bigc-face::before,.bigc:focus-visible .bigc-face::before{animation-duration:1.1s}
+.bigc:hover::after,.bigc:focus-visible::after{animation:bigc-beckon 1.15s ease-out infinite}
+@keyframes bigc-beckon{0%{opacity:.85;transform:scale(.97)}100%{opacity:0;transform:scale(1.13)}}
+.bigc:focus-visible{outline:3px solid var(--ink);outline-offset:.9rem}
+/* down */
+.bigc:active .bigc-face,.bigc[aria-pressed="true"] .bigc-face{transform:translateY(var(--d));filter:brightness(.9);box-shadow:inset 0 .35rem .8rem #0007,inset 0 -1px 0 #fff2}
+.bigc[aria-pressed="true"] .bigc-face{letter-spacing:.06em;text-indent:.06em;font-size:clamp(1.1rem,4.4vw,1.5rem);font-family:var(--mono)}
+.bigc[aria-pressed="true"] .bigc-face::before{animation:none;opacity:0}
+.bigc[aria-pressed="true"]:hover::after{animation:none}
+.bigc[aria-busy="true"]{cursor:progress}
+dialog.chain-ask{border:1px solid var(--line,#2a313c);border-radius:12px;background:var(--panel,#161b22);color:inherit;padding:1.2rem 1.4rem;max-width:24rem;width:calc(100vw - 2rem)}
+dialog.chain-ask::backdrop{background:rgba(0,0,0,.55)}
+dialog.chain-ask p{margin:0 0 .7rem}
+dialog.chain-ask .row{display:flex;gap:.6rem;justify-content:flex-end}
+dialog.chain-ask button{min-width:5rem}
+@media (max-width:520px){.door{min-height:calc(100vh - 13rem)}.arch{padding:2.4rem 1rem 2rem}}
+@media (prefers-reduced-motion:reduce){.bigc-face::before{animation:none;transform:translateX(110%) skewX(-18deg)}.bigc:hover::after{animation:none;opacity:.7}}
+</style>
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="Read from the chains; the contracts enforce every role. Sepolia treasury account · Diagnostics · Operator&#x27;s to-do · Roadmap · How governance works">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/overlord/">
@@ -36,7 +78,15 @@
 <!-- /seo -->
 </head>
 <body>
-<script src="../ap-shell.js?v=20a764ec47" data-root="../" data-page="overlord"></script>
+<script src="../ap-shell.js?v=96b0325bd3" data-root="../" data-page="overlord"></script>
+<main class="wrap door" id="ov-door">
+  <div class="arch">
+    <p class="door-name">OVERLORD</p>
+    <button id="ov-connect" type="button" class="bigc" aria-pressed="false"><span class="bigc-face"><span id="ov-connect-t">CONNECT</span></span></button>
+    <p id="ov-say" class="door-say" role="status" aria-live="polite">Sign a free message. Nothing is sent.</p>
+  </div>
+</main>
+<div id="ov-in" hidden>
 <header class="top"><div class="wrap">
   <h1>OVERLORD</h1>
   <p class="sub" id="me" role="status">Reading…</p>
@@ -45,7 +95,8 @@
 <div class="kpis six" id="kpi" aria-label="Status"></div>
 <div class="grid">
   <section class="card wide"><h2>Requests waiting</h2>
-    <div id="pending" class="muted">Reading…</div><div id="acct"></div></section>
+    <div id="pending" class="muted">Reading…</div><div id="acct"></div>
+    <div id="handoff-req" style="margin-top:1rem"></div></section>
 
   <section class="card wide"><h2>Brake</h2>
     <div id="brake" class="muted">Reading both chains…</div></section>
@@ -57,16 +108,20 @@
     <div id="gov-handoff"></div>
     <div id="step6" class="muted" style="margin-top:.6rem">Reading…</div></section>
 
+  <section class="card wide"><h2>Move to mainnet</h2>
+    <div id="mainnet" class="muted">Reading…</div></section>
+
   <section class="card"><h2>Agent limits</h2><dl class="kv" id="caps"></dl>
     <p class="muted small">Enforced by the signer (<code>agent/policy.json</code>).</p></section>
 </div>
 <section class="card"><h2>Open items</h2><div id="todo" class="muted">Sign in as OVERLORD (top right) to open the list here.</div></section>
 <details class="card"><summary>Log: what this page did</summary><div><div id="log" class="mono"></div></div></details>
-<p class="muted small" style="margin:1rem .2rem 2rem">Read from the chains; the contracts enforce every role. <a href="names.html">Mint a name under bankon.eth</a> · <a href="../hitl.html">Sepolia treasury account</a> · <a href="../diagnostics/index.html">Diagnostics</a> · <a href="../docs/operator_todo.html">Operator's to-do</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../drawbridge/technical.html#13-governance-the-hitl-governed-account-and-the-handoff">How governance works</a></p>
+<p class="muted small" style="margin:1rem .2rem 2rem">Read from the chains; the contracts enforce every role. <a href="names.html">Mint a name under bankon.eth</a> · <a href="../hitl.html">Sepolia treasury account</a> · <a href="../diagnostics/index.html">Diagnostics</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../drawbridge/technical.html#13-governance-the-hitl-governed-account-and-the-handoff">How governance works</a></p>
 </main>
-<script src="../ap-login.js?v=fb231975f9"></script>
+</div>
+<script src="../ap-login.js?v=522d2e12de"></script>
 <script src="../drawbridge/drawbridge.js?v=d15c7462e2"></script>
-<script src="../drawbridge/governance.js?v=c6e5a25072"></script>
-<script type="module" src="overlord.js?v=533b05d6d9"></script>
+<script src="../drawbridge/governance.js?v=b24c2a320f"></script>
+<script type="module" src="overlord.js?v=a967cdb288"></script>
 </body>
 </html>

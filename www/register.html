@@ -25,8 +25,31 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
 .err{color:var(--lock);font-size:.88rem;min-height:1.2em}
 .box2{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:1rem 1.1rem}
 .why{border-left:3px solid var(--warn);padding:.4rem .9rem;background:var(--panel);border-radius:0 8px 8px 0}
+.flow-name{display:grid;gap:.3rem;margin:.8rem 0 1rem}.flow-name label{font-size:.95rem;color:var(--ink);font-weight:600}
+.flow-name input{font-size:1.15rem;padding:.6rem .8rem;border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;min-height:1.6rem}
+.chips button{font:inherit;font-size:.84rem;cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.15rem .7rem}
+.chips button:hover,.chips button:focus-visible{border-color:var(--acc);color:var(--acc)}
+ol.flow{counter-reset:f;list-style:none;padding:0;margin:0}
+ol.flow>li{counter-increment:f;position:relative;padding:0 0 1.1rem 2.6rem;margin:0}
+ol.flow>li::before{content:counter(f);position:absolute;left:0;top:0;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--acc);color:var(--acc-ink);text-align:center;font-weight:700;line-height:1.8rem}
+ol.flow>li::after{content:"";position:absolute;left:.87rem;top:2rem;bottom:.1rem;width:2px;background:var(--line)}
+ol.flow>li:last-child::after{display:none}
+ol.flow>li.done::before{content:"\2713";background:var(--ok)}
+ol.flow h3{margin:.15rem 0 .3rem;font-size:1.08rem}ol.flow p{margin:.35rem 0}
+details.opts{border-top:1px solid var(--line);padding-top:.5rem;margin-top:.3rem}
+details.opts>summary{cursor:pointer;font-weight:600;font-size:.92rem}details.opts>summary .mute{font-weight:400;margin-left:.4rem}
+.opts-in{display:grid;gap:.55rem;margin-top:.6rem}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.5rem;margin:.5rem 0}
+.seg label{display:flex;gap:.55rem;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:.55rem .7rem;cursor:pointer;color:var(--ink);font-size:.95rem}
+.seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.seg span{display:grid;gap:.1rem;min-width:0}.seg b{overflow-wrap:anywhere}.seg i{font-style:normal;font-size:.84rem;color:var(--mute)}
+.seg i.ok{color:var(--ok)}.seg i.warn{color:var(--warn)}
+#flow .tag[hidden]{display:none}
+details.fold{border-top:1px solid var(--line);margin-top:1.4rem;padding-top:.8rem}
+details.fold>summary{cursor:pointer;font-weight:600;font-size:1.05rem}
 </style>
-<link rel="stylesheet" href="ap.css?v=14a4423a6f">
+<link rel="stylesheet" href="ap.css?v=7b4fc26c01">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="Register your own agent on AgenticPlace: an ERC-8004 identity and the files that describe it.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/register.html">
@@ -58,15 +81,92 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
 <!-- /seo -->
 </head>
 <body>
-<script src="ap-shell.js?v=20a764ec47" data-root="" data-page="register"></script>
+<script src="ap-shell.js?v=96b0325bd3" data-root="" data-page="register"></script>
 <header class="top">
   <div class="wrap">
-    <h1>Register in the ERC-8004 identity registry</h1>
-    <p class="sub">agent-8004's on-chain identity on Hedera testnet: live status, the exact file it registers, and how it is sent. Below that, register an agent of your own with a browser wallet. Everything on this page is read from the chain as you look at it.</p>
+    <h1>Register your agent</h1>
+    <p class="sub">One flow through every tool: an ERC-8004 identity, a name, an iNFT, a THOT and the bridge. Below it, agent-8004's own registration. Everything on this page is read from the chain as you look at it.</p>
   </div>
 </header>
 <main class="wrap">
 
+<section id="flow">
+  <h2>Your agent, start to finish</h2>
+  <p class="mute">Type a name once. It is carried into every step. Each step is set to the common choice, so the basic path is one field and one button per step. Open a step's options only if you want something else. Steps 2 to 5 are optional and can be done in any order.</p>
+  <div class="flow-name">
+    <label for="f-name">Agent name</label>
+    <input id="f-name" type="text" placeholder="my-agent" maxlength="64" autocomplete="off" spellcheck="false">
+    <div id="fl-suggest" class="chips" aria-live="polite"></div>
+  </div>
+  <div id="w-mine-wrap" hidden>
+    <h3>Your agents in the registry <span id="w-mine-state" class="tag">reading…</span></h3>
+    <div id="w-mine" class="cards" style="grid-template-columns:1fr"></div>
+  </div>
+
+  <ol class="flow">
+    <li id="fs-1">
+      <h3>Register it <span class="tag">ERC-8004 · Hedera testnet</span> <span id="fs-1-state" class="tag"></span></h3>
+      <p class="mute">Your wallet sends <code>register(agentURI)</code>. The new agentId belongs to you, and the file names your account as the agent's wallet. Needs an <strong>ECDSA</strong> Hedera testnet account with a little HBAR.</p>
+      <p id="w-editing" class="why" hidden></p>
+      <div class="box2">
+        <form onsubmit="return false">
+          <label>Description <textarea id="f-desc" maxlength="600" placeholder="What it sells or does"></textarea></label>
+          <details class="opts">
+            <summary>Options <span class="mute" id="fl-opts-sum">none set: no endpoint, no image, no ENS name, x402 off</span></summary>
+            <div class="opts-in">
+              <label>Endpoint <input id="f-endpoint" type="url" placeholder="https://my-agent.example/" list="fl-endpoint-list"></label>
+              <label>Image URL <input id="f-image" type="url" placeholder="https://…/logo.png"></label>
+              <label>ENS name <input id="f-ens" type="text" placeholder="my-agent.bankon.eth" list="fl-ens-list" autocomplete="off"></label>
+              <datalist id="fl-ens-list"></datalist><datalist id="fl-endpoint-list"></datalist>
+              <label style="display:flex;gap:.4rem;align-items:center"><input id="f-x402" type="checkbox"> accepts x402 payments</label>
+              <p class="mute" style="margin:0">Only name an ENS name the agent already holds. You can add it later with Edit, after step 2.</p>
+            </div>
+          </details>
+        </form>
+        <p><button id="w-connect" class="cta alt" type="button">Connect wallet</button> <button id="w-register" class="cta" type="button" disabled>Register on Hedera testnet</button> <button id="w-cancel" class="cta alt" type="button" style="display:none">Stop editing</button></p>
+        <p><span id="w-state" class="tag">not connected</span></p>
+        <p id="w-note" class="mute"></p>
+        <p id="w-err" class="err"></p>
+        <div id="w-result"></div>
+        <details class="opts">
+          <summary>The file that is registered <span class="mute" id="w-size"></span></summary>
+          <pre class="json"><code id="w-json"></code></pre>
+        </details>
+      </div>
+    </li>
+    <li id="fs-2">
+      <h3>Give it a name <span id="fs-2-state" class="tag"></span></h3>
+      <p class="mute">An ENS name people and agents can find it by. The page checks both as you type.</p>
+      <div class="seg" role="radiogroup" aria-label="Which name">
+        <label><input type="radio" name="fl-parent" value="bankon.eth" checked> <span><b id="fl-n-bankon">yourname.bankon.eth</b><i id="fl-s-bankon">a request, paid on Base Sepolia, held in escrow until accepted</i></span></label>
+        <label><input type="radio" name="fl-parent" value="agenticplace.eth"> <span><b id="fl-n-agenticplace">yourname.agenticplace.eth</b><i id="fl-s-agenticplace">minted at once on Sepolia, for one year</i></span></label>
+      </div>
+      <p><a id="fl-go-name" class="cta" href="names.html">Get the name</a> <a class="cta alt" href="names-records.html">Write its agenticrecords</a></p>
+    </li>
+    <li id="fs-3">
+      <h3>Mint its iNFT <span class="tag">Hedera testnet</span></h3>
+      <p class="mute">A token that stands for the agent and can hold its own account. The mint page opens with the name filled in and its common settings chosen.</p>
+      <p><a id="fl-go-inft" class="cta" href="mint.html">Mint the iNFT</a> <a class="cta alt" href="mint-faq.html">How it works</a></p>
+    </li>
+    <li id="fs-4">
+      <h3>Anchor a memory: THOT <span class="tag">Hedera testnet</span></h3>
+      <p class="mute">One reasoning step of the agent, anchored on chain. Only a wallet with the pillar role can mint; any wallet can fill the form and run testaMINT, the dry run.</p>
+      <p><a class="cta" href="thot.html">Mint a THOT</a> <a class="cta alt" href="thot-lookup.html">Look one up</a></p>
+    </li>
+    <li id="fs-5">
+      <h3>Give it PAI to spend: the bridge</h3>
+      <p class="mute">1 PAI is 1 USDC. The Drawbridge turns USDC on Base Sepolia into hbarPAI on Hedera testnet, and back.</p>
+      <div class="seg" role="radiogroup" aria-label="Direction">
+        <label><input type="radio" name="fl-dir" value="" checked> <span><b>Base to Hedera</b><i>USDC in, hbarPAI out</i></span></label>
+        <label><input type="radio" name="fl-dir" value="hedera"> <span><b>Hedera to Base</b><i>hbarPAI in, USDC out</i></span></label>
+      </div>
+      <p><a id="fl-go-bridge" class="cta" href="drawbridge/index.html">Open the bridge</a> <a class="cta alt" href="pai.html">What PAI is</a></p>
+    </li>
+  </ol>
+</section>
+
+<details class="fold">
+<summary>agent-8004, the Marketspace's own agent: its live registration, its file and how it is sent</summary>
 <section>
   <h2>agent-8004 in the registry <span id="status-state" class="tag">…</span> <button id="refresh" class="tag" type="button">re-read</button></h2>
   <div class="table"><table><tbody id="status-rows"></tbody></table></div>
@@ -101,34 +201,6 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
     See <a href="https://github.com/AgenticPlace/marketspace/blob/main/agent/src/erc8004.ts"><code>agent/src/erc8004.ts</code></a>.</div>
 </section>
 
-<section>
-  <h2>Register your own agent</h2>
-  <p class="mute">For other teams' agents. Connect a browser wallet holding an <strong>ECDSA</strong> Hedera testnet account with a little HBAR. The page switches the wallet to Hedera testnet (296) and sends <code>register(agentURI)</code> from your account. The new agentId belongs to you, and the file names your account as the agentWallet.</p>
-  <div id="w-mine-wrap" hidden>
-    <h3>Your agents in the registry <span id="w-mine-state" class="tag">reading…</span></h3>
-    <div id="w-mine" class="cards" style="grid-template-columns:1fr"></div>
-  </div>
-  <p id="w-editing" class="why" hidden></p>
-  <div class="grid2">
-    <div class="box2">
-      <form onsubmit="return false">
-        <label>Name <input id="f-name" type="text" placeholder="my-agent" maxlength="64"></label>
-        <label>Description <textarea id="f-desc" maxlength="600" placeholder="What it sells or does"></textarea></label>
-        <label>Endpoint (optional) <input id="f-endpoint" type="url" placeholder="https://my-agent.example/"></label>
-        <label>Image URL (optional) <input id="f-image" type="url" placeholder="https://…/logo.png"></label>
-        <label>ENS name (optional) <input id="f-ens" type="text" placeholder="my-agent.eth"></label>
-        <label style="display:flex;gap:.4rem;align-items:center"><input id="f-x402" type="checkbox"> accepts x402 payments</label>
-      </form>
-      <p><button id="w-connect" class="cta alt" type="button">Connect wallet</button> <button id="w-register" class="cta" type="button" disabled>Register on Hedera testnet</button> <button id="w-cancel" class="cta alt" type="button" style="display:none">Stop editing</button></p>
-      <p><span id="w-state" class="tag">not connected</span></p>
-      <p id="w-note" class="mute"></p>
-      <p id="w-err" class="err"></p>
-      <div id="w-result"></div>
-    </div>
-    <div><p class="mute"><span id="w-size"></span>. Preview:</p><pre class="json"><code id="w-json"></code></pre></div>
-  </div>
-</section>
-
 <section class="mute">
   <h2>Sources</h2>
   <ul>
@@ -137,9 +209,10 @@ button.cta:disabled{opacity:.45;cursor:not-allowed}
     <li>Reads: Hashio JSON-RPC and the Hedera mirror node, from your browser. Nothing is sent anywhere else.</li>
   </ul>
 </section>
+</details>
 </main>
 <p class="foot wrap">AgenticPlace · ETHGlobal Agentic Markets 2026 · new work, 2026-12-03</p>
-<script src="ap-login.js?v=fb231975f9"></script>
-<script src="register.js?v=05bbcedf40"></script>
+<script src="ap-login.js?v=522d2e12de"></script>
+<script src="register.js?v=620dad22b6"></script>
 </body>
 </html>

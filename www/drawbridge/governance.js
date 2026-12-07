@@ -32,11 +32,14 @@
   var HANDOFF = [
     { n: 1, name: 'Mint the governed account', what: 'Mint the governed account (agent-8004 mints: the factory requires minter = first owner)', tx: '0xfe0e7ccae9ddc89f9e70f31e77994a6c96099619aea04c0c4c55abed119e9dad', check: function (s) { return s.isClone; } },
     { n: 2, name: 'Fund relayer K', what: 'Fund relayer K with gas on Base Sepolia (K submits the signed meta-transactions)', tx: '0x906602893d33f4f430d5f78c93f8427d367d72230b57a2424a6dd5342d99464c', check: function (s) { return s.kBalance > 0n; } },
-    { n: 3, name: 'Guard batch: the seven owner functions, one target (done for the first bridge; the bridge redeployed 2026-12-05 must be whitelisted again)', what: 'Guard batch (3 transactions): register the seven Drawbridge owner functions and whitelist the Drawbridge as their only target. These transactions whitelisted the first bridge, 0xEA9a…cA39. The bridge redeployed on 2026-12-05 needs one more batch before step 5', txs: ['0xb01bdcdd65651a9109269760ab027bfbd0baaff05dca38e3d191e3c6c4d734d9', '0x74e85fb398f18a3129f1cb0109ec8579ccdaa6cf9c1025ea8933750d604e4fc8', '0x0ed700c41af2fdecb19321b09ccb0e18b5ae275fd2d9efe3a61b77207435c664'] },
+    { n: 3, name: 'Guard batch: the seven owner functions, one target', what: 'Guard batch: register the seven Drawbridge owner functions and whitelist the Drawbridge as their only target. The first three transactions did it for the first bridge, 0xEA9a…cA39; the last two (2026-12-07) whitelist the bridge in use, redeployed on 2026-12-05', txs: ['0xb01bdcdd65651a9109269760ab027bfbd0baaff05dca38e3d191e3c6c4d734d9', '0x74e85fb398f18a3129f1cb0109ec8579ccdaa6cf9c1025ea8933750d604e4fc8', '0x0ed700c41af2fdecb19321b09ccb0e18b5ae275fd2d9efe3a61b77207435c664', '0x98646c128ee9be59bc1f21d6dc564c47c114d1c01acf7cff24a8ad2cd12e9c6b', '0x780ab7e9ea4408aa30ed1f6f8f3ee5ebae958bb55a03a960995fdcd9721acdf5'],
+      // the recorded transactions are the first bridge's. For the bridge in use the step is done once the account owns it: the transfer is refused until the whitelist is complete
+      check: function (s) { return !!(s.base && s.base.owner === ACCOUNT.toLowerCase()); }, wait: 'waiting: whitelist the new bridge' },
     { n: 4, name: 'Role batch: agent requests, owner decides', what: 'Role batch (5 transactions): agent-8004 may request those calls; the owner approves or cancels after the 24 h timelock; K executes signed approvals', txs: ['0x675947696b1f7e4938bea2197f0eac8f701a14e85b4a0818389dfed945aa98e2', '0xbed920cfa53dec71ce0edb786fab01b4e5d9ccf3f3bb1379a628d6f681585c3e', '0x69b48afa8825ec421a973545272fa82d563092d0b3db77a8ac7d6c881b87c37a', '0x6274559fa9eea7ddbac7b4bf4fdd0dcfc20cd4d26a4a13bb4eb6df3e960914b2', '0x68304019caefb0f880cab7d3496e8796a3c6bf72b1ae218a616c6c97547ec350'] },
-    { n: 5, name: 'Bridge handed to the account', what: 'Hand the bridge to the account: Drawbridge.transferOwnership(account) by agent-8004 (also moves the LayerZero delegate)', tx: null, check: function (s) { return s.base && s.base.owner === ACCOUNT.toLowerCase(); } },
-    { n: 6, name: 'bankon.eth requests ownership', what: 'bankon.eth requests the account\'s ownership: from bankon.eth on Base Sepolia, send to 0x2B18…cBa2 with data 0x538cdba8 (transferOwnershipRequest(), any wallet)', tx: null },
-    { n: 7, name: 'agent-8004 approves; bankon.eth owns the account', what: 'agent-8004 approves at once (meta-tx via K): bankon.eth owns the account, agent-8004 keeps only its role', check: function (s) { return s.accountOwner === '0x10f7ee226b16bea7f365dc1edef159fc1957d169'; } },
+    { n: 5, name: 'Bridge handed to the account', what: 'Hand the bridge to the account: Drawbridge.transferOwnership(account) by agent-8004 (also moves the LayerZero delegate)', tx: '0x607c3c05441f38dcbe421ca1034b59ff1928c5e76aef5c106421137f512e0597', check: function (s) { return s.base && s.base.owner === ACCOUNT.toLowerCase(); } },
+    { n: 6, name: 'bankon.eth requests ownership', what: 'bankon.eth requests the account\'s ownership: from bankon.eth on Base Sepolia, send to 0x2B18…cBa2 with data 0x538cdba8 (transferOwnershipRequest(), any wallet)', tx: '0x6b75881ebccaa547efb5f10014812279c3da99dec4e3f298d7ce96b4f4c49ad6',
+      check: function (s) { return !!s.requested || s.accountOwner === '0x10f7ee226b16bea7f365dc1edef159fc1957d169'; } }, // a pending ownership request on the account, read by the OVERLORD page
+    { n: 7, name: 'agent-8004 approves; bankon.eth owns the account', what: 'agent-8004 approves at once (meta-tx via K, sent from the operator\'s machine: bloxchain/base-rebind.sh approve): bankon.eth owns the account, agent-8004 keeps only its role', tx: '0x451131d6b8e5943113f7fd0095e18e232162daf9f33316565011f3cc77219d63', check: function (s) { return s.accountOwner === '0x10f7ee226b16bea7f365dc1edef159fc1957d169'; } },
   ];
   var TOPICS = {
     '0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0': ['OwnershipTransferred', 'gov'],
@@ -139,14 +142,17 @@
         el('dt', {}, 'Timelock'), el('dd', {}, acct.timelock != null ? (acct.timelock / 3600) + ' h' : 'n/a'),
         el('dt', {}, 'Relayer K gas'), el('dd', {}, (Number(acct.kBalance) / 1e18).toFixed(4) + ' ETH on Base Sepolia')));
   }
+  var lastSt = null, extra = {}; // extra: what the OVERLORD page reads with the account's full ABI (a pending ownership request)
+  document.addEventListener('aphandoff', function (e) { extra = e.detail || {}; if (lastSt) drawHandoff(lastSt); });
   function drawHandoff(st) { // a table: step, done or waiting, the transactions; the long description is the row's tooltip
     if (!$('gov-handoff')) return;
+    lastSt = st; st = Object.assign({}, st, extra);
     $('gov-handoff').replaceChildren(el('div', { class: 'table' }, el('table', { class: 'data' },
       el('thead', {}, el('tr', {}, ['#', 'Step', 'State', 'Tx'].map(function (h) { return el('th', {}, h); }))),
       el('tbody', {}, HANDOFF.map(function (h) {
         var ok = h.check ? !!h.check(st) : !!(h.tx || h.txs), txs = h.txs || (h.tx ? [h.tx] : []);
         return el('tr', { title: h.what }, el('td', { class: 'num' }, String(h.n)), el('td', {}, h.name),
-          el('td', { class: ok ? 'ok' : 'warn' }, ok ? '✓ done' : h.n === 6 ? 'waiting: bankon.eth' : h.n === 7 ? 'waiting: step 6' : 'waiting'),
+          el('td', { class: ok ? 'ok' : 'warn' }, ok ? '✓ done' : h.wait ? h.wait : h.n === 6 ? 'waiting: bankon.eth' : h.n === 7 ? (!HANDOFF[5].check(st) ? 'waiting: step 6' : HANDOFF[4].check(st) ? 'ready: agent-8004 approves' : 'requested; steps 3 and 5 come first') : 'waiting'),
           el('td', {}, txs.length ? el('span', {}, txs.reduce(function (acc, t, i) { return acc.concat([i ? ' ' : '', el('a', { href: CHAINS[0].tx + t, target: '_blank', rel: 'noopener', class: 'mono' }, short(t))]); }, [])) : '—'));
       })))));
   }

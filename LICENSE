@@ -1,0 +1,63 @@
+AgenticPlace Marketspace — the BANKON licence (by component)
+============================================================
+
+This repository is licensed by component. The SPDX header in a source file is
+authoritative for that file; where a file has none, the list below applies.
+
+1. CLIENT-SIDE KEY AND ENCRYPTION SOFTWARE  →  GNU GPLv3-or-later  (LICENSE.GPLv3)
+   Code that generates a key, encrypts or stores one, or signs with one, i.e.
+   software a person or an agent trusts with a secret:
+     - vault/        (the agent vault, the signing service and its client)
+     - keycreator/   (grinding, sealing and unsealing a signer)
+     - any other code here that generates, encrypts, stores or signs with a key
+   Like GnuPG, the GPL implementation of OpenPGP, software that holds keys is
+   kept copyleft so that every derivative stays free and open to inspection.
+   Anyone who ships a modified version must ship its source.
+
+2. APACHE-2.0 WHERE APPLICABLE  →  Apache License 2.0  (LICENSE.Apache-2.0)
+   Files whose SPDX header says Apache-2.0, which includes smart contracts in
+   bridge/, ens/ and contracts/. Apache-2.0 carries an explicit patent grant
+   and is compatible with GPLv3 in the direction Apache → GPL.
+
+3. THE SERVER SIDE AND EVERYTHING ELSE  →  MIT  (LICENSE.MIT) and the OpenBSD
+   licence, ISC  (LICENSE.ISC)
+   The agent's services, the name desk, the sign-in server, pages, scripts,
+   tests and documentation. MIT unless a file's SPDX header says ISC. Both are
+   permissive: use, copy, change and redistribute, keeping the copyright and
+   permission notice. The rights these two licences give are preserved on the
+   server side and in everything published from it: pages, documents, API
+   answers and correspondence. None of this code ever holds a user's private
+   key, seed phrase or passphrase.
+
+WORKS OF OTHERS
+---------------
+Nothing above changes the licence of a work that is not BANKON's.
+  - Third-party code under lib/, node_modules/ and vendored folders keeps its
+    own licence.
+  - Voices, voice models and recordings used in audio keep theirs. Some are
+    published under Creative Commons licences and their variants (for example
+    CC0, CC BY, CC BY-SA, CC BY-NC); each is used within its own terms, with
+    attribution where its licence asks for it.
+  - Other public-good software and data this work builds on stays under the
+    licence its authors gave it.
+  - Sponsor and partner names and marks belong to their owners
+    (docs/project/BRANDING.md).
+
+THE CLIENT HOLDS THE KEY
+------------------------
+The client is always the holder of their own private key. No page, service or
+contract in this repository asks for, receives, stores or transmits a user's
+private key or seed phrase. A person signs in their own wallet; an agent signs
+in its own signer. What the software asks for is a signature, shown before it
+is made, and the wallet's owner alone decides whether to give it.
+
+Neither licence, nor BANKON, asserts any control over your machine, your files
+or your keys. Your keys, your device, your data, your rules.
+
+Copyright (c) 2026 BANKON (cypherpunk2048).
+GNU GPLv3:  https://www.gnu.org/licenses/gpl-3.0.html
+Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
+MIT:        https://opensource.org/license/mit
+ISC:        https://www.openbsd.org/policy.html
+
+All rights preserved (c) 2026 BANKON

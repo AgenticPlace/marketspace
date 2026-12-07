@@ -1,0 +1,171 @@
+# fork of chain 1 at block 26576354 on http://127.0.0.1:8576
+# bankon.eth's address 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169; the wrapped name sits in 0x54165AdA93FA752cfec95F3f3bAE2676D3752A99
+
+## 1. deploy through Create3d, from bankon.eth's address
+ok   the Create3d factory is on Ethereum and the salt "bankon.names.11wof0o" is free
+ok   another account using the same salt lands elsewhere; the predicted address stays free
+ok   deployed (3742098 gas)
+     NameRegistry at 0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888
+ok   the code is at the address the factory predicted
+     runtime code: 16480 bytes (limit 24576)
+ok   its owner is bankon.eth's address
+ok   its parent is bankon.eth
+ok   it starts closed
+
+## 2. before the owner acts, nothing works
+ok   an outsider cannot open it
+ok   the wallet where the wrapped name sits cannot set the payee (it does not own this contract)
+ok   an outsider cannot set prices
+ok   an outsider cannot grant a name
+ok   an outsider cannot set the parent's resolver
+ok   nobody can mint while it is closed
+
+## 3. the owner sets it up
+ok   prices (228148 gas)
+ok   payee (47041 gas)
+ok   reserved labels (100578 gas)
+ok   the parent's own resolver (47327 gas)
+ok   open (29901 gas)
+
+## 4. a buyer mints with one payment
+ok   quote(alice1): can mint, price 0.004 ETH
+ok   mint alice1.bankon.eth (191872 gas)
+ok   the buyer holds the token
+ok   its address record is the buyer
+ok   the payee received exactly the price
+ok   the contract kept nothing
+ok   a taken name is refused
+ok   a reserved label is refused
+ok   a label with a capital letter is refused
+ok   a label starting with a hyphen is refused
+ok   a label with two hyphens as its third and fourth characters is refused (ENS clients could never look it up)
+ok   valid(al--ice) is false, valid(a-l-ice) and valid(ali--ce) are true
+ok   too little is refused
+ok   the zero address as owner is refused
+ok   no refusal moved money
+ok   sending more than the price mints (156750 gas)
+ok   the payee received exactly the price again
+ok   the rest came straight back: apart from gas the buyer is out exactly the price
+ok   the contract kept nothing
+
+## 5. nobody but the name's owner can touch it
+ok   the owner of the contract cannot take the name
+ok   the owner of the contract cannot edit its records
+ok   the owner of the contract cannot grant it again
+ok   the wallet where bankon.eth sits cannot edit its records
+ok   an outsider cannot edit its records
+ok   its owner writes a text record (52205 gas)
+ok   its owner writes an address for Base (coin type 2147492101) (50419 gas)
+ok   before a default is set, Arbitrum One has no address
+ok   a default address that is not 20 bytes is refused
+ok   its owner sets a default address for every EVM chain (50293 gas)
+ok   Arbitrum One now answers with the default
+ok   Base keeps its own address, Ethereum keeps its own
+ok   a coin that is not an EVM chain (Bitcoin, 0) does not use the default
+ok   its owner clears the default (27927 gas)
+ok   its owner writes two text records and its primary name in one transaction (111977 gas)
+ok   both records and the primary name read back
+ok   an outsider cannot write through the one-transaction call
+ok   nor can the owner of the contract
+ok   if one entry fails the whole call fails
+ok   and nothing of it was kept
+ok   a mint through it without payment is refused
+ok   the contract says it answers multicall
+
+## 6. ENS does not know the registry yet
+ok   alice1.bankon.eth does not resolve in ENS
+ok   bankon.eth resolves to its address
+
+## 7. the wallet where the name sits points bankon.eth at the registry: one call, undone the same way
+ok   an outsider cannot do it
+ok   bankon.eth's address cannot do it today (the Name Wrapper answers only to the wallet holding the token)
+ok   setResolver(bankon.eth, registry) on the Name Wrapper (37659 gas)
+ok   alice1.bankon.eth now resolves through the Universal Resolver
+ok   the holder sets alice1.bankon.eth as its reverse record on Ethereum (114090 gas)
+ok   ENS gives alice1.bankon.eth as the holder's primary name on Ethereum
+ok   its text record resolves
+ok   bankon.eth still resolves to its address
+ok   bankon.eth's avatar record still answers (https://euc.li/bankon.eth)
+ok   a name nobody minted resolves to nothing
+ok   a second buyer mints elevenchars.bankon.eth for 0.0004 ETH (135011 gas)
+ok   it resolves at once, with no further step
+
+## 8. the token moves, and the records follow its owner
+ok   the buyer transfers alice1 to another wallet (37565 gas)
+ok   the former owner can no longer edit it
+ok   the new owner points it at itself (31616 gas)
+ok   ENS resolves alice1.bankon.eth to the new owner
+ok   the owner chooses it as the name of its address in the registry (47853 gas)
+ok   nameOf reads back
+
+## 9. the owner grants, closes and reopens
+ok   the owner grants the reserved label overlord to bankon.eth's address, unpaid (129392 gas)
+ok   overlord.bankon.eth resolves
+ok   close (29889 gas)
+ok   closed: nobody can buy
+ok   names already minted still resolve
+ok   reopen (29901 gas)
+ok   ownership is offered to another wallet (47689 gas)
+ok   the owner has not changed until that wallet accepts
+
+## 10. undo: bankon.eth points back at its old resolver
+ok   setResolver(bankon.eth, old resolver) (37659 gas)
+ok   bankon.eth resolves as before
+ok   names in the registry no longer resolve in ENS
+ok   but the tokens are still held in the registry
+
+## 11. a copy paid in a token
+ok   deployed with a token as the price currency (3742350 gas)
+ok   no allowance: no mint
+ok   coin sent to a token-priced copy is refused
+ok   with an allowance of the exact price it mints (189693 gas)
+ok   the payee received 10 tokens
+ok   an outsider cannot give up the contract's ownership
+ok   the owner gives ownership of this copy up for good (25565 gas)
+ok   it has no owner
+ok   the former owner can no longer set prices
+ok   nor close minting
+ok   nor grant a name
+ok   the name minted before is still its buyer's
+ok   and its owner still writes its records (52205 gas)
+ok   and minting goes on at the prices it was left with (138393 gas)
+
+## 13. priced in dollars or in bitcoin, paid in ETH: no token (the real price feeds, as the fork has them)
+ok   the two feeds say what they are
+ok   a copy paid in ETH (3742110 gas)
+ok   an outsider cannot set the rate contract
+ok   the owner prices it in dollars (100 down to 1) through the ETH / USD feed (47332 gas)
+ok   quote(dollar): 10 dollars is 0.006747545123273056 ETH at 1482.02047075 dollars an ETH
+ok   one wei less than the price is refused
+ok   the buyer sends the quote plus 2% and mints (197956 gas)
+ok   the payee received exactly the price, in ETH
+ok   apart from gas the buyer is out exactly the price: the 2% came back
+ok   the contract kept nothing
+ok   a copy paid in a token takes no rate
+ok   the owner reprices it in bitcoin (sats) through the BTC / ETH feed (30232 gas)
+ok   quote(satosh): 20,000 sats is 0.006428443710584128 ETH at 32.14221855292064 ETH a bitcoin
+ok   a name priced in sats is paid for in ETH (163766 gas)
+ok   the payee received exactly that
+ok   four hours with no new answer from the feed: the quote still reads, and says the name cannot be bought
+ok   and a mint is refused: a stale price is never used
+ok   the owner can always fall back to plain ETH prices (74248 gas)
+ok   and names sell again (132672 gas)
+
+## 14. HBAR on Hedera: the network's own dollar rate (system contract 0x168), with a stand-in for it on this fork
+ok   10 dollars is 200.9929049 HBAR in tinybars, plus the 1 tinybar rounding
+ok   1 dollar is 20.09929049 HBAR
+ok   the registry takes it as its rate (47332 gas)
+ok   quote(hedera): 10 dollars, in tinybars
+ok   read-only, Hedera testnet itself: one dollar is 19.99173674 HBAR at 0x168 right now
+
+## 12. the same address on a second chain (a fork of Base), with different constructor arguments
+ok   the second fork is Base
+ok   deployed on the Base fork, priced in Base USDC (3742338 gas)
+ok   it is at 0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888, the same address as on Ethereum
+ok   its price currency there is Base USDC
+ok   the owner grants alice1 there (145830 gas)
+ok   the two copies do not know each other: alice1 has a different owner on each chain
+
+gas on the fork: mint paid in ETH 191872
+
+NameRegistry rehearsal: 135 passed, 0 failed (local fork only; nothing was sent to a real network)

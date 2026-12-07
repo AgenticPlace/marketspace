@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PAI: the 1:1 USDC unit of AgenticPlace · contracts and source</title>
-<link rel="stylesheet" href="ap.css?v=14a4423a6f">
+<link rel="stylesheet" href="ap.css?v=7b4fc26c01">
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
 <meta name="description" content="PAI is a unit pinned 1:1 to USDC, made on Base and bridged to Hedera. Contract addresses, verified source, GitHub code and live backing figures. Testnet.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/pai.html">
@@ -36,7 +36,7 @@
 <!-- /seo -->
 </head>
 <body>
-<script src="ap-shell.js?v=20a764ec47" data-root="" data-page="pai"></script>
+<script src="ap-shell.js?v=96b0325bd3" data-root="" data-page="pai"></script>
 <header class="top"><div class="wrap">
   <h1>PAI</h1>
   <p class="sub">PAI is a unit of account pinned to the US dollar through USDC: <b>1 PAI = 1 USDC</b>. It is made only against USDC on Base and moves between chains over the Drawbridge. This page links to everything about it: the contracts, their addresses, the source code, the proofs and the documents.</p>
@@ -107,7 +107,7 @@
 <li><b>The bridge is the second minter.</b> A fault in the bridge or in its LayerZero settings could mint PAI with no USDC behind it. The daily limits, the delay on new lanes and the guardian's freeze bound that; the contracts have had in-house tests and attacks, not an outside audit.</li>
 </ul>
 <h3>Starting it on a live network</h3>
-<p><b>No starting deposit is needed.</b> A new well holds 0 USDC and 0 PAI exist, which is already 1:1. The first person to deposit makes the first PAI; 1 USDC makes 1 PAI, and the smallest deposit is one millionth of a USDC. What a live network does need is the contracts deployed there with Circle's real USDC address, which is fixed forever at deployment. The steps are in <a href="docs/operator_todo.html">the operator's to-do</a>, section F2.</p>
+<p><b>No starting deposit is needed.</b> A new well holds 0 USDC and 0 PAI exist, which is already 1:1. The first person to deposit makes the first PAI; 1 USDC makes 1 PAI, and the smallest deposit is one millionth of a USDC. What a live network does need is the contracts deployed there with Circle's real USDC address, which is fixed forever at deployment. The steps are in the operator's to-do (OVERLORD only), section F2.</p>
 </section>
 <section class="card wide" id="contracts"><h2>Contracts and addresses</h2>
 <div style="overflow-x:auto"><table class="data">
@@ -196,7 +196,7 @@
 
 <p class="muted small">Testnet only. PAI here is test money. The contracts have been tested and attacked in-house (see Findings); they have not had an outside audit.</p>
 </main>
-<script src="ap-login.js?v=fb231975f9"></script>
+<script src="ap-login.js?v=522d2e12de"></script>
 <script src="pai.js?v=43316817c4"></script>
 </body>
 </html>

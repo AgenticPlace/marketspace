@@ -1,6 +1,11 @@
 /*!
  * Marketspace copy (www/ultimate-input.js): the DeltaVerse in-house element below, with three colour literals turned
- * into custom properties (--ui-glass, --ui-solid, --ui-on-accent) so the site's themes can skin it. Nothing else changed.
+ * into custom properties (--ui-glass, --ui-solid, --ui-on-accent) so the site's themes can skin it, and one addition:
+ * the output (the transcript) can be SEPARATED from the input and stays tied to it. Drag the seam between them, or
+ * press SPLIT: the transcript becomes its own panel, moved by its bar and resized by its corner, and a tether line
+ * runs from the input to it wherever either goes. Drop the output back on the input, or press JOIN, and they are
+ * one again. The idea is the upstream React field's outputs and strings; the code here is written for this element.
+ *   methods  split() · join()        attribute  split (reflected)        event  'dv:input-split' { split }
  * Upstream: github.com/Professor-Codephreak/ultimate-input-field (MIT).
  *
  * DeltaVerse nGn — <ultimate-input>: the ultimate input field, in house.
@@ -85,6 +90,29 @@
     '.grip.sw::after,.grip.nw::after{border-right:0;border-left:1px solid var(--accent)}',
     '.grip.ne::after,.grip.nw::after{border-bottom:0;border-top:1px solid var(--accent)}',
     '.ghost{position:fixed;pointer-events:none;border:1px dashed var(--accent);border-radius:10px;opacity:.55;z-index:1}',
+    // the seam between output and input: the handle that pulls the output off
+    '.wrap{position:relative;z-index:1}',
+    '.tear{flex:0 0 auto;height:10px;cursor:grab;display:none;position:relative;touch-action:none}',
+    ':host([mode="terminal"]) .tear{display:block}',
+    '.tear::after{content:"";position:absolute;left:50%;top:4px;width:44px;height:3px;margin-left:-22px;border-radius:2px;background:var(--accent);opacity:.3;transition:opacity .15s,width .15s,margin .15s}',
+    '.tear:hover::after{opacity:.95;width:72px;margin-left:-36px}',
+    ':host(:not([mode="terminal"])) [data-a="split"]{display:none}',
+    // separated: the input keeps its bar and its typing row; the output is a panel of its own; a tether joins them
+    ':host([split]) .wrap{height:auto}',
+    ':host([split]) .wrap>.tear{display:none}',
+    '.wrap.snap{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.45)}',
+    '.outp{position:fixed;z-index:1;box-sizing:border-box;display:none;flex-direction:column;border-radius:12px;overflow:hidden;',
+    '  border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);background:var(--ui-glass,rgba(10,13,22,.62));',
+    '  backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 18px 48px rgba(0,0,0,.45)}',
+    ':host([glass="off"]) .outp{background:var(--ui-solid,rgba(6,8,14,.96));backdrop-filter:none;-webkit-backdrop-filter:none}',
+    ':host([split][mode="terminal"]) .outp{display:flex}',
+    '.outp .bar{flex:0 0 auto}',
+    '.outp .ogrip{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;touch-action:none}',
+    '.outp .ogrip::after{content:"";position:absolute;inset:4px;border-right:1px solid var(--accent);border-bottom:1px solid var(--accent);opacity:.55}',
+    '.tie{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:none;overflow:visible}',
+    ':host([split][mode="terminal"]) .tie{display:block}',
+    '.tie path{fill:none;stroke:var(--ui-tie,var(--accent));stroke-width:2;stroke-linecap:round;stroke-dasharray:2 6;opacity:.9}',
+    '.tie circle{fill:var(--ui-tie,var(--accent))}',
     '@media (prefers-reduced-motion: reduce){.wrap{transition:none}}'
   ].join('');
 
@@ -106,10 +134,12 @@
     wrap.innerHTML =
       '<div class="bar"><span class="dot"></span><span class="ttl"></span><span class="sp">' +
       '<button data-a="mode" title="text / terminal">TXT</button>' +
+      '<button data-a="split" title="separate the output from the input, or join them">SPLIT</button>' +
       '<button data-a="dock" title="dock to the nearest station">DOCK</button>' +
       '<button data-a="clear" title="clear">CLR</button>' +
       '</span></div>' +
       '<div class="log" role="log"></div>' +
+      '<div class="tear" title="drag to separate the output"></div>' +
       '<div class="row"><textarea rows="1" spellcheck="false"></textarea>' +
       '<button class="send" data-a="send">SEND</button></div>';
     sr.appendChild(wrap);
@@ -117,6 +147,15 @@
       var g = document.createElement('div'); g.className = 'grip ' + c; g.dataset.c = c; sr.appendChild(g);
     });
 
+    // the separated output: a panel and a tether, both in this shadow tree, shown only while split
+    var tie = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); tie.setAttribute('class', 'tie'); tie.setAttribute('aria-hidden', 'true');
+    tie.innerHTML = '<path/><circle r="3.5"/><circle r="3.5"/>';
+    sr.insertBefore(tie, wrap);
+    var outp = document.createElement('div'); outp.className = 'outp';
+    outp.innerHTML = '<div class="bar"><span class="dot"></span><span class="ttl">output</span><span class="sp">' +
+      '<button data-a="join" title="join the output to the input again">JOIN</button></span></div><div class="ogrip"></div>';
+    sr.appendChild(outp);
+    this._tie = tie; this._outp = outp; this._tear = sr.querySelector('.tear');
     this._wrap = wrap;
     this._bar = sr.querySelector('.bar');
     this._ttl = sr.querySelector('.ttl');
@@ -160,6 +199,44 @@
     this._bar.addEventListener('pointerup', endDrag);
     this._bar.addEventListener('pointercancel', endDrag);
 
+    // ── the output: pull it off by the seam, move it by its bar, drop it on the input to join ──
+    function outDrag(e, dx, dy) {
+      var o = self._state.out; if (!o) return;
+      outp.querySelector('.bar').classList.add('grabbing');
+      function over(ev) { var r = wrap.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }
+      function move(ev) {
+        o.x = clamp(ev.clientX - dx, 0, innerWidth - 60); o.y = clamp(ev.clientY - dy, 0, innerHeight - 40);
+        wrap.classList.toggle('snap', over(ev)); self._apply();
+      }
+      function up(ev) {
+        removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        outp.querySelector('.bar').classList.remove('grabbing'); wrap.classList.remove('snap');
+        if (ev.type === 'pointerup' && over(ev)) self.join(); else self._save();
+      }
+      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    }
+    outp.querySelector('.bar').addEventListener('pointerdown', function (e) {
+      if (e.target.tagName === 'BUTTON' || !self._state.out) return;
+      e.preventDefault(); outDrag(e, e.clientX - self._state.out.x, e.clientY - self._state.out.y);
+    });
+    this._tear.addEventListener('pointerdown', function (e) {
+      var sx = e.clientX, sy = e.clientY; e.preventDefault();
+      function watch(ev) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        stop(); self.split();
+        var o = self._state.out; if (o) outDrag(ev, ev.clientX - o.x, Math.min(ev.clientY - o.y, o.h - 8));
+      }
+      function stop() { removeEventListener('pointermove', watch); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); }
+      addEventListener('pointermove', watch); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+    });
+    outp.querySelector('.ogrip').addEventListener('pointerdown', function (e) {
+      var o = self._state.out; if (!o) return;
+      var from = { x: e.clientX, y: e.clientY, w: o.w, h: o.h }; e.preventDefault();
+      function move(ev) { o.w = clamp(from.w + ev.clientX - from.x, MIN_W, MAX_W); o.h = clamp(from.h + ev.clientY - from.y, MIN_H, MAX_H); self._apply(); }
+      function up() { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); self._save(); }
+      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+
     // ── the grips: resize from any corner ──────────────────────────────
     var size = null;
     sr.querySelectorAll('.grip').forEach(function (g) {
@@ -192,6 +269,8 @@
       if (a === 'send') self.send();
       else if (a === 'mode') self.setMode(self._state.mode === 'terminal' ? 'text' : 'terminal');
       else if (a === 'clear') { self._ta.value = ''; self._log.innerHTML = ''; self._autosize(); }
+      else if (a === 'split') { if (self._state.out) self.join(); else self.split(); }
+      else if (a === 'join') self.join();
       else if (a === 'dock') {
         var r = self.getBoundingClientRect();
         var n = self._nearest(r.left + r.width / 2, r.top + r.height / 2);
@@ -266,6 +345,50 @@
     return this;
   };
 
+  // Separate the output from the input, and join them again. Separated, the output takes the place the transcript
+  // had, so nothing jumps: the input closes up beneath it and a gap opens between the two.
+  P.split = function () {
+    var s = this._state;
+    if (s.out || s.mode !== 'terminal') return this;
+    var r = this.getBoundingClientRect();
+    s.out = { x: r.left, y: r.top, w: r.width, h: Math.max(MIN_H, r.height - 96) };
+    this._apply();
+    var ih = this._wrap.offsetHeight || 80;
+    if (!s.dock) { s.y = r.bottom - ih; }                    // a free field keeps its lower edge where it was
+    s.out.h = Math.max(MIN_H, r.height - ih - 14);
+    if (s.dock && s.dock.indexOf('top') >= 0) s.out.y = r.top + ih + 14; // docked at the top, the input is above the output
+    this._apply(); this._save(); this._announceSplit();
+    return this;
+  };
+  P.join = function () {
+    var s = this._state;
+    if (!s.out) return this;
+    var r = this._wrap.getBoundingClientRect();
+    s.out = null;
+    if (!s.dock) s.y = r.bottom - s.h;
+    this._apply(); this._save(); this._announceSplit();
+    this._log.scrollTop = this._log.scrollHeight;
+    return this;
+  };
+  P._announceSplit = function () {
+    try { document.dispatchEvent(new CustomEvent('dv:input-split', { detail: { split: !!this._state.out } })); } catch (e) {}
+  };
+  // the tether: one curve from the edge of the input that faces the output to the edge of the output that faces back
+  P._tieDraw = function () {
+    var a = this._wrap.getBoundingClientRect(), b = this._outp.getBoundingClientRect();
+    var ax = a.left + a.width / 2, ay = a.top + a.height / 2, bx = b.left + b.width / 2, by = b.top + b.height / 2;
+    var dx = bx - ax, dy = by - ay, p, q, d;
+    if (Math.abs(dy) * a.width >= Math.abs(dx) * a.height * 0.5) {
+      p = { x: clamp(bx, a.left + 16, a.right - 16), y: dy < 0 ? a.top : a.bottom }; q = { x: clamp(ax, b.left + 16, b.right - 16), y: dy < 0 ? b.bottom : b.top };
+      var my = (p.y + q.y) / 2; d = 'M' + p.x + ' ' + p.y + ' C' + p.x + ' ' + my + ' ' + q.x + ' ' + my + ' ' + q.x + ' ' + q.y;
+    } else {
+      p = { x: dx < 0 ? a.left : a.right, y: clamp(by, a.top + 10, a.bottom - 10) }; q = { x: dx < 0 ? b.right : b.left, y: clamp(ay, b.top + 10, b.bottom - 10) };
+      var mx = (p.x + q.x) / 2; d = 'M' + p.x + ' ' + p.y + ' C' + mx + ' ' + p.y + ' ' + mx + ' ' + q.y + ' ' + q.x + ' ' + q.y;
+    }
+    var k = this._tie.children;
+    k[0].setAttribute('d', d); k[1].setAttribute('cx', p.x); k[1].setAttribute('cy', p.y); k[2].setAttribute('cx', q.x); k[2].setAttribute('cy', q.y);
+  };
+
   P.setMode = function (m) {
     this._state.mode = (m === 'terminal') ? 'terminal' : 'text';
     this._apply(); this._save();
@@ -308,16 +431,33 @@
     var db = this.shadowRoot.querySelector('[data-a="dock"]');
     if (db) db.setAttribute('aria-pressed', String(!!s.dock));
 
-    this.style.width = s.w + 'px'; this.style.height = s.h + 'px';
+    // separated or joined: the transcript lives in the output panel or in the field, never in both
+    var split = !!s.out && s.mode === 'terminal';
+    if (split !== this.hasAttribute('split')) { if (split) this.setAttribute('split', ''); else this.removeAttribute('split'); }
+    if (split && this._log.parentNode !== this._outp) { this._outp.insertBefore(this._log, this._outp.lastChild); this._log.scrollTop = this._log.scrollHeight; }
+    if (!split && this._log.parentNode !== this._wrap) this._wrap.insertBefore(this._log, this._tear);
+    var sb = this.shadowRoot.querySelector('[data-a="split"]');
+    if (sb) { sb.textContent = split ? 'JOIN' : 'SPLIT'; sb.setAttribute('aria-pressed', String(split)); }
+
+    this.style.width = s.w + 'px'; this.style.height = split ? 'auto' : s.h + 'px';
+    var hh = split ? (this._wrap.offsetHeight || 80) : s.h; // the height the field really has: only its bar and typing row when separated
     if (s.dock) {
       var p = this._stationPoint(s.dock);
       var ax = s.dock.indexOf('left') >= 0 ? 0 : s.dock.indexOf('right') >= 0 ? -1 : -0.5;
       var ay = s.dock.indexOf('top') >= 0 ? 0 : s.dock.indexOf('bottom') >= 0 ? -1 : -0.5;
       this.style.left = clamp(p.x + ax * s.w, 4, Math.max(4, innerWidth - s.w - 4)) + 'px';
-      this.style.top = clamp(p.y + ay * s.h, 4, Math.max(4, innerHeight - s.h - 4)) + 'px';
+      this.style.top = clamp(p.y + ay * hh, 4, Math.max(4, innerHeight - hh - 4)) + 'px';
     } else {
       this.style.left = clamp(s.x, 0, Math.max(0, innerWidth - 60)) + 'px';
       this.style.top = clamp(s.y, 0, Math.max(0, innerHeight - 40)) + 'px';
+    }
+    if (split) {
+      var o = s.out;
+      o.w = clamp(o.w, MIN_W, Math.max(MIN_W, innerWidth - 8)); o.h = clamp(o.h, MIN_H, Math.max(MIN_H, innerHeight - 8));
+      this._outp.style.width = o.w + 'px'; this._outp.style.height = o.h + 'px';
+      this._outp.style.left = clamp(o.x, 0, Math.max(0, innerWidth - 60)) + 'px';
+      this._outp.style.top = clamp(o.y, 0, Math.max(0, innerHeight - 40)) + 'px';
+      this._tieDraw();
     }
   };
 
@@ -329,7 +469,8 @@
       x: +this.getAttribute('x') || Math.round(innerWidth / 2 - 240),
       y: +this.getAttribute('y') || Math.round(innerHeight - 200),
       w: clamp(+this.getAttribute('w') || 480, MIN_W, MAX_W),
-      h: clamp(+this.getAttribute('h') || 140, MIN_H, MAX_H)
+      h: clamp(+this.getAttribute('h') || 140, MIN_H, MAX_H),
+      out: null // the separated output's own place and size { x, y, w, h }, or null while joined
     };
     try {
       var raw = JSON.parse(localStorage.getItem(this._key()) || 'null');
@@ -340,5 +481,5 @@
   P._save = function () { try { localStorage.setItem(this._key(), JSON.stringify(this._state)); } catch (e) {} };
 
   customElements.define('ultimate-input', UltimateInput);
-  try { window.DVUltimateInput = { STATIONS: STATIONS, version: '1.0.0' }; } catch (e) {}
+  try { window.DVUltimateInput = { STATIONS: STATIONS, version: '1.1.0' }; } catch (e) {}
 })();

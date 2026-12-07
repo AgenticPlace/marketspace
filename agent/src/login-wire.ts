@@ -5,6 +5,7 @@
 //   LOGIN333_SECRET   HMAC key for sessions; unset = random, sessions end at restart
 //   LOGIN333_ORIGINS  comma-separated pages allowed to call cross-origin                  default the site + localhost:8090
 //   LOGIN333_CHAINS   the chain rows signed in on                                         default agent/login333-chains.json
+//   OVERLORD_TODO     the operator's open items, served only to an OVERLORD session       default agent/overlord-todo.json
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,10 +19,33 @@ export function loginFromEnv(env: NodeJS.ProcessEnv = process.env) {
     // the chains AgenticPlace services (login333-chains.json); LOGIN333_CHAINS points elsewhere
     const signIn = (JSON.parse(readFileSync(env.LOGIN333_CHAINS ?? join(HERE, "..", "login333-chains.json"), "utf8")) as { chains: ChainRow[] }).chains;
     const domain = env.LOGIN333_DOMAIN ?? "agenticplace.pythai.net";
+    const recognize = createRecognizer(cfg).recognize;
     const login = createLogin333({
         domain, uri: env.LOGIN333_URI, secret: env.LOGIN333_SECRET, chains: signIn,
         origins: (env.LOGIN333_ORIGINS ?? `https://${domain},http://127.0.0.1:8090,http://localhost:8090`).split(",").map((s) => s.trim()).filter(Boolean),
-        recognize: createRecognizer(cfg).recognize,
+        recognize,
     });
+    gate(login, recognize, env.OVERLORD_TODO ?? join(HERE, "..", "overlord-todo.json"));
     return { login, ladder: cfg.rungs };
+}
+
+export const OVERLORD_RANK = 7;
+
+/** GET /login333/overlord/todo: the operator's open items (docs/review/build.py writes the file from the roadmap).
+ *  Answered only for a session this server issued whose wallet is recognised, now, at the OVERLORD rung or above.
+ *  401 without a session, 403 below the rung or when recognition could not be read, 404 when there is no file. */
+export function gate(
+    login: { app: { get: (path: string, h: (c: any) => any) => unknown }; session: (t: string | undefined | null) => { evm?: `0x${string}` } | null },
+    recognize: (evm: `0x${string}`) => Promise<{ rung: { rank: number; label: string } }>,
+    file: string,
+) {
+    login.app.get("/overlord/todo", async (c: any) => {
+        const s = login.session(c.req.header("authorization"));
+        if (!s) return c.json({ error: "Sign in first." }, 401);
+        if (!s.evm) return c.json({ error: "This sign-in has no EVM address to recognise." }, 403);
+        let rung: { rank: number; label: string };
+        try { rung = (await recognize(s.evm)).rung; } catch { return c.json({ error: "Recognition could not be read. Try again." }, 403); }
+        if (!(Number(rung?.rank) >= OVERLORD_RANK)) return c.json({ error: "OVERLORD only.", rung: rung?.label ?? null }, 403);
+        try { return c.json(JSON.parse(readFileSync(file, "utf8"))); } catch { return c.json({ error: "No list on this server." }, 404); }
+    });
 }

@@ -6,15 +6,15 @@
 (function () {
   'use strict';
   var me = document.currentScript, root = me.getAttribute('data-root') || '', page = me.getAttribute('data-page') || '';
+  // The four tools first, each on its own page; then what they work on. Contracts and the docs are in the footer.
   var MAIN = [
     ['bridge', 'drawbridge/index.html', 'Bridge'],
+    ['names', 'names.html', 'Names'],
+    ['mint', 'mint.html', 'iNFT'],
+    ['thot', 'thot.html', 'THOT'],
     ['pai', 'pai.html', 'PAI'],
     ['agents', 'registry.html', 'Agents'],
     ['register', 'register.html', 'Register'],
-    ['mint', 'mint.html', 'Mint'],
-    ['names', 'names.html', 'Names'],
-    ['contracts', 'contracts.html', 'Contracts'],
-    ['docs', 'docs/index.html', 'Docs'],
     ['faq', 'faq.html', 'FAQ']
   ];
   var OPS = [
@@ -27,48 +27,78 @@
     ['uniswap.html', 'Uniswap'],
     ['contracts.html', 'Contracts'],
     ['roadmap.html', 'Roadmap'],
-    ['drawbridge/faq.html', 'Bridge FAQ'],
+    ['drawbridge/faq.html', 'Drawbridge FAQ'],
+    ['names-faq.html', 'Names FAQ'],
+    ['mint-faq.html', 'iNFT FAQ'],
+    ['thot-faq.html', 'THOT FAQ'],
     ['drawbridge/technical.html', 'Technical reference'],
     ['docs/index.html', 'Documentation'],
     ['https://github.com/AgenticPlace/marketspace', 'Source']
   ];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function href(h) { return /^https?:/.test(h) ? h : root + h; }
+  // A tool's side page marks its tool in the menu: data-page "names-desk" lights "names" when no entry is "names-desk".
   function links(list) {
+    var pageName = (me.getAttribute('data-page') || '');
+    var page = list === BRIDGE && pageName === 'bridge-tech' ? 'bridge-faq' : pageName; // the technical reference is the FAQ's deepest level
+    var exact = list.some(function (l) { return l[0] === page; });
     return list.map(function (l) {
-      return '<a href="' + esc(href(l[1])) + '"' + (l[0] === page ? ' aria-current="page"' : '') + '>' + esc(l[2]) + '</a>';
+      var cur = exact ? l[0] === page : page.indexOf(l[0] + '-') === 0;
+      return '<a href="' + esc(href(l[1])) + '"' + (cur ? ' aria-current="page"' : '') + '>' + esc(l[2]) + '</a>';
     }).join('');
   }
   // The Drawbridge is its own product inside AgenticPlace: its pages (data-page "bridge", "bridge-faq", "bridge-tech")
   // carry its own name and its own short menu, with one link back to AgenticPlace.
-  var isBridge = /^bridge/.test(page);
+  // The other three tools do the same: each tool's pages carry its name, its own short menu and the link back.
   var BRIDGE = [
     ['bridge', 'drawbridge/index.html', 'Bridge'],
+    ['bridge-crossings', 'drawbridge/crossings.html', 'Crossings'],
     ['pai', 'pai.html', 'PAI'],
-    ['bridge-faq', 'drawbridge/faq.html', 'How it works'],
-    ['bridge-tech', 'drawbridge/technical.html', 'Technical'],
-    ['diagnostics', 'diagnostics/index.html', 'Status']
+    ['bridge-faq', 'drawbridge/faq.html', 'FAQ'] // how it works, then the technical reference and the live status, each opened from an answer
   ];
+  var TOOLS = [
+    { is: /^bridge/, word: 'DRAWBRIDGE', home: 'drawbridge/index.html', menu: BRIDGE, foot: 'DRAWBRIDGE, a bridge by AgenticPlace. On testnets.' },
+    { is: /^(names|ens$)/, word: 'NAMES', home: 'names.html', foot: 'NAMES, names for people and agents, by AgenticPlace. On testnets.', menu: [
+      ['names', 'names.html', 'Mint'],
+      ['names-records', 'names-records.html', 'Records'],
+      ['ens', 'ens.html', 'Look up'],
+      ['names-desk', 'names-desk.html', 'Desk'],
+      ['names-faq', 'names-faq.html', 'FAQ']] },
+    { is: /^(mint|inft$|dnft$)/, word: 'iNFT', home: 'mint.html', foot: 'iNFT, a token an agent owns, by AgenticPlace. On testnets.', menu: [
+      ['mint', 'mint.html', 'Mint'],
+      ['mint-recent', 'mint-recent.html', 'Recent'],
+      ['inft', 'inft.html', 'Look up'],
+      ['dnft', 'dnft.html', 'dNFT'],
+      ['mint-faq', 'mint-faq.html', 'FAQ']] },
+    { is: /^thot/, word: 'THOT', home: 'thot.html', foot: 'THOT, an agent\'s reasoning anchored on chain, by AgenticPlace. On testnets.', menu: [
+      ['thot', 'thot.html', 'Mint'],
+      ['thot-lookup', 'thot-lookup.html', 'Look up'],
+      ['thot-faq', 'thot-faq.html', 'FAQ']] }
+  ];
+  var TOOL = TOOLS.filter(function (t) { return t.is.test(page); })[0] || null;
   document.documentElement.setAttribute('data-page', page);
+  if (TOOL) document.documentElement.setAttribute('data-tool', TOOL.word.toLowerCase());
   // the mark: a drawbridge, deck down
   var MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
     '<path d="M4 20V6l3-2 3 2v14"/><path d="M10 15h10"/><path d="M10 7l10 8" stroke-dasharray="2 2.5" stroke-width="1.4"/></svg>';
   me.insertAdjacentHTML('beforebegin',
     '<header class="shell"><div class="wrap shell-row">' +
-    (isBridge
-      ? '<a class="brand wordmark" href="' + esc(root) + 'drawbridge/index.html">' + MARK + 'DRAWBRIDGE</a>' +
-        '<nav class="nav" aria-label="Drawbridge">' + links(BRIDGE) + '</nav>'
+    (TOOL
+      ? '<a class="brand wordmark" href="' + esc(root + TOOL.home) + '">' + MARK + esc(TOOL.word) + '</a>' +
+        '<nav class="nav" aria-label="' + esc(TOOL.word) + '">' + links(TOOL.menu) + '</nav>'
       : '<a class="brand" href="' + esc(root) + 'index.html">' + MARK + 'AgenticPlace</a>' +
         '<nav class="nav" aria-label="Main">' + links(MAIN) + '</nav>') +
-    (isBridge ? '<nav class="nav ops" aria-label="AgenticPlace"><a class="by" href="' + esc(root) + 'index.html">by AgenticPlace</a></nav>'
+    (TOOL ? '<nav class="nav ops" aria-label="AgenticPlace"><a class="by" href="' + esc(root) + 'index.html">by AgenticPlace</a></nav>'
       : '<nav class="nav ops" aria-label="Operations">' + links(OPS) + '</nav>') +
     '<div id="ap-login"></div>' +
     '</div></header>');
   function foot() {
     if (document.querySelector('footer.foot')) return;
     var f = document.createElement('footer'); f.className = 'foot';
-    f.innerHTML = '<div class="wrap foot-row"><span>' + (isBridge ? 'DRAWBRIDGE, a bridge by AgenticPlace. On testnets.' : 'AgenticPlace marketspace, on testnets. ETHGlobal Agentic Markets 2026.') + '</span><nav aria-label="Footer">' +
-      FOOT.map(function (l) { return '<a href="' + esc(href(l[0])) + '">' + esc(l[1]) + '</a>'; }).join('') + '</nav></div>';
+    f.innerHTML = '<div class="wrap foot-row"><span>' + (TOOL ? TOOL.foot : 'AgenticPlace marketspace, on testnets.') + '</span><nav aria-label="Footer">' +
+      FOOT.map(function (l) { return '<a href="' + esc(href(l[0])) + '">' + esc(l[1]) + '</a>'; }).join('') + '</nav></div>' +
+      // the standing posture, on every page: who holds the key, and the licences
+      '<div class="wrap foot-rights">You hold your own private key: no page here asks for it. Key and encryption software is GPLv3, contracts Apache-2.0 where marked, the server side MIT and ISC (OpenBSD). <a href="' + esc(root) + 'faq.html#licence">Licence</a> · Marketspace © AgenticPlace © BANKON. All rights preserved.</div>';
     document.body.appendChild(f);
   }
   // Token names in their colours wherever they are written: the chain's prefix in the chain's colour, PAI in money green
@@ -118,12 +148,21 @@
   });
   // The command field (ap-uif.js: <ultimate-input> in the site's colours). UIF_V changes when those three files do,
   // because the host caches scripts for seven days and the build's ?v= stamp only covers tags written in the pages.
-  var UIF_V = '1';
+  // on a phone the links are one row that slides sideways: bring this page's link into view
+  // and the second group of links (Diagnostics, OVERLORD) joins that row there, since the name row has no room for it
+  try {
+    var mainNav = document.querySelector('.shell .nav:not(.ops)');
+    Array.prototype.forEach.call(document.querySelectorAll('.shell .nav.ops a'), function (a) { var c = a.cloneNode(true); c.classList.add('m-only'); mainNav.appendChild(c); });
+  } catch (e) {}
+  try { var here = document.querySelector('.shell .nav a[aria-current=page]'); if (here && here.scrollIntoView && innerWidth <= 720) here.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+  var UIF_V = '10';
   function command() {
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + 'ap-uif.css?v=' + UIF_V; document.head.appendChild(l);
     var a = document.createElement('script'); a.src = root + 'ultimate-input.js?v=' + UIF_V;
     a.onload = function () { var b = document.createElement('script'); b.src = root + 'ap-uif.js?v=' + UIF_V; b.setAttribute('data-root', root); document.body.appendChild(b); };
     document.body.appendChild(a);
+    // RAGE search (ap-rage.js: the ragebar of rage.pythai.net, set up for this site). It loads its field on first use.
+    var r = document.createElement('script'); r.src = root + 'ap-rage.js?v=' + UIF_V; r.setAttribute('data-root', root); r.setAttribute('data-v', UIF_V); document.body.appendChild(r);
   }
   function ready() { foot(); colours(); command(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();

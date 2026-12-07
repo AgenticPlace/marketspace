@@ -13,11 +13,12 @@
  *     cast), paste the signature. The server's module checks it (agent/src/login333-modules/);
  *   - WalletConnect only if a Reown project ID is set (<meta name="walletconnect-project-id">); hidden otherwise.
  *
- *   <meta name="login333" content="https://…/login333">   the server; default: same-origin /login333, or
- *                                                          http://127.0.0.1:8333/login333 when the page is local
+ *   <meta name="login333" content="https://…/login333">   the server; default: the agent server for the live site
+ *                                                          (HOSTED), http://127.0.0.1:8333/login333 when the page is
+ *                                                          local, same-origin /login333 anywhere else
  *   <div id="ap-login"></div>  <script src="ap-login.js"></script>
  *   document.addEventListener('aplogin', (e) => e.detail)  → { address, rung, recognized, errors, token, provider } | null
- *   APLogin.state()  APLogin.provider()  APLogin.signOut()
+ *   APLogin.state()  APLogin.provider()  APLogin.signOut()  APLogin.cleanExit()
  */
 (function (root) {
   'use strict';
@@ -25,7 +26,8 @@
   var WC_MODULE = 'https://esm.sh/@walletconnect/ethereum-provider@2.26.1';
   var meta = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content.trim() : ''; };
   var local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
-  var BASE = (meta('login333') || (local ? 'http://127.0.0.1:8333/login333' : location.origin + '/login333')).replace(/\/+$/, '');
+  var HOSTED = { 'agenticplace.pythai.net': 'https://agents.agenticplace.pythai.net/login333' }; // the static site has no server of its own
+  var BASE = (meta('login333') || (local ? 'http://127.0.0.1:8333/login333' : HOSTED[location.hostname] || location.origin + '/login333')).replace(/\/+$/, '');
   var wallets = new Map(), current = null, provider = null, ui = null;
 
   function el(tag, attrs) {
@@ -174,6 +176,46 @@
     p.on('accountsChanged', function (a) { if (current && (!a.length || a[0].toLowerCase() !== current.address.toLowerCase())) signOut(); });
   }
   function signOut() { if (provider && provider.disconnect) { try { provider.disconnect(); } catch (e) { /* injected wallets */ } } current = null; provider = null; save(null); emit(); }
+  // The clean exit: what the header's Sign out does, on every page. Ending the sign-in alone leaves the wallet granted
+  // to this site, so pages that read the wallet quietly would show the address again at once. This also asks the
+  // wallet to take the site's permission back (wallets that cannot are simply disconnected), removes what this
+  // browser kept about the address (its list of bridge crossings; the crossings stay on chain), and leaves a mark so
+  // that no page reads the wallet's address quietly until the visitor connects again by hand.
+  var OUT = 'aplogin.out';
+  function quiet() { // while the mark is set, a silent eth_accounts answers "none"; asking for accounts by hand clears it
+    var eth = root.ethereum; if (!eth || !eth.request || eth.__apquiet) return;
+    try {
+      var ask = eth.request.bind(eth);
+      eth.request = function (a) {
+        var m = a && a.method, out = false; try { out = localStorage.getItem(OUT) === '1'; } catch (e) {}
+        if (m === 'eth_requestAccounts' || m === 'wallet_requestPermissions') { try { localStorage.removeItem(OUT); } catch (e) {} }
+        else if (out && m === 'eth_accounts') return Promise.resolve([]);
+        return ask(a);
+      };
+      eth.__apquiet = true;
+    } catch (e) { /* a wallet that does not allow this is left as it is */ }
+  }
+  try { if (localStorage.getItem(OUT) === '1') quiet(); } catch (e) {}
+  function forget(address) {
+    if (!address) return;
+    try {
+      var all = JSON.parse(localStorage.getItem('drawbridge.crossings') || '{}'), end = (':' + address).toLowerCase();
+      Object.keys(all).forEach(function (k) { if (k.slice(-end.length) === end) delete all[k]; });
+      if (Object.keys(all).length) localStorage.setItem('drawbridge.crossings', JSON.stringify(all)); else localStorage.removeItem('drawbridge.crossings');
+    } catch (e) {}
+  }
+  /** cleanExit({ address, provider, reload }): resolves when everything is ended. reload (default true) loads the page afresh. */
+  function cleanExit(o) {
+    o = o || {};
+    var p = o.provider || provider || root.ethereum, address = o.address || (current && current.address);
+    try { localStorage.setItem(OUT, '1'); } catch (e) {}
+    var revoke = p && p.request ? p.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }).catch(function () {}) : Promise.resolve();
+    return Promise.race([revoke, new Promise(function (ok) { setTimeout(ok, 2500); })]).then(function () {
+      forget(address); quiet(); signOut();
+      try { document.dispatchEvent(new CustomEvent('aplogout', { detail: { address: address || null } })); } catch (e) {}
+      if (o.reload !== false) location.reload();
+    });
+  }
   function restore() {
     var s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || !(s.exp > Date.now())) { save(null); return; }
@@ -233,7 +275,7 @@
           rec.length ? el('ul', {}, rec.map(function (h) { return el('li', {}, h.label, el('span', { class: 'm' }, ' · ' + h.detail)); })) : current.unverified ? null : el('div', { class: 'm' }, 'No holdings recognised: a signed wallet is a member.'),
           (current.errors || []).length ? el('div', { class: 'm' }, 'Unchecked (RPC did not answer): ' + current.errors.map(function (e) { return e.id; }).join(', ')) : null,
           provider ? null : el('div', { class: 'm' }, 'Restored session: reconnect a wallet to sign transactions.'),
-          el('button', { on: { click: signOut } }, 'Sign out'));
+          el('button', { title: 'Sign out, disconnect the wallet from this site, and remove what this browser kept about this address', on: { click: function () { cleanExit(); } } }, 'Sign out'));
       } else {
         var list = Array.from(wallets.values()).map(function (w) {
           var icon = typeof w.info.icon === 'string' && /^data:image\/(png|svg\+xml|webp|jpeg);/.test(w.info.icon) ? el('img', { src: w.info.icon, alt: '' }) : null;
@@ -261,6 +303,6 @@
     document.addEventListener('click', function (e) { if (open && document.contains(e.target) && !ui.contains(e.target)) { open = false; render(); } }); // a re-rendered (detached) target is inside
     render(); restore();
   }
-  root.APLogin = { mount: mount, signIn: signIn, signOut: signOut, state: function () { return current; }, provider: function () { return provider; }, base: BASE };
+  root.APLogin = { mount: mount, signIn: signIn, signOut: signOut, cleanExit: cleanExit, state: function () { return current; }, provider: function () { return provider; }, base: BASE };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount('ap-login'); }); else mount('ap-login');
 })(typeof window !== 'undefined' ? window : this);

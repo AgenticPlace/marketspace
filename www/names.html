@@ -3,40 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Names: register a subname of agenticplace.eth or bankon.eth, paid over x402</title>
-<link rel="stylesheet" href="ap.css?v=14a4423a6f">
+<title>Mint a name: yourname.bankon.eth, from your own wallet</title>
+<link rel="stylesheet" href="ap.css?v=7b4fc26c01">
+<link rel="stylesheet" href="ap-tool.css?v=6323e2f9b0">
 <meta name="name-desk" content="https://agents.agenticplace.pythai.net">
-<style>
-.nd-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch}
-.nd-row input{flex:1 1 14rem;min-width:0;font:inherit;padding:.6rem .7rem;border:1px solid var(--line,#8886);border-radius:6px;background:transparent;color:inherit}
-.nd-name{display:flex;flex:1 1 16rem;border:1px solid var(--line,#8886);border-radius:6px;overflow:hidden}
-.nd-name input{border:0;border-radius:0;flex:1 1 auto}
-.nd-name select{font:inherit;padding:.6rem .5rem;border:0;border-left:1px solid var(--line,#8886);background:transparent;color:inherit}
-.nd button{font:inherit;padding:.25rem .6rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
-.nd-row button{font:inherit;padding:.6rem 1rem;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
-.nd-row select{font:inherit;padding:.6rem .5rem;border:1px solid var(--line,#8886);border-radius:6px;background:transparent;color:inherit;max-width:100%}
-.nd-row button[disabled]{opacity:.5;cursor:not-allowed}
-#nd-msg{min-height:1.5em;margin:.8rem 0 0}
-#nd-msg.bad{font-weight:600}
-table.nd td,table.nd th{padding:.35rem .7rem .35rem 0;text-align:left;vertical-align:top}
-.nd-picks{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}
-.nd-picks button{font:inherit;font-size:.85em;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line,#8886);background:none;color:inherit;cursor:pointer}
-.nd-picks button:hover,.nd-picks button:focus-visible{border-color:currentColor}
-.nd-card{display:flex;gap:1rem;align-items:flex-start;margin-top:.8rem;padding:1rem;border:1px solid var(--line,#8886);border-radius:10px}
-.nd-card img{border-radius:12px;flex:none;object-fit:cover}
-.nd-card p{margin:.1rem 0 .4rem}
-.nd-card-name b{font-size:1.25em}
-.nd-card td:first-child{white-space:nowrap;opacity:.75}
-.nd-card td+td{overflow-wrap:anywhere}
-.nd-card>div{min-width:0;flex:1}
-table.nd-tiers th{font-weight:600;white-space:nowrap}
-table.nd-tiers thead th{border-bottom:1px solid var(--line,#8886)}
-.nd-suffix{padding:0 .6rem;white-space:nowrap;opacity:.8}
-@media (max-width:640px){.nd-card{flex-direction:column}table.nd-tiers th{white-space:normal}}
-pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-radius:6px;font-size:.85em}
-</style>
 <!-- seo: written by docs/review/seo.py; edit that file, not this block -->
-<meta name="description" content="Register yourname.agenticplace.eth . You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the…">
+<meta name="description" content="Request yourname.bankon.eth from your own wallet, or mint yourname.agenticplace.eth on Sepolia. One field, one button, the price read live.">
 <link rel="canonical" href="https://agenticplace.pythai.net/marketspace/names.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
@@ -48,8 +20,8 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AgenticPlace Marketspace">
-<meta property="og:title" content="Names: register a subname of agenticplace.eth or bankon.eth, paid over x402">
-<meta property="og:description" content="Register yourname.agenticplace.eth . You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the…">
+<meta property="og:title" content="Mint a name: yourname.bankon.eth, from your own wallet">
+<meta property="og:description" content="Request yourname.bankon.eth from your own wallet, or mint yourname.agenticplace.eth on Sepolia. One field, one button, the price read live.">
 <meta property="og:url" content="https://agenticplace.pythai.net/marketspace/names.html">
 <meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
 <meta property="og:image:type" content="image/png">
@@ -58,158 +30,65 @@ pre.nd{overflow:auto;padding:.8rem;border:1px solid var(--line,#8886);border-rad
 <meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Names: register a subname of agenticplace.eth or bankon.eth, paid over x402">
-<meta name="twitter:description" content="Register yourname.agenticplace.eth . You pay once, over x402, and the name is registered to the address you give. The price depends only on the length of the…">
+<meta name="twitter:title" content="Mint a name: yourname.bankon.eth, from your own wallet">
+<meta name="twitter:description" content="Request yourname.bankon.eth from your own wallet, or mint yourname.agenticplace.eth on Sepolia. One field, one button, the price read live.">
 <meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
 <meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Names: register a subname of agenticplace.eth or bankon.eth, paid over x402","item":"https://agenticplace.pythai.net/marketspace/names.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Mint a name: yourname.bankon.eth, from your own wallet","item":"https://agenticplace.pythai.net/marketspace/names.html"}]}</script>
 <!-- /seo -->
 </head>
 <body>
-<script src="ap-shell.js?v=20a764ec47" data-root="" data-page="names"></script>
-<header class="top"><div class="wrap">
-  <h1>Names</h1>
-  <p class="sub">A name for a person or an agent. Type it below: the answer, the price and how to pay appear as you type.</p>
-</div></header>
+<script src="ap-shell.js?v=96b0325bd3" data-root="" data-page="names"></script>
 <main class="wrap">
-
-<section class="card wide" id="desk"><h2>Find a name</h2>
-<div class="nd-row">
-  <label class="nd-name"><input id="nd-label" autocomplete="off" spellcheck="false" maxlength="63" placeholder="yourname" aria-label="The name you want" autofocus><select id="nd-parent" aria-label="The name it is registered under"><option value="agenticplace.eth">.agenticplace.eth</option></select></label>
-  <button id="nd-check" type="button">Check name</button>
-</div>
-<div class="nd-row" style="margin-top:.5rem">
-  <input id="nd-owner" autocomplete="off" spellcheck="false" placeholder="Owner: 0x address or ENS name (your wallet, if left empty)" aria-label="The address or ENS name that will own the name">
-  <select id="nd-coin" aria-label="What to pay with" hidden></select>
-  <button id="nd-pay" type="button" disabled>Check a name first</button>
-</div>
-<p class="muted small" id="nd-owner-note" aria-live="polite"></p>
-<p id="nd-msg" role="status" aria-live="polite"></p>
-<div id="nm" class="nm" hidden>
-  <h3><span id="nm-title">Mint on Ethereum, straight to your wallet</span> <span id="nm-state" class="tag">…</span></h3>
-  <p><button id="nm-go" class="cta" type="button" disabled>Mint on Ethereum</button></p>
-  <p id="nm-msg" class="muted" role="status" aria-live="polite"></p>
-  <p id="nm-out"></p>
-</div>
-<div id="nd-answer" aria-live="polite"></div>
-<table class="nd" id="nd-results" aria-label="Names like the one you typed"><tbody></tbody></table>
-<p class="muted small" id="nd-offer-note"></p>
-<p class="muted small" id="nd-desk-note"></p>
-</section>
-<section class="card wide" id="agents-names"><h2>A name for an agent</h2>
-<p>An agent's name is how another agent finds it, checks who it is and pays it. One name carries all three, as ENS records anyone can read.</p>
-<div class="table"><table class="nd"><tbody>
-<tr><td>Where it is</td><td>Its web page, MCP server and agent-to-agent card, as text records</td><td><a href="https://docs.ens.domains/ensip/26" rel="noopener">ENSIP-26: Agent Text Records</a></td></tr>
-<tr><td>Who it is</td><td>A record that ties the name to its entry in an agent registry (ERC-8004), checked from both sides</td><td><a href="https://docs.ens.domains/ensip/25" rel="noopener">ENSIP-25: AI Agent Registry ENS Name Verification</a></td></tr>
-<tr><td>What it holds</td><td>The accounts the name owns on any chain, each with signed consent</td><td><a href="https://docs.ens.domains/ensip/28" rel="noopener">ENSIP-28: ENS Name Owned Accounts</a></td></tr>
-<tr><td>How to pay it</td><td>Which coins and chains it accepts</td><td><a href="https://docs.ens.domains/ensip/31" rel="noopener">ENSIP-31: Payment Preferences</a></td></tr>
-</tbody></table></div>
-<p><a class="cta alt" href="ens.html?name=agent-8004.agenticplace.eth">See a live agent's name</a> <a class="cta alt" href="register.html">Register the agent first</a> <a class="cta alt" href="mint.html">Mint its iNFT</a></p>
-<div id="nr" class="nm">
-  <h3>Write your agent's records <span id="nr-state" class="tag">…</span></h3>
-  <p>For a name you own under agenticplace.eth, on Sepolia. The records go to the name's own resolver in one wallet step. Other agents read them from the name.</p>
-  <div class="nd-row"><label class="nd-name"><input id="nr-name" autocomplete="off" spellcheck="false" maxlength="63" placeholder="yourname" aria-label="Your name under agenticplace.eth"><span class="nr-suffix">.agenticplace.eth</span></label></div>
-  <div id="nr-form" class="nr-form" hidden>
-    <label>What the agent does<input id="nr-description" maxlength="300" autocomplete="off"></label>
-    <label>Its page<input id="nr-url" placeholder="https://" autocomplete="off" spellcheck="false"></label>
-    <label>Its picture<input id="nr-avatar" placeholder="https://" autocomplete="off" spellcheck="false"></label>
-    <label>Web endpoint<input id="nr-web" placeholder="https://" autocomplete="off" spellcheck="false"></label>
-    <label>MCP server<input id="nr-mcp" placeholder="https://" autocomplete="off" spellcheck="false"></label>
-    <label>Agent-to-agent card<input id="nr-a2a" placeholder="https://" autocomplete="off" spellcheck="false"></label>
-    <label>Its agent id in the ERC-8004 registry on Hedera testnet<input id="nr-agent" inputmode="numeric" placeholder="such as 222; leave empty if it is not registered" autocomplete="off"></label>
-    <p class="muted small">The agent id ties the name to the registry entry (ENSIP-25). The tie holds only when the registry entry names this ENS name too: set that on <a href="register.html">the register page</a>.</p>
-    <p><button id="nr-save" class="cta" type="button" disabled>Save</button></p>
+<div class="tool" id="desk">
+  <header class="tool-head"><h1>Mint a name</h1></header>
+  <div class="tool-card">
+    <div class="tool-f">
+      <label for="nd-label">Name <button type="button" class="q" popovertarget="n-name" aria-label="About the name">?</button></label>
+      <div class="tool-pair"><input id="nd-label" autocomplete="off" spellcheck="false" maxlength="63" placeholder="yourname, a phrase or an address" autofocus><select id="nd-parent" aria-label="The name it is registered under"><option value="bankon.eth">.bankon.eth</option></select></div>
+    </div>
+    <div class="tool-f">
+      <label for="nd-owner">Owner <span class="opt">optional</span> <button type="button" class="q" popovertarget="n-owner" aria-label="About the owner">?</button></label>
+      <input id="nd-owner" autocomplete="off" spellcheck="false" placeholder="Your wallet">
+      <span class="tool-msg" id="nd-owner-note" aria-live="polite"></span>
+    </div>
+    <div id="nm" class="nm" hidden>
+      <dl class="tool-cost"><div><dt>Price <button type="button" class="q" popovertarget="n-price" aria-label="About the price">?</button></dt><dd><span id="nm-state" class="tag">…</span></dd></div></dl>
+      <button id="nm-go" class="tool-go" type="button" disabled>Mint</button>
+      <table class="nd nm-prices" id="nm-prices" aria-label="Price by number of characters, read from the minter" hidden><tbody></tbody></table>
+      <p id="nm-msg" class="tool-msg" role="status" aria-live="polite"></p>
+      <p id="nm-out"></p>
+    </div>
+    <div id="nd-ask" class="nm">
+      <select id="nd-coin" aria-label="What to pay with" hidden></select>
+      <button id="nd-pay" class="tool-go" type="button" disabled>Type a name</button>
+      <p id="nd-msg" class="tool-msg" role="status" aria-live="polite"></p>
+      <div id="nd-answer" aria-live="polite"></div>
+      <table class="nd" id="nd-results" aria-label="Names like the one you typed"><tbody></tbody></table>
+    </div>
   </div>
-  <p id="nr-msg" class="muted" role="status" aria-live="polite"></p>
-  <p id="nr-out"></p>
+  <p class="tool-links"><a href="names-faq.html">How it works</a> <a href="names-records.html">agenticrecords</a> <a href="ens.html">Look up a name</a> <a href="names-desk.html">Prices, requests and orders</a> <span>Testnet</span></p>
 </div>
-<details><summary>How subnames are issued: the official ENS pages</summary>
-<ul>
-<li><a href="https://docs.ens.domains/web/subdomains" rel="noopener">Subdomains</a>: what a subname is and where one is used.</li>
-<li><a href="https://docs.ens.domains/ensv2/subnames" rel="noopener">Issuing Subnames in ENSv2</a>: as resolver records, as owned tokens, or through a registrar contract with its own prices. Our names under agenticplace.eth on Sepolia are owned tokens of this kind.</li>
-<li><a href="https://docs.ens.domains/ensv2/tutorial-contract-developers" rel="noopener">For Contract Developers</a>: building a subname registrar on ENSv2.</li>
-<li><a href="https://docs.ens.domains/wrapper/creating-subname-registrar" rel="noopener">Creating a Subname Registrar</a> and <a href="https://docs.ens.domains/wrapper/states" rel="noopener">Wrapped States</a>: the ENSv1 Name Wrapper, where bankon.eth lives today. The docs steer new work to ENSv2.</li>
-<li><a href="https://docs.ens.domains/learn/ccip-read" rel="noopener">Layer 2 and Offchain Resolution</a> and <a href="https://docs.ens.domains/ensip/10" rel="noopener">ENSIP-10: Wildcard Resolution</a>: names served from another chain or a server.</li>
-<li><a href="https://docs.ens.domains/learn/deployments" rel="noopener">Deployments</a>: every ENS contract address. Our checked copy: <a href="docs/docs/reference/ENS_CONTRACTS.html">the ENS contract map</a>.</li>
-<li><a href="https://docs.ens.domains/building-with-ai" rel="noopener">Building with AI</a>: the ENS docs as plain text for agents (<code>llms.txt</code>).</li>
-</ul></details>
-</section>
-
-<section class="card wide" id="profile"><h2>Look up a name</h2>
-<p class="muted small">Type any ENS name to see what it says about itself. The names below are live on Sepolia.</p>
-<div class="nd-row">
-  <input id="nd-look" autocomplete="off" spellcheck="false" placeholder="agent8004.bankon.eth" aria-label="The ENS name to look up">
-  <select id="nd-look-net" aria-label="The network to look on"><option value="sepolia">Sepolia</option><option value="mainnet">Ethereum</option></select>
-  <button id="nd-look-go" type="button">Look up</button>
-</div>
-<p class="nd-picks" id="nd-picks"></p>
-<p id="nd-look-msg" role="status" aria-live="polite"></p>
-<div class="nd-card" id="nd-card" hidden>
-  <img id="nd-card-img" alt="" width="72" height="72" hidden referrerpolicy="no-referrer">
-  <div>
-    <p class="nd-card-name"><b id="nd-card-alias"></b> <span id="nd-card-name" class="muted"></span></p>
-    <p id="nd-card-desc"></p>
-    <table class="nd" id="nd-card-rows"><tbody></tbody></table>
-  </div>
-</div>
-</section>
-
-<section class="card wide" id="tiers"><h2>Free or paid</h2>
-<table class="nd nd-tiers"><thead><tr><th></th><th>Free</th><th>Paid once</th></tr></thead><tbody>
-<tr><th>The name</th><td>10 or more letters and digits, under bankon.eth</td><td>Any length on the price list</td></tr>
-<tr><th>Where it lives</th><td>With the desk, not on chain</td><td>On chain, as a token you hold</td></tr>
-<tr><th>Who can change or remove it</th><td>The desk</td><td>Only you, once bankon.eth has given up its powers over names</td></tr>
-<tr><th>Can you transfer it</th><td>No</td><td>Yes</td></tr>
-<tr><th>What it depends on</th><td>The desk staying online</td><td>bankon.eth staying registered</td></tr>
-</tbody></table>
-<h3>Claim a free name</h3>
-<div class="nd-row">
-  <label class="nd-name"><input id="nd-free-label" autocomplete="off" spellcheck="false" maxlength="63" placeholder="tenormoreletters" aria-label="The free name you want"><span class="nd-suffix" id="nd-free-parent">.bankon.eth</span></label>
-  <input id="nd-free-owner" autocomplete="off" spellcheck="false" placeholder="Owner: 0x address" aria-label="The address the free name points at">
-  <button id="nd-free-go" type="button" disabled>Reading the desk…</button>
-</div>
-<p id="nd-free-msg" role="status" aria-live="polite"></p>
-</section>
-
-<section class="card wide" id="prices"><h2>What a name costs</h2>
-<table class="nd" id="nd-prices"><thead><tr><th>Length</th><th>USDC (Base Sepolia)</th><th>HBAR (Hedera testnet)</th></tr></thead><tbody><tr><td colspan="3">Reading the desk's prices…</td></tr></tbody></table>
-<h3 id="nd-escrow-title">yourname.bankon.eth</h3>
-<table class="nd" id="nd-escrow-prices"><thead><tr><th>Length</th><th>Price, paid once</th></tr></thead><tbody><tr><td colspan="2">Reading…</td></tr></tbody></table>
-<p class="muted small">1 PAI is 1 USDC. A bankon.eth name can be paid with PAI, USDC or ETH: whatever you pay with becomes PAI first, and the PAI goes into an escrow and is pending until bankon.eth's own wallet accepts or rejects it. A rejection returns the whole payment; so does 7 days without a decision. There is no renewal fee: the name lasts as long as bankon.eth itself is registered.</p>
-<p class="muted small">Prices are read from the desk when you open the page; the desk raises them when the agent's balance is low. A name is lowercase a to z, 0 to 9 and hyphens, at least 3 characters. Some names are kept back and are not sold.</p>
-</section>
-
-<section class="card wide" id="how"><h2>What happens when you pay</h2>
-<ol>
-<li><b>The desk checks first.</b> A name that is invalid, kept back, already ordered or already registered is refused before any payment is asked for.</li>
-<li><b>You sign one payment.</b> In a browser wallet this is a USDC transfer authorisation for the exact price, on Base Sepolia. Nothing else is approved, and you send no transaction yourself.</li>
-<li><b>The payment settles and your order is recorded</b> with the paying address and the transaction. It appears under <a href="#orders">Paid orders</a>.</li>
-<li><b>The desk registers the name to your owner address.</b> Under agenticplace.eth that is its registry on Sepolia (ENSv2). Under bankon.eth it is a contract on Ethereum that can only add new subnames of bankon.eth. This step is done by the desk's operator and is not instant.</li>
-</ol>
-</section>
-
-<section class="card wide" id="agents"><h2>For an agent</h2>
-<p>The desk is plain HTTP with x402. Quotes are free; the claim answers <code>402</code> with the price until it is paid.</p>
-<pre class="nd" id="nd-curl"></pre>
-<p>An agent that runs this project's signer buys a name the way it buys anything: <code>POST /buy {"url": "&lt;the claim URL&gt;"}</code> on its own admin port. Its spending policy applies. Any other x402 client works the same way, in HBAR or in USDC.</p>
-</section>
-
-<section class="card wide" id="pending"><h2>Pending requests</h2>
-<p id="nd-pending-who" class="muted small"></p>
-<div class="nd-row"><button id="nd-connect" type="button">Connect a wallet to decide or to take a payment back</button></div>
-<table class="nd" id="nd-pending"><tbody><tr><td>Reading…</td></tr></tbody></table>
-<p id="nd-pending-msg" role="status" aria-live="polite"></p>
-<p class="muted small">Only the approver's wallet can accept or reject, and the contract checks that, not this page. Accepting sends the payment to the payee. Rejecting sends all of it back to the address that paid.</p>
-</section>
-
-<section class="card wide" id="orders"><h2>Paid orders</h2>
-<table class="nd" id="nd-orders"><tbody><tr><td>Reading…</td></tr></tbody></table>
-</section>
-
 </main>
-<script src="names-escrow.js?v=2056bb030e"></script>
-<script type="module" src="name-records.js?v=8ee08aec43"></script>
-<script src="name-mint.js?v=895d3af756"></script>
-<script src="names.js?v=0bd84cd1e0"></script>
+
+<div id="n-name" popover class="note"><h2>The name</h2>
+<p>1 to 63 characters: lowercase a to z, 0 to 9 and hyphens, with no hyphen first or last. Names end in <b>.bankon.eth</b>, the name we hold. They are minted at once from your own wallet, on Sepolia for now.</p>
+<p><b>agenticnames</b> are the long ones, 12 characters and up to the full 63: a phrase, typed with spaces and joined with hyphens (the-agent-that-pays), or an address (0x and its 40 characters). They cost the least.</p>
+<p>The price depends on the number of characters. The table under the button is read from the minter contract.</p>
+<p class="more"><a href="names-faq.html#which">Which ending to choose</a><button type="button" popovertarget="n-name" popovertargetaction="hide">Close</button></p></div>
+
+<div id="n-owner" popover class="note"><h2>The owner</h2>
+<p>The address that will hold the name. Leave it empty and the name goes to the wallet you connect.</p>
+<p>For a direct mint it must be a 0x address. For a bankon.eth request an ENS name also works: it is resolved on Ethereum and shown before you pay.</p>
+<p class="more"><a href="names-faq.html#owner">What the owner holds</a><button type="button" popovertarget="n-owner" popovertargetaction="hide">Close</button></p></div>
+
+<div id="n-price" popover class="note"><h2>The price</h2>
+<p>Read from the mint contract as you type. It depends only on the length of the name: shorter names cost more. It is paid once, in the chain's test coin, in the same transaction that mints the name.</p>
+<p>The page runs the mint as a dry run from your address before your wallet opens.</p>
+<p class="more"><a href="names-faq.html#cost">What a name costs</a><button type="button" popovertarget="n-price" popovertargetaction="hide">Close</button></p></div>
+
+<script src="names-escrow.js?v=71ca0b21b8"></script>
+<script src="name-mint.js?v=42da3f148d"></script>
+<script src="names.js?v=ee81aff2cf"></script>
 </body>
 </html>

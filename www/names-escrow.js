@@ -26,9 +26,66 @@
   }
   function wallet(method, params) { return root.ethereum.request({ method: method, params: params || [] }); }
   function send(e, from, to, data) { return sendTx(e, from, to, data); }
+  /* Before the wallet opens, the transaction is run as a dry run on the public RPC, from the sender's address.
+   *   - A transaction that would fail is not sent, and the reason is said in words. Left to itself, a wallet whose
+   *     own estimate fails sends with a gas limit taken from the block's (120,000,000 on Base Sepolia), and the chain
+   *     refuses any transaction over 16,777,216 with "exceeds max transaction gas limit".
+   *   - A transaction that would pass is sent with the measured gas plus half again, never over GAS_CAP.
+   * A step that follows another (request after allow) is asked up to three times: the public RPC may answer a moment
+   * behind the wallet's. When the RPC cannot be reached, the wallet decides as before. */
+  var GAS_CAP = 16000000;
+  var WHY = {
+    '0x8e20b1f9': 'this wallet does not hold enough of the coin this way to pay needs. Choose another coin, or get the coin first',
+    '0x49b204ce': 'a request for this name is already pending',
+    '0xda17dbf8': 'this name is already sold',
+    '0x6fc70753': 'the escrow does not accept this label',
+    '0x73cb018f': 'the owner address is not accepted',
+    '0x65f84cc0': 'this wallet is not the approver',
+    '0xe39da59e': 'this wallet did not make the request',
+    '0x7dc6505a': 'the request is no longer pending',
+  };
+  function estimate(e, tx) {
+    return fetch(RPCS[e.chainId], { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_estimateGas', params: [tx] }) }).then(function (r) { return r.json(); });
+  }
+  function preflight(e, tx) {
+    if (!RPCS[e.chainId]) return Promise.resolve();
+    var tries = 0;
+    return (function once() {
+      return estimate(e, tx).then(function (j) {
+        if (j.result) { var g = BigInt(j.result) * 3n / 2n; tx.gas = '0x' + (g > BigInt(GAS_CAP) ? BigInt(GAS_CAP) : g).toString(16); return; }
+        var er = j.error || {}, data = typeof er.data === 'string' ? er.data.slice(0, 10) : '';
+        if (er.code !== 3 && !/revert/i.test(er.message || '')) return; // the RPC did not answer the question: the wallet decides
+        if (++tries < 3) return new Promise(function (ok) { setTimeout(ok, 2000); }).then(once);
+        var stop = new Error('This step would fail, so it was not sent: ' + (WHY[data] || ('the contract refuses it' + (data ? ' (' + data + ')' : ''))) + '.');
+        stop.refused = true; throw stop;
+      }, function () { /* the public RPC could not be reached: the wallet decides */ });
+    })();
+  }
+  /* Before step 1: a way to pay that starts by allowing a token needs the wallet to hold that much of it. The first
+   * step says which token (its address) and how much (the allowance), so both are read from it and the balance is
+   * asked of the chain. Short of it, nothing is sent: an allowance paid for and a request refused helps nobody. */
+  function call(e, to, data) {
+    return fetch(RPCS[e.chainId], { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: to, data: data }, 'latest'] }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (typeof j.result !== 'string' || j.result.length < 66) throw new Error('no answer'); return j.result; });
+  }
+  function units(v, d) { var s = v.toString().padStart(d + 1, '0'), w = s.slice(0, s.length - d), f = d ? s.slice(-d).replace(/0+$/, '') : ''; return f ? w + '.' + f.slice(0, 6) : w; }
+  function holds(e, from, steps) {
+    var st = steps[0];
+    if (!RPCS[e.chainId] || steps.length < 2 || !st || String(st.data).slice(0, 10) !== SEL.approve || st.data.length < 138) return Promise.resolve();
+    var needs = BigInt('0x' + st.data.slice(74, 138)), token = st.to; // approve(spender, amount): the second word
+    return Promise.all([
+      call(e, token, '0x70a08231' + pad(from)),
+      call(e, token, '0x313ce567').then(function (h) { return Number(BigInt(h)); }, function () { return 18; }),
+      call(e, token, '0x95d89b41').then(function (h) { var n = Number(BigInt('0x' + word(h, 1))), s = ''; for (var i = 0; i < n && i < 32; i++) s += String.fromCharCode(parseInt(h.substr(2 + 128 + 2 * i, 2), 16)); return s || 'the token'; }, function () { return 'the token'; }),
+    ]).then(function (r) {
+      var has = BigInt(r[0]); if (has >= needs) return;
+      var stop = new Error('This wallet holds ' + units(has, r[1]) + ' ' + r[2] + ' on this chain, and this way to pay needs ' + units(needs, r[1]) + '. Nothing was sent. Choose another coin, or get ' + r[2] + ' first.');
+      stop.refused = true; throw stop;
+    }, function () { /* the balance could not be read: the dry run of each step still stands guard */ });
+  }
   function sendTx(e, from, to, data, value) {
     var tx = { from: from, to: to, data: data }; if (value && value !== '0x0') tx.value = value;
-    return wallet('wallet_switchEthereumChain', [{ chainId: chainHex(e.chainId) }]).then(function () { return wallet('eth_sendTransaction', [tx]); }).then(function (hash) {
+    return wallet('wallet_switchEthereumChain', [{ chainId: chainHex(e.chainId) }]).then(function () { return preflight(e, tx); }).then(function () { return wallet('eth_sendTransaction', [tx]); }).then(function (hash) {
       return new Promise(function (ok, fail) {
         var tries = 0;
         (function poll() {
@@ -45,10 +102,12 @@
   /* The buyer: send, in order, the transactions the desk listed for the chosen way to pay. Each is shown by the
    * wallet before it is sent; `say` tells the buyer what each one is. */
   function request(chainId, steps, say) {
-    if (!root.ethereum) return Promise.reject(new Error('No browser wallet found. An agent can send the transactions listed under "For an agent".'));
+    if (!root.ethereum) return Promise.reject(new Error('No browser wallet found.'));
     var esc = { chainId: chainId }, from, last = null;
     return wallet('eth_requestAccounts').then(function (a) {
       from = a[0];
+      return holds(esc, from, steps);
+    }).then(function () {
       return steps.reduce(function (p, st, i) {
         return p.then(function () {
           if (!/^0x[0-9a-fA-F]*$/.test(st.data)) throw new Error('The desk did not give a transaction for this step.');

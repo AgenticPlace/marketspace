@@ -1,0 +1,54 @@
+2026-12-07 07:07 to 07:20 UTC. The Drawbridge page's cost quote against what the chain charged, one live crossing each way.
+Operator: "look into price displayed and usage display from accurate. do some testnet drawbridge transfers on testnet as necessary both directions"
+Signer agent-8004 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 (keycreator/with-password.sh, cast send --keystore). 1 PAI each way, to itself.
+The quote was computed by the page's own arithmetic (drawbridge-cross.js quote + costBox, gascost.js expectedToll), with the same reads,
+and reproduced the operator's screen to the digit: 0.8281 / 5.184 / 1.049 / 7.061 HBAR, wallet value 6.990 HBAR.
+
+A. Hedera testnet -> Base Sepolia, 1 hbarPAI, return fare prepaid (the page's Standard)
+   raise      0xdb0bcbd1159030bc3acca6fa593ec47fee52677d45dabfc93e2ebe4a5965fc3d  status 1
+   delivered  0x5544070bd77be68a6f5de1958c7a007ae6558f22266200b57148594ff7e315d8  Base Sepolia, gas 338,088 (LayerZero nonce 5, DELIVERED)
+   gas used 435,950 (eth_estimateGas said 462,607); charged 170 tinybars per gas (eth_gasPrice said 179); toll counted 407,388 gas
+                 shown before     charged        shown was off by
+   Network gas   0.82807 HBAR     0.74111 HBAR   +11.7 %
+   LayerZero     5.1839  HBAR     5.1839  HBAR     0.0 %
+   Bridge toll   1.0494  HBAR     0.80462 HBAR   +30.4 %
+   Total         7.0613  HBAR     6.7296  HBAR    +4.9 %
+   value sent 6.99035548 HBAR, refunded 1.00187497 HBAR in the same transaction
+
+B. Base Sepolia -> Hedera testnet, 1 basePAI (already held, so one transaction)
+   raise      0x27f24e42b344150b975d32fd3cc8a42a91dbbe0b45a69b857f5e78fba4ad4fcd  status 1
+   delivered  0x66a3e8c748f6bfa66b220b3d82c603bb8c5887b83b10956a8d28cd38a7049ebf  Hedera testnet, gas 361,633 (LayerZero nonce 5, DELIVERED)
+   gas used 422,701 (estimate 428,645); price 0.006 gwei; toll counted 394,615 gas
+                 shown before        charged             shown was off by
+   Network gas   0.0000025719 ETH    0.0000025362 ETH    +1.4 %
+   LayerZero     0.00017338   ETH    0.00017338   ETH     0.0 %
+   Bridge toll   0.0000032808 ETH    0.0000027508 ETH   +19.3 %
+   Total         0.00017923   ETH    0.00017866   ETH    +0.3 %
+   value sent 0.000183729822141349 ETH, refunded 0.000007603399710518 ETH
+
+Why the quote ran high, and what changed in www/drawbridge:
+ 1. Toll. The quote priced the toll on (estimated transaction gas + 42,000). The contract counts less: it measures from the first
+    line of raise to just before it pays the Troll and adds 42,000 (drawbridge.sol:407-426). On receipts, the transaction's gasUsed
+    minus the toll's gas is 28,562 (A), 28,086 (B) and 45,186 (two raises on 2026-12-05). expectedToll is now
+    (gas - 28,000) x price x 1.1618...: A 0.80573 against 0.80462 charged, B 0.0000027514 against 0.0000027508.
+ 2. Hedera gas price. The relay's eth_gasPrice carries a buffer (hiero-json-rpc-relay docs/configuration.md, GAS_PRICE_PERCENTAGE_BUFFER):
+    179 tinybars while the network charged 170, the figure the mirror node publishes at /api/v1/network/fees. The transaction is
+    still sent at the relay's price; the cost and the toll are shown at the network's.
+ 3. Hedera gas estimate. eth_estimateGas ran 6 % (today) and 12 % (2026-12-04: 487,618) above the 435,950 used. The gas limit keeps
+    the estimate; the cost shown uses what the latest raise on the lane used when that is lower.
+ 4. The dollar figure was right: the testnet's rate is 5.0021 cents per HBAR and mainnet's is 5.0009 (mirror nodes, 07:08 UTC).
+ 5. A raise sent by a relayer for a smart account (the operator's EIP-7702 wallet) showed "refunded -0.0001761 ETH": the outer
+    transaction carries no value, so value - fees went negative. The refund is now left unread for a relayed raise, and said so.
+ 6. FAQ pages said the toll is 1.618 x the gas fee. The contract's factor is 1.1618 (troll.sol GOLDEN_TOLL_WAD). Corrected.
+ 7. The gas station panel used the same toll formula and the relay's price, and left the prepaid return fare out of the
+    Hedera -> Base LayerZero fee (about 2.9 HBAR low). All three corrected.
+
+After the change, the page served locally (no wallet connected, 0.5 hbarPAI) showed, against A's receipt:
+   Network gas 0.7411 (charged 0.74111) · LayerZero 5.184 (5.1839) · Bridge toll 0.8057 (0.80462) · Total 6.731 HBAR (6.7296)
+The connected-wallet path was not driven in a browser (no test wallet in this Chrome). agent tests: gascost.test.ts 5 of 5 pass.
+The live site still serves the old script until it is uploaded.
+
+Testnet HBAR moved on the operator's instruction, 07:11 to 07:13 UTC (keys given in chat, read from standard input, not stored):
+   0x2001f2b48bbd2763d481cbd5cb047eec84b646497853b58be9d40f52c95c1d68  500 HBAR, 0.0.11688210 (0xE9Ba...cF25) -> bankon.eth's address 0x10f7...D169 (0.0.11711689); it then held 506.22895098 HBAR
+   0xfc41a386d7dde8ca8ef1624733c94bf9d5b511b495a62f08a0661252b213087f  499.8748 HBAR, the rest of 0.0.11688210 -> agent-8004 (0.0.11711769)
+   0.0.11597507@1796627532.116240937                                   999.9 HBAR, 0.0.11597507 (ED25519) -> agent-8004; agent-8004 then held 1670.25975681 HBAR

@@ -122,6 +122,9 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [ENS workshop notes](reference/ENS_WORKSHOP.md): what the ENS speakers said at Agentic Markets 2026, point by point against this project, and the links they named.
 - [Minting names from the Names page](../ens/NAME_MINT.md): AgentNames, live on Sepolia (yourname.agenticplace.eth as an owned token with its own resolver, in one payment), and NameMint for yourname.bankon.eth on Ethereum, rehearsed and not deployed.
 - [Handoff: from testnet to the real bankon.eth](../ens/HANDOFF_BANKON.md): bankon.eth's state on Ethereum read today, what the official ENS docs say about issuing subnames, and the ordered steps the holder signs.
+- [NameRegistry: our own registry for bankon.eth names](../ens/NAME_REGISTRY.md): each name a token only its owner controls, resolved by ENS through wildcard resolution, at one address on every EVM chain through Create3d. Rehearsed on forks, not deployed.
+- [The OVERLORD handoff: production contracts awaiting a signature](../deploy/OVERLORD_HANDOFF.md): what goes to live chains and in what order, who signs each step, and what cannot be undone. Starts with ENS.
+- [The deploy folder](../deploy/README.md): the handoff, its machine twin and the artifact that is placed.
 - [ENS contracts: the map](reference/ENS_CONTRACTS.md): every official ENS contract on Ethereum and Sepolia, checked on chain, with the files here that use it, and our own (generated).
 - [References](reference/REFERENCES.md): the primary sources, as a map of the local mirror.
 - [x402 URL map](reference/X402_MAP.md): the x402 documentation mapped to the mirror.

@@ -142,7 +142,8 @@ Since 2026-12-04 the site is split by audience, with one header, footer and styl
 
 | Page | For | What is on it |
 |---|---|---|
-| `www/drawbridge/index.html` | someone crossing | one column: the Bridge card, then (closed until opened) balances and recent crossings, find a crossing, and the log (`drawbridge-cross.js`) |
+| `www/drawbridge/index.html` | someone crossing | the Bridge card alone, with popup notes and the activity log in a note (`drawbridge-cross.js`) |
+| `www/drawbridge/crossings.html` | someone who crossed | balances and recent crossings of the connected wallet, and find a crossing by its id (the same script) |
 | `www/diagnostics/index.html` | anyone checking | gas station (`gasstation.js`), lanes, contracts checked live, recent crossings (`drawbridge.js`), bridge and governance events (`governance.js`) |
 | `www/overlord/index.html` | the operator | who controls the bridge and the handoff steps (`governance.js`), requests waiting for a decision, the guardian brake, the agent's limits, the open operator items (`overlord/overlord.js`) |
 
@@ -190,7 +191,7 @@ The same colours are applied to token names in the text of every page (the landi
 
 **The receive address.** The sender is the recipient by default. *Change* opens a field for a `0x…` address or, towards Hedera, an account `0.0.N` (resolved through the mirror node). It is checked as you type; a custom address that is empty or invalid disables the button, and the full address is shown before the wallet opens and written to the log. A recipient that cannot hold hbarPAI makes the crossing bounce back to the sender.
 
-**OVERLORD layout.** A strip of six numbers first (who owns the account, handoff progress, requests waiting, time to the next release, lanes open and frozen, the timelock), then tables: requests waiting, the brake (one row per lane with its limits), roles, and the handoff steps with their transactions. The open-items list is fetched and shown only after a sign-in that login333 recognises as OVERLORD (rung 7 or above); everyone else gets a link to the public documents that hold the same items. That gate is on the page, not secrecy: the items are public in `operator_todo.md` and the roadmap, and `www/overlord/todo.json` is a static file.
+**OVERLORD layout.** A strip of six numbers first (who owns the account, handoff progress, requests waiting, time to the next release, lanes open and frozen, the timelock), then tables: requests waiting, the brake (one row per lane with its limits), roles, and the handoff steps with their transactions. The open-items list is fetched and shown only after a sign-in that login333 recognises as OVERLORD (rung 7 or above); everyone else gets a link to the public documents that hold the same items. That gate is the OVERLORD protocol: the list is not on the site. The page sends the login333 session to the agent server, which recognises the wallet again and answers `GET /login333/overlord/todo` only at the OVERLORD rung or above (`agent/src/login-wire.ts`, tested in `agent/test/overlord-gate.test.ts`). The site publishes neither the operator's to-do nor the roadmap's "Blocked on you" section; both remain in the source repository.
 
 **OVERLORD actions.** Anyone can read the page; a button is enabled only for the wallet that holds the role, and the contracts enforce it regardless. Each action is simulated with `eth_call` first, and the exact call (network, to, data) is shown for other wallets: handoff step 6 (`transferOwnershipRequest`), approve and cancel of a governed request or of the handover, `lowerLimits` and `freezeLane`. Role-gated reads (`getPendingTransactions`, `getTransaction`) are made `from` the recovery address. Rehearsed on a fork: `test/run/overlord-fork.sh`, 25 checks (§11).
 

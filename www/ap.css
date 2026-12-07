@@ -46,6 +46,8 @@ hr{border:0;border-top:1px solid var(--line);margin:1.5rem 0}
 .shell #ap-login{margin-left:.2rem}
 .foot{color:var(--mute);font-size:.88rem;padding:2rem 1.25rem 3rem;border-top:1px solid var(--line);margin-top:2.5rem}
 .foot .foot-row{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;justify-content:space-between}
+.nm-prices{margin-top:.6rem;font-size:.86rem;width:100%}.nm-prices td:last-child{text-align:right;white-space:nowrap;font-family:var(--mono)}.nm-prices tr.on td{color:var(--acc);font-weight:600}
+.foot .foot-rights{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--mute);line-height:1.5;padding-bottom:3.4rem}
 .foot nav{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem}
 
 /* ---- page head */
@@ -150,6 +152,47 @@ details>summary::before{content:"▸";display:inline-block;width:1.1rem;color:va
 details[open]>summary::before{transform:rotate(90deg)}
 details>div{padding:0 1rem .8rem 2.1rem}
 details>div p:first-child{margin-top:0}
+/* An answer in three steps (faq.html): the short answer, then "How it works", then "Technical detail". Each step is
+   a details inside the one before, so the depth of the answer follows how far the reader opens it. The rail on the
+   left thickens in colour with the depth; the last step is set smaller, for the reader who wants contracts and sources. */
+details.qa>div{padding-bottom:.9rem}
+/* a FAQ in concepts: each concept opens into its questions, each question into its answer and the deeper levels */
+details.concept{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:0 0 1rem}
+details.concept>summary{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem;cursor:pointer;list-style:none}
+details.concept>summary::-webkit-details-marker{display:none}
+details.concept .cn{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;font:700 1.05rem var(--sans);color:var(--acc-ink);background:var(--acc)}
+details.concept .ct{flex:1;display:flex;flex-direction:column;gap:.15rem;min-width:0}
+details.concept .ct b{font:700 1.2rem/1.2 var(--sans);color:var(--ink)}
+details.concept .ct span{font-size:.92rem;color:var(--mute)}
+details.concept .cq{flex:none;font-size:.82rem;color:var(--mute);white-space:nowrap}
+details.concept>div{padding:0 1.1rem .6rem}
+details.concept[hidden]{display:none}
+@media (max-width:520px){details.concept>summary{padding:.8rem .8rem;gap:.6rem}details.concept>div{padding:0 .6rem .4rem}details.concept .cq{display:none}}
+details.qa .lv1{font-size:1.02rem;margin:0}
+details.deeper{border:0;border-left:2px solid var(--line);border-radius:0;background:none;margin:.7rem 0 0}
+details.deeper>summary{padding:.2rem .8rem;font-size:.84rem;font-weight:600;color:var(--mute);letter-spacing:.01em}
+details.deeper>summary:hover,details.deeper[open]>summary{color:var(--ink)}
+details.deeper>div{padding:.35rem 0 .1rem .9rem;color:var(--ink)}
+details.deeper[open]{border-left-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+details.deeper details.deeper[open]{border-left-color:var(--acc)}
+details.deeper details.deeper>div{font-size:.9rem;line-height:1.55;color:color-mix(in srgb,var(--ink) 86%,var(--mute))}
+details.deeper table{margin:.2rem 0 .5rem;font-size:.88rem}
+.depth-key{border:1px dashed var(--line);border-radius:var(--r-s);padding:.6rem .9rem;font-size:.92rem;color:var(--mute)}
+.depth-key b{color:var(--ink)}.depth-key .lvk{color:var(--ink);font-weight:600;white-space:nowrap}
+/* The four tools, each in its own panel: a number, its name and job, four facts, its links, its questions. */
+.tool-jump{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1rem 0 0}
+.tool-jump a{display:block;text-align:center;padding:.55rem .4rem;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink);font-weight:600}
+.tool-jump a:hover{border-color:var(--acc);text-decoration:none}
+.tool-sec{margin:2.2rem 0 0;padding:1.2rem 1.3rem 1rem;border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:var(--r-m);background:color-mix(in srgb,var(--panel) 55%,transparent);scroll-margin-top:1rem}
+.tool-sec>header{display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;align-items:baseline}
+.tool-sec h3{margin:0;font-size:1.45rem;grid-column:1}
+.tool-sec h3 .aka{font-size:.9rem;font-weight:400;color:var(--mute);margin-left:.4rem}
+.tool-sec .tool-n{grid-column:2;grid-row:1;font-size:.78rem;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.tool-sec .tool-job{grid-column:1/-1;margin:.2rem 0 0;font-size:1.02rem}
+.tool-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem 1.2rem;margin:.9rem 0 .2rem;padding:.8rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tool-facts div{min-width:0}.tool-facts dt{font-size:.74rem;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}.tool-facts dd{margin:.1rem 0 0;font-size:.9rem}
+.tool-go-links{margin:.8rem 0 .9rem}.tool-go-links .cta{margin:0 .5rem .4rem 0}
+@media (max-width:520px){.tool-jump{grid-template-columns:1fr 1fr}.tool-sec{padding:1rem .9rem .8rem}}
 .doclist{width:100%}.doclist td:first-child{white-space:nowrap}
 .cta{display:inline-block;margin:.4rem .4rem 0 0;padding:.5rem 1.05rem;border-radius:var(--r-s);background:var(--acc);color:var(--acc-ink);font-weight:600}
 .cta.alt{background:transparent;border:1px solid var(--acc);color:var(--acc)}
@@ -553,3 +596,74 @@ button.copy{font-size:.78rem;padding:.1rem .5rem}
 #on-facts td{overflow-wrap:anywhere;word-break:break-word}#on-steps li{overflow-wrap:anywhere}
 /* names: the agent records form */
 .nr-form{display:grid;gap:.6rem;margin:.8rem 0}.nr-form label{display:grid;gap:.25rem;font-size:.92rem;color:var(--mut,inherit)}.nr-form input{width:100%;min-width:0}.nr-suffix{padding:0 .7rem;white-space:nowrap;align-self:center}
+
+/* ---- the Drawbridge title row: the connected address and the wallet's network, to the right of the name */
+.bridge.solo .bridge-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
+.bridge-who{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-width:0;font:500 .82rem var(--mono)}
+.who-chip{display:inline-flex;gap:.4rem;align-items:center;min-height:1.9rem;border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem;background:var(--panel);color:var(--ink);max-width:100%;white-space:nowrap}
+button.who-chip{cursor:pointer;font:inherit}
+button.who-chip:hover,button.who-chip:focus-visible{border-color:var(--acc)}
+.who-chip.copied{border-color:var(--ok);color:var(--ok)}
+.who-chip.net{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.who-chip.net.warn{color:var(--warn);border-color:var(--warn)}
+.who-chip.off{color:var(--mute)}
+/* the wallet panel the address opens */
+.note.wallet h3{margin:.9rem 0 .3rem;font-size:.95rem;display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.note.wallet h3 a{font-weight:400;font-size:.84rem}
+.note.wallet table{width:100%;border-collapse:collapse}.note.wallet td{padding:.28rem .3rem;border-top:1px solid var(--line);vertical-align:baseline}
+.note.wallet td.num{font-family:var(--mono);text-align:right;white-space:nowrap}.note.wallet td:first-child{white-space:nowrap}
+.wal-addr code{overflow-wrap:anywhere;font-size:.86rem}
+.wal-acts{display:flex;flex-wrap:wrap;gap:.4rem}
+.note.wallet .mini{font:inherit;font-size:.84rem;min-height:2rem;padding:.2rem .7rem;border-radius:999px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);cursor:pointer}
+.note.wallet .mini:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.note.wallet .mini.out{margin-left:auto;border-color:var(--warn);color:var(--warn)}
+@media (pointer:coarse){.note.wallet .mini{min-height:44px}}
+/* one line: the title, then the address and the network, each with its own "?". On a phone the two chips are a second line. */
+.bridge-who{flex-wrap:nowrap;gap:.3rem}.bridge-who button.q{margin-right:.25rem}.bridge-who button.q:last-child{margin-right:0}
+@media (min-width:640px){.bridge.solo .bridge-head{flex-wrap:nowrap;padding:0 var(--cx,26px)}.bridge.solo .bridge-head h1{font-size:1.55rem;letter-spacing:.12em;white-space:nowrap}.bridge-who{flex:none;font-size:.78rem}.who-chip{min-height:1.7rem;padding:.1rem .6rem}}
+@media (max-width:639px){.bridge-who{justify-content:flex-start;width:100%}}
+
+/* ---- every screen: phone (Android, iPhone), tablet, desktop, television. The pages are one column and already fit
+   any width; these rules fix what the measurements showed: a header five rows tall on a phone, targets too small for
+   a finger, fields that make iOS zoom in, and type too small to read on a 4K screen across a room. */
+.shell .nav a.m-only{display:none}
+/* phone: the header is the name row and one row of links that slides sideways */
+@media (max-width:720px){
+  .shell-row{gap:.2rem .6rem;min-height:0}
+  .shell .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;min-width:0}
+  .shell .nav::-webkit-scrollbar{display:none}
+  .shell .nav a{flex:none;white-space:nowrap}
+  .shell .nav a.m-only{display:inline-flex;align-items:center}
+  .shell .nav:not(.ops){order:3;flex:1 0 100%;margin:0 -1.25rem;padding:0 1.25rem;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 1.1rem,#000 calc(100% - 2.2rem),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 1.1rem,#000 calc(100% - 2.2rem),transparent 100%)}
+  .shell .nav.ops{display:none}.shell #ap-login{margin-left:auto}
+  .wrap{padding-left:1rem;padding-right:1rem}
+  body>main{padding-bottom:4.6rem} /* the two round buttons sit over the page's lower edge */
+  .bridge.solo .bridge-head h1{font-size:1.5rem;letter-spacing:.16em}
+}
+/* a finger, not a mouse: 44px targets, and no zoom-in when a field is touched (iOS zooms under 16px) */
+@media (pointer:coarse){
+  .shell .nav a{min-height:44px;display:inline-flex;align-items:center}
+  main input:not([type=radio]):not([type=checkbox]),main select,main textarea{font-size:max(16px,1rem)}
+  main a.cta,main button.cta,.chips button{min-height:44px;display:inline-flex;align-items:center}
+  button.q,button.link,button.tag,.who-chip{position:relative}
+  button.q::after,button.link::after,button.tag::after{content:"";position:absolute;inset:-12px -8px}
+  .who-chip{min-height:2.4rem}
+  input[type=radio],input[type=checkbox]{min-width:1.25rem;min-height:1.25rem}
+}
+/* the round buttons keep clear of a phone's home bar and rounded corners */
+.uif-open,.rage-open{bottom:max(1rem,env(safe-area-inset-bottom))}
+@supports (padding:max(0px)){.wrap{padding-left:max(1.25rem,env(safe-area-inset-left));padding-right:max(1.25rem,env(safe-area-inset-right))}}
+/* tablet: two-column pages get their second column back in landscape, and the header stays on two rows */
+@media (min-width:721px) and (max-width:1100px){.shell-row{gap:.3rem 1rem}}
+/* large desktop and television: the type grows with the screen and the columns grow with the type */
+@media (min-width:2200px){html{font-size:125%}}
+@media (min-width:3000px){html{font-size:160%}}
+@media (min-width:3800px){html{font-size:200%}}
+@media (min-width:2200px){
+  .wrap{max-width:70rem}
+  html .tool{max-width:37.5rem}html .tool.wide{max-width:53.75rem}
+  .bridge.solo{grid-template-columns:minmax(0,37.5rem)}
+  :focus-visible{outline-width:3px} /* a remote's focus ring has to be seen from the sofa */
+}
+

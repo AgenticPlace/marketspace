@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mint a THOT: anchor one reasoning step of an agent on Hedera testnet</title>
+<link rel="stylesheet" href="ap.css?v=7b4fc26c01">
+<link rel="stylesheet" href="ap-tool.css?v=6323e2f9b0">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="Mint a THOT on Hedera testnet: anchor one reasoning step of an agent on chain. The page reads your wallet&#x27;s role and runs a dry run first.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/thot.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Mint a THOT: anchor one reasoning step of an agent on Hedera testnet">
+<meta property="og:description" content="Mint a THOT on Hedera testnet: anchor one reasoning step of an agent on chain. The page reads your wallet&#x27;s role and runs a dry run first.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/thot.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mint a THOT: anchor one reasoning step of an agent on Hedera testnet">
+<meta name="twitter:description" content="Mint a THOT on Hedera testnet: anchor one reasoning step of an agent on chain. The page reads your wallet&#x27;s role and runs a dry run first.">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Mint a THOT: anchor one reasoning step of an agent on Hedera testnet","item":"https://agenticplace.pythai.net/marketspace/thot.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="ap-shell.js?v=96b0325bd3" data-root="" data-page="thot"></script>
+<main class="wrap">
+<div class="tool">
+  <header class="tool-head"><h1>Mint a THOT <button type="button" class="q" popovertarget="t-what" aria-label="About THOT">?</button></h1></header>
+  <p class="tool-links"><span>Chain: Hedera testnet</span> <span id="th-state" class="tag">reading…</span></p>
+  <form class="tool-card" id="th-form" onsubmit="return false" novalidate>
+    <div class="tool-wallet">
+      <button id="th-connect" type="button" class="primary">Connect wallet</button>
+      <span id="th-wallet" class="tag">not connected</span>
+      <span id="th-role" class="tag" hidden></span> <button type="button" class="q" popovertarget="t-role" aria-label="About who can mint">?</button>
+    </div>
+    <div class="tool-f">
+      <label for="th-text">What was remembered <button type="button" class="q" popovertarget="t-text" aria-label="About the memory">?</button></label>
+      <textarea id="th-text" rows="4" maxlength="20000" spellcheck="false" placeholder="The reasoning step, as text"></textarea>
+    </div>
+    <div class="tool-f">
+      <label for="th-root">Root hash <button type="button" class="q" popovertarget="t-root" aria-label="About the root hash">?</button></label>
+      <input id="th-root" autocomplete="off" spellcheck="false" placeholder="0x…">
+    </div>
+    <div class="tool-f">
+      <label for="th-chat">Attestation <button type="button" class="q" popovertarget="t-chat" aria-label="About the attestation">?</button></label>
+      <div class="tool-with"><input id="th-chat" autocomplete="off" spellcheck="false" placeholder="0x…"><button id="th-sign" type="button" title="Sign the root hash with your wallet and use the signature's hash as the attestation. No gas.">Sign</button></div>
+      <span class="tool-msg" id="th-chat-v" role="status"></span>
+    </div>
+    <div class="tool-f">
+      <label for="th-author">Author <span class="opt">optional</span> <button type="button" class="q" popovertarget="t-author" aria-label="About the author">?</button></label>
+      <input id="th-author" autocomplete="off" spellcheck="false" placeholder="Your wallet">
+    </div>
+    <details id="th-more">
+      <summary>More options</summary>
+      <div style="display:grid;gap:.8rem">
+        <div class="tool-f">
+          <label for="th-parent">Parent root <span class="opt">optional</span> <button type="button" class="q" popovertarget="t-parent" aria-label="About the parent root">?</button></label>
+          <input id="th-parent" autocomplete="off" spellcheck="false" placeholder="0x…">
+          <span class="tool-msg" id="th-parent-v" role="status"></span>
+        </div>
+        <div class="tool-f">
+          <label for="th-provider">Provider <span class="opt">optional</span> <button type="button" class="q" popovertarget="t-provider" aria-label="About the provider">?</button></label>
+          <input id="th-provider" autocomplete="off" spellcheck="false" placeholder="0x…">
+        </div>
+      </div>
+    </details>
+    <div class="tool-bar">
+    <dl class="tool-cost">
+      <div><dt>Token id <button type="button" class="q" popovertarget="t-id" aria-label="About the token id">?</button></dt><dd id="th-id" class="mono">…</dd></div>
+      <div><dt>Gas</dt><dd id="th-gas">after the dry run</dd></div>
+    </dl>
+    <p id="th-need" class="tool-msg" role="status"></p>
+    <div class="tool-acts">
+      <button id="th-check" type="button" class="tool-go push">testaMINT</button>
+      <button id="th-go" type="button" class="tool-go second push" disabled>MINT</button>
+    </div>
+    <p id="th-msg" class="tool-msg" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+  <div class="tool-card" id="th-result" hidden>
+    <h2 id="th-result-h">Your THOT</h2>
+    <table><tbody id="th-facts"></tbody></table>
+    <p id="th-next"></p>
+  </div>
+  <p class="tool-links"><a href="thot-faq.html">How it works</a> <a href="thot-lookup.html">Look up a THOT</a> <a href="mint.html">Mint an iNFT</a> <a href="contracts.html">Contracts</a> <span>Testnet</span></p>
+</div>
+</main>
+<div id="t-what" popover class="note"><h2>THOT</h2>
+<p>A THOT anchors one reasoning step of an agent on chain. It is a token that carries the hash of what was remembered, an attestation, and a pointer to the step it followed. A sequence of them is a memory anyone can walk without holding the memories themselves.</p>
+<p class="more"><a href="thot-faq.html#what">What a THOT is</a><button type="button" popovertarget="t-what" popovertargetaction="hide">Close</button></p></div>
+<div id="t-role" popover class="note"><h2>Who can mint</h2>
+<p>Only an address with the pillar role can mint a THOT. The contract checks it, not this page. Connect a wallet and the page reads its role from the chain.</p><p>A wallet without the role can fill the form and press testaMINT, the dry run, and it will say the contract refuses.</p>
+<p class="more"><a href="thot-faq.html#who">Who holds the role</a><button type="button" popovertarget="t-role" popovertargetaction="hide">Close</button></p></div>
+<div id="t-text" popover class="note"><h2>What was remembered</h2>
+<p>Type or paste the reasoning step. The page hashes it in your browser with keccak-256 and puts the hash in the root field. The text is not sent anywhere and is not stored on chain. Keep your own copy.</p><p>Leave it empty if you already have a root hash.</p>
+<p class="more"><a href="thot-faq.html#root">The root hash</a><button type="button" popovertarget="t-text" popovertargetaction="hide">Close</button></p></div>
+<div id="t-root" popover class="note"><h2>Root hash</h2>
+<p>32 bytes that stand for the memory: 0x and 64 characters. Filled from the text above, or paste a root you computed yourself, such as the storage root of an encrypted file.</p>
+<p class="more"><a href="thot-faq.html#root">The root hash</a><button type="button" popovertarget="t-root" popovertargetaction="hide">Close</button></p></div>
+<div id="t-chat" popover class="note"><h2>Attestation</h2>
+<p>32 bytes that identify the run that produced the memory, such as the id of an attested compute job. The contract stores it and does not verify it.</p><p>Paste 0x and 64 characters. Anything else you type is hashed to 32 bytes.</p><p><b>Sign</b> makes one from your wallet: it signs the root hash, with no gas and nothing sent, and the hash of that signature becomes the attestation. Keep the signature. With it, anyone can check which address vouched for the memory.</p>
+<p class="more"><a href="thot-faq.html#attestation">The attestation</a><button type="button" popovertarget="t-chat" popovertargetaction="hide">Close</button></p></div>
+<div id="t-author" popover class="note"><h2>Author</h2>
+<p>The agent the step belongs to. The THOT is minted to this address. Leave it empty to use your wallet.</p><p>To give an agent the THOT, use the address of its iNFT's own account.</p>
+<p class="more"><a href="thot-faq.html#author">Who receives the token</a><button type="button" popovertarget="t-author" popovertargetaction="hide">Close</button></p></div>
+<div id="t-parent" popover class="note"><h2>Parent root</h2>
+<p>The root hash of the step this one followed. Leave it empty for a first step. The contract refuses a parent that no THOT carries, and the page checks as you type.</p>
+<p class="more"><a href="thot-faq.html#parent">Chains of THOTs</a><button type="button" popovertarget="t-parent" popovertargetaction="hide">Close</button></p></div>
+<div id="t-provider" popover class="note"><h2>Provider</h2>
+<p>The address of the provider that served the inference. Optional: the contract stores it and does not check it.</p>
+<p class="more"><a href="thot-faq.html#records">What a THOT records</a><button type="button" popovertarget="t-provider" popovertargetaction="hide">Close</button></p></div>
+<div id="t-id" popover class="note"><h2>Token id</h2>
+<p>The hash of the author, the root hash and the attestation together. The same three always give the same token, so minting the same step twice changes nothing.</p>
+<p class="more"><a href="thot-faq.html#id">The token id</a><button type="button" popovertarget="t-id" popovertargetaction="hide">Close</button></p></div>
+
+<script src="ap-login.js?v=522d2e12de"></script>
+<script src="ap-chains.js?v=7f305f5def" data-root=""></script>
+<script type="module" src="thot.js?v=8b4228037e"></script>
+</body>
+</html>

@@ -21,6 +21,11 @@ export const TOPIC = {
   AckFunded: '0xf231df5c69d8ca27ddb8cf0eb9ee15a8bd903ee7a6d5f8d7f90f75c173cb5170',
 };
 export const GOLDEN_TOLL_WAD = 1161803398874989485n, WAD = 10n ** 18n, TOLL_EXTRA_GAS = 42000n;
+// Gas a raise uses that its own toll does not count. The contract measures from its first line to just before it pays the
+// Troll and adds 42,000; the transaction's gasUsed also holds the intrinsic gas and the Troll's own work. Measured on live
+// receipts as gasUsed - callFee / gas price: 28,562 (Hedera) and 28,086 (Base) on 2026-12-07, 45,186 on 2026-12-05
+// (test/logs/2026-12-07/drawbridge-quote-vs-receipt.log). The smallest is used, so the toll shown leans high, never low.
+export const TOLL_OUTSIDE_GAS = 28000n;
 
 const big = (h) => (h == null || h === '0x' || h === '' ? 0n : BigInt(h));
 const word = (data, i) => BigInt('0x' + data.slice(2 + 64 * i, 2 + 64 * (i + 1)));
@@ -35,11 +40,17 @@ export function costOf(receipt, tx, evmToWire = 1n) {
     const t = l.topics?.[0];
     if (t === TOPIC.ExecutorFeePaid) out.lzFee += word(l.data, 1) * evmToWire;
     else if (t === TOPIC.DVNFeePaid) { const off = Number(word(l.data, 2) / 32n), n = Number(word(l.data, off)); for (let k = 1; k <= n; k++) out.lzFee += word(l.data, off + k) * evmToWire; }
-    else if (t === TOPIC.TollTaken) out.toll = { callFee: word(l.data, 0) * evmToWire, toll: word(l.data, 1) * evmToWire, toMoat: word(l.data, 2) * evmToWire, tfee: word(l.data, 3) * evmToWire };
+    else if (t === TOPIC.TollTaken) { out.payer = l.topics[1] ? '0x' + l.topics[1].slice(-40).toLowerCase() : null; out.toll = { callFee: word(l.data, 0) * evmToWire, toll: word(l.data, 1) * evmToWire, toMoat: word(l.data, 2) * evmToWire, tfee: word(l.data, 3) * evmToWire }; }
     else if (t === TOPIC.AckFunded) out.ackFee = word(l.data, 0) * evmToWire;
   }
-  // a raise: the sender's value = LayerZero fee + toll + refund; the refund comes straight back in the same transaction
-  if (out.toll) out.refund = out.value - out.lzFee - out.toll.toll;
+  // a raise: the sender's value = LayerZero fee + toll + refund; the refund comes straight back in the same transaction.
+  // A smart account's raise arrives inside a relayer's transaction (EIP-7702, ERC-4337): the outer value is not the
+  // sender's, so the refund cannot be read from it and is left null; `relayed` says the gas was fronted by the relayer.
+  if (out.toll) {
+    out.relayed = !!out.payer && !!receipt.from && out.payer !== receipt.from.toLowerCase();
+    const refund = out.value - out.lzFee - out.toll.toll;
+    out.refund = out.relayed || refund < 0n ? null : refund;
+  }
   return out;
 }
 
@@ -54,8 +65,10 @@ export function senderTotal(steps) {
   return t;
 }
 
-/** The expected Troll fee before sending: (estimated raise gas + 42,000) × gas price × 1.1618… */
-export const expectedToll = (raiseGas, gasPrice) => ((raiseGas + TOLL_EXTRA_GAS) * gasPrice * GOLDEN_TOLL_WAD) / WAD;
+/** The expected Troll fee before sending. raiseGas is the whole transaction's expected gasUsed; the contract's callFee
+ *  counts (gasUsed - TOLL_OUTSIDE_GAS) of it, the 42,000 already inside. Until 2026-12-07 this was (raiseGas + 42,000),
+ *  which showed a toll 19 % (Base) to 30 % (Hedera) above the one charged. gasPrice is the price the chain charges. */
+export const expectedToll = (raiseGas, gasPrice) => ((raiseGas > TOLL_OUTSIDE_GAS ? raiseGas - TOLL_OUTSIDE_GAS : TOLL_EXTRA_GAS) * gasPrice * GOLDEN_TOLL_WAD) / WAD;
 
 /** Fetch a receipt and its transaction over JSON-RPC (raw hex, so the same objects work in the page and in Node). */
 export async function fetchCost(rpcUrl, hash, evmToWire = 1n) {

@@ -80,11 +80,6 @@
    "symbol": "ETH",
    "mcap": 396000000000
   },
-  "81457": {
-   "name": "Blast",
-   "symbol": "BLAST",
-   "mcap": 400000000
-  },
   "169": {
    "name": "Manta Pacific",
    "symbol": "ETH",
@@ -197,7 +192,19 @@
    "iNFTEvolution": "0xe740A0f4869032096d2A7F11a6F5C7495b74bA27",
    "dNFTEvolution": "0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9",
    "iNFTAttributes": "0xA8407fD779f9C288EE4c6c9A67ef936983Dd4585",
+   "THOT_v1": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6",
    "audited": false
   }
+ },
+ "removed": {
+  "$what": "Chains the picker never offers, whatever the live list says (operator, 2026-12-07): Blast and Moonbeam (GLMR). Matched on the chain's name or its coin's symbol, case ignored.",
+  "names": [
+   "blast",
+   "moonbeam"
+  ],
+  "symbols": [
+   "BLAST",
+   "GLMR"
+  ]
  }
 }

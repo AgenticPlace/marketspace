@@ -25,8 +25,8 @@ import {
   encodeAbiParameters, encodeFunctionData, decodeEventLog, keccak256, toHex, pad, BaseError, ContractFunctionRevertedError,
 } from 'https://esm.sh/viem@2.58.8';
 import { baseSepolia, hederaTestnet } from 'https://esm.sh/viem@2.58.8/chains';
-import { fetchCost, senderTotal, expectedToll, tierTip } from './gascost.js'; // gas and cost of every hop, from receipts (2026-12-04)
-import { adaptiveExtraGas } from './gasstation.js';
+import { fetchCost, senderTotal, expectedToll, tierTip } from './gascost.js?v=1830cc0b8c'; // gas and cost of every hop, from receipts (2026-12-04)
+import { adaptiveExtraGas } from './gasstation.js?v=1280d574f3';
 
 // ---------------------------------------------------------------- config (bridge/drawbridge/config/testnet.json, agent/policy.json)
 // The Drawbridge sits at the same address on every chain (Create3d, same deployer and salt; Create3d is on Hedera testnet).
@@ -123,7 +123,7 @@ function tk(name, coin = true) {
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const link = (path, text) => el('a', { href: `${SRC.explorer}${path}`, target: '_blank', rel: 'noopener', class: 'mono' }, text);
 const txLink = (h) => link(`${SRC.txPath}${h}`, short(h)), addrLink = (a) => link(`${SRC.addrPath}${a}`, short(a));
-// Every message goes to the log (under Details); errors and results are also shown inside the card, where the eye is.
+// Every message goes to the log (the Activity note); errors and results are also shown inside the card, where the eye is.
 // head: the bold word in front. An error stops a send unless the caller says otherwise ('' for a failed read);
 // a good step has no head, because "Done." in the middle of three steps would be wrong.
 function log(msg, kind = '', extra = null, head = null) {
@@ -355,12 +355,33 @@ const TIP_FLOOR = 1000000n, TIP_CEIL = 500000000n, BUSY_RATIO = 0.5; // 0.001 gw
 const speed = () => SPEEDS[S.speed] || SPEEDS.standard;
 const extraOptions = (extraGas) => (extraGas > 0n ? lzOptions(extraGas) : '0x0003'); // '0x0003' alone = the enforced options only
 async function feesFor(sp = speed()) { // wire units; Hedera: legacy fixed price
-  if (SRC.key !== 'base') { const gp = await pub.getGasPrice(); return { legacy: true, gasPrice: gp, maxFee: gp, eff: gp }; }
+  if (SRC.key !== 'base') { const [gp, charged] = await Promise.all([pub.getGasPrice(), hederaCharged()]); return { legacy: true, gasPrice: gp, maxFee: gp, eff: gp, charged: charged && charged <= gp ? charged : gp }; }
   const h = await pub.request({ method: 'eth_feeHistory', params: ['0xa', 'latest', [25, 50, 90]] });
   const t = tierTip(h, sp.pct, sp.mul, TIP_FLOOR, TIP_CEIL, BUSY_RATIO); // gascost.js: tested
   S.traffic = { busy: t.busy, ratio: t.ratio };
   return { legacy: false, ...t };
 }
+// Hedera, what a quote may not take from the relay (measured 2026-12-07, test/logs/2026-12-07/drawbridge-quote-vs-receipt.log):
+//  - eth_gasPrice is the network's price plus the relay's buffer (GAS_PRICE_PERCENTAGE_BUFFER, hiero-json-rpc-relay
+//    docs/configuration.md): 179 tinybars when the network charged 170. The transaction is sent at the relay's price and
+//    charged the network's, which the mirror node publishes (/network/fees); tx.gasprice in the toll is the network's too.
+//  - eth_estimateGas came out 6 % and 12 % above the gas used (462,607 and 487,618 against 435,950). The gas limit keeps
+//    the estimate; the cost shown uses what the latest raise on this lane used, when that is lower.
+const tinyCache = {};
+const cached = (key, ms, read) => { const c = tinyCache[key]; if (c && Date.now() - c.at < ms) return c.p; const p = read().catch(() => null); tinyCache[key] = { at: Date.now(), p }; return p; };
+const hederaCharged = () => cached('fee', 60000, async () => { // weibars per gas
+  const j = await fetch(`${CFG.mirror}/network/fees`).then((r) => r.json());
+  const g = (j.fees || []).find((x) => x.transaction_type === 'EthereumTransaction')?.gas;
+  return g ? BigInt(g) * 10n ** 10n : null;
+});
+const GATE_OPENED = '0xc35b11c0258ab307bb11648910029f44424423c271cf7686b465c29003b6d564';
+const hederaRaiseGas = (dstEid) => cached(`raise${dstEid}`, 300000, async () => { // gas the latest raise to dstEid used, or null
+  const j = await fetch(`${CFG.mirror}/contracts/${DRAW}/results/logs?order=desc&limit=100`).then((r) => r.json());
+  const last = (j.logs || []).find((l) => l.topics?.[0] === GATE_OPENED && BigInt('0x' + l.data.slice(66, 130)) === BigInt(dstEid));
+  if (!last) return null;
+  const r = await fetch(`${CFG.mirror}/contracts/results/${last.transaction_hash}`).then((x) => x.json());
+  return r.gas_used ? BigInt(r.gas_used) : null;
+});
 async function quote(dest, to, amtPai) {
   const peer = await pub.readContract({ address: SRC.draw, abi: ABI, functionName: 'peers', args: [dest.eid] });
   const message = encodeAbiParameters([{ type: 'uint8' }, { type: 'bytes32' }, { type: 'address' }, { type: 'uint128' }, { type: 'uint64' }],
@@ -394,11 +415,14 @@ async function quote(dest, to, amtPai) {
     gasOn = { amount: ga.amount, unit: ga.unit, text: ga.text, cost: base ? lzFee - base.nativeFee * SRC.toWire : null, chain: farOf(dest.eid).name };
   }
   const fees = await feesFor(); // wire units (weibars on Hedera), so the toll below is already in wire units
-  const gasPrice = fees.eff;
+  const gasPrice = fees.charged || fees.eff; // the price the chain charges: what the cost and the toll are shown at
   let gas = 750000n; // raise measured 623k–725k on the mocks (test/logs/2026-12-03/hedera-docs-review.log)
-  if (S.paiBal >= amtPai) gas = await pub.estimateGas({ account: S.me, to: SRC.draw, value: lzFee * 3n + gasPrice * 2000000n, gasPrice, data: encodeRaise(dest.eid, to, amtPai, options) }).catch(() => gas);
+  if (S.paiBal >= amtPai) gas = await pub.estimateGas({ account: S.me, to: SRC.draw, value: lzFee * 3n + fees.eff * 2000000n, gasPrice: fees.eff, data: encodeRaise(dest.eid, to, amtPai, options) }).catch(() => gas);
   const toll = (gas + 42000n) * fees.maxFee * PHI_PAD; // budget at the max fee: tx.gasprice can't exceed it
-  return { lzFee, toll, value: lzFee + toll, gas, options, gasPrice, tollExpected: expectedToll(gas, gasPrice), drop, gasOn, fees, speed: S.speed || 'standard' };
+  const seen = SRC.key === 'hedera' && !ga ? await hederaRaiseGas(dest.eid) : null; // gas on arrival changes the raise, so no history then
+  const gasShown = seen && seen < gas ? seen : gas;
+  const tollExpected = expectedToll(gasShown, gasPrice);
+  return { lzFee, toll, value: lzFee + toll, gas: gasShown, gasLimitBase: gas, gasFrom: gasShown === gas ? 'estimate' : 'recent', options, gasPrice, tollExpected, refund: toll - tollExpected, drop, gasOn, fees, speed: S.speed || 'standard' };
 }
 const encodeRaise = (eid, to, amt, options) => encodeFunctionData({ abi: ABI, functionName: 'raise', args: [eid, to, amt, options] });
 
@@ -462,6 +486,92 @@ async function pickNetwork(key) {
   const ok = await switchWallet(src);
   if (ok && SRC.key !== key) switchSource(key, true); else render();
 }
+// beside the title: the address that is connected and the network its wallet is on (amber when the crossing is sent from another)
+function drawWho() {
+  const box = $('b-who'); if (!box) return;
+  const q = (id, label) => el('button', { class: 'q', type: 'button', popovertarget: id, 'aria-label': label }, '?');
+  if (!S.me) return box.replaceChildren(el('span', { class: 'who-chip off' }, el('span', { class: 'dot off', 'aria-hidden': 'true' }), S.connecting ? 'connecting…' : 'not connected'), q('b-key', 'About the connected address'));
+  const net = S.provider
+    ? el('span', { class: 'who-chip net' + (wrongNet() ? ' warn' : ''), title: S.walletChain ? `chain id ${S.walletChain}` : '' }, S.walletChain ? chainName(S.walletChain) : 'network unknown')
+    : el('button', { class: 'who-chip net warn', type: 'button', title: 'The wallet is not connected: press to reconnect', on: { click: () => connectWallet() } }, 'Reconnect');
+  box.replaceChildren(
+    el('button', { class: 'who-chip key', type: 'button', popovertarget: 'b-wallet', title: `${S.me} · press to open your wallet`, 'aria-label': `Connected address ${S.me}. Press to open your wallet.` },
+      el('span', { class: 'dot on', 'aria-hidden': 'true' }), el('span', { class: 'brief' }, short(S.me))),
+    q('b-key', 'About the connected address'), net, q('b-net', 'About the wallet network'));
+}
+// The wallet panel (the popup the address opens): the address in full, what it holds on BOTH chains whichever one the
+// crossing is sent from, the wallet's network with a switch, and copy, reconnect and disconnect. Read when it opens.
+const W = { me: null, at: 0, base: null, hedera: null, busy: false };
+async function readWallet() {
+  const me = S.me; if (!me || W.busy) return;
+  W.busy = true; if (W.me !== me) { W.base = null; W.hedera = null; } W.me = me; drawWallet();
+  const b = SOURCES.base, c = pubs.base;
+  const base = (async () => {
+    const paiAddr = await c.readContract({ address: b.draw, abi: ABI, functionName: 'pai' }).catch(() => null);
+    const [eth, usdc, p] = await Promise.all([c.getBalance({ address: me }), c.readContract({ address: b.usdc, abi: ABI, functionName: 'balanceOf', args: [me] }),
+      paiAddr ? c.readContract({ address: paiAddr, abi: ABI, functionName: 'balanceOf', args: [me] }) : null]);
+    return { eth, usdc, pai: p };
+  })().catch(() => ({ err: 'Base Sepolia could not be read just now.' }));
+  const hedera = (async () => {
+    const r = await fetch(`${CFG.mirror}/accounts/${me}?transactions=false`);
+    if (r.status === 404) return { none: true };
+    if (!r.ok) throw new Error('mirror');
+    const a = await r.json(), toks = a.balance?.tokens || [], t = toks.find((x) => x.token_id === HPAI_ID);
+    const m = tokenMeta[HPAI_ID] || (tokenMeta[HPAI_ID] = await fetch(`${CFG.mirror}/tokens/${HPAI_ID}`).then((x) => x.json()).then((x) => ({ symbol: x.symbol, decimals: Number(x.decimals), nft: false })));
+    return { account: a.account, hbar: BigInt(a.balance?.balance ?? 0), pai: t ? BigInt(t.balance) : null, paiDec: m.decimals, others: toks.filter((x) => x.balance > 0 && x.token_id !== HPAI_ID).length };
+  })().catch(() => ({ err: 'Hedera testnet could not be read just now.' }));
+  const [x, y] = await Promise.all([base, hedera]);
+  W.busy = false; if (S.me !== me) return;
+  W.base = x; W.hedera = y; W.at = Date.now(); drawWallet();
+}
+// Log out: a clean exit. Disconnecting alone leaves the sign-in remembered and the wallet still granted to this site,
+// so the address would be back on the next visit. This ends all three and removes what this browser kept about the
+// address: the sign-in (login333), the wallet's permission for this site where the wallet allows a site to give it
+// back, and the list of this address's crossings kept here. The crossings themselves are on chain and are not touched.
+async function logout() {
+  const me = S.me, prov = S.provider;
+  if (window.APLogin?.cleanExit) await window.APLogin.cleanExit({ address: me, provider: prov, reload: false }).catch(() => {}); // ap-login.js: the same exit as the header's Sign out
+  if (prov) { try { prov.disconnect?.(); } catch {} }
+  Object.assign(W, { me: null, at: 0, base: null, hedera: null, busy: false });
+  Object.assign(S, { hold: null, mine: [], track: null, usdcBal: 0n, paiBal: 0n, msg: null });
+  S.recv = { custom: false, to: null, note: '', err: '', warn: false };
+  for (const k of Object.keys(S.form)) S.form[k] = '';
+  document.querySelectorAll('.bridge input:not([type=checkbox]):not([type=radio])').forEach((i) => { i.value = ''; });
+  disconnect();
+  $('b-wallet')?.hidePopover?.();
+}
+function drawWallet() {
+  const box = $('b-wallet-body'); if (!box) return;
+  if (!S.me) return box.replaceChildren(el('p', { class: 'muted' }, 'No wallet is connected.'), el('p', {}, el('button', { class: 'mini', on: { click: () => { $('b-wallet').hidePopover?.(); connectWallet(); } } }, 'Connect wallet')));
+  const trim = (s) => (s.includes('.') ? s.replace(/(\.\d{6})\d+$/, '$1').replace(/\.?0+$/, '') : s);
+  const row = (k, v, note) => el('tr', {}, el('td', { class: 'muted' }, k), el('td', { class: 'num' }, v), el('td', { class: 'muted small' }, note || ''));
+  const out = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
+  const copy = (e) => { const b = e.currentTarget; navigator.clipboard?.writeText(S.me).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); }).catch(() => { b.textContent = 'Select and copy'; }); };
+  const x = W.me === S.me ? W.base : null, y = W.me === S.me ? W.hedera : null, wait = el('p', { class: 'muted small' }, 'Reading…');
+  const baseBox = !x ? wait : x.err ? el('p', { class: 'muted small' }, x.err) : el('table', {}, el('tbody', {},
+    row('ETH', trim(formatEther(x.eth)), 'pays gas'),
+    row('USDC', trim(usd(x.usdc)), x.usdc === 0n ? out(FAUCET.usdc, 'get test USDC') : 'becomes PAI, 1 for 1'),
+    x.pai === null ? null : row('basePAI', trim(pai(x.pai)), 'crosses to Hedera')));
+  const hedBox = !y ? wait.cloneNode(true) : y.err ? el('p', { class: 'muted small' }, y.err) : y.none ? el('p', { class: 'small' }, 'Hedera has no account for this address yet. It is made the first time the address receives HBAR. ', out(FAUCET.hbar, 'Get test HBAR')) : el('table', {}, el('tbody', {},
+    row('Account', y.account, ''),
+    row('HBAR', trim(formatUnits(y.hbar, 8)), y.hbar === 0n ? out(FAUCET.hbar, 'get test HBAR') : 'pays the toll and gas'),
+    row('hbarPAI', y.pai === null ? '0' : trim(formatUnits(y.pai, y.paiDec)), y.pai === null ? 'not held yet' : 'crosses to Base'),
+    y.others ? row('Other tokens', String(y.others), 'do not cross') : null));
+  const on = S.provider ? (S.walletChain ? chainName(S.walletChain) : 'network unknown') : 'not connected: the address is remembered, and nothing can be signed';
+  const sw = (src) => (S.provider && S.walletChain !== src.chainId ? el('button', { class: 'mini', disabled: !!(S.busy || S.switching), on: { click: () => pickNetwork(src.key).then(drawWallet) } }, `Switch to ${src.name}`) : null);
+  box.replaceChildren(
+    el('p', { class: 'wal-addr' }, el('code', {}, S.me), ' ', el('button', { class: 'mini', on: { click: copy } }, 'Copy')),
+    el('p', { class: 'small' }, el('span', { class: 'muted' }, 'Wallet: '), S.provider ? (S.via || 'wallet') : 'none', el('span', { class: 'muted' }, ' · Network: '), el('span', { class: wrongNet() ? 'warn' : '' }, on)),
+    el('p', { class: 'wal-acts' }, sw(SOURCES.base), sw(SOURCES.hedera),
+      S.provider ? null : el('button', { class: 'mini', on: { click: () => { $('b-wallet').hidePopover?.(); connectWallet(); } } }, 'Reconnect'),
+      el('button', { class: 'mini', disabled: W.busy, on: { click: readWallet } }, W.busy ? 'Reading…' : 'Refresh'),
+      el('button', { class: 'mini out', title: 'Disconnect, sign out, and remove what this browser kept about this address', on: { click: logout } }, 'Log out')),
+    el('h3', {}, 'Base Sepolia ', out(`${SOURCES.base.explorer}${SOURCES.base.addrPath}${S.me}`, 'explorer')), baseBox,
+    el('h3', {}, 'Hedera testnet ', out(`${SOURCES.hedera.explorer}${SOURCES.hedera.addrPath}${S.me}`, 'HashScan')), hedBox,
+    el('p', { class: 'muted small' }, W.at && W.me === S.me ? `Read from both chains at ${new Date(W.at).toISOString().slice(11, 19)} UTC. The page reads only; nothing here signs or sends.` : 'The page reads only; nothing here signs or sends.'),
+    el('p', { class: 'muted small' }, 'Log out disconnects the wallet, ends the sign-in, and removes this address and its list of crossings from this browser. Your crossings stay on chain.'));
+}
+$('b-wallet')?.addEventListener('toggle', (e) => { if (e.newState === 'open') { drawWallet(); readWallet(); } });
 function drawConn() {
   const box = $('conn'); if (!box) return;
   if (S.pick) return box.replaceChildren(el('span', { class: 'muted' }, 'Choose a wallet: '), ...walletList().map((w) => el('button', { class: 'mini', on: { click: () => connectWith(w) } }, w.info.name)), el('button', { class: 'link', on: { click: () => { S.pick = false; drawConn(); } } }, 'Cancel'));
@@ -902,7 +1012,7 @@ function trackNext(t) { // after a delivery: what the money is for
 function costLine(x, t) { // one hop: gas used × price = cost, and for the raise the LayerZero fee and the Troll fee
   const k = x.chain || t.src, c = x.cost, far = farOf(t.dest.eid);
   const parts = [`gas ${num(c.gasUsed)} × ${priceStr(k, c.gasPrice)} = ${natOf(k, c.gasCost)}${c.l1Fee ? ` (incl. L1 data ${natOf(k, c.l1Fee)})` : ''}${c.ok ? '' : ' · reverted'}`];
-  if (c.toll) parts.push(`LayerZero ${natOf(k, c.lzFee)}`, `Troll fee ${natOf(k, c.toll.toll)} (to the moat ${natOf(k, c.toll.toMoat)}, Tfee to the Treasury ${natOf(k, c.toll.tfee)})`, `refunded ${natOf(k, c.refund)}`);
+  if (c.toll) parts.push(`LayerZero ${natOf(k, c.lzFee)}`, `Troll fee ${natOf(k, c.toll.toll)} (to the moat ${natOf(k, c.toll.toMoat)}, Tfee to the Treasury ${natOf(k, c.toll.tfee)})`, c.refund != null ? `refunded ${natOf(k, c.refund)}` : 'sent by a relayer for your smart account, so the refund is inside that call and not read here');
   if (x.key === 'land') parts.push(`paid by the LayerZero executor out of your LayerZero fee${c.ackFee != null ? ` · return message ${natOf(k, c.ackFee)}, paid by the ${far ? far.name : ''} moat` : ''}`);
   if (x.key === 'close') parts.push('paid by the LayerZero executor out of the moat\'s return fee');
   return el('div', { class: 'cost small' }, parts.join(' · '));
@@ -914,7 +1024,7 @@ function costTotal(t) { // what you paid on the source chain, and gas over every
   const hop = (key) => step(key)?.cost?.gasUsed;
   const all = tot.gasUsed + (hop('land') || 0n) + (hop('close') || 0n);
   return el('div', { class: 'trk-total' },
-    el('div', {}, el('b', {}, `Your cost: ${natOf(k, tot.total)}`), el('span', { class: 'muted' }, ` = gas ${natOf(k, tot.gasCost)} + LayerZero ${natOf(k, tot.lzFee)} + Troll fee ${natOf(k, tot.toll)}${mine.some((x) => !x.cost) ? ' (still reading)' : ''}`)),
+    el('div', {}, el('b', {}, `Your cost: ${natOf(k, tot.total)}`), el('span', { class: 'muted' }, ` = gas ${natOf(k, tot.gasCost)} + LayerZero ${natOf(k, tot.lzFee)} + Troll fee ${natOf(k, tot.toll)}${mine.some((x) => !x.cost) ? ' (still reading)' : ''}${mine.some((x) => x.cost?.relayed) ? '. A relayer sent these for your smart account: the gas is what its transactions used, and your wallet settles it' : ''}`)),
     el('div', { class: 'muted' }, `Gas used by this crossing: ${num(all)} = your ${num(tot.gasUsed)} on ${SOURCES[k].name}`
       + (hop('land') != null ? ` + delivery ${num(hop('land'))} on ${t.dest.name}` : ' + delivery (waiting)')
       + (hop('close') != null ? ` + confirmation ${num(hop('close'))} on ${SOURCES[k].name}` : ' + confirmation (waiting)')));
@@ -1006,7 +1116,7 @@ function costBox(q, amt, dest) { // what this crossing costs, part by part, befo
     row(`Network gas (${pre.length + 1} transaction${pre.length ? 's' : ''})`, `≈ ${natShort(gasCost)}`), row('LayerZero delivery', natShort(q.lzFee)),
     q.gasOn ? row(`of which gas on arrival: ${q.gasOn.text} ${q.gasOn.unit} to the recipient`, q.gasOn.cost != null ? `≈ ${natShort(q.gasOn.cost)}` : 'included', 'sub') : [], row('Bridge toll', `≈ ${natShort(q.tollExpected)}`),
     row('Total cost', `≈ ${natShort(total)}${dollars(total)}`, 'total')),
-    el('div', { class: 'muted small' }, `Paid in ${SRC.native} on ${SRC.name}, on top of the amount. Your wallet shows ≈ ${natShort(q.value)} on the last step; the unused part is refunded in the same transaction.${dollars(total) ? ' The dollar figure uses the rate Hedera prices its own fees with; it is a guide, not a market price.' : ''}`));
+    el('div', { class: 'muted small' }, `Paid in ${SRC.native} on ${SRC.name}, on top of the amount. Your wallet asks for ≈ ${natShort(q.value)} on the last step: the LayerZero fee and a toll budget of twice the gas fee at the highest price the transaction can pay. About ${natShort(q.refund)} of it comes back in the same transaction.${dollars(total) ? ' The dollar figure uses the rate Hedera prices its own fees with; it is a guide, not a market price.' : ''}`));
 }
 function costEstimate(q) {
   const need = swapAmt() > 0n ? swapAmt() * SCALE : 0n;
@@ -1017,8 +1127,9 @@ function costEstimate(q) {
   return [el('dt', {}, 'Estimated cost'), el('dd', {}, el('b', {}, `≈ ${natShort(total)}`), el('span', { class: 'muted' }, ` · ${SPEEDS[q.speed]?.label || 'Standard'}`),
     el('div', { class: 'muted small' }, `gas ≈ ${num(gas)} (${[...pre, 'raise'].join(' + ')}) × ${priceStr(SRC.key, q.gasPrice)}${tipNote} = ${natShort(gasCost)}`
       + ` · LayerZero ${natShort(q.lzFee)} (delivers it and pays the destination's gas${q.drop ? `, and prepays the return trip: ${natOf(q.drop.chain, q.drop.amount)} dropped into the ${SOURCES[q.drop.chain].name} moat` : ''})`
-      + ` · Troll fee ≈ ${natShort(q.tollExpected)} (1.1618… × (raise gas + 42,000) × gas price; mostly into the moat)`),
-    el('div', { class: 'muted small' }, `The raise sends ≈ ${natShort(q.value)}; the unused part comes back in the same transaction.${SRC.key === 'base' ? ' Plus a tiny L1 data fee on Base.' : ''}`))];
+      + ` · Troll fee ≈ ${natShort(q.tollExpected)} (1.1618… × the gas fee of the raise as the bridge measures it, about 28,000 gas less than the whole transaction; mostly into the moat)`
+      + (q.gasFrom === 'recent' ? ' · raise gas from the latest crossing on this lane (the node\'s estimate runs higher)' : '')),
+    el('div', { class: 'muted small' }, `The raise sends ≈ ${natShort(q.value)}; about ${natShort(q.refund)} comes back in the same transaction.${SRC.key === 'base' ? ' Plus a tiny L1 data fee on Base.' : ''}`))];
 }
 function drawSwapFoot() {
   const f = $('swapfoot'); if (!f) return;
@@ -1031,7 +1142,7 @@ function drawSwapFoot() {
   f.replaceChildren(...[
     el('div', { class: 'swapline' },
       b ? el('span', { class: b.down ? 'ok' : 'bad' }, b.down ? '● Bridge open' : `✕ Bridge closed: ${why(b.reason)}`) : el('span', { class: 'muted' }, S.live ? 'Reading the bridge…' : ''),
-      el('span', { class: 'muted' }, total != null ? 'Arrives in 1–5 min' : amt > 0n ? 'Pricing…' : '1 PAI in, 1 PAI out · 1–5 min')),
+      el('span', { class: 'muted' }, total != null ? 'Arrives in 1–5 min' : amt > 0n ? 'Pricing…' : '')),
     q && amt > 0n ? costBox(q, amt, dest) : null,
     to && amt > 0n ? el('div', { class: 'swapline small' }, el('span', { class: 'muted' }, `${dest ? dest.asset : 'PAI'} lands at`), el('span', { class: 'mono', style: 'word-break:break-all;text-align:right' }, to, S.me && to.toLowerCase() === S.me.toLowerCase() ? ' (you)' : '')) : null,
     el('details', { class: 'swapmore', ...(S.footOpen ? { open: '' } : {}), on: { toggle: (e) => { S.footOpen = e.target.open; } } }, el('summary', {}, 'Cost, limits and speed'), el('div', {}, speedPicker(), el('dl', { class: 'kv swapkv' },
@@ -1039,7 +1150,7 @@ function drawSwapFoot() {
     dest && S.lanes[dest.eid]?.canSend != null ? [el('dt', {}, 'Can cross now'), el('dd', {}, `${pai(S.lanes[dest.eid].canSend)} PAI (daily limit)`)] : null,
     [el('dt', {}, 'Rate'), el('dd', {}, `1 ${SRC.usdc ? 'USDC' : SRC.asset} = 1 ${dest ? dest.asset : ''} = 1 PAI = 1 USDC`)],
     q ? costEstimate(q) : null,
-    [el('dt', {}, 'Time'), el('dd', {}, '1–5 minutes; the crossing closes when the confirmation returns')])))].filter(Boolean));
+    [el('dt', {}, 'Time'), el('dd', {}, '1–5 minutes')])))].filter(Boolean));
   const [label, dis] = swapButton(); const btn = $('swapgo'); if (btn) { btn.textContent = label; btn.disabled = dis; }
   drawHold();
 }
@@ -1057,11 +1168,11 @@ function drawGas() {
   const again = () => { clearMsg(); drawGas(); drawSwapFoot(); requote(); };
   const head = el('label', { class: 'gashead' },
     el('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: S.gas.on, 'aria-controls': 'gasbody', on: { change: (e) => { S.gas.on = e.target.checked; S.gasErr = ''; again(); } } }),
-    el('span', {}, el('b', {}, 'Gas on arrival'), el('span', { class: 'muted' }, ` · send some ${native} with it, so the money is usable when it lands`)));
+    el('span', {}, el('b', {}, 'Gas on arrival'), ' ', el('button', { type: 'button', class: 'q', popovertarget: 'b-gas', 'aria-label': 'About gas on arrival' }, '?')));
   if (!S.gas.on) return box.replaceChildren(head);
   if (!rule) {
     return box.replaceChildren(head, el('div', { id: 'gasbody', class: 'gasbody muted small' },
-      `Not available into ${far ? far.name : 'this chain'}: LayerZero delivers at most 0.01 ${native} there, which is less than one transaction. The recipient needs ${native} from somewhere else. It works from Hedera to Base.`));
+      `Not available into ${far ? far.name : 'this chain'}. It works from Hedera to Base.`));
   }
   const keep = document.activeElement?.id === 'gasamt';
   box.replaceChildren(head, el('div', { id: 'gasbody', class: 'gasbody' },
@@ -1070,7 +1181,7 @@ function drawGas() {
     S.gas.pick === 'custom' ? el('div', { class: 'gasamt' },
       el('input', { id: 'gasamt', inputmode: 'decimal', placeholder: '0.0', autocomplete: 'off', value: S.gas.custom, 'aria-label': `Amount of ${rule.unit} to send`, on: { beforeinput: (e) => { if (e.data && e.data.length === 1 && /[^0-9.,]/.test(e.data)) e.preventDefault(); }, input: (e) => { numbersOnly(e.target); S.gas.custom = e.target.value; clearMsg(); drawSwapFoot(); requote(); } } }),
       el('span', { class: 'muted' }, `${rule.unit} on ${far.name} · up to ${rule.max}`)) : null,
-    el('div', { class: `small ${S.gasErr ? 'bad' : 'muted'}`, role: 'status' }, S.gasErr || `Delivered to the receive address by LayerZero in the same crossing. Its cost is in the list below before you send.`)));
+    el('div', { class: 'small bad', role: 'status' }, S.gasErr || '')));
   if (keep) { const i = $('gasamt'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
 function drawSwap() {
@@ -1106,7 +1217,7 @@ function drawSwap() {
 // ---------------------------------------------------------------- rendering
 function keepForm() { for (const k of Object.keys(S.form)) { const n = $(k); if (n) S.form[k] = n.value; } }
 function restoreForm() { for (const [k, v] of Object.entries(S.form)) { const n = $(k); if (n && v) n.value = v; } }
-function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawZapHints(); drawConn(); drawRecvNote(); drawGas(); drawMsg(); drawSwapFoot(); drawTrack(); }
+function render() { keepForm(); draw(); drawSwap(); restoreForm(); drawZapHints(); drawConn(); drawWho(); if ($('b-wallet')?.matches(':popover-open')) drawWallet(); drawRecvNote(); drawGas(); drawMsg(); drawSwapFoot(); drawTrack(); }
 function switchSource(key, walletDone = false) {
   if (!SOURCES[key] || SRC.key === key) return;
   keepForm(); SRC = SOURCES[key]; pub = pubs[key];

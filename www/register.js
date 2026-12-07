@@ -130,7 +130,7 @@
     });
   }
 
-  var API = { C: C, registrationFile: registrationFile, ownFile: ownFile, toDataUri: toDataUri, fromDataUri: fromDataUri, encodeRegister: encodeRegister, encodeSetAgentURI: encodeSetAgentURI, decodeString: decodeString, agentIdFromLogs: agentIdFromLogs, lookup: lookup, rpc: rpc, call: call };
+  var API = { labelOf: function (n) { return String(n).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63); }, C: C, registrationFile: registrationFile, ownFile: ownFile, toDataUri: toDataUri, fromDataUri: fromDataUri, encodeRegister: encodeRegister, encodeSetAgentURI: encodeSetAgentURI, decodeString: decodeString, agentIdFromLogs: agentIdFromLogs, lookup: lookup, rpc: rpc, call: call };
   root.Register = API;
   if (typeof document === 'undefined') return;
 
@@ -198,7 +198,7 @@
   var touched = false;
   function preview(ev) {
     if (ev) touched = true;
-    if (!touched && !$('f-name').value.trim()) { $('w-json').textContent = '(fill in a name to see the file)'; $('w-size').textContent = 'Nothing yet'; return; }
+    if (!touched && !$('f-name').value.trim()) { $('w-json').textContent = '(type a name to see the file)'; $('w-size').textContent = 'nothing yet'; return; }
     try { var f = formFile(); if (editing !== null) f.registrations = [{ agentId: Number(editing), agentRegistry: 'eip155:296:' + C.registry }]; var uri = toDataUri(f); $('w-json').textContent = JSON.stringify(f, null, 2); $('w-size').textContent = utf8(uri).length + ' bytes as a data: URI'; $('w-err').textContent = ''; }
     catch (e) { $('w-err').textContent = e.message; }
   }
@@ -243,8 +243,9 @@
     $('w-mine-wrap').hidden = false; $('w-mine-state').textContent = 'reading…'; $('w-mine-state').className = 'tag';
     listMine(account).then(function (list) {
       var box = $('w-mine'); box.textContent = '';
+      myAgents = list; flow();
       $('w-mine-state').textContent = list.length ? list.length + ' found, read just now' : 'none yet'; $('w-mine-state').className = 'tag ' + (list.length ? 'ok' : '');
-      if (!list.length) { box.appendChild(el('p', 'mute', 'This wallet has not registered an agent here. Fill in the form below.')); return; }
+      if (!list.length) { box.appendChild(el('p', 'mute', 'This wallet has not registered an agent here. Type a name above.')); return; }
       list.forEach(function (a) {
         var f = a.file || {}, card = el('div', 'card'), own = a.owner.toLowerCase() === account.toLowerCase();
         card.appendChild(el('h3', null, (f.name || 'unnamed') + ' · agentId ' + a.id));
@@ -257,7 +258,7 @@
         var acts = el('p');
         if (own && a.file) { var b = el('button', 'cta', 'Edit'); b.type = 'button'; b.onclick = function () { startEdit(a); }; acts.appendChild(b); acts.appendChild(document.createTextNode(' ')); }
         else if (!own) acts.appendChild(el('span', 'tag warn', 'now held by ' + short(a.owner)));
-        [['Mint its iNFT', 'mint.html?name=' + encodeURIComponent(f.name || '')], ['Get it a name', 'ens/index.html?q=' + encodeURIComponent((f.name || '').toLowerCase().replace(/[^a-z0-9-]/g, ''))], ['Read the registry', 'registry.html']].forEach(function (x) {
+        [['Mint its iNFT', 'mint.html?name=' + encodeURIComponent(f.name || '')], ['Get it a name', 'names.html?parent=bankon.eth&label=' + encodeURIComponent(labelOf(f.name || ''))], ['Read the registry', 'registry.html']].forEach(function (x) {
           var l = el('a', 'cta alt', x[0]); l.href = x[1]; acts.appendChild(l); acts.appendChild(document.createTextNode(' '));
         });
         card.appendChild(acts); box.appendChild(card);
@@ -270,7 +271,7 @@
     $('f-name').value = f.name || ''; $('f-desc').value = f.description || ''; $('f-image').value = f.image || '';
     $('f-endpoint').value = svc(f, 'web'); $('f-ens').value = svc(f, 'ENS'); $('f-x402').checked = !!f.x402Support;
     $('w-editing').hidden = false; $('w-editing').textContent = 'Editing agentId ' + a.id + '. Change any field, then save: the page checks the change with a dry run, then your wallet signs setAgentURI. The agentId, its owner and its history stay the same; only the file changes.';
-    $('w-register').textContent = 'Save changes to agentId ' + a.id; $('w-cancel').style.display = ''; $('w-result').textContent = ''; touched = true; preview();
+    $('w-register').textContent = 'Save changes to agentId ' + a.id; $('w-cancel').style.display = ''; $('w-result').textContent = ''; touched = true; preview(); flow(); document.querySelector('#fs-1 details.opts').open = true;
     $('w-editing').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   function stopEdit() { editing = null; $('w-editing').hidden = true; $('w-register').textContent = 'Register on Hedera testnet'; $('w-cancel').style.display = 'none'; }
@@ -312,17 +313,108 @@
           var out = $('w-result'); out.textContent = '';
           out.appendChild(el('strong', null, 'Registered: agentId ' + id + ' · '));
           out.appendChild(link(C.hashscan + '/tx/' + hash, 'view on HashScan'));
-          out.appendChild(el('p', 'mute', 'Next, optional: add {"agentId": ' + id + ', "agentRegistry": "eip155:296:' + C.registry + '"} to the file\'s registrations and call setAgentURI(' + id + ', <new data: URI>).'));
+          out.appendChild(el('p', 'mute', 'Registered. Steps 2 to 5 below now carry this name. Optional: add {"agentId": ' + id + ', "agentRegistry": "eip155:296:' + C.registry + '"} to the file\'s registrations and call setAgentURI(' + id + ', <new data: URI>).'));
           setWalletState('registered · agentId ' + id, 'ok'); $('w-register').disabled = false;
           setTimeout(mine, 6000); // the mirror node needs a few seconds before it lists the new agent
         });
       }).catch(function (e) { setWalletState(e.message || String(e), 'lock'); $('w-register').disabled = false; });
   }
 
+  // ---- the flow: one name carried through every tool (register, name, iNFT, THOT, bridge)
+  var myAgents = [], nameMints = null, flowSeq = 0, flowTimer = 0;
+  var DESK = 'https://agents.agenticplace.pythai.net', SEL_QUOTE = '0x088f0dc2';
+  /** A name as an ENS label: lower case, a to z, 0 to 9 and hyphens, none first or last. */
+  function labelOf(name) { return String(name).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63); }
+  function parentChosen() { var r = document.querySelector('input[name="fl-parent"]:checked'); return r ? r.value : 'bankon.eth'; }
+  function setSub(key, text, cls) { var i = $('fl-s-' + key); i.textContent = text; i.className = cls || ''; }
+  function eth18(units) { var s = (Number(units) / 1e18).toFixed(6).replace(/0+$/, '').replace(/\.$/, ''); return s + ' ETH'; }
+  /** agenticplace.eth: the mint contract's own quote(label) on Sepolia. */
+  function checkMint(label) {
+    var ready = nameMints ? Promise.resolve(nameMints) : fetch('name-mint.json').then(function (r) { return r.json(); }).then(function (j) { nameMints = j.mints || []; return nameMints; });
+    return ready.then(function (ms) {
+      var m = ms.filter(function (x) { return x.parent === 'agenticplace.eth' && x.address; })[0]; if (!m) return { text: 'not open yet', cls: 'warn' };
+      return fetch(m.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: m.address, data: SEL_QUOTE + word(32) + encString(label) }, 'latest'] }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          if (j.error || !j.result || j.result.length < 2 + 64 * 6) throw new Error('unreadable');
+          var h = j.result.slice(2), w = function (i) { return BigInt('0x' + h.slice(i * 64, i * 64 + 64)); };
+          if (w(0) === 1n) return { text: 'available · ' + eth18(w(1)) + ' on ' + m.network + ', minted at once, for one year', cls: 'ok', free: true };
+          return { text: w(2) !== 1n ? 'not a valid label' : w(3) !== 1n ? 'taken' : w(4) === 1n ? 'reserved' : w(5) !== 1n ? 'minting is closed for now' : 'no price set for this length', cls: 'warn' };
+        });
+    }).catch(function () { return { text: 'could not be checked just now', cls: '' }; });
+  }
+  /** bankon.eth: the name desk's search. */
+  function checkDesk(label) {
+    return fetch(DESK + '/names/search?parent=bankon.eth&q=' + encodeURIComponent(label)).then(function (r) { return r.json(); }).then(function (j) {
+      var all = j.results || [], x = all.filter(function (r) { return r.label === label; })[0];
+      var alts = all.filter(function (r) { return r.label !== label && r.status === 'available'; }).slice(0, 4);
+      if (!x) return { text: 'could not be checked', cls: '', alts: alts };
+      if (x.status === 'available') return { text: 'available · ' + (x.price ? x.price + ' or the same in USDC, ' : '') + 'a request on Base Sepolia, held in escrow until accepted', cls: 'ok', free: true, alts: alts };
+      return { alts: alts, text: ({ registered: 'already registered', ordered: 'already ordered', reserved: 'kept back, not sold', 'not valid': 'not a valid name here' })[x.status] || 'could not be checked', cls: 'warn' };
+    }).catch(function () { return { text: 'could not be checked just now (the name desk is not answering)', cls: '' }; });
+  }
+  function chip(box, text, fn) { var b = el('button', null, text); b.type = 'button'; b.onclick = fn; box.appendChild(b); }
+  function optsSummary() {
+    var on = []; if ($('f-endpoint').value.trim()) on.push('endpoint'); if ($('f-image').value.trim()) on.push('image'); if ($('f-ens').value.trim()) on.push('ENS name'); if ($('f-x402').checked) on.push('x402');
+    $('fl-opts-sum').textContent = on.length ? on.join(', ') + ' set' : 'none set: no endpoint, no image, no ENS name, x402 off';
+  }
+  /** Everything the name decides: the suggestions, each step's link, and the two name checks. */
+  function flow() {
+    var name = $('f-name').value.trim(), label = labelOf(name), par = parentChosen();
+    // suggestions: the agents this wallet already registered, and the label the name becomes
+    var box = $('fl-suggest'); box.textContent = '';
+    myAgents.forEach(function (a) { var n = (a.file && a.file.name) || ''; if (n && n !== name) chip(box, n + ' · agentId ' + a.id, function () { $('f-name').value = n; touched = true; preview(); flow(); }); });
+    if (label && label !== name) chip(box, 'use ' + label, function () { $('f-name').value = label; touched = true; preview(); flow(); });
+    // step 1: already registered under this name by this wallet?
+    var same = myAgents.filter(function (a) { return a.file && String(a.file.name).toLowerCase() === name.toLowerCase() && name; })[0];
+    $('fs-1').classList.toggle('done', !!same);
+    $('fs-1-state').textContent = same ? 'registered · agentId ' + same.id : ''; $('fs-1-state').className = 'tag' + (same ? ' ok' : ''); $('fs-1-state').hidden = !same;
+    // the ENS field's suggestions (step 1's options) and the endpoint's
+    var dl = $('fl-ens-list'); dl.textContent = '';
+    if (label) ['bankon.eth', 'agenticplace.eth'].forEach(function (p) { var o = document.createElement('option'); o.value = label + '.' + p; dl.appendChild(o); });
+    // steps 2, 3 and 5: links that carry the name and the choices
+    var show = label || 'yourname';
+    $('fl-n-bankon').textContent = show + '.bankon.eth'; $('fl-n-agenticplace').textContent = show + '.agenticplace.eth';
+    $('fl-go-name').textContent = label ? 'Get ' + label + '.' + par : 'Get the name';
+    $('fl-go-name').href = 'names.html' + (label ? '?parent=' + encodeURIComponent(par) + '&label=' + encodeURIComponent(label) : '');
+    $('fl-go-inft').href = 'mint.html' + (name ? '?name=' + encodeURIComponent(name) : '');
+    var dir = document.querySelector('input[name="fl-dir"]:checked'); $('fl-go-bridge').href = 'drawbridge/index.html' + (dir && dir.value ? '?from=' + dir.value : '');
+    optsSummary();
+    // the two name checks, a moment after the typing stops
+    clearTimeout(flowTimer); var mine = ++flowSeq, st = $('fs-2-state'); st.hidden = true;
+    if (!label) { setSub('bankon', 'a request, paid on Base Sepolia, held in escrow until accepted'); setSub('agenticplace', 'minted at once on Sepolia, for one year'); return; }
+    setSub('bankon', 'checking…'); setSub('agenticplace', 'checking…');
+    flowTimer = setTimeout(function () {
+      Promise.all([checkDesk(label), checkMint(label)]).then(function (v) {
+        if (mine !== flowSeq) return;
+        setSub('bankon', v[0].text, v[0].cls); setSub('agenticplace', v[1].text, v[1].cls);
+        // the desk's own nearby names that are free, as suggestions
+        (v[0].alts || []).forEach(function (a) { chip($('fl-suggest'), a.label + (a.price ? ' · ' + a.price : ''), function () { $('f-name').value = a.label; touched = true; preview(); flow(); }); });
+        var n = (v[0].free ? 1 : 0) + (v[1].free ? 1 : 0);
+        st.hidden = false; st.textContent = n ? n + ' of 2 available' : 'neither is available: try another name'; st.className = 'tag ' + (n ? 'ok' : 'warn');
+        // the common choice stays chosen unless it cannot be had and the other can
+        var cur = parentChosen(), other = cur === 'bankon.eth' ? 1 : 0, me = 1 - other;
+        if (!flowChose && v[me].cls === 'warn' && v[other].free) { document.querySelectorAll('input[name="fl-parent"]')[other].checked = true; flowLinks(); }
+      });
+    }, 450);
+  }
+  var flowChose = false; // true once the visitor picks a parent by hand
+  function flowLinks() { // a choice changed, the name did not: rewrite the links and keep the checks already shown
+    var name = $('f-name').value.trim(), label = labelOf(name), par = parentChosen();
+    $('fl-go-name').textContent = label ? 'Get ' + label + '.' + par : 'Get the name';
+    $('fl-go-name').href = 'names.html' + (label ? '?parent=' + encodeURIComponent(par) + '&label=' + encodeURIComponent(label) : '');
+    var dir = document.querySelector('input[name="fl-dir"]:checked'); $('fl-go-bridge').href = 'drawbridge/index.html' + (dir && dir.value ? '?from=' + dir.value : '');
+  }
+
   function copy(id) { var t = $(id).textContent; if (navigator.clipboard) navigator.clipboard.writeText(t); }
 
   document.addEventListener('DOMContentLoaded', function () {
-    renderStatus(); renderFile(); preview();
+    renderStatus(); renderFile(); preview(); flow();
+    $('f-name').addEventListener('input', flow);
+    ['f-endpoint', 'f-image', 'f-ens', 'f-x402'].forEach(function (id) { $(id).addEventListener('input', optsSummary); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="fl-parent"]'), function (r) { r.addEventListener('change', function () { flowChose = true; flowLinks(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="fl-dir"]'), function (r) { r.addEventListener('change', flowLinks); });
+    // register.html?name=my-agent opens with the name typed
+    var qn = (new URLSearchParams(location.search).get('name') || '').trim().slice(0, 64); if (qn) { $('f-name').value = qn; touched = true; preview(); flow(); }
     $('refresh').addEventListener('click', renderStatus);
     $('copy-cmd').addEventListener('click', function () { copy('cmd'); });
     $('w-connect').addEventListener('click', connect);

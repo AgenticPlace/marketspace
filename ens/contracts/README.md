@@ -89,7 +89,7 @@ The holder stops everything at any time, either with `setDesk(address(0))` or by
 ## What a buyer should know
 - **The approval is wide; the code is narrow.** `setApprovalForAll` covers every wrapped name the holder has. The contract is written to touch only the one parent fixed at deployment, and that cannot be changed.
 - **A subname is as permanent as the parent's holder makes it.** `bankon.eth` is not Locked, so subnames are created with no fuses and the holder of `bankon.eth` can still replace or remove one. Guaranteeing otherwise needs the parent Locked, which is irreversible and is the operator's decision.
-- **"Lifetime" means the lifetime of `bankon.eth`.** A subname has no expiry and no renewal fee of its own, and it cannot outlive `bankon.eth`, whose current registration ends 2027-01-20. It lasts for as long as `bankon.eth` keeps being renewed.
+- **"Lifetime" means the lifetime of `bankon.eth`.** A subname has no expiry and no renewal fee of its own, and it cannot outlive `bankon.eth`, whose current registration ends 2030-01-20. It lasts for as long as `bankon.eth` keeps being renewed.
 - An owner that is a contract unable to receive ERC-1155 tokens makes `register` revert.
 
 ## ENSv1 or ENSv2

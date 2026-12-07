@@ -1,0 +1,13 @@
+# AgentNames for the test copy of bankon.eth on Sepolia (ENSv2). 2026-12-07 06:50 UTC. Signed by agent-8004's keystore. Rehearsed first on a local fork.
+deploy    0x1 0x8191b281c4d465e3c2e230762a99ba7a1ecc754b164c6dcca8de3212f5c1b7ea gas 0x9c228e
+AgentNames 0x0410b4d0b73a54d0e6679d43e6aba68ea8fd43cc
+prices    0x1 0x9de502fe20b490c200480f43a80956817a224f4a29d57b868caaa4f2dda239ad gas 0xf76b5
+payee     0x1 0x2856648608ee907154eeffd45ff3497ba97ad4c4c022e92b52ac18e171df5376 gas 0x1f8d6
+reserved  0x1 0xb858d35e795a7b6ed5a4bce8516478358eb723f78f6cc080accf96180d05691c gas 0x1a3cc1
+role      0x1 0xf890ec7983f2cbcfe4cf2e075d0a3478b3f2595054a9d33ae3f32aa2137473c7 gas 0x256dd
+open      0x1 0x033d8ac37c9d84c99d6f5019f3835f031e04b26316d67e58921af9cd118be15b gas 0x7980
+quote(trader7): true 250000000000000 [2.5e14] true true false true 
+exit 0
+mint 0x1 0x901850959767bb84fd1634ecb9d9b3f821a00be60f6f57d5a5cefcc0fe1ab7be gas 0x1af040
+## read back
+ENS resolves agent-8004.bankon.eth to 0x80040C8C06B886654bCc48fFf648514b7A2dC9F0 through resolver 0x85c7E2a939CF224f62D5AA9f3Ddb88f8175ce0D8; registry owner the same address

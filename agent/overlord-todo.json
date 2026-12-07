@@ -83,11 +83,6 @@
   },
   {
    "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
-   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> Bloxchain Base step 7: agent-8004 meta-approves via K at once, so bankon.eth owns the account (C, after step 6)",
-   "yours": false
-  },
-  {
-   "section": "3.3 Bridge: Base → Hedera, plus the 0G branch ([bridge/DESIGN.md](../../bridge/DESIGN.md))",
    "html": "Approve or cancel governed request txId 9 after 2026-12-05 12:19 UTC (bankon.eth once step 7 is done) (OP)",
    "yours": true
   },
@@ -113,7 +108,7 @@
   },
   {
    "section": "3.4 `/markets/` live (the ENS prize requires a live demo link)",
-   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> bankon.eth on Ethereum: renew it (registration ends 2027-01-20), then one test subname by hand, as <code>ens/HANDOFF_BANKON.md</code> steps 1 and 2. The holder <code>0x5416…2A99</code> signs (<strong>OP</strong>)",
+   "html": "<span class=\"lock\" title=\"needs your explicit OK\">🔒</span> bankon.eth on Ethereum: one test subname by hand, as <code>ens/HANDOFF_BANKON.md</code> step 2. The holder <code>0x5416…2A99</code> signs (<strong>OP</strong>)",
    "yours": true
   },
   {
