@@ -4,9 +4,21 @@
 
 **Self-funding intelligent-NFT agents: named in ENS, earning and spending on Hedera, treasuries on Uniswap.**
 
+[![Solidity 0.8.24](https://img.shields.io/badge/Solidity-0.8.24-363636?style=for-the-badge&logo=solidity&logoColor=white)](https://soliditylang.org)
+[![Node.js 22.18 or newer](https://img.shields.io/badge/Node.js-%E2%89%A5%2022.18-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![ethers v6](https://img.shields.io/badge/ethers-v6-2535A0?style=for-the-badge&logo=ethers&logoColor=white)](https://docs.ethers.org/v6/)
+
+[![Foundry](https://img.shields.io/badge/Foundry-forge%20%C2%B7%20cast%20%C2%B7%20anvil-1C1C1C?style=flat-square)](https://getfoundry.sh)
+[![viem 2](https://img.shields.io/badge/viem-2.58-1E1E20?style=flat-square)](https://viem.sh)
+[![Hedera testnet](https://img.shields.io/badge/Hedera-testnet%20296-222222?style=flat-square&logo=hedera&logoColor=white)](https://hashscan.io/testnet/account/0.0.11711769)
+[![ENSv2](https://img.shields.io/badge/ENS-v2%20on%20Sepolia-0080BC?style=flat-square)](https://agenticplace.pythai.net/marketspace/names.html)
+[![Uniswap v4](https://img.shields.io/badge/Uniswap-v4%20hook-FF007A?style=flat-square&logo=uniswap&logoColor=white)](https://agenticplace.pythai.net/marketspace/uniswap.html)
+[![Live site](https://img.shields.io/badge/live-agenticplace.pythai.net%2Fmarketspace-0A7A12?style=flat-square)](https://agenticplace.pythai.net/marketspace/)
+[![Licence: BANKON, by component](https://img.shields.io/badge/licence-BANKON%20by%20component-555555?style=flat-square)](LICENSE)
+
 ETHGlobal **Agentic Markets 2026** · **Ship a Feature** (Continuity) · **Hedera · ENS · Uniswap**
 
-[**Documentation**](docs/index.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Roadmap](docs/status/ROADMAP.md) · [Proof of testnet](docs/status/TESTNET_PROOF.md) · [Submission package](docs/project/SUBMISSION.md) · [Before and after](PREEXISTING.md) · [AI attribution](AI_ATTRIBUTION.md)
+[**Live site**](https://agenticplace.pythai.net/marketspace/) · [**Drawbridge technical reference**](https://agenticplace.pythai.net/marketspace/drawbridge/technical.html) · [**FAQ**](https://agenticplace.pythai.net/marketspace/faq.html) · [**Documentation**](docs/index.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Roadmap](docs/status/ROADMAP.md) · [Proof of testnet](docs/status/TESTNET_PROOF.md) · [Submission package](docs/project/SUBMISSION.md) · [Before and after](PREEXISTING.md) · [AI attribution](AI_ATTRIBUTION.md)
 
 </div>
 
@@ -26,37 +38,47 @@ ETHGlobal **Agentic Markets 2026** · **Ship a Feature** (Continuity) · **Heder
 
 What is not live yet is stated just as plainly: the agent has no revenue from a third party, the production bridge is not deployed, and the public desk host holds no key, so it quotes and takes name requests but sells nothing over x402. The v4 hook is live on Unichain Sepolia and the site is live at <https://agenticplace.pythai.net/marketspace/> (both 2026-12-06). See [Status](#status).
 
+## Questions and reference
+
+The live site answers most questions faster than this file. Each FAQ has three parts of three, with deeper answers and references under each, and an ask box at the end.
+
+| For | Read |
+|---|---|
+| How the bridge works, to the line: lanes, the toll, limits, gas, LayerZero settings, addresses | [**Drawbridge technical reference**](https://agenticplace.pythai.net/marketspace/drawbridge/technical.html) (source: [`bridge/drawbridge/TECHNICAL.md`](bridge/drawbridge/TECHNICAL.md)) |
+| Crossing PAI between Base and Hedera: what it does, what it costs, safety | [Drawbridge FAQ](https://agenticplace.pythai.net/marketspace/drawbridge/faq.html) · [every crossing](https://agenticplace.pythai.net/marketspace/drawbridge/crossings.html) |
+| The whole project: the tools, money, keys and sign-in, PAI | [Marketspace FAQ](https://agenticplace.pythai.net/marketspace/faq.html) |
+| Names under bankon.eth: minting, prices by length, records, sending and selling | [Names FAQ](https://agenticplace.pythai.net/marketspace/names-faq.html) |
+| iNFT: what it is, the three steps of a mint, what is written on chain | [iNFT FAQ](https://agenticplace.pythai.net/marketspace/mint-faq.html) |
+| THOT: what it records, who can mint, the token id | [THOT FAQ](https://agenticplace.pythai.net/marketspace/thot-faq.html) |
+| Every live contract, and whether it answers now | [Contracts](https://agenticplace.pythai.net/marketspace/contracts.html) · [Diagnostics](https://agenticplace.pythai.net/marketspace/diagnostics/index.html) |
+| What is done and what is next | [Roadmap](https://agenticplace.pythai.net/marketspace/roadmap.html) · [the documentation as a book](https://agenticplace.pythai.net/marketspace/docs/index.html) |
+
 ## Use it
 
-**In a browser, against the live testnet contracts.** The site is live at <https://agenticplace.pythai.net/marketspace/> (release [v1.0.0](CHANGELOG.md)). The pages are static; to run them yourself, serve the repository and open them:
-
-```bash
-git clone https://github.com/AgenticPlace/marketspace && cd marketspace
-python3 -m http.server 8080
-```
+**In a browser, against the live testnet contracts.** The site is live at <https://agenticplace.pythai.net/marketspace/> (release [v1.0.0](CHANGELOG.md)). The pages are static and published on the live site only; the built pages are not kept in this repository. Every link in the table opens the live page.
 
 | Page | What you can do |
 |---|---|
-| [`/www/`](www/index.html) | Start here: the agent, the bridge and the links below |
-| [`/www/drawbridge/`](www/drawbridge/index.html) | Cross PAI between Base Sepolia and Hedera testnet with your own wallet |
-| [`/www/pai.html`](www/pai.html) | Deposit USDC for PAI, redeem it, or redeem it as ETH through Uniswap |
-| [`/www/register.html`](www/register.html) | Register your own agent in the ERC-8004 registry on Hedera testnet |
-| [`/www/index.html`](www/index.html) | The entry page: choose Hedera, Ethereum, Unichain or Base; the wallet connects to that chain and the page for that part opens |
-| [`/www/hedera.html`](www/hedera.html) | For the Hedera judges: the agent's account, ledger, token and iNFT, read live from the mirror node and Hashio |
-| [`/www/ens.html`](www/ens.html) | For the ENS judges: any name's address and records read live from ENSv2 on Sepolia in the browser |
-| [`/www/uniswap.html`](www/uniswap.html) | For the Uniswap judges: the v4 fee hook live on Unichain Sepolia; ask what fee an address pays, mint a pass, swap |
-| [`/www/mint.html`](www/mint.html) | Mint an iNFT where the contracts are live (Hedera testnet today): one form, the live fee, a dry run, then Mint. The chain chooser lists every EVM chain (the list the ALLCHAIN board uses, read live) and adds one to your wallet in a click; the connector is [`www/ap-chains.js`](www/ap-chains.js). Recently minted tokens: [`mint-recent.html`](www/mint-recent.html). Explanations: [`mint-faq.html`](www/mint-faq.html) |
-| [`/www/thot.html`](www/thot.html) | Mint a THOT on Hedera testnet: one reasoning step of an agent, anchored by `THOT_v1.commit`. The page reads the wallet's pillar role and runs a dry run first; only a pillar can mint. Look one up: [`thot-lookup.html`](www/thot-lookup.html). Explanations: [`thot-faq.html`](www/thot-faq.html) |
-| [`/www/names.html`](www/names.html), **Mint** | Mint `yourname.agenticplace.eth` on Sepolia from your own wallet in one payment: the AgentNames registrar (ENSv2) at `0x2ECb07C042C1058Abe2285BBDa30d7bD853BD19E` gives you the token and its own resolver. For `yourname.bankon.eth` on Ethereum the same panel calls NameMint once it is deployed: [`ens/NAME_MINT.md`](ens/NAME_MINT.md). Agent records: [`names-records.html`](www/names-records.html). Explanations: [`names-faq.html`](www/names-faq.html) |
-| [`/www/register.html`](www/register.html) | Register an agent in the ERC-8004 registry on Hedera testnet from a browser wallet; the page then lists your agents with their transactions and lets you edit one. |
-| [`/www/inft.html`](www/inft.html), [`/www/dnft.html`](www/dnft.html) | One agent token read live from Hedera testnet: owner, data, its own account, identity; and its versions and locked dNFT. |
-| [`/www/names.html`](www/names.html) | Request `yourname.bankon.eth`: the hosted desk quotes it, your wallet pays test PAI, USDC or ETH into the escrow on Base Sepolia, and bankon.eth's wallet accepts or rejects on the name desk page, [`names-desk.html`](www/names-desk.html), which also lists prices and paid orders. `yourname.agenticplace.eth` over x402 needs the agent itself running; see [the name desk](ens/NAME_DESK.md) |
+| [Home](https://agenticplace.pythai.net/marketspace/index.html) | Start here: the agent, the bridge and the links below |
+| [`drawbridge/`](https://agenticplace.pythai.net/marketspace/drawbridge/index.html) | Cross PAI between Base Sepolia and Hedera testnet with your own wallet |
+| [`pai.html`](https://agenticplace.pythai.net/marketspace/pai.html) | Deposit USDC for PAI, redeem it, or redeem it as ETH through Uniswap |
+| [`register.html`](https://agenticplace.pythai.net/marketspace/register.html) | Register your own agent in the ERC-8004 registry on Hedera testnet |
+| [`index.html`](https://agenticplace.pythai.net/marketspace/index.html) | The entry page: choose Hedera, Ethereum, Unichain or Base; the wallet connects to that chain and the page for that part opens |
+| [`hedera.html`](https://agenticplace.pythai.net/marketspace/hedera.html) | For the Hedera judges: the agent's account, ledger, token and iNFT, read live from the mirror node and Hashio |
+| [`ens.html`](https://agenticplace.pythai.net/marketspace/ens.html) | For the ENS judges: any name's address and records read live from ENSv2 on Sepolia in the browser |
+| [`uniswap.html`](https://agenticplace.pythai.net/marketspace/uniswap.html) | For the Uniswap judges: the v4 fee hook live on Unichain Sepolia; ask what fee an address pays, mint a pass, swap |
+| [`mint.html`](https://agenticplace.pythai.net/marketspace/mint.html) | Mint an iNFT where the contracts are live (Hedera testnet today): one form, the live fee, a dry run, then Mint. The chain chooser lists every EVM chain (the list the ALLCHAIN board uses, read live) and adds one to your wallet in a click; the connector is [`ap-chains.js`](https://agenticplace.pythai.net/marketspace/ap-chains.js). Recently minted tokens: [`mint-recent.html`](https://agenticplace.pythai.net/marketspace/mint-recent.html). Explanations: [`mint-faq.html`](https://agenticplace.pythai.net/marketspace/mint-faq.html) |
+| [`thot.html`](https://agenticplace.pythai.net/marketspace/thot.html) | Mint a THOT on Hedera testnet: one reasoning step of an agent, anchored by `THOT_v1.commit`. The page reads the wallet's pillar role and runs a dry run first; only a pillar can mint. Look one up: [`thot-lookup.html`](https://agenticplace.pythai.net/marketspace/thot-lookup.html). Explanations: [`thot-faq.html`](https://agenticplace.pythai.net/marketspace/thot-faq.html) |
+| [`names.html`](https://agenticplace.pythai.net/marketspace/names.html), **Mint** | Mint `yourname.agenticplace.eth` on Sepolia from your own wallet in one payment: the AgentNames registrar (ENSv2) at `0x2ECb07C042C1058Abe2285BBDa30d7bD853BD19E` gives you the token and its own resolver. For `yourname.bankon.eth` on Ethereum the same panel calls NameMint once it is deployed: [`ens/NAME_MINT.md`](ens/NAME_MINT.md). Agent records: [`names-records.html`](https://agenticplace.pythai.net/marketspace/names-records.html). Explanations: [`names-faq.html`](https://agenticplace.pythai.net/marketspace/names-faq.html) |
+| [`register.html`](https://agenticplace.pythai.net/marketspace/register.html) | Register an agent in the ERC-8004 registry on Hedera testnet from a browser wallet; the page then lists your agents with their transactions and lets you edit one. |
+| [`inft.html`](https://agenticplace.pythai.net/marketspace/inft.html), [`dnft.html`](https://agenticplace.pythai.net/marketspace/dnft.html) | One agent token read live from Hedera testnet: owner, data, its own account, identity; and its versions and locked dNFT. |
+| [`names.html`](https://agenticplace.pythai.net/marketspace/names.html) | Request `yourname.bankon.eth`: the hosted desk quotes it, your wallet pays test PAI, USDC or ETH into the escrow on Base Sepolia, and bankon.eth's wallet accepts or rejects on the name desk page, [`names-desk.html`](https://agenticplace.pythai.net/marketspace/names-desk.html), which also lists prices and paid orders. `yourname.agenticplace.eth` over x402 needs the agent itself running; see [the name desk](ens/NAME_DESK.md) |
 | [`/markets/`](markets/index.html) | The agent's products and its books, read live from the ledger |
-| Search bar on [`/www/index.html`](www/index.html) and [`/www/ens/`](www/ens/index.html) | Type a name, see what is free under bankon.eth and its price, pick one and mint it at the name desk. `www/ragebar.js` and `www/ragebar.css` are the [ragebar](https://github.com/GATERAGE/ragebar), Apache-2.0, unchanged; `www/ap-search.js` points it at the desk |
+| Search bar on [`index.html`](https://agenticplace.pythai.net/marketspace/index.html) and [`ens/`](https://agenticplace.pythai.net/marketspace/ens/index.html) | Type a name, see what is free under bankon.eth and its price, pick one and mint it at the name desk. `www/ragebar.js` and `www/ragebar.css` are the [ragebar](https://github.com/GATERAGE/ragebar), Apache-2.0, unchanged; `www/ap-search.js` points it at the desk |
 | RAGE search, on every page | `/` or the RAGE button opens the ragebar of rage.pythai.net, full screen: several ways of searching run at once and are joined by rank. `www/ragebar-immersive.js` and `.css` are the immersive [ragebar](https://github.com/GATERAGE/ragebar) 1.3.7, Apache-2.0, unchanged; `www/ap-rage.js` is this site's set-up. The Command field's `rage <words>` opens it on a question |
-| [`/www/contracts.html`](www/contracts.html) | Every live testnet contract on Hedera, Base Sepolia, Sepolia and Unichain Sepolia: address, explorer link, and the page that uses it |
-| [`/www/diagnostics/`](www/diagnostics/index.html) | Every contract, lane and limit, checked live; no wallet needed |
-| [`/www/docs/`](www/docs/index.html) | The documentation as a book |
+| [`contracts.html`](https://agenticplace.pythai.net/marketspace/contracts.html) | Every live testnet contract on Hedera, Base Sepolia, Sepolia and Unichain Sepolia: address, explorer link, and the page that uses it |
+| [`diagnostics/`](https://agenticplace.pythai.net/marketspace/diagnostics/index.html) | Every contract, lane and limit, checked live; no wallet needed |
+| [`docs/`](https://agenticplace.pythai.net/marketspace/docs/index.html) | The documentation as a book |
 
 **From a terminal, with no key and no wallet:**
 
@@ -76,13 +98,13 @@ The bridge that carries PAI between Base and Hedera. 1 PAI is 1 USDC: USDC goes 
 
 | | |
 |---|---|
-| **The page** | [`www/drawbridge/`](www/drawbridge/index.html), with a [FAQ](www/drawbridge/faq.html) and a [technical reference](bridge/drawbridge/TECHNICAL.md) |
+| **The page** | [`drawbridge/`](https://agenticplace.pythai.net/marketspace/drawbridge/index.html), with a [FAQ](https://agenticplace.pythai.net/marketspace/drawbridge/faq.html) and a [technical reference](https://agenticplace.pythai.net/marketspace/drawbridge/technical.html) ([source](bridge/drawbridge/TECHNICAL.md)) |
 | **The contracts** | [`bridge/drawbridge/src`](bridge/drawbridge/src) · [addresses](bridge/drawbridge/deployments/README.md) · [audit](bridge/drawbridge/AUDIT.md) |
-| **Who controls it** | [`www/overlord/`](www/overlord/index.html): the roles, the brake, and each owner power and how it is given up |
+| **Who controls it** | [`overlord/`](https://agenticplace.pythai.net/marketspace/overlord/index.html): the roles, the brake, and each owner power and how it is given up |
 
 ### For a person: cross with the page
 
-1. **Get PAI.** On [`www/pai.html`](www/pai.html), deposit Base Sepolia USDC for PAI at 1:1, or pay with ETH and let Uniswap do the swap.
+1. **Get PAI.** On [`pai.html`](https://agenticplace.pythai.net/marketspace/pai.html), deposit Base Sepolia USDC for PAI at 1:1, or pay with ETH and let Uniswap do the swap.
 2. **Open the bridge** and connect a wallet. The page asks the wallet to switch to the sending chain.
 3. **Choose the direction and the amount.** The card shows what arrives, the toll, and the time it takes.
 4. **Check "Receive at".** It is your own address unless you change it. On Hedera it accepts `0x…` or `0.0.N` and says what it resolved to.
@@ -129,7 +151,7 @@ The signer builds the three transactions (approve exactly the amount, deposit, r
 
 **To turn it on.** Both are off in the repository: set `bridge.enabled` and `transfer.enabled` to `true` in `agent/policy.json`, and list any payees. The addresses are already those of the testnet deployment. Start the signer under the vault ([`agent/README.md`](agent/README.md)); the key stays there.
 
-Details: [technical reference, section 9](bridge/drawbridge/TECHNICAL.md) and [`agent/src/transfer.ts`](agent/src/transfer.ts).
+Details: [technical reference, section 9](bridge/drawbridge/TECHNICAL.md) ([live page](https://agenticplace.pythai.net/marketspace/drawbridge/technical.html)) and [`agent/src/transfer.ts`](agent/src/transfer.ts).
 
 ---
 
@@ -149,7 +171,7 @@ Each AgenticPlace agent is one on-chain object with four bound identities:
 
 The agent sells data over **x402**, taking HBAR on Hedera or USDC on Base, through HTTP, MCP and A2A. It pays for its own inputs the same way, and writes every revenue and cost line to an **HCS** topic. When it runs short of HBAR, it swaps its bridged credit (hbarPAI) for HBAR on **SaucerSwap**. Its **Uniswap v4** hook gives iNFT and THOT holders a lower swap fee.
 
-Full design with source citations: [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md). For a fast review, see the FAQ and doc summary in [www/faq.html](www/faq.html) and the roadmap in [www/roadmap.html](www/roadmap.html).
+Full design with source citations: [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md). For a fast review, see the FAQ and doc summary in [the FAQ](https://agenticplace.pythai.net/marketspace/faq.html) and the roadmap in [the roadmap page](https://agenticplace.pythai.net/marketspace/roadmap.html).
 
 ## Economic model
 ```
@@ -265,7 +287,7 @@ Permalinks to commit `0be6dff`.
 | [`vault/`](vault/) | AgenticPlace's own instance of the in-house BANKON credential vault (AES-256-GCM, a key per entry, custody that can move to the operator's wallet) for agent signers. [How it works](vault/AGENTICPLACE.md) |
 | [`test/`](test/) | Logs of every test and rehearsal run this week, plus scripts that reproduce each one |
 | [`markets/`](markets/) | The live page at agenticplace.pythai.net/markets/ (static, reads ENS, the mirror node and each chain's bridge: crossings OPEN or CLOSED) |
-| [`www/`](www/) | The site: [landing](www/index.html), the [Drawbridge](www/drawbridge/index.html) (connect a wallet on the card, see the cost, follow each transaction, get a result), [Diagnostics](www/diagnostics/index.html) (the bridge read live), [OVERLORD](www/overlord/index.html) (who controls it, pending requests, the brake), the [FAQ](www/faq.html), the [roadmap](www/roadmap.html) and [the documentation as a book](www/docs/index.html), built from [docs/index.md](docs/index.md) |
+| [``](https://agenticplace.pythai.net/marketspace/) | The site: [landing](https://agenticplace.pythai.net/marketspace/index.html), the [Drawbridge](https://agenticplace.pythai.net/marketspace/drawbridge/index.html) (connect a wallet on the card, see the cost, follow each transaction, get a result), [Diagnostics](https://agenticplace.pythai.net/marketspace/diagnostics/index.html) (the bridge read live), [OVERLORD](https://agenticplace.pythai.net/marketspace/overlord/index.html) (who controls it, pending requests, the brake), the [FAQ](https://agenticplace.pythai.net/marketspace/faq.html), the [roadmap](https://agenticplace.pythai.net/marketspace/roadmap.html) and [the documentation as a book](https://agenticplace.pythai.net/marketspace/docs/index.html), built from [docs/index.md](docs/index.md) |
 | [`docs/`](docs/) | Plan, roadmap, architecture, prize requirements, Hedera deploy guide, x402 map, RTFM reference index |
 
 ## Technology
@@ -291,6 +313,7 @@ Permalinks to commit `0be6dff`.
 - [Uniswap v4](https://docs.uniswap.org/contracts/v4/overview): [v4-core](https://github.com/Uniswap/v4-core), [v4-periphery](https://github.com/Uniswap/v4-periphery), [OpenZeppelin uniswap-hooks](https://github.com/OpenZeppelin/uniswap-hooks)
 
 **Runtime and tooling**
+- [Node.js](https://nodejs.org) 22.18 or newer runs the agent (`agent/`, TypeScript). Chain calls there and in the site pages use [viem](https://viem.sh) 2.58; [ethers](https://docs.ethers.org/v6/) v6 with Hardhat is used by the ERC-8004 registry package ([`contracts/erc8004-legacy`](contracts/erc8004-legacy)).
 - [Node.js](https://nodejs.org) / TypeScript · [Claude](https://www.anthropic.com/claude) for agent reasoning · [Claude Code](https://claude.com/claude-code) as development assistant ([AI_ATTRIBUTION.md](AI_ATTRIBUTION.md))
 
 ## Build and test
@@ -330,7 +353,7 @@ Milestones of the new work on Hedera testnet, 2026-12-03 to 2026-12-05:
 | [`9280e3b`](https://github.com/AgenticPlace/marketspace/commit/9280e3b) · [`eb4424f`](https://github.com/AgenticPlace/marketspace/commit/eb4424f) | Deploy rehearsed on a fork of Hedera testnet, with the ERC-6551 stage; proof-of-testnet map |
 | [`3dc8460`](https://github.com/AgenticPlace/marketspace/commit/3dc8460) | iNFT4 suite + Create3d + ERC-6551 live on Hedera testnet, roles with bankon.eth |
 | [`4205e03`](https://github.com/AgenticPlace/marketspace/commit/4205e03) | All six contracts source-verified on Sourcify/HashScan; agent-8004's own guarded deploy lane |
-| [`ede7ca9`](https://github.com/AgenticPlace/marketspace/commit/ede7ca9) | ERC-8004 registration: signerd routes, CLI, and [`www/register.html`](www/register.html) |
+| [`ede7ca9`](https://github.com/AgenticPlace/marketspace/commit/ede7ca9) | ERC-8004 registration: signerd routes, CLI, and [`register.html`](https://agenticplace.pythai.net/marketspace/register.html) |
 | [`1039ccd`](https://github.com/AgenticPlace/marketspace/commit/1039ccd) | ENS on Sepolia: check and simulations pass; resolver salt collision fixed |
 | [`ffa09cd`](https://github.com/AgenticPlace/marketspace/commit/ffa09cd) · [`4c11d81`](https://github.com/AgenticPlace/marketspace/commit/4c11d81) | agent-8004 registered as ERC-8004 agentId 222 on Hedera testnet, then minted its own iNFT_7857 #1 with an ERC-6551 account |
 | [`7ad3812`](https://github.com/AgenticPlace/marketspace/commit/7ad3812) · [`9637f05`](https://github.com/AgenticPlace/marketspace/commit/9637f05) | hbarPAI as a Hedera Token Service token; the bridge deployed on Base Sepolia and Hedera testnet, with the first crossings both ways |
@@ -347,11 +370,11 @@ Milestones of the new work on Hedera testnet, 2026-12-03 to 2026-12-05:
 | Hedera testnet deploy | **Live 2026-12-03.** Create3d, iNFT_7857, THOT, Agency, ERC6551Registry and iNFTAccount on chain 296, signed by agent-8004; 22 transactions, 23.72 HBAR; bankon.eth holds every role ([receipt](hedera/deployments/296.json), [proof](docs/status/TESTNET_PROOF.md), [log](test/logs/2026-12-03/deploy-broadcast-296.log)). Rehearsed first on a fork ([log](test/logs/2026-12-03/deploy-dryrun-296-erc6551.log)) |
 | Contract verification + agent deploy lane | All 6 testnet contracts source-verified on Sourcify, which HashScan reads (5 exact, iNFT_7857 partial). `hedera/agentdeploy.py` lets agent-8004 deploy and verify its own testnet contracts within fixed limits ([how](hedera/README.md#agent-8004s-deploy-lane-hederaagentdeploypy)) |
 | agent-8004's iNFT | **iNFT_7857 #1**, minted by agent-8004 itself through Agency (2026-12-03), OPEN; ERC-6551 account `0x023E0CAB9A34aFEC3e43569Dbd31fc6d18231459`; `bindAgentId(1, "222")` ties it to the ERC-8004 identity. bankon.eth signed nothing and received the φ fee. [`hedera/agentmint.py`](hedera/agentmint.py), receipt `hedera/deployments/296-agent-inft.json` |
-| ERC-8004 registration | [`www/register.html`](www/register.html): agent-8004's live status in the IdentityRegistry on Hedera testnet, the exact file it registers and the cost; signed only by `signerd` (`agent/src/tools/erc8004-register.ts --send`). Other teams can register their own agent there with a browser wallet. **Registered 2026-12-03: agentId 222**, tx [`0x33a6…8b5b`](https://hashscan.io/testnet/transaction/1796334693.496870856), then `setAgentURI` naming itself; `ownerOf(222)` = agent-8004 and the on-chain file equals `agent/registration/agent-8004.json` |
+| ERC-8004 registration | [`register.html`](https://agenticplace.pythai.net/marketspace/register.html): agent-8004's live status in the IdentityRegistry on Hedera testnet, the exact file it registers and the cost; signed only by `signerd` (`agent/src/tools/erc8004-register.ts --send`). Other teams can register their own agent there with a browser wallet. **Registered 2026-12-03: agentId 222**, tx [`0x33a6…8b5b`](https://hashscan.io/testnet/transaction/1796334693.496870856), then `setAgentURI` naming itself; `ownerOf(222)` = agent-8004 and the on-chain file equals `agent/registration/agent-8004.json` |
 | Proof of testnet | Every testnet account, topic, transaction and contract, checked live: [docs/status/TESTNET_PROOF.md](docs/status/TESTNET_PROOF.md) |
 | Wallet sign-in (login333, in-house) | [`agent/src/login333.ts`](agent/src/login333.ts) with chain modules in [`agent/src/login333-modules/`](agent/src/login333-modules/): `evm` (every EVM chain; EOAs, ERC-1271/6492 smart wallets) and `hedera` (native `0.0.N` accounts, ED25519 or ECDSA, key read from the mirror node). Signs in only on the chains AgenticPlace services ([`agent/login333-chains.json`](agent/login333-chains.json)); a new chain is a row, a new family is a module. Browser wallets via EIP-6963, a copy-sign-paste path for any wallet or tool, and reopen-in-wallet links for phones. agent-8004 signed in live as `hedera:testnet:0.0.11711769` and as `eip155:296`, recognised as Owner ([log](test/logs/2026-12-03/login333-modules.log)) |
-| Governed account (Bloxchain, Sepolia) | agent-8004's treasury `0x2B18…cBa2`: the agent may only request payments through a 24 h timelock that bankon.eth reviews, and write only its own ENS status record. Steps 1–6 live and verified (relayer funded, minted, funded, guard batch, role batch, resolver grant); rehearsed 61/61 on a fork first. Keyless step scripts `bloxchain/live-step4.ts`, `live-step5.ts`; human-in-the-loop console [`www/hitl.html`](www/hitl.html). [Design](bloxchain/DESIGN.md) |
-| Unichain ↔ Ethereum (testnet) | Unichain's canonical OP Stack bridge: a 0.001 ETH deposit landed on Unichain Sepolia; a withdrawal started and waits to be proven (finalizes 7 days after proving). Review page [`www/unichain.html`](www/unichain.html), CLI `agent/src/tools/unichain-status.ts` |
+| Governed account (Bloxchain, Sepolia) | agent-8004's treasury `0x2B18…cBa2`: the agent may only request payments through a 24 h timelock that bankon.eth reviews, and write only its own ENS status record. Steps 1–6 live and verified (relayer funded, minted, funded, guard batch, role batch, resolver grant); rehearsed 61/61 on a fork first. Keyless step scripts `bloxchain/live-step4.ts`, `live-step5.ts`; human-in-the-loop console [`hitl.html`](https://agenticplace.pythai.net/marketspace/hitl.html). [Design](bloxchain/DESIGN.md) |
+| Unichain ↔ Ethereum (testnet) | Unichain's canonical OP Stack bridge: a 0.001 ETH deposit landed on Unichain Sepolia; a withdrawal started and waits to be proven (finalizes 7 days after proving). Review page [`unichain.html`](https://agenticplace.pythai.net/marketspace/unichain.html), CLI `agent/src/tools/unichain-status.ts` |
 | Hedera docs review | hbarPAI checked against Hedera's token docs, Drawbridge against Hedera's smart-contract, accounts and EVM docs: two fixes (hbarPAI name/symbol checks; `raise` refuses address zero), login333's key-rotation check, two runbook rules. [FINDINGS.md 16–23](bridge/drawbridge/FINDINGS.md) |
 | Hostile-environment tests | Solidity attack suites **114/114**; tooling and vault scenarios H1–H10 **20/20**. H1 found an impostor-factory hole, fixed by pinning the Create3d codehash ([test/](test/)) |
 | BANKON vault and agent keys | [`vault/`](vault/) seals agent keys (AES-256-GCM); signing without holding the key (`signd.py`, 10/10); [`keycreator/`](keycreator/) `--agent` |
