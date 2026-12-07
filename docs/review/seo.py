@@ -38,6 +38,7 @@ DESCRIPTIONS = {
     "inft.html": "One agent token read live from Hedera testnet: owner, transferable or soulbound, its data, its own account, THOT and ERC-8004 identity.",
     "dnft.html": "How an agent changes over time, read live from Hedera testnet: each version it recorded, its locked dNFT, and the attributes it names.",
     "names.html": "Request yourname.bankon.eth from your own wallet, or mint yourname.agenticplace.eth on Sepolia. One field, one button, the price read live.",
+    "keys.html": "Bring your own API key: saved encrypted in your browser, never sent to AgenticPlace, and used to ask the Marketspace questions.",
     "names-records.html": "agenticrecords: write your agent's records to its bankon.eth name on Sepolia, send the name to someone else, or put it up for sale.",
     "names-desk.html": "The name desk: live prices for names, free names, pending bankon.eth requests read from the chain, paid orders, and the calls an agent makes.",
     "names-faq.html": "Names FAQ: minting a subname of agenticplace.eth, requesting one under bankon.eth, what a name costs, and the records an agent keeps on it.",

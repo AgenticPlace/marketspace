@@ -432,7 +432,7 @@ Open:
 ---
 
 ## Funding
-Testnet estimates, from fees read on chain (2026-12-03, at 4.88¢/HBAR). Faucet limits aren't verified here; check the portal.
+Testnet estimates, from fees read on chain (2026-12-03, at 4.88¢/HBAR). Test HBAR comes from [portal.hedera.com/faucet](https://portal.hedera.com/faucet): signed in, up to 1,000 testnet HBAR every 24 hours (operator, 2026-12-07).
 
 | What | Chain | About |
 |---|---|---|

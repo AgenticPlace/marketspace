@@ -42,7 +42,7 @@ Deploying and minting on Hedera, and the Continuity record. Track pages: [Contin
 
 Each needs a signature, funds, hosting or a decision. Nothing here is done without an explicit OK.
 
-- Top up agent-8004 (0.0.11711769) with testnet HBAR at https://portal.hedera.com/faucet or by a direct transfer: it holds 193.78 HBAR, below the ~400 HBAR threshold operator_todo.md B4 names, and the deploy lane refuses below 100 HBAR.
+- Top up agent-8004 (0.0.11711769) with testnet HBAR at https://portal.hedera.com/faucet (signed in: up to 1,000 every 24 hours) or by a direct transfer: it holds 193.78 HBAR, below the ~400 HBAR threshold operator_todo.md B4 names, and the deploy lane refuses below 100 HBAR.
 - Host the agent publicly (ROADMAP 2.1) and post the announcement (2.3): the ledger topic 0.0.11711903 holds no earn line, and the Hedera prize needs at least one payment from a third party.
 - Approve buying from at least two other teams' x402 agents through POST /buy (ROADMAP 2.3, operator_todo D5): the only spend on the ledger is the agent's own Hedera fee.
 - Optional: grant the owner's HBAR allowance, `hcli hbar allowance --amount 200 --spender 0.0.11711769 --owner <owner>`, then set policy.allowance.owner (ROADMAP 2.7).

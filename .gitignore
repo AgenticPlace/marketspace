@@ -11,3 +11,6 @@ drafts/
 bankon-vault/
 __pycache__/
 .pytest_cache/
+
+# The built site is published live only; it stays out of the repository (operator, 2026-12-07).
+www/
