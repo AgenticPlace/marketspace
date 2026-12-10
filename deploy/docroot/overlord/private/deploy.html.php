@@ -2,6 +2,7 @@
 <header class="top"><div class="wrap">
   <h1>Deploy the bankon.eth name registry</h1>
   <p class="sub">For the OVERLORD. Place our own registry for <code>yourname.bankon.eth</code> through the Create3d factory and open it, one step at a time, from your wallet. Start on Ethereum.</p>
+  <p><a class="cta alt" href="/overlord/?tool=bridge">Bridge and PAI deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a></p>
 </div></header>
 <main class="wrap">
 <section class="card wide"><h2>1. Wallet and chain <span id="dp-chain-state" class="tag">reading</span></h2>

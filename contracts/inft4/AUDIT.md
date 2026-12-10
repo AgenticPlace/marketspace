@@ -9,6 +9,14 @@ found, and what is still open.
 **Nothing here is deployed, and none of it is independently audited.** That is the one remaining
 gate, and it is not something the authors can tick.
 
+As of 2026-12-09 (v4.4.0): **522 tests, all passing** (418 core, 104 hostile), run in groups by `--match-path`.
+v4.4.0 changes the Agency and the deploy run only; `iNFT_7857` and `THOT_v1` are byte for byte v4.3.0. It closes N-3
+(by deploy order), N-6 (fee floor) and B-4 (per-chain gas figures), wires the THOT commitment registry (B-2, on
+forks), adds launch caps, and brings the five companions into the run with a first findings pass (K-1 to K-6,
+`audit.json` `companions_2026_12_09`; K-1 is a decision: `iNFTEvolution` cannot cite a THOT_v1 memory). The mainnet
+preparation is in [`deploy/OVERLORD_HANDOFF.md`, section 3](../../deploy/OVERLORD_HANDOFF.md). B1 is unchanged. What
+follows is the v4.3.0 record.
+
 As of 2026-11-28 (v4.3.0): **343 tests, all passing** (`forge test`): the 239 core tests below plus 104 hostile
 tests from the red-team pass. B's 11 invariant properties (the strict grant invariant included) hold at 128,000
 calls each. See [`RED_TEAM.md`](RED_TEAM.md).

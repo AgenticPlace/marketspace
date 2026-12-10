@@ -9,8 +9,9 @@ import {Test} from "forge-std/Test.sol";
 import {iNFT_7857} from "../../src/iNFT_7857.sol";
 import {Agency} from "../../src/Agency.sol";
 import {ITHOTCommitmentRegistry} from "../../src/interfaces/ITHOTCommitmentRegistry.sol";
-import {THOTCommitmentRegistry} from "../vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
+import {THOTCommitmentRegistry} from "../../src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
+import {AgencyLaunch} from "../AgencyLaunch.sol";
 
 /// @notice The simplest non-escrow marketplace: the seller approves it and lists a price; a buyer pays and
 ///         the market moves the token from the seller. This is how approval-based venues (Seaport-style
@@ -69,7 +70,7 @@ abstract contract A_Base is Test {
         oracle = vm.addr(oraclePk);
         nft = new iNFT_7857("mindX iNFT-7857", "MINFT", admin, royaltyTo, 500, oracle, treasury, 0);
         MINTER = nft.MINTER_ROLE();
-        agency = new Agency(address(nft), admin, bankon);
+        agency = new Agency(address(nft), admin, bankon, AgencyLaunch.open());
         vm.startPrank(admin);
         nft.grantRole(MINTER, minter);
         nft.grantRole(MINTER, address(agency));

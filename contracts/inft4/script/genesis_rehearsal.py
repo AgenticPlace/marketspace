@@ -12,7 +12,7 @@ Offline-local-only, by construction:
   * signs only with anvil's published test keys (#0 deployer, #1 OVERLORD) — never a real key;
   * refuses a savante tree that is not a clean checkout of 1fcca89.
 
-Sequence: deploy the REAL mindX THOTCommitmentRegistry (vendored under test/vendor/mindX) → DeployINFT4.s.sol
+Sequence: deploy the REAL mindX THOTCommitmentRegistry (vendored under src/vendor/mindX) → DeployINFT4.s.sol
 with COMMITMENT_REGISTRY, OVERLORD = anvil #1, EXPECTED_CHAIN_ID=1337 → savante_publish.py --calldata →
 OVERLORD sends mintOpenAgent → registry issues merkle.root → OVERLORD attachThotRoot(tokenId, merkle.root)
 (never identity.contentRoot) → assert with cast → write deployments/1337/genesis-rehearsal.json.
@@ -36,7 +36,7 @@ DEPLOYER_PK = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff8
 OVERLORD_PK = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"   # #1
 OVERLORD = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
 DEPLOYER = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
-REGISTRY_ID = "test/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol:THOTCommitmentRegistry"
+REGISTRY_ID = "src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol:THOTCommitmentRegistry"
 LABEL = "local rehearsal — not a deployment, not a mint of Savante (VERDICT: DEFER)"
 ZERO32 = "0x" + "00" * 32
 
@@ -222,7 +222,7 @@ def main() -> int:
         "what_this_is": "local rehearsal, chain 1337, not a deployment — audit U2's 'Done when'",
         "rehearsed_on": datetime.date.today().isoformat(),
         "rpc": "anvil (local)",
-        "registry_kind": "real — mindX THOTCommitmentRegistry, vendored unedited at test/vendor/mindX (mindX 56fa394)",
+        "registry_kind": "real — mindX THOTCommitmentRegistry, vendored unedited at src/vendor/mindX (mindX 56fa394)",
         "contracts": {"THOTCommitmentRegistry": registry, "iNFT_7857": nft, "THOT_v1": suite["THOT_v1"],
                       "Agency": suite["Agency"], "create3dFactory": suite["create3dFactory"]},
         "accounts": {"deployer": DEPLOYER + " (anvil #0)", "overlord": OVERLORD + " (anvil #1)",

@@ -1,0 +1,75 @@
+{
+ "chainId": 1,
+ "name": "Ethereum",
+ "at": "2026-12-10 02:16 UTC",
+ "verdict": "GO",
+ "facts": {
+  "factoryPresent": true,
+  "balanceWei": 5877670753909841,
+  "gasPriceWei": 109178355,
+  "nonce": 131,
+  "signerCode": "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b",
+  "steps": 16,
+  "rehearsed": "2026-12-09",
+  "deployedAlready": 0,
+  "gasToSign": 21858822,
+  "needWei": 2863812273837372
+ },
+ "checks": [
+  {
+   "level": "ok",
+   "check": "the RPC answers as chain 1",
+   "detail": "it said 1"
+  },
+  {
+   "level": "ok",
+   "check": "Nick's CREATE2 proxy is on the chain",
+   "detail": "0x4e59b44847b379578588920cA78FbF26c0B4956C"
+  },
+  {
+   "level": "ok",
+   "check": "the code at the factory address is the canonical Create3d",
+   "detail": "0xa5A2581d564248801cc5e06DbB764c99c170320A"
+  },
+  {
+   "level": "WARN",
+   "check": "bankon.eth has delegated code on this chain (EIP-7702)",
+   "detail": "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b: whoever controls the delegate can act as the admin of the suite (audit C21). Accept it in writing or clear the delegation before signing"
+  },
+  {
+   "level": "ok",
+   "check": "the oracle is a plain account, separate from bankon.eth",
+   "detail": "0x8eFfa9e36E32BFD9360326B43988Bf54cC5f22dF"
+  },
+  {
+   "level": "ok",
+   "check": "every contract has its salt label",
+   "detail": "nine labels"
+  },
+  {
+   "level": "ok",
+   "check": "source proof: the 9 deployments in the list are what this tree builds now",
+   "detail": "solc 0.8.24, cancun, via IR, 200 runs"
+  },
+  {
+   "level": "ok",
+   "check": "the suite's addresses",
+   "detail": "all free"
+  },
+  {
+   "level": "WARN",
+   "check": "the Agency's launch values",
+   "detail": "seat 310,000 and creation 222,400 gas units; floor 50,000,000 per gas in the chain's own unit (wei); 25 agencies a day; 10 agents each. Marked provisional until the OVERLORD confirms them"
+  },
+  {
+   "level": "ok",
+   "check": "bankon.eth can pay for the list at the gas price now",
+   "detail": "holds 0.005878 ETH; the list is 21,858,822 gas, about 0.002864 ETH with a fifth added, at 0.1092 gwei"
+  },
+  {
+   "level": "ok",
+   "check": "the explorer's standard input is prepared for every contract",
+   "detail": "contracts/inft4/standard-input/, for etherscan"
+  }
+ ]
+}

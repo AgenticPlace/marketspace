@@ -4,8 +4,8 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {iNFT_7857} from "../src/iNFT_7857.sol";
 import {ITHOTCommitmentRegistry} from "../src/interfaces/ITHOTCommitmentRegistry.sol";
-// The REAL registry, vendored byte-for-byte from mindX (see test/vendor/mindX/README.md) — not a mock.
-import {THOTCommitmentRegistry} from "./vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
+// The REAL registry, vendored byte-for-byte from mindX (see src/vendor/mindX/README.md) — not a mock.
+import {THOTCommitmentRegistry} from "../src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
 
 /// @notice attachThotRoot — audit U2. No test called it before 2026-09-14.
 ///

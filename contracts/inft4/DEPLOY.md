@@ -8,6 +8,13 @@ broadcast → verify → bring the oracle online → record.**
 The UI for all of it is the OVERLORD handoff page (step 2). The ceremony's design is in
 [`OVERLORD_HANDOFF.md`](OVERLORD_HANDOFF.md); this file is how to run it.
 
+> **2026-12-09: this runbook is the single-chain form (0G Aristotle, three contracts, v4.3).** The armed mainnet
+> deployment is four chains and nine contracts, signed from the deployer page:
+> [`deploy/OVERLORD_HANDOFF.md`, section 3](../../deploy/OVERLORD_HANDOFF.md). Where the two differ, that section
+> holds. Sections 1a (custody), 3 and 9 (the oracle) and the one-way doors here still apply as written. The pre-flight
+> is now `python3 preflight/preflight.py` (all four chains), and the Agency's `MINTER_ROLE` is granted last, after the
+> canonical mints, not in the run.
+
 ## 0 · What goes live
 
 | contract | address (create3d, bankon.eth, one per chain) | salt label | record |

@@ -52,6 +52,7 @@
   var GATE = '/overlord/gate.php?f=', OUT = '/marketspace/';
   var $ = function (id) { return document.getElementById(id); };
   var asked = '', done = false, token = '';
+  var TOOL = /[?&]tool=bridge(&|$)/.test(location.search) ? 'bridge' : /[?&]tool=inft(&|$)/.test(location.search) ? 'inft' : /[?&]tool=mint(&|$)/.test(location.search) ? 'mint' : 'deploy'; // names deployer (default), the bridge, the iNFT suite, or the ar.io names minter
   function say(text, cls, line) { $('ov-verdict').textContent = text; $('ov-verdict').className = 'ov-verdict' + (cls ? ' ' + cls : ''); $('ov-note').textContent = line || ''; }
   function get(name) { return fetch(GATE + encodeURIComponent(name), { method: 'POST', cache: 'no-store', body: new URLSearchParams({ token: token }) }); }
   $('ov-connect').addEventListener('click', function () {
@@ -70,7 +71,7 @@
           d.textContent = t; d.scrollIntoView({ behavior: 'smooth' });
         }).catch(function () {});
       });
-      window.overlordGet('deploy.js').then(function (r) { return r.text(); }).then(function (js) {
+      window.overlordGet(TOOL + '.js').then(function (r) { return r.text(); }).then(function (js) {
         var s = document.createElement('script'); s.type = 'module'; s.src = URL.createObjectURL(new Blob([js], { type: 'text/javascript' })); document.body.append(s);
       });
     }, 900);
@@ -82,7 +83,7 @@
     if (asked === s.token) return;
     asked = token = s.token; $('ov-connect').disabled = true; say('', '', 'Reading recognition…');
     // the server decides: it asks the agent server what this session is, and sends the page or refuses
-    get('deploy.html').then(function (r) {
+    get(TOOL + '.html').then(function (r) {
       if (r.ok) return r.text().then(enter);
       if (r.status === 403) { done = true; say('ACCESS DENIED', 'no'); return setTimeout(function () { location.replace(OUT); }, 1500); }
       asked = ''; $('ov-connect').disabled = false;

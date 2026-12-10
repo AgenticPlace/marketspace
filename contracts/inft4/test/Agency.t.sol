@@ -6,6 +6,7 @@ import {iNFT_7857} from "../src/iNFT_7857.sol";
 import {Agency} from "../src/Agency.sol";
 import {Fee} from "../src/Fee.sol";
 import {IIdentityAdapter} from "../src/interfaces/IIdentityAdapter.sol";
+import {AgencyLaunch} from "./AgencyLaunch.sol";
 
 /// A minimal adapter: charges a flat price per identity and records what it was asked to attach.
 contract MockIdentityAdapter is IIdentityAdapter {
@@ -52,7 +53,7 @@ contract AgencyTest is Test {
 
     function setUp() public {
         nft = new iNFT_7857("mindX iNFT-7857", "MINFT", admin, admin, 500, address(0), admin, 0);
-        agency = new Agency(address(nft), admin, bankon);
+        agency = new Agency(address(nft), admin, bankon, AgencyLaunch.open());
         MINTER = nft.MINTER_ROLE();
         vm.prank(admin);
         nft.grantRole(MINTER, address(agency));

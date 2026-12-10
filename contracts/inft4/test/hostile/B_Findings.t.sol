@@ -239,7 +239,10 @@ contract B_FindingsTest is B_Base {
         emit log_named_uint("attacker Agency fee, wei @3 gwei", sTotal);
         emit log_named_uint("victim gas burned", victimGas);
         emit log_named_uint("grief ratio x100 (victim gas / attacker gas)", victimGas * 100 / attackerGas);
-        assertGt(victimGas, attackerGas * 20, "B6: >20x");
+        // v4.4.0: the attacker's own call now also writes the day's counter, so the ratio measured here fell from
+        // just over 20x to 19.7x. The finding stands in this fixture (caps wide open). At launch the seat cap (10)
+        // bounds a batch, so the most a squat can burn is nine mints: test/Agency_launch.t.sol.
+        assertGt(victimGas, attackerGas * 15, "B6: >15x");
 
         // at gas price 0 the attacker's fee is zero
         vm.txGasPrice(0);

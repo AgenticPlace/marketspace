@@ -1,0 +1,29 @@
+# contracts/bankon-pythai: BANKON PYTHAI (name BANKON, symbol PYTHAI), placed through Create3d.
+# The token source is zero-import (src/). forge-std and iNFT4's DeployOps serve only the tests and the deploy script.
+#
+#   solc 0.8.24, EVM shanghai, optimizer 200. Shanghai is what the Create3d factory itself needs (its code uses
+#   PUSH0), and the token is only ever placed through that factory, so it never meets a chain older than that.
+#   A paris build was tried on 2026-12-09: the token compiles, but the factory then reverts inside the test EVM,
+#   so the placement test cannot run. No Cancun opcode (MCOPY, TSTORE) is emitted at this target.
+[profile.default]
+src                    = "src"
+test                   = "test"
+script                 = "script"
+out                    = "out"
+libs                   = []
+auto_detect_remappings = false
+remappings = [
+    "forge-std/=../lib/forge-std/src/",
+    "@openzeppelin/contracts/=../lib/openzeppelin-contracts/contracts/",
+    "ops/=../inft4/script/",
+]
+allow_paths = ["../lib", "../inft4/script"]
+solc           = "0.8.24"
+evm_version    = "shanghai"
+optimizer      = true
+optimizer_runs = 200
+fs_permissions = [
+    { access = "read-write", path = "./deployments" },
+    { access = "read", path = "../artifacts/create3d" },
+    { access = "read", path = "./out" },
+]

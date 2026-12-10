@@ -1,4 +1,4 @@
-# `test/vendor/mindX/` — the real THOT commitment registry, vendored for tests and local rehearsal
+# `src/vendor/mindX/`: the real THOT commitment registry, vendored and, since v4.4.0, part of the deploy run
 
 Three files, copied **byte-for-byte** from mindX on 2026-09-14. They are not edited here; they keep their
 Apache-2.0 headers and their relative imports, which is why the `THOT/{commitment,interfaces,libraries}`
@@ -15,7 +15,9 @@ three; the files were clean in the mindX working tree when copied. The interface
 `src/interfaces/ITHOTCommitmentRegistry.sol`, which is what `iNFT_7857` calls. It compiles here unchanged
 against OpenZeppelin 5.0.2 (mindX builds against 5.6.1) under this project's solc 0.8.24 / via_ir.
 
-Used by `test/iNFT_7857_attach.t.sol` and `script/genesis_rehearsal.py`. It lives under `test/` so the
-deployable `src/` stays the three contracts it was; deploying a registry anywhere real is not this
-folder's business (AUDIT B-2: deployed nowhere). If mindX changes these files, re-copy and re-hash — do
-not edit them here.
+Used by `test/iNFT_7857_attach.t.sol`, `script/genesis_rehearsal.py` and, since v4.4.0 (2026-12-09), by
+`script/DeployINFT4.s.sol`, which places the registry through Create3d when `COMMITMENT_REGISTRY_SALT` is set and
+points the iNFT at it (audit B-2). It moved from `test/vendor/` to `src/vendor/` with `git mv` for that reason;
+the three files are unchanged and their hashes are the ones above. Its own suites, copied from mindX's tests with
+only the import paths changed, are `test/THOTCommitmentRegistry.t.sol` (25) and `test/THOTLib.t.sol` (21).
+If mindX changes these files, re-copy and re-hash. Do not edit them here.

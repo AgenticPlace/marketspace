@@ -108,7 +108,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [Proof of testnet, the short page](TESTNET_PROOF.md): the path the project description names; it gives the last result and points to the full page.
 - [Tests and logs](../test/README.md): every suite and log from this week, and how to run them again.
 - [iNFT4 tests](../contracts/inft4/test/README.md): the contract suite's tests.
-- [The vendored THOT registry](../contracts/inft4/test/vendor/mindX/README.md): the real registry the tests run against.
+- [The vendored THOT registry](../contracts/inft4/src/vendor/mindX/README.md): mindX's registry, unedited; deployed with the suite since v4.4.0.
 - [iNFT4 audit package](../contracts/inft4/AUDIT.md): what ships, the tests, the findings, the open items.
 - [iNFT4 red-team pass](../contracts/inft4/RED_TEAM.md): the hostile review's results.
 - [Hostile report A](../contracts/inft4/test/hostile/A_REPORT.md): the attacker as an ordinary user.
@@ -125,6 +125,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [NameRegistry: our own registry for bankon.eth names](../ens/NAME_REGISTRY.md): each name a token only its owner controls, resolved by ENS through wildcard resolution, at one address on every EVM chain through Create3d. Rehearsed on forks, not deployed.
 - [The OVERLORD handoff: production contracts awaiting a signature](../deploy/OVERLORD_HANDOFF.md): what goes to live chains and in what order, who signs each step, and what cannot be undone. Starts with ENS.
 - [The deploy folder](../deploy/README.md): the handoff, its machine twin and the artifact that is placed.
+- [The ar.io SDK bundle for the overlord names page](../deploy/arns-bundle/README.md): how the one browser file that reads and writes ar.io names is built, and how the list of a name's records is written at deploy time.
 - [ENS contracts: the map](reference/ENS_CONTRACTS.md): every official ENS contract on Ethereum and Sepolia, checked on chain, with the files here that use it, and our own (generated).
 - [References](reference/REFERENCES.md): the primary sources, as a map of the local mirror.
 - [x402 URL map](reference/X402_MAP.md): the x402 documentation mapped to the mirror.
@@ -146,7 +147,10 @@ These came in with the pre-existing code. They describe the origin projects, and
 - [iNFT4 deploy runbook for 0G](../contracts/inft4/DEPLOY.md): the mainnet ceremony on 0G, as imported.
 - [DeployINFT4 script](../contracts/inft4/script/DeployINFT4.md): notes on the deploy script.
 - [DeployOps](../contracts/inft4/script/DeployOps.md): the staged deploy template.
-- [Preflight for chain 16661](../contracts/inft4/preflight/PREFLIGHT-16661.md): a preflight report from before the event.
+- [The OVERLORD handoff, document of record](../deploy/OVERLORD_HANDOFF.md): what bankon.eth signs onto live chains: names, the bridge, the iNFT suite (section 3) and the BANKON PYTHAI token (section 4).
+- [After the signature](../contracts/inft4/AFTER_SIGNATURE.md): explorer verification, the receipt, the live proof and the site wiring for the iNFT suite.
+- Pre-flight reports, 2026-12-10: [Base](../contracts/inft4/preflight/PREFLIGHT-8453.md), [Ethereum](../contracts/inft4/preflight/PREFLIGHT-1.md), [0G Aristotle](../contracts/inft4/preflight/PREFLIGHT-16661.md), [Hedera](../contracts/inft4/preflight/PREFLIGHT-295.md).
+- [BANKON PYTHAI review](../contracts/bankon-pythai/AUDIT.md): the token's findings and tests.
 - [BROBOT example](../contracts/inft4/examples/brobot/README.md): the first mint candidate.
 
 ## 10. Appendix

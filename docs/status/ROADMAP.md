@@ -29,10 +29,11 @@ Everything above runs on test networks, where nothing costs real money. Moving t
 **What is ready, and not deployed:**
 - **The production bridge** on the `main` branch: no imported code, owner powers that can each be given up, no LayerZero delegate, settings behind a delay. 100 tests pass. See [CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md).
 - **NameMint**, a public mint for `yourname.bankon.eth` paid in one transaction, rehearsed on a copy of Ethereum mainnet. See [NAME_MINT.md](../../ens/NAME_MINT.md).
-- **The iNFT4 suite**, which deploys through Create3d to the same addresses on each chain.
+- **The iNFT4 suite, v4.4.0, armed 2026-12-09**: nine contracts at the same addresses on Base, Ethereum, 0G Aristotle and Hedera, rehearsed on copies of all four as bankon.eth (96 checks) and signed from a deployer page that verifies its own list before anything can be armed. The Agency opens last, with launch caps. See [the OVERLORD handoff, section 3](../../deploy/OVERLORD_HANDOFF.md).
+- **The BANKON PYTHAI token, armed 2026-12-09**: fixed supply, Ethereum only, one signature. See [section 4](../../deploy/OVERLORD_HANDOFF.md).
 
 **What has to happen first:**
-1. An independent audit. Nothing here has had one.
+1. An independent audit. Nothing here has had one. For the iNFT suite and the token the handoff records the alternative the operator chose on 2026-12-09: a capped launch, with the missing audit accepted in writing by the OVERLORD's signature.
 2. The bridge's remaining limits: a cap per lane, a well per chain, pinned verifiers.
 3. Funding for the deploys and the first liquidity.
 4. Each mainnet transaction signed by its owner, one at a time. The agent's tools prepare a call and show it; they do not sign for bankon.eth.

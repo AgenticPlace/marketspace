@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {iNFT_7857} from "../../../src/iNFT_7857.sol";
 import {Agency} from "../../../src/Agency.sol";
 import {THOT_v1} from "../../../src/THOT_v1.sol";
+import {AgencyLaunch} from "../../AgencyLaunch.sol";
 
 /// Shared deployment for the angle-B unit tests: same shape as FinalPass.t.sol, with a real oracle key,
 /// a treasury, a non-zero clone fee and THOT wired to one pillar.
@@ -31,7 +32,7 @@ abstract contract B_Base is Test {
 
     function setUp() public virtual {
         nft = new iNFT_7857("mindX iNFT-7857", "MINFT", admin, address(0xD00D), 500, vm.addr(oraclePk), treasury, CLONE_FEE);
-        agency = new Agency(address(nft), admin, bankon);
+        agency = new Agency(address(nft), admin, bankon, AgencyLaunch.open());
         thot = new THOT_v1("THOT", "THOT", admin);
         vm.startPrank(admin);
         nft.grantRole(nft.MINTER_ROLE(), minter);

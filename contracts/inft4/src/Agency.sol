@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity 0.8.24;
 
 import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
@@ -43,15 +43,21 @@ import {IRoyaltyPolicy} from "./interfaces/IRoyaltyPolicy.sol";
 contract Agency is ERC721, AccessControl, ReentrancyGuard, Pausable, IERC721Receiver {
     bytes32 public constant AGENCY_ADMIN_ROLE = keccak256("AGENCY_ADMIN_ROLE");
 
-    /// Reference gas for one agent mint. MEASURED, not guessed: a seat in a real createAgency on anvil
-    /// costs 308,276 with a 48-character storageURI and no tokenURI, and more with longer URIs
-    /// (2026-11-03). Re-measure on the target chain before any mainnet run; a stale constant here
-    /// misprices every agency on the chain.
-    uint256 public constant SEAT_GAS_UNITS = 310_000;
+    /// Reference gas for one agent mint. MEASURED, not guessed, and PER CHAIN since v4.4.0 (audit B-4):
+    /// the same createAgency costs different gas on different chains (Hedera prices storage its own way),
+    /// so the figure is fixed at construction from a measurement on the chain this copy lives on. On anvil
+    /// a seat costs 308,276 with a 48-character storageURI and no tokenURI (2026-11-03) -> 310,000.
+    /// A wrong figure misprices every agency on that chain for as long as this contract lives.
+    uint256 public immutable SEAT_GAS_UNITS;
 
-    /// Reference gas for creating the agency parent itself. MEASURED: 222,412 on anvil, the fixed
-    /// part of a real createAgency, separated from its seats by fitting agencies of 1 to 50 (2026-11-03).
-    uint256 public constant CREATION_GAS_UNITS = 222_400;
+    /// Reference gas for creating the agency parent itself. On anvil 222,412, the fixed part of a real
+    /// createAgency, separated from its seats by fitting agencies of 1 to 50 (2026-11-03) -> 222,400.
+    uint256 public immutable CREATION_GAS_UNITS;
+
+    /// The lowest gas price the fee is ever computed at (audit N-6, v4.4.0). Below it, including the zero
+    /// of an eth_call that names no gas price, the quote is priced at this floor: a quote is never zero and
+    /// an agency is never free. Zero switches the floor off (rehearsals). Fixed at construction.
+    uint256 public immutable GAS_PRICE_FLOOR;
 
     /// Bounded because an unbounded loop is a gas trap, not a feature. The value comes from the
     /// gas report, and `quote()` lets a caller price any N before committing to one.
@@ -70,6 +76,15 @@ contract Agency is ERC721, AccessControl, ReentrancyGuard, Pausable, IERC721Rece
         bytes32 sealedKeyHash; // MUST be zero when sealed_ is false
         bytes identityData; // opaque; passed to the adapter, never parsed here
         bool soulbound; // true → bound on delivery: locks to the recipient when released (ERC-5192)
+    }
+
+    /// What a copy of this contract is told about its chain and its launch, once, at construction.
+    struct Launch {
+        uint256 seatGasUnits; // SEAT_GAS_UNITS, measured on this chain
+        uint256 creationGasUnits; // CREATION_GAS_UNITS, measured on this chain
+        uint256 gasPriceFloor; // GAS_PRICE_FLOOR, in wei per gas; 0 = no floor
+        uint256 agenciesPerDay; // the first daily cap; type(uint256).max = uncapped
+        uint256 seatCap; // the first cap on one agency's size, 1..MAX_AGENCY_SIZE
     }
 
     struct AgencyParams {
@@ -94,6 +109,13 @@ contract Agency is ERC721, AccessControl, ReentrancyGuard, Pausable, IERC721Rece
     address public defaultRoyaltyPolicy;
     uint256 private _nextAgencyId;
 
+    /// LAUNCH CAPS (v4.4.0). A new, unaudited suite should not be able to mint without bound on its first
+    /// day. Both caps start where the constructor puts them and can only be RAISED, by AGENCY_ADMIN_ROLE:
+    /// they are a ramp, not a brake. The brake is `pause()`.
+    uint256 public agenciesPerDay; // agencies that may be created in one UTC day
+    uint256 public seatCap; // agents in one agency, never above MAX_AGENCY_SIZE
+    mapping(uint256 => uint256) public agenciesOnDay; // UTC day number (timestamp / 1 days) -> created
+
     mapping(uint256 => AgencyRecord) private _agencies;
     mapping(uint256 => uint256) public agencyOfAgent; // child tokenId → agencyId
 
@@ -111,6 +133,7 @@ contract Agency is ERC721, AccessControl, ReentrancyGuard, Pausable, IERC721Rece
     event AgentAttached(uint256 indexed agencyId, uint256 indexed agentTokenId, bytes32 idRef);
     event FeeRecipientUpdated(address indexed oldRecipient, address indexed newRecipient);
     event RoyaltyPolicyUpdated(address indexed oldPolicy, address indexed newPolicy);
+    event LaunchCapsRaised(uint256 agenciesPerDay, uint256 seatCap);
 
     error EmptyAgency();
     error AgencyTooLarge(uint256 requested, uint256 max);
@@ -125,13 +148,25 @@ contract Agency is ERC721, AccessControl, ReentrancyGuard, Pausable, IERC721Rece
     error AgencyHoldsRoyaltyAgents(uint256 agencyId, uint256 remaining);
     error LabelTooLong(uint256 length, uint256 max);
     error ParentListed(uint256 agencyId);
+    error DailyCapReached(uint256 day, uint256 cap);
+    error BadLaunch();
+    error CapsOnlyRise();
 
-    constructor(address inft_, address admin, address feeRecipient_)
+    constructor(address inft_, address admin, address feeRecipient_, Launch memory launch)
         ERC721("mindX Agency", "AGENCY")
     {
         if (inft_ == address(0) || admin == address(0) || feeRecipient_ == address(0)) {
             revert ZeroAddress();
         }
+        if (
+            launch.seatGasUnits == 0 || launch.creationGasUnits == 0 || launch.seatCap == 0
+                || launch.seatCap > MAX_AGENCY_SIZE
+        ) revert BadLaunch();
+        SEAT_GAS_UNITS = launch.seatGasUnits;
+        CREATION_GAS_UNITS = launch.creationGasUnits;
+        GAS_PRICE_FLOOR = launch.gasPriceFloor;
+        agenciesPerDay = launch.agenciesPerDay;
+        seatCap = launch.seatCap;
         inft = iNFT_7857(payable(inft_));  // payable cast: the iNFT takes ETH for clone fees
         feeRecipient = feeRecipient_;
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
@@ -149,7 +184,7 @@ contract Agency is ERC721, AccessControl, ReentrancyGuard, Pausable, IERC721Rece
         view
         returns (uint256 creationFee, uint256 seatFees, uint256 identityCost, uint256 total)
     {
-        uint256 gasPrice = tx.gasprice;
+        uint256 gasPrice = tx.gasprice < GAS_PRICE_FLOOR ? GAS_PRICE_FLOOR : tx.gasprice;
         creationFee = Fee.goldenFee(CREATION_GAS_UNITS * gasPrice);
         seatFees = Fee.agencyFeePerSeatSum(SEAT_GAS_UNITS * gasPrice, seats);
         identityCost = identityAdapter == address(0)
@@ -205,7 +240,13 @@ contract Agency is ERC721, AccessControl, ReentrancyGuard, Pausable, IERC721Rece
     {
         uint256 n = agents.length;
         if (n == 0) revert EmptyAgency();
-        if (n > MAX_AGENCY_SIZE) revert AgencyTooLarge(n, MAX_AGENCY_SIZE);
+        if (n > seatCap) revert AgencyTooLarge(n, seatCap);
+        {
+            uint256 day = block.timestamp / 1 days;
+            uint256 made = agenciesOnDay[day];
+            if (made >= agenciesPerDay) revert DailyCapReached(day, agenciesPerDay);
+            agenciesOnDay[day] = made + 1;
+        }
         if (bytes(p.label).length > MAX_LABEL_LENGTH) revert LabelTooLong(bytes(p.label).length, MAX_LABEL_LENGTH);
         address owner_ = p.owner == address(0) ? msg.sender : p.owner;
 
@@ -392,6 +433,16 @@ contract Agency is ERC721, AccessControl, ReentrancyGuard, Pausable, IERC721Rece
     function setDefaultRoyaltyPolicy(address policy) external onlyRole(AGENCY_ADMIN_ROLE) {
         emit RoyaltyPolicyUpdated(defaultRoyaltyPolicy, policy);
         defaultRoyaltyPolicy = policy;
+    }
+
+    /// @notice Raise the launch caps. Neither may go down, and `seatCap` never passes MAX_AGENCY_SIZE.
+    ///         `type(uint256).max` for the daily cap removes it.
+    function raiseLaunchCaps(uint256 newAgenciesPerDay, uint256 newSeatCap) external onlyRole(AGENCY_ADMIN_ROLE) {
+        if (newAgenciesPerDay < agenciesPerDay || newSeatCap < seatCap) revert CapsOnlyRise();
+        if (newSeatCap > MAX_AGENCY_SIZE) revert AgencyTooLarge(newSeatCap, MAX_AGENCY_SIZE);
+        agenciesPerDay = newAgenciesPerDay;
+        seatCap = newSeatCap;
+        emit LaunchCapsRaised(newAgenciesPerDay, newSeatCap);
     }
 
     function pause() external onlyRole(AGENCY_ADMIN_ROLE) {

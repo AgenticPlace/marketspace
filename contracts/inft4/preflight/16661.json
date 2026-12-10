@@ -1,278 +1,75 @@
 {
-  "suite": "iNFT4",
-  "version": "v4.3.0",
-  "chain": {
-    "id": "16661",
-    "rpc": "https://evmrpc.0g.ai",
-    "head": 51653858,
-    "iNFT_7857": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88",
-    "THOT_v1": "0x88877Da0d977536504375DC79c9b36b3465ab888",
-    "Agency": "0x77AE89c2042777Ad87917922Fb820d79f0619777",
-    "balance": "117.628661574224766627",
-    "nonce": 0,
-    "gasPrice": "4000000007"
+ "chainId": 16661,
+ "name": "0G Aristotle",
+ "at": "2026-12-10 02:16 UTC",
+ "verdict": "GO",
+ "facts": {
+  "factoryPresent": false,
+  "balanceWei": 117628661574224766627,
+  "gasPriceWei": 4000000007,
+  "nonce": 0,
+  "signerCode": "0x",
+  "steps": 16,
+  "rehearsed": "2026-12-09",
+  "deployedAlready": 0,
+  "gasToSign": 21730662,
+  "needWei": 104307177782537560
+ },
+ "checks": [
+  {
+   "level": "ok",
+   "check": "the RPC answers as chain 16661",
+   "detail": "it said 16661"
   },
-  "generated": "2026-11-28T09:06:54.504Z",
-  "verdict": "NO-GO",
-  "blockers": 2,
-  "warnings": 3,
-  "checks": [
-    {
-      "area": "build",
-      "name": "iNFT_7857",
-      "status": "ok",
-      "detail": "gathered artifact == fresh build",
-      "fix": "node scripts/gather-inft4.mjs"
-    },
-    {
-      "area": "build",
-      "name": "iNFT_7857 size",
-      "status": "ok",
-      "detail": "runtime 24076 B / 24576 (EIP-170) · initcode 27568 B / 49152 (EIP-3860)",
-      "fix": null
-    },
-    {
-      "area": "abi",
-      "name": "iNFT_7857",
-      "status": "ok",
-      "detail": "abis.json → deploy/artifacts/inft4/iNFT_7857.json",
-      "fix": "node scripts/build-abis.mjs (iNFT4 is pinned canonical)"
-    },
-    {
-      "area": "abi",
-      "name": "iNFT_7857 selectors",
-      "status": "ok",
-      "detail": "88 selectors match the build",
-      "fix": "node scripts/build-selectors.mjs"
-    },
-    {
-      "area": "contract",
-      "name": "iNFT_7857",
-      "status": "ok",
-      "detail": "2 source file(s) hash to the build metadata · 0.8.24+commit.e11b9ed9 · runs 200 · cancun",
-      "fix": "cd deploy/iNFT4 && forge build && node scripts/gather-inft4.mjs"
-    },
-    {
-      "area": "md",
-      "name": "iNFT_7857",
-      "status": "ok",
-      "detail": "deploy/iNFT4/src/iNFT_7857.md names 43/66 functions",
-      "fix": null
-    },
-    {
-      "area": "build",
-      "name": "THOT_v1",
-      "status": "ok",
-      "detail": "gathered artifact == fresh build",
-      "fix": "node scripts/gather-inft4.mjs"
-    },
-    {
-      "area": "build",
-      "name": "THOT_v1 size",
-      "status": "ok",
-      "detail": "runtime 5255 B / 24576 (EIP-170) · initcode 6385 B / 49152 (EIP-3860)",
-      "fix": null
-    },
-    {
-      "area": "abi",
-      "name": "THOT_v1",
-      "status": "ok",
-      "detail": "abis.json → deploy/artifacts/inft4/THOT_v1.json",
-      "fix": "node scripts/build-abis.mjs (iNFT4 is pinned canonical)"
-    },
-    {
-      "area": "abi",
-      "name": "THOT_v1 selectors",
-      "status": "ok",
-      "detail": "24 selectors match the build",
-      "fix": "node scripts/build-selectors.mjs"
-    },
-    {
-      "area": "contract",
-      "name": "THOT_v1",
-      "status": "ok",
-      "detail": "1 source file(s) hash to the build metadata · 0.8.24+commit.e11b9ed9 · runs 200 · cancun",
-      "fix": "cd deploy/iNFT4 && forge build && node scripts/gather-inft4.mjs"
-    },
-    {
-      "area": "md",
-      "name": "THOT_v1",
-      "status": "ok",
-      "detail": "deploy/iNFT4/src/THOT_v1.md names 5/5 functions",
-      "fix": null
-    },
-    {
-      "area": "build",
-      "name": "Agency",
-      "status": "ok",
-      "detail": "gathered artifact == fresh build",
-      "fix": "node scripts/gather-inft4.mjs"
-    },
-    {
-      "area": "build",
-      "name": "Agency size",
-      "status": "ok",
-      "detail": "runtime 15059 B / 24576 (EIP-170) · initcode 16564 B / 49152 (EIP-3860)",
-      "fix": null
-    },
-    {
-      "area": "abi",
-      "name": "Agency",
-      "status": "ok",
-      "detail": "abis.json → deploy/artifacts/inft4/Agency.json",
-      "fix": "node scripts/build-abis.mjs (iNFT4 is pinned canonical)"
-    },
-    {
-      "area": "abi",
-      "name": "Agency selectors",
-      "status": "ok",
-      "detail": "44 selectors match the build",
-      "fix": "node scripts/build-selectors.mjs"
-    },
-    {
-      "area": "contract",
-      "name": "Agency",
-      "status": "ok",
-      "detail": "6 source file(s) hash to the build metadata · 0.8.24+commit.e11b9ed9 · runs 200 · cancun",
-      "fix": "cd deploy/iNFT4 && forge build && node scripts/gather-inft4.mjs"
-    },
-    {
-      "area": "md",
-      "name": "Agency",
-      "status": "ok",
-      "detail": "deploy/iNFT4/src/Agency.md names 20/23 functions",
-      "fix": null
-    },
-    {
-      "area": "chain",
-      "name": "chain id",
-      "status": "ok",
-      "detail": "RPC reports 16661",
-      "fix": null
-    },
-    {
-      "area": "chain",
-      "name": "create3d factory",
-      "status": "block",
-      "detail": "0xa5A2581d564248801cc5e06DbB764c99c170320A absent — a one-way bootstrap, signed separately",
-      "fix": "node scripts/deploy-create3d.mjs bootstrap --only=16661   # dry-run; add --live with PRIVATE_KEY"
-    },
-    {
-      "area": "chain",
-      "name": "iNFT_7857 address",
-      "status": "ok",
-      "detail": "deltaverse.inft7857.pisfuu8j → 0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88 (== recorded salt)",
-      "fix": null
-    },
-    {
-      "area": "chain",
-      "name": "iNFT_7857 free",
-      "status": "ok",
-      "detail": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88 empty",
-      "fix": null
-    },
-    {
-      "area": "chain",
-      "name": "THOT_v1 address",
-      "status": "ok",
-      "detail": "deltaverse.thot.pisd1vol → 0x88877Da0d977536504375DC79c9b36b3465ab888 (== recorded salt)",
-      "fix": null
-    },
-    {
-      "area": "chain",
-      "name": "THOT_v1 free",
-      "status": "ok",
-      "detail": "0x88877Da0d977536504375DC79c9b36b3465ab888 empty",
-      "fix": null
-    },
-    {
-      "area": "chain",
-      "name": "Agency address",
-      "status": "ok",
-      "detail": "deltaverse.agency.inft4.nm63 → 0x77AE89c2042777Ad87917922Fb820d79f0619777 (== recorded salt)",
-      "fix": null
-    },
-    {
-      "area": "chain",
-      "name": "Agency free",
-      "status": "ok",
-      "detail": "0x77AE89c2042777Ad87917922Fb820d79f0619777 empty",
-      "fix": null
-    },
-    {
-      "area": "chain",
-      "name": "bankon.eth funds",
-      "status": "ok",
-      "detail": "117.628661574224766627 native · nonce 0 · rough cost 0.05045496008829618 at 4.000000007 gwei (initcode×220 + 1.5M config/roles)",
-      "fix": null
-    },
-    {
-      "area": "ceremony",
-      "name": "ORACLE",
-      "status": "block",
-      "detail": "not given — the live run refuses an unset oracle",
-      "fix": "npm run iaas -- agent list   # the kairos-oracle address, then --oracle 0x…"
-    },
-    {
-      "area": "ceremony",
-      "name": "custody",
-      "status": "ok",
-      "detail": "OVERLORD-direct: OVERLORD = deployer = bankon.eth 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169; FEE_RECIPIENT = bankon.eth; EXPECTED_CHAIN_ID = 16661",
-      "fix": null
-    },
-    {
-      "area": "ceremony",
-      "name": "independent audit",
-      "status": "warn",
-      "detail": "not independently audited (README status) — AUDIT.md does not claim to be one",
-      "fix": null
-    },
-    {
-      "area": "ceremony",
-      "name": "THOT registry",
-      "status": "warn",
-      "detail": "THOTCommitmentRegistry deployed nowhere — attachThotRoot unavailable at launch (COMMITMENT_REGISTRY unset)",
-      "fix": null
-    },
-    {
-      "area": "tests",
-      "name": "suites",
-      "status": "warn",
-      "detail": "not run in this report",
-      "fix": "node scripts/preflight-inft4.mjs --tests"
-    }
-  ],
-  "doors": [
-    {
-      "n": 1,
-      "door": "contentRoot is spent forever",
-      "where": "iNFT_7857.sol _rootEverUsed",
-      "permanent": "one root, one token — **including burned tokens**. Burning does not free the root. A mistaken mint permanently consumes that content root on that contract."
-    },
-    {
-      "n": 2,
-      "door": "THOT root attaches once",
-      "where": "attachThotRoot",
-      "permanent": "*\"can never be re-attached to a different root.\"* A wrong root attached to a token is that token's root for as long as the token exists."
-    },
-    {
-      "n": 3,
-      "door": "Open is one-way",
-      "where": "mintOpenAgent",
-      "permanent": "there is no `sealOpenAgent` and no `cloneOpenAgent`, by design. An open intelligence cannot later be made sealed."
-    },
-    {
-      "n": 4,
-      "door": "The create3d salt fixes the address",
-      "where": "inft7857-salt.json",
-      "permanent": "address = f(factory, deployer, salt). The salt choice is permanent for that deployer, and the factory bootstrap on a new chain is itself irreversible."
-    },
-    {
-      "n": 5,
-      "door": "The renounce is final",
-      "where": "DeployOps stage 6",
-      "permanent": "the deployer cannot take a role back. That is the point — and it means an incomplete configuration at stage 5 can only be repaired by the OVERLORD afterwards, never by the deployer."
-    }
-  ],
-  "command": "EXPECTED_CHAIN_ID=16661 OVERLORD=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 FEE_RECIPIENT=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 ORACLE=<kairos-oracle> forge script script/DeployINFT4.s.sol --rpc-url https://evmrpc.0g.ai"
+  {
+   "level": "ok",
+   "check": "Nick's CREATE2 proxy is on the chain",
+   "detail": "0x4e59b44847b379578588920cA78FbF26c0B4956C"
+  },
+  {
+   "level": "WARN",
+   "check": "the Create3d factory is not on this chain",
+   "detail": "step 1 of the list places it; anyone may sign that step"
+  },
+  {
+   "level": "ok",
+   "check": "bankon.eth is a plain account on this chain",
+   "detail": "nonce 0"
+  },
+  {
+   "level": "ok",
+   "check": "the oracle is a plain account, separate from bankon.eth",
+   "detail": "0x8eFfa9e36E32BFD9360326B43988Bf54cC5f22dF"
+  },
+  {
+   "level": "ok",
+   "check": "every contract has its salt label",
+   "detail": "nine labels"
+  },
+  {
+   "level": "ok",
+   "check": "source proof: the 9 deployments in the list are what this tree builds now",
+   "detail": "solc 0.8.24, cancun, via IR, 200 runs"
+  },
+  {
+   "level": "ok",
+   "check": "the suite's addresses",
+   "detail": "all free"
+  },
+  {
+   "level": "WARN",
+   "check": "the Agency's launch values",
+   "detail": "seat 310,000 and creation 222,400 gas units; floor 1,000,000,000 per gas in the chain's own unit (wei); 25 agencies a day; 10 agents each. Marked provisional until the OVERLORD confirms them"
+  },
+  {
+   "level": "ok",
+   "check": "bankon.eth can pay for the list at the gas price now",
+   "detail": "holds 117.628662 0G; the list is 21,730,662 gas, about 0.104307 0G with a fifth added, at 4.0000 gwei"
+  },
+  {
+   "level": "ok",
+   "check": "the explorer's standard input is prepared for every contract",
+   "detail": "contracts/inft4/standard-input/, for 0g-chainscan"
+  }
+ ]
 }

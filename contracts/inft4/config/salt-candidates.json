@@ -1,0 +1,107 @@
+{
+ "$what": "Salt label candidates found 2026-12-09 by script/grind-salts.mjs for deployer bankon.eth through Create3d. \"picked\" marks the PROVISIONAL choice written into config/mainnet.json; the choice is the operator's. To change one: edit config/mainnet.json salts, then run script/rehearse-suite.sh and deploy/publish_inft.py again. A confirmed choice is recorded in ~/DeltaVerse/deploy/<name>-salt.json, as the first three were. Check any label against the live factory: cast call 0xa5A2581d564248801cc5e06DbB764c99c170320A \"addressOf(address,bytes32)(address)\" 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 $(cast keccak <label>) --rpc-url https://mainnet.base.org",
+ "candidates": {
+  "ERC6551Registry": [
+   {
+    "label": "deltaverse.erc6551registry.203g",
+    "address": "0x655147068ab83b996183f597c2d68816c6a93e92",
+    "picked": true
+   },
+   {
+    "label": "deltaverse.erc6551registry.3hzf",
+    "address": "0x65519e000a7809f4b2e0a650bfeba4a9027c4aa6",
+    "picked": false
+   },
+   {
+    "label": "deltaverse.erc6551registry.3yq4",
+    "address": "0x65510b6f0a15b13c2f2e68b4794794abe13d4089",
+    "picked": false
+   }
+  ],
+  "iNFTAccount": [
+   {
+    "label": "deltaverse.inftaccount.g9y",
+    "address": "0xa65511eb1e10d994fee7e4cd4eca34236709a707",
+    "picked": true
+   },
+   {
+    "label": "deltaverse.inftaccount.ca1w",
+    "address": "0xa65512c6befca6231c6937a60add6f56caa5240d",
+    "picked": false
+   },
+   {
+    "label": "deltaverse.inftaccount.mjej",
+    "address": "0xa6551ace7bbbff76eb745d0ad8f2347f5b5e6541",
+    "picked": false
+   }
+  ],
+  "iNFTEvolution": [
+   {
+    "label": "deltaverse.inftevolution.uam7",
+    "address": "0xe78576489096be936e870db3e0f05275a8c48046",
+    "picked": false
+   },
+   {
+    "label": "deltaverse.inftevolution.1k3p6",
+    "address": "0xe78570302f3fa74993c58625001c13bf2f5e874b",
+    "picked": false
+   },
+   {
+    "label": "deltaverse.inftevolution.2e0fc",
+    "address": "0xe7857743b0998523e0d327bfe9a4d08f9a0db7d6",
+    "picked": true
+   }
+  ],
+  "dNFTEvolution": [
+   {
+    "label": "deltaverse.dnftevolution.xfeu",
+    "address": "0xd7857c2f393fe0cd100879e115c52f9997b30eac",
+    "picked": true
+   },
+   {
+    "label": "deltaverse.dnftevolution.2hcns",
+    "address": "0xd7857e5aaf961694a286846b1ac9943c07b645c3",
+    "picked": false
+   },
+   {
+    "label": "deltaverse.dnftevolution.2pez8",
+    "address": "0xd78575a3e26392655aff3335c579435d7cd936af",
+    "picked": false
+   }
+  ],
+  "iNFTAttributes": [
+   {
+    "label": "deltaverse.inftattributes.zqhv",
+    "address": "0xa78572b180ebd53b0e3a7fc69c031827c3050e43",
+    "picked": true
+   },
+   {
+    "label": "deltaverse.inftattributes.2f1r1",
+    "address": "0xa7857be2975bf97e702a366b4ee24999f8819837",
+    "picked": false
+   },
+   {
+    "label": "deltaverse.inftattributes.2pjjv",
+    "address": "0xa7857e87fe296ca0329f083e7d42cf1fce0fbd0c",
+    "picked": false
+   }
+  ],
+  "THOTCommitmentRegistry": [
+   {
+    "label": "deltaverse.thotcommitment.y54",
+    "address": "0xc4096c2ac8f37128c40aa21050a5716a53acebb2",
+    "picked": false
+   },
+   {
+    "label": "deltaverse.thotcommitment.o699",
+    "address": "0xc40965ee669ab3151e55d9dcd83f4c562ba7e7ec",
+    "picked": false
+   },
+   {
+    "label": "deltaverse.thotcommitment.u1rk",
+    "address": "0xc4096060960c3f44ad41ae2eaf04c9ded50d062f",
+    "picked": true
+   }
+  ]
+ }
+}

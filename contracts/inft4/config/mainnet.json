@@ -1,0 +1,128 @@
+{
+ "$what": "What the iNFT4 suite is told when it is placed on a live chain. Read by script/rehearse-suite.sh, preflight/preflight.py and deploy/publish_inft.py. Every value marked provisional is the OVERLORD's to confirm or replace before signing; after a change, run script/rehearse-suite.sh and deploy/publish_inft.py again.",
+ "updated": "2026-12-09",
+ "overlord": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+ "factory": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+ "factoryCodeHash": "0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7",
+ "oracle": "0x8eFfa9e36E32BFD9360326B43988Bf54cC5f22dF",
+ "oracleNote": "kairos-oracle, issued 2026-11-30 in the Identity to Agent vault (~/.deltaverse/identity-aas). A separate key from bankon.eth, as the deploy script requires.",
+ "token": {
+  "name": "mindX iNFT-7857",
+  "symbol": "MINFT",
+  "royaltyBps": 500,
+  "cloneFeeWei": 0
+ },
+ "thot": {
+  "name": "THOT",
+  "symbol": "THOT"
+ },
+ "order": [
+  8453,
+  1,
+  16661,
+  295
+ ],
+ "salts": {
+  "iNFT_7857": "deltaverse.inft7857.pisfuu8j",
+  "THOT_v1": "deltaverse.thot.pisd1vol",
+  "Agency": "deltaverse.agency.inft4.nm63",
+  "ERC6551Registry": "deltaverse.erc6551registry.203g",
+  "iNFTAccount": "deltaverse.inftaccount.g9y",
+  "iNFTEvolution": "deltaverse.inftevolution.2e0fc",
+  "dNFTEvolution": "deltaverse.dnftevolution.xfeu",
+  "iNFTAttributes": "deltaverse.inftattributes.zqhv",
+  "THOTCommitmentRegistry": "deltaverse.thotcommitment.u1rk"
+ },
+ "saltsNote": "The first three were chosen by the operator (2026-08-28, 2026-08-28, 2026-10-03) and are recorded in ~/DeltaVerse/deploy/*-salt.json. The other six are PROVISIONAL picks of 2026-12-09 from the salt grinder's candidates.",
+ "launch": {
+  "_note": "PROVISIONAL. seatGasUnits and creationGasUnits are measured by the rehearsal (deployments/mainnet-rehearsal/measured.json) and rounded up. gasPriceFloorWei is the lowest gas price the fee is priced at: a pricing decision. agenciesPerDay and seatCap are the first launch caps; they can only be raised. gasPriceFloorWei is in the unit the chain's own EVM counts tx.gasprice in: wei on Ethereum, Base and 0G; tinybar on Hedera.",
+  "1": {
+   "seatGasUnits": 310000,
+   "creationGasUnits": 222400,
+   "gasPriceFloorWei": "50000000",
+   "agenciesPerDay": 25,
+   "seatCap": 10
+  },
+  "8453": {
+   "seatGasUnits": 310000,
+   "creationGasUnits": 222400,
+   "gasPriceFloorWei": "5000000",
+   "agenciesPerDay": 25,
+   "seatCap": 10
+  },
+  "16661": {
+   "seatGasUnits": 310000,
+   "creationGasUnits": 222400,
+   "gasPriceFloorWei": "1000000000",
+   "agenciesPerDay": 25,
+   "seatCap": 10
+  },
+  "295": {
+   "seatGasUnits": 310000,
+   "creationGasUnits": 222400,
+   "gasPriceFloorWei": "100",
+   "agenciesPerDay": 25,
+   "seatCap": 10,
+   "_unit": "tinybar per gas, NOT wei: inside Hedera's EVM tx.gasprice and msg.value are counted in tinybar (8 decimals). 100 tinybar per gas; the network's price read 2026-12-10 was 174. A wei-sized figure here would price an agency out of reach for good, since the floor is fixed at deployment."
+  }
+ },
+ "chains": {
+  "1": {
+   "name": "Ethereum",
+   "rpc": "https://ethereum-rpc.publicnode.com",
+   "explorer": "https://etherscan.io",
+   "coin": "ETH",
+   "evmDecimals": 18,
+   "verify": "etherscan"
+  },
+  "8453": {
+   "name": "Base",
+   "rpc": "https://mainnet.base.org",
+   "explorer": "https://basescan.org",
+   "coin": "ETH",
+   "evmDecimals": 18,
+   "verify": "etherscan"
+  },
+  "16661": {
+   "name": "0G Aristotle",
+   "rpc": "https://evmrpc.0g.ai",
+   "explorer": "https://chainscan.0g.ai",
+   "coin": "0G",
+   "evmDecimals": 18,
+   "verify": "0g-chainscan"
+  },
+  "295": {
+   "name": "Hedera",
+   "rpc": "https://mainnet.hashio.io/api",
+   "explorer": "https://hashscan.io/mainnet",
+   "coin": "HBAR",
+   "evmDecimals": 8,
+   "verify": "sourcify"
+  }
+ },
+ "canonicalRoots": [
+  {
+   "label": "savante",
+   "contentRoot": "0x1115bf789c0cdb1d91c8338f4ac51c968a37c7b90f8bbcc54ecccc08f58e2f55",
+   "storageURI": "ipfs://bafkreibm2kpdoevzaoifp6n7mcyhf5n2h7bquhg7lvnhrkrmmi7ipy4o4m",
+   "thotRoot": "0x8e7228ff7db4f89be297d7525cab758f814eaeb8b438ce714cde3dad667e28f2",
+   "source": "thot/07-instances/canon/savante.thot.json"
+  },
+  {
+   "label": "jaimla",
+   "contentRoot": "0x99f83aa73cd09d9946ebd56e75cd1336ca67728d31dcdb30e253211ac29e32c8",
+   "storageURI": "ipfs://bafkreiavs37h7zjgpohtrlalmfaiiorfpoekvwakaglgxaogtpvvmjlpi4",
+   "thotRoot": "0xbd615dd6d1a3ae5eb830a7204c8ffe0de7ccbdee62fdea4a5b6ee9a875283635",
+   "source": "thot/07-instances/canon/jaimla.thot.json"
+  },
+  {
+   "label": "luvai",
+   "contentRoot": "0xb48ea09bf110478032f3ddd1dab2596d576ac18bc95a5cf2b0acaaaa895c2302",
+   "storageURI": "ipfs://bafkreid2kqxzbyg73kqjspplkap5sdx7z3mthgwbkwh3zbnjy3hrlxjtya",
+   "thotRoot": "0x8f7718b81554ce168b07bfd9a0bed7c312606f9f95dc17219a11732784499cf0",
+   "source": "thot/07-instances/canon/luvai.thot.json"
+  }
+ ],
+ "canonicalNote": "PROVISIONAL list: the three canon manifests. Each is minted to bankon.eth as an OPEN, transferable iNFT while the Agency cannot mint (audit N-3). These content roots are already public in the manifests' repositories, which is why they are minted before the Agency is opened. dimensions 4096, parallelUnits 1. The manifests' rung is 'referenced': nothing is uploaded, so the ipfs:// address is where the bytes will be, not proof that they are there.",
+ "canonicalDimensions": 4096
+}

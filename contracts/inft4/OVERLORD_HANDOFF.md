@@ -133,6 +133,23 @@ This section is new work for ETHGlobal Agentic Markets. The rest of this file is
 
 The full operator list is in `operator_todo.md` at the repo root.
 
+## Mainnet, four chains: armed 2026-12-09 (v4.4.0)
+
+The document of record for what bankon.eth signs is now
+[`deploy/OVERLORD_HANDOFF.md`, section 3](../../deploy/OVERLORD_HANDOFF.md): Base 8453, Ethereum 1, 0G Aristotle 16661
+and Hedera 295, nine contracts at the same nine addresses, OVERLORD-direct. This page stays the reasoning behind the
+ceremony. What is new against the sections above and below:
+
+- The run places nine contracts, not three: the five agent companions and the THOT commitment registry are in it, and
+  each is read back.
+- The Agency is deployed **without** `MINTER_ROLE` (`DEFER_AGENCY_MINTER=1`). The canonical tokens are minted first;
+  granting the role is the last signature, and its own step on the page.
+- The Agency takes its gas figures, fee floor and launch caps at deployment (`config/mainnet.json`, per chain).
+- The signing surface is the gated deployer page (`deploy/docroot/overlord/src/inft.html`): load, verify, arm, launch.
+  `preflight/preflight.py` gives GO or NO-GO per chain; `script/rehearse-suite.sh` is the rehearsal;
+  [`AFTER_SIGNATURE.md`](AFTER_SIGNATURE.md) is what follows a signature.
+- Nothing is deployed. The Hedera testnet suite below is the earlier Agency (v4.3).
+
 ## What moves, and in what order
 
 | contract | roles handed over |
