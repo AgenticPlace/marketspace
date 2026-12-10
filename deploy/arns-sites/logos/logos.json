@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-09T07:10:23.895Z",
+  "gateway": "turbo-gateway.com",
+  "logos": {
+    "deltaverse": {
+      "id": "KlvyqZA2L0LuAyMbjh0wGHt1GCBHbb7ZAvBUGB8bsEM",
+      "bytes": 64152,
+      "winc": "0"
+    },
+    "bankon": {
+      "id": "5ou4QPyYiHMZSLzIbqGI-rq419TYBWJ7ZK3ueDGVfOs",
+      "bytes": 41827,
+      "winc": "0"
+    },
+    "overlord": {
+      "id": "xdCpgArLTIQE2GUJJnln-m77KGMRYBx0Sqqs84AkPlM",
+      "bytes": 26202,
+      "winc": "0"
+    },
+    "dreamodus": {
+      "id": "SwzZav4sOBTgQu4nVqFB5dD4EfCxhkuQb5ZxBhPiRBM",
+      "bytes": 3794,
+      "winc": "0"
+    }
+  }
+}

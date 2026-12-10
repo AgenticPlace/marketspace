@@ -1,0 +1,10 @@
+{
+  "$what": "The ar.io name the overlord names page mints undernames of. The name token's id, owner and slot limit are read live from the ar.io registry on Solana; nothing here is trusted for them. rpc and ws are the Solana endpoints the page reads and sends through; they must accept calls from a browser, which the official public endpoint does not. Listing every record needs a scan these endpoints refuse, so the page falls back to arns-records.json (written by deploy/arns-bundle/records.mjs); each typed name is still read live.",
+  "name": "overlord",
+  "chain": "solana:mainnet",
+  "rpc": "https://solana-rpc.publicnode.com",
+  "ws": "wss://solana-rpc.publicnode.com",
+  "gateway": "ar.io",
+  "console": "https://console.ar.io/domains/overlord",
+  "ttlSeconds": 900
+}
