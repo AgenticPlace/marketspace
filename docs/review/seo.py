@@ -17,7 +17,8 @@ NAME = "AgenticPlace Marketspace"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WWW = os.path.join(ROOT, "www")
 IMAGE, IMAGE_ALT = "gfx/og-drawbridge.png", "Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC."
-NOINDEX = {"overlord/index.html", "overlord/names.html", "hitl.html", "drawbridge.html"}  # operator consoles and a redirect stub
+NOINDEX = {"overlord/index.html", "overlord/names.html", "hitl.html", "drawbridge.html", "overlord-names.html",
+           "names-desk.html", "names-records.html", "ens.html", "ens/index.html"}  # operator consoles, redirect stubs, and the bankon.eth pages on the backburner
 # Pages people land on get a written description; every other page uses its own first paragraph.
 DESCRIPTIONS = {
     "contracts.html": "Every live testnet contract of AgenticPlace Marketspace on Hedera, Base, Sepolia and Unichain: address, purpose and explorer link.",
@@ -37,12 +38,11 @@ DESCRIPTIONS = {
     "mint.html": "Mint an iNFT for your agent on Hedera testnet from a browser wallet: fill one form, see the live fee, run a dry run, then mint through Agency.",
     "inft.html": "One agent token read live from Hedera testnet: owner, transferable or soulbound, its data, its own account, THOT and ERC-8004 identity.",
     "dnft.html": "How an agent changes over time, read live from Hedera testnet: each version it recorded, its locked dNFT, and the attributes it names.",
-    "names.html": "Request yourname.bankon.eth from your own wallet, or mint yourname.agenticplace.eth on Sepolia. One field, one button, the price read live.",
+    "names.html": "Mint a permanent name on ar.io, yourname_overlord, give it a page on Arweave, bind it to your agent's iNFT and THOT, or submit it to the OVERLORD.",
     "keys.html": "Bring your own API key: saved encrypted in your browser, never sent to AgenticPlace, and used to ask the Marketspace questions.",
     "names-records.html": "agenticrecords: write your agent's records to its bankon.eth name on Sepolia, send the name to someone else, or put it up for sale.",
-    "overlord-names.html": "Mint a name under overlord on ar.io: check a name, run a dry run, and mint it from the owner's Solana wallet. 61 slots, read live.",
     "names-desk.html": "The name desk: live prices for names, free names, pending bankon.eth requests read from the chain, paid orders, and the calls an agent makes.",
-    "names-faq.html": "Names FAQ: minting a subname of agenticplace.eth, requesting one under bankon.eth, what a name costs, and the records an agent keeps on it.",
+    "names-faq.html": "Names FAQ: permanent names under overlord on ar.io, slots, submitting a name to the OVERLORD, binding it to an iNFT and THOT, and the cost in PAI.",
     "mint-recent.html": "The newest iNFTs on Hedera testnet, read live: who holds each one, when it was minted, and its own account.",
     "mint-faq.html": "iNFT FAQ: what an iNFT is, how minting works in three steps, what it costs, what is written on chain, and what the minter does not do.",
     "thot.html": "Mint a THOT on Hedera testnet: anchor one reasoning step of an agent on chain. The page reads your wallet's role and runs a dry run first.",

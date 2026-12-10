@@ -63,9 +63,11 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [IRoyaltyPolicy](../contracts/inft4/src/interfaces/IRoyaltyPolicy.md): the royalty interface.
 - [ITHOTCommitmentRegistry](../contracts/inft4/src/interfaces/ITHOTCommitmentRegistry.md): the commitment registry interface.
 - [THOT and the knowledge economy](../contracts/inft4/THOT_ECONOMY.md): the design behind THOT, and its gaps.
+- [Names on ar.io: slots and submissions](reference/OVERLORD_SLOTS.md): the slots under overlord, how a participant submits a name to the OVERLORD, binding a name to an iNFT and its THOT, prices in PAI, and the transaction record.
 - [The OVERLORD handoff](../contracts/inft4/OVERLORD_HANDOFF.md): the roles bankon.eth holds and how they were handed over, with the Hedera testnet section.
 - [ENS](../ens/README.md): what the agent's ENS name carries.
 - [ENS plan](../ens/PLAN.md): the records and the flow on ENSv2 Sepolia.
+- [The bankon.eth minter, stored](../ens/site/README.md): on the backburner since 2026-12-09; the page and scripts as served, and how to bring them back.
 - [The name desk](../ens/NAME_DESK.md): subnames of agenticplace.eth sold over x402, with prices, routes, the page and the agent's path.
 - [ENS records files](../ens/agents/README.md): one file per name, and what each field means.
 - [bankon.eth on Sepolia](../ens/agents/bankon-sepolia/README.md): the testnet copy on ENSv2 with three subnames, and how subname holders and the parent are protected.

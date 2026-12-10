@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build_overlord_names.py: the overlord names page as a folder that stands alone (not what overlord.ar.io shows: see build_overlord.py).
 
-Takes the form and its notes from www/overlord-names.html and the look of the OVERLORD entrance
+Takes the form and its notes from www/names.html (the Names page, which is the overlord minter) and the look of the OVERLORD entrance
 (deploy/docroot/overlord/index.html: the grid, the glow, the wordmark), and writes deploy/arns-sites/overlord/ with
 every file at the top level (the ar.io console's folder picker is given plain file names).
 
@@ -61,7 +61,7 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
 
-    src = (WWW / "overlord-names.html").read_text()
+    src = (WWW / "names.html").read_text()
     slots = json.loads((WWW / "arns-records.json").read_text())["undernameLimit"]   # the page's prose names the count
     title = "OVERLORD names: permanent names under overlord on ar.io"
     about = (f"Mint a name under overlord on ar.io: check a name, run a dry run, and mint it from the owner's Solana "
@@ -69,11 +69,12 @@ def main():
     a, b = src.index('<main class="wrap">'), src.index("</body>")
     body = src[a:b]
     body = re.sub(r"The name holds \d+ of them\.", f"The name holds {slots} of them.", body)
-    body = swap(body, '<h1>Mint an <span class="on-name">overlord</span> name',
-                '<h2 style="margin:0">Mint an <span class="on-name">overlord</span> name')
+    body = swap(body, '<h1>Mint <span class="on-a">an</span> <span class="on-name">overlord</span> name',
+                '<h2 style="margin:0">Mint <span class="on-a">an</span> <span class="on-name">overlord</span> name')
     body = swap(body, 'aria-label="About overlord names">?</button></h1>', 'aria-label="About overlord names">?</button></h2>')
-    body = swap(body, '<a href="names.html">bankon.eth names</a> <a href="names-faq.html">How names work</a> ',
-                f'<a href="{HOME}">AgenticPlace</a> <a href="{SITE}">Marketspace</a> ')
+    body = swap(body, '<a href="docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions</a> <a href="names-faq.html">How names work</a> ',
+                f'<a href="{HOME}">AgenticPlace</a> <a href="{SITE}">Marketspace</a> <a href="{SITE}docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions</a> ')
+    body = re.sub(r'href="((?:docs/|names-faq\.html)[^"]*)"', lambda m: f'href="{SITE}{m.group(1)}"', body)   # the site's pages, by full address
     if "bankon" in body.lower():
         raise SystemExit("the page still mentions bankon")
     html = f"""<!DOCTYPE html>
@@ -119,15 +120,17 @@ def main():
     local = set(re.findall(r'(?:src|href)="([^":#]+?)(?:\?[^"]*)?"', html))
     (OUT / "index.html").write_text(html)
 
-    js = (WWW / "overlord-names.js").read_text()
+    js = (WWW / "names.js").read_text()
     js = swap(js, "'./vendor/ario-sdk.js", "'./ario-sdk.js")
-    (OUT / "overlord-names.js").write_text(js)
+    (OUT / "names.js").write_text(js)
 
     if "bankon" in js.lower():
         raise SystemExit("the script still mentions bankon")
     copies = {
         "ap.css": "ap.css", "ap-tool.css": "ap-tool.css", "vendor/ario-sdk.js": "ario-sdk.js",
-        "arns-mint.json": "arns-mint.json", "arns-records.json": "arns-records.json",
+        "arns-mint.json": "arns-mint.json", "arns-records.json": "arns-records.json", "chains.json": "chains.json",
+        "overlord-publish.js": "overlord-publish.js", "overlord-x402.js": "overlord-x402.js", "overlord-landing.js": "overlord-landing.js",
+        "pai-oracle.js": "pai-oracle.js", "names-ledger.js": "names-ledger.js", "names-submit.js": "names-submit.js", "names-bind.js": "names-bind.js",
         "gfx/fav/favicon.ico": "favicon.ico", "gfx/fav/favicon-32.png": "favicon-32.png",
         "gfx/fav/favicon-96.png": "favicon-96.png", "gfx/fav/apple-touch-icon.png": "apple-touch-icon.png",
     }

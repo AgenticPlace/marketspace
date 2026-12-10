@@ -6,7 +6,7 @@
 src/ holds the pages as they are written and tested: the names deployer (deploy.html, deploy.js, name-registry.json from
 deploy/publish.py) the bridge deployer (bridge.html, bridge.js, bridge.json from deploy/publish_bridge.py) and the iNFT suite deployer
 (inft.html, inft.js, inft.json from deploy/publish_inft.py).
-The names minter and publisher (/overlord/?tool=mint) is built from www/: overlord-names.html, overlord-names.js,
+The names minter and publisher (/overlord/?tool=mint) is built from www/: names.html, names.js,
 overlord-publish.js, arns-mint.json and arns-records.json become mint.html, mint.js, mint-publish.js, mint.json and
 mint-records.json. It is built here and kept out of the live site until payments are handled.
 None of it is uploaded as it is. Each file becomes private/<name>.php: one PHP line that answers any direct request
@@ -39,15 +39,15 @@ def page(name: str = "deploy.html") -> str:
 
 
 def mint_page() -> str:
-    """The names minter (www/overlord-names.html): its main, notes and styles, without head, shell or script tag."""
-    h = (ROOT / "www/overlord-names.html").read_text(encoding="utf-8")
-    m = re.search(r'(?s)<main class="wrap">.*?(?=<script type="module" src="overlord-names\.js)', h)
+    """The names minter (www/names.html): its main, notes and styles, without head, shell or script tag."""
+    h = (ROOT / "www/names.html").read_text(encoding="utf-8")
+    m = re.search(r'(?s)<main class="wrap">.*?(?=<script type="module" src="names\.js)', h)
     if not m:
-        raise SystemExit("www/overlord-names.html: main not found")
-    f = re.sub(r'href="(names\.html|names-faq\.html)"', r'href="/marketspace/\1"', m.group(0))
+        raise SystemExit("www/names.html: main not found")
+    f = re.sub(r'href="(names\.html|names-faq\.html|docs/[^"]+)"', r'href="/marketspace/\1"', m.group(0))
     tool = re.search(r'href="(ap-tool\.css\?v=[0-9a-f]+)"', h)   # the form's own stylesheet, which the entrance does not load
     if not tool:
-        raise SystemExit("www/overlord-names.html: ap-tool.css not found")
+        raise SystemExit("www/names.html: ap-tool.css not found")
     f = f'<link rel="stylesheet" href="/marketspace/{tool.group(1)}">\n' + f
     return f.replace('<main class="wrap">', '<main class="wrap">\n<p><a class="cta alt" href="/overlord/">Names deployer</a> '
                      '<a class="cta alt" href="/overlord/?tool=bridge">Bridge deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a></p>', 1)
@@ -55,10 +55,10 @@ def mint_page() -> str:
 
 def mint_js() -> str:
     """The minter's script, with the one static import made a full address: the entrance loads it from a blob."""
-    js = (ROOT / "www/overlord-names.js").read_text(encoding="utf-8")
+    js = (ROOT / "www/names.js").read_text(encoding="utf-8")
     out, n = re.subn(r"from '\./vendor/(ario-sdk\.js\?v=[0-9a-f]+)'", r"from 'https://agenticplace.pythai.net/marketspace/vendor/\1'", js)
     if n != 1:
-        raise SystemExit("www/overlord-names.js: the SDK import was not found")
+        raise SystemExit("www/names.js: the SDK import was not found")
     return out
 
 
@@ -88,6 +88,10 @@ def main() -> int:
             "mint-publish.js": (ROOT / "www/overlord-publish.js").read_text(encoding="utf-8"),
             "mint-x402.js": (ROOT / "www/overlord-x402.js").read_text(encoding="utf-8"),
             "mint-landing.js": (ROOT / "www/overlord-landing.js").read_text(encoding="utf-8"),
+            "mint-oracle.js": (ROOT / "www/pai-oracle.js").read_text(encoding="utf-8"),
+            "mint-ledger.js": (ROOT / "www/names-ledger.js").read_text(encoding="utf-8"),
+            "mint-submit.js": (ROOT / "www/names-submit.js").read_text(encoding="utf-8"),
+            "mint-bind.js": (ROOT / "www/names-bind.js").read_text(encoding="utf-8"),
             "mint.json": (ROOT / "www/arns-mint.json").read_text(encoding="utf-8"),
             "mint-records.json": (ROOT / "www/arns-records.json").read_text(encoding="utf-8"),
             "handoff.md": (ROOT / "deploy/OVERLORD_HANDOFF.md").read_text(encoding="utf-8"),
