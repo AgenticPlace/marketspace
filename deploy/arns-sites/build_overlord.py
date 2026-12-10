@@ -10,6 +10,10 @@ five gates, each a link:
     AgenticPlace  https://agenticplace.pythai.net/
     mindX         https://mindx.pythai.net/
     DeltaVerse    https://deltaverse.pythai.net/
+    Names         https://agenticplace.pythai.net/marketspace/names.html
+
+and under them one strip for the film: the hackathon entry at ETHGlobal, with the first OVERLORD video
+(https://ethglobal.com/showcase/agenticplace-gpcf5).
 
 Nothing is loaded from another site and there is no script: the page is links. The mint form for names under overlord
 is not here; it stays on the Marketspace (www/overlord-names.html; build_overlord_names.py makes a standalone copy).
@@ -32,7 +36,10 @@ GATES = [
     ("AgenticPlace", "https://agenticplace.pythai.net/", "The marketspace for agents.", "agenticplace.pythai.net"),
     ("mindX", "https://mindx.pythai.net/", "The autonomous multi-agent system.", "mindx.pythai.net"),
     ("DeltaVerse", "https://deltaverse.pythai.net/", "The participant experience.", "deltaverse.pythai.net"),
+    ("Names", "https://agenticplace.pythai.net/marketspace/names.html", "A permanent name under overlord, yourname_overlord. Not the owner? Submit it.", "yourname_overlord.ar.io"),
 ]
+FILM = ("https://ethglobal.com/showcase/agenticplace-gpcf5", "The first OVERLORD video",
+        "The hackathon entry at ETHGlobal Agentic Markets 2026. Complete; thank you, ETHGlobal.", "ethglobal.com/showcase/agenticplace-gpcf5")
 
 CSS = """
 :root{--bg:#0E1117;--panel:#1b1f23;--ink:#ffffff;--mute:#9aa3ad;--line:#30363d;--acc:#00cc00;--acc-ink:#031a06;
@@ -64,7 +71,14 @@ h1{font:800 clamp(2.6rem,10vw,5.6rem)/1 var(--sans);letter-spacing:.14em;margin:
 .gate.first{grid-column:1/-1;text-align:center;border-color:var(--acc);padding:1.6rem 1.3rem 1.4rem}
 .gate.first b{font-size:1.5rem;letter-spacing:.26em;margin-left:.26em}
 footer{color:var(--mute);font-size:.82rem;text-align:center;padding:1rem 1.25rem 1.4rem;border-top:1px solid var(--line)}
-@media (prefers-reduced-motion:reduce){.gate{transition:none}.gate:hover,.gate:focus-visible{transform:none}}
+.film{display:block;margin:1rem 0 0;text-decoration:none;color:inherit;padding:1rem 1.3rem;border:1px dashed var(--acc);border-radius:14px;
+ background:color-mix(in srgb,var(--acc) 7%,transparent);text-align:center;transition:transform .15s,box-shadow .15s}
+.film:hover,.film:focus-visible{transform:translateY(-2px);outline:none;box-shadow:0 0 0 1px var(--acc),0 0 2rem -.6rem var(--acc)}
+.film b{display:block;font:800 1rem/1.2 var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.film b::before{content:"\25B6\00a0\00a0";color:var(--acc)}
+.film span{display:block;margin:.4rem 0 .5rem;color:var(--mute);font-size:.9rem}
+.film i{font:normal .74rem/1.3 var(--mono);color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.film{transition:none}.film:hover{transform:none}.gate{transition:none}.gate:hover,.gate:focus-visible{transform:none}}
 """
 
 
@@ -74,7 +88,8 @@ def main():
     OUT.mkdir(parents=True)
     shutil.copyfile(WWW / "gfx" / "fav" / "favicon-96.png", OUT / "favicon.png")
     title = "OVERLORD: the gates"
-    about = "The gates of the OVERLORD: the entrance, BANKON, AgenticPlace, mindX and DeltaVerse."
+    about = "The gates of the OVERLORD: the entrance, BANKON, AgenticPlace, mindX, DeltaVerse and Names, and the first OVERLORD video."
+    film = f'  <a class="film" href="{FILM[0]}" rel="noopener"><b>{FILM[1]}</b><span>{FILM[2]}</span><i>{FILM[3]}</i></a>'
     gates = "\n".join(
         f'    <a class="gate{" first" if n == 0 else ""}" href="{href}"><b>{name}</b><span>{line}</span><i>{shown}</i></a>'
         for n, (name, href, line, shown) in enumerate(GATES))
@@ -103,6 +118,7 @@ def main():
   <nav class="gates" aria-label="Gates">
 {gates}
   </nav>
+{film}
 </div></main>
 <footer>overlord, a permanent name on ar.io. You hold your own private key: no gate here asks for it.</footer>
 </body>

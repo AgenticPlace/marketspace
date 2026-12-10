@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-10: the hackathon is complete; names move to ar.io; the bankon.eth minter goes on the backburner
+
+- **The ETHGlobal Agentic Markets 2026 hackathon is complete.** Submitted 2026-12-06 to Hedera, ENS and Uniswap; the showcase, with the first OVERLORD video: <https://ethglobal.com/showcase/agenticplace-gpcf5>. The roadmap now states the goal: there are no technological limits left, and completing AgenticPlace continues as the goal, with its subgoals ([ROADMAP](docs/status/ROADMAP.md#the-goal-completing-agenticplace)). Thank you to ETHGlobal for their continued inspiration, and to the Ethereum Foundation for its pioneering spirit.
+- **bankon.eth names on the backburner, the code stored.** The Names page, its scripts and the OVERLORD's hand minter are kept in [`ens/site/`](ens/site/README.md) and at tag `names-minter-v1`; the mainnet owner's minting page and the ENS work in progress are committed. The name desk's bankon.eth offer is switched off in `agent/market.json` (takes effect when the desk is redeployed). The old pages stay reachable, noindexed, with a note.
+- **The Names page is the overlord.ar.io minter** (`www/names.html`, `names.js`; `overlord-names.html` redirects to it). New with it:
+  - **Slots** shown in large type (available of 111), what a slot is, and the price of one more in ARIO and PAI. Participant guide: [OVERLORD_SLOTS.md](docs/reference/OVERLORD_SLOTS.md).
+  - **Submit to the OVERLORD**: a wallet that cannot mint puts a request on Arweave, signed by its Solana key and free (`names-submit.js`); the owner's page lists the requests from GraphQL, marks which are signed, and fills one into the form.
+  - **Bind the name to an agent**: a binding record on Arweave and the iNFT's `arns` and `binding` attributes through iNFTAttributes, written by the holder after a dry run, optionally the token URI (`names-bind.js`; THOT_ECONOMY §8). Chains from `chains.json`: Hedera testnet now, livenet when the suite is deployed.
+  - **PAI.oracle** (`www/pai-oracle.js`): any amount in PAI at 1 PAI = 1 USDC (asset/USD ÷ USDC/USD from DeFiLlama, else CoinGecko), a zero-dependency module.
+  - **Your transactions** (`names-ledger.js`): every mint, change, removal, controller change, publish, purchase, submission and binding, with chain, transaction, amount and its PAI value, kept in the browser and exported as CSV or JSON.
+- The site search, the command bar and the deep links send names to `names.html?label=`, checked against the ar.io records; the NAMES menu is Mint, Slots and FAQ; the Names FAQ, the FAQ's Names section and `llms.txt` describe ar.io names.
+- **OVERLORD:** overlord.ar.io, the OVERLORD entrance and the Names page link the hackathon entry and the first OVERLORD video.
+- Nothing was uploaded and no record was pointed: each is the operator's OK.
+
 ## 2026-12-09: the iNFT suite and the BANKON PYTHAI token are armed for mainnet (prepared, not deployed, not audited from outside)
 
 - **Document of record:** [`deploy/OVERLORD_HANDOFF.md`](deploy/OVERLORD_HANDOFF.md) sections 3 and 4, with `deploy/handoff.json` as its machine twin (requests `inft` and `pythai`). Nothing was sent to a live chain; every live step is bankon.eth's own signature.

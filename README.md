@@ -16,7 +16,7 @@
 [![Live site](https://img.shields.io/badge/live-agenticplace.pythai.net%2Fmarketspace-0A7A12?style=flat-square)](https://agenticplace.pythai.net/marketspace/)
 [![Licence: BANKON, by component](https://img.shields.io/badge/licence-BANKON%20by%20component-555555?style=flat-square)](LICENSE)
 
-ETHGlobal **Agentic Markets 2026** · **Ship a Feature** (Continuity) · **Hedera · ENS · Uniswap**
+ETHGlobal **Agentic Markets 2026** · **complete** · **Ship a Feature** (Continuity) · **Hedera · ENS · Uniswap** · [the showcase, with the first OVERLORD video](https://ethglobal.com/showcase/agenticplace-gpcf5)
 
 [**Live site**](https://agenticplace.pythai.net/marketspace/) · [**Drawbridge technical reference**](https://agenticplace.pythai.net/marketspace/drawbridge/technical.html) · [**FAQ**](https://agenticplace.pythai.net/marketspace/faq.html) · [**Documentation**](docs/index.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Roadmap](docs/status/ROADMAP.md) · [Proof of testnet](docs/status/TESTNET_PROOF.md) · [Submission package](docs/project/SUBMISSION.md) · [Before and after](PREEXISTING.md) · [AI attribution](AI_ATTRIBUTION.md)
 
@@ -387,6 +387,9 @@ Milestones of the new work on Hedera testnet, 2026-12-03 to 2026-12-05:
 | Uniswap v4 hook | [`uniswap/hook/`](uniswap/hook/) passes **66 tests** in three files against uniswap-hooks `b5f1057`, and its deploy, pool and swap scripts pass a dry run against the official PoolManager on Sepolia, Base Sepolia and Unichain Sepolia ([`docs/project/TRACK_UNISWAP.md`](docs/project/TRACK_UNISWAP.md)). Not deployed yet (the iNFT and THOT it reads are live on Hedera testnet; the hook's chain is still to be chosen) |
 | Live page | [`markets/`](markets/): static, reads ENS, the Hedera mirror node and the bridge on each chain (crossings OPEN or CLOSED); the bridge entries in its config still to be switched from predicted to deployed |
 Day-by-day plan: [docs/project/plan.md](docs/project/plan.md). Live TODO to submission: [docs/status/ROADMAP.md](docs/status/ROADMAP.md). Operator steps: [operator_todo.md](operator_todo.md). Every doc: [docs/index.md](docs/index.md).
+
+## Thank you
+Thank you to [ETHGlobal](https://ethglobal.com) for their continued inspiration, and to the Ethereum Foundation for its pioneering spirit. The hackathon is complete; completing AgenticPlace continues as the goal ([roadmap](docs/status/ROADMAP.md#the-goal-completing-agenticplace)).
 
 ## Trademarks
 Hedera, ENS and Uniswap are trademarks of their respective owners. This is an independent hackathon entry; it is not affiliated with or endorsed by them. Sponsor marks are used only as described in [BRANDING.md](docs/project/BRANDING.md).

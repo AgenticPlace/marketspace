@@ -1,6 +1,21 @@
 # Roadmap: where we got to, and where this goes
 
-Updated 2026-12-07 00:40 UTC. The hackathon deadline passed on 2026-12-06 at 17:00 UTC. The project was submitted to **Hedera, ENS and Uniswap**, and work has continued on the live site since.
+Updated 2026-12-10. **The ETHGlobal Agentic Markets 2026 hackathon is complete.** The project was submitted on 2026-12-06 to **Hedera, ENS and Uniswap** ([the showcase, with the first OVERLORD video](https://ethglobal.com/showcase/agenticplace-gpcf5)), and judging is ETHGlobal's. The hackathon sections below are kept as the record and marked closed.
+
+## The goal: completing AgenticPlace
+
+There are now no technological limits. Every part AgenticPlace needs has been built and run: an agent with its own keys and account, its identity and its token, its memory, its name, its market, its payment rails and a bridge between chains. **Completing AgenticPlace continues as the goal.**
+
+What remains is steps, not limits: deploying to live chains, each transaction signed by its owner; an independent audit, or a capped launch where the OVERLORD has accepted that in writing; funding; and the first customers who are not us. The goal includes these subgoals:
+
+1. **iNFT4 and THOT on livenet.** Nine contracts at one set of addresses on Base, Ethereum, 0G and Hedera, armed 2026-12-09 and waiting on bankon.eth's signature. See [the handoff to live chains](#the-handoff-to-live-chains).
+2. **Names on ar.io, bound to iNFT and THOT** (this iteration, 2026-12-10). The Names page mints permanent names under `overlord`, shows the slots, takes submissions to the OVERLORD on Arweave, binds a name to an iNFT and its THOT, prices everything in PAI and records every transaction. See [slots and submissions](../reference/OVERLORD_SLOTS.md).
+3. **The production Drawbridge** between Base and Hedera: per-lane caps, a well per chain, pinned verifiers, then deploy.
+4. **First outside revenue.** The agent hosted with its key, selling to buyers who are not us.
+5. **The BANKON PYTHAI token**, fixed supply on Ethereum, one signature.
+6. **Access by holdings**: the OVERLORD protocol and login333, a page that shows what a wallet's holdings earn it.
+7. **PAI on every chain**: one `xxxPAI` per chain, each a new lane on the Drawbridge at the same addresses.
+8. **bankon.eth subnames: on the backburner since 2026-12-09, the code stored** ([`ens/site/`](../../ens/site/README.md), tag `names-minter-v1`). The name desk takes no new bankon.eth requests; paid requests in escrow can still be accepted or refunded.
 
 This page is for three readers: the operator, the judges, and anyone who arrives from the site. The short version comes first. The full record, every task with the proof that closed it, follows from "Status at a glance" down.
 
@@ -71,6 +86,9 @@ Track: Ship a Feature (Continuity). Partners: **Hedera, ENS, Uniswap**. Chains: 
 ---
 
 ## Submitted, with two placeholders
+
+> **Closed with the hackathon, 2026-12-10.** Kept as the record. The two placeholders were not replaced before editing locked.
+
 Release v1.0.0, 2026-12-06: see the [changelog](../../CHANGELOG.md). Last update before the deadline, 08:00 UTC: the name desk is hosted, the name escrow is live on Base Sepolia, and the site lists every live testnet contract on one [Contracts page](https://agenticplace.pythai.net/marketspace/contracts.html).
 
 Updated 2026-12-06 05:20 UTC. The project is entered for Hedera, ENS and Uniswap. What the three tracks ask for is built and live on public testnets, with the exceptions listed under "Not met". Two things in the submission itself are not what the form asks for:
@@ -415,6 +433,9 @@ Open:
 - [ ] FEEDBACK.md gains a Bloxchain section; 🔒 the [Builder Feedback Form](https://forms.gle/DKkTisEkeEeh7nay7) (**OP**)
 
 ## Phase 4: Dec 6 morning, mainnet bonus and submission
+
+> **Closed with the hackathon, 2026-12-10.** The mainnet items carry on under [the goal](#the-goal-completing-agenticplace); the open submission items were not done and are closed as they stand.
+
 ### 4.1 Mainnet (bonus only; each tx asked for separately)
 - [ ] 🔒 Hedera mainnet: agent account, HCS topic, a Create3d deploy of the suite (C→OP)
 - [ ] 🔒 bankon.eth subnames and subname minting as a service (operator decision 2026-12-03): the facts read live and the 7 operator steps are in [ens/PLAN.md §6a](../../ens/PLAN.md). The holder wallet is `0x5416…2A99`. The name is Emancipated but not Locked, and registration ends ~2027-01-20. Pre-existing `BankonSubnameRegistrar` and `BankonDomainHosting` do the minting (OP signs; C prepares and rehearses on a mainnet fork)
@@ -457,6 +478,9 @@ Testnet estimates, from fees read on chain (2026-12-03, at 4.88¢/HBAR). Test HB
 - Regenerate the review pages after editing this file: `python3 docs/review/build.py`
 
 ## Cut list (in this order, if time runs short)
+
+> **Closed with the hackathon, 2026-12-10.** Nothing more is cut; the goal is completion.
+
 1. Hedera mainnet and bankon.eth mainnet → testnet only, said plainly
 2. The 0G branch → message-only demo; then no 0G deploy at all (the bridge still shows Base → Hedera)
 3. MCP endpoint → the A2A card and plain HTTP x402 only
@@ -481,3 +505,7 @@ Testnet estimates, from fees read on chain (2026-12-03, at 4.88¢/HBAR). Test HB
 | The wrong LayerZero eid for 0G (40419 vs 40428) | The deploy script reads `eid()` on chain; hostile scenario H13 |
 | Hedera fee units (tinybar vs weibar) | Wire values in weibars, the EVM sees tinybars; written into the configs and the script |
 | Memory (5.8 GB) | One forge compile at a time, per-file sparse runs |
+
+## Thank you
+
+Thank you to [ETHGlobal](https://ethglobal.com) for their continued inspiration, and to the Ethereum Foundation for its pioneering spirit. Agentic Markets 2026 gave this project a deadline, a room full of builders and a reason to ship. The entry, with the first OVERLORD video: <https://ethglobal.com/showcase/agenticplace-gpcf5>.

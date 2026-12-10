@@ -527,7 +527,7 @@ def build_roadmap(site: Site, s: dict) -> None:
     title = plain(toc[0][1]) if toc else "Roadmap"
     head = f"""<header class="top"><div class="wrap">
   <h1>{html.escape(title)}</h1>
-  <p class="sub">Where we got to, where this goes, and every item with its proof. Generated from <a href="{REPO}blob/main/{ROADMAP}" rel="noopener" target="_blank"><code>{ROADMAP}</code></a>; part of <a href="docs/index.html">the documentation</a>. <span id="countdown" class="pill">deadline Sun Dec 6, 17:00 UTC</span></p>
+  <p class="sub">Where we got to, where this goes, and every item with its proof. Generated from <a href="{REPO}blob/main/{ROADMAP}" rel="noopener" target="_blank"><code>{ROADMAP}</code></a>; part of <a href="docs/index.html">the documentation</a>. <a class="pill" href="https://ethglobal.com/showcase/agenticplace-gpcf5" rel="noopener" target="_blank">ETHGlobal hackathon complete</a></p>
   {stats_html(s)}
   <div class="tools" role="toolbar" aria-label="Filter roadmap items">
     <button data-f="all" aria-pressed="true">All</button>
@@ -538,7 +538,7 @@ def build_roadmap(site: Site, s: dict) -> None:
 </div></header>
 """
     main = f'<div class="wrap layout"><nav class="toc" aria-label="Sections">{section_nav(toc, (2, 3))}</nav><main class="doc">\n{strip_h1(body)}\n</main></div>'
-    (WWW / out).write_text(page(out, "roadmap", "Roadmap · AgenticPlace", main, head, f"\n<script>{COUNTDOWN_JS}{FILTER_JS}</script>", ROADMAP))
+    (WWW / out).write_text(page(out, "roadmap", "Roadmap · AgenticPlace", main, head, f"\n<script>{FILTER_JS}</script>", ROADMAP))
 
 
 def build_technical(site: Site) -> None:
