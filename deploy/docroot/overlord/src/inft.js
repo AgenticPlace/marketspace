@@ -5,9 +5,9 @@
  * Four acts, in order: LOAD (read the chain and mark what is done), VERIFY (the list is checked against itself and
  * the chain; nothing can be armed before it passes), ARM (first press), LAUNCH (second press: dry run, then wallet).
  * The deployments must be signed by bankon.eth: any other signer gets other addresses.
- * Library: viem 2.58.8 on esm.sh, as the bridge deployer. For a fork test set
+ * Library: viem 2.58.8 from ./viem.js, a local bundle (vendor-viem.sh): no other site is loaded. For a fork test set
  * localStorage.overlordDeploy = {"rpc":{"8453":"http://127.0.0.1:8590"}}. */
-import { createPublicClient, http, formatUnits, getAddress, keccak256, concat, slice, size, pad, toHex } from 'https://esm.sh/viem@2.58.8';
+import { createPublicClient, http, formatUnits, getAddress, keccak256, concat, slice, size, pad, toHex } from './viem.js';
 
 const OVER = (() => { try { return JSON.parse(localStorage.getItem('overlordDeploy') || '{}'); } catch (e) { return {}; } })();
 const $ = (id) => document.getElementById(id);

@@ -5,8 +5,8 @@
  *   anvil --fork-url https://mainnet.base.org --chain-id 8453 --auto-impersonate --port 8596 &
  *   node deploy/test_inft_page.mjs 8453 http://127.0.0.1:8596
  *
- * The page's own script runs unchanged, except that its viem import is taken from agent/node_modules (the same
- * version, 2.58.8) and the browser is a small stand-in: elements that hold text, a wallet that hands every
+ * The page's own script runs unchanged, with the same local viem bundle it loads in the browser (src/viem.js);
+ * the browser is a small stand-in: elements that hold text, a wallet that hands every
  * eth_sendTransaction to the copy's node (which signs for any address). It checks four things:
  *   1. a wallet that is not bankon.eth is refused the deployments;
  *   2. nothing can be armed before VERIFY passes;
@@ -56,9 +56,9 @@ async function page({ account, list, list_name = 'suite' }) {
   globalThis.fetch = async (url, init) => (url === 'inft.json' ? new Response(JSON.stringify(list)) : realFetch(url, init));
   const dir = mkdtempSync(join(tmpdir(), 'inft-page-'));
   const src = readFileSync(join(HERE, 'docroot/overlord/src/inft.js'), 'utf8');
-  const viem = pathToFileURL(join(HERE, '../agent/node_modules/viem/_esm/index.js')).href;
-  if (!src.includes("'https://esm.sh/viem@2.58.8'")) throw new Error('the page no longer imports viem 2.58.8 from esm.sh: update this test');
-  const file = join(dir, 'inft.mjs'); writeFileSync(file, src.replace("'https://esm.sh/viem@2.58.8'", JSON.stringify(viem)));
+  const viem = pathToFileURL(join(HERE, 'docroot/overlord/src/viem.js')).href; // the same bundle the page loads
+  if (!src.includes("from './viem.js'")) throw new Error('the page no longer imports ./viem.js: update this test');
+  const file = join(dir, 'inft.mjs'); writeFileSync(file, src.replace("'./viem.js'", JSON.stringify(viem)));
   await import(pathToFileURL(file).href + '?t=' + Date.now() + Math.random());
   for (let i = 0; i < 200 && !/^read /.test($('nd-chain-state').textContent); i++) await new Promise((r) => setTimeout(r, 100));
   const press = (id) => $(id).handlers.click();

@@ -22,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STOP = "<?php http_response_code(404); __halt_compiler(); ?>\n"
+VIEM = "viem-2.58.8.js"  # src/viem.js, a public library file: uploaded as it is, beside the entrance
 
 
 def page(name: str = "deploy.html") -> str:
@@ -61,6 +62,15 @@ def mint_js() -> str:
     return out
 
 
+def inft_js() -> str:
+    """The iNFT deployer's script, with its one import made a full address: the entrance loads it from a blob."""
+    js = (HERE / "src/inft.js").read_text(encoding="utf-8")
+    out, n = re.subn(r"from '\./viem\.js'", f"from 'https://agenticplace.pythai.net/overlord/{VIEM}'", js)
+    if n != 1:
+        raise SystemExit("src/inft.js: the viem import was not found")
+    return out
+
+
 def main() -> int:
     out = HERE / "private"
     out.mkdir(exist_ok=True)
@@ -70,7 +80,7 @@ def main() -> int:
             "bridge.js": (HERE / "src/bridge.js").read_text(encoding="utf-8"),
             "bridge.json": (HERE / "src/bridge.json").read_text(encoding="utf-8"),
             "inft.html": page("inft.html"),
-            "inft.js": (HERE / "src/inft.js").read_text(encoding="utf-8"),
+            "inft.js": inft_js(),
             "inft.json": (HERE / "src/inft.json").read_text(encoding="utf-8"),
             "name-registry.json": (HERE / "src/name-registry.json").read_text(encoding="utf-8"),
             "mint.html": mint_page(),
@@ -82,7 +92,8 @@ def main() -> int:
             "mint-records.json": (ROOT / "www/arns-records.json").read_text(encoding="utf-8"),
             "handoff.md": (ROOT / "deploy/OVERLORD_HANDOFF.md").read_text(encoding="utf-8"),
             "handoff.json": (ROOT / "deploy/handoff.json").read_text(encoding="utf-8")}
-    pairs = [(HERE / "index.html", "overlord/index.html"), (HERE / "gate.php", "overlord/gate.php")]
+    pairs = [(HERE / "index.html", "overlord/index.html"), (HERE / "gate.php", "overlord/gate.php"),
+             (HERE / "src/viem.js", f"overlord/{VIEM}")]
     for name, text in made.items():
         (out / (name + ".php")).write_text(STOP + text, encoding="utf-8")
         pairs.append((out / (name + ".php"), f"overlord/private/{name}.php"))

@@ -405,8 +405,10 @@ Gas prices read 2026-12-10 02:16 UTC.
 
 - The whole deployment ran three ways on each of the four chains: the forge script as bankon.eth; the page's own
   list replayed on a fresh fork with each step's check read from the chain (`contracts/inft4/script/rehearse-suite.sh`,
-  96 checks, all passing); and the page's own script driven with a stand-in wallet on Ethereum and on 0G
-  (`deploy/test_inft_page.mjs`: 15 and 16 signatures from the page).
+  96 checks, all passing); and the page's own script driven with a stand-in wallet on Base, Ethereum and 0G
+  (`deploy/test_inft_page.mjs`: 15, 15 and 16 signatures from the page).
+- The page loads nothing from another site: its one library, viem 2.58.8, is a local bundle of the ten functions it
+  uses (`deploy/docroot/overlord/src/viem.js`, rebuilt by `vendor-viem.sh`), and the test runs against that same file.
 - From the page: nothing can be armed before Verify passes; a list with one byte of code changed fails Verify; a call
   with bytes added after the deployment fails Verify; a wallet that is not bankon.eth is refused, by the page itself
   and not only by a greyed button.
