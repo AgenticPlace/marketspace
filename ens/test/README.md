@@ -7,6 +7,7 @@
 | [`vectors.json`](vectors.json) | 6 known-answer vectors for the encodings | |
 | [`rehearse-fork.sh`](rehearse-fork.sh) | spawn, prune and the minting service on a fork of Sepolia. 34 checks | `anvil`, a Sepolia RPC to fork |
 | [`rehearse-mainnet-fork.sh`](rehearse-mainnet-fork.sh) | `bankon.eth` moved to ENSv2 and `agent-8004.bankon.eth` created, on a fork of mainnet. 26 checks | `anvil`, a mainnet RPC to fork |
+| [`rehearse-bankon-names-mainnet.sh`](rehearse-bankon-names-mainnet.sh) | Paid `yourname.bankon.eth` the ENSv2 way, on a fork of mainnet: `bankon.eth` migrates, gets a UserRegistry from UserRegistryFactory, `AgentNames` is put in front, a buyer mints by paying. 65 checks | `anvil`, `forge`, a mainnet RPC to fork |
 | [`rehearse-name-desk.sh`](rehearse-name-desk.sh) | the NameDesk contract for `bankon.eth` subnames on a fork of mainnet: deploy, approve, register, every refusal, both ways to stop it. 37 checks | `anvil`, `forge`, a mainnet RPC to fork |
 | [`rehearse-name-escrow.sh`](rehearse-name-escrow.sh) | the NameEscrow contract on a local chain: prices, pending, accept, reject with refund, refund after 7 days, who may decide, paying on another's behalf. 66 checks | `anvil`, `forge`; no RPC |
 | [`rehearse-bankon-sepolia.sh`](rehearse-bankon-sepolia.sh) | `bankon.eth` on a fork of Sepolia ENSv2: subnames with no expiry, reserved labels, a desk that can only register, what a malicious subname owner cannot do, and what the holder gives up for good (38 checks) |

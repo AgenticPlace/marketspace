@@ -1,5 +1,12 @@
 # Minting names from the Names page
 
+> **On the backburner since 2026-12-09.** The Names page (`names.html`) now mints names under the ar.io name
+> `overlord`. Everything on this page still holds, and the code is stored: the page and its scripts in
+> [`site/`](site/README.md), and tag `names-minter-v1`. The test copy of bankon.eth on Sepolia stays deployed:
+> AgentNames [`0x0410b4d0b73a54d0e6679d43e6aba68ea8fd43cc`](https://sepolia.etherscan.io/address/0x0410b4d0b73a54d0e6679d43e6aba68ea8fd43cc)
+> and NameMarket [`0xb6414f4bfc1718768d11f0f87445931eb2c0f90f`](https://sepolia.etherscan.io/address/0xb6414f4bfc1718768d11f0f87445931eb2c0f90f)
+> (evidence in [`testnet/proof.json`](../testnet/proof.json)).
+
 Two contracts let a visitor mint a name with one payment from their own wallet. No server takes part.
 
 | | AgentNames | NameMint |
