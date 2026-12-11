@@ -58,6 +58,17 @@ After the Agency is opened on a chain, one agency of two agents bought from an o
 caps and the mint path on the real network. Record its transaction in the receipt. A sealed mint needs the
 kairos-oracle's signature (`~/.deltaverse/identity-aas`, its own key, never bankon.eth's).
 
+## 3a. The canonical tokens' records (later, not part of the list)
+
+Tokens 1 to 3 (savante, jaimla, luvai) are minted with no `tokenURI` (operator's decision of 2026-12-11). When a
+bundle is uploaded and has an image, bankon.eth, as holder, sets its record, one signature per token and chain:
+
+    cast send <iNFT_7857> "setTokenURI(uint256,string)" <tokenId> "ipfs://<record cid>" --rpc-url <chain>   # signed in bankon.eth's wallet
+
+The record is ERC-721 (`name`, `description`, `image`) or, if wanted, HIP-412 (`HIP412@2.0.0`: also `type`, and
+optionally `creator`, `checksum`); see `src/iNFT_7857.md`, "Token metadata". Check it with Hedera's metadata validator
+first. It emits ERC-4906 `MetadataUpdate`, can be changed again later, and leaves `metadataRoot` at zero.
+
 ## 4. The site (agenticplace.pythai.net/marketspace)
 
 The site is `www/`, built by `docs/review/build.py`, published file by file with the operator's OK each time. Today

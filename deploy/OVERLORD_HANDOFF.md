@@ -397,6 +397,11 @@ Gas prices read 2026-12-10 02:16 UTC.
   at another address.
 - **The caps only rise.**
 - **A canonical mint is final.** A content root is used once, even if the token is later burned.
+- **The canonical tokens are minted without a record.** Steps 13 to 15 pass an empty `tokenURI` and a zero
+  `metadataRoot`, as rehearsed, so `tokenURI()` returns nothing until a record is set. **Decided 2026-12-11
+  (operator):** keep the steps as rehearsed; bankon.eth sets each record later with `setTokenURI`, once the bundle is
+  uploaded and has an image (ERC-721, or HIP-412 with `name`, `image`, `type`). `metadataRoot` stays zero: no record was
+  committed at mint. See `contracts/inft4/AFTER_SIGNATURE.md` §3a.
 - **The companions are tied to this iNFT, this THOT and this account implementation for good.** They have no owner.
 - Everything else can be taken back by bankon.eth: the Agency's right to mint, the registry the iNFT reads, the
   pillar role on THOT, the oracle, the treasury, the royalty default, a pause.
