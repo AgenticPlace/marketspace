@@ -17,6 +17,7 @@ agent server recognises as OVERLORD. index.html (the entrance, public) and gate.
 The page's markup is cut down to what goes inside the entrance (its header and main), and its links are made absolute.
 Stdlib only; reads and writes files here, nothing else.
 """
+import hashlib
 import re
 from pathlib import Path
 
@@ -24,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STOP = "<?php http_response_code(404); __halt_compiler(); ?>\n"
 NAMES = "names"  # the minter page in www/ (was overlord-names until 2026-12-10)
-VIEM = "viem-2.58.8.js"  # src/viem.js, a public library file: uploaded as it is, beside the entrance
+VIEM = "viem-2.58.8-" + hashlib.sha256((Path(__file__).resolve().parent / "src/viem.js").read_bytes()).hexdigest()[:8] + ".js"  # src/viem.js, a public library file: uploaded as it is, beside the entrance; the hash in its name means a changed bundle is never served from a cache
 
 
 def page(name: str = "deploy.html") -> str:
@@ -77,12 +78,12 @@ def mint_files() -> dict:
     return {gated: (ROOT / "www" / site).read_text(encoding="utf-8") for site, gated in pairs}
 
 
-def inft_js() -> str:
-    """The iNFT deployer's script, with its one import made a full address: the entrance loads it from a blob."""
-    js = (HERE / "src/inft.js").read_text(encoding="utf-8")
+def inft_js(name: str = "inft.js") -> str:
+    """The iNFT deployer's script (or its records module), with its viem import made a full address: the entrance loads it from a blob."""
+    js = (HERE / "src" / name).read_text(encoding="utf-8")
     out, n = re.subn(r"from '\./viem\.js'", f"from 'https://agenticplace.pythai.net/overlord/{VIEM}'", js)
     if n != 1:
-        raise SystemExit("src/inft.js: the viem import was not found")
+        raise SystemExit(f"src/{name}: the viem import was not found")
     return out
 
 
@@ -96,6 +97,7 @@ def main() -> int:
             "bridge.json": (HERE / "src/bridge.json").read_text(encoding="utf-8"),
             "inft.html": page("inft.html"),
             "inft.js": inft_js(),
+            "inft-meta.js": inft_js("inft-meta.js"),
             "inft.json": (HERE / "src/inft.json").read_text(encoding="utf-8"),
             "review.json": (HERE / "src/review.json").read_text(encoding="utf-8"),
             "name-registry.json": (HERE / "src/name-registry.json").read_text(encoding="utf-8"),

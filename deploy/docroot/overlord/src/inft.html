@@ -55,6 +55,33 @@
   <div class="table"><table class="jd-kv"><tbody id="nd-addr"></tbody></table></div>
 </section>
 
+<section class="card wide" id="md"><h2>5. Records: a token's metadata, after the list <span class="tag">setTokenURI</span></h2>
+  <p class="muted">The canonical tokens are minted without a record; their holder sets it here, one signature per token and chain. The record is ERC-721; HIP-412 is an option, off unless ticked. Only the presentation changes: the content root, the storage address and the record commitment made at mint never move. Explained in <code>contracts/inft4/src/iNFT_7857.md</code>, "Token metadata".</p>
+  <div class="jd-row"><select id="md-pick" aria-label="Token"></select> <input id="md-id" type="number" min="1" value="1" aria-label="Token id" style="width:7rem"> <button id="md-read" class="cta alt" type="button">Read the token</button></div>
+  <div class="table"><table class="jd-kv"><tbody id="md-facts"></tbody></table></div>
+  <div class="table"><table class="jd-kv"><tbody>
+    <tr><td><label for="md-name">Name</label></td><td><input id="md-name" type="text" maxlength="120" autocomplete="off" style="width:100%"></td></tr>
+    <tr><td><label for="md-desc">Description <span class="muted">optional</span></label></td><td><textarea id="md-desc" rows="3" maxlength="1000" style="width:100%"></textarea></td></tr>
+    <tr><td><label for="md-image">Image <span class="muted">optional; required by HIP-412</span></label></td><td><input id="md-image" type="text" placeholder="ipfs://… or ar://… or https://…" autocomplete="off" spellcheck="false" style="width:100%"></td></tr>
+    <tr><td>HIP-412</td><td><label><input id="md-hip" type="checkbox"> Write the record as HIP-412 (<code>HIP412@2.0.0</code>) <span class="muted">optional, off</span></label></td></tr>
+    <tbody id="md-hip-f" hidden>
+    <tr><td><label for="md-mime">Image type</label></td><td><select id="md-mime"></select></td></tr>
+    <tr><td><label for="md-creator">Creator <span class="muted">optional</span></label></td><td><input id="md-creator" type="text" maxlength="120" autocomplete="off" style="width:100%"></td></tr>
+    <tr><td><label for="md-sum">Image SHA-256 <span class="muted">optional</span></label></td><td><input id="md-sum" type="text" maxlength="64" placeholder="64 hex characters" autocomplete="off" spellcheck="false" style="width:100%"></td></tr>
+    </tbody>
+    <tr><td><label for="md-at">Record address <span class="muted">where the file below is uploaded</span></label></td><td><input id="md-at" type="text" placeholder="ipfs://… or ar://… (empty: written on chain as a data address)" autocomplete="off" spellcheck="false" style="width:100%"></td></tr>
+  </tbody></table></div>
+  <ul id="md-check"></ul>
+  <div class="table"><table class="jd-kv"><tbody>
+    <tr><td>Token URI to set</td><td class="mono" id="md-uri"></td></tr>
+    <tr><td>Record SHA-256</td><td class="mono" id="md-sha"></td></tr>
+    <tr><td>Record keccak-256</td><td class="mono" id="md-kec"></td></tr>
+  </tbody></table></div>
+  <pre id="md-json" class="mono"></pre>
+  <p><button id="md-save" class="cta alt" type="button">Save the record file</button> <button id="md-cmp" class="cta alt" type="button">Compare with the record address</button> <button id="md-go" class="cta" type="button" disabled>Read a deployed token first</button></p>
+  <p id="md-msg" class="muted" role="status" aria-live="polite"></p>
+</section>
+
 <section class="card wide muted"><h2>What to know before you sign</h2>
   <ul>
     <li><b>Not audited from outside.</b> The contracts have in-house tests, hostile tests and this rehearsal. An independent audit has not been done. Signing is your written acceptance of that; the handoff says what bounds it.</li>

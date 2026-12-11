@@ -8,7 +8,9 @@
  * The deployments must be signed by bankon.eth: any other signer gets other addresses.
  * Library: viem 2.58.8 from ./viem.js, a local bundle (vendor-viem.sh): no other site is loaded. For a fork test set
  * localStorage.overlordDeploy = {"rpc":{"8453":"http://127.0.0.1:8590"}}. */
-import { createPublicClient, http, formatUnits, getAddress, keccak256, concat, slice, size, pad, toHex } from 'https://agenticplace.pythai.net/overlord/viem-2.58.8.js';
+import { createPublicClient, http, formatUnits, getAddress, keccak256, concat, slice, size, pad, toHex } from 'https://agenticplace.pythai.net/overlord/viem-2.58.8-91294a6c.js';
+// the records module (section 5): from a blob in the gated entrance, which has no file paths
+const META = window.overlordGet ? await import(URL.createObjectURL(new Blob([await (await window.overlordGet('inft-meta.js')).text()], { type: 'text/javascript' }))) : await import('./inft-meta.js');
 
 const OVER = (() => { try { return JSON.parse(localStorage.getItem('overlordDeploy') || '{}'); } catch (e) { return {}; } })();
 const $ = (id) => document.getElementById(id);
@@ -88,6 +90,7 @@ async function verify() {
 }
 
 async function read() {
+  if (S.meta) S.meta.refresh().catch(() => {});
   const c = S.chain, steps = c.steps;
   tag('nd-state', 'reading'); tag('nd-chain-state', 'reading');
   let id = null; try { id = await S.pub.getChainId(); } catch (e) { /* shown below */ }
@@ -279,4 +282,5 @@ async function start() {
   await read();
 }
 startReview();
+S.meta = META.mountRecords({ S, $, el, link, short, same, why });
 start().catch((e) => { tag('nd-state', 'not loaded', 'bad'); say('The deployment record could not be loaded: ' + why(e), true); });
