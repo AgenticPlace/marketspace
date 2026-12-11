@@ -17,6 +17,7 @@ This folder keeps the minter's front end exactly as it was served, because `www/
 | `ens.html`, `ens.js` | Look up a name live from ENSv2 on Sepolia |
 | `ens/index.html`, `ens/bankon.js` | The `yourname.bankon.eth` landing page |
 | `overlord/names.html`, `overlord/names.js` | The OVERLORD's hand mint of `yourlabel.bankon.eth` on Ethereum (Name Wrapper) |
+| `live/` | The ar.io minter that replaced it, exactly as uploaded to the live site on 2026-12-10 |
 | `arns-v0/` | The ar.io undername minter (`overlord-names.*` and its scripts) as it stood before it became the Names page |
 
 Elsewhere in the repository:
