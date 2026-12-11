@@ -5,7 +5,7 @@
 
 src/ holds the pages as they are written and tested: the names deployer (deploy.html, deploy.js, name-registry.json from
 deploy/publish.py) the bridge deployer (bridge.html, bridge.js, bridge.json from deploy/publish_bridge.py) and the iNFT suite deployer
-(inft.html, inft.js, inft.json from deploy/publish_inft.py).
+(inft.html, inft.js, inft.json from deploy/publish_inft.py, review.json from deploy/publish_review.py).
 The names minter and publisher (/overlord/?tool=mint) is built from www/: overlord-names.html, overlord-names.js,
 overlord-publish.js, arns-mint.json and arns-records.json become mint.html, mint.js, mint-publish.js, mint.json and
 mint-records.json. It is built here and kept out of the live site until payments are handled.
@@ -82,6 +82,7 @@ def main() -> int:
             "inft.html": page("inft.html"),
             "inft.js": inft_js(),
             "inft.json": (HERE / "src/inft.json").read_text(encoding="utf-8"),
+            "review.json": (HERE / "src/review.json").read_text(encoding="utf-8"),
             "name-registry.json": (HERE / "src/name-registry.json").read_text(encoding="utf-8"),
             "mint.html": mint_page(),
             "mint.js": mint_js(),

@@ -24,6 +24,7 @@ const FILES = [
     'inft.html'          => 'text/html; charset=utf-8',
     'inft.js'            => 'text/javascript; charset=utf-8',
     'inft.json'          => 'application/json; charset=utf-8',
+    'review.json'        => 'application/json; charset=utf-8',
     'mint.html'          => 'text/html; charset=utf-8',
     'mint.js'            => 'text/javascript; charset=utf-8',
     'mint-publish.js'    => 'text/javascript; charset=utf-8',
