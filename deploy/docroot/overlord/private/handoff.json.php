@@ -494,7 +494,7 @@
    "title": "BANKON PYTHAI: the token, on Ethereum",
    "asks": "bankon.eth",
    "target": "0x1111114b410DbD1d47B874a211Df1BF025487999",
-   "ready": "Armed 2026-12-09. Rehearsed on a copy of Ethereum mainnet as bankon.eth and signed from the deployer page with a stand-in wallet (one transaction, 2,243,305 gas). 25 tests. Not audited from outside. The salt label is provisional. Ethereum only: the same address elsewhere would be a second supply.",
+   "ready": "Armed 2026-12-09. Rehearsed on a copy of Ethereum mainnet as bankon.eth and signed from the deployer page with a stand-in wallet (one transaction, 2,243,305 gas). 25 tests. Not audited from outside. The salt label bankon.pythai.p0wtm (0x1111114b…7999) was chosen by the OVERLORD on 2026-12-10, and BANKON PYTHAI (symbol PYTHAI) confirmed as the token that represents PYTHAI. Ethereum only: the same address elsewhere would be a second supply.",
    "record": "deploy/OVERLORD_HANDOFF.md, section 4",
    "steps": [
     {

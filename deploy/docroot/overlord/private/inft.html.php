@@ -5,6 +5,17 @@
   <p><a class="cta alt" href="/overlord/" data-tool="names">Names deployer</a> <a class="cta alt" href="/overlord/?tool=bridge" data-tool="bridge">Bridge deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a></p>
 </div></header>
 <main class="wrap">
+<section class="card wide"><h2>0. Review: source, explanation and salts <span id="rv-state" class="tag">reading</span></h2>
+  <p class="muted">Read before you sign. Each file is the one the build used, at commit <span id="rv-commit" class="mono"></span>, with its sha256. Open one to read it here; the list follows the choice in step 1.</p>
+  <div class="table"><table class="data"><thead><tr><th>File</th><th>What it is</th><th>Lines</th><th>sha256</th></tr></thead><tbody id="rv-files"></tbody></table></div>
+  <h3 style="margin-top:1rem">Salts: how each address was chosen</h3>
+  <p class="muted">An address is a function of the Create3d factory, bankon.eth and the salt label only. <b>Chosen</b> is the operator's recorded choice; <b>provisional</b> is a grinder's pick that you can still change (edit the config, re-run the rehearsal and the list).</p>
+  <div class="table"><table class="data"><thead><tr><th>Contract</th><th>Label</th><th>Lands at</th><th>State</th><th>Other candidates</th></tr></thead><tbody id="rv-salts"></tbody></table></div>
+  <p id="rv-note" class="muted"></p>
+  <details style="margin-top:.6rem"><summary>Salt grinders: what found these, and how to grind again</summary><div id="rv-grind"></div></details>
+  <section id="rv-doc" class="card wide" hidden style="margin-top:1rem"><h3 id="rv-doc-title"></h3><p class="muted"><span id="rv-doc-meta"></span> <button id="rv-doc-close" class="cta alt" type="button">Close</button></p><div id="rv-doc-body"></div></section>
+</section>
+
 <section class="card wide"><h2>1. Load: wallet and chain <span id="nd-chain-state" class="tag">reading</span></h2>
   <div class="jd-row"><select id="nd-list" aria-label="What to deploy"><option value="suite">iNFT suite and THOT</option><option value="token">BANKON PYTHAI token</option></select> <select id="nd-chain" aria-label="The chain to deploy on"></select> <button id="nd-connect" class="cta" type="button">Connect wallet</button></div>
   <div class="table"><table class="jd-kv"><tbody id="nd-facts"></tbody></table></div>

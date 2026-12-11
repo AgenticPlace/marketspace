@@ -6,9 +6,10 @@
 src/ holds the pages as they are written and tested: the names deployer (deploy.html, deploy.js, name-registry.json from
 deploy/publish.py) the bridge deployer (bridge.html, bridge.js, bridge.json from deploy/publish_bridge.py) and the iNFT suite deployer
 (inft.html, inft.js, inft.json from deploy/publish_inft.py, review.json from deploy/publish_review.py).
-The names minter and publisher (/overlord/?tool=mint) is built from www/: overlord-names.html, overlord-names.js,
-overlord-publish.js, arns-mint.json and arns-records.json become mint.html, mint.js, mint-publish.js, mint.json and
-mint-records.json. It is built here and kept out of the live site until payments are handled.
+The names minter and publisher (/overlord/?tool=mint) is built from www/: names.html and names.js (overlord-names.*
+until 2026-12-10, now a redirect), with the modules names.js loads (overlord-publish.js, overlord-x402.js,
+overlord-landing.js, pai-oracle.js, names-ledger.js, names-submit.js, names-bind.js) and arns-mint.json and
+arns-records.json, become mint.html, mint.js and the mint-*.js / mint*.json names in names.js's GATED map. It is built here and kept out of the live site until payments are handled.
 None of it is uploaded as it is. Each file becomes private/<name>.php: one PHP line that answers any direct request
 with 404 and stops, then the content as inert data. Only gate.php reads past that line, and only for a session the
 agent server recognises as OVERLORD. index.html (the entrance, public) and gate.php are uploaded as they are.
@@ -22,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STOP = "<?php http_response_code(404); __halt_compiler(); ?>\n"
+NAMES = "names"  # the minter page in www/ (was overlord-names until 2026-12-10)
 VIEM = "viem-2.58.8.js"  # src/viem.js, a public library file: uploaded as it is, beside the entrance
 
 
@@ -39,15 +41,16 @@ def page(name: str = "deploy.html") -> str:
 
 
 def mint_page() -> str:
-    """The names minter (www/overlord-names.html): its main, notes and styles, without head, shell or script tag."""
-    h = (ROOT / "www/overlord-names.html").read_text(encoding="utf-8")
-    m = re.search(r'(?s)<main class="wrap">.*?(?=<script type="module" src="overlord-names\.js)', h)
+    """The names minter (www/names.html): its main, notes and styles, without head, shell or script tag."""
+    h = (ROOT / f"www/{NAMES}.html").read_text(encoding="utf-8")
+    m = re.search(rf'(?s)<main class="wrap">.*?(?=<script type="module" src="{NAMES}\.js)', h)
     if not m:
-        raise SystemExit("www/overlord-names.html: main not found")
-    f = re.sub(r'href="(names\.html|names-faq\.html)"', r'href="/marketspace/\1"', m.group(0))
+        raise SystemExit(f"www/{NAMES}.html: main not found")
+    # every link relative to the site (names-faq.html, docs/…) is made absolute: the entrance is not in /marketspace/
+    f = re.sub(r'(href|src)="(?!https?:|/|#|data:|mailto:)([^"]+)"', r'\1="/marketspace/\2"', m.group(0))
     tool = re.search(r'href="(ap-tool\.css\?v=[0-9a-f]+)"', h)   # the form's own stylesheet, which the entrance does not load
     if not tool:
-        raise SystemExit("www/overlord-names.html: ap-tool.css not found")
+        raise SystemExit(f"www/{NAMES}.html: ap-tool.css not found")
     f = f'<link rel="stylesheet" href="/marketspace/{tool.group(1)}">\n' + f
     return f.replace('<main class="wrap">', '<main class="wrap">\n<p><a class="cta alt" href="/overlord/">Names deployer</a> '
                      '<a class="cta alt" href="/overlord/?tool=bridge">Bridge deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a></p>', 1)
@@ -55,11 +58,23 @@ def mint_page() -> str:
 
 def mint_js() -> str:
     """The minter's script, with the one static import made a full address: the entrance loads it from a blob."""
-    js = (ROOT / "www/overlord-names.js").read_text(encoding="utf-8")
+    js = (ROOT / f"www/{NAMES}.js").read_text(encoding="utf-8")
     out, n = re.subn(r"from '\./vendor/(ario-sdk\.js\?v=[0-9a-f]+)'", r"from 'https://agenticplace.pythai.net/marketspace/vendor/\1'", js)
     if n != 1:
-        raise SystemExit("www/overlord-names.js: the SDK import was not found")
+        raise SystemExit(f"www/{NAMES}.js: the SDK import was not found")
     return out
+
+
+def mint_files() -> dict:
+    """The minter's other files, under the names its GATED map asks the gate for (read from names.js, so the two agree)."""
+    js = (ROOT / f"www/{NAMES}.js").read_text(encoding="utf-8")
+    m = re.search(r"const GATED = (\{[^}]*\})", js)
+    if not m:
+        raise SystemExit(f"www/{NAMES}.js: the GATED map was not found")
+    pairs = re.findall(r"'([^']+)':\s*'([^']+)'", m.group(1))
+    if not pairs:
+        raise SystemExit(f"www/{NAMES}.js: the GATED map is empty")
+    return {gated: (ROOT / "www" / site).read_text(encoding="utf-8") for site, gated in pairs}
 
 
 def inft_js() -> str:
@@ -86,15 +101,15 @@ def main() -> int:
             "name-registry.json": (HERE / "src/name-registry.json").read_text(encoding="utf-8"),
             "mint.html": mint_page(),
             "mint.js": mint_js(),
-            "mint-publish.js": (ROOT / "www/overlord-publish.js").read_text(encoding="utf-8"),
-            "mint-x402.js": (ROOT / "www/overlord-x402.js").read_text(encoding="utf-8"),
-            "mint-landing.js": (ROOT / "www/overlord-landing.js").read_text(encoding="utf-8"),
-            "mint.json": (ROOT / "www/arns-mint.json").read_text(encoding="utf-8"),
-            "mint-records.json": (ROOT / "www/arns-records.json").read_text(encoding="utf-8"),
+            **mint_files(),
             "handoff.md": (ROOT / "deploy/OVERLORD_HANDOFF.md").read_text(encoding="utf-8"),
             "handoff.json": (ROOT / "deploy/handoff.json").read_text(encoding="utf-8")}
     pairs = [(HERE / "index.html", "overlord/index.html"), (HERE / "gate.php", "overlord/gate.php"),
              (HERE / "src/viem.js", f"overlord/{VIEM}")]
+    served = set(re.findall(r"'([^']+)'\s*=>", (HERE / "gate.php").read_text(encoding="utf-8")))
+    missing = sorted(set(made) - served)
+    if missing:
+        raise SystemExit("gate.php does not serve: " + ", ".join(missing))
     for name, text in made.items():
         (out / (name + ".php")).write_text(STOP + text, encoding="utf-8")
         pairs.append((out / (name + ".php"), f"overlord/private/{name}.php"))
