@@ -105,24 +105,24 @@
    "label": "savante",
    "contentRoot": "0x1115bf789c0cdb1d91c8338f4ac51c968a37c7b90f8bbcc54ecccc08f58e2f55",
    "storageURI": "ipfs://bafkreibm2kpdoevzaoifp6n7mcyhf5n2h7bquhg7lvnhrkrmmi7ipy4o4m",
-   "thotRoot": "0x8e7228ff7db4f89be297d7525cab758f814eaeb8b438ce714cde3dad667e28f2",
+   "manifestMerkleRoot": "0x8e7228ff7db4f89be297d7525cab758f814eaeb8b438ce714cde3dad667e28f2",
    "source": "thot/07-instances/canon/savante.thot.json"
   },
   {
    "label": "jaimla",
    "contentRoot": "0x99f83aa73cd09d9946ebd56e75cd1336ca67728d31dcdb30e253211ac29e32c8",
    "storageURI": "ipfs://bafkreiavs37h7zjgpohtrlalmfaiiorfpoekvwakaglgxaogtpvvmjlpi4",
-   "thotRoot": "0xbd615dd6d1a3ae5eb830a7204c8ffe0de7ccbdee62fdea4a5b6ee9a875283635",
+   "manifestMerkleRoot": "0xbd615dd6d1a3ae5eb830a7204c8ffe0de7ccbdee62fdea4a5b6ee9a875283635",
    "source": "thot/07-instances/canon/jaimla.thot.json"
   },
   {
    "label": "luvai",
    "contentRoot": "0xb48ea09bf110478032f3ddd1dab2596d576ac18bc95a5cf2b0acaaaa895c2302",
    "storageURI": "ipfs://bafkreid2kqxzbyg73kqjspplkap5sdx7z3mthgwbkwh3zbnjy3hrlxjtya",
-   "thotRoot": "0x8f7718b81554ce168b07bfd9a0bed7c312606f9f95dc17219a11732784499cf0",
+   "manifestMerkleRoot": "0x8f7718b81554ce168b07bfd9a0bed7c312606f9f95dc17219a11732784499cf0",
    "source": "thot/07-instances/canon/luvai.thot.json"
   }
  ],
- "canonicalNote": "PROVISIONAL list: the three canon manifests. Each is minted to bankon.eth as an OPEN, transferable iNFT while the Agency cannot mint (audit N-3). These content roots are already public in the manifests' repositories, which is why they are minted before the Agency is opened. dimensions 4096, parallelUnits 1. The manifests' rung is 'referenced': nothing is uploaded, so the ipfs:// address is where the bytes will be, not proof that they are there.",
+ "canonicalNote": "PROVISIONAL list: the three canon manifests. Each is minted to bankon.eth as an OPEN, transferable iNFT while the Agency cannot mint (audit N-3). These content roots are already public in the manifests' repositories, which is why they are minted before the Agency is opened. dimensions 4096, parallelUnits 1. The manifests' rung is 'referenced': nothing is uploaded, so the ipfs:// address is where the bytes will be, not proof that they are there. manifestMerkleRoot (renamed from thotRoot, 2026-12-10) is the keccak Merkle root over each manifest's files: it is NOT a THOT4096 vector root and must never be issued into the THOTCommitmentRegistry as one (thot_proposal/ASSESSMENT.md, finding 1). No step of the deployment uses it.",
  "canonicalDimensions": 4096
 }

@@ -152,8 +152,9 @@ PY
   tx $NFT 'transferFrom(address,address,uint256)' $T $U $TID --from $T --gas-limit 400000 >/dev/null
   is "$NAME: an agent moves to a new holder" "$(cast call $NFT 'ownerOf(uint256)(address)' $TID --rpc-url $R | lc)" "$U"
 
-  # audit B-2, on this chain's own registry: a root is issued, then attached to canonical token 1
-  ROOT=$(j "d['canonicalRoots'][0]['thotRoot']")
+  # audit B-2, on this chain's own registry: a root is issued, then attached to canonical token 1. The root is a
+  # rehearsal fixture: the canonical manifests carry no THOT4096 vector root (their manifestMerkleRoot is not one).
+  ROOT=$(cast keccak "rehearsal fixture: a THOT4096 vector root")
   tx $REG 'authorizeIssuer(address)' $OV --from $OV --gas-limit 200000 >/dev/null
   tx $REG 'issueTHOT4096(bytes32,bytes32,uint256,string,string)' "$ROOT" "$(cast keccak head)" 0 "$(j "d['canonicalRoots'][0]['storageURI']")" '' --from $OV --gas-limit 600000 >/dev/null
   tx $NFT 'attachThotRoot(uint256,bytes32)' 1 "$ROOT" --from $OV --gas-limit 300000 >/dev/null

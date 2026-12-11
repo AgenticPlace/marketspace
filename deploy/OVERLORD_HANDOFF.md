@@ -469,6 +469,9 @@ factory's one-use proxy.
 | Rehearsed | `contracts/bankon-pythai/script/rehearse.sh`: the supply is bankon.eth's, the proxy holds nothing, wBTC is the first pair asset on Ethereum, a transfer moves. From the page with a stand-in wallet: one signature |
 | Tests | 25 pass (2 invariants); the first 13 also at 20,000 fuzz runs |
 
+**Decided 2026-12-10 (operator):** BANKON PYTHAI, this contract (name BANKON, symbol PYTHAI), is the token that
+represents PYTHAI. The BKPY token in `thot_proposal/` (v1.0.1) is not adopted; see `thot_proposal/ASSESSMENT.md`.
+
 **Open decisions.** (1) The salt label. (2) Other chains: leave the address unused there, or bridge later; do not
 deploy the same contract twice. (3) The delegation on Ethereum, as in section 3: bankon.eth is the overlord of the
 token and holds the whole supply. (4) After deployment, explorer verification the same day
