@@ -20,7 +20,7 @@ import {BankonPythai} from "../src/BankonPythai.sol";
 ///   DEPLOYER_PRIVATE_KEY | DEPLOYER   the EOA signer (or forge signs with --ledger / --unlocked and --sender)
 ///   OVERLORD             receives the whole supply and the overlord role. REQUIRED off 31337/1337. Never the proxy.
 ///   EXPECTED_CHAIN_ID    REQUIRED off 31337/1337
-///   SALT_LABEL           default "bankon.pythai.v1" (deploy/bankon-pythai/salts.json)
+///   SALT_LABEL           default "bankon.pythai.p0wtm" -> 0x1111114b410DbD1d47B874a211Df1BF025487999, the OVERLORD's choice of 2026-12-10 (config/mainnet.json)
 ///   MIN_BALANCE_WEI      stage-2 floor (default 0.01 ether)
 ///   ALLOW_ANY_DEPLOYER=1 off a local chain, permit a deployer other than bankon.eth (not the recorded address)
 ///   DAIO_EXECUTOR        proposal mode (see above)
@@ -34,7 +34,7 @@ contract DeployBankonPythai is DeployOps {
     function _local() internal view returns (bool) { return block.chainid == 31337 || block.chainid == 1337; }
 
     function run() external {
-        string memory label = _envOr("SALT_LABEL", "bankon.pythai.v1");
+        string memory label = _envOr("SALT_LABEL", "bankon.pythai.p0wtm");
         address daio = _envAddrOr("DAIO_EXECUTOR", address(0));
         address overlord = _envAddrOr("OVERLORD", address(0));
 

@@ -1,9 +1,11 @@
 {
- "$what": "What deploy/publish_inft.py is told about the BANKON PYTHAI token. PROVISIONAL until the OVERLORD confirms the salt and the chains.",
- "updated": "2026-12-09",
+ "$what": "What deploy/publish_inft.py is told about the BANKON PYTHAI token. The salt is the operator's choice of 2026-12-10; Ethereum only.",
+ "updated": "2026-12-10",
  "salt": "bankon.pythai.p0wtm",
  "address": "0x1111114b410DbD1d47B874a211Df1BF025487999",
- "saltNote": "PROVISIONAL pick of 2026-12-09: the first label found by contracts/inft4/script/grind-salts.mjs whose address begins 0x111111, after 42,032,939 tries. The supply is 111111.111111111111111111. The deploy script's own default label is still bankon.pythai.v1; the page's list uses the label here. The choice is the operator's: change it here and run deploy/publish_inft.py again.",
- "chains": [1],
+ "saltNote": "CHOSEN by the OVERLORD 2026-12-10: bankon.pythai.p0wtm -> 0x1111114b410DbD1d47B874a211Df1BF025487999 (six leading 1s, eleven in all). Found 2026-12-09 by contracts/inft4/script/grind-salts.mjs after 42,032,939 tries; the live factory's addressOf(bankon.eth, keccak(label)) returned this address on Ethereum and Base on 2026-12-10, and it held no code on either. Valid for deployer bankon.eth only. The deploy script's default label is this one too. Record: ~/DeltaVerse/deploy/bankon-pythai-salt.json.",
+ "chains": [
+  1
+ ],
  "chainsNote": "Ethereum only. The same address on another chain would be a second, separate supply of 111,111.111111111111111111 (AUDIT.md R-5). Other chains are an open decision: leave the address unused there, or bridge later."
 }

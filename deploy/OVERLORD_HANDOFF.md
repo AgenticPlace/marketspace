@@ -461,7 +461,7 @@ factory's one-use proxy.
 
 | | |
 |---|---|
-| Address | `0x1111114b410DbD1d47B874a211Df1BF025487999`, salt label `bankon.pythai.p0wtm` (provisional: the first found beginning `0x111111`) |
+| Address | `0x1111114b410DbD1d47B874a211Df1BF025487999`, salt label `bankon.pythai.p0wtm`: chosen by the OVERLORD 2026-12-10 (six leading 1s, eleven in all; read back from the live factory on Ethereum and Base, empty on both) |
 | Chain | **Ethereum only.** The same address on another chain would be a second supply |
 | Steps | One signature: `http://127.0.0.1:8790/overlord/inft.html?list=token` |
 | Gas | 2,243,305, measured on a fork of Ethereum; about 0.00025 ETH at 0.109 gwei |
@@ -472,7 +472,7 @@ factory's one-use proxy.
 **Decided 2026-12-10 (operator):** BANKON PYTHAI, this contract (name BANKON, symbol PYTHAI), is the token that
 represents PYTHAI. The BKPY token in `thot_proposal/` (v1.0.1) is not adopted; see `thot_proposal/ASSESSMENT.md`.
 
-**Open decisions.** (1) The salt label. (2) Other chains: leave the address unused there, or bridge later; do not
+**Open decisions.** (1) ~~The salt label~~: chosen 2026-12-10. (2) Other chains: leave the address unused there, or bridge later; do not
 deploy the same contract twice. (3) The delegation on Ethereum, as in section 3: bankon.eth is the overlord of the
 token and holds the whole supply. (4) After deployment, explorer verification the same day
 (`contracts/bankon-pythai/standard-input/BankonPythai.json`, constructor argument: bankon.eth's address).
