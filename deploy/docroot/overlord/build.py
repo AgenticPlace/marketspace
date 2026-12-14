@@ -12,13 +12,15 @@ overlord-landing.js, pai-oracle.js, names-ledger.js, names-submit.js, names-bind
 arns-records.json, become mint.html, mint.js and the mint-*.js / mint*.json names in names.js's GATED map. It is built here and kept out of the live site until payments are handled.
 None of it is uploaded as it is. Each file becomes private/<name>.php: one PHP line that answers any direct request
 with 404 and stops, then the content as inert data. Only gate.php reads past that line, and only for a session the
-agent server recognises as OVERLORD. index.html (the entrance, public) and gate.php are uploaded as they are.
+agent server recognises as bankon.eth. index.html (the entrance, public) is uploaded as it is; gate.php goes to
+/api/overlord-gate.php, because the host runs PHP only in /api/. Test the gate with gate_test.py before an upload.
 
 The page's markup is cut down to what goes inside the entrance (its header and main), and its links are made absolute.
 Stdlib only; reads and writes files here, nothing else.
 """
 import hashlib
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -87,13 +89,22 @@ def inft_js(name: str = "inft.js") -> str:
     return out
 
 
+def own_viem(name: str) -> str:
+    """A deployer's script with viem taken from our own bundle: no other site's code runs on a gated page."""
+    js = (HERE / "src" / name).read_text(encoding="utf-8")
+    out, n = re.subn(r"from 'https://esm\.sh/viem@2\.58\.8'", f"from 'https://agenticplace.pythai.net/overlord/{VIEM}'", js)
+    if n != 1:
+        raise SystemExit(f"src/{name}: the viem import was not found")
+    return out
+
+
 def main() -> int:
     out = HERE / "private"
     out.mkdir(exist_ok=True)
     made = {"deploy.html": page(),
-            "deploy.js": (HERE / "src/deploy.js").read_text(encoding="utf-8"),
+            "deploy.js": own_viem("deploy.js"),
             "bridge.html": page("bridge.html"),
-            "bridge.js": (HERE / "src/bridge.js").read_text(encoding="utf-8"),
+            "bridge.js": own_viem("bridge.js"),
             "bridge.json": (HERE / "src/bridge.json").read_text(encoding="utf-8"),
             "inft.html": page("inft.html"),
             "inft.js": inft_js(),
@@ -106,7 +117,7 @@ def main() -> int:
             **mint_files(),
             "handoff.md": (ROOT / "deploy/OVERLORD_HANDOFF.md").read_text(encoding="utf-8"),
             "handoff.json": (ROOT / "deploy/handoff.json").read_text(encoding="utf-8")}
-    pairs = [(HERE / "index.html", "overlord/index.html"), (HERE / "gate.php", "overlord/gate.php"),
+    pairs = [(HERE / "index.html", "overlord/index.html"), (HERE / "gate.php", "api/overlord-gate.php"),
              (HERE / "src/viem.js", f"overlord/{VIEM}")]
     served = set(re.findall(r"'([^']+)'\s*=>", (HERE / "gate.php").read_text(encoding="utf-8")))
     missing = sorted(set(made) - served)
@@ -114,6 +125,8 @@ def main() -> int:
         raise SystemExit("gate.php does not serve: " + ", ".join(missing))
     for name, text in made.items():
         (out / (name + ".php")).write_text(STOP + text, encoding="utf-8")
+        if name.startswith("mint") and "--with-minter" not in sys.argv:
+            continue  # built, not listed: the minter stays off the live site until payments are handled
         pairs.append((out / (name + ".php"), f"overlord/private/{name}.php"))
     for local, remote in pairs:
         print(f"{local} {remote}")

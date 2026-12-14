@@ -6,7 +6,7 @@
  * chain to see whether it is done, dry-runs the next one from the connected address before the wallet opens, and reads
  * the chain again afterwards. The deployments must be signed by bankon.eth: any other signer gets other addresses.
  * Library: viem 2.58.8 on esm.sh. For a fork test set localStorage.overlordDeploy = {"rpc":{"8453":"http://127.0.0.1:8551"}}. */
-import { createPublicClient, http, formatUnits, getAddress } from 'https://esm.sh/viem@2.58.8';
+import { createPublicClient, http, formatUnits, getAddress } from 'https://agenticplace.pythai.net/overlord/viem-2.58.8-85a64c8e.js';
 
 const OVER = (() => { try { return JSON.parse(localStorage.getItem('overlordDeploy') || '{}'); } catch (e) { return {}; } })();
 const $ = (id) => document.getElementById(id);

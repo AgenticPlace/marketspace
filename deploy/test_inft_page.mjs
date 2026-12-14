@@ -33,7 +33,7 @@ if (!(await node('anvil_nodeInfo', []).catch(() => null))) { console.error('this
 async function page({ account, list, list_name = 'suite' }) {
   const els = {};
   const make = () => {
-    const e = { children: [], handlers: {}, dataset: {}, className: '', hidden: false, disabled: false, title: '', _text: '', _value: undefined,
+    const e = { children: [], handlers: {}, dataset: {}, style: {}, checked: false, selectedOptions: [], setAttribute() {}, remove() {}, click() {}, scrollIntoView() {}, replaceChildren(...c) { this.children = c; }, className: '', hidden: false, disabled: false, title: '', _text: '', _value: undefined,
       append(...c) { this.children.push(...c); }, addEventListener(t, f) { this.handlers[t] = f; },
       querySelector() { return { disabled: false }; } };
     Object.defineProperty(e, 'textContent', { get() { return this._text + this.children.map((c) => c.textContent || '').join(' '); }, set(v) { this._text = v; this.children = []; } });
@@ -41,7 +41,7 @@ async function page({ account, list, list_name = 'suite' }) {
     return e;
   };
   const $ = (id) => (els[id] ||= make());
-  globalThis.document = { getElementById: $, createElement: make };
+  globalThis.document = { getElementById: $, createElement: make, createTextNode: (t) => ({ textContent: t }) };
   globalThis.localStorage = { getItem: () => JSON.stringify({ rpc: { [chainId]: rpc } }) };
   globalThis.location = { search: '?chain=' + chainId + '&list=' + list_name };
   globalThis.Node = Object; // the page asks "instanceof Node" of a stand-in element
@@ -53,14 +53,17 @@ async function page({ account, list, list_name = 'suite' }) {
     if (method === 'eth_sendTransaction') { await node('anvil_setBalance', [params[0].from, '0x21E19E0C9BAB2400000']); const h = await node('eth_sendTransaction', params); sent.push(h); return h; }
     throw new Error('the stand-in wallet does not know ' + method);
   } } };
-  globalThis.fetch = async (url, init) => (url === 'inft.json' ? new Response(JSON.stringify(list)) : realFetch(url, init));
+  globalThis.fetch = async (url, init) => (url === 'inft.json' ? new Response(JSON.stringify(list)) : url === 'review.json' ? new Response(readFileSync(join(HERE, 'docroot/overlord/src/review.json'), 'utf8')) : realFetch(url, init));
   const dir = mkdtempSync(join(tmpdir(), 'inft-page-'));
   const src = readFileSync(join(HERE, 'docroot/overlord/src/inft.js'), 'utf8');
   const viem = pathToFileURL(join(HERE, 'docroot/overlord/src/viem.js')).href; // the same bundle the page loads
   if (!src.includes("from './viem.js'")) throw new Error('the page no longer imports ./viem.js: update this test');
-  const file = join(dir, 'inft.mjs'); writeFileSync(file, src.replace("'./viem.js'", JSON.stringify(viem)));
+  const meta = readFileSync(join(HERE, 'docroot/overlord/src/inft-meta.js'), 'utf8'); // the records module, loaded beside the page
+  writeFileSync(join(dir, 'inft-meta.mjs'), meta.replace("'./viem.js'", JSON.stringify(viem)));
+  const file = join(dir, 'inft.mjs'); writeFileSync(file, src.replace("'./viem.js'", JSON.stringify(viem)).replace("import('./inft-meta.js')", "import('./inft-meta.mjs')"));
   await import(pathToFileURL(file).href + '?t=' + Date.now() + Math.random());
   for (let i = 0; i < 200 && !/^read /.test($('nd-chain-state').textContent); i++) await new Promise((r) => setTimeout(r, 100));
+  if (!$('nd-go').handlers.click) throw new Error('the page did not start: ' + $('nd-msg').textContent + ' ' + $('nd-state').textContent);
   const press = (id) => $(id).handlers.click();
   return { $, press, sent, go: () => $('nd-go').textContent, state: () => $('nd-state').textContent, proof: () => $('nd-proof-state').textContent, msg: () => $('nd-msg').textContent, proofMsg: () => $('nd-proof-msg').textContent };
 }

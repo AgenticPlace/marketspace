@@ -11,7 +11,7 @@
  * Nothing is sent until the second press (arm, then sign), after a dry run from the connected address. The page never
  * fetches ipfs:// or ar:// through a gateway; an https:// record can be compared with the one built here.
  * Loaded by inft.js (in the gated entrance from a blob, so its one import is made a full address by build.py). */
-import { encodeFunctionData, decodeFunctionResult, parseAbi, keccak256, stringToHex, getAddress } from 'https://agenticplace.pythai.net/overlord/viem-2.58.8-91294a6c.js';
+import { encodeFunctionData, decodeFunctionResult, parseAbi, keccak256, stringToHex, getAddress } from 'https://agenticplace.pythai.net/overlord/viem-2.58.8-85a64c8e.js';
 
 const ABI = parseAbi([
   'function setTokenURI(uint256 tokenId, string tokenURI_)',

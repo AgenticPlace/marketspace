@@ -4,16 +4,22 @@
  *
  * The files live in private/ as *.php whose first line stops any direct request (404, nothing sent). This script is the
  * only way to them. It takes the session token the visitor got from the OVERLORD protocol sign-in (login333), asks the
- * agent server what that session is recognised as, and sends the file only at the OVERLORD rung or above. The decision
- * is made here on the server from the agent server's answer; nothing the browser says about itself is believed.
+ * agent server what that session is recognised as, and sends the file only to bankon.eth: the wallet that owns the name, or
+ * whose primary name it is, both read from ENS at that moment. A rank is not enough. MASTERMIND ranks above OVERLORD and
+ * comes with an NFT anyone can buy, so it does not open this gate. The decision is made here on the server from the agent
+ * server's answer; nothing the browser says about itself is believed.
  *
- *   POST /overlord/gate.php?f=<name>      body: token=<session token>
+ * It is served from /api/, the one folder where this host runs PHP. private/ stays in /overlord/, where the host answers
+ * every .php request with 403: a second lock on the files, besides their first line.
+ *
+ *   POST /api/overlord-gate.php?f=<name>      body: token=<session token>
  *   200 the file · 401 no valid session · 403 not recognised · 404 unknown name · 502 the agent server did not answer
  *
  * Source: deploy/docroot/overlord/ in the AgenticPlace repository. Nothing is written, logged or stored.
  */
 const RECOGNIZE = 'https://agents.agenticplace.pythai.net/login333/recognize';
-const RANK = 7; // OVERLORD on the ladder in agent/recognition.json
+const OVERLORD = ['bankon-owner', 'bankon-primary']; // the two rules in agent/recognition.json that are bankon.eth itself
+const FROM = __DIR__ . '/../overlord/private/';
 const FILES = [
     'deploy.html'        => 'text/html; charset=utf-8',
     'deploy.js'          => 'text/javascript; charset=utf-8',
@@ -44,6 +50,18 @@ const FILES = [
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Cross-Origin-Resource-Policy: same-origin');
+
+/** Is this answer of the agent server about bankon.eth? Every part must be there and of the right kind, or it is no. */
+function is_overlord($j): bool {
+    if (!is_array($j) || !is_string($j['address'] ?? null) || !preg_match('/^0x[0-9a-fA-F]{40}$/D', $j['address'])) return false;
+    if (!is_array($j['recognized'] ?? null)) return false;
+    foreach ($j['recognized'] as $hit) {
+        if (is_array($hit) && in_array($hit['id'] ?? null, OVERLORD, true) && ($hit['rung'] ?? null) === 'overlord' && ($hit['chain'] ?? null) === 1) return true;
+    }
+    return false;
+}
 
 function refuse(int $code, string $why): void {
     http_response_code($code);
@@ -74,11 +92,9 @@ curl_close($ch);
 if ($body === false || $code === 0 || $code >= 500) refuse(502, 'recognition could not be read');
 if ($code === 401) refuse(401, 'sign in');
 if ($code !== 200) refuse(403, 'denied');
-$j = json_decode($body, true);
-$rank = is_array($j) && isset($j['rung']['rank']) && is_numeric($j['rung']['rank']) ? (int)$j['rung']['rank'] : 0;
-if ($rank < RANK) refuse(403, 'denied');
+if (!is_overlord(json_decode($body, true))) refuse(403, 'denied');
 
-$raw = @file_get_contents(__DIR__ . '/private/' . $f . '.php');
+$raw = @file_get_contents(FROM . $f . '.php');
 $cut = $raw === false ? false : strpos($raw, "?>\n");
 if ($cut === false) refuse(404, 'no such file');
 header('Content-Type: ' . FILES[$f]);

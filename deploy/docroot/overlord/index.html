@@ -49,7 +49,7 @@
 <script>
 (function () {
   'use strict';
-  var GATE = '/overlord/gate.php?f=', OUT = '/marketspace/';
+  var GATE = '/api/overlord-gate.php?f=', OUT = '/marketspace/';
   var $ = function (id) { return document.getElementById(id); };
   var asked = '', done = false, token = '';
   var TOOL = /[?&]tool=bridge(&|$)/.test(location.search) ? 'bridge' : /[?&]tool=inft(&|$)/.test(location.search) ? 'inft' : /[?&]tool=mint(&|$)/.test(location.search) ? 'mint' : 'deploy'; // names deployer (default), the bridge, the iNFT suite, or the ar.io names minter
