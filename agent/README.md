@@ -143,9 +143,15 @@ A program that drives the agent states an intent, and signerd turns it into exac
 | `GET /.well-known/ucp` | a Universal Commerce Protocol business profile (release 2026-08-25): the MCP and A2A doors and one x402 payment handler per rail, built from the same offers as the 402 | `src/ucp.ts` |
 | the 402 on `/signal` and `/research` | x402 Bazaar discovery metadata (`extensions.bazaar`, `serviceName`, tags), so a facilitator that keeps a catalog can list the routes after the first settled payment | `src/bazaar.ts` |
 | `/login333/health`, `/chains`, `/challenge`, `/verify`, `/session`, `/recognize` | wallet sign-in for the AgenticPlace pages: the server writes the EIP-4361 message, nonces are single-use, and a session is an HMAC token with a CAIP-10 subject. Signing is free and nothing is sent on chain. The chains are listed in `login333-chains.json` | `src/login333.ts`, `src/login333-modules/` |
-| `/login333/recognize` | what the signed-in wallet is recognised as, read live from what it holds or controls. Every rule is a row of `recognition.json`; bankon.eth is recognised through ENS, never from an address list | `src/recognition.ts` |
+| `/login333/recognize` | what the signed-in wallet is recognised as, read live from what it holds or controls. Every rule is a row of `recognition.json`; bankon.eth is recognised through ENS, never from an address list. `destination` says where the wallet goes next from the OVERLORD page, from the rows of `destinations.json` | `src/recognition.ts`, `src/destinations.ts` |
 
 `src/login-server.ts` serves the sign-in routes on their own (port 8333), without the signer. It is configured through `LOGIN333_DOMAIN`, `LOGIN333_URI`, `LOGIN333_SECRET`, `LOGIN333_ORIGINS` and `LOGIN333_CHAINS` (`src/login-wire.ts`).
+
+**Sending the holders of a token to a substrate** takes two rows and no code. Add the token to `recognition.json` (chain, contract, `min`, and a rung; `member` recognises it without adding rank), then a route to `destinations.json`:
+```json
+{ "holds": "patron", "id": "luv-substrate", "label": "LUV substrate", "url": "https://deltaverse.pythai.net/" }
+```
+Routes are read top to bottom and the first match wins; `rung` can be used in place of `holds`. With no match the wallet goes to the default, the Marketspace. OVERLORD and above stay on the page, and nobody is moved while a rule that makes an OVERLORD could not be read. The server reads the file at start, so restart it after an edit. A destination is not a lock: a page meant only for holders must check the holding on its own server.
 
 ## Ledger line (one HCS message per event)
 ```json

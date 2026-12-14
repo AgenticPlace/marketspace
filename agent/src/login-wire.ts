@@ -5,11 +5,13 @@
 //   LOGIN333_SECRET   HMAC key for sessions; unset = random, sessions end at restart
 //   LOGIN333_ORIGINS  comma-separated pages allowed to call cross-origin                  default the site + localhost:8090
 //   LOGIN333_CHAINS   the chain rows signed in on                                         default agent/login333-chains.json
+//   DESTINATIONS_FILE where each recognised wallet goes next (destinations.ts)            default agent/destinations.json
 //   OVERLORD_TODO     the operator's open items, served only to an OVERLORD session       default agent/overlord-todo.json
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createLogin333, type ChainRow } from "./login333.js";
+import { createRouter, OVERLORD_RANK, type DestinationConfig } from "./destinations.js";
 import { createRecognizer, type RecognitionConfig } from "./recognition.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -19,7 +21,9 @@ export function loginFromEnv(env: NodeJS.ProcessEnv = process.env) {
     // the chains AgenticPlace services (login333-chains.json); LOGIN333_CHAINS points elsewhere
     const signIn = (JSON.parse(readFileSync(env.LOGIN333_CHAINS ?? join(HERE, "..", "login333-chains.json"), "utf8")) as { chains: ChainRow[] }).chains;
     const domain = env.LOGIN333_DOMAIN ?? "agenticplace.pythai.net";
-    const recognize = createRecognizer(cfg).recognize;
+    const read = createRecognizer(cfg).recognize;
+    const route = createRouter(JSON.parse(readFileSync(env.DESTINATIONS_FILE ?? join(HERE, "..", "destinations.json"), "utf8")) as DestinationConfig, cfg);
+    const recognize = async (evm: string) => { const r = await read(evm); return { ...r, destination: route(r) }; };
     const login = createLogin333({
         domain, uri: env.LOGIN333_URI, secret: env.LOGIN333_SECRET, chains: signIn,
         origins: (env.LOGIN333_ORIGINS ?? `https://${domain},http://127.0.0.1:8090,http://localhost:8090`).split(",").map((s) => s.trim()).filter(Boolean),
@@ -29,7 +33,7 @@ export function loginFromEnv(env: NodeJS.ProcessEnv = process.env) {
     return { login, ladder: cfg.rungs };
 }
 
-export const OVERLORD_RANK = 7;
+export { OVERLORD_RANK };
 
 /** GET /login333/overlord/todo: the operator's open items (docs/review/build.py writes the file from the roadmap).
  *  Answered only for a session this server issued whose wallet is recognised, now, at the OVERLORD rung or above.

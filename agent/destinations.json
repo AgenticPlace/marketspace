@@ -1,0 +1,6 @@
+{
+  "_comment": "Where a signed-in wallet is sent after the OVERLORD page recognises it (src/destinations.ts). Routes are read top to bottom and the first match wins; a route matches on 'holds' (a rule id in recognition.json) or 'rung' (a rung id there). No match: the default. OVERLORD and above stay on the page. To send holders of a token to a substrate: add its row to recognition.json (rung 'member' adds no rank), then a route here. Every url is https on one of 'hosts'. A destination is a convenience, not a lock: a gated page checks the holding on its own server.",
+  "hosts": ["agenticplace.pythai.net", "deltaverse.pythai.net", "luv.pythai.net", "rage.pythai.net"],
+  "routes": [],
+  "default": { "id": "marketspace", "label": "Marketspace", "url": "https://agenticplace.pythai.net/marketspace/" }
+}
