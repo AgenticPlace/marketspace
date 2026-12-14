@@ -59,7 +59,9 @@
     waiting = seed;
     if (state === 1) return;
     state = 1; btn.textContent = 'RAGE…';
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + 'ragebar-immersive.css?v=' + V; document.head.appendChild(l);
+    ['ragebar-immersive.css', 'ragewindows.css'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + f + '?v=' + V; document.head.appendChild(l); });
+    // ragewindows.js (GATERAGE/ragebarclient): the panel docks and undocks, its outputs are windows that dock into it, and spawn moves no other window
+    var rw = document.createElement('script'); rw.src = root + 'ragewindows.js?v=' + V; rw.setAttribute('data-rows', '.ap-here'); document.body.appendChild(rw);
     var s = document.createElement('script'); s.src = root + 'ragebar-immersive.js?v=' + V;
     s.onload = function () { state = 2; btn.textContent = 'RAGE'; if (window.RagebarImmersive) { window.RagebarImmersive.open(waiting || ''); draggable(); } };
     s.onerror = function () { state = 0; btn.textContent = 'RAGE'; };

@@ -16,10 +16,15 @@ the files exactly as they were uploaded, sha256-equal to the live copies on 2026
 | `arns-mint.json`, `arns-records.json` | The names we mint under, and a snapshot of overlord's records |
 | `overlord-names.html` | The old address, redirecting to `names.html` |
 | `names-faq.html` | The Names FAQ |
-| `ap-shell.js`, `ap-uif.js`, `ap-rage.js`, `ap-search.js` | The site menu and search, offering `_overlord` names (command field cache version `UIF_V = '15'`) |
+| `ap-shell.js`, `ap-uif.js`, `ap-rage.js`, `ap-search.js` | The site menu and search, offering `_overlord` names (command field cache version `UIF_V = '16'`) |
 | `mint.js`, `register.js` | The iNFT mint takes the name handed over by a landing page; registration links to the new Names page |
 | `llms.txt`, `sitemap.xml` | What agents and search engines are told |
 
 The OVERLORD's gated copy of the same minter is `deploy/docroot/overlord/private/mint*.php`, built from `www/` by
 `deploy/docroot/overlord/build.py` (not uploaded: the live `/overlord/` entrance is an older build).
+Since 2026-12-14 `ap-search.js` and `ap-rage.js` also need these beside them: `ragebar.js`, `ragebar.css`, `ragebardock.js`,
+`ragebardock.css`, `ragebarclient.js`, `ragebar-site.css`, `ragewindows.js`, `ragewindows.css`. They are copies from
+GATERAGE/ragebarclient 0.3.0 (`src/`, and `examples/marketspace.css` as `ragebar-site.css`); change them there.
+The five files changed that day are sha256-equal to the live copies of 2026-12-14.
+
 To serve these again: copy them into `www/` and run `python3 docs/review/stamp.py`.

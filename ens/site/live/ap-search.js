@@ -1,34 +1,27 @@
-/* ap-search.js: the Marketspace search bar. It is the ragebar (ragebar.js and ragebar.css, copied unchanged from
- * github.com/GATERAGE/ragebar, Apache-2.0) pointed at the name desk: type a word and it lists names under bankon.eth
- * with their price, each a link that opens the name desk on that name, ready to mint. A whole .eth name or a 0x
- * address gets a "look it up" link instead. Mounts on every <input data-ap-search>; data-root is the path to www/. */
+/* The AgenticPlace Marketspace's bar, as a ragebarclient: its pages are found first, and the name desk is an action.
+ * From github.com/GATERAGE/ragebarclient (examples/marketspace.js), as are ragebar.js, ragebardock.js, ragebarclient.js and
+ * ragewindows.js; change them there and copy again. Mounts on every <input data-ap-search>. */
 (function () {
   'use strict';
-  var set = (function () { try { return localStorage.getItem('nameDesk'); } catch (e) { return null; } })(); // the same override the names page reads
-  var DESK = set ? set.replace(/\/$/, '') : /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) ? 'http://127.0.0.1:8402' : 'https://agents.agenticplace.pythai.net';
-  function mount(input) {
-    var root = input.getAttribute('data-root') || '';
-    var whole = document.createElement('p'); whole.className = 'rb-whole'; whole.setAttribute('role', 'status');
-    Ragebar.attach(input, {
-      endpoint: root + 'arns-records.json?q=', perPage: 8, minChars: 2, debounce: 320,
-      parse: function (j) {
-        // ar.io names under overlord, from the snapshot of its records (arns-records.json); the Names page reads them live
-        var label = String(input.value || '').trim().toLowerCase().replace(/[\s._]+/g, '-'), rec = (j && j.records) || {}, name = label + '_overlord';
-        if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(label) || label.length > 54) return [];
-        return [rec[label] ? { title: name + ' · taken: open it', url: 'https://' + name + '.ar.io/' } : { title: 'Mint ' + name + ' on ar.io', url: root + 'names.html?label=' + encodeURIComponent(label) }];
-      },
-      total: function () { return null; },
-      texts: { searching: 'Checking names under overlord…', empty: 'No name fits that. Use letters, digits and hyphens.', error: 'The list of names could not be read. Try again in a moment.', more: 'Keep typing…' }
-    });
-    input.parentNode.insertBefore(whole, input.nextSibling);
-    input.addEventListener('input', function () {
-      var q = input.value.trim(); whole.textContent = '';
-      if (!(/\.[a-z]{2,}$/i.test(q) || /^0x[0-9a-fA-F]{40}$/.test(q))) return;
-      var a = document.createElement('a');
-      a.href = /^0x/i.test(q) ? root + 'ens/index.html?q=' + encodeURIComponent(q) : root + 'ens.html?name=' + encodeURIComponent(q.toLowerCase());
-      a.textContent = /^0x/i.test(q) ? 'Look up the name of ' + q.slice(0, 6) + '…' + q.slice(-4) : 'Look up ' + q.toLowerCase() + ': its address and records';
-      whole.append(a);
+  var records = null;
+  function taken(home) {                                    // a snapshot: the Names page reads the live records
+    return records || (records = fetch(home + 'arns-records.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
+  }
+  function desk(q, home) {
+    var go = function (p) { return new URL(p, home).href; };
+    if (/^0x[0-9a-f]{40}$/i.test(q)) return [{ first: true, title: 'Look up the name of ' + q.slice(0, 6) + '…' + q.slice(-4), url: go('ens/index.html?q=' + q) }];
+    if (/^[^\s.]+(\.[^\s.]+)*\.[a-z]{2,}$/i.test(q)) return [{ first: true, title: 'Look up ' + q.toLowerCase(), note: 'its address and records', url: go('ens.html?name=' + encodeURIComponent(q.toLowerCase())) }];
+    var label = q.toLowerCase(), full = label + '_overlord';
+    // only something that could be a name as typed: "how do I bridge" is a question, not a name
+    if (!/^[a-z0-9]([a-z0-9-]{0,52}[a-z0-9])?$/.test(label)) return [];
+    return taken(home).then(function (j) {
+      if (!j || !j.records) return [{ title: 'Check ' + full, note: 'on the Names page', url: go('names.html?label=' + label) }];
+      return Object.prototype.hasOwnProperty.call(j.records, label)
+        ? [{ title: 'Open ' + full, note: 'taken · ' + full + '.ar.io', url: 'https://' + full + '.ar.io/', external: true }]
+        : [{ title: 'Mint ' + full, note: 'not in the records of ' + String(j.readAt || '').slice(0, 10), url: go('names.html?label=' + label) }];
     });
   }
-  Array.prototype.forEach.call(document.querySelectorAll('input[data-ap-search]'), mount);
+  Array.prototype.forEach.call(document.querySelectorAll('input[data-ap-search]'), function (input) {
+    RagebarClient.attach(input, { actions: [desk], slash: false });      // "/" opens the RAGE field here (ap-rage.js)
+  });
 })();

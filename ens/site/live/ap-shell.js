@@ -153,7 +153,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.shell .nav.ops a'), function (a) { var c = a.cloneNode(true); c.classList.add('m-only'); mainNav.appendChild(c); });
   } catch (e) {}
   try { var here = document.querySelector('.shell .nav a[aria-current=page]'); if (here && here.scrollIntoView && innerWidth <= 720) here.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
-  var UIF_V = '15';
+  var UIF_V = '16';
   function command() {
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + 'ap-uif.css?v=' + UIF_V; document.head.appendChild(l);
     var a = document.createElement('script'); a.src = root + 'ultimate-input.js?v=' + UIF_V;
