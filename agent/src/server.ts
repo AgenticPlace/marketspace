@@ -422,23 +422,31 @@ if (txidOpen) app.use("*", async (c, next) => {
     if (!p || c.req.method !== "GET") return next();
     const price = (await liveOffers(p.product)()).find((o) => o.network === network)!.price.amount;
     const terms = JSON.stringify(termsFor({ network, payTo: status.accountId, amount: price, maxAgeSec: TXID_MAX_AGE }));
+    // The check accepts the list price: adaptive pricing only raises it (src/pricing.ts), so a buyer who paid the price
+    // quoted before the mode changed is not left with nothing delivered.
+    const floor = market.prices[p.product];
     const txId = c.req.header("x-payment-txid");
     if (!txId) {
         await next();
         if (c.res.status === 402) { c.res = new Response(c.res.body, c.res); c.res.headers.set("x-hedera-txid", terms); }
         return;
     }
-    const refuse = (reason: string, retryAfterSec?: number) => {
-        if (retryAfterSec) c.header("retry-after", String(retryAfterSec));
-        c.header("x-hedera-txid", terms);
-        return c.json({ error: reason, scheme: TXID_SCHEME }, 402);
+    // A refusal is still a standard x402 402: the exact-scheme middleware writes PAYMENT-REQUIRED (transports-v2/http.md),
+    // and this rail adds its terms and the reason.
+    const refuse = async (reason: string, retryAfterSec?: number) => {
+        await next();
+        const h = new Headers(c.res.headers);
+        h.set("content-type", "application/json");
+        h.set("x-hedera-txid", terms);
+        if (retryAfterSec) h.set("retry-after", String(retryAfterSec));
+        c.res = new Response(JSON.stringify({ error: reason, scheme: TXID_SCHEME }), { status: 402, headers: h });
     };
     const id = parseTxId(txId);
     if (!id) return refuse("x-payment-txid is not a Hedera transaction id");
     if (!txids.reserve(id.mirror)) return refuse("this transaction id has already bought a call");
     let v;
     try {
-        v = await verifyTxidPayment({ mirror: MIRROR, txId, secret: c.req.header("x-payment-secret") ?? "", payTo: status.accountId, price, maxAgeSec: TXID_MAX_AGE });
+        v = await verifyTxidPayment({ mirror: MIRROR, txId, secret: c.req.header("x-payment-secret") ?? "", payTo: status.accountId, price: floor, maxAgeSec: TXID_MAX_AGE });
     } catch (e) {
         txids.release(id.mirror);
         return c.json({ error: `the payment could not be checked right now: ${(e as Error).message}` }, 502);

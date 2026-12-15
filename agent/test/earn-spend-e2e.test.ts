@@ -164,7 +164,11 @@ test("hedera-txid rail: a plain HBAR transfer, proven by its id and the memo's s
     direct.set(mid, t);
     history.push(t as MirrorTx);
 
-    assert.equal((await fetch(base + "/signal", { headers: { "x-payment-txid": sdk, "x-payment-secret": "y".repeat(40) } })).status, 402, "the wrong secret is refused");
+    const wrong = await fetch(base + "/signal", { headers: { "x-payment-txid": sdk, "x-payment-secret": "y".repeat(40) } });
+    assert.equal(wrong.status, 402, "the wrong secret is refused");
+    assert.ok(wrong.headers.get("payment-required"), "a refusal still carries the standard PAYMENT-REQUIRED header");
+    assert.ok(wrong.headers.get("x-hedera-txid"));
+    assert.match(((await wrong.json()) as any).error, /memo does not commit/);
     const paid = await fetch(base + "/signal", { headers: { "x-payment-txid": sdk, "x-payment-secret": secret } });
     assert.equal(paid.status, 200, log);
     assert.equal(typeof ((await paid.json()) as any).usdPerHbar, "number");
