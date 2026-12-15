@@ -153,6 +153,7 @@ These came in with the pre-existing code. They describe the origin projects, and
 - [BANKON PYTHAI review](../contracts/bankon-pythai/AUDIT.md): the token's findings and tests.
 - [SCIEN·TIFIC on further chains](../contracts/scientific/README.md): the live call, unchanged, for five more chains.
 - [MASTERMIND review](../contracts/mastermind-token/AUDIT.md): the MIND token's two audits, their fixes and tests.
+- [x402 infrastructure for Injective and 0G](../contracts/x402-infra/README.md): the DelegationManager and StatelessDeleGator owned by mindx.eth (the OVERSEER) and the canonical x402 Permit2 proxy, armed and rehearsed.
 - [BROBOT example](../contracts/inft4/examples/brobot/README.md): the first mint candidate.
 
 ## 10. Appendix
