@@ -10,7 +10,7 @@ import {
     PrivateKey,
     type ClientHederaSigner,
 } from "@x402/hedera";
-import type { SpendPolicy } from "./policy.js";
+import { normalizeAccount, type SpendPolicy } from "./policy.js";
 
 /** Read the key from the pipe once, then close the fd so no child process can inherit it. */
 export function readKeyFromVaultPipe(): PrivateKey {
@@ -57,6 +57,9 @@ export function guardedSigner(
             policy.check(ask);
             const b64 = await inner.createPartiallySignedTransferTransaction(req);
             const t = inspectHederaTransaction(b64);
+            // The exact scheme has the facilitator pay the network fee. A 402 naming the agent as feePayer would have it
+            // sign a complete transaction and pay an uncapped, unbooked fee (scheme_exact_hedera.md).
+            if (normalizeAccount(t.transactionIdAccountId) === normalizeAccount(accountId)) throw new Error("guard: the agent would also pay the network fee");
             if (t.hasNonTransferOperations) throw new Error("guard: signed transaction carries non-transfer operations");
             const transfers = ask.asset === "0.0.0" ? t.hbarTransfers : (t.tokenTransfers[ask.asset] ?? []);
             const net = getNetForAccount(transfers, accountId);

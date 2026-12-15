@@ -28,6 +28,7 @@ import { DEFAULT_FACILITATORS, earnFromAccepted, offersFor, type Market, type Of
 import { BalanceWatch, modeFor, priceFor, type Mode } from "./pricing.js";
 import { allowancePolicyFrom, decideDraw } from "./allowance.js";
 import { FeeMeter } from "./fees.js";
+import { adminRefusal } from "./admin-guard.js";
 import { accountInfo } from "./saucer/rpc.js";
 import type { SettleResponse } from "@x402/core/types";
 import { handleMcp, type Tool } from "./mcp.js";
@@ -420,6 +421,13 @@ app.get("/research", async (c) => {
 
 // ── the wallet (x402 buyer, admin port on loopback only) ─────────────────────────────────────────────────────
 const admin = new Hono();
+// Browser requests, foreign hosts and (when ADMIN_TOKEN is set) unauthenticated callers are refused (src/admin-guard.ts).
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN_FILE ? readFileSync(process.env.ADMIN_TOKEN_FILE, "utf8").trim() : process.env.ADMIN_TOKEN;
+admin.use("*", async (c, next) => {
+    const why = adminRefusal(c.req.raw.headers, ADMIN_PORT, ADMIN_TOKEN || undefined);
+    if (why) return c.json({ error: why }, 403);
+    await next();
+});
 // One buy path for everything the agent pays for (other agents' data, paid inference). Discretionary buys pause in
 // conserve mode; the signer's caps apply regardless.
 type BuyResult = { status?: number; settled?: { success: boolean; transaction: string }; body?: string; refused?: string; error?: string };

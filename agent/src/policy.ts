@@ -14,6 +14,15 @@ export type SpendPolicyConfig = {
     denyPayTo?: string[];            // never these (e.g. the agent's own account: self-dealing is not revenue)
 };
 
+/** One spelling per account, so a deny list cannot be dodged by respelling (x402 audit, 2026-12-14): EVM addresses in
+ *  lower case; Hedera ids without leading zeros or a checksum suffix ("0.0.01234", "0.0.1234-abcde" -> "0.0.1234"). */
+export function normalizeAccount(a: string): string {
+    const s = String(a).trim();
+    if (/^0x[0-9a-fA-F]{40}$/.test(s)) return s.toLowerCase();
+    const h = /^([0-9]+)\.([0-9]+)\.([0-9]+)(?:-[a-z]{5})?$/.exec(s);
+    return h ? `${BigInt(h[1])}.${BigInt(h[2])}.${BigInt(h[3])}` : s;
+}
+
 export type PaymentAsk = { network: string; asset: string; amount: string; payTo: string };
 export type SpendRecord = { ts: number; amount: string; asset: string; payTo: string; url?: string; tx?: string };
 
@@ -45,8 +54,9 @@ export class SpendPolicy {
         if (amount > cfg.maxPerPayment) throw new Error(`policy: ${amount} exceeds the per-payment cap ${cfg.maxPerPayment}`);
         const spent = this.spentLast24h(ask.asset, now);
         if (spent + amount > cfg.maxPerDay) throw new Error(`policy: ${spent} spent in 24 h + ${amount} exceeds the daily cap ${cfg.maxPerDay}`);
-        if (cfg.denyPayTo?.includes(ask.payTo)) throw new Error(`policy: payee ${ask.payTo} is denied`);
-        if (cfg.allowPayTo && !cfg.allowPayTo.includes(ask.payTo)) throw new Error(`policy: payee ${ask.payTo} is not on the allow list`);
+        const payTo = normalizeAccount(ask.payTo), listed = (l: string[]) => l.some((x) => normalizeAccount(x) === payTo);
+        if (cfg.denyPayTo && listed(cfg.denyPayTo)) throw new Error(`policy: payee ${ask.payTo} is denied`);
+        if (cfg.allowPayTo && !listed(cfg.allowPayTo)) throw new Error(`policy: payee ${ask.payTo} is not on the allow list`);
     }
 
     /** Reserve the spend at signing time: a signed payment may settle even if the caller never hears back. */
