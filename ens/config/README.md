@@ -4,7 +4,7 @@ The script takes every contract address from one of these files (`CONFIG`, defau
 
 | File | Network | Used for |
 |---|---|---|
-| [`sepolia.json`](sepolia.json) | Sepolia (11155111) | everything that is live: `agenticplace.eth` and its subnames |
+| [`sepolia.json`](sepolia.json) | Sepolia (11155111) | `agenticplace.eth` and its subnames. **Stale since ENS redeployed Sepolia** (read 2026-12-15): the registrar, factory, resolver and registry implementations and payment token listed here are the previous deployment's; only the Universal Resolver proxy is the same |
 | [`mainnet.json`](mainnet.json) | Ethereum (1) | the `bankon.eth` path, simulated and rehearsed only. Adds `v1`: the two ENSv1 contracts the migration uses |
 
 ## Fields

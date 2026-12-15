@@ -2,6 +2,10 @@
 
 > Prize pool: [ethglobal.com/events/agenticmarkets/prizes#ens](https://ethglobal.com/events/agenticmarkets/prizes#ens) · Track: **Best Integration of AI Agents with ENSv2**
 
+> **Sepolia was redeployed (read 2026-12-15).** ENS replaced its ENSv2 contracts on Sepolia: a new ETHRegistry (`0x8883ad83d864b980e4e59616064435a3e4e13da0`), VerifiableFactory, PermissionedResolverImpl, UserRegistryImpl and payment tokens. `agenticplace.eth`, the test `bankon.eth` and their subnames exist only on the previous ETHRegistry (`0xd4eb…a8b4`), so the Universal Resolver no longer resolves them: `agent-8004.agenticplace.eth` returns no address. Our Sepolia contracts are still on chain; the names have to be registered again on the new deployment, and [`ens/config/sepolia.json`](config/sepolia.json) still lists the old addresses. Mainnet ENSv2 did not change.
+>
+> **On mainnet:** names for agents under mindx.eth, asked for, minted or issued from the marketspace's mindX tab: [MINDX_NAMES.md](MINDX_NAMES.md).
+
 ## What we are building with ENS
 Every agent gets a name that others can find, verify and pay, and every record is read live; nothing is hard-coded.
 

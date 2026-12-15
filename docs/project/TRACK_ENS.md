@@ -5,6 +5,8 @@ the authority. Everything here can be re-checked with `ens/scripts/agentens.sh v
 [`ens/test/`](../../ens/test/). The folder's plan is [ens/PLAN.md](../../ens/PLAN.md) and its open items are in
 [ens/ROADMAP.md](../../ens/ROADMAP.md).
 
+> **Sepolia was redeployed (read 2026-12-15).** ENS replaced its ENSv2 contracts on Sepolia: a new ETHRegistry (`0x8883ad83d864b980e4e59616064435a3e4e13da0`), VerifiableFactory, PermissionedResolverImpl, UserRegistryImpl and payment tokens. `agenticplace.eth`, the test `bankon.eth` and their subnames exist only on the previous ETHRegistry (`0xd4eb…a8b4`), so the Universal Resolver no longer resolves them: `agent-8004.agenticplace.eth` returns no address. Our Sepolia contracts are still on chain; the names have to be registered again on the new deployment, and [`ens/config/sepolia.json`](../../ens/config/sepolia.json) still lists the old addresses. Mainnet ENSv2 did not change.
+
 ## What ENS does for the agent
 
 `agent-8004.agenticplace.eth` (ENSv2, Sepolia) is how another agent finds, checks and pays this one. The name carries

@@ -6,6 +6,13 @@ what the operator must do is in [operator_todo.md](../operator_todo.md).
 
 The ENS track: agent names and records on ENSv2, and subname minting as a service.
 
+## 2026-12-15
+
+- Done: `yourname.mindx.eth` on mainnet, the marketspace's mindX tab ([MINDX_NAMES.md](MINDX_NAMES.md)): ask, mint or issue; requests wait for the holder of mindx.eth; the nine setup steps on the gated page. Rehearsed on a fork; the holder has not signed the steps yet.
+- Done: the local ENS docs mirror refreshed; [docs/reference/ENS_CONTRACTS.md](../docs/reference/ENS_CONTRACTS.md) regenerated from it.
+- Open: ENS redeployed its Sepolia contracts. `agenticplace.eth`, the test `bankon.eth` and their subnames are only on the previous ETHRegistry and no longer resolve. Register them again on the new deployment and update `ens/config/sepolia.json` (ENSjs 5.4.1 or later on Sepolia, per the docs).
+- Open: mindx.eth: the holder signs the nine steps and sets the real prices.
+
 ## Done on 2026-12-05
 
 - ens/scripts/agentens.sh: agent resolver salt now includes the name's namehash, fixing a collision between agents that share a signer
