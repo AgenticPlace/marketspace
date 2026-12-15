@@ -5,7 +5,8 @@
 
 src/ holds the pages as they are written and tested: the names deployer (deploy.html, deploy.js, name-registry.json from
 deploy/publish.py) the bridge deployer (bridge.html, bridge.js, bridge.json from deploy/publish_bridge.py) and the iNFT suite deployer
-(inft.html, inft.js, inft.json from deploy/publish_inft.py, review.json from deploy/publish_review.py).
+(inft.html, inft.js, inft.json from deploy/publish_inft.py, review.json from deploy/publish_review.py), and the mindx.eth names
+(mindx.html, mindx.js, mindx.json from deploy/publish_mindx.py).
 The names minter and publisher (/overlord/?tool=mint) is built from www/: names.html and names.js (overlord-names.*
 until 2026-12-10, now a redirect), with the modules names.js loads (overlord-publish.js, overlord-x402.js,
 overlord-landing.js, pai-oracle.js, names-ledger.js, names-submit.js, names-bind.js) and arns-mint.json and
@@ -39,7 +40,7 @@ def page(name: str = "deploy.html") -> str:
     f = re.sub(r'href="\.\./docs/deploy/OVERLORD_HANDOFF\.html"', 'href="#handoff" data-gated="handoff.md"', f)
     f = re.sub(r'href="\.\./', 'href="/marketspace/', f)
     f = re.sub(r'href="(names\.html|index\.html)"', r'href="/marketspace/overlord/\1"', f)
-    f = f.replace('href="deploy.html"', 'href="/overlord/"').replace('href="bridge.html"', 'href="/overlord/?tool=bridge"').replace('href="inft.html"', 'href="/overlord/?tool=inft"')
+    f = f.replace('href="deploy.html"', 'href="/overlord/"').replace('href="bridge.html"', 'href="/overlord/?tool=bridge"').replace('href="inft.html"', 'href="/overlord/?tool=inft"').replace('href="mindx.html"', 'href="/overlord/?tool=mindx"')
     return f
 
 
@@ -112,13 +113,19 @@ def main() -> int:
             "inft.json": (HERE / "src/inft.json").read_text(encoding="utf-8"),
             "review.json": (HERE / "src/review.json").read_text(encoding="utf-8"),
             "name-registry.json": (HERE / "src/name-registry.json").read_text(encoding="utf-8"),
+            "mindx.html": page("mindx.html"),   # the steps that open yourname.mindx.eth (deploy/publish_mindx.py)
+            "mindx.js": own_viem("mindx.js"),
+            "mindx.json": (HERE / "src/mindx.json").read_text(encoding="utf-8"),
             "mint.html": mint_page(),
             "mint.js": mint_js(),
             **mint_files(),
             "handoff.md": (ROOT / "deploy/OVERLORD_HANDOFF.md").read_text(encoding="utf-8"),
             "handoff.json": (ROOT / "deploy/handoff.json").read_text(encoding="utf-8")}
     pairs = [(HERE / "index.html", "overlord/index.html"), (HERE / "gate.php", "api/overlord-gate.php"),
-             (HERE / "src/viem.js", f"overlord/{VIEM}")]
+             (HERE / "src/viem.js", f"overlord/{VIEM}"),
+             # a gated folder opened by its address goes to the sign-in; so does the names deployer's old public address
+             (HERE / "folder.html", "overlord/private/index.html"), (HERE / "folder.html", "marketspace/overlord/deploy/index.html"),
+             (HERE / "folder.html", "marketspace/overlord/deploy.html"), (HERE / "folder.js", "marketspace/overlord/deploy.js")]
     served = set(re.findall(r"'([^']+)'\s*=>", (HERE / "gate.php").read_text(encoding="utf-8")))
     missing = sorted(set(made) - served)
     if missing:

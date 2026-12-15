@@ -7,12 +7,15 @@
 //   LOGIN333_CHAINS   the chain rows signed in on                                         default agent/login333-chains.json
 //   DESTINATIONS_FILE where each recognised wallet goes next (destinations.ts)            default agent/destinations.json
 //   OVERLORD_TODO     the operator's open items, served only to an OVERLORD session       default agent/overlord-todo.json
+//   MINDX_REQUESTS    requests for <label>.mindx.eth (mindx-requests.ts)                  default agent/state/mindx-requests.json
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createLogin333, type ChainRow } from "./login333.js";
 import { createRouter, OVERLORD_RANK, type DestinationConfig } from "./destinations.js";
 import { createRecognizer, type RecognitionConfig } from "./recognition.js";
+import { mountRequests, RequestBook, requests, type RequestConfig } from "./mindx-requests.js";
+import { createPublicClient, http, parseAbi, type Address } from "viem";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -23,13 +26,14 @@ export function loginFromEnv(env: NodeJS.ProcessEnv = process.env) {
     const domain = env.LOGIN333_DOMAIN ?? "agenticplace.pythai.net";
     const read = createRecognizer(cfg).recognize;
     const route = createRouter(JSON.parse(readFileSync(env.DESTINATIONS_FILE ?? join(HERE, "..", "destinations.json"), "utf8")) as DestinationConfig, cfg);
-    const recognize = async (evm: string) => { const r = await read(evm); return { ...r, destination: route(r) }; };
+    const recognize = async (evm: string, names?: string[]) => { const r = await read(evm, names); return { ...r, destination: route(r) }; };
     const login = createLogin333({
         domain, uri: env.LOGIN333_URI, secret: env.LOGIN333_SECRET, chains: signIn,
         origins: (env.LOGIN333_ORIGINS ?? `https://${domain},http://127.0.0.1:8090,http://localhost:8090`).split(",").map((s) => s.trim()).filter(Boolean),
         recognize,
     });
     gate(login, recognize, env.OVERLORD_TODO ?? join(HERE, "..", "overlord-todo.json"));
+    mindxRequests(login, recognize, cfg, env);
     return { login, ladder: cfg.rungs };
 }
 
@@ -52,4 +56,16 @@ export function gate(
         if (!(Number(rung?.rank) >= OVERLORD_RANK)) return c.json({ error: "OVERLORD only.", rung: rung?.label ?? null }, 403);
         try { return c.json(JSON.parse(readFileSync(file, "utf8"))); } catch { return c.json({ error: "No list on this server." }, 404); }
     });
+}
+
+/** Requests for <label>.mindx.eth, confirmed by the holder of mindx.eth (mindx-requests.ts). */
+export function mindxRequests(login: Parameters<typeof mountRequests>[0], recognize: (evm: `0x${string}`) => Promise<{ recognized: { id: string }[] }>, cfg: RecognitionConfig, env: NodeJS.ProcessEnv) {
+    const rc = JSON.parse(readFileSync(join(HERE, "..", "mindx-requests.json"), "utf8")) as RequestConfig;
+    const pub = createPublicClient({ transport: http((cfg.chains as Record<string, { rpc: string }>)[String(rc.chainId)].rpc, { timeout: 15000 }) });
+    const abi = parseAbi(["function findOwner(string label) view returns (address)"]);
+    const ownerOf = async (label: string): Promise<Address | null> => {
+        try { if (((await pub.getCode({ address: rc.registry })) ?? "0x") === "0x") return null; return await pub.readContract({ address: rc.registry, abi, functionName: "findOwner", args: [label] }); }
+        catch { return null; }
+    };
+    mountRequests(login, requests(rc, new RequestBook(env.MINDX_REQUESTS ?? join(HERE, "..", "state", "mindx-requests.json")), recognize, ownerOf));
 }

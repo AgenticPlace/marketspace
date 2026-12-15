@@ -53,7 +53,8 @@
   ],
   "ens": {
     "registry": "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e",
-    "nameWrapper": "0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401"
+    "nameWrapper": "0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401",
+    "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2"
   },
   "chains": {
     "1": {
@@ -88,6 +89,7 @@
   "rules": [
     {
       "id": "bankon-owner",
+      "only": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
       "label": "owns bankon.eth",
       "rung": "overlord",
       "chain": 1,
@@ -97,11 +99,30 @@
     },
     {
       "id": "bankon-primary",
+      "only": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
       "label": "bankon.eth is this wallet's primary name",
       "rung": "overlord",
       "chain": 1,
       "kind": "ens-primary",
       "name": "bankon.eth"
+    },
+    {
+      "id": "mindx-owner",
+      "label": "holds mindx.eth: mindX",
+      "rung": "owner",
+      "chain": 1,
+      "kind": "ens-v2-owner",
+      "name": "mindx.eth",
+      "note": "mindX's own identity, read from ENSv2. It is not OVERLORD: that is bankon.eth alone"
+    },
+    {
+      "id": "mindx-subname",
+      "label": "holds a name under mindx.eth: VIP",
+      "rung": "owner",
+      "chain": 1,
+      "kind": "ens-subname",
+      "name": "mindx.eth",
+      "note": "opens the VIP door (agent/access.json) while the name is held; nothing until mindx.eth has its registry (deploy/mindx-names.json)"
     },
     {
       "id": "ens-name",

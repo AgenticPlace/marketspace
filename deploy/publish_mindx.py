@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""publish_mindx.py: the steps that open yourname.mindx.eth, from deploy/mindx-names.config.json.
+
+  python3 deploy/publish_mindx.py          # writes deploy/mindx-names.json, the gated copy and www/mindx-names.json
+  python3 deploy/publish_mindx.py --check  # exits 1 when deploy/mindx-names.json is not what the config gives
+
+Both contracts get addresses known beforehand: the registry from UserRegistryFactory (holder and salt), the registrar
+from the Create3d factory (holder and salt). So the public page carries them now and opens by itself when the holder has
+signed. Reads the chain through cast (MAINNET_RPC); sends nothing."""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RPC = os.environ.get("MAINNET_RPC", "https://ethereum-rpc.publicnode.com")
+P = json.loads((ROOT / "deploy/mindx-names.config.json").read_text())
+E = json.loads((ROOT / "ens/config/mainnet.json").read_text())
+ART = json.loads((ROOT / "ens/contracts/out/agent_names.sol/AgentNames.json").read_text())
+ALL = "0x" + "1" * 64
+ZERO = "0x" + "0" * 40
+
+
+def cast(*a: str) -> str:
+    return subprocess.run(["cast", *a], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def call(to: str, sig: str, *a: str) -> str:
+    return cast("call", "--rpc-url", RPC, to, sig, *a)
+
+
+def predict(factory: str, sender: str, salt: str) -> str:
+    """The address a VerifiableFactory gives a proxy (as ens/scripts/agentens.sh predict_proxy)."""
+    logic = call(factory, "proxyLogic()(address)").lower()[2:]
+    outer = cast("keccak", cast("abi-encode", "f(address,uint256)", sender, salt))
+    init = cast("keccak", f"0x3d604d80600a3d3981f3363d3d373d3d3d363d73{logic}5af43d82803e903d91602b57fd5bf3{outer[2:]}")
+    return cast("to-check-sum-address", "0x" + cast("keccak", "0xff" + factory.lower()[2:] + outer[2:] + init[2:])[26:])
+
+
+def build() -> dict:
+    label, holder, parent = P["label"], P["holder"], P["label"] + ".eth"
+    node = cast("namehash", parent)
+    reg_salt = cast("keccak", cast("abi-encode", "f(bytes32,bytes32,uint256)", cast("keccak", "UserRegistry"), node, str(P["registrySaltVersion"])))
+    registry = predict(E["userRegistryFactory"], holder, reg_salt)
+    salt = cast("keccak", P["salt"])
+    registrar = call(P["create3d"], "addressOf(address,bytes32)(address)", holder, salt)
+    dns = "0x" + "".join(f"{len(x):02x}{x.encode().hex()}" for x in parent.split(".")) + "00"
+    args = cast("abi-encode", "c(address,address,address,bytes,uint64,address)", registry, E["verifiableFactory"], E["permissionedResolverImpl"], dns, str(P["termSeconds"]), holder)
+    code = ART["bytecode"]["object"] + args[2:]
+    wei = [cast("to-wei", x) for x in P["pricesEth"]]
+    d = lambda sig, *a: cast("calldata", sig, *a)
+    steps = [
+        ("registry", "create mindx.eth's own name registry (ENS's UserRegistry, every role to the holder)", E["userRegistryFactory"],
+         d("deployProxy(address,uint256,bytes)", E["userRegistryImpl"], str(int(reg_salt, 16)), d("initialize((address,uint256)[])", f"[({holder},{ALL})]"))),
+        ("registrar", "place the registrar AgentNames through the Create3d factory", P["create3d"], d("deploy(bytes32,bytes)", salt, code)),
+        ("prices", "set the nine prices", registrar, d("setPrices(uint256[9])", "[" + ",".join(wei) + "]")),
+        ("payee", "set who is paid", registrar, d("setPayee(address)", P["payee"])),
+        ("reserve", "reserve the labels that are not for sale", registrar, d("reserve(string[],bool)", "[" + ",".join(P["reserved"]) + "]", "true")),
+        ("grant", "let the registrar register names in the registry, and nothing else", registry, d("grantRootRoles(uint256,address)", "1", registrar)),
+        ("parent", "tell the registry its name is mindx.eth", registry, d("setParent(address,string)", P["ethRegistry"], label)),
+        ("attach", "attach the registry to mindx.eth", P["ethRegistry"], d("setSubregistry(uint256,address)", str(int(cast("keccak", label), 16)), registry)),
+        ("open", "open minting", registrar, d("setOpen(bool)", "true")),
+    ]
+    return {"$what": "Written by deploy/publish_mindx.py from deploy/mindx-names.config.json. Do not edit by hand.",
+            "parent": parent, "label": label, "node": node, "chainId": 1, "holder": holder, "payee": P["payee"], "ethRegistry": P["ethRegistry"],
+            "create3d": P["create3d"], "create3dCodeHash": P["create3dCodeHash"], "registry": registry, "registrar": registrar,
+            "termSeconds": P["termSeconds"], "pricesEth": P["pricesEth"], "reserved": P["reserved"], "contract": "AgentNames (ens/contracts/src/agent_names.sol)",
+            "steps": [{"id": i, "what": w, "to": t, "data": x} for i, w, t, x in steps]}
+
+
+def main() -> int:
+    out, text = ROOT / "deploy/mindx-names.json", json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
+    if "--check" in sys.argv:
+        return 0 if out.exists() and out.read_text() == text else 1
+    j = json.loads(text)
+    out.write_text(text)
+    (ROOT / "deploy/docroot/overlord/src/mindx.json").write_text(text)
+    www = ROOT / "www/mindx-names.json"
+    if www.parent.is_dir():
+        pub = {"$what": "Where yourname.mindx.eth is minted, and what each step of the agent workflow reads. Written by deploy/publish_mindx.py. The addresses are fixed beforehand; the page reads the chain and opens when the contracts are there and open.",
+               "parent": j["parent"], "chainId": 1, "network": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "explorer": "https://etherscan.io",
+               "ensApp": "https://app.ens.domains/", "universalResolver": E["universalResolver"], "ethRegistry": j["ethRegistry"], "registry": j["registry"], "registrar": j["registrar"],
+               "agent": {"chainId": 296, "network": "Hedera testnet", "rpc": "https://testnet.hashio.io/api", "explorer": "https://hashscan.io/testnet",
+                         "inft": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953", "evolution": "0xe740A0f4869032096d2A7F11a6F5C7495b74bA27", "dnft": "0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9",
+                         "thot": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6"}}
+        www.write_text(json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
+    print(f"registry  {j['registry']}\nregistrar {j['registrar']}\nsteps     {len(j['steps'])}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

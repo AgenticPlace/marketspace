@@ -12,6 +12,10 @@ OWN, PRIM = ("bankon-owner", "overlord", 1), ("bankon-primary", "overlord", 1)
 NFT, MINDZ = ("mastermind", "mastermind", 137), ("mindz", "mastermind", 137)
 CASES = {  # name: (agent server's answer, what the gate must say)
     "owner of bankon.eth": (who("overlord", 7, OWN), 200), "primary name bankon.eth": (who("overlord", 7, PRIM), 200),
+    "the name's other holder 0x5416, owner of bankon.eth": (who("overlord", 7, OWN, address="0x54165AdA93FA752cfec95F3f3bAE2676D3752A99"), 403),
+    "0x5416 with both rules": (who("overlord", 7, OWN, PRIM, address="0x54165AdA93FA752cfec95F3f3bAE2676D3752A99"), 403),
+    "the holder of mindx.eth": (who("owner", 5, ("mindx-owner", "owner", 1), address="0x92d7795EF1e654543b15a3945ABe9a6B620b4871"), 403),
+    "the OVERLORD wallet, bankon.eth no longer its name": (who("member", 2), 403), "the OVERLORD wallet in lower case": (who("overlord", 7, PRIM, address=ME.lower()), 200),
     "bankon.eth holding a MASTERMIND NFT": (who("mastermind", 8, NFT, OWN), 200),
     "MASTERMIND NFT holder": (who("mastermind", 8, NFT), 403), "MINDZ holder": (who("mastermind", 8, MINDZ), 403),
     "overseer": (who("overseer", 6), 403), "any signed wallet": (who("member", 2), 403), "another ENS name": (who("recognized-participant", 1, ("ens-name", "recognized-participant", 1)), 403),

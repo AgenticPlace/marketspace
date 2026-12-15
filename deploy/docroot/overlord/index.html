@@ -52,7 +52,7 @@
   var GATE = '/api/overlord-gate.php?f=', OUT = '/marketspace/';
   var $ = function (id) { return document.getElementById(id); };
   var asked = '', done = false, token = '';
-  var TOOL = /[?&]tool=bridge(&|$)/.test(location.search) ? 'bridge' : /[?&]tool=inft(&|$)/.test(location.search) ? 'inft' : /[?&]tool=mint(&|$)/.test(location.search) ? 'mint' : 'deploy'; // names deployer (default), the bridge, the iNFT suite, or the ar.io names minter
+  var TOOL = /[?&]tool=bridge(&|$)/.test(location.search) ? 'bridge' : /[?&]tool=inft(&|$)/.test(location.search) ? 'inft' : /[?&]tool=mint(&|$)/.test(location.search) ? 'mint' : /[?&]tool=mindx(&|$)/.test(location.search) ? 'mindx' : 'deploy'; // names deployer (default), the mindx.eth names, the bridge, the iNFT suite, or the ar.io names minter
   function say(text, cls, line) { $('ov-verdict').textContent = text; $('ov-verdict').className = 'ov-verdict' + (cls ? ' ' + cls : ''); $('ov-note').textContent = line || ''; }
   function get(name) { return fetch(GATE + encodeURIComponent(name), { method: 'POST', cache: 'no-store', body: new URLSearchParams({ token: token }) }); }
   $('ov-connect').addEventListener('click', function () {
