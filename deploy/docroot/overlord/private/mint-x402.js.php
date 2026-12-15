@@ -68,7 +68,7 @@ export async function post(cfg, raw, payer, budget, note) {
   if (amount > budget.left) throw new Error('Turbo asks ' + usdc(amount) + ' USDC for this file, which is more than is left of what you approved (' + usdc(budget.left) + '). Nothing was signed.');
   const { message, typed } = authorization(offer, cfg.x402, payer.address);
   note && note(amount);
-  const signature = await payer.signTyped(typed);
+  const signature = await payer.signTyped(typed, cfg.x402);
   const paid = await fetch(url, { method: 'POST', headers: Object.assign({ 'X-PAYMENT': header(offer, message, signature) }, head), body: raw });
   const text = await paid.text();
   if (!paid.ok) {
@@ -101,7 +101,7 @@ export async function buy(url, order, payer, want, maxMicro, note) {
   if (amount > maxMicro) throw new Error('The desk asks ' + usdc(amount) + ' USDC, more than the ' + usdc(maxMicro) + ' shown. Nothing was signed.');
   const { message, typed } = authorization(offer, want, payer.address);
   note && note(amount);
-  const signature = await payer.signTyped(typed);
+  const signature = await payer.signTyped(typed, want);
   const paid = await fetch(url, { method: 'POST', body, headers: Object.assign({ 'PAYMENT-SIGNATURE': b64(JSON.stringify({ x402Version: 2, scheme: 'exact', network: offer.network, accepted: offer, payload: { signature, authorization: message } })) }, head) });
   const answer = await paid.text();
   if (!paid.ok) throw new Error((paid.status === 402 ? 'The payment was not accepted: ' : '') + why(answer, paid.status));
@@ -121,13 +121,31 @@ export function evmWallets(onFound) {
 export async function connect(provider, want) {
   const accounts = await provider.request({ method: 'eth_requestAccounts' }), address = accounts && accounts[0];
   if (!address) throw new Error('The wallet shared no account.');
-  const hex = '0x' + want.chainId.toString(16);
-  try { await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] }); }
+  await onChain(provider, want);
+  // the wallet may have been moved since it connected: the account and the chain are asked for again before each signature
+  const signTyped = async (typed, w) => {
+    const now = (await provider.request({ method: 'eth_accounts' }).catch(() => []))[0] || '';
+    if (now.toLowerCase() !== address.toLowerCase()) throw new Error('The wallet is now on another account. Connect it again. Nothing was signed.');
+    await onChain(provider, w || want);
+    return provider.request({ method: 'eth_signTypedData_v4', params: [address, JSON.stringify(typed)] });
+  };
+  return { address, signTyped, balance: () => balanceOf(want, address) };
+}
+const same = (a, b) => { try { return BigInt(a) === BigInt(b); } catch (e) { return false; } };
+/** The wallet on the chain an action needs: nothing happens if it is there, the wallet asks to switch if not, and the
+ *  chain is read again afterwards, because some wallets answer before they have moved. */
+export async function onChain(provider, want) {
+  const hex = '0x' + want.chainId.toString(16), at = () => provider.request({ method: 'eth_chainId' });
+  if (same(await at().catch(() => ''), hex)) return;
+  const go = () => provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] });
+  try { await go(); }
   catch (e) {
-    if (e && e.code === 4902) await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: hex, chainName: want.chainName, rpcUrls: [want.rpc], nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, blockExplorerUrls: [want.explorer] }] });
-    else throw new Error('The wallet did not switch to ' + want.chainName + '.');
+    const code = e && (e.code === 4902 || (e.data && e.data.originalError && e.data.originalError.code === 4902));
+    if (!code) throw new Error('The wallet did not switch to ' + want.chainName + '. Nothing was signed.');
+    await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: hex, chainName: want.chainName, rpcUrls: [want.rpc], nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, blockExplorerUrls: [want.explorer] }] });
+    if (!same(await at(), hex)) await go();
   }
-  return { address, signTyped: (typed) => provider.request({ method: 'eth_signTypedData_v4', params: [address, JSON.stringify(typed)] }), balance: () => balanceOf(want, address) };
+  if (!same(await at(), hex)) throw new Error('The wallet is not on ' + want.chainName + ' yet. Switch it there and press again. Nothing was signed.');
 }
 /** USDC held, in millionths, read from a public endpoint (no wallet needed). */
 export async function balanceOf(want, address) {

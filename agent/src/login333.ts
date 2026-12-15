@@ -18,14 +18,14 @@
 //   GET  /challenge?chain=<id>&address=  { nonce, message, chain, address, expires }
 //   POST /verify { nonce, signature }    { ok, token, sub, chain, address, mode, exp, recognition? }
 //   GET  /session    (Bearer)            { sub, chain, address, exp }
-//   GET  /recognize  (Bearer)            what the signed-in wallet is recognised as (holdings → rung), see recognition.ts
+//   GET  /recognize  (Bearer) [?name=]   what the signed-in wallet is recognised as (holdings → rung), see recognition.ts
 import crypto from "node:crypto";
 import { Hono } from "hono";
 import { MODULES, type ChainRow, type LoginModule } from "./login333-modules/index.js";
 
 export type { ChainRow } from "./login333-modules/index.js";
 export type Session = { sub: string; chain: string; address: string; exp: number };
-export type Recognizer = (evmAddress: `0x${string}`) => Promise<unknown>;
+export type Recognizer = (evmAddress: `0x${string}`, names?: string[]) => Promise<unknown>; // names: what the caller says it holds, checked on the chain
 export type Login333Options = {
     domain: string; // the host the wallet shows; must be the page's real host or wallets warn
     uri?: string;
@@ -45,7 +45,7 @@ const err = (code: number, message: string) => Object.assign(new Error(message),
 export function createLogin333(o: Login333Options) {
     const now = o.now ?? Date.now;
     const defaultUri = o.uri ?? `https://${o.domain}`;
-    const statement = o.statement ?? "Sign in to AgenticPlace. This proves you hold this wallet. It costs nothing and moves nothing.";
+    const statement = o.statement ?? "AgenticPlace invites you to sign. Your signature shows this wallet is yours; it is free, sends no transaction and approves no spending.";
     const secret = o.secret ? Buffer.from(o.secret) : crypto.randomBytes(32);
     const nonceTtl = (o.nonceMinutes ?? 10) * 60e3, sessionTtl = (o.sessionHours ?? 12) * 3600e3;
     const modules = o.modules ?? MODULES;
@@ -140,7 +140,7 @@ export function createLogin333(o: Login333Options) {
         const s = session(c.req.header("authorization"));
         if (!s) return c.json({ error: "Sign in first." }, 401);
         if (!o.recognize || !s.evm) return c.json({ address: s.address, recognized: [] });
-        try { return c.json(await o.recognize(s.evm)); } catch (e) { return fail(c, e); }
+        try { return c.json(await o.recognize(s.evm, (c.req.queries("name") ?? []).filter((n) => n.length <= 255).slice(0, 3))); } catch (e) { return fail(c, e); }
     });
     return { app, challenge, verify, session, chains: listed };
 }

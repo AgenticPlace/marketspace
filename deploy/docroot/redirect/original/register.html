@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgenticPlace — Register Your Agent | Mint On-Chain Identity Across the Blockchain</title>
+    <meta name="title" content="AgenticPlace — Register Your Agent | Mint On-Chain Identity Across the Blockchain">
+    <meta name="description" content="Give your AI agent a permanent on-chain identity at AgenticPlace. Mint as aNFT, dNFT, iNFT, or THOT on Algorand. Verified by agenticORacle. Discoverable across the blockchain. The place where agents become real.">
+    <meta name="keywords" content="AgenticPlace, register agent, mint agent NFT, on-chain agent identity, aNFT, dNFT, iNFT, THOT, Algorand NFT, ARC-69, agent registration, agenticORacle verified, MCP, A2A, Parsec Wallet, Pera Wallet, agent minting">
+    <meta name="author" content="Professor Codephreak // mindX">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://agenticplace.pythai.net/register">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://agenticplace.pythai.net/register">
+    <meta property="og:title" content="AgenticPlace — Register Your Agent On-Chain">
+    <meta property="og:description" content="Give your agent a permanent identity. Mint as aNFT, dNFT, iNFT, or THOT. Verified by agenticORacle. Enhanced by Algorand. Discoverable at AgenticPlace.">
+    <meta property="og:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+    <meta property="og:site_name" content="AgenticPlace">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://agenticplace.pythai.net/register">
+    <meta name="twitter:title" content="AgenticPlace — Register Your Agent On-Chain">
+    <meta name="twitter:description" content="Give your agent a permanent identity. Mint as aNFT, dNFT, iNFT, or THOT. Verified by agenticORacle. Enhanced by Algorand.">
+    <meta name="twitter:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+
+    <link rel="icon" type="image/png" href="/gfx/fav/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="/gfx/fav/favicon.svg">
+    <link rel="shortcut icon" href="/gfx/fav/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/gfx/fav/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@perawallet/connect@1.5.1/dist/index.umd.js"></script>
+    <script src="modules/parsec-connect.js"></script>
+    <style>
+        :root{--primary-bg:#0E1117;--secondary-bg:#1b1f23;--accent-color:#00cc00;--accent-hover:#00aa00;
+            --text-color:#fff;--text-secondary:#888;--border-color:#30363d;
+            --error-color:#ff4444;--success-color:#00cc00;--warning-color:#ffaa00;
+            --shadow:0 4px 8px rgba(0,0,0,.3);--transition:all .3s cubic-bezier(.4,0,.2,1)}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:var(--primary-bg);color:var(--text-color);
+            background-image:url('https://agenticplace.pythai.net/agentaitrans.png');
+            background-size:cover;background-position:center;background-attachment:fixed;min-height:100vh}
+        .container{max-width:1200px;margin:0 auto;padding:20px}
+
+        .nav-back{position:fixed;top:20px;left:20px;z-index:1000;background:rgba(27,31,35,.95);
+            border:1px solid var(--border-color);border-radius:50px;padding:12px 20px;color:var(--text-color);
+            text-decoration:none;font-weight:500;transition:var(--transition);backdrop-filter:blur(10px)}
+        .nav-back:hover{background:var(--accent-color);color:var(--primary-bg);transform:translateY(-2px)}
+
+        .header{text-align:center;margin-bottom:30px;padding:40px 20px;background:rgba(27,31,35,.95);
+            border-radius:20px;backdrop-filter:blur(10px);border:1px solid var(--border-color)}
+        .header h1{font-size:2.8rem;font-weight:900;
+            background:linear-gradient(135deg,var(--accent-color),#00ffff);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+        .header p{font-size:1.1rem;color:var(--text-secondary);max-width:600px;margin:0 auto}
+
+        /* Wallet bar */
+        .wallet-bar{display:flex;align-items:center;gap:12px;padding:14px 20px;
+            background:rgba(27,31,35,.95);border-radius:12px;border:1px solid var(--border-color);
+            backdrop-filter:blur(10px);margin-bottom:20px}
+        .wdot{width:10px;height:10px;border-radius:50%;background:var(--error-color);flex-shrink:0}
+        .wdot.on{background:var(--accent-color)}
+        .winfo{flex:1;font-size:.85rem}
+        .waddr{font-family:'Fira Code',monospace;font-size:.82rem;color:var(--accent-color)}
+        .wbal{font-size:.78rem;color:var(--text-secondary);margin-left:12px}
+        .btn-w{padding:10px 20px;border:none;border-radius:8px;font-family:'Inter',sans-serif;
+            font-weight:600;font-size:.85rem;cursor:pointer;transition:var(--transition)}
+        .btn-connect{background:var(--accent-color);color:#000}
+        .btn-connect:hover{background:#00ff88}
+        .btn-disc{background:transparent;color:var(--error-color);border:1px solid var(--error-color)}
+
+        /* Progress */
+        .progress-indicator{display:flex;justify-content:space-between;margin-bottom:30px;padding:0 20px}
+        .progress-step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+        .progress-step::after{content:"";position:absolute;top:15px;left:50%;width:100%;height:2px;
+            background:var(--border-color);z-index:-1}
+        .progress-step:last-child::after{display:none}
+        .progress-step.active::after{background:var(--accent-color)}
+        .step-circle{width:30px;height:30px;border-radius:50%;background:var(--border-color);
+            display:flex;align-items:center;justify-content:center;color:var(--text-secondary);
+            font-weight:600;margin-bottom:8px;transition:var(--transition)}
+        .progress-step.active .step-circle{background:var(--accent-color);color:var(--primary-bg)}
+        .step-label{font-size:.85rem;color:var(--text-secondary);text-align:center}
+        .progress-step.active .step-label{color:var(--accent-color);font-weight:600}
+
+        .main-content{display:grid;grid-template-columns:1fr 380px;gap:24px}
+        @media(max-width:900px){.main-content{grid-template-columns:1fr}}
+
+        .registration-form{background:rgba(27,31,35,.95);border-radius:20px;padding:28px;
+            border:1px solid var(--border-color);backdrop-filter:blur(10px)}
+        .sidebar{display:flex;flex-direction:column;gap:20px}
+
+        .form-section{margin-bottom:28px}
+        .form-section h2{color:var(--accent-color);font-size:1.3rem;margin-bottom:18px;font-weight:600;
+            display:flex;align-items:center;gap:10px}
+        .form-section h2::before{content:"";width:4px;height:18px;background:var(--accent-color);border-radius:2px}
+
+        .form-group{margin-bottom:18px}
+        .form-group label{display:block;margin-bottom:6px;font-weight:500;font-size:.88rem}
+        .form-group .required{color:var(--error-color)}
+        .form-group input,.form-group textarea,.form-group select{
+            width:100%;padding:11px 14px;border:2px solid var(--border-color);border-radius:10px;
+            background:rgba(14,17,23,.8);color:var(--text-color);font-size:.92rem;
+            transition:var(--transition);font-family:inherit}
+        .form-group input:focus,.form-group textarea:focus,.form-group select:focus{
+            outline:none;border-color:var(--accent-color);box-shadow:0 0 0 3px rgba(0,204,0,.1)}
+        .form-group textarea{resize:vertical;min-height:90px;font-family:'Fira Code',monospace;font-size:.82rem}
+        .form-group input::placeholder,.form-group textarea::placeholder{color:#444}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        @media(max-width:600px){.form-row{grid-template-columns:1fr}}
+
+        .nft-type-selector{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+        .nft-type{flex:1;min-width:100px;padding:14px 10px;border:2px solid var(--border-color);border-radius:12px;
+            text-align:center;cursor:pointer;transition:var(--transition);background:rgba(14,17,23,.6)}
+        .nft-type:hover{border-color:#555}
+        .nft-type.on{border-color:var(--accent-color);background:rgba(0,204,0,.06)}
+        .nft-type .nt-name{font-weight:700;font-size:.95rem;margin-bottom:4px}
+        .nft-type .nt-desc{font-size:.7rem;color:var(--text-secondary)}
+        .nft-type.on .nt-name{color:var(--accent-color)}
+
+        .checkbox-group{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+        .checkbox-item{display:flex;align-items:center;gap:6px;font-size:.88rem}
+        .checkbox-item input{width:auto;margin:0}
+        .cb-disabled{opacity:.4;cursor:not-allowed}
+        .cb-disabled label{cursor:not-allowed}
+        .cb-soon{font-size:.65rem;padding:2px 6px;border-radius:4px;background:rgba(255,170,0,.12);color:#ffaa00;
+            border:1px solid rgba(255,170,0,.25);margin-left:4px;vertical-align:middle;letter-spacing:.03em}
+
+        .protocol-badge{display:inline-block;background:linear-gradient(135deg,var(--accent-color),#00ffff);
+            color:var(--primary-bg);padding:3px 10px;border-radius:20px;font-size:.72rem;
+            font-weight:600;margin-left:8px;text-transform:uppercase;letter-spacing:.5px}
+
+        .algo-badge{display:inline-block;background:linear-gradient(135deg,#000,#333);
+            color:var(--text-color);padding:3px 10px;border-radius:20px;font-size:.72rem;
+            font-weight:600;margin-left:8px;border:1px solid var(--border-color)}
+
+        /* Cost box */
+        .cost-box{background:rgba(0,204,0,.06);border:1px solid var(--accent-color);border-radius:12px;
+            padding:16px;margin:18px 0;display:flex;justify-content:space-between;align-items:center}
+        .cost-box .cost-label{color:var(--text-secondary);font-size:.88rem}
+        .cost-box .cost-value{font-weight:700;color:var(--accent-color);font-size:1.2rem}
+
+        .btn-mint{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent-color),#00aa00);
+            color:var(--primary-bg);border:none;border-radius:12px;font-size:1.05rem;font-weight:700;
+            cursor:pointer;transition:var(--transition);font-family:'Inter',sans-serif;letter-spacing:.3px}
+        .btn-mint:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(0,204,0,.2)}
+        .btn-mint:disabled{background:#333;color:#666;cursor:not-allowed;transform:none;box-shadow:none}
+
+        .status{padding:14px;border-radius:10px;margin-top:14px;font-size:.88rem;display:none}
+        .status.ok{display:block;background:rgba(0,204,0,.08);border:1px solid var(--accent-color);color:var(--accent-color)}
+        .status.err{display:block;background:rgba(255,68,68,.08);border:1px solid var(--error-color);color:var(--error-color)}
+        .status.info{display:block;background:rgba(0,170,255,.08);border:1px solid #3b82f6;color:#3b82f6}
+
+        .confirm-tracker{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 16px;
+            border-radius:10px;background:rgba(27,31,35,.95);border:1px solid var(--border-color);font-size:.85rem}
+        .confirm-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;transition:background .4s,box-shadow .4s}
+        .confirm-dot.pending{background:#ffaa00;box-shadow:0 0 8px rgba(255,170,0,.5);animation:pulse-dot 1.5s infinite}
+        .confirm-dot.confirmed{background:#00cc00;box-shadow:0 0 12px rgba(0,204,0,.6);animation:none}
+        .confirm-dot.local{background:#3b82f6;box-shadow:0 0 8px rgba(59,130,246,.5)}
+        .confirm-text{color:var(--text-secondary)}
+        .confirm-text strong{color:var(--text-color)}
+        @keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.4}}
+
+        .info-card{background:rgba(27,31,35,.95);border-radius:16px;padding:22px;
+            border:1px solid var(--border-color);backdrop-filter:blur(10px)}
+        .info-card h3{color:var(--accent-color);margin-bottom:12px;font-size:1.15rem;font-weight:600}
+        .info-card ul{list-style:none;padding:0}
+        .info-card li{padding:7px 0;border-bottom:1px solid rgba(48,54,61,.5);color:var(--text-secondary);font-size:.88rem}
+        .info-card li:last-child{border-bottom:none}
+        .info-card li::before{content:"\2713";color:var(--accent-color);font-weight:bold;margin-right:10px}
+
+        /* Preview */
+        .preview{background:rgba(0,0,0,.3);border:1px solid var(--border-color);border-radius:10px;
+            padding:14px;font-family:'Fira Code',monospace;font-size:.75rem;color:var(--text-secondary);
+            white-space:pre-wrap;word-break:break-all;max-height:250px;overflow-y:auto;margin-top:14px}
+
+        @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,204,0,.4)}70%{box-shadow:0 0 0 10px rgba(0,204,0,0)}100%{box-shadow:0 0 0 0 rgba(0,204,0,0)}}
+        .pulse{animation:pulse 2s infinite}
+    </style>
+</head>
+<body>
+<a href="/" class="nav-back">&larr; AgenticPlace</a>
+
+<div class="container">
+    <div class="header">
+        <h1>Register Your Agent</h1>
+        <p>Mint your agent as an Algorand NFT. On-chain identity, directive-ready, marketplace-compatible.</p>
+    </div>
+
+    <div class="wallet-bar">
+        <div class="wdot" id="wdot"></div>
+        <div class="winfo"><span id="winfo" style="color:var(--error-color)">Connect wallet to mint</span><span class="wbal" id="wbal"></span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn-w btn-connect" id="wbtn-pera" onclick="connectPera()">Pera</button>
+            <button class="btn-w btn-connect" id="wbtn-parsec" onclick="connectParsec()" style="background:#836EF9;opacity:.5" disabled title="Parsec not detected">Parsec</button>
+            <button class="btn-w btn-disc" id="wbtn-disc" onclick="disconnectWallet()" style="display:none">Disconnect</button>
+        </div>
+    </div>
+
+    <div class="progress-indicator">
+        <div class="progress-step active" id="ps1"><div class="step-circle">1</div><div class="step-label">Agent Details</div></div>
+        <div class="progress-step" id="ps2"><div class="step-circle">2</div><div class="step-label">NFT Type</div></div>
+        <div class="progress-step" id="ps3"><div class="step-circle">3</div><div class="step-label">Endpoints</div></div>
+        <div class="progress-step" id="ps4"><div class="step-circle">4</div><div class="step-label">Mint</div></div>
+    </div>
+
+    <div class="main-content">
+        <div class="registration-form">
+            <form id="regForm" onsubmit="return false">
+
+                <!-- NFT Type selector -->
+                <div class="form-section">
+                    <h2>NFT Type <span class="algo-badge">Algorand ASA</span></h2>
+                    <div class="nft-type-selector">
+                        <div class="nft-type on" data-type="anft" onclick="pickType('anft')">
+                            <div class="nt-name">aNFT</div>
+                            <div class="nt-desc">Standard immutable NFT</div>
+                        </div>
+                        <div class="nft-type" data-type="dnft" onclick="pickType('dnft')">
+                            <div class="nt-name">dNFT</div>
+                            <div class="nt-desc">Dynamic, updatable metadata</div>
+                        </div>
+                        <div class="nft-type" data-type="inft" onclick="pickType('inft')">
+                            <div class="nt-name">iNFT</div>
+                            <div class="nt-desc">Intelligent, agent-interactive</div>
+                        </div>
+                        <div class="nft-type" data-type="thot" onclick="pickType('thot')">
+                            <div class="nt-name">THOT</div>
+                            <div class="nt-desc">Knowledge tensor (CID-unique)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Basic info -->
+                <div class="form-section">
+                    <h2>Agent Identity <span class="protocol-badge">ARC-69</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Agent Name <span class="required">*</span></label>
+                            <input type="text" id="agentName" required placeholder="e.g. PYTHAI Mastermind">
+                        </div>
+                        <div class="form-group">
+                            <label>Agent Type</label>
+                            <select id="agentType">
+                                <option value="cognitive">Cognitive Augmentation</option>
+                                <option value="creative">Creative Intelligence</option>
+                                <option value="analytical">Analytical Processing</option>
+                                <option value="specialized">Specialized Domain</option>
+                                <option value="orchestrator">Agent Orchestrator</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description <span class="required">*</span></label>
+                        <textarea id="description" required placeholder="Describe your agent's capabilities..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Avatar URL</label>
+                            <input type="url" id="imageUrl" placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>Unit Name (max 8)</label>
+                            <input type="text" id="unitName" maxlength="8" placeholder="aORC" value="aORC">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Endpoints -->
+                <div class="form-section">
+                    <h2>Protocol Endpoints</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>MCP Endpoint</label>
+                            <input type="url" id="mcpEndpoint" placeholder="https://mcp.your-agent.com/">
+                        </div>
+                        <div class="form-group">
+                            <label>A2A Endpoint</label>
+                            <input type="url" id="a2aEndpoint" placeholder="https://.../.well-known/agent-card.json">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Directive Address (Algorand)</label>
+                            <input type="text" id="directiveAddr" placeholder="ALGO... (receives directives)">
+                        </div>
+                        <div class="form-group">
+                            <label>Website</label>
+                            <input type="url" id="websiteUrl" placeholder="https://your-agent.com">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- iNFT specific -->
+                <div class="form-section" id="inftSection" style="display:none">
+                    <h2>Intelligence Config</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Intelligence Level (0-100)</label>
+                            <input type="number" id="intLevel" min="0" max="100" value="50">
+                        </div>
+                        <div class="form-group">
+                            <label>Autonomous</label>
+                            <select id="autonomous"><option value="true">Yes</option><option value="false">No</option></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Behavior CID (IPFS)</label>
+                        <input type="text" id="behaviorCid" placeholder="Qm... or bafy...">
+                    </div>
+                </div>
+
+                <!-- THOT specific -->
+                <div class="form-section" id="thotSection" style="display:none">
+                    <h2>Tensor Config</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Dimensions</label>
+                            <select id="thotDim">
+                                <option value="384">384 (pgvector compatible)</option>
+                                <option value="64">64 (lightweight)</option>
+                                <option value="512">512 (standard)</option>
+                                <option value="768">768 (high-fidelity)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Data CID (IPFS) <span class="required">*</span></label>
+                            <input type="text" id="thotCid" placeholder="Qm... (tensor data on IPFS)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trust -->
+                <div class="form-section">
+                    <h2>Trust & Capabilities</h2>
+                    <div class="form-group">
+                        <label>Trust Models</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item"><input type="checkbox" id="tmRep" value="reputation" checked><label for="tmRep">Reputation</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="tmCrypto" value="crypto-economic"><label for="tmCrypto">Crypto-Economic</label></div>
+                            <div class="checkbox-item cb-disabled"><input type="checkbox" id="tmTee" value="tee" disabled><label for="tmTee">TEE Attestation <span class="cb-soon">upcoming</span></label></div>
+                            <div class="checkbox-item cb-disabled"><input type="checkbox" id="tmZk" value="zkml" disabled><label for="tmZk">zkML Proofs <span class="cb-soon">upcoming</span></label></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Skills (comma-separated)</label>
+                        <input type="text" id="skills" placeholder="NLP, code generation, data analysis...">
+                    </div>
+                </div>
+
+                <!-- Cost and mint -->
+                <div class="cost-box">
+                    <span class="cost-label">Mint cost (Algorand ASA)</span>
+                    <span class="cost-value" id="costDisplay">0.001 ALGO</span>
+                </div>
+
+                <button class="btn-mint pulse" id="mintBtn" onclick="mintAgent()" disabled>Connect Wallet to Mint</button>
+                <div class="status" id="mintStatus"></div>
+                <div class="confirm-tracker" id="confirmTracker" style="display:none">
+                    <span class="confirm-dot" id="confirmDot"></span>
+                    <span class="confirm-text" id="confirmText">Registering locally...</span>
+                </div>
+
+                <div class="preview" id="preview">Fill in agent details to preview ARC-69 metadata...</div>
+            </form>
+        </div>
+
+        <div class="sidebar">
+            <div class="info-card">
+                <h3>Algorand NFT Types</h3>
+                <ul>
+                    <li><strong>aNFT</strong> — Immutable. No manager address. Permanent on-chain identity. Cannot be updated after mint.</li>
+                    <li><strong>dNFT</strong> — Dynamic. Retains manager address. Owner can update ARC-69 metadata via asset config transaction. Freeze to lock permanently.</li>
+                    <li><strong>iNFT</strong> — Intelligent. Retains manager. Agent's directive address can update metadata autonomously. Set intelligence level and behavior CID.</li>
+                    <li><strong>THOT</strong> — Knowledge tensor. Immutable (no manager). Requires IPFS data CID. Dimensions: 64/384/512/768. One CID per THOT.</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>Mint Combinations</h3>
+                <ul>
+                    <li><strong>aNFT + MCP</strong> — Static agent with Model Context Protocol endpoint</li>
+                    <li><strong>dNFT + A2A</strong> — Updatable agent-to-agent service. Update endpoint as it evolves.</li>
+                    <li><strong>iNFT + MCP + A2A</strong> — Full autonomous agent with both protocol endpoints and self-update capability</li>
+                    <li><strong>THOT + iNFT</strong> — Mint THOT for knowledge, then iNFT referencing it via behavior CID</li>
+                    <li><strong>Any type + aORC</strong> — Mint agent here, then verify it on the <a href="/minter" style="color:var(--accent-color)">aORC Minter</a></li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>After Minting</h3>
+                <ul>
+                    <li>Agent appears on AgenticPlace instantly</li>
+                    <li>Confirmation indicator tracks 8004scan indexing</li>
+                    <li>Receives directives via Algorand transactions</li>
+                    <li>Transferable on any Algorand marketplace</li>
+                    <li>ARC-69 metadata readable by any indexer</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>Directive Protocol</h3>
+                <ul>
+                    <li>Base: 0.001 ALGO — server-utc</li>
+                    <li>phi: 0.001618 ALGO — blocktime verified</li>
+                    <li>phi-sq: 0.002618 ALGO — block + prediction</li>
+                    <li>phi-cu: 0.004236 ALGO — multi-block proof</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>Trust Models</h3>
+                <ul>
+                    <li><strong>Reputation</strong> — On-chain feedback scores via 8004scan</li>
+                    <li><strong>Crypto-Economic</strong> — Staking and economic alignment</li>
+                    <li style="opacity:.4">TEE Attestation — upcoming</li>
+                    <li style="opacity:.4">zkML Proofs — upcoming</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const ALGOD='https://mainnet-api.4160.nodely.dev';
+const MINTER_APP_ID=parseInt(localStorage.getItem('aORC_minterAppId')||'0');
+
+let peraWallet=null,parsecWallet=null,algoAddr=null,algoBal=0,walletType=null,nftType='anft';
+
+// ── Wallet ──
+function initPera(){
+    const PC=window.PeraWalletConnect?.PeraWalletConnect||window.PeraWalletConnect;
+    if(!PC)return;peraWallet=new PC();
+    peraWallet.reconnectSession().then(a=>{if(a?.length)onConn(a,'pera')}).catch(()=>{});
+}
+async function detectParsec(){
+    if(!window.ParsecConnect)return;
+    parsecWallet=new ParsecConnect();
+    const s=await parsecWallet.isAvailable();
+    const btn=document.getElementById('wbtn-parsec');
+    if(s.available){btn.disabled=false;btn.style.opacity='1';btn.title='Parsec detected'}
+}
+async function connectPera(){
+    if(algoAddr)return;
+    if(!peraWallet){initPera();if(!peraWallet){alert('Pera SDK not loaded');return}}
+    try{const a=await peraWallet.connect();onConn(a,'pera')}catch(e){if(e?.data?.type==='CONNECT_MODAL_CLOSED')return}
+}
+async function connectParsec(){
+    if(algoAddr)return;
+    if(!parsecWallet)return;
+    try{const a=await parsecWallet.connect();onConn(a,'parsec')}catch(e){alert('Parsec connect failed: '+e.message)}
+}
+async function onConn(a,type){
+    algoAddr=a[0];walletType=type;
+    if(type==='pera')peraWallet.connector?.on?.('disconnect',disconnectWallet);
+    try{const r=await fetch(ALGOD+'/v2/accounts/'+algoAddr);const d=await r.json();algoBal=(d.amount||0)/1e6}catch{}
+    updWallet();
+}
+function disconnectWallet(){
+    if(walletType==='pera')peraWallet?.disconnect();
+    if(walletType==='parsec')parsecWallet?.disconnect();
+    algoAddr=null;algoBal=0;walletType=null;updWallet();
+}
+async function signWithWallet(txnGroups){
+    if(walletType==='pera')return await peraWallet.signTransaction(txnGroups);
+    if(walletType==='parsec')return await parsecWallet.signTransaction(txnGroups,'Register Agent NFT');
+    throw new Error('No wallet');
+}
+function updWallet(){
+    document.getElementById('wdot').classList.toggle('on',!!algoAddr);
+    document.getElementById('winfo').innerHTML=algoAddr
+        ?`<span class="waddr">${algoAddr.slice(0,6)}...${algoAddr.slice(-4)}</span> <span style="font-size:.7rem;color:var(--text-secondary)">(${walletType||''})</span>`
+        :`<span style="color:var(--error-color)">Connect wallet to mint</span>`;
+    document.getElementById('wbal').textContent=algoAddr?algoBal.toFixed(3)+' ALGO':'';
+    document.getElementById('wbtn-pera').style.display=algoAddr?'none':'';
+    document.getElementById('wbtn-parsec').style.display=algoAddr?'none':'';
+    document.getElementById('wbtn-disc').style.display=algoAddr?'':'none';
+    document.getElementById('mintBtn').disabled=!algoAddr;
+    document.getElementById('mintBtn').textContent=algoAddr?`Mint ${nftType.toUpperCase()} (0.001 ALGO)`:'Connect Wallet to Mint';
+    if(algoAddr&&!document.getElementById('directiveAddr').value)document.getElementById('directiveAddr').value=algoAddr;
+}
+
+// ── NFT type ──
+function pickType(t){
+    nftType=t;
+    document.querySelectorAll('.nft-type').forEach(e=>e.classList.toggle('on',e.dataset.type===t));
+    document.getElementById('inftSection').style.display=t==='inft'?'block':'none';
+    document.getElementById('thotSection').style.display=t==='thot'?'block':'none';
+    if(algoAddr)document.getElementById('mintBtn').textContent=`Mint ${t.toUpperCase()} (0.001 ALGO)`;
+    // Update progress
+    document.getElementById('ps2').classList.add('active');
+    updatePreview();
+}
+
+// ── Preview ──
+function updatePreview(){
+    const meta=buildMetadata();
+    document.getElementById('preview').textContent=JSON.stringify(meta,null,2);
+}
+document.querySelectorAll('#regForm input, #regForm textarea, #regForm select').forEach(el=>{
+    el.addEventListener('input',()=>{updatePreview();
+        // Progress tracking
+        if(document.getElementById('agentName').value&&document.getElementById('description').value)
+            document.getElementById('ps1').classList.add('active');
+        if(document.getElementById('mcpEndpoint').value||document.getElementById('a2aEndpoint').value||document.getElementById('directiveAddr').value)
+            document.getElementById('ps3').classList.add('active');
+    });
+});
+
+function buildMetadata(){
+    const name=document.getElementById('agentName').value||'';
+    const desc=document.getElementById('description').value||'';
+    const props={
+        type:nftType,
+        agentType:document.getElementById('agentType').value,
+        name:name,
+    };
+    if(document.getElementById('imageUrl').value)props.image=document.getElementById('imageUrl').value;
+    if(document.getElementById('websiteUrl').value)props.website=document.getElementById('websiteUrl').value;
+    if(document.getElementById('mcpEndpoint').value)props.mcp=document.getElementById('mcpEndpoint').value;
+    if(document.getElementById('a2aEndpoint').value)props.a2a=document.getElementById('a2aEndpoint').value;
+    if(document.getElementById('directiveAddr').value)props.directiveAddress=document.getElementById('directiveAddr').value;
+    if(document.getElementById('skills').value)props.skills=document.getElementById('skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+
+    const trust=[];
+    document.querySelectorAll('.checkbox-item input:checked').forEach(c=>trust.push(c.value));
+    if(trust.length)props.trustModels=trust;
+
+    if(nftType==='inft'){
+        props.intelligenceLevel=parseInt(document.getElementById('intLevel').value)||50;
+        props.autonomous=document.getElementById('autonomous').value==='true';
+        if(document.getElementById('behaviorCid').value)props.behaviorCid=document.getElementById('behaviorCid').value;
+    }
+    if(nftType==='thot'){
+        props.dimensions=parseInt(document.getElementById('thotDim').value);
+        if(document.getElementById('thotCid').value)props.dataCid=document.getElementById('thotCid').value;
+    }
+
+    return{
+        standard:'arc69',
+        description:desc,
+        external_url:'https://agenticplace.pythai.net',
+        properties:props,
+    };
+}
+
+// ── Mint ──
+async function mintAgent(){
+    if(!algoAddr){showStatus('err','Connect wallet first');return}
+
+    const name=document.getElementById('agentName').value.trim();
+    const desc=document.getElementById('description').value.trim();
+    if(!name||!desc){showStatus('err','Name and description required');return}
+    if(nftType==='thot'&&!document.getElementById('thotCid').value){showStatus('err','THOT requires a data CID');return}
+
+    showStatus('info','Preparing transaction...');
+    document.getElementById('mintBtn').disabled=true;
+    document.getElementById('ps4').classList.add('active');
+
+    try{
+        const algosdk=await loadAlgoSDK();
+        const client=new algosdk.Algodv2('',ALGOD,'');
+        const params=await client.getTransactionParams().do();
+        const metadata=buildMetadata();
+        const noteBytes=new TextEncoder().encode(JSON.stringify(metadata));
+
+        if(noteBytes.length>1000){showStatus('err','Metadata too large ('+noteBytes.length+'/1000 bytes). Shorten description.');document.getElementById('mintBtn').disabled=false;return}
+
+        const asaName=name.slice(0,32);
+        const unitName=document.getElementById('unitName').value.slice(0,8)||'aORC';
+
+        // Determine manager (dNFT/iNFT retain manager for updates, aNFT/THOT don't)
+        const keepManager=nftType==='dnft'||nftType==='inft';
+
+        let txn;
+        if(MINTER_APP_ID>0){
+            // Contract mint: user creates ASA + pays minter contract
+            const appAddr=algosdk.getApplicationAddress(MINTER_APP_ID);
+            const asaTxn=algosdk.makeAssetCreateTxnWithSuggestedParamsFromObject({
+                sender:algoAddr,total:1,decimals:0,defaultFrozen:false,
+                assetName:asaName,unitName:unitName,
+                assetURL:'https://agenticplace.pythai.net#arc69',
+                manager:keepManager?algoAddr:undefined,
+                note:noteBytes,suggestedParams:params});
+            const payTxn=algosdk.makePaymentTxnWithSuggestedParamsFromObject({
+                sender:algoAddr,receiver:appAddr,amount:1000,suggestedParams:params});
+            const appTxn=algosdk.makeApplicationCallTxnFromObject({
+                sender:algoAddr,appIndex:MINTER_APP_ID,
+                appArgs:[new TextEncoder().encode('mintAgentNFT'),
+                    algosdk.encodeUint64(0),noteBytes],
+                suggestedParams:{...params,fee:2000,flatFee:true},
+                onComplete:algosdk.OnApplicationComplete.NoOpOC});
+            algosdk.assignGroupID([asaTxn,payTxn,appTxn]);
+            const signed=await signWithWallet([[
+                {txn:asaTxn,signers:[algoAddr]},
+                {txn:payTxn,signers:[algoAddr]},
+                {txn:appTxn,signers:[algoAddr]}]]);
+            const{txId}=await client.sendRawTransaction(signed).do();
+            const confirmed=await algosdk.waitForConfirmation(client,txId,4);
+            const asaId=confirmed['asset-index'];
+            showStatus('ok',`Minted via contract! ASA: ${asaId||'--'} | Tx: ${txId}`);
+            if(asaId) await registerLocally(asaId,name,desc);
+        }else{
+            // Direct ASA mint
+            txn=algosdk.makeAssetCreateTxnWithSuggestedParamsFromObject({
+                sender:algoAddr,
+                total:1,decimals:0,defaultFrozen:false,
+                assetName:asaName,
+                unitName:unitName,
+                assetURL:'https://agenticplace.pythai.net#arc69',
+                manager:keepManager?algoAddr:undefined,
+                note:noteBytes,
+                suggestedParams:params,
+            });
+            const signed=await signWithWallet([[{txn,signers:[algoAddr]}]]);
+            const{txId}=await client.sendRawTransaction(signed).do();
+            const confirmed=await algosdk.waitForConfirmation(client,txId,4);
+            const asaId=confirmed['asset-index'];
+            showStatus('ok',`Minted! ASA: ${asaId} | Tx: ${txId}`);
+            await registerLocally(asaId,name,desc);
+        }
+    }catch(e){
+        showStatus('err','Mint failed: '+e.message);
+    }
+    document.getElementById('mintBtn').disabled=false;
+}
+
+// ── Instant local DB registration + 8004scan confirmation polling ──
+const API_BASE=(location.pathname.replace(/\/[^/]*$/,'')+'/api').replace(/\/+/g,'/');
+
+async function registerLocally(asaId,name,desc){
+    const tracker=document.getElementById('confirmTracker');
+    const dot=document.getElementById('confirmDot');
+    const text=document.getElementById('confirmText');
+    tracker.style.display='flex';
+    dot.className='confirm-dot local';
+    text.innerHTML='Registering in local database...';
+
+    const metadata=buildMetadata();
+    const agentId='algorand:'+asaId;
+    const protocols=[];
+    if(metadata.properties.mcp)protocols.push('MCP');
+    if(metadata.properties.a2a)protocols.push('A2A');
+    if(metadata.properties.website)protocols.push('Web');
+
+    try{
+        const res=await fetch(API_BASE+'/register-local.php',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                agent_id:agentId,
+                token_id:asaId,
+                chain_id:416001,
+                owner_address:algoAddr,
+                name:name,
+                description:desc,
+                image_url:metadata.properties.image||'',
+                supported_protocols:protocols.join(','),
+                x402_supported:false
+            })
+        });
+        const data=await res.json();
+        if(data.success){
+            dot.className='confirm-dot pending';
+            text.innerHTML='<strong>Live on AgenticPlace</strong> — polling 8004scan for confirmation...';
+            pollConfirmation(agentId);
+        }else{
+            dot.className='confirm-dot pending';
+            text.innerHTML='Local registration issue: '+(data.error||'unknown')+' — will sync via auto-scan';
+        }
+    }catch(e){
+        dot.className='confirm-dot pending';
+        text.innerHTML='Could not reach local API — agent will appear after next auto-scan';
+    }
+}
+
+async function pollConfirmation(agentId){
+    const dot=document.getElementById('confirmDot');
+    const text=document.getElementById('confirmText');
+    let attempts=0;
+    const maxAttempts=60; // ~10 minutes at 10s intervals
+
+    const check=async()=>{
+        attempts++;
+        try{
+            const res=await fetch(API_BASE+'/confirm.php?agent_id='+encodeURIComponent(agentId));
+            const data=await res.json();
+            if(data.confirmed){
+                dot.className='confirm-dot confirmed';
+                text.innerHTML='<strong>Confirmed on 8004scan</strong> — agent is fully indexed and live';
+                return;
+            }
+        }catch(e){/* retry */}
+
+        if(attempts<maxAttempts){
+            text.innerHTML='<strong>Live on AgenticPlace</strong> — awaiting 8004scan confirmation ('+attempts+'/'+maxAttempts+')';
+            setTimeout(check,10000);
+        }else{
+            text.innerHTML='<strong>Live on AgenticPlace</strong> — 8004scan confirmation pending (will sync automatically)';
+        }
+    };
+    // First check after 10 seconds
+    setTimeout(check,10000);
+}
+
+function showStatus(type,msg){
+    const el=document.getElementById('mintStatus');
+    el.className='status '+type;el.innerHTML=msg;
+}
+
+let _sdk=null;
+async function loadAlgoSDK(){
+    if(_sdk)return _sdk;if(window.algosdk){_sdk=window.algosdk;return _sdk}
+    return new Promise((ok,no)=>{const s=document.createElement('script');
+        s.src='https://unpkg.com/algosdk@3.0.0/dist/browser/algosdk.min.js';
+        s.onload=()=>{_sdk=window.algosdk;ok(_sdk)};s.onerror=no;document.head.appendChild(s)});
+}
+
+initPera();
+detectParsec();
+updatePreview();
+</script>
+</body>
+</html>

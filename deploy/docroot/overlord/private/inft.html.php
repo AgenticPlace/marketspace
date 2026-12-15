@@ -1,6 +1,6 @@
 <?php http_response_code(404); __halt_compiler(); ?>
 <header class="top"><div class="wrap">
-  <h1>Deploy the iNFT suite, THOT and BANKON PYTHAI</h1>
+  <h1>Deploy the iNFT suite, THOT, BANKON PYTHAI, MASTERMIND and SCIEN·TIFIC</h1>
   <p class="sub">For the OVERLORD. Place the iNFT, THOT, the Agency, the token accounts, the three companions and the THOT commitment registry on a live chain, mint the canonical tokens, then open the Agency: one signature at a time, from your wallet. Each chain is independent; do each in full. The token is its own short list.</p>
   <p><a class="cta alt" href="/overlord/" data-tool="names">Names deployer</a> <a class="cta alt" href="/overlord/?tool=bridge" data-tool="bridge">Bridge deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a></p>
 </div></header>
@@ -17,7 +17,7 @@
 </section>
 
 <section class="card wide"><h2>1. Load: wallet and chain <span id="nd-chain-state" class="tag">reading</span></h2>
-  <div class="jd-row"><select id="nd-list" aria-label="What to deploy"><option value="suite">iNFT suite and THOT</option><option value="token">BANKON PYTHAI token</option></select> <select id="nd-chain" aria-label="The chain to deploy on"></select> <button id="nd-connect" class="cta" type="button">Connect wallet</button></div>
+  <div class="jd-row"><select id="nd-list" aria-label="What to deploy"><option value="suite">iNFT suite and THOT</option><option value="token">BANKON PYTHAI token</option><option value="mind">MASTERMIND token (MIND)</option><option value="scien">SCIEN·TIFIC, further chains</option></select> <select id="nd-chain" aria-label="The chain to deploy on"></select> <button id="nd-connect" class="cta" type="button">Connect wallet</button></div>
   <div class="table"><table class="jd-kv"><tbody id="nd-facts"></tbody></table></div>
 </section>
 
@@ -74,7 +74,7 @@
     <li><b>The launch is capped.</b> A number of agencies a day and of agents per agency, fixed at deployment. You can raise the caps, never lower them; pausing is the brake.</li>
     <li><b>The fee has a floor.</b> It is priced at the chain's gas price, and never below the floor fixed at deployment.</li>
     <li><b>The addresses hold only for bankon.eth.</b> Any other signer gets other addresses, so the page refuses.</li>
-    <li><b>The token is one supply per chain.</b> BANKON PYTHAI is listed for Ethereum only. The same address on another chain would be a second supply.</li>
+    <li><b>Each token is one supply per chain.</b> BANKON PYTHAI and MASTERMIND (MIND) are listed for Ethereum only. The same address on another chain would be a second supply. SCIEN·TIFIC is the exception by design: every chain mints its own 2^256-1, and no bridge joins them.</li>
     <li>This page never asks for a key. The record: <a href="#handoff" data-gated="handoff.md">the handoff</a>.</li>
   </ul>
 </section>

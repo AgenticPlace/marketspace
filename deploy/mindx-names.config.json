@@ -1,0 +1,17 @@
+{
+  "$what": "The plan for yourname.mindx.eth on Ethereum mainnet, edited by hand. deploy/publish_mindx.py turns it into deploy/mindx-names.json (the exact steps), the gated page's copy and the public page's www/mindx-names.json. mindx.eth was registered on ENSv2 on 2026-12-14 UTC, so it needs no migration: attach a UserRegistry, put AgentNames (ens/contracts/src/agent_names.sol, the contract live on Sepolia for bankon.eth and agenticplace.eth) in front.",
+  "label": "mindx",
+  "holder": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+  "$holder": "ETHRegistry.findOwner(\"mindx\"), read 2026-12-14. The holder signs every step and controls the registrar. It is not bankon.eth's wallet.",
+  "payee": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+  "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+  "create3d": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+  "create3dCodeHash": "0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7",
+  "salt": "mindx.agentnames.v1",
+  "registrySaltVersion": 0,
+  "termSeconds": 3153600000,
+  "$term": "100 years, as on the bankon.eth test registrar. A name lives only while mindx.eth is registered: today until 2032-12-14.",
+  "pricesEth": ["0.04", "0.02", "0.008", "0.004", "0.002", "0.0016", "0.0012", "0.0008", "0.0004"],
+  "$prices": "Placeholders, the same nine as bankon.eth's registry: 1 to 3 characters, 4, 5, 6, 7, 8, 9, 10, 11 or more. The holder sets the real ones on the gated page; a name also opens the VIP door, so the price is the price of VIP.",
+  "reserved": ["admin", "root", "overlord", "overseer", "bankon", "mindx", "mastermind", "deltaverse", "agenticplace", "parsec", "rage", "pythai", "treasury", "dao", "daio", "boardroom", "dojo", "ceo", "coordinator", "guardian", "authoragent", "automindx", "savante", "jaimla", "luvai", "codephreak", "livesub", "vip", "www", "mail", "api", "app", "registry", "resolver", "vault", "wallet", "ens", "eth", "support", "help", "security", "official"]
+}

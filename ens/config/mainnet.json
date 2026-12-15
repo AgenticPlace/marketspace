@@ -7,7 +7,9 @@
   "ethRegistrar": "0xd6d8369e55c94ae8afa714e6cf7ab5be54d5cc81",
   "verifiableFactory": "0x77510ba162dfea3d8989e3f0928a691b345730d2",
   "permissionedResolverImpl": "0x565b0f456a04ac9b48758190e90030623cff57c5",
-  "userRegistryImpl": "0xfaa23592aca10a6d8875b18ea86954e8eb6d8d72",
+  "userRegistryFactory": "0x6b9bcaad92b05ed24d3e01950048b73e8633053f",
+  "userRegistryImpl": "0x3269b830b61b3186dc6d2f57cab118e2fbc3e2df",
+  "$userRegistry": "Changed 2026-12-08 to what docs.ens.domains/learn/deployments lists now. Mainnet deploys registries through UserRegistryFactory (resolvers stay on verifiableFactory). The earlier userRegistryImpl 0xfaa23592aca10a6d8875b18ea86954e8eb6d8d72 is named by the docs as superseded: a registry made from it works on chain but the ENS Explorer will not attach it.",
 
   "paymentToken": "0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
   "$paymentToken": "USDC on Ethereum mainnet (6 decimals). `check` requires the registrar's price oracle to accept it. --mint-mock does nothing useful here: this token has no open mint.",

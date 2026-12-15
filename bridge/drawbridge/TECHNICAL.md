@@ -209,28 +209,79 @@ A keyless page (viem 2.58.8 pinned on esm.sh; the wallet signs; sign-in via logi
 
 Every write is simulated with `eth_call` first, so a refusal is shown without spending gas. Local testing only: `?rpc=http://127.0.0.1:<port>&draw=…&well=…` (overrides accepted only with a local RPC).
 
-## 9. Programmable transfers for agents: `agent/src/transfer.ts` + signerd `POST /transfer`
+<a id="9-programmable-transfers-for-agents-agentsrctransferts--signerd-post-transfer"></a>
+## 9. Programmable transfers for agents
 
-An agent (or any program that drives one) states an **intent**; the signer turns it into the exact transaction, decodes it back and checks it against policy before signing. The agent process never holds a key.
+An agent states an **intent**. The signer turns it into one exact transaction, decodes that transaction back, checks it against policy, and only then signs. The agent process never holds a key. Code: `agent/src/transfer.ts` (the guard) and `agent/src/signerd.ts` (`POST /transfer`, the signer).
+
+**State today:** built and tested, and **switched off** (`agent/policy.json` → `transfer.enabled` is `false`). It is wired to the testnet deployment only. Nothing here is on a mainnet.
+
+### The call
 
 ```jsonc
-POST /transfer   (Unix socket, owner-only; agent/src/signerd.ts)
+POST /transfer   (Unix socket, owner-only)
 { "intent": { "kind": "send",   "chain": "base",   "to": "0x…", "amountPai": "1000000000000000000" } }
 { "intent": { "kind": "cross",  "chain": "hedera", "dstEid": 40245, "to": "0x…", "amountPai": "…" } }
 { "intent": { "kind": "redeem", "chain": "base",   "amountPai": "…" } }
 → { kind, chain, amountPai, hash, crossingId? }   or 409 with the reason
 ```
 
-Guard, in order (`checkIntent`, `inspectTransfer`, then signerd):
-1. amount positive, whole multiple of 1e12, ≤ `maxPerTransferPai`; rolling 24 h ≤ `maxPerDayPai` (also recorded in `state/transfers.jsonl`);
-2. recipient is the agent itself or on the closed `payees` list (an injected prompt can't add one);
-3. a crossing only to the destinations allowed from that chain; `value ≤ maxNativeWire` (wei on Base, weibars on Hedera); LayerZero options exactly the configured ones;
-4. the single transaction's target, selector and arguments decoded and compared to the intent;
-5. signerd: the agent holds enough of the token; for a crossing, the lane is active, **this side's gate is DOWN, and the far side's moat can pay the return** (§5); estimate at the live gas price.
+Amounts are always 18-decimal PAI units, on both chains. hbarPAI has 6 decimals, so an amount must be a whole multiple of 1e12.
 
-Policy: `agent/policy.json` → `transfer` (off until enabled and each chain's addresses are filled after deploy). The older `POST /bridge/raise` (Base USDC → hbarPAI to the agent itself) remains for the automatic revenue sweep.
+### The guard, in order
 
-Tests: `agent/test/transfer.test.ts` (6 tests: both chains' units, both crossing directions, redeem, every intent check, every tampered field). Fork rehearsal against the real deployed contracts: `agent/src/tools/transfer-fork.ts`.
+| # | Check | Where | Limit in policy now |
+|---|---|---|---|
+| 1 | Amount is positive, a multiple of 1e12, within the per-transfer cap and the rolling 24-hour cap (recorded in `state/transfers.jsonl`) | `checkIntent` | 20 PAI per transfer, 50 PAI per day |
+| 2 | Recipient is the agent itself or on the closed `payees` list. An injected prompt can't add a payee | `checkIntent` | `payees` is empty |
+| 3 | A crossing goes only to a destination allowed from that chain | `checkIntent` | Base → 40285, Hedera → 40245 |
+| 4 | The transaction built is decoded and its target, selector and every argument compared with the intent; its LayerZero options are exactly the configured ones | `inspectTransfer` | |
+| 5 | The value sent is within the fee ceiling for that chain | `inspectTransfer` | 0.02 ETH on Base, 20 HBAR on Hedera |
+| 6 | The agent holds enough of the token; the lane is active and not frozen; this side's gate is DOWN; the far side's moat can pay the answer (§5) | signerd | |
+| 7 | Gas is estimated at the live gas price | signerd | |
+
+A failed check returns 409 with the reason and signs nothing.
+
+### What a crossing costs the agent
+
+The agent pays what any sender pays (§14): the raise's gas, the LayerZero fee and the Troll fee. It sends up to the fee ceiling and is refunded the rest in the same transaction.
+
+| | Base → Hedera | Hedera → Base |
+|---|---|---|
+| Measured on the deployed contracts (§14) | 0.00015714 ETH | 4.0125 HBAR |
+| Extra the agent adds | 1,000,000 delivery gas above the enforced 1,500,000 | 1,000,000 delivery gas above the enforced 700,000, and the **prepaid return fare**: Base's `ackFee` + 10 %, dropped into Base's moat (at most 0.0005 ETH) |
+| What the extra costs | roughly 0.000044 ETH (from the two measured fees: 0.00015131 at 1,000,000 gas, 0.00017338 at 1,500,000) | the drop added about 2.9 HBAR when measured (§14, History) |
+| Fee ceiling against the cost | 0.02 ETH, about 100 times the cost | 20 HBAR, about 3 times the cost with the drop |
+
+### Before mainnet
+
+**Rehearsed on copies of both live chains, 2026-12-07.** The whole deployment ran on forks of Base and Hedera mainnet as bankon.eth, from the forge script and from the deployer page. What it showed, which testnet could not: LayerZero's default verifier for this route on mainnet is a placeholder that refuses every message, so the bridge pins its own (LayerZero Labs and Horizen) through `proposeConfig`; a live lane and its verifiers each wait one day; one answer from Hedera to Base is quoted at 57.8 HBAR against 2.1 on testnet, so the moat is funded from the live quote, last; one answer from Base to Hedera is 0.000199 ETH. Settings: `config/mainnet.json`. Record: [the OVERLORD handoff, section 2](../../deploy/OVERLORD_HANDOFF.md).
+
+
+These are open. None is done.
+
+1. **Deploy and fill in.** `policy.transfer.chains` holds testnet chain ids, RPC endpoints and addresses. A mainnet needs its own entries after its own deploy (§10), and `enabled` set to `true`.
+2. **Set the caps for real money.** 20 PAI per transfer and 50 PAI per day are test values, and 1 PAI is 1 USDC. `payees` must be filled deliberately: it is the only way funds leave to anyone but the agent.
+3. **Tighten the fee ceiling on Base.** 0.02 ETH is about 100 times a crossing's cost. It is refunded above cost, but it is also the most a wrong quote could spend. Size it from mainnet's measured fee.
+4. **Drop the extra delivery gas, or size it.** The enforced minimum already covers the largest delivery measured (1,090,006 of 1,500,000 into Hedera; 338,088 of 700,000 into Base). The agent's extra 1,000,000 buys nothing on those figures and is charged on every crossing. Set `lzReceiveGas` to `0` unless mainnet deliveries measure higher.
+5. **Re-measure the return fare path.** Whether a crossing can prepay its return fare depends on LayerZero's executor: on testnet it caps native drops into Hedera at 0.01 HBAR, so only Hedera → Base prepays. Read the cap on mainnet before relying on either direction, and set `prepayReturn.maxDrop` from mainnet's `ackFee`.
+6. **Fund the moats and watch them.** A crossing into a chain is answered from that chain's moat, and tolls refill it only in part (2.5 % of a fare on Base, 41 % on Hedera). Until the toll floor exists (§14), the Hedera moat needs topping up by hand; the agent refuses to send when the far moat can't answer.
+7. **Finish the ownership handoff.** Base's Drawbridge is owned by the governed account; Hedera's is still owned by agent-8004 (§13).
+8. **Use dedicated RPC endpoints.** The policy points at public endpoints, which rate-limit.
+
+<details>
+<summary>Learned on testnet: what shaped the guard</summary>
+
+- **Estimate at the live gas price.** An estimate at price 0 skips the toll and then runs out of gas in `Troll.collect` (FINDINGS 25). The signer always estimates at the price it will pay.
+- **Hedera has two units.** The LayerZero quote and `msg.value` are in tinybars; JSON-RPC values and the gas price are in weibars, 10^10 smaller (FINDINGS 20). The fee ceiling is kept in the wire unit of each chain so the two are never mixed.
+- **A crossing can strand on a dry moat.** The contract's `raise` doesn't check the far moat; the delivery would revert and wait for a retry. So the signer reads the far side's `ackCapacity` and refuses first (FINDINGS 29, 31).
+- **A fee storm raises the toll mid-flight.** In the 10,000-transaction test, raises sent with a fixed value began reverting `TollUnpaid` as Base's base fee climbed. The agent sends its ceiling and takes the refund, so it kept working.
+- **A first delivery to a new Hedera account is the expensive one.** The recipient's first hbarPAI costs about 720,000 gas by itself, which is why the lane enforces 1,500,000.
+- **The return fare can be prepaid in one direction only**, for the executor's cap above. The guard accepts exactly one native drop, to the Troll, of the amount the signer read itself.
+- **Tests:** `agent/test/transfer.test.ts`, 9 tests: both chains' units, both crossing directions, redeem, every intent check, every tampered field, the return-fare drop. Fork rehearsal against the deployed contracts: `agent/src/tools/transfer-fork.ts`.
+- **The older call remains.** `POST /bridge/raise` (Base USDC → hbarPAI to the agent itself) still serves the automatic revenue sweep.
+
+</details>
 
 ## 10. Deploy runbook (`script/DeployDrawbridge.s.sol`)
 

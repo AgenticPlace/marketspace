@@ -2,7 +2,7 @@
 <header class="top"><div class="wrap">
   <h1>Deploy the bankon.eth name registry</h1>
   <p class="sub">For the OVERLORD. Place our own registry for <code>yourname.bankon.eth</code> through the Create3d factory and open it, one step at a time, from your wallet. Start on Ethereum.</p>
-  <p><a class="cta alt" href="/overlord/?tool=bridge">Bridge and PAI deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a></p>
+  <p><a class="cta alt" href="/overlord/?tool=mindx">mindx.eth names</a> <a class="cta alt" href="/overlord/?tool=bridge">Bridge and PAI deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a></p>
 </div></header>
 <main class="wrap">
 <section class="card wide"><h2>1. Wallet and chain <span id="dp-chain-state" class="tag">reading</span></h2>
@@ -49,7 +49,7 @@
   <div class="table"><table class="jd-kv"><tbody id="dp-ens-facts"></tbody></table></div>
   <p><button id="dp-ens-go" class="cta" type="button" disabled>Point bankon.eth at the registry</button> <button id="dp-ens-undo" class="cta alt" type="button" disabled>Undo</button></p>
   <p id="dp-ens-msg" class="muted" role="status" aria-live="polite"></p>
-  <div id="dp-page-box" hidden><p class="why">Last step: in <code>www/name-mint.json</code>, the bankon.eth entry, set <code id="dp-page"></code> and upload that file. The Names page then mints.</p></div>
+  <div id="dp-page-box" hidden><p class="why">Last step: run <code>python3 deploy/wire_site.py names</code>. It checks this registry on Ethereum, writes <code>www/name-mint.json</code> (<code id="dp-page"></code>), and the ETH names page then mints.</p></div>
 </section>
 
 <section class="card wide muted"><h2>What this page does and does not do</h2>

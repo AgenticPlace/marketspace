@@ -112,6 +112,11 @@ export function evmWallets(onFound) {
 }
 export async function connect(provider, d) {
   const [from] = await provider.request({ method: 'eth_requestAccounts' });
+  await onChain(provider, d);
+  return from.toLowerCase();
+}
+/** Moves the wallet to the chain the iNFT is on, if it is not there, and reads the chain again to be sure. */
+export async function onChain(provider, d) {
   const want = '0x' + d.chainId.toString(16);
   if ((await provider.request({ method: 'eth_chainId' })) !== want) {
     try { await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] }); }
@@ -119,14 +124,15 @@ export async function connect(provider, d) {
       if (e.code !== 4902) throw e;
       await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: want, chainName: d.network, rpcUrls: [d.rpc], blockExplorerUrls: d.explorer ? [d.explorer] : [], nativeCurrency: { name: d.chainId === 296 || d.chainId === 295 ? 'HBAR' : 'Ether', symbol: d.chainId === 296 || d.chainId === 295 ? 'HBAR' : 'ETH', decimals: 18 } }] });
     }
+    if (Number(await provider.request({ method: 'eth_chainId' })) !== d.chainId) throw new Error('The wallet is not on ' + d.network + ' yet. Switch it there and press again. Nothing was sent.');
   }
-  return from.toLowerCase();
 }
 /** Dry run (eth_call from the holder), then the wallet. Returns the transaction hash. */
 export async function write(provider, d, from, to, data, dryOnly) {
   try { await call(d.rpc, to, data, from); }
   catch (e) { throw new Error('The dry run failed: ' + (/NotAuthorized|0x[0-9a-f]{8}/i.test(String(e.data || e.message)) ? 'only the holder of the token (or its approved operator) can write it.' : e.message)); }
   if (dryOnly) return '';
+  await onChain(provider, d);   // the wallet may have been moved since it connected
   return provider.request({ method: 'eth_sendTransaction', params: [{ from, to, data }] });
 }
 export const setAttr = (tokenId, key, value) => callSet(tokenId, key, value);

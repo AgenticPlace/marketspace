@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contract listings — AgenticPlace</title>
+<meta name="description" content="Search any token contract on Ethereum, BNB Chain, Base, Arbitrum, OP, Polygon or Avalanche. Every fact is read live from the chain in your browser. Listing is free.">
+<link rel="canonical" href="https://agenticplace.pythai.net/listings/">
+<meta property="og:title" content="Contract listings — AgenticPlace">
+<meta property="og:description" content="Search a contract: supply, owner, source match, pair, price, liquidity and market cap, read live from the chain. Free listings that cannot overstate anything.">
+<meta property="og:url" content="https://agenticplace.pythai.net/listings/">
+<meta name="robots" content="index,follow">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AgenticPlace contract listings","url":"https://agenticplace.pythai.net/listings/","applicationCategory":"FinanceApplication","operatingSystem":"any (browser)","isAccessibleForFree":true,"description":"A contract search and a free directory whose numbers are read live from the chain in the visitor's browser."}</script>
+<link rel="stylesheet" href="listings.css">
+</head>
+<body>
+<div class="wrap" data-listings data-base="">
+  <header class="hdr">
+    <h1>Agentic<b>Place</b> · listings</h1>
+    <nav><a href="../">registry</a><a href="../allchain.html">allchain</a><a href="#directory">directory</a><a href="#how">how it works</a></nav>
+  </header>
+
+  <section class="ls-hero">
+    <h2>Search a contract. The chain answers.</h2>
+    <p>Paste any token contract. Its supply, owner, upgradeability, source match, pair, price, liquidity and market cap are read
+      <b>now</b>, from the chain, by your browser. No lister writes a number here, so no listing can say more than the chain does.</p>
+    <form id="ls-form" class="ls-form" autocomplete="off">
+      <select id="ls-chain" aria-label="chain"></select>
+      <input id="ls-addr" type="text" inputmode="text" spellcheck="false" placeholder="0x… contract address" aria-label="contract address">
+      <button class="btn" type="submit">search</button>
+    </form>
+    <noscript><p class="lc-warn">This page reads the chain with JavaScript in your browser; with it off there is nothing to show.</p></noscript>
+    <div id="ls-result" aria-live="polite"></div>
+  </section>
+
+  <section id="directory">
+    <h2>Directory</h2>
+    <p class="ls-sub">Each card is read live as you look at it. Listing is free.</p>
+    <div id="ls-dir" class="ls-grid"></div>
+  </section>
+
+  <section id="how" class="ls-how">
+    <h2>How it works</h2>
+    <ul>
+      <li><b>Read in your browser.</b> One batched call to the chain's public node, plus Sourcify for the source match. Nothing is sent anywhere else; nothing is stored.</li>
+      <li><b>Four answers, never collapsed:</b> a value, <i>none</i> (the chain says so), <i>no such function</i>, or <i>unreachable</i> (no node answered — not a verdict).</li>
+      <li><b>Price is indicative:</b> a derived cross rate — token per native coin from the token's pair, times the native coin's price from its stable pair on the same DEX. Liquidity is shown beside it, because a thin pool moves.</li>
+      <li><b>Market cap</b> = circulating supply × price, where circulating = total supply − what sits at the burn addresses. FDV uses the total.</li>
+      <li><b>"Source"</b> means Sourcify's match of the deployed bytecode to published source. The explorer's own checkmark is one link away on every card.</li>
+      <li><b>Listing</b> names a chain and an address, nothing more. An owner may add a signed claim; the signature is a message checked against <code>owner()</code>, never a transaction.</li>
+      <li><b>A template:</b> <code>chains.json</code> and <code>listings.json</code> are the whole configuration. Host your own copy for your own directory.</li>
+    </ul>
+    <p class="ls-sub">Zero dependencies · raw JSON-RPC · built to cypherpunk2048: verification over trust, and the verifier is your own machine.</p>
+  </section>
+</div>
+<script src="listings.js"></script>
+</body>
+</html>

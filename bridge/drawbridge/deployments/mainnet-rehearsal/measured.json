@@ -1,0 +1,36 @@
+{
+ "_what": "Figures read on local forks of Base mainnet and Hedera mainnet, 2026-12-07 UTC, after DeployDrawbridge.s.sol ran as bankon.eth (impersonated; nothing was sent to a live chain). Hedera's token service was a stand-in (test/mocks/MockHTS at 0x167), so the init step's real cost is taken from testnet.",
+ "date": "2026-12-07",
+ "extraGas": {
+  "create3d": 305124,
+  "proposeConfig": 61089,
+  "applyConfig": 145597,
+  "activateLane": 54068
+ },
+ "ackFee": {
+  "8453": "199091385396285",
+  "295": "5780672921"
+ },
+ "ackFeeUnit": {
+  "8453": "wei",
+  "295": "tinybar"
+ },
+ "ackFeeOneVerifier": {
+  "8453": "193013546376423",
+  "295": "5774748754"
+ },
+ "gasPrice": {
+  "8453": "16863606 wei",
+  "295": "171 tinybar"
+ },
+ "well": {
+  "deposit": "5 USDC in, 5 basePAI out, 121,931 gas",
+  "redeem": "2 basePAI in, 2 USDC out, 66,423 gas",
+  "after": "3 basePAI, 3 USDC"
+ },
+ "htsInitTestnet": {
+  "sent": "35 HBAR",
+  "charged": "27.46 HBAR",
+  "gas": 187679
+ }
+}

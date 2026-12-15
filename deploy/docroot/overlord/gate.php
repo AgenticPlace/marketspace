@@ -4,8 +4,8 @@
  *
  * The files live in private/ as *.php whose first line stops any direct request (404, nothing sent). This script is the
  * only way to them. It takes the session token the visitor got from the OVERLORD protocol sign-in (login333), asks the
- * agent server what that session is recognised as, and sends the file only to bankon.eth: the wallet that owns the name, or
- * whose primary name it is, both read from ENS at that moment. A rank is not enough. MASTERMIND ranks above OVERLORD and
+ * agent server what that session is recognised as, and sends the file only to the one OVERLORD wallet, and only while ENS
+ * says at that moment that bankon.eth is its name (it owns it, or it is its primary name). A rank is not enough. MASTERMIND ranks above OVERLORD and
  * comes with an NFT anyone can buy, so it does not open this gate. The decision is made here on the server from the agent
  * server's answer; nothing the browser says about itself is believed.
  *
@@ -19,6 +19,9 @@
  */
 const RECOGNIZE = 'https://agents.agenticplace.pythai.net/login333/recognize';
 const OVERLORD = ['bankon-owner', 'bankon-primary']; // the two rules in agent/recognition.json that are bankon.eth itself
+// There is one OVERLORD, and this is the wallet (operator, 2026-12-13). bankon.eth's on-chain holder 0x5416…2A99 also matches
+// 'bankon-owner', so a rule alone is not enough: the signed-in address must be this one too.
+const OVERLORD_WALLET = '0x10f7ee226b16bea7f365dc1edef159fc1957d169';
 const FROM = __DIR__ . '/../overlord/private/';
 const FILES = [
     'deploy.html'        => 'text/html; charset=utf-8',
@@ -32,6 +35,9 @@ const FILES = [
     'inft.json'          => 'application/json; charset=utf-8',
     'inft-meta.js'       => 'text/javascript; charset=utf-8',
     'review.json'        => 'application/json; charset=utf-8',
+    'mindx.html'         => 'text/html; charset=utf-8',
+    'mindx.js'           => 'text/javascript; charset=utf-8',
+    'mindx.json'         => 'application/json; charset=utf-8',
     'mint.html'          => 'text/html; charset=utf-8',
     'mint.js'            => 'text/javascript; charset=utf-8',
     'mint-publish.js'    => 'text/javascript; charset=utf-8',
@@ -43,6 +49,9 @@ const FILES = [
     'mint-bind.js'       => 'text/javascript; charset=utf-8',
     'mint.json'          => 'application/json; charset=utf-8',
     'mint-records.json'  => 'application/json; charset=utf-8',
+    'x402.html'          => 'text/html; charset=utf-8',
+    'x402.js'            => 'text/javascript; charset=utf-8',
+    'x402-kit.txt'       => 'text/plain; charset=utf-8',
     'handoff.md'         => 'text/plain; charset=utf-8',
     'handoff.json'       => 'application/json; charset=utf-8',
 ];
@@ -56,6 +65,7 @@ header('Cross-Origin-Resource-Policy: same-origin');
 /** Is this answer of the agent server about bankon.eth? Every part must be there and of the right kind, or it is no. */
 function is_overlord($j): bool {
     if (!is_array($j) || !is_string($j['address'] ?? null) || !preg_match('/^0x[0-9a-fA-F]{40}$/D', $j['address'])) return false;
+    if (strtolower($j['address']) !== OVERLORD_WALLET) return false;
     if (!is_array($j['recognized'] ?? null)) return false;
     foreach ($j['recognized'] as $hit) {
         if (is_array($hit) && in_array($hit['id'] ?? null, OVERLORD, true) && ($hit['rung'] ?? null) === 'overlord' && ($hit['chain'] ?? null) === 1) return true;

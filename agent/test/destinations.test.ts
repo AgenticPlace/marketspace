@@ -7,7 +7,7 @@ import { createRouter, type DestinationConfig, type Recognition } from "../src/d
 
 const rungs = [{ id: "member", rank: 2, label: "Member" }, { id: "player", rank: 3, label: "Player" }, { id: "overlord", rank: 7, label: "OVERLORD" }, { id: "mastermind", rank: 8, label: "MASTERMIND" }];
 const rule = (id: string, rung: string) => ({ id, rung, label: `holds ${id}`, chain: 1, kind: "erc20" as const });
-const known = { rungs, rules: [rule("bankon-owner", "overlord"), rule("patron", "player"), rule("thot", "member")] };
+const known = { rungs, rules: [rule("bankon-owner", "overlord"), rule("mastermind", "mastermind"), rule("patron", "player"), rule("thot", "member")] };
 const place = (id: string) => ({ id, label: id, url: `https://deltaverse.pythai.net/${id}` });
 const cfg: DestinationConfig = { hosts: ["deltaverse.pythai.net"], routes: [], default: place("home") };
 const who = (rung: string, holds: string[] = [], down: string[] = []): Recognition => ({
@@ -26,9 +26,11 @@ test("the first matching row wins, by holding or by rung", () => {
     assert.equal(go(who("player")).id, "home");
 });
 
-test("OVERLORD and above stay, whatever else they hold", () => {
-    const go = createRouter({ ...cfg, routes: [{ ...place("luv"), holds: "patron" }] }, known);
-    for (const r of ["overlord", "mastermind"]) assert.deepEqual(go(who(r, ["patron"])), { id: "overlord", stay: true });
+test("bankon.eth stays, whatever else it holds; MASTERMIND ranks above it and goes to its own door", () => {
+    const go = createRouter({ ...cfg, routes: [{ ...place("mm"), holds: ["thot", "mastermind"] }] }, known);
+    const lord = who("overlord", ["mastermind"]); lord.recognized.push({ id: "bankon-owner", label: "owns bankon.eth", rung: "overlord", chain: 1 });
+    assert.deepEqual(go(lord), { id: "overlord", stay: true });
+    assert.equal(go(who("mastermind", ["mastermind"])).id, "mm");
 });
 
 test("an OVERLORD row that could not be read: shown, never moved; any other unread row does not matter", () => {

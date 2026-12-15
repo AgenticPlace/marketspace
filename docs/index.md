@@ -147,10 +147,12 @@ These came in with the pre-existing code. They describe the origin projects, and
 - [iNFT4 deploy runbook for 0G](../contracts/inft4/DEPLOY.md): the mainnet ceremony on 0G, as imported.
 - [DeployINFT4 script](../contracts/inft4/script/DeployINFT4.md): notes on the deploy script.
 - [DeployOps](../contracts/inft4/script/DeployOps.md): the staged deploy template.
-- [The OVERLORD handoff, document of record](../deploy/OVERLORD_HANDOFF.md): what bankon.eth signs onto live chains: names, the bridge, the iNFT suite (section 3) and the BANKON PYTHAI token (section 4).
+- [The OVERLORD handoff, document of record](../deploy/OVERLORD_HANDOFF.md): what bankon.eth signs onto live chains: names, the bridge, the iNFT suite (section 3) the BANKON PYTHAI token (section 4) the MASTERMIND token (section 5) and SCIEN·TIFIC on five more chains (section 6).
 - [After the signature](../contracts/inft4/AFTER_SIGNATURE.md): explorer verification, the receipt, the live proof and the site wiring for the iNFT suite.
 - Pre-flight reports, 2026-12-10: [Base](../contracts/inft4/preflight/PREFLIGHT-8453.md), [Ethereum](../contracts/inft4/preflight/PREFLIGHT-1.md), [0G Aristotle](../contracts/inft4/preflight/PREFLIGHT-16661.md), [Hedera](../contracts/inft4/preflight/PREFLIGHT-295.md).
 - [BANKON PYTHAI review](../contracts/bankon-pythai/AUDIT.md): the token's findings and tests.
+- [SCIEN·TIFIC on further chains](../contracts/scientific/README.md): the live call, unchanged, for five more chains.
+- [MASTERMIND review](../contracts/mastermind-token/AUDIT.md): the MIND token's two audits, their fixes and tests.
 - [BROBOT example](../contracts/inft4/examples/brobot/README.md): the first mint candidate.
 
 ## 10. Appendix

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgenticPlace — Browse Agents Across the Blockchain | Live Agent Registry</title>
+
+    <meta name="title" content="AgenticPlace — Browse Agents Across the Blockchain | Live Agent Registry">
+    <meta name="description" content="AgenticPlace: browse agents across the blockchain. The definitive live-synced ERC-8004 agent registry. Search by name, filter by chain, sort by reputation. Every agent, every chain, verified by AgenticPlace.">
+    <meta name="keywords" content="AgenticPlace, browse agents, agent registry, agents across the blockchain, ERC-8004, AI agents, blockchain agents, MCP agents, A2A agents, agent search, cross-chain, agent discovery, agent verification, PYTHAI, mindX, Parsec Wallet">
+    <meta name="author" content="Professor Codephreak // mindX">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://agenticplace.pythai.net/browse">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://agenticplace.pythai.net/browse">
+    <meta property="og:title" content="AgenticPlace — Browse Agents Across the Blockchain">
+    <meta property="og:description" content="The definitive agent registry. Every agent, every chain, live-synced and verified. Search, filter, export. This is AgenticPlace.">
+    <meta property="og:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+    <meta property="og:site_name" content="AgenticPlace">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://agenticplace.pythai.net/browse">
+    <meta name="twitter:title" content="AgenticPlace — Browse Agents Across the Blockchain">
+    <meta name="twitter:description" content="The definitive agent registry. Every agent, every chain, live-synced and verified. Search, filter, export. This is AgenticPlace.">
+    <meta name="twitter:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+
+    <link rel="icon" type="image/png" href="/gfx/fav/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="/gfx/fav/favicon.svg">
+    <link rel="shortcut icon" href="/gfx/fav/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/gfx/fav/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="nav-back">
+        <a href="/">&#8592; Back to AgenticPlace</a>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Agent Registry</h1>
+            <p><strong id="hero-count">---</strong> ERC-8004 agents indexed across all chains. Live from <a href="https://8004scan.io" target="_blank" rel="noopener" style="color:var(--accent-color)">8004scan</a>.</p>
+        </div>
+
+        <div class="grid">
+            <!-- Main: agent list -->
+            <div class="main-col">
+                <div class="panel">
+                    <div class="toolbar">
+                        <input type="text" id="search" placeholder="Search name, description, owner, agent ID..." />
+                        <select id="sort-sel">
+                            <option value="token_id:asc">ID Asc</option>
+                            <option value="token_id:desc">ID Desc</option>
+                            <option value="name:asc">Name A-Z</option>
+                            <option value="total_score:desc">Score High</option>
+                            <option value="created_at:desc">Newest</option>
+                        </select>
+                        <button class="interact-btn small" id="btn-dl">Download JSON</button>
+                    </div>
+                    <div id="chain-pills" class="chain-row"></div>
+                    <div class="fcount" id="fcount">Loading...</div>
+                    <div class="thead">
+                        <div>ID</div><div>Chain</div><div>Name</div>
+                        <div class="hide-m">Description</div>
+                        <div class="hide-m">Owner</div>
+                        <div>Score</div><div class="hide-m">Verified</div>
+                    </div>
+                    <div class="vscroll" id="vscroll">
+                        <div class="vcontent" id="vcontent">
+                            <div class="empty-msg"><h3>Loading...</h3></div>
+                        </div>
+                    </div>
+                    <div class="pagination" id="pager"></div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Stats -->
+                <div class="panel">
+                    <div class="panel-head">Registry Stats</div>
+                    <div class="stats-grid">
+                        <div class="stat"><div class="stat-value" id="s-total">--</div><div class="stat-label">Local DB</div></div>
+                        <div class="stat"><div class="stat-value" id="s-remote">--</div><div class="stat-label">8004scan</div></div>
+                        <div class="stat"><div class="stat-value" id="s-chains">--</div><div class="stat-label">Chains</div></div>
+                        <div class="stat"><div class="stat-value" id="s-daily">--</div><div class="stat-label">New Today</div></div>
+                    </div>
+                </div>
+
+                <!-- Scan control -->
+                <div class="panel">
+                    <div class="panel-head">
+                        <span><span class="live-dot" id="scan-dot"></span>Scan Engine</span>
+                    </div>
+                    <div class="scan-panel">
+                        <div class="ring-row">
+                            <div class="ring-wrap">
+                                <svg width="80" height="80" viewBox="0 0 80 80">
+                                    <circle class="ring-bg" cx="40" cy="40" r="34" fill="none" stroke-width="6"/>
+                                    <circle class="ring-fg" id="ring" cx="40" cy="40" r="34" fill="none" stroke-width="6"
+                                        stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+                                </svg>
+                                <div class="ring-pct" id="ring-pct">0%</div>
+                            </div>
+                            <div class="scan-info">
+                                <div class="scan-status" id="scan-status">Initializing</div>
+                                <div class="scan-detail" id="scan-detail">Checking database...</div>
+                            </div>
+                        </div>
+                        <div class="scan-bar"><div class="scan-bar-fill" id="scan-bar"></div></div>
+                        <div class="scan-meta">
+                            <span id="scan-fetched">0 stored</span>
+                            <span id="scan-eta">--</span>
+                        </div>
+                        <div class="scan-btns">
+                            <span class="scan-auto-label">Server sync · always on</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity feed -->
+                <div class="panel">
+                    <div class="panel-head">
+                        <span><span class="live-dot"></span>Activity Feed</span>
+                        <span id="feed-count" class="feed-ct">0</span>
+                    </div>
+                    <div class="activity-feed" id="feed">
+                        <div class="feed-item"><span class="feed-time">--:--:--</span><span class="feed-msg">Waiting...</span></div>
+                    </div>
+                </div>
+
+                <!-- Link to mindX agents -->
+                <div class="panel" style="text-align:center;padding:20px">
+                    <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:12px">Looking for mindX curated agents?</p>
+                    <a href="/explore-agents.html" class="interact-btn" style="display:inline-block;text-decoration:none;padding:10px 24px">Explore mindX Agents</a>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="app.js?v=20260926-vpsregistry"></script>
+</body>
+</html>

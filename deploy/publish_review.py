@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""publish_review.py: write what the OVERLORD reads before signing the iNFT suite or the BANKON PYTHAI token.
+"""publish_review.py: write what the OVERLORD reads before signing the iNFT suite, the BANKON PYTHAI token, the MASTERMIND token or SCIEN·TIFIC.
 
   python3 deploy/publish_review.py     ->  deploy/docroot/overlord/src/review.json
 
@@ -17,6 +17,8 @@ N4 = ROOT / "contracts/inft4"; TK = ROOT / "contracts/bankon-pythai"
 SALT_RECORDS = Path.home() / "DeltaVerse/deploy"   # where confirmed choices are recorded (DeltaVerse repository)
 cfg = json.loads((N4 / "config/mainnet.json").read_text())
 tok = json.loads((TK / "config/mainnet.json").read_text())
+mind = json.loads((ROOT / "contracts/mastermind-token/config/mainnet.json").read_text())
+sci = json.loads((ROOT / "contracts/scientific/config/mainnet.json").read_text())
 cand = json.loads((N4 / "config/salt-candidates.json").read_text())["candidates"]
 lst = json.loads((ROOT / "deploy/docroot/overlord/src/inft.json").read_text())
 
@@ -43,9 +45,17 @@ TOKEN = [
     ("BankonPythai.md", "contracts/bankon-pythai/src/BankonPythai.md", "BANKON PYTHAI: technical explanation of each part"),
     ("BankonPythai-AUDIT.md", "contracts/bankon-pythai/AUDIT.md", "BANKON PYTHAI: review before the handoff"),
 ]
-COMMON = [("OVERLORD_HANDOFF.md", "deploy/OVERLORD_HANDOFF.md", "the handoff, document of record (sections 3 and 4)")]
+MIND = [
+    ("mastermind.sol", "contracts/mastermind-token/src/mastermind.sol", "MASTERMIND (MASTER, symbol MIND): source"),
+    ("MASTERMIND-AUDIT.md", "contracts/mastermind-token/AUDIT.md", "MASTERMIND: review before the handoff, with the two audits and their fixes"),
+]
+SCIEN = [
+    ("Scientific.sol", "contracts/scientific/Scientific.sol", "SCIEN·TIFIC: source, the same file that is live on four chains"),
+    ("SCIENTIFIC.md", "contracts/scientific/README.md", "SCIEN·TIFIC: what goes out, what it proves, what it does not"),
+]
+COMMON = [("OVERLORD_HANDOFF.md", "deploy/OVERLORD_HANDOFF.md", "the handoff, document of record (sections 3 to 6)")]
 RECORDS = {"iNFT_7857": "inft7857-salt.json", "THOT_v1": "thot-salt.json", "Agency": "agency-salt.json",
-           "BankonPythai": "bankon-pythai-salt.json"}
+           "BankonPythai": "bankon-pythai-salt.json", "Scientific": "scientific-salt.json"}
 GRINDERS = [
     {"name": "contracts/inft4/script/grind-salts.mjs", "what": "Create3d address of <stem><counter> for bankon.eth; prints labels whose address starts with a hex prefix. Single thread, no files written.",
      "run": "node contracts/inft4/script/grind-salts.mjs bankon.pythai. 111111 5",
@@ -77,7 +87,8 @@ def salt_row(name, label, address):
         vanity = rec.get("vanity") or {}
         shape = vanity.get("shape") or vanity.get("category") or ""
     else:
-        state, when, how, shape = "provisional", "2026-12-09", "a pick from contracts/inft4/script/grind-salts.mjs; the choice is the operator's", ""
+        state, when, how, shape = ("provisional", "2026-12-14", "the label recorded for the suite in ~/DeltaVerse/deploy/suites.json, not ground; the choice is the operator's", "") if name == "MasterMind" else \
+            ("provisional", "2026-12-09", "a pick from contracts/inft4/script/grind-salts.mjs; the choice is the operator's", "")
     return {"contract": name, "label": label, "address": address, "state": state, "chosenAt": when, "shape": shape,
             "how": how, "record": ("~/DeltaVerse/deploy/" + RECORDS[name]) if rec else None,
             "candidates": [{"label": c["label"], "address": c["address"]} for c in others]}
@@ -101,6 +112,8 @@ out = {
     "suite": {"files": take(SUITE), "salts": [salt_row(n, cfg["salts"][n], addrs[n]) for n in cfg["salts"]],
               "note": cfg.get("saltsNote", "")},
     "token": {"files": take(TOKEN), "salts": [salt_row("BankonPythai", tok["salt"], tok["address"])], "note": tok.get("saltNote", "")},
+    "mind": {"files": take(MIND), "salts": [salt_row("MasterMind", mind["salt"], mind["address"])], "note": mind.get("saltNote", "")},
+    "scien": {"files": take(SCIEN), "salts": [salt_row("Scientific", sci["salt"], sci["address"])], "note": sci.get("saltNote", "")},
     "grinders": GRINDERS,
     "check": "cast call 0xa5A2581d564248801cc5e06DbB764c99c170320A \"addressOf(address,bytes32)(address)\" 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 $(cast keccak <label>) --rpc-url https://ethereum-rpc.publicnode.com",
     "files": files,
@@ -108,5 +121,5 @@ out = {
 dst = ROOT / "deploy/docroot/overlord/src/review.json"
 dst.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 print(f"wrote {dst} {dst.stat().st_size} bytes: {len(files)} files at {out['commit']}; "
-      f"salts: {sum(r['state'] == 'chosen' for r in out['suite']['salts'] + out['token']['salts'])} chosen, "
-      f"{sum(r['state'] != 'chosen' for r in out['suite']['salts'] + out['token']['salts'])} provisional")
+      f"salts: {sum(r['state'] == 'chosen' for r in out['suite']['salts'] + out['token']['salts'] + out['mind']['salts'] + out['scien']['salts'])} chosen, "
+      f"{sum(r['state'] != 'chosen' for r in out['suite']['salts'] + out['token']['salts'] + out['mind']['salts'] + out['scien']['salts'])} provisional")

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVERLORD: the gates</title>
+<meta name="description" content="The gates of the OVERLORD: the entrance, BANKON, AgenticPlace, mindX and DeltaVerse.">
+<link rel="canonical" href="https://overlord.ar.io/">
+<meta name="theme-color" content="#0E1117">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OVERLORD: the gates">
+<meta property="og:description" content="The gates of the OVERLORD: the entrance, BANKON, AgenticPlace, mindX and DeltaVerse.">
+<meta property="og:url" content="https://overlord.ar.io/">
+<style>
+:root{--bg:#0E1117;--panel:#1b1f23;--ink:#ffffff;--mute:#9aa3ad;--line:#30363d;--acc:#00cc00;--acc-ink:#031a06;
+  --sans:Inter,"SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:light){:root{--bg:#f6f8f7;--panel:#ffffff;--ink:#0E1117;--mute:#57606a;--line:#d0d7de;--acc:#0a7d14;--acc-ink:#fff}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+.ov{position:relative;flex:1;display:grid;place-items:center;overflow:hidden;padding:3.5rem 1rem 2.5rem}
+.ov::before{content:"";position:absolute;inset:-20%;pointer-events:none;
+  background:radial-gradient(38rem 24rem at 50% 30%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),
+    repeating-linear-gradient(0deg,transparent 0 39px,color-mix(in srgb,var(--line) 55%,transparent) 39px 40px),
+    repeating-linear-gradient(90deg,transparent 0 39px,color-mix(in srgb,var(--line) 55%,transparent) 39px 40px);
+  -webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent);mask-image:radial-gradient(closest-side,#000 35%,transparent)}
+.ov-in{position:relative;text-align:center;width:min(58rem,100%)}
+.ov-eye{font:600 .78rem/1 var(--mono);letter-spacing:.42em;color:var(--mute);margin:0 0 1.1rem;text-transform:uppercase}
+h1{font:800 clamp(2.6rem,10vw,5.6rem)/1 var(--sans);letter-spacing:.14em;margin:0 0 0 .14em;
+  background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--acc) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov-rule{width:5rem;height:2px;margin:1.5rem auto;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.ov-sub{font:600 .82rem/1.4 var(--mono);letter-spacing:.3em;color:var(--mute);margin:0 0 2.4rem;text-transform:uppercase}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr));gap:1rem;text-align:left}
+.gate{display:block;position:relative;text-decoration:none;color:inherit;padding:1.25rem 1.3rem 1.15rem;border:1px solid var(--line);
+  border-radius:14px;background:color-mix(in srgb,var(--panel) 86%,transparent);transition:transform .15s,border-color .15s,box-shadow .15s}
+.gate:hover,.gate:focus-visible{transform:translateY(-2px);border-color:var(--acc);outline:none;
+  box-shadow:0 0 0 1px var(--acc),0 0 2rem -.6rem color-mix(in srgb,var(--acc) 70%,transparent)}
+.gate b{display:block;font:800 1.15rem/1.2 var(--sans);letter-spacing:.12em}
+.gate span{display:block;margin:.45rem 0 .8rem;color:var(--mute);font-size:.92rem}
+.gate i{display:block;font:normal .74rem/1.3 var(--mono);color:var(--acc);overflow-wrap:anywhere}
+.gate.first{grid-column:1/-1;text-align:center;border-color:var(--acc);padding:1.6rem 1.3rem 1.4rem}
+.gate.first b{font-size:1.5rem;letter-spacing:.26em;margin-left:.26em}
+footer{color:var(--mute);font-size:.82rem;text-align:center;padding:1rem 1.25rem 1.4rem;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.gate{transition:none}.gate:hover,.gate:focus-visible{transform:none}}
+</style>
+</head>
+<body>
+<main class="ov"><div class="ov-in">
+  <p class="ov-eye">AgenticPlace</p>
+  <h1>OVERLORD</h1>
+  <div class="ov-rule"></div>
+  <p class="ov-sub">The gates</p>
+  <nav class="gates" aria-label="Gates">
+    <a class="gate first" href="https://agenticplace.pythai.net/marketspace/overlord/index.html"><b>OVERLORD</b><span>The entrance. A wallet signs in; nothing is sent on chain.</span><i>agenticplace.pythai.net/marketspace/overlord</i></a>
+    <a class="gate" href="https://bankon.ar.io/"><b>BANKON</b><span>Sovereign identity infrastructure.</span><i>bankon.ar.io</i></a>
+    <a class="gate" href="https://agenticplace.pythai.net/"><b>AgenticPlace</b><span>The marketspace for agents.</span><i>agenticplace.pythai.net</i></a>
+    <a class="gate" href="https://mindx.pythai.net/"><b>mindX</b><span>The autonomous multi-agent system.</span><i>mindx.pythai.net</i></a>
+    <a class="gate" href="https://deltaverse.pythai.net/"><b>DeltaVerse</b><span>The participant experience.</span><i>deltaverse.pythai.net</i></a>
+  </nav>
+</div></main>
+<footer>overlord, a permanent name on ar.io. You hold your own private key: no gate here asks for it.</footer>
+</body>
+</html>

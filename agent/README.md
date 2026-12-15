@@ -144,14 +144,15 @@ A program that drives the agent states an intent, and signerd turns it into exac
 | the 402 on `/signal` and `/research` | x402 Bazaar discovery metadata (`extensions.bazaar`, `serviceName`, tags), so a facilitator that keeps a catalog can list the routes after the first settled payment | `src/bazaar.ts` |
 | `/login333/health`, `/chains`, `/challenge`, `/verify`, `/session`, `/recognize` | wallet sign-in for the AgenticPlace pages: the server writes the EIP-4361 message, nonces are single-use, and a session is an HMAC token with a CAIP-10 subject. Signing is free and nothing is sent on chain. The chains are listed in `login333-chains.json` | `src/login333.ts`, `src/login333-modules/` |
 | `/login333/recognize` | what the signed-in wallet is recognised as, read live from what it holds or controls. Every rule is a row of `recognition.json`; bankon.eth is recognised through ENS, never from an address list. `destination` says where the wallet goes next from the OVERLORD page, from the rows of `destinations.json` | `src/recognition.ts`, `src/destinations.ts` |
+| `/login333/access`, `/login333/access/mine` | the doors that open for holders (`access.json`): the public list, and, for a session, which doors this wallet opens. What is inside a door is sent only for a holding read from the chain at that moment | `src/access.ts` |
 
 `src/login-server.ts` serves the sign-in routes on their own (port 8333), without the signer. It is configured through `LOGIN333_DOMAIN`, `LOGIN333_URI`, `LOGIN333_SECRET`, `LOGIN333_ORIGINS` and `LOGIN333_CHAINS` (`src/login-wire.ts`).
 
-**Sending the holders of a token to a substrate** takes two rows and no code. Add the token to `recognition.json` (chain, contract, `min`, and a rung; `member` recognises it without adding rank), then a route to `destinations.json`:
+**Sending the holders of a token to a substrate** takes rows and no code. Add the token to `recognition.json` (chain, contract, `min`, and a rung; `member` recognises it without adding rank), then a route to `destinations.json`:
 ```json
-{ "holds": "patron", "id": "luv-substrate", "label": "LUV substrate", "url": "https://deltaverse.pythai.net/" }
+{ "holds": "patron", "id": "access-luv", "label": "SHAMBA LUV access", "url": "https://agenticplace.pythai.net/marketspace/access/#luv" }
 ```
-Routes are read top to bottom and the first match wins; `rung` can be used in place of `holds`. With no match the wallet goes to the default, the Marketspace. OVERLORD and above stay on the page, and nobody is moved while a rule that makes an OVERLORD could not be read. The server reads the file at start, so restart it after an edit. A destination is not a lock: a page meant only for holders must check the holding on its own server.
+Routes are read top to bottom and the first match wins; `holds` may be a list, any one of which is enough, and `rung` can be used in its place. Live routes: the MASTERMIND and MINDZ NFTs, SCIEN·TIFIC and SHAMBA LUV, each to its door on `/marketspace/access/`. A door is a row of `access.json`. With no match the wallet goes to the default, the Marketspace. Only bankon.eth stays on the OVERLORD page, by the two ENS rules the gate also asks for (MASTERMIND ranks above OVERLORD but comes with an NFT anyone can buy), and nobody is moved while a rule that makes an OVERLORD could not be read. The server reads the file at start, so restart it after an edit. A destination is not a lock: a page meant only for holders must check the holding on its own server, as `src/access.ts` does.
 
 ## Ledger line (one HCS message per event)
 ```json

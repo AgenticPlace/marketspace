@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgenticPlace — Documentation | The Definitive Agent Registry Across the Blockchain</title>
+  <meta name="description" content="AgenticPlace documentation. Architecture, deployment, agenticORacle contracts, Parsec Connect SDK, and API reference. Everything you need to build on the definitive agent registry. Enhanced by Algorand.">
+  <meta name="keywords" content="AgenticPlace documentation, agent registry docs, agenticORacle, aORC contracts, Parsec Connect SDK, Algorand smart contracts, agent API, ERC-8004, deployment guide, enhanced by Algorand, PuyaTS, ARC-69">
+  <meta name="author" content="Professor Codephreak // mindX">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://agenticplace.pythai.net/docs">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://agenticplace.pythai.net/docs">
+  <meta property="og:title" content="AgenticPlace — Documentation">
+  <meta property="og:description" content="Build on the definitive agent registry. Architecture, agenticORacle contracts, Parsec SDK, and API reference. Enhanced by Algorand.">
+  <meta property="og:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+  <meta property="og:site_name" content="AgenticPlace">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://agenticplace.pythai.net/docs">
+  <meta name="twitter:title" content="AgenticPlace — Documentation">
+  <meta name="twitter:description" content="Build on the definitive agent registry. Architecture, agenticORacle contracts, Parsec SDK, and API reference. Enhanced by Algorand.">
+  <meta name="twitter:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+
+  <link rel="icon" type="image/png" href="/gfx/fav/favicon-96x96.png" sizes="96x96">
+  <link rel="icon" type="image/svg+xml" href="/gfx/fav/favicon.svg">
+  <link rel="shortcut icon" href="/gfx/fav/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/gfx/fav/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="AgenticPlace">
+  <link rel="manifest" href="/gfx/fav/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0E1117;--bg2:#1b1f23;--green:#00cc00;--text:#fff;--text2:#888;
+        --border:#30363d;--glass:rgba(27,31,35,.92);--blue:#3b82f6;--purple:#836EF9;--yellow:#f0b90b}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+        background-image:url('agentaitrans.png');background-size:cover;background-position:center;background-attachment:fixed}
+    a.back{position:fixed;top:20px;left:20px;z-index:100;padding:10px 20px;background:var(--glass);
+        color:var(--text);text-decoration:none;border-radius:25px;border:1px solid var(--border);
+        backdrop-filter:blur(10px);font-size:.9rem;transition:all .3s}
+    a.back:hover{background:var(--green);color:var(--bg)}
+    .wrap{max-width:900px;margin:0 auto;padding:40px 20px}
+    .header{text-align:center;padding:70px 0 40px}
+    .header h1{font-size:2.4rem;font-weight:900;letter-spacing:-.02em;margin-bottom:12px;color:#fff}
+    .header h1 span{color:var(--green)}
+    .header p{color:#ccc;font-size:1.05rem;max-width:560px;margin:0 auto;line-height:1.6}
+
+    .docs-grid{display:flex;flex-direction:column;gap:16px;margin-bottom:40px}
+    .doc-card{display:block;background:var(--glass);border:1px solid var(--border);border-radius:14px;
+        padding:28px;backdrop-filter:blur(12px);text-decoration:none;color:var(--text);
+        transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+    .doc-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+        transition:background .3s}
+    .doc-card:hover{border-color:rgba(0,204,0,.4);transform:translateX(4px);
+        box-shadow:0 8px 30px rgba(0,204,0,.06)}
+    .doc-card:hover::before{background:var(--green)}
+
+    .doc-card .dc-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:10px}
+    .doc-card .dc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+        font-size:1.1rem;flex-shrink:0;border:1px solid var(--border)}
+    .dc-icon.arch{background:rgba(0,204,0,.08);color:var(--green)}
+    .dc-icon.deploy{background:rgba(59,130,246,.08);color:var(--blue)}
+    .dc-icon.contract{background:rgba(131,110,249,.08);color:var(--purple)}
+    .dc-icon.parsec{background:rgba(240,185,11,.08);color:var(--yellow)}
+    .dc-icon.api{background:rgba(0,204,0,.08);color:var(--green)}
+
+    .doc-card h2{font-size:1.1rem;font-weight:700;margin-bottom:4px}
+    .doc-card .dc-desc{color:#bbb;font-size:.87rem;line-height:1.55}
+    .doc-card .dc-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .doc-card .dc-tag{font-family:'Fira Code',monospace;font-size:.65rem;color:var(--text2);
+        padding:3px 8px;background:rgba(255,255,255,.03);border:1px solid rgba(48,54,61,.5);border-radius:5px}
+    .doc-card .dc-arrow{position:absolute;top:28px;right:20px;color:var(--text2);opacity:.3;
+        font-size:1rem;transition:all .3s}
+    .doc-card:hover .dc-arrow{color:var(--green);opacity:1;transform:translateX(4px)}
+
+    .doc-card .dc-file{font-family:'Fira Code',monospace;font-size:.7rem;color:var(--text2);
+        opacity:.6;margin-top:8px}
+
+    .section-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--green);
+        margin:32px 0 12px;padding-left:4px;font-weight:600}
+
+    .api-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:20px}
+    .api-table th{text-align:left;color:var(--text2);font-weight:600;padding:8px 12px;
+        border-bottom:1px solid var(--border);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+    .api-table td{padding:10px 12px;border-bottom:1px solid rgba(48,54,61,.4);color:#ccc}
+    .api-table code{font-family:'Fira Code',monospace;font-size:.78rem;color:var(--green)}
+    .api-table .method{font-family:'Fira Code',monospace;font-size:.72rem;padding:2px 8px;
+        border-radius:4px;font-weight:600}
+    .method-get{background:rgba(0,204,0,.1);color:var(--green)}
+    .method-post{background:rgba(59,130,246,.1);color:var(--blue)}
+
+    .panel{background:var(--glass);border:1px solid var(--border);border-radius:14px;
+        padding:28px;backdrop-filter:blur(12px);margin-bottom:20px}
+    .panel h3{font-size:1.1rem;font-weight:700;margin-bottom:16px;color:#fff}
+
+    .footer{text-align:center;padding:32px 20px;border-top:1px solid var(--border);
+        font-size:.78rem;color:var(--text2);margin-top:20px}
+    .footer a{color:var(--green);text-decoration:none}
+
+    @media(max-width:768px){.wrap{padding:20px 16px}.header{padding:50px 0 30px}}
+
+    @keyframes fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .doc-card:nth-child(1){animation:fade-up .4s ease .1s both}
+    .doc-card:nth-child(2){animation:fade-up .4s ease .2s both}
+    .doc-card:nth-child(3){animation:fade-up .4s ease .3s both}
+    .doc-card:nth-child(4){animation:fade-up .4s ease .4s both}
+  </style>
+</head>
+<body>
+<a href="/" class="back">&larr; AgenticPlace</a>
+<div class="wrap">
+  <div class="header">
+    <h1>Agentic<span>Place</span> Documentation</h1>
+    <p>Architecture, contracts, SDK reference, and API. Everything you need to build on the definitive agent registry across the blockchain.</p>
+  </div>
+
+  <div class="section-label">Overview</div>
+  <div class="docs-grid">
+    <a class="doc-card" href="/docs/executive-report.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon arch">&#9733;</div>
+        <div>
+          <h2>Executive Report</h2>
+          <div class="dc-desc">Platform summary, what has been built, deployment status, significance of the EVM-Algorand bridge, revenue model, and strategic position.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">Strategy</span>
+        <span class="dc-tag">Status</span>
+        <span class="dc-tag">Significance</span>
+      </div>
+      <div class="dc-file">docs/executive-report.md</div>
+    </a>
+
+    <a class="doc-card" href="/docs/marketing.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon parsec">&#9830;</div>
+        <div>
+          <h2>Marketing Brief</h2>
+          <div class="dc-desc">The problem, the solution, why it matters, key numbers, target audiences, competitive position, and what Algorand breaking out of its silo means.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">Positioning</span>
+        <span class="dc-tag">Audiences</span>
+        <span class="dc-tag">Competitive</span>
+        <span class="dc-tag">Parsec</span>
+      </div>
+      <div class="dc-file">docs/marketing.md</div>
+    </a>
+  </div>
+
+  <div class="section-label">Guides</div>
+  <div class="docs-grid">
+    <a class="doc-card" href="/docs/explanation.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon arch">&#9672;</div>
+        <div>
+          <h2>How It Works</h2>
+          <div class="dc-desc">ERC-8004 standard, the EVM-Algorand bridge, four NFT types explained, ARC-69 metadata, aORC verification system, trust models, directive protocol, and auto-sync architecture.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">ERC-8004</span>
+        <span class="dc-tag">aNFT / dNFT / iNFT / THOT</span>
+        <span class="dc-tag">aORC</span>
+        <span class="dc-tag">Trust models</span>
+      </div>
+      <div class="dc-file">docs/explanation.md</div>
+    </a>
+
+    <a class="doc-card" href="/docs/usage.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon deploy">&#9654;</div>
+        <div>
+          <h2>Usage Guide</h2>
+          <div class="dc-desc">Step-by-step: browse agents, connect wallet, mint each NFT type, verify chains and agents, deploy contracts, export data, and use the API.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">Pera / Parsec</span>
+        <span class="dc-tag">Mint</span>
+        <span class="dc-tag">Verify</span>
+        <span class="dc-tag">API examples</span>
+      </div>
+      <div class="dc-file">docs/usage.md</div>
+    </a>
+  </div>
+
+  <div class="section-label">Platform</div>
+  <div class="docs-grid">
+    <a class="doc-card" href="/docs/architecture.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon arch">&#9783;</div>
+        <div>
+          <h2>Architecture</h2>
+          <div class="dc-desc">System architecture diagram, smart contracts, wallet abstraction, ARC-69 data flow, database schema, and file structure.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">MariaDB</span>
+        <span class="dc-tag">PHP API</span>
+        <span class="dc-tag">Algorand</span>
+        <span class="dc-tag">Pera / Parsec</span>
+      </div>
+      <div class="dc-file">docs/architecture.md</div>
+    </a>
+
+    <a class="doc-card" href="/docs/technical.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon api">&#9881;</div>
+        <div>
+          <h2>Technical Reference</h2>
+          <div class="dc-desc">Complete database schema, REST API endpoints with parameters and response formats, auto-scan engine internals, rate limits, security configuration.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">Schema</span>
+        <span class="dc-tag">REST API</span>
+        <span class="dc-tag">Auto-scan</span>
+        <span class="dc-tag">Security</span>
+      </div>
+      <div class="dc-file">docs/technical.md</div>
+    </a>
+
+    <a class="doc-card" href="/docs/deployment.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon deploy">&#9881;</div>
+        <div>
+          <h2>Deployment Guide</h2>
+          <div class="dc-desc">Step-by-step hosting setup. MariaDB database, schema creation, CSV import, auto-sync, and verification.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">Apache</span>
+        <span class="dc-tag">MariaDB</span>
+        <span class="dc-tag">PHP 7.4+</span>
+        <span class="dc-tag">Shared hosting</span>
+      </div>
+      <div class="dc-file">docs/deployment.md</div>
+    </a>
+  </div>
+
+  <div class="section-label">Contracts</div>
+  <div class="docs-grid">
+    <a class="doc-card" href="/docs/contract-deployment.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon contract">&#9671;</div>
+        <div>
+          <h2>Contract Deployment</h2>
+          <div class="dc-desc">Deploy aORC Minter and Registry contracts to Algorand mainnet. CLI and browser-based deployment, compilation, funding, and verification.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">aORC Minter</span>
+        <span class="dc-tag">aORC Registry</span>
+        <span class="dc-tag">PuyaTS</span>
+        <span class="dc-tag">~7 ALGO</span>
+      </div>
+      <div class="dc-file">docs/contract-deployment.md</div>
+    </a>
+  </div>
+
+  <div class="section-label">SDK</div>
+  <div class="docs-grid">
+    <a class="doc-card" href="/docs/parsec-connect.md">
+      <span class="dc-arrow">&rarr;</span>
+      <div class="dc-top">
+        <div class="dc-icon parsec">&#9830;</div>
+        <div>
+          <h2>Parsec Connect SDK</h2>
+          <div class="dc-desc">Browser SDK for connecting web dApps to Parsec Wallet. WebSocket protocol, Pera-compatible signing interface, error handling, and wallet selector pattern.</div>
+        </div>
+      </div>
+      <div class="dc-tags">
+        <span class="dc-tag">WebSocket</span>
+        <span class="dc-tag">JSON-RPC 2.0</span>
+        <span class="dc-tag">Pera-compatible</span>
+        <span class="dc-tag">Desktop</span>
+      </div>
+      <div class="dc-file">docs/parsec-connect.md</div>
+    </a>
+  </div>
+
+  <div class="section-label">API Reference</div>
+  <div class="panel">
+    <h3>REST API Endpoints</h3>
+    <table class="api-table">
+      <thead><tr><th>Endpoint</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/api/stats</code></td><td><span class="method method-get">GET</span></td><td>Agent count, chain stats, scan status, 8004scan remote count</td></tr>
+        <tr><td><code>/api/agents</code></td><td><span class="method method-get">GET</span></td><td>Paginated agents (search, chain filter, sort, verified/x402 flags)</td></tr>
+        <tr><td><code>/api/scan</code></td><td><span class="method method-post">POST</span></td><td>Fetch batch from 8004scan.io, upsert into local DB</td></tr>
+        <tr><td><code>/api/register-local</code></td><td><span class="method method-post">POST</span></td><td>Instant local DB insert after on-chain mint</td></tr>
+        <tr><td><code>/api/confirm</code></td><td><span class="method method-get">GET</span></td><td>Poll 8004scan for specific agent confirmation</td></tr>
+        <tr><td><code>/api/download</code></td><td><span class="method method-get">GET</span></td><td>Stream full agent list as JSON</td></tr>
+        <tr><td><code>/api/export</code></td><td><span class="method method-get">GET</span></td><td>Export agents or chains as CSV, JSON, or Markdown</td></tr>
+        <tr><td><code>/api/allchainft</code></td><td><span class="method method-get">GET</span></td><td>Blockchain connection registry metadata</td></tr>
+        <tr><td><code>/api/setup</code></td><td><span class="method method-get">GET</span></td><td>Create database schema (run once, requires key)</td></tr>
+        <tr><td><code>/api/import</code></td><td><span class="method method-get">GET</span></td><td>Bulk import from CSV exports (run once, requires key)</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:.78rem;color:var(--text2)">
+      Query parameters for <code style="color:var(--green)">/api/agents</code>:
+      <code>page</code>, <code>limit</code>, <code>q</code> (search), <code>chain</code> (filter), <code>sort</code>, <code>dir</code>, <code>verified</code>, <code>x402</code>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a href="/">AgenticPlace</a> &mdash;
+    <a href="/browse">Registry</a> &mdash;
+    <a href="/register">Register</a> &mdash;
+    <a href="/minter">Minter</a> &mdash;
+    <a href="/deploy">Deploy</a> &mdash;
+    <a href="https://github.com/Professor-Codephreak" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+</body>
+</html>

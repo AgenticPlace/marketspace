@@ -124,7 +124,7 @@ Ethereum: Deploy, then the six set-up buttons in order. Then connect `0x5416…2
 | 3 | owner (`0x10f7…D169`) | `setPrices`, `setPayee`, `reserve`, `setParentResolver(0x231b…8E63)` | Yes, each with the same call |
 | 4 | owner | `setOpen(true)` | Yes: `setOpen(false)`. Names already minted stay with their owners, permanently |
 | 5 | `0x5416…2A99`, the wallet where the wrapped name sits | `setResolver(bankon.eth, registry)` on the Name Wrapper. From this moment ENS resolves the names | Yes: `setResolver` back to `0x231b…8E63` |
-| 6 | operator | Put the address in `www/name-mint.json`, upload it, mint one name from the Names page, read it back | Yes |
+| 6 | operator | `python3 deploy/wire_site.py names` reads the registry, the open sale and step 5 from Ethereum, and writes `www/name-mint.json` only if all hold. Upload it with `www/eth.html` (the ETH minter; the Names page is ar.io only), link it from the Names page, mint one name, read it back | Yes |
 | 7 | `0x10f7…D169` | Other chains, one at a time, same script with `RPC=` | No per chain, as step 2 |
 
 bankon.eth's address `0x10f7…D169` cannot sign step 5 today: the Name Wrapper answers only to the wallet that holds
@@ -423,6 +423,9 @@ Gas prices read 2026-12-10 02:16 UTC.
 - bankon.eth holds the admin role of the iNFT, THOT, the Agency and the registry; the oracle is the kairos-oracle
   `0x8eFf…22dF`, a separate key; the three canonical tokens are bankon.eth's.
 - Tests: counts are in [`contracts/inft4/audit.json`](../contracts/inft4/audit.json) (`v4_4_0`).
+- **From the rehearsal of 2026-12-15** (the site's own pages in a browser, after the 16 signatures): a mint sent with the exact
+  gas estimate ran out of gas, because the Agency's fee arithmetic follows the gas price. The pages now name the estimate and
+  a fifth. The deployer page already did.
 - Not checked, because a fork cannot: Hedera's own gas schedule and its tinybar accounting (the testnet deployment of
   the earlier build used the same gas, to the unit, for the iNFT and THOT), the explorers' verification, and v4.4.0
   on a public testnet. The Hedera testnet suite (296) is the earlier Agency; it has not been replaced.
@@ -482,7 +485,67 @@ deploy the same contract twice. (3) The delegation on Ethereum, as in section 3:
 token and holds the whole supply. (4) After deployment, explorer verification the same day
 (`contracts/bankon-pythai/standard-input/BankonPythai.json`, constructor argument: bankon.eth's address).
 
-## 5. Next, not prepared here
+## 5. MASTERMIND: the token (MASTER, symbol MIND)
+
+Prepared 2026-12-14 (UTC). Not deployed on any live chain. Not audited from outside. Review:
+[`contracts/mastermind-token/AUDIT.md`](../contracts/mastermind-token/AUDIT.md).
+
+**What it is.** [`MasterMind`](../contracts/mastermind-token/src/mastermind.sol): a fixed supply of 221,200,200, the
+number struck on the MASTERMIND MINT coin, minted once to bankon.eth. No mint, no fee. Its controller can run
+campaigns (batches of calls) from the contract's own treasury. The controller is bankon.eth until `bindAgent` hands it
+to the owner of an iNFT. The MASTERMIND and MINDZ NFTs on Polygon are live already and are separate contracts; this is
+the token.
+
+| | |
+|---|---|
+| Address | `0xDE35C92c9382d161B1212bd17537f48c4e2A75C0`, salt label `deltaverse.mastermind.v1`: **provisional**. Read from the live factory on Ethereum, Polygon and Base 2026-12-14; empty on all three |
+| Chain | **Ethereum only**, as for BANKON PYTHAI: the same address on another chain would be a second supply |
+| Steps | One signature: `http://127.0.0.1:8790/overlord/inft.html?list=mind` |
+| Gas | 2,336,972, measured on a fork of Ethereum |
+| Can it be undone | No. The salt is spent and the supply is fixed |
+| Rehearsed | `contracts/mastermind-token/script/rehearse.sh`: 10 checks pass. From the page with a stand-in wallet: one signature |
+| Tests | 24 pass. The creation code is the same 10,515 bytes as the audited artifact in the DeltaVerse repository |
+
+**Open decisions.** (1) The salt label: keep `deltaverse.mastermind.v1`, or grind one that starts with 1s as for
+PYTHAI. (2) The chain: Ethereum is assumed; the lineage NFTs are on Polygon. (3) The DeltaVerse plan had the BANKON
+DAIO hold this deployment. The DAIO is not deployed, so bankon.eth signs, and the address differs from a DAIO one.
+(4) The agent: none is bound. Bind one only after the iNFT suite is live with a real oracle (section 3).
+(5) The delegation on Ethereum, as in section 3: bankon.eth holds the whole supply and controls the treasury.
+
+## 6. SCIEN·TIFIC: Injective, 0G, Hedera, Polygon and Avalanche
+
+Prepared 2026-12-14 (UTC). Not deployed on these chains. Not audited from outside. Record:
+[`contracts/scientific/README.md`](../contracts/scientific/README.md).
+
+**What it is.** The creation call bankon.eth already signed on Ethereum, Optimism, Base and Arbitrum One on 2026-07-22,
+sent unchanged to five more networks. It goes through the CREATE2 proxy `0x4e59b448…956C`, not Create3d. The address
+comes from the bytes, so the same bytes give the same address: `0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79`.
+
+| Order | Chain | Cost, about | bankon.eth holds (2026-12-14) |
+|---|---|---|---|
+| 1 | Injective testnet (1439), the rehearsal | 0.0002 test INJ | 1 |
+| 2 | 0G Aristotle (16661) | 0.003 0G | 224.27 |
+| 3 | Hedera (295) | 1.4 HBAR | 488.58 |
+| 4 | Polygon (137) | 0.21 POL | 21.58 |
+| 5 | Avalanche C-Chain (43114) | 0.006 AVAX | 3.14 |
+| 6 | Injective (1776) | 0.0002 INJ | **0: fund it first** |
+
+Steps: one signature per chain, from `http://127.0.0.1:8790/overlord/inft.html?list=scien`. Any order works; this one
+puts a free rehearsal first and the one unfunded chain last. It cannot be undone: the address is spent on that chain and the supply is fixed.
+
+**Rehearsed.** `contracts/scientific/script/rehearse.sh`, on copies of all six networks: the code equals Ethereum's, the
+supply is bankon.eth's, and the page signs it with a stand-in wallet and refuses a changed byte, salt, receiver or
+value. The live networks each answered a dry run of the call with the address above.
+
+**Know before signing.**
+- **Every chain mints its own full supply,** 2^256-1 units, as the first four did. Nothing joins them: this is not one
+  supply spread over ten chains, and no contract is the parent of another.
+- **On Injective this is a normal ERC-20, not a MultiVM token.** It tests deploying, the address, the explorer and the
+  wallet. It does not test the Bank precompile, the native orderbook or a bridge
+  (`~/injective/docs/multimv.md` covers the token that would).
+- **0G is Aristotle, the mainnet.** The earlier DeltaVerse plan listed Galileo, the testnet.
+
+## 7. Next, not prepared here
 
 - **The BankonPAI basket.** Its review holds 27 defect proofs that have not been triaged.
 - **THOT_v2 and THOTRails.** Drafts. Section 3 ships THOT_v1.

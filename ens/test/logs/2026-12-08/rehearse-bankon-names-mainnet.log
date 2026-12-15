@@ -1,0 +1,102 @@
+# fork of chain 1 at block 26582967 on http://127.0.0.1:8573
+# bankon.eth: the wrapped name sits in 0x54165AdA93FA752cfec95F3f3bAE2676D3752A99; reserved ENSv2 expiry 1900454783 (2030-03-23)
+
+## 0. before: bankon.eth is an unmigrated ENSv1 name
+ok   the ENSv2 slot is RESERVED (status 1)
+ok   ENSv2 has no owner for bankon.eth
+ok   bankon.eth resolves to its address through the v1 mirror
+ok   before migration nobody can attach a registry to bankon.eth, not even the wallet holding it
+
+## 1. the wallet holding the name migrates bankon.eth to ENSv2, with its records and a registry for names under it
+     sent (323883 gas): step 1: deploy bankon.eth's PermissionedResolver (salt OwnedResolver/0x54165AdA93FA752cfec95F3f3bAE2676D3752A9
+     sent (203487 gas): step 1: deploy the UserRegistry for subnames of bankon.eth (salt UserRegistry/namehash/v0)
+     sent (226453 gas): step 1: migrate bankon.eth to ENSv2: NameWrapper.safeTransferFrom to the UnlockedMigrationController, owner 0x
+     sent (80792 gas): step 1: UserRegistry.setParent(.eth registry, 'bankon')
+ok   the migration takes 4 transactions (resolver, registry, token transfer, setParent)
+ok   ENSv2 owner of bankon.eth is the wallet that migrated it
+ok   the name is REGISTERED (status 2)
+ok   the expiry is unchanged
+ok   the Name Wrapper no longer holds the name for that wallet
+ok   bankon.eth still resolves to its address, now from its ENSv2 resolver
+ok   the avatar record was written again
+ok   that address still has bankon.eth as its primary name
+ok   bankon.eth has a registry for names under it: 0xBAb962ae0c984f8189122E08C16bb926012128bf
+ok   UserRegistryFactory vouches for that registry and names the current UserRegistryImpl
+ok   the registry points back at the .eth registry
+ok   a second run of the migration sends nothing
+
+## 2. the registrar is deployed; before it is set up, nothing works
+     AgentNames at 0x9b137463d4e7986d7f535f9b79e28b4ef1938e9b (1489574 gas, deployed by an unrelated account)
+ok   the controller is bankon.eth's address, whoever deployed
+ok   it starts closed
+ok   an outsider cannot open it
+ok   an outsider cannot set prices
+ok   the wallet that held the name is not the controller and cannot set the payee
+ok   bankon.eth sets the nine prices (228149 gas)
+ok   bankon.eth sets the payee (47014 gas)
+ok   bankon.eth reserves 15 labels (405189 gas)
+ok   nobody mints while it is closed
+ok   bankon.eth opens it (29904 gas)
+ok   open, but without the registrar role on the registry the mint reverts
+ok   nothing was paid for the refused mints
+ok   bankon.eth's address holds no role on the registry, so it cannot grant the registrar role
+
+## 3. the registry's owner grants the registrar role, and anyone mints by paying
+ok   the wallet that migrated the name grants ROLE_REGISTRAR (63325 gas)
+ok   quote says trader7 can be minted
+ok   a buyer mints trader7.bankon.eth (467106 gas)
+ok   the registry names the buyer as owner
+info trader7.bankon.eth is registered until 2126-11-14; bankon.eth itself until 2030-03-23
+     its own resolver: 0x1d60367b040aE60870a4a4a40A52B28b2ef516e9
+ok   VerifiableFactory vouches for that resolver and names PermissionedResolverImpl
+ok   trader7.bankon.eth resolves to the buyer through the Universal Resolver
+ok   the payee received exactly the price
+ok   the contract holds no ETH
+ok   the owner writes a text record on its own resolver (69233 gas)
+ok   the record reads back through the Universal Resolver
+ok   an outsider cannot write to the owner's resolver
+ok   the registry's owner cannot write to the buyer's resolver
+ok   bankon.eth's address cannot write to the buyer's resolver
+ok   a payer mints a name for another owner (450265 gas)
+ok   bankon.eth itself still resolves to its address
+
+## 4. what is refused
+ok   a minted name cannot be minted again
+ok   paying less than the price
+ok   paying more than the price
+ok   a reserved label
+ok   the label 'Alice01'
+ok   the label 'a_b0001'
+ok   the label '-ab0001'
+ok   the label 'ab0001-'
+ok   the label 'a.b0001'
+ok   the zero address as owner
+ok   a buyer cannot register in the registry directly and skip the price
+ok   after all refusals the payee has only the two payments
+
+## 5. stopping it
+ok   bankon.eth closes it (29892 gas)
+ok   closed: nothing mints
+ok   bankon.eth opens it again (29904 gas)
+ok   the registry's owner takes the registrar role back (41202 gas)
+ok   without the role nothing mints
+ok   names already minted stay with their owners
+
+## 6. what a buyer is trusting (observed, with the registry's owner still holding every root role)
+ok   the registry is not emancipated
+info the buyer sends gift007 to another wallet with safeTransferFrom: refused ()
+info the same with unsafeTransfer: sent (82669 gas)
+info owner of gift007 is now 0x00000000000000000000000000000000000B0B02
+ok   an outsider cannot remove a buyer's name
+ok   bankon.eth's address, holding no role, cannot remove a buyer's name
+info the registry's owner removes trader7.bankon.eth with unregister: it worked; owner is now 0x0000000000000000000000000000000000000000
+
+# gas
+#   migration of bankon.eth, 4 transactions, signed by 0x54165AdA93FA752cfec95F3f3bAE2676D3752A99   834615
+#   AgentNames deployment, any account                                                    1489574
+#   set-up and stop/start calls counted above (prices, payee, reserved, open, role ...)     874579
+#   one mint, paid by the buyer (resolver deployed, address set, name registered)          467106   (a second: 450265)
+# at the gas price read from mainnet now (0.166443181 gwei):
+#   migration 0.000138915975510315 ETH, deployment 0.000247929434894894 ETH, one mint 0.000077746608504186 ETH on top of the name's price
+
+rehearse-bankon-names-mainnet: 65 passed, 0 failed (local fork only; nothing was sent to a real network)

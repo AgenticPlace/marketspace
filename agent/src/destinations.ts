@@ -4,11 +4,14 @@
 // decision: what lies behind the OVERLORD door is still checked by gate() in login-wire.ts and by gate.php.
 import type { Hit, RecognitionConfig, Rung } from "./recognition.js";
 
-/** The rank from which a wallet stays on the OVERLORD page, and the rank its server gates ask for. */
-export const OVERLORD_RANK = 7;
+/** The two rules that are bankon.eth itself, as gate.php names them. A rank is not enough: MASTERMIND ranks above OVERLORD
+ *  and comes with an NFT anyone can buy, so it has its own door (access.ts) and not the OVERLORD's. */
+export const OVERLORD_RULES = ["bankon-owner", "bankon-primary"];
+export const isOverlord = (r: { recognized?: { id: string; rung: string; chain: number }[] }) =>
+    (r.recognized ?? []).some((h) => OVERLORD_RULES.includes(h.id) && h.rung === "overlord" && h.chain === 1);
 
 type Place = { id: string; label: string; url: string };
-export type Route = Place & { holds?: string; rung?: string };
+export type Route = Place & { holds?: string | string[]; rung?: string }; // holds: any one of these rules
 export type DestinationConfig = { hosts: string[]; routes: Route[]; default: Place };
 export type Destination = { id: string; stay: true } | (Place & { why: string; auto: boolean });
 export type Recognition = { rung: Rung; recognized: Hit[]; errors: { id: string; error: string }[] };
@@ -21,19 +24,19 @@ export function createRouter(cfg: DestinationConfig, known: Pick<RecognitionConf
         const u = new URL(p.url);
         if (u.protocol !== "https:" || u.port || u.username || u.password || !cfg.hosts.includes(u.hostname)) throw new Error(`destination ${p.id}: ${p.url} is not https on a listed host`);
     }
+    const want = (r: Route) => (r.holds ? [r.holds].flat() : []);
     for (const r of cfg.routes) {
         if (!r.holds === !r.rung) throw new Error(`destination ${r.id}: give 'holds' or 'rung', one of the two`);
-        if (r.holds && !rules.has(r.holds)) throw new Error(`destination ${r.id}: no rule "${r.holds}" in recognition.json`);
+        for (const id of want(r)) if (!rules.has(id)) throw new Error(`destination ${r.id}: no rule "${id}" in recognition.json`);
         if (r.rung && !rank.has(r.rung)) throw new Error(`destination ${r.id}: no rung "${r.rung}" in recognition.json`);
     }
-    // the rows that make an OVERLORD: while one of them cannot be read, this wallet may be the OVERLORD
-    const high = new Set(known.rules.filter((r) => (rank.get(r.rung) ?? 0) >= OVERLORD_RANK).map((r) => r.id));
 
     return (r: Recognition): Destination => {
-        if (r.rung.rank >= OVERLORD_RANK) return { id: "overlord", stay: true };
+        if (isOverlord(r)) return { id: "overlord", stay: true };
         const held = new Map(r.recognized.map((h) => [h.id, h.label]));
-        const hit = cfg.routes.find((x) => (x.holds ? held.has(x.holds) : x.rung === r.rung.id));
+        const hit = cfg.routes.find((x) => (x.holds ? want(x).some((id) => held.has(id)) : x.rung === r.rung.id));
         const to = hit ?? cfg.default;
-        return { id: to.id, label: to.label, url: to.url, why: (hit?.holds && held.get(hit.holds)) || r.rung.label, auto: !r.errors.some((e) => high.has(e.id)) };
+        return { id: to.id, label: to.label, url: to.url, why: (hit && want(hit).map((id) => held.get(id)).find(Boolean)) || r.rung.label,
+            auto: !r.errors.some((e) => OVERLORD_RULES.includes(e.id)) }; // while one of those cannot be read, this may be the OVERLORD
     };
 }

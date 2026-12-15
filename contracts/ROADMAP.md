@@ -10,6 +10,10 @@ Written 2026-12-05 (UTC); iNFT4 and BANKON PYTHAI updated 2026-12-09. The projec
   audit is not cleared for one reason, no independent audit; signing is the OVERLORD's acceptance of that.
 - **BANKON PYTHAI** (`bankon-pythai/`): the fixed-supply token, armed for Ethereum only, 25 tests, rehearsed on a copy
   of Ethereum. Not deployed. [Section 4](../deploy/OVERLORD_HANDOFF.md).
+- **MASTERMIND** (`mastermind-token/`, name MASTER, symbol MIND): the fixed-supply token, armed for Ethereum only, 24
+  tests, rehearsed on a copy of Ethereum. Not deployed. [Section 5](../deploy/OVERLORD_HANDOFF.md).
+- **SCIEN·TIFIC** (`scientific/`): live on four chains; armed for Injective, 0G Aristotle, Hedera, Polygon and Avalanche at
+  the same address. [Section 6](../deploy/OVERLORD_HANDOFF.md).
 - **Create3d** (`create3d/`): the factory at `0xa5A2581d564248801cc5e06DbB764c99c170320A`, which gives each contract
   the same address on every chain.
 - **RoyalT** (`royalt/`): the royalty extension for iNFT, moved out of the bridge on 2026-12-05. Not deployed. It imports nothing. The

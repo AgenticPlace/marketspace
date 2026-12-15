@@ -1,0 +1,64 @@
+# fork of chain 1 at block 26626397 on http://127.0.0.1:8577
+
+## 1. before
+ok   the holder in the file owns mindx.eth in ENSv2
+ok   mindx.eth has no subname registry yet
+ok   nothing is at the planned registry address
+ok   nothing is at the planned registrar address
+ok   mindx.eth resolves to its holder
+
+## 2. the steps, in order, from the holder
+ok   1. create mindx.eth's own name registry (ENS's UserRegistry, every role to the holder) (203487 gas)
+ok   2. place the registrar AgentNames through the Create3d factory (1533543 gas)
+ok   an outsider cannot do: set the nine prices
+ok   3. set the nine prices (228101 gas)
+ok   an outsider cannot do: set who is paid
+ok   4. set who is paid (47218 gas)
+ok   an outsider cannot do: reserve the labels that are not for sale
+ok   5. reserve the labels that are not for sale (1091319 gas)
+ok   an outsider cannot do: let the registrar register names in the registry, and nothing else
+ok   6. let the registrar register names in the registry, and nothing else (63325 gas)
+ok   an outsider cannot do: tell the registry its name is mindx.eth
+ok   7. tell the registry its name is mindx.eth (80780 gas)
+ok   an outsider cannot do: attach the registry to mindx.eth
+ok   8. attach the registry to mindx.eth (57580 gas)
+ok   an outsider cannot do: open minting
+ok   9. open minting (29904 gas)
+     all 9 steps: 3335257 gas
+ok   the registry is attached to mindx.eth
+ok   the registrar is at its planned address and the holder controls it
+ok   the payee is the one in the file
+ok   minting is open
+ok   all 42 reserved labels are reserved in the contract
+ok   a label outside the list is not
+ok   mindx.eth itself resolves exactly as before
+
+## 3. a stranger mints live
+ok   trader7.mindx.eth minted for 0.002000000000000000 ETH (442106 gas)
+ok   the buyer owns it
+ok   the payee was paid exactly the price
+ok   the registrar keeps no ETH
+ok   ENS resolves trader7.mindx.eth to the buyer
+ok   it cannot be minted twice
+ok   a reserved label cannot be bought
+ok   a wrong payment is refused
+
+## 4. the workflow's record: one transaction to the name's own resolver
+ok   the owner records its iNFT and genesis THOT together (200515 gas)
+ok   the record reads back through ENS
+ok   mindx.eth's holder cannot write a buyer's records
+ok   an outsider cannot write them either
+
+## 5. what the holder can still do, and how to stop
+ok   the holder gives overlord.mindx.eth to bankon.eth by hand (152809 gas)
+ok   bankon.eth owns overlord.mindx.eth
+ok   an outsider cannot move a buyer's name
+ok   the owner gives the name to someone else (82657 gas)
+ok   the new holder owns it
+ok   the holder closes minting (29892 gas)
+ok   closed: nothing mints
+ok   the holder takes the registrar's right back (41202 gas)
+
+     one mint: 442106 gas
+
+rehearse-mindx-mainnet: 48 passed, 0 failed (local fork only; nothing was sent to a real network)

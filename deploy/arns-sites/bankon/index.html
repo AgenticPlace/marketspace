@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BANKON</title>
+
+  <meta name="description" content="BANKON — Sovereign Identity Infrastructure" />
+  <meta property="og:title" content="BANKON" />
+  <meta property="og:description" content="Sovereign Identity Infrastructure" />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root{
+      --bg0:#000000;
+      --bg1:#080a16;
+      --txt:#ffffff;
+      --muted:rgba(255,255,255,.72);
+    }
+    html,body{height:100%; margin:0; background:radial-gradient(circle at center, var(--bg1) 0%, var(--bg0) 70%); overflow:hidden;}
+    #gl{
+      position:fixed; inset:0;
+      width:100%; height:100%;
+      display:block;
+      background:radial-gradient(circle at center, #111827 0%, #000 70%); /* fallback */
+    }
+    .center{
+      position:fixed; inset:0;
+      display:grid; place-items:center;
+      pointer-events:none;
+      text-align:center;
+    }
+    .stack{
+      animation: fadeIn 1.6s ease forwards;
+      opacity:0;
+      transform: translateY(4px);
+    }
+    h1{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      font-size: clamp(2.4rem, 6vw, 4.6rem);
+      letter-spacing: .55em;
+      padding-left: .55em; /* visually center wide tracking */
+      color: var(--txt);
+      text-shadow: 0 0 28px rgba(157,78,221,.12), 0 0 22px rgba(34,211,238,.10);
+    }
+    p{
+      margin: 1rem 0 0 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      font-size: clamp(.95rem, 2.2vw, 1.2rem);
+      letter-spacing: .22em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    @keyframes fadeIn{
+      to { opacity:1; transform: translateY(0); }
+    }
+
+    /* subtle vignette overlay */
+    .vignette{
+      position:fixed; inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(1200px 700px at 50% 45%, rgba(0,0,0,0) 0%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.72) 100%);
+      mix-blend-mode: multiply;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <div class="center">
+    <div class="stack">
+      <h1>BANKON</h1>
+      <p>Sovereign Identity Infrastructure</p>
+    </div>
+  </div>
+
+  <div class="vignette"></div>
+
+  <script>
+  (() => {
+    const canvas = document.getElementById("gl");
+    const gl = canvas.getContext("webgl", { antialias:false, alpha:false, preserveDrawingBuffer:false });
+
+    // If WebGL fails, keep CSS fallback.
+    if (!gl) return;
+
+    // ---------- resize ----------
+    function resize() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.floor(innerWidth * dpr);
+      const h = Math.floor(innerHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+        canvas.style.width = innerWidth + "px";
+        canvas.style.height = innerHeight + "px";
+        gl.viewport(0, 0, w, h);
+      }
+      return { dpr, w, h };
+    }
+
+    // ---------- shaders ----------
+    const vs_bg = `
+      attribute vec2 a_pos;
+      varying vec2 v_uv;
+      void main(){
+        v_uv = (a_pos * 0.5) + 0.5;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    // DeltaVerse shimmer: procedural “neural” interference + halo + chroma shift
+    const fs_bg = `
+      precision highp float;
+      varying vec2 v_uv;
+      uniform vec2 u_res;
+      uniform float u_time;
+
+      // hash/noise helpers
+      float hash(vec2 p){
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      float noise(vec2 p){
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        vec2 u = f*f*(3.0-2.0*f);
+        return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+      }
+
+      void main(){
+        vec2 uv = v_uv;
+        vec2 p = (uv * u_res - 0.5*u_res) / min(u_res.x, u_res.y);
+
+        float t = u_time * 0.12;
+
+        // base gradient
+        vec3 baseA = vec3(0.02, 0.03, 0.08);
+        vec3 baseB = vec3(0.00, 0.00, 0.00);
+        float r = length(p);
+        vec3 col = mix(baseA, baseB, smoothstep(0.0, 1.25, r));
+
+        // shimmer field (two layered noise domains)
+        vec2 q = p * 2.4;
+        float n1 = noise(q + vec2(t, -t*1.3));
+        float n2 = noise(q*1.7 + vec2(-t*0.7, t*1.1));
+        float n = (n1*0.65 + n2*0.35);
+
+        // “neural” ridges
+        float ridges = 1.0 - abs(sin((p.x*2.2 + p.y*1.4 + n*2.0) * 3.14159));
+        ridges = pow(ridges, 6.0);
+
+        // halo (DeltaVerse ring)
+        float ring = smoothstep(0.28, 0.26, abs(r - 0.62));
+        ring *= 0.55 + 0.45*sin(u_time*0.4 + p.x*6.0);
+
+        // chroma shimmer
+        vec3 neon1 = vec3(0.60, 0.20, 0.95); // violet
+        vec3 neon2 = vec3(0.10, 0.85, 0.95); // cyan
+        float glowMix = smoothstep(0.15, 0.95, n);
+        vec3 neon = mix(neon2, neon1, glowMix);
+
+        // combine
+        col += neon * (ridges * 0.16);
+        col += neon * (ring * 0.14);
+
+        // subtle scan shimmer
+        float scan = 0.5 + 0.5*sin((uv.y*900.0) + u_time*2.0);
+        col += neon2 * (scan * 0.006);
+
+        // vignette
+        col *= 1.0 - smoothstep(0.65, 1.15, r) * 0.55;
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    // Particles (gl.POINTS)
+    const vs_pt = `
+      precision highp float;
+      attribute vec2 a_xy;
+      attribute float a_sz;
+      attribute float a_sp;
+      attribute float a_ph;
+      uniform vec2 u_res;
+      uniform float u_time;
+      varying float v_a;
+
+      void main(){
+        float t = u_time * a_sp + a_ph;
+        vec2 pos = a_xy;
+
+        // drift + gentle orbit
+        pos.x += sin(t*0.9) * 0.07;
+        pos.y += cos(t*0.7) * 0.05;
+
+        // convert to clip space
+        vec2 clip = vec2(pos.x, pos.y);
+        gl_Position = vec4(clip, 0.0, 1.0);
+
+        float dpr = u_res.x / (u_res.x); // noop placeholder to keep compiler happy
+        gl_PointSize = a_sz;
+
+        // twinkle alpha
+        v_a = 0.25 + 0.75 * (0.5 + 0.5*sin(t*1.8));
+      }
+    `;
+
+    const fs_pt = `
+      precision highp float;
+      varying float v_a;
+      void main(){
+        // circular sprite
+        vec2 p = gl_PointCoord * 2.0 - 1.0;
+        float r2 = dot(p,p);
+        if(r2 > 1.0) discard;
+
+        // soft core
+        float core = exp(-r2*2.2);
+        float halo = exp(-r2*0.9) - exp(-r2*2.2);
+
+        // color shift (cyan→violet)
+        vec3 c1 = vec3(0.12, 0.92, 0.98);
+        vec3 c2 = vec3(0.70, 0.22, 0.98);
+        float mixv = 0.5 + 0.5*p.x;
+        vec3 col = mix(c1, c2, mixv);
+
+        float a = (core*0.85 + halo*0.35) * v_a;
+        gl_FragColor = vec4(col, a);
+      }
+    `;
+
+    // ---------- compile/link ----------
+    function compile(type, src){
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+        console.warn(gl.getShaderInfoLog(sh));
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    }
+    function program(vsSrc, fsSrc){
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if(!vs || !fs) return null;
+      const pr = gl.createProgram();
+      gl.attachShader(pr, vs);
+      gl.attachShader(pr, fs);
+      gl.linkProgram(pr);
+      if(!gl.getProgramParameter(pr, gl.LINK_STATUS)){
+        console.warn(gl.getProgramInfoLog(pr));
+        gl.deleteProgram(pr);
+        return null;
+      }
+      return pr;
+    }
+
+    const prBg = program(vs_bg, fs_bg);
+    const prPt = program(vs_pt, fs_pt);
+    if(!prBg || !prPt) return;
+
+    // ---------- geometry: full-screen quad ----------
+    const quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      -1,-1,  1,-1, -1, 1,
+      -1, 1,  1,-1,  1, 1
+    ]), gl.STATIC_DRAW);
+
+    // ---------- particles ----------
+    const PT_COUNT = Math.min(220, Math.floor((innerWidth*innerHeight)/9000)); // adaptive
+    const pts = new Float32Array(PT_COUNT * 5); // x,y,size,speed,phase
+
+    for(let i=0;i<PT_COUNT;i++){
+      const ix = i*5;
+      // spread across clip space with a slight central bias
+      const rx = (Math.random()*2-1);
+      const ry = (Math.random()*2-1);
+      const bias = 0.55;
+      pts[ix+0] = rx * (0.95 - (Math.random()*0.10)) * (Math.abs(rx) < bias ? 0.85 : 1.0);
+      pts[ix+1] = ry * (0.95 - (Math.random()*0.10)) * (Math.abs(ry) < bias ? 0.85 : 1.0);
+      pts[ix+2] = 2.0 + Math.random()*4.5;     // size
+      pts[ix+3] = 0.25 + Math.random()*0.65;   // speed
+      pts[ix+4] = Math.random()*10.0;          // phase
+    }
+
+    const bufPt = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufPt);
+    gl.bufferData(gl.ARRAY_BUFFER, pts, gl.DYNAMIC_DRAW);
+
+    // ---------- uniforms/attribs ----------
+    const locBg = {
+      pos: gl.getAttribLocation(prBg, "a_pos"),
+      res: gl.getUniformLocation(prBg, "u_res"),
+      time: gl.getUniformLocation(prBg, "u_time"),
+    };
+    const locPt = {
+      xy: gl.getAttribLocation(prPt, "a_xy"),
+      sz: gl.getAttribLocation(prPt, "a_sz"),
+      sp: gl.getAttribLocation(prPt, "a_sp"),
+      ph: gl.getAttribLocation(prPt, "a_ph"),
+      res: gl.getUniformLocation(prPt, "u_res"),
+      time: gl.getUniformLocation(prPt, "u_time"),
+    };
+
+    // ---------- render loop ----------
+    let start = performance.now();
+    let r = resize();
+
+    function draw(now){
+      const t = (now - start) / 1000;
+
+      // resize on demand
+      r = resize();
+
+      gl.disable(gl.DEPTH_TEST);
+
+      // background
+      gl.useProgram(prBg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.enableVertexAttribArray(locBg.pos);
+      gl.vertexAttribPointer(locBg.pos, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(locBg.res, canvas.width, canvas.height);
+      gl.uniform1f(locBg.time, t);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // particles (additive blending)
+      gl.useProgram(prPt);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufPt);
+
+      const stride = 5 * 4;
+      gl.enableVertexAttribArray(locPt.xy);
+      gl.vertexAttribPointer(locPt.xy, 2, gl.FLOAT, false, stride, 0);
+
+      gl.enableVertexAttribArray(locPt.sz);
+      gl.vertexAttribPointer(locPt.sz, 1, gl.FLOAT, false, stride, 2*4);
+
+      gl.enableVertexAttribArray(locPt.sp);
+      gl.vertexAttribPointer(locPt.sp, 1, gl.FLOAT, false, stride, 3*4);
+
+      gl.enableVertexAttribArray(locPt.ph);
+      gl.vertexAttribPointer(locPt.ph, 1, gl.FLOAT, false, stride, 4*4);
+
+      gl.uniform2f(locPt.res, canvas.width, canvas.height);
+      gl.uniform1f(locPt.time, t);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.drawArrays(gl.POINTS, 0, PT_COUNT);
+      gl.disable(gl.BLEND);
+
+      requestAnimationFrame(draw);
+    }
+
+    // reduce motion if user prefers
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!reduce) requestAnimationFrame(draw);
+
+    window.addEventListener("resize", () => resize(), { passive:true });
+  })();
+  </script>
+</body>
+</html>

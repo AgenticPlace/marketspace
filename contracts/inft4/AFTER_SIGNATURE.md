@@ -71,19 +71,21 @@ first. It emits ERC-4906 `MetadataUpdate`, can be changed again later, and leave
 
 ## 4. The site (agenticplace.pythai.net/marketspace)
 
-The site is `www/`, built by `docs/review/build.py`, published file by file with the operator's OK each time. Today
-it reads Hedera testnet only.
+The site is `www/`, published file by file with the operator's OK each time. Since 2026-12-15 the token pages (`mint`,
+`mint-recent`, `inft`, `dnft`, `thot`, `thot-lookup`) read any chain listed in `www/chains.json`. No page has to be edited after a signature:
 
-| File | Change |
-|---|---|
-| `www/chains.json` | Add `inft.<chainId>` for each finished chain, beside `inft.296`: `network`, `rpc`, `explorer`, `valueScale` (`"1"` on 1, 8453 and 16661; `"10000000000"` on 295), `feeUnit` (`wei`, or `tinybar` on 295), the nine addresses, `"audited": false` |
-| `www/inft.js` | `const CHAIN_ID = 296` becomes a choice read from `chains.json` (`?chain=`), default the first finished mainnet |
-| `www/dnft.js` | `CHAIN = 296` and the testnet mirror node address: the same choice; the mirror node is Hedera-only, so other chains read by RPC |
-| `www/registry.js` | `account(impl, salt 0, 296, iNFT, tokenId)`: the chain id in that call must be the chain being read |
-| `www/mint.js` | `const HOME = 296`: the chain where the suite is, from `chains.json` |
-| `www/register.js`, `www/pai.js` | Stay on 296: the agent registry (ERC-8004) and PAI are not part of this deployment |
-| `markets/config.json`, `agent/*.json`, `testnet/proof.json` | Unchanged: testnet proofs stay testnet proofs. A mainnet proof file is new, written from the receipts |
+    python3 deploy/wire_site.py inft <chainId> --check     # what the chain says, nothing written
+    python3 deploy/wire_site.py inft <chainId>             # writes www/chains.json, or refuses and says why
+
+It refuses unless all nine contracts have code, the Agency may mint and is not paused, and its fee goes to bankon.eth. It never
+writes from a local copy. Then upload `chains.json` and read one token back from the live page.
+
+- **The chain is in the link.** Token 5 on Base is not token 5 on Hedera testnet, so links carry `?chain=`. A link without one
+  opens `chains.json` "home", which stays 296. `wire_site.py home <chainId>` moves it, and old links that name no chain then change meaning.
+- `registry.html`, `register.html` and `pai.html` stay on 296: their ERC-8004 agents, ledger and PAI are testnet records.
+- `markets/config.json`, `agent/*.json` and `testnet/proof.json` are unchanged. A mainnet proof file is new, written from the receipts.
+- `mint-faq.html` and `thot-faq.html` name Hedera testnet in their text: correct it the day the first chain is wired.
 
 The Agency's constructor changed in v4.4.0 (launch values) and it has new reads (`seatCap`, `agenciesPerDay`,
-`GAS_PRICE_FLOOR`, `agenciesOnDay`): a page that quotes or buys an agency should show the caps and use `quote`, which
+`GAS_PRICE_FLOOR`, `agenciesOnDay`): the mint page shows how many mints are left that day and uses `quote`, which
 already applies the floor.

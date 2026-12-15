@@ -16,7 +16,8 @@ const lord = privateKeyToAccount(generatePrivateKey()), other = privateKeyToAcco
 let down = false;
 const recognize = async (evm: string) => {
     if (down) throw new Error("RPC down");
-    return evm.toLowerCase() === lord.address.toLowerCase() ? { rung: { rank: 7, label: "OVERLORD" } } : { rung: { rank: 6, label: "Overseer" } };
+    return evm.toLowerCase() === lord.address.toLowerCase() ? { rung: { rank: 7, label: "OVERLORD" }, recognized: [{ id: "bankon-owner", rung: "overlord", chain: 1 }] }
+        : { rung: { rank: 8, label: "MASTERMIND" }, recognized: [{ id: "mastermind", rung: "mastermind", chain: 137 }] }; // ranks above OVERLORD, and is not it
 };
 function build(file = FILE) {
     const L = createLogin333({ domain: "agenticplace.pythai.net", secret: "test-secret", origins: ["https://agenticplace.pythai.net"],
@@ -48,7 +49,7 @@ test("a forged or foreign token: 401", async () => {
     assert.equal((await ask(L, v.token)).status, 401);
 });
 
-test("a signed-in wallet below OVERLORD: 403, and nothing of the list", async () => {
+test("a signed-in wallet that is not bankon.eth, MASTERMIND included: 403, and nothing of the list", async () => {
     const L = build();
     const r = await ask(L, await signIn(L, other));
     assert.equal(r.status, 403);
