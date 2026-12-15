@@ -26,8 +26,9 @@ lst = json.loads((ROOT / "deploy/docroot/overlord/src/inft.json").read_text())
 SUITE = [
     ("iNFT_7857.sol", "contracts/inft4/src/iNFT_7857.sol", "the iNFT (ERC-7857): source"),
     ("iNFT_7857.md", "contracts/inft4/src/iNFT_7857.md", "the iNFT: technical explanation of each part"),
-    ("THOT_v1.sol", "contracts/inft4/src/THOT_v1.sol", "THOT, the memory anchor: source"),
-    ("THOT_v1.md", "contracts/inft4/src/THOT_v1.md", "THOT: technical explanation"),
+    ("THOT_v3.sol", "contracts/inft4/src/THOT_v3.sol", "THOT v3, the reference for data: source"),
+    ("THlNK.sol", "contracts/inft4/src/THlNK.sol", "THlNK, collections of linked THOTs: source"),
+    ("THOT_v3.md", "contracts/inft4/src/THOT_v3.md", "THOT v3 and THlNK: technical explanation"),
     ("Agency.sol", "contracts/inft4/src/Agency.sol", "the Agency (bulk agent creation, fee, launch caps): source"),
     ("Agency.md", "contracts/inft4/src/Agency.md", "the Agency: technical explanation"),
     ("ERC6551Registry.sol", "contracts/inft4/src/ERC6551Registry.sol", "token-account registry (ERC-6551): source"),
@@ -54,7 +55,7 @@ SCIEN = [
     ("SCIENTIFIC.md", "contracts/scientific/README.md", "SCIEN·TIFIC: what goes out, what it proves, what it does not"),
 ]
 COMMON = [("OVERLORD_HANDOFF.md", "deploy/OVERLORD_HANDOFF.md", "the handoff, document of record (sections 3 to 6)")]
-RECORDS = {"iNFT_7857": "inft7857-salt.json", "THOT_v1": "thot-salt.json", "Agency": "agency-salt.json",
+RECORDS = {"iNFT_7857": "inft7857-salt.json", "THOT_v3": "thot-salt.json", "Agency": "agency-salt.json",
            "BankonPythai": "bankon-pythai-salt.json", "Scientific": "scientific-salt.json"}
 GRINDERS = [
     {"name": "contracts/inft4/script/grind-salts.mjs", "what": "Create3d address of <stem><counter> for bankon.eth; prints labels whose address starts with a hex prefix. Single thread, no files written.",
@@ -62,7 +63,7 @@ GRINDERS = [
      "used": "the six companion picks and BANKON PYTHAI (2026-12-09)"},
     {"name": "~/DeltaVerse/saltgrinder/saltgrinder.mjs --target overlord", "what": "the same Create3d math, multi-core (about 260k candidates a second on four workers), with a live page, ledgers under ~/DeltaVerse/deploy/ and named hunts. Scores leading 1s, runs, repeats and patterns; it has no single score for 'six leading 1s, then most 1s'. Never use its own choose on this rail: the pick is the operator's.",
      "run": "node saltgrinder/saltgrinder.mjs --target overlord --prefix bankon.pythai. --stem pythai-vanity --target-ones 7 --time 0   (in ~/DeltaVerse)",
-     "used": "iNFT_7857 (2026-08-28), THOT_v1 (2026-08-28), Agency (2026-10-03)"},
+     "used": "iNFT_7857 (2026-08-28), THOT (2026-08-28), Agency (2026-10-03)"},
 ]
 
 

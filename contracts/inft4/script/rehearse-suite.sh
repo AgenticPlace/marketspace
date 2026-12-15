@@ -11,7 +11,7 @@
 #      same transaction the page offers.
 #   2. deploy/publish_inft.py turns those into the page's list, and deploy/replay_bridge.py sends that list in order,
 #      checking each step. Then the suite is used: an agency is created and paid for, the caps refuse what they
-#      should, a token moves, a THOT root is issued and attached, THOT anchors a memory.
+#      should, a token moves, a THOT root is issued and attached, an agent evolves from a THOT, and a THOT is sold.
 #
 # Nothing is sent to a real network. What is real: each chain's state, the Create3d factory where it exists, our
 # contracts and the transactions. What is not rehearsed here: a sealed mint and a clone, which need the
@@ -44,7 +44,7 @@ fork() { # fork <chainId>: a fresh copy of the chain, bankon.eth and the outside
   for a in $OV $T $U; do cast rpc anvil_setBalance $a 0x21E19E0C9BAB2400000 --rpc-url $R >/dev/null; done   # 10,000 coins
 }
 trap '[ -z "$A" ] || kill $A 2>/dev/null; rm -rf "$W"' EXIT
-forge build >/dev/null
+forge build --skip test >/dev/null
 C3INIT=$(python3 -c "import json;print(json.load(open('../artifacts/create3d/Create3d.json'))['bytecode'])")
 python3 - "$OUT/measured.json" <<'PY'
 import json, sys, os, datetime
@@ -71,16 +71,16 @@ env = {"EXPECTED_CHAIN_ID": c, "OVERLORD": d["overlord"], "FEE_RECIPIENT": d["ov
        "ROYALTY_FEE_BPS": d["token"]["royaltyBps"], "CLONE_FEE_WEI": d["token"]["cloneFeeWei"],
        "SEAT_GAS_UNITS": L["seatGasUnits"], "CREATION_GAS_UNITS": L["creationGasUnits"], "GAS_PRICE_FLOOR_WEI": L["gasPriceFloorWei"],
        "AGENCIES_PER_DAY": L["agenciesPerDay"], "SEAT_CAP": L["seatCap"], "DEFER_AGENCY_MINTER": 1, "RECEIPT_STAGE": "fork-rehearsal",
-       "INFT_SALT": s["iNFT_7857"], "THOT_SALT": s["THOT_v1"], "AGENCY_SALT": s["Agency"],
+       "INFT_SALT": s["iNFT_7857"], "THOT_SALT": s["THOT_v3"], "THOT_PLATFORM": d["overlord"], "AGENCY_SALT": s["Agency"],
        "ERC6551_REGISTRY_SALT": s["ERC6551Registry"], "INFT_ACCOUNT_SALT": s["iNFTAccount"], "EVOLUTION_SALT": s["iNFTEvolution"],
-       "DNFT_EVOLUTION_SALT": s["dNFTEvolution"], "ATTRIBUTES_SALT": s["iNFTAttributes"], "COMMITMENT_REGISTRY_SALT": s["THOTCommitmentRegistry"]}
+       "DNFT_EVOLUTION_SALT": s["dNFTEvolution"], "ATTRIBUTES_SALT": s["iNFTAttributes"], "THLNK_SALT": s["THlNK"], "COMMITMENT_REGISTRY_SALT": s["THOTCommitmentRegistry"]}
 for k, v in env.items():
     if str(v) != "": print(f"export {k}='{v}'")
 PY
 )"
   HADDIR=0; [ -d "deployments/$CID" ] && HADDIR=1
   unset DEPLOYER_PRIVATE_KEY
-  if forge script script/DeployINFT4.s.sol --rpc-url $R --broadcast --unlocked --sender $OV --slow >"$W/run-$CID.log" 2>&1; then
+  if forge script script/DeployINFT4.s.sol --rpc-url $R --broadcast --unlocked --sender $OV --slow --skip test >"$W/run-$CID.log" 2>&1; then
     ok "$NAME: the deploy run finished, all eight stages"
   else bad "$NAME: the deploy run failed"; tail -25 "$W/run-$CID.log"; continue; fi
   grep -E "^\s*stage [0-9]" "$W/run-$CID.log" | sed 's/^ */     /' | cut -c1-150 | head -60
@@ -112,7 +112,7 @@ PY
   if python3 ../../deploy/replay_bridge.py "$W/one.json" "$CID=$R" --measure "$W/gas-$CID.json" | sed 's/^/   /'; [ "${PIPESTATUS[0]}" = 0 ]; then
     ok "$NAME: every step of the list went through and its check holds"
   else bad "$NAME: the list did not replay"; continue; fi
-  NFT=$(adr iNFT_7857); THOT=$(adr THOT_v1); AG=$(adr Agency); REG=$(adr THOTCommitmentRegistry); ATTR=$(adr iNFTAttributes); EVO=$(adr iNFTEvolution)
+  NFT=$(adr iNFT_7857); THOT=$(adr THOT_v3); AG=$(adr Agency); REG=$(adr THOTCommitmentRegistry); ATTR=$(adr iNFTAttributes); EVO=$(adr iNFTEvolution)
   MINTER=$(cast call $NFT 'MINTER_ROLE()(bytes32)' --rpc-url $R); ADMIN=0x0000000000000000000000000000000000000000000000000000000000000000
 
   # custody, read back
@@ -161,10 +161,8 @@ PY
   is "$NAME: token 1 carries its issued THOT root" "$(cast call $NFT 'thotRootOf(uint256)(bytes32)' 1 --rpc-url $R)" "$ROOT"
   is "$NAME: a root the registry never issued is refused" "$(refused $NFT 'attachThotRoot(uint256,bytes32)' 2 "$(cast keccak never)" --from $OV --gas-limit 300000)" refused
 
-  # THOT anchors a memory once a pillar is named
-  tx $THOT 'grantRole(bytes32,address)' "$(cast call $THOT 'PILLAR_ROLE()(bytes32)' --rpc-url $R)" $OV --from $OV --gas-limit 200000 >/dev/null
-  tx $THOT 'commit(address,bytes32,bytes32,address,bytes32)' $OV "$(cast keccak memory)" "$(cast keccak chat)" $OV 0x0000000000000000000000000000000000000000000000000000000000000000 --from $OV --gas-limit 600000 >/dev/null
-  is "$NAME: THOT anchored one memory" "$(cast call $THOT 'balanceOf(address)(uint256)' $OV --rpc-url $R | num)" 1
+  # THOT v3: anyone anchors into their agent's account, the agent evolves from it, and a THOT moves only when paid for
+  source script/thot-v3-use.sh; thot_v3_use "$NAME" "$THOT" "$NFT" "$EVO" "$ATTR" "$TID" "$U" "$T" "$OV" "$(adr THlNK)"
 
   python3 - "$OUT" "$CID" "$W/gas-$CID.json" "$G" "$TOTAL" "$GP" <<'PY'
 import json, sys

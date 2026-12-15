@@ -55,16 +55,16 @@ def creation(root, artifact):
 
 
 c3 = json.loads((ROOT / "contracts/artifacts/create3d/Create3d.json").read_text())["bytecode"]
-ARTIFACT = {"iNFT_7857": "src/iNFT_7857.sol:iNFT_7857", "THOT_v1": "src/THOT_v1.sol:THOT_v1", "Agency": "src/Agency.sol:Agency",
+ARTIFACT = {"iNFT_7857": "src/iNFT_7857.sol:iNFT_7857", "THOT_v3": "src/THOT_v3.sol:THOT_v3", "Agency": "src/Agency.sol:Agency",
             "ERC6551Registry": "src/ERC6551Registry.sol:ERC6551Registry", "iNFTAccount": "src/iNFTAccount.sol:iNFTAccount",
             "iNFTEvolution": "src/iNFTEvolution.sol:iNFTEvolution", "dNFTEvolution": "src/dNFTEvolution.sol:dNFTEvolution",
-            "iNFTAttributes": "src/iNFTAttributes.sol:iNFTAttributes",
+            "iNFTAttributes": "src/iNFTAttributes.sol:iNFTAttributes", "THlNK": "src/THlNK.sol:THlNK",
             "THOTCommitmentRegistry": "src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol:THOTCommitmentRegistry"}
-SAYS = {"iNFT_7857": "the iNFT (ERC-7857)", "THOT_v1": "THOT, the memory anchor", "Agency": "the Agency, which cannot mint yet",
+SAYS = {"iNFT_7857": "the iNFT (ERC-7857)", "THOT_v3": "THOT v3, the reference for data", "Agency": "the Agency, which cannot mint yet",
         "ERC6551Registry": "the token-account registry (ERC-6551)", "iNFTAccount": "the token-account implementation",
         "iNFTEvolution": "the evolution companion", "dNFTEvolution": "the dNFT evolution companion",
-        "iNFTAttributes": "the attributes companion", "THOTCommitmentRegistry": "the THOT commitment registry"}
-sh("forge", "build", cwd=N4); sh("forge", "build", cwd=TK); sh("forge", "build", cwd=MK); sh("forge", "build", cwd=SK)
+        "iNFTAttributes": "the attributes companion", "THlNK": "THlNK, collections of linked THOTs", "THOTCommitmentRegistry": "the THOT commitment registry"}
+sh("forge", "build", "--skip", "test", cwd=N4); sh("forge", "build", cwd=TK); sh("forge", "build", cwd=MK); sh("forge", "build", cwd=SK)
 SALT = {keccak(label): name for name, label in cfg["salts"].items() if label}
 ADDR = {name: address_of(keccak(label)) for name, label in cfg["salts"].items() if label}
 WHO = {a.lower(): n for n, a in ADDR.items()}; WHO[OV.lower()] = "bankon.eth"; WHO[cfg["oracle"].lower()] = "the kairos-oracle"

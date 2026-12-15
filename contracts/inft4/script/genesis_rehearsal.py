@@ -223,7 +223,7 @@ def main() -> int:
         "rehearsed_on": datetime.date.today().isoformat(),
         "rpc": "anvil (local)",
         "registry_kind": "real — mindX THOTCommitmentRegistry, vendored unedited at src/vendor/mindX (mindX 56fa394)",
-        "contracts": {"THOTCommitmentRegistry": registry, "iNFT_7857": nft, "THOT_v1": suite["THOT_v1"],
+        "contracts": {"THOTCommitmentRegistry": registry, "iNFT_7857": nft, "THOT_v3": suite["THOT_v3"],
                       "Agency": suite["Agency"], "create3dFactory": suite["create3dFactory"]},
         "accounts": {"deployer": DEPLOYER + " (anvil #0)", "overlord": OVERLORD + " (anvil #1)",
                      "minter": "OVERLORD (holds MINTER_ROLE after stage 6)",

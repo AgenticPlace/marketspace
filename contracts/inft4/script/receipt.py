@@ -52,7 +52,7 @@ if page:
     out["accepted"] = page["accepted"]
 ZERO = "0x" + "00" * 32; k = lambda r: sh("cast", "keccak", r); has = lambda c, r, w: call(A[c], "hasRole(bytes32,address)(bool)", r, w) == "true"
 out["roles"] = {"iNFT_7857": {r: has("iNFT_7857", ZERO if r == "DEFAULT_ADMIN_ROLE" else k(r), OV) for r in ("DEFAULT_ADMIN_ROLE", "MINTER_ROLE", "PAUSER_ROLE", "TREASURER_ROLE")},
-                "THOT_v1": {"DEFAULT_ADMIN_ROLE": has("THOT_v1", ZERO, OV)},
+                "THOT_v3": {"DEFAULT_ADMIN_ROLE": has("THOT_v3", ZERO, OV)},
                 "Agency": {"DEFAULT_ADMIN_ROLE": has("Agency", ZERO, OV), "AGENCY_ADMIN_ROLE": has("Agency", k("AGENCY_ADMIN_ROLE"), OV)},
                 "THOTCommitmentRegistry": {"DEFAULT_ADMIN_ROLE": has("THOTCommitmentRegistry", ZERO, OV), "CENSURA_ROLE": has("THOTCommitmentRegistry", k("CENSURA_ROLE"), OV)},
                 "holder": OV}

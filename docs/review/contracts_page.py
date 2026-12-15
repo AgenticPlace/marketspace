@@ -32,10 +32,10 @@ USE = [  # name starts with -> (page, label): where a visitor can use the contra
 ]
 MAIN = [(8453, "Base", "https://basescan.org/address/{a}"), (1, "Ethereum", "https://etherscan.io/address/{a}"),
         (16661, "0G Aristotle", "https://chainscan.0g.ai/address/{a}"), (295, "Hedera", "https://hashscan.io/mainnet/contract/{a}")]
-ROLE = {"iNFT_7857": "The agent as a token (ERC-7857)", "THOT_v1": "Anchors one reasoning step of an agent", "Agency": "Mints agents for a fee",
+ROLE = {"iNFT_7857": "The agent as a token (ERC-7857)", "THOT_v1": "Anchors one reasoning step of an agent", "THOT_v3": "A fixed reference to data, with its royalty built in", "THlNK": "Collects and links THOTs as one token", "Agency": "Mints agents for a fee",
         "ERC6551Registry": "Gives each token its own account", "iNFTAccount": "The account of a token", "iNFTEvolution": "Records each version of an agent",
         "dNFTEvolution": "The locked token of a version", "iNFTAttributes": "The attributes of an agent", "THOTCommitmentRegistry": "Who may issue THOT roots"}
-USE_MAIN = {"iNFT_7857": ("inft.html", "iNFT"), "Agency": ("mint.html", "Mint"), "THOT_v1": ("thot.html", "THOT"), "dNFTEvolution": ("dnft.html", "dNFT")}
+USE_MAIN = {"iNFT_7857": ("inft.html", "iNFT"), "Agency": ("mint.html", "Mint"), "THOT_v1": ("thot.html", "THOT"), "THOT_v3": ("thot.html", "THOT"), "dNFTEvolution": ("dnft.html", "dNFT")}
 e = html.escape
 
 

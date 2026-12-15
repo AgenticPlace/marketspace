@@ -29,7 +29,8 @@ for the constructor arguments by hand: they are `source.args`.
 | Contract | Ethereum | Base | 0G | Hedera |
 |---|---|---|---|---|
 | iNFT_7857 | | | | |
-| THOT_v1 | | | | |
+| THOT_v3 | | | | |
+| THlNK | | | | |
 | Agency | | | | |
 | ERC6551Registry | | | | |
 | iNFTAccount | | | | |
@@ -77,7 +78,7 @@ The site is `www/`, published file by file with the operator's OK each time. Sin
     python3 deploy/wire_site.py inft <chainId> --check     # what the chain says, nothing written
     python3 deploy/wire_site.py inft <chainId>             # writes www/chains.json, or refuses and says why
 
-It refuses unless all nine contracts have code, the Agency may mint and is not paused, and its fee goes to bankon.eth. It never
+It refuses unless the contracts it lists have code, the Agency may mint and is not paused, and its fee goes to bankon.eth. It never
 writes from a local copy. Then upload `chains.json` and read one token back from the live page.
 
 - **The chain is in the link.** Token 5 on Base is not token 5 on Hedera testnet, so links carry `?chain=`. A link without one

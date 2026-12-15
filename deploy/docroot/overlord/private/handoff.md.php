@@ -39,13 +39,13 @@ machine `python3 deploy/local.py` and `http://127.0.0.1:8790/overlord/launch.htm
 
 | Order | Launch | Chain | Signer | Deploy + open | Cost, about (gas price of 2026-12-15) | Signer holds |
 |---|---|---|---|---|---|---|
-| 1 | iNFT, dNFT, THOT, Agency (section 3) | Base | bankon.eth | 14 + 1 | 0.00013 ETH | 0.0213 ETH |
+| 1 | iNFT, dNFT, THOT, Agency (section 3) | Base | bankon.eth | 15 + 1 | 0.00017 ETH | 0.0213 ETH |
 | 2 | `yourname.mindx.eth` | Ethereum | the holder of mindx.eth, `0x92d7795EF1e654543b15a3945ABe9a6B620b4871` | 8 + 1 | 0.0003 ETH | 0.0534 ETH |
 | 3 | BANKON PYTHAI (section 4) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
 | 4 | MASTERMIND, MIND (section 5) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
-| 5 | iNFT, dNFT, THOT, Agency | Ethereum | bankon.eth | 14 + 1 | 0.0018 ETH | 0.0360 ETH |
-| 6 | iNFT, dNFT, THOT, Agency | 0G Aristotle | bankon.eth | 15 + 1 | 0.09 0G | 224.27 0G |
-| 7 | iNFT, dNFT, THOT, Agency | Hedera | bankon.eth | 15 + 1 | 40 HBAR | 488.58 HBAR |
+| 5 | iNFT, dNFT, THOT, Agency | Ethereum | bankon.eth | 15 + 1 | 0.0023 ETH | 0.0360 ETH |
+| 6 | iNFT, dNFT, THOT, Agency | 0G Aristotle | bankon.eth | 16 + 1 | 0.11 0G | 224.27 0G |
+| 7 | iNFT, dNFT, THOT, Agency | Hedera | bankon.eth | 16 + 1 | 50 HBAR | 488.58 HBAR |
 
 **For each launch, in order**
 
@@ -342,14 +342,18 @@ real Hedera network (its token service is a stand-in on a copy); the gated deplo
 
 ## 3. The iNFT suite, THOT, the agent companions and the THOT commitment registry
 
-Prepared 2026-12-09 (UTC), armed for a capped launch. Not deployed. Not audited from outside. Everything here was run
+Prepared 2026-12-09 (UTC), changed 2026-12-15: **THOT_v3 replaces THOT_v1 and THlNK is added**. Armed for a capped launch.
+Not deployed on any mainnet. Not audited from outside. The same code was deployed and used on Base Sepolia on 2026-12-15:
+62 transactions, 43 checks, all hold ([`base-sepolia.json`](../contracts/inft4/testnet/base-sepolia.json)). Everything here was run
 on local copies (forks) of Base, Ethereum, 0G Aristotle and Hedera mainnet with bankon.eth impersonated; nothing was
 sent to a live chain. The suite's own record: [`contracts/inft4/`](../contracts/inft4/) (v4.4.0,
 [`CHANGELOG.md`](../contracts/inft4/CHANGELOG.md), [`audit.json`](../contracts/inft4/audit.json)).
 
-**What it is.** Nine contracts, placed by bankon.eth and held by bankon.eth (OVERLORD-direct: no second account, so
+**What it is.** Ten contracts, placed by bankon.eth and held by bankon.eth (OVERLORD-direct: no second account, so
 no handoff step that can be forgotten). `iNFT_7857` is the agent token (ERC-7857, with per-token soulbound or
-transferable and an enforced royalty). `THOT_v1` anchors memories. `Agency` sells agents in bulk for the φ/10 fee, all
+transferable and an enforced royalty). `THOT_v3` anchors data anyone can
+prove: no role is needed, and a THOT moves only when its royalty is paid. `THlNK` collects and links THOTs as one token, and
+every paid move pays their authors. `Agency` sells agents in bulk for the φ/10 fee, all
 of which goes to bankon.eth. `ERC6551Registry` and `iNFTAccount` give every agent its own account. `iNFTEvolution`,
 `dNFTEvolution` and `iNFTAttributes` record what an agent becomes and carries; they have no owner. The
 `THOTCommitmentRegistry` is mindX's own, unedited: the iNFT accepts a THOT root only if that registry issued it.
@@ -366,14 +370,14 @@ of which goes to bankon.eth. `ERC6551Registry` and `iNFTAccount` give every agen
    The same proof against a fresh build on your machine: `python3 contracts/inft4/preflight/preflight.py`.
 4. **Arm, then launch.** One button, pressed twice per step: once to arm, once to sign. Before the wallet opens the
    step is dry-run from your address. A wallet that is not bankon.eth is refused every deployment.
-5. **The Agency opens last.** Steps 2 to 12 place and wire the contracts; the Agency exists but cannot mint. Steps 13
-   to 15 mint the canonical tokens to bankon.eth. Step 16 grants the Agency its right to mint: from that signature the
-   public can buy. Stopping before step 16 is a complete, closed deployment.
+5. **The Agency opens last.** Steps 2 to 13 place and wire the contracts; the Agency exists but cannot mint. Steps 14
+   to 16 mint the canonical tokens to bankon.eth. Step 17 grants the Agency its right to mint: from that signature the
+   public can buy. Stopping before step 17 is a complete, closed deployment.
 6. **Then verify on the explorer, the same day.** A chain is done when the source shows there, not before:
    [`contracts/inft4/AFTER_SIGNATURE.md`](../contracts/inft4/AFTER_SIGNATURE.md).
 
 Base first: the factory is there, bankon.eth is a plain account there, and the whole list costs about
-0.00013 ETH. Each chain is independent.
+0.00017 ETH. Each chain is independent.
 
 The command line does the same deployments (`forge script script/DeployINFT4.s.sol --rpc-url <chain> --ledger --sender
 0x10f7…D169 --broadcast` in `contracts/inft4`, with the values of `config/mainnet.json` in the environment, as
@@ -381,27 +385,28 @@ The command line does the same deployments (`forge script script/DeployINFT4.s.s
 
 ### Where it lands
 
-The same nine addresses on all four chains, and only if bankon.eth signs (Create3d: factory, deployer, salt).
+The same ten addresses on all four chains, and only if bankon.eth signs (Create3d: factory, deployer, salt).
 
 | Contract | Address | Salt label | Size (limit 24,576) |
 |---|---|---|---|
 | iNFT_7857 | `0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88` | `deltaverse.inft7857.pisfuu8j` | 24,076 |
-| THOT_v1 | `0x88877Da0d977536504375DC79c9b36b3465ab888` | `deltaverse.thot.pisd1vol` | 5,255 |
+| THOT_v3 | `0x88877Da0d977536504375DC79c9b36b3465ab888` | `deltaverse.thot.pisd1vol` | 16,685 |
 | Agency | `0x77AE89c2042777Ad87917922Fb820d79f0619777` | `deltaverse.agency.inft4.nm63` | 15,859 |
 | ERC6551Registry | `0x655147068AB83b996183f597c2d68816c6A93E92` | `deltaverse.erc6551registry.203g` (provisional) | 806 |
 | iNFTAccount | `0xa65511eb1e10D994FeE7E4cD4ecA34236709A707` | `deltaverse.inftaccount.g9y` (provisional) | 10,237 |
 | iNFTEvolution | `0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6` | `deltaverse.inftevolution.2e0fc` (provisional) | 8,229 |
 | dNFTEvolution | `0xd7857C2F393FE0cD100879e115C52F9997b30EAC` | `deltaverse.dnftevolution.xfeu` (provisional) | 6,823 |
 | iNFTAttributes | `0xa78572B180EBD53B0e3A7Fc69c031827C3050e43` | `deltaverse.inftattributes.zqhv` (provisional) | 7,183 |
+| THlNK | `0x0c69c928b09d9E38c781Ea93f4825876aC35dA69` | `deltaverse.thlnk.v3` (provisional, not a vanity address) | 14,107 |
 | THOTCommitmentRegistry | `0xC4096060960c3F44AD41ae2EAF04C9ded50D062F` | `deltaverse.thotcommitment.u1rk` (provisional) | 7,695 |
 
 The first three labels are the operator's choices of 2026-08-28 and 2026-10-03. The other six are picks of 2026-12-09
 from [`contracts/inft4/config/salt-candidates.json`](../contracts/inft4/config/salt-candidates.json); the choice is
-yours. All nine addresses were empty on all four chains when read on 2026-12-10.
+yours. The first nine addresses were empty on all four chains when read on 2026-12-10; Check on the launch page reads all ten again.
 
 ### What changed to make it ready (v4.4.0)
 
-`iNFT_7857` and `THOT_v1` are byte for byte what runs on Hedera testnet. The iNFT has 500 bytes of room, so every
+`iNFT_7857` is byte for byte what runs on Hedera testnet. (THOT_v1 was too; THOT_v3 replaced it on 2026-12-15.) The iNFT has 500 bytes of room, so every
 change is in the Agency or in the deploy run.
 
 | Was open | What was done |
@@ -422,35 +427,37 @@ change is in the Agency or in the deploy run.
 | Create3d is not on 0G Aristotle or Hedera | Nothing can be placed there until it is | Step 1 on those chains places it through the CREATE2 proxy (present on both), 305,124 gas; the page checks the code hash then and again before every deployment |
 | On Ethereum bankon.eth carries delegated code (EIP-7702, `0xef0100…63c0c19a…e32b`) | Whoever can make that delegate act, acts as bankon.eth: the admin of all nine contracts (audit C21). The run itself works from the delegated account | Shown by the page and the pre-flight as a warning. Accept it in writing or clear the delegation before signing on Ethereum. Base, 0G and Hedera show a plain account |
 | Inside Hedera's EVM the gas price is counted in tinybar, not wei | A floor written in wei would have priced an agency out of reach, for good: the floor cannot be changed after deployment | The Hedera floor is 100 (tinybar per gas; the network read 174). A fork cannot show this, it counts in wei: the unit is now stated in the config, the page and the pre-flight |
-| `iNFTEvolution` reads `rootOf` from THOT, and THOT_v1 has none | With THOT_v1 an evolution can never cite a THOT memory; it reverts. An evolution that cites none works. `iNFTAttributes` was written for this and reads a THOT as (contract, id) | Pinned by a test against THOT_v1 (`test/CompanionsReview.t.sol`, K-1). A decision, below |
+| `iNFTEvolution` reads `rootOf` from THOT, and THOT_v1 has none | With THOT_v1 an evolution can never cite a THOT memory; it reverts. An evolution that cites none works. `iNFTAttributes` was written for this and reads a THOT as (contract, id) | **Solved 2026-12-15:** THOT_v3 has `rootOf`, and an evolution citing a THOT was rehearsed on all four forks and done on Base Sepolia. The THOT_v1 finding stays pinned (`test/CompanionsReview.t.sol`, K-1) |
 | bankon.eth holds 10 HBAR on Hedera | The list costs about 38 HBAR at today's price; the pre-flight says NO-GO until about 45 are there | See costs |
 | Hedera's public RPC answered HTTP 500 once in mid-run | A run can stop half way | The page reads the chain before every step and goes on from the first one not done. The first attempt on the fork failed this way; the second went through |
 | A sealed mint and a clone need the kairos-oracle's signature | They cannot be rehearsed without that key, and this work does not touch it | Not rehearsed on the forks. Covered by the unit tests and by the Hedera testnet proofs. The canonical tokens are open, so no step of the list needs the oracle |
 
 ### What it costs
 
-Gas prices read 2026-12-10 02:16 UTC.
+Gas counts from the rehearsal of 2026-12-15; gas prices read 2026-12-10 02:16 UTC.
 
 | | Base | Ethereum | 0G Aristotle | Hedera |
 |---|---|---|---|---|
-| Transactions to sign | 15 (Create3d is there) | 15 | 16 | 16 |
-| Gas, measured on the fork | 21,425,538 | 21,438,822 | 21,730,662 | 21,730,638 |
+| Transactions to sign | 16 (Create3d is there) | 16 | 17 | 17 |
+| Gas, measured on the fork | 27,599,610 | 27,612,906 | 27,484,734 | 27,484,686 |
 | Largest single transaction | 5,635,438 (the iNFT) | the same | the same | the same |
 | Gas price read | 0.006 gwei | 0.109 gwei | 4.0 gwei | 174 tinybar per gas |
-| Cost at that price | about 0.00013 ETH | about 0.0023 ETH | about 0.087 0G | about 37.8 HBAR |
-| bankon.eth holds | 0.0213 ETH: enough | 0.0059 ETH: enough today, 2.5 times the cost. Ethereum's price moves; at 0.3 gwei it is not | 117.6 0G: enough | 10 HBAR: **not enough**. About 45 with a margin; Hedera charges at least 80% of the gas limit a transaction names |
+| Cost at that price | about 0.00017 ETH | about 0.0030 ETH | about 0.11 0G | about 47.8 HBAR |
+| bankon.eth holds | 0.0213 ETH: enough | 0.0360 ETH: enough | 224 0G: enough | 488 HBAR: enough (balances read 2026-12-15) |
 | Fee floor for the Agency | 0.005 gwei | 0.05 gwei | 1 gwei | 100 tinybar per gas |
 | Fee for an agency of two, at the floor | 0.00000049 ETH | 0.0000049 ETH | 0.000097 0G | 0.097 HBAR |
-| Pre-flight | GO | GO, with the delegation to accept | GO | NO-GO: funds |
+| Pre-flight | GO | GO, with the delegation to accept | GO | Run again: it last read 10 HBAR |
 
 ### The one-way doors, together
 
-- **Every deployment spends its salt on that chain.** Nine per chain.
+- **Every deployment spends its salt on that chain.** Ten per chain.
+- **THOT's fee rule is fixed at deployment:** the φ fee on the gas of each paid move, on top of the price, priced at no less
+  than the Agency's gas-price floor. 0.001 of gas adds 0.000161803398874989. Only the payee can change.
 - **The Agency's gas figures and its fee floor are fixed at deployment.** To change them is to deploy another Agency
   at another address.
 - **The caps only rise.**
 - **A canonical mint is final.** A content root is used once, even if the token is later burned.
-- **The canonical tokens are minted without a record.** Steps 13 to 15 pass an empty `tokenURI` and a zero
+- **The canonical tokens are minted without a record.** Steps 14 to 16 pass an empty `tokenURI` and a zero
   `metadataRoot`, as rehearsed, so `tokenURI()` returns nothing until a record is set. **Decided 2026-12-11
   (operator):** keep the steps as rehearsed; bankon.eth sets each record later with `setTokenURI`, once the bundle is
   uploaded and has an image (ERC-721, or HIP-412 with `name`, `image`, `type`). `metadataRoot` stays zero: no record was
@@ -463,8 +470,8 @@ Gas prices read 2026-12-10 02:16 UTC.
 
 - The whole deployment ran three ways on each of the four chains: the forge script as bankon.eth; the page's own
   list replayed on a fresh fork with each step's check read from the chain (`contracts/inft4/script/rehearse-suite.sh`,
-  96 checks, all passing); and the page's own script driven with a stand-in wallet on Base, Ethereum and 0G
-  (`deploy/test_inft_page.mjs`: 15, 15 and 16 signatures from the page).
+  180 checks on 2026-12-15, all passing); and the launch page pressed through in a real browser on all
+  four (`deploy/test_launch_page.mjs`: 21 checks each on 2026-12-15).
 - The page loads nothing from another site: its one library, viem 2.58.8, is a local bundle of the ten functions it
   uses (`deploy/docroot/overlord/src/viem.js`, rebuilt by `vendor-viem.sh`), and the test runs against that same file.
 - From the page: nothing can be armed before Verify passes; a list with one byte of code changed fails Verify; a call
@@ -480,8 +487,8 @@ Gas prices read 2026-12-10 02:16 UTC.
   gas estimate ran out of gas, because the Agency's fee arithmetic follows the gas price. The pages now name the estimate and
   a fifth. The deployer page already did.
 - Not checked, because a fork cannot: Hedera's own gas schedule and its tinybar accounting (the testnet deployment of
-  the earlier build used the same gas, to the unit, for the iNFT and THOT), the explorers' verification, and v4.4.0
-  on a public testnet. The Hedera testnet suite (296) is the earlier Agency; it has not been replaced.
+  the earlier build used the same gas, to the unit, for the iNFT and THOT), the explorers' verification, and the kairos-oracle's
+  signature. The Hedera testnet suite (296) is the earlier Agency; it has not been replaced.
 
 The transactions are kept in `contracts/inft4/deployments/mainnet-rehearsal/`, the settings in
 `contracts/inft4/config/mainnet.json`, and `deploy/publish_inft.py` turns them into the list the page signs
@@ -494,16 +501,16 @@ The transactions are kept in `contracts/inft4/deployments/mainnet-rehearsal/`, t
    not an audit. `audit.json` still reads `cleared: false` for that one reason, and will until you record your
    acceptance or an audit is done.
 2. **The delegation on Ethereum.** Accept it or clear it before signing there.
-3. **THOT_v1 and the evolution companion.** Ship as prepared (evolutions cannot cite a THOT memory), or hold the
-   three companions back until THOT_v2 is reviewed and point them at it. They cannot be re-pointed later.
+3. **Decided 2026-12-15: THOT_v3 ships, and its fee is the φ fee on the gas**, paid to bankon.eth. It takes nothing from the
+   sale price.
 4. **The launch values.** Floors, 25 agencies a day, 10 agents each: mine, provisional. The floor and the gas figures
    are for good.
 5. **The canonical tokens.** The three canon manifests (savante, jaimla, luvai), minted to bankon.eth as open and
    transferable. Their manifests say "referenced": nothing is uploaded yet, so the token's storage address says where
    the bytes will be. Confirm the list, change it, or mint none (then N-3 is closed only for roots you mint before
-   step 16).
+   step 17).
 6. **Soulbound or transferable.** The contract does both per token. The canonical three are prepared transferable.
-7. **The six new salt labels.** Provisional picks; yours to change.
+7. **The seven new salt labels.** Provisional picks; yours to change.
 8. **The oracle.** The kairos-oracle key must be online for sealed mints and clones, and it is a single key.
 9. **A pauser held apart from the admin, and where the roles go later** (a multisig, the DAIO). Not part of these
    steps. Today one key holds everything.
@@ -601,5 +608,6 @@ value. The live networks each answered a dry run of the call with the address ab
 ## 7. Next, not prepared here
 
 - **The BankonPAI basket.** Its review holds 27 defect proofs that have not been triaged.
-- **THOT_v2 and THOTRails.** Drafts. Section 3 ships THOT_v1.
-- **v4.4.0 on a public testnet**, and replacing the earlier Agency on Hedera testnet.
+- **THOTSeal and THOTRails.** THOTSeal, the private field, runs on Base Sepolia; who runs its oracle is not decided.
+  THOTRails has no v3 deployment.
+- **Replacing the earlier Agency and THOT_v1 on Hedera testnet.** The present code is on Base Sepolia.

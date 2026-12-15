@@ -101,11 +101,11 @@ await node('evm_revert', [snap]); const snap2 = await node('evm_snapshot', []);
   ok('a list with one byte of code changed fails VERIFY', p.proof() === 'failed' && /deploy-Agency/.test(p.proofMsg()), p.proofMsg());
   await p.press('nd-go'); await p.press('nd-go');
   ok('and nothing can be signed from it', p.sent.length === 0 && /Verify the list first/.test(p.go()), p.go());
-  const pad = JSON.parse(JSON.stringify(LIST)); const t = pad.chains.find((c) => c.chainId === chainId).steps.find((x) => x.id === 'deploy-THOT_v1');
+  const pad = JSON.parse(JSON.stringify(LIST)); const t = pad.chains.find((c) => c.chainId === chainId).steps.find((x) => x.id === 'deploy-THOT_v3');
   t.data = t.data + '00'.repeat(32); // bytes after the deployment: the same contract, a different call
   const q = await page({ account: LIST.deployer, list: pad });
   await q.press('nd-connect'); await q.press('nd-verify');
-  ok('a call with bytes added after the deployment fails VERIFY', q.proof() === 'failed' && /deploy-THOT_v1/.test(q.proofMsg()), q.proofMsg());
+  ok('a call with bytes added after the deployment fails VERIFY', q.proof() === 'failed' && /deploy-THOT_v3/.test(q.proofMsg()), q.proofMsg());
 }
 await node('evm_revert', [snap2]);
 

@@ -98,7 +98,7 @@ def agent_side() -> dict:
     cid = "8453" if "8453" in c else "296"
     e = c[cid]
     return {"chainId": int(cid), "network": e["network"], "rpc": e["rpc"], "explorer": e["explorer"], "inft": e["iNFT_7857"],
-            "evolution": e["iNFTEvolution"], "dnft": e["dNFTEvolution"], "thot": e["THOT_v1"]}
+            "evolution": e["iNFTEvolution"], "dnft": e["dNFTEvolution"], "thot": e.get("THOT_v3") or e["THOT_v1"]}
 
 
 def main() -> int:

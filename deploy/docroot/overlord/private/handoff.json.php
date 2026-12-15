@@ -70,13 +70,13 @@
    "title": "iNFT suite, THOT, the agent companions and the THOT commitment registry, on Base, Ethereum, 0G Aristotle and Hedera",
    "asks": "bankon.eth",
    "target": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88",
-   "ready": "Armed 2026-12-09 for a capped launch. Rehearsed on copies of all four mainnets as bankon.eth (96 checks) and signed from the deployer page itself with a stand-in wallet (15 and 16 transactions). Not audited from outside: signing is the OVERLORD's acceptance of that. Pre-flight 2026-12-10: GO on Base, Ethereum (bankon.eth carries EIP-7702 delegated code there: accept or clear) and 0G; NO-GO on Hedera, where bankon.eth holds 10 HBAR of about 45. Launch values, six salt labels and the three canonical tokens are provisional until confirmed.",
+   "ready": "Armed 2026-12-15 for a capped launch, with THOT_v3 and THlNK in place of THOT_v1. The same code ran on Base Sepolia the same day (contracts/inft4/testnet/base-sepolia.json). Rehearsed on copies of all four mainnets as bankon.eth (180 checks) and signed from the deployer page itself with a stand-in wallet (16 on Base; 17 where the factory is placed first). Not audited from outside: signing is the OVERLORD's acceptance of that. Pre-flight 2026-12-10: GO on Base, Ethereum (bankon.eth carries EIP-7702 delegated code there: accept or clear) and 0G. On Hedera bankon.eth held 488 HBAR on 2026-12-15, enough; run the pre-flight again. bankon.eth is owed the golden-ratio fee on the gas of each paid THOT and THlNK move. Launch values, seven salt labels and the three canonical tokens are provisional until confirmed.",
    "record": "deploy/OVERLORD_HANDOFF.md, section 3",
    "steps": [
     {
      "n": 1,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Base: Verify the list, then deploy the nine contracts and wire them (deployer steps 2 to 12). The Agency exists but cannot mint",
+     "what": "Base: Verify the list, then deploy the ten contracts and wire them (deployer steps 2 to 13). The Agency exists but cannot mint",
      "undo": "No for the deployments: the salts are spent, and the Agency's gas figures and fee floor are fixed. The wiring can be changed by bankon.eth",
      "where": "deployer",
      "tool": "launch",
@@ -91,7 +91,7 @@
     {
      "n": 2,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Base: mint the three canonical tokens to bankon.eth (deployer steps 13 to 15)",
+     "what": "Base: mint the three canonical tokens to bankon.eth (deployer steps 14 to 16)",
      "undo": "No. A content root is minted once",
      "where": "deployer",
      "tool": "launch",
@@ -108,7 +108,7 @@
     {
      "n": 3,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Base: open the Agency by granting it MINTER_ROLE (deployer step 16). From here the public can buy, within the caps",
+     "what": "Base: open the Agency by granting it MINTER_ROLE (deployer step 17). From here the public can buy, within the caps",
      "undo": "Yes: revokeRole, or pause the Agency",
      "where": "deployer",
      "tool": "launch",
@@ -125,14 +125,14 @@
     {
      "n": 4,
      "signer": "operator",
-     "what": "Base: verify all nine sources on the explorer, the same day, and write the receipt (contracts/inft4/AFTER_SIGNATURE.md). The chain is not done before this",
+     "what": "Base: verify all ten sources on the explorer, the same day, and write the receipt (contracts/inft4/AFTER_SIGNATURE.md). The chain is not done before this",
      "undo": "Nothing to undo",
      "where": "the explorer"
     },
     {
      "n": 5,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Ethereum: Verify the list, then deploy the nine contracts and wire them (deployer steps 2 to 12). The Agency exists but cannot mint",
+     "what": "Ethereum: Verify the list, then deploy the ten contracts and wire them (deployer steps 2 to 13). The Agency exists but cannot mint",
      "undo": "No for the deployments: the salts are spent, and the Agency's gas figures and fee floor are fixed. The wiring can be changed by bankon.eth",
      "where": "deployer",
      "tool": "launch",
@@ -147,7 +147,7 @@
     {
      "n": 6,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Ethereum: mint the three canonical tokens to bankon.eth (deployer steps 13 to 15)",
+     "what": "Ethereum: mint the three canonical tokens to bankon.eth (deployer steps 14 to 16)",
      "undo": "No. A content root is minted once",
      "where": "deployer",
      "tool": "launch",
@@ -164,7 +164,7 @@
     {
      "n": 7,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Ethereum: open the Agency by granting it MINTER_ROLE (deployer step 16). From here the public can buy, within the caps",
+     "what": "Ethereum: open the Agency by granting it MINTER_ROLE (deployer step 17). From here the public can buy, within the caps",
      "undo": "Yes: revokeRole, or pause the Agency",
      "where": "deployer",
      "tool": "launch",
@@ -181,14 +181,14 @@
     {
      "n": 8,
      "signer": "operator",
-     "what": "Ethereum: verify all nine sources on the explorer, the same day, and write the receipt (contracts/inft4/AFTER_SIGNATURE.md). The chain is not done before this",
+     "what": "Ethereum: verify all ten sources on the explorer, the same day, and write the receipt (contracts/inft4/AFTER_SIGNATURE.md). The chain is not done before this",
      "undo": "Nothing to undo",
      "where": "the explorer"
     },
     {
      "n": 9,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "0G Aristotle: Verify the list, then place the Create3d factory, then deploy the nine contracts and wire them (deployer steps 1 to 12). The Agency exists but cannot mint",
+     "what": "0G Aristotle: Verify the list, then place the Create3d factory, then deploy the ten contracts and wire them (deployer steps 1 to 13). The Agency exists but cannot mint",
      "undo": "No for the deployments: the salts are spent, and the Agency's gas figures and fee floor are fixed. The wiring can be changed by bankon.eth",
      "where": "deployer",
      "tool": "launch",
@@ -203,7 +203,7 @@
     {
      "n": 10,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "0G Aristotle: mint the three canonical tokens to bankon.eth (deployer steps 13 to 15)",
+     "what": "0G Aristotle: mint the three canonical tokens to bankon.eth (deployer steps 14 to 16)",
      "undo": "No. A content root is minted once",
      "where": "deployer",
      "tool": "launch",
@@ -220,7 +220,7 @@
     {
      "n": 11,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "0G Aristotle: open the Agency by granting it MINTER_ROLE (deployer step 16). From here the public can buy, within the caps",
+     "what": "0G Aristotle: open the Agency by granting it MINTER_ROLE (deployer step 17). From here the public can buy, within the caps",
      "undo": "Yes: revokeRole, or pause the Agency",
      "where": "deployer",
      "tool": "launch",
@@ -237,14 +237,14 @@
     {
      "n": 12,
      "signer": "operator",
-     "what": "0G Aristotle: verify all nine sources on the explorer, the same day, and write the receipt (contracts/inft4/AFTER_SIGNATURE.md). The chain is not done before this",
+     "what": "0G Aristotle: verify all ten sources on the explorer, the same day, and write the receipt (contracts/inft4/AFTER_SIGNATURE.md). The chain is not done before this",
      "undo": "Nothing to undo",
      "where": "the explorer"
     },
     {
      "n": 13,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Hedera: Verify the list, then place the Create3d factory, then deploy the nine contracts and wire them (deployer steps 1 to 12). The Agency exists but cannot mint",
+     "what": "Hedera: Verify the list, then place the Create3d factory, then deploy the ten contracts and wire them (deployer steps 1 to 13). The Agency exists but cannot mint",
      "undo": "No for the deployments: the salts are spent, and the Agency's gas figures and fee floor are fixed. The wiring can be changed by bankon.eth",
      "where": "deployer",
      "tool": "launch",
@@ -259,7 +259,7 @@
     {
      "n": 14,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Hedera: mint the three canonical tokens to bankon.eth (deployer steps 13 to 15)",
+     "what": "Hedera: mint the three canonical tokens to bankon.eth (deployer steps 14 to 16)",
      "undo": "No. A content root is minted once",
      "where": "deployer",
      "tool": "launch",
@@ -276,7 +276,7 @@
     {
      "n": 15,
      "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-     "what": "Hedera: open the Agency by granting it MINTER_ROLE (deployer step 16). From here the public can buy, within the caps",
+     "what": "Hedera: open the Agency by granting it MINTER_ROLE (deployer step 17). From here the public can buy, within the caps",
      "undo": "Yes: revokeRole, or pause the Agency",
      "where": "deployer",
      "tool": "launch",
@@ -293,14 +293,14 @@
     {
      "n": 16,
      "signer": "operator",
-     "what": "Hedera: verify all nine sources on the explorer, the same day, and write the receipt (contracts/inft4/AFTER_SIGNATURE.md). The chain is not done before this",
+     "what": "Hedera: verify all ten sources on the explorer, the same day, and write the receipt (contracts/inft4/AFTER_SIGNATURE.md). The chain is not done before this",
      "undo": "Nothing to undo",
      "where": "the explorer"
     },
     {
      "n": 17,
      "signer": "operator",
-     "what": "Wire the site, per finished chain: python3 deploy/wire_site.py inft <chainId> reads the nine contracts, the Agency's right to mint and its fee address from the chain and writes www/chains.json only if all hold. Upload that one file; the token pages then offer the chain",
+     "what": "Wire the site, per finished chain: python3 deploy/wire_site.py inft <chainId> reads the ten contracts, the Agency's right to mint and its fee address from the chain and writes www/chains.json only if all hold. Upload that one file; the token pages then offer the chain",
      "undo": "Yes: publish the earlier files",
      "where": "the site"
     }
@@ -934,8 +934,8 @@
    "why": "its review holds 27 defect proofs that have not been triaged"
   },
   {
-   "title": "THOT_v2 and THOTRails",
-   "why": "drafts; section 3 ships THOT_v1"
+   "title": "THOTSeal and THOTRails",
+   "why": "THOTSeal (the private field) runs on Base Sepolia; its oracle's operator is not chosen. THOTRails has no v3 deployment. Section 3 ships THOT_v3 and THlNK"
   },
   {
    "title": "iNFT4 v4.4.0 on a public testnet",

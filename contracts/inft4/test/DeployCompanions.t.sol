@@ -4,7 +4,7 @@ pragma solidity 0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {DeployINFT4} from "../script/DeployINFT4.s.sol";
 import {iNFT_7857} from "../src/iNFT_7857.sol";
-import {THOT_v1} from "../src/THOT_v1.sol";
+import {THOT_v3} from "../src/THOT_v3.sol";
 import {iNFTEvolution} from "../src/iNFTEvolution.sol";
 import {dNFTEvolution} from "../src/dNFTEvolution.sol";
 import {iNFTAttributes} from "../src/iNFTAttributes.sol";
@@ -33,6 +33,10 @@ contract DeployCompanionsHarness is DeployINFT4 {
         _predictCompanions(deployer, e, d, a);
     }
 
+    function predictThlnk(address deployer, string memory label) external {
+        _predictThlnk(deployer, label);
+    }
+
     function predictRegistry(address deployer, string memory label, address existing) external {
         _predictRegistry(deployer, label, existing);
     }
@@ -47,6 +51,10 @@ contract DeployCompanionsHarness is DeployINFT4 {
 
     function custodyRegistry(uint256 pk, address deployer, address overlord, bool direct) external {
         _custodyRegistry(pk, deployer, overlord, direct);
+    }
+
+    function thotArgs(address deployer, address payee, bool localChain) external view returns (bytes memory) {
+        return _thotArgs(deployer, payee, localChain);
     }
 
     function companions() external view returns (bool on, address evo, address dnft, address attr) {
@@ -66,7 +74,7 @@ contract DeployCompanionsTest is Test {
     address internal overlord = address(0x0E11);
     DeployCompanionsHarness internal h;
     iNFT_7857 internal nft;
-    THOT_v1 internal thot;
+    THOT_v3 internal thot;
     address[3] internal suite;
 
     string internal constant ALL = "DeployINFT4: set EVOLUTION_SALT, DNFT_EVOLUTION_SALT and ATTRIBUTES_SALT together, or none";
@@ -84,7 +92,7 @@ contract DeployCompanionsTest is Test {
         deployer = vm.addr(PK);
         h = new DeployCompanionsHarness();
         nft = new iNFT_7857("mindX iNFT-7857", "MINFT", deployer, deployer, 500, address(0), deployer, 0);
-        thot = new THOT_v1("THOT", "THOT", deployer);
+        thot = new THOT_v3("THOT", "THOT", deployer, deployer, 1);
         suite = [address(nft), address(thot), address(0x1003)];
     }
 
@@ -92,6 +100,21 @@ contract DeployCompanionsTest is Test {
         h.predictTba(deployer, "t.registry", "t.account", suite);
         h.claimSuite(suite);
         h.deployTba(PK, deployer, address(nft));
+    }
+
+    function test_Thlnk_needsTheCompanions() public {
+        h.predictThlnk(deployer, "");
+        vm.expectRevert(bytes("DeployINFT4: THLNK_SALT needs the companions' labels too"));
+        h.predictThlnk(deployer, "t.thlnk");
+    }
+
+    /// THOT v3's gas-price floor is permanent: a live chain never takes a default for it. Reads no env of its own,
+    /// because vm.setEnv is process-wide.
+    function test_ThotFloor_hasNoDefaultOnALiveChain() public {
+        vm.expectRevert(bytes("DeployINFT4: GAS_PRICE_FLOOR_WEI is unset on a non-local chain - THOT prices its fee by it for good"));
+        h.thotArgs(deployer, overlord, false);
+        (,, address admin, address payee, uint256 floor) = abi.decode(h.thotArgs(deployer, overlord, true), (string, string, address, address, uint256));
+        assertEq(admin, deployer); assertEq(payee, overlord); assertEq(floor, 1);
     }
 
     function test_Companions_off_whenNoLabelIsSet() public {

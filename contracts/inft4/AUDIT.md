@@ -10,6 +10,9 @@ found, and what is still open.
 gate, and it is not something the authors can tick.
 
 As of 2026-12-09 (v4.4.0): **522 tests, all passing** (418 core, 104 hostile), run in groups by `--match-path`.
+**v4.5.0 (2026-12-15) puts THOT_v3 and THlNK in the run in place of THOT_v1. They have their own tests and no outside
+audit; results are in AgenticPlace/THOT `docs/TESTS.md`. K-1 is closed by it. The text below describes v4.4.0.**
+
 v4.4.0 changes the Agency and the deploy run only; `iNFT_7857` and `THOT_v1` are byte for byte v4.3.0. It closes N-3
 (by deploy order), N-6 (fee floor) and B-4 (per-chain gas figures), wires the THOT commitment registry (B-2, on
 forks), adds launch caps, and brings the five companions into the run with a first findings pass (K-1 to K-6,

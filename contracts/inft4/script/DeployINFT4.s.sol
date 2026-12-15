@@ -5,7 +5,7 @@ import {console2} from "forge-std/Script.sol";
 import {VmSafe} from "forge-std/Vm.sol";
 import {DeployOps} from "./DeployOps.sol";
 import {iNFT_7857} from "../src/iNFT_7857.sol";
-import {THOT_v1} from "../src/THOT_v1.sol";
+import {THOT_v3} from "../src/THOT_v3.sol";
 import {Agency} from "../src/Agency.sol";
 import {ITHOTCommitmentRegistry} from "../src/interfaces/ITHOTCommitmentRegistry.sol";
 import {ERC6551Registry} from "../src/ERC6551Registry.sol";
@@ -13,10 +13,11 @@ import {iNFTAccount} from "../src/iNFTAccount.sol";
 import {iNFTEvolution} from "../src/iNFTEvolution.sol";
 import {dNFTEvolution} from "../src/dNFTEvolution.sol";
 import {iNFTAttributes} from "../src/iNFTAttributes.sol";
+import {THlNK} from "../src/THlNK.sol";
 import {THOTCommitmentRegistry} from "../src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
 
 /// @title  DeployINFT4 — the whole suite, through eight stages, ending in the OVERLORD's hands
-/// @notice Deploys iNFT_7857, THOT_v1 and Agency, wires them together, then moves every privileged
+/// @notice Deploys iNFT_7857, THOT_v3 and Agency, wires them together, then moves every privileged
 ///         role to the OVERLORD and PROVES the deployer kept nothing.
 ///
 /// Signer (one of):
@@ -43,6 +44,8 @@ import {THOTCommitmentRegistry} from "../src/vendor/mindX/THOT/commitment/THOTCo
 ///                          audit N-4). The receipt then carries allow_public_test_keys: true.
 ///   ORACLE                 REQUIRED off 31337/1337 — unset is refused there (see the stage-0 guard);
 ///                          ALLOW_UNSET_ORACLE=1 accepts it deliberately
+///   THOT_PLATFORM          is owed the φ fee on each paid THOT and THlNK move (default FEE_RECIPIENT; the admin can
+///                          move it). The fee is priced at no less than GAS_PRICE_FLOOR_WEI, below, for good.
 ///   TREASURY, CLONE_FEE_WEI, COMMITMENT_REGISTRY, RECEIPT_STAGE
 ///   SEAT_GAS_UNITS, CREATION_GAS_UNITS, GAS_PRICE_FLOOR_WEI, AGENCIES_PER_DAY, SEAT_CAP
 ///                          the Agency's launch (v4.4.0; audit B-4, N-6 and the launch caps). ALL FIVE are
@@ -59,6 +62,7 @@ import {THOTCommitmentRegistry} from "../src/vendor/mindX/THOT/commitment/THOTCo
 ///                          the three agent companions (v4.4.0): iNFTEvolution, dNFTEvolution, iNFTAttributes.
 ///                          All three or none, and only with the ERC-6551 pair (they read the iNFT's account).
 ///                          None has an owner or a role: nothing to hand off.
+///   THLNK_SALT             THlNK, collections of THOTs. Optional, with the companions. No owner and no role.
 ///   COMMITMENT_REGISTRY_SALT
 ///                          place the THOT commitment registry through create3d and point the iNFT at it
 ///                          (audit B-2). Not together with COMMITMENT_REGISTRY, which names one that exists.
@@ -187,7 +191,7 @@ contract DeployINFT4 is DeployOps {
             treasury,
             _envUintOr("CLONE_FEE_WEI", 0)
         );
-        bytes memory thotArgs = abi.encode(_envOr("THOT_NAME", "THOT"), _envOr("THOT_SYMBOL", "THOT"), deployer);
+        bytes memory thotArgs = _thotArgs(deployer, feeRecipient, localChain);
 
         // 3 DEPLOY — through create3d. Admin is passed explicitly (the constructor's msg.sender is the
         // factory's proxy); the deployer takes admin on every contract, and gives it up at stage 6.
@@ -197,9 +201,9 @@ contract DeployINFT4 is DeployOps {
         iNFT_7857 nft = iNFT_7857(payable(stage3Create3d(
             nftSalt, abi.encodePacked(type(iNFT_7857).creationCode, nftArgs)
         )));
-        THOT_v1 thot = THOT_v1(payable(stage3Create3d(
-            thotSalt, abi.encodePacked(type(THOT_v1).creationCode, thotArgs)
-        )));
+        THOT_v3 thot = THOT_v3(stage3Create3d(
+            thotSalt, abi.encodePacked(type(THOT_v3).creationCode, thotArgs)
+        ));
         Agency agency = Agency(payable(stage3Create3d(
             agencySalt,
             abi.encodePacked(type(Agency).creationCode, abi.encode(address(nft), deployer, feeRecipient, _launch))
@@ -207,7 +211,7 @@ contract DeployINFT4 is DeployOps {
         vm.stopBroadcast();
 
         console2.log("stage 3 DEPLOY     iNFT_7857:", address(nft));
-        console2.log("stage 3 DEPLOY     THOT_v1  :", address(thot));
+        console2.log("stage 3 DEPLOY     THOT_v3  :", address(thot));
         console2.log("stage 3 DEPLOY     Agency   :", address(agency));
         stage1Confirm(nftAt, address(nft));
         stage1Confirm(thotAt, address(thot));
@@ -215,7 +219,7 @@ contract DeployINFT4 is DeployOps {
 
         // 4 VERIFY — the code at each address is the code we built.
         bytes32 nftHash = stage4Verify(address(nft), "iNFT_7857.sol:iNFT_7857");
-        stage4Verify(address(thot), "THOT_v1.sol:THOT_v1");
+        stage4Verify(address(thot), "THOT_v3.sol:THOT_v3");
         stage4Verify(address(agency), "Agency.sol:Agency");
         if (_tbaOn) _deployTba(pk, deployer, address(nft));
         if (_companionsOn) _deployCompanions(pk, deployer, address(nft), address(thot));
@@ -309,6 +313,15 @@ contract DeployINFT4 is DeployOps {
                            nftHash, handoffDone, overlordDirect, labels, nonVanityAccepted);
     }
 
+    /// @dev Outside run(), whose stack is full. THOT v3 prices its φ fee at the Agency's gas-price floor, for good.
+    function _thotArgs(address deployer, address feeRecipient, bool localChain) internal view returns (bytes memory) {
+        uint256 floor = _envUintOr("GAS_PRICE_FLOOR_WEI", 0);
+        require(localChain || floor != 0,
+            "DeployINFT4: GAS_PRICE_FLOOR_WEI is unset on a non-local chain - THOT prices its fee by it for good");
+        return abi.encode(_envOr("THOT_NAME", "THOT"), _envOr("THOT_SYMBOL", "THOT"), deployer,
+            _envAddrOr("THOT_PLATFORM", feeRecipient), floor == 0 ? 1 : floor);
+    }
+
     // ── The Agency's launch (v4.4.0) ───────────────────────────────────────────────────────────────────────────
     // Read once into storage, not in run(), whose stack is already full.
     Agency.Launch internal _launch;
@@ -358,6 +371,10 @@ contract DeployINFT4 is DeployOps {
     string[3] internal _companionLabels; // evolution, dNFT, attributes
     bytes32[3] internal _companionSalts;
     address[3] internal _companionAt;
+    // THlNK (2026-12-15): collections of THOTs. Ownerless; it reads only the THOT, and takes the platform's rates from it.
+    string internal _thlnkLabel;
+    bytes32 internal _thlnkSalt;
+    address internal _thlnkAt;
     bool internal _registryOn;
     string internal _registryLabel;
     bytes32 internal _registrySalt;
@@ -382,6 +399,7 @@ contract DeployINFT4 is DeployOps {
         _predictCompanions(
             deployer, _envOr("EVOLUTION_SALT", ""), _envOr("DNFT_EVOLUTION_SALT", ""), _envOr("ATTRIBUTES_SALT", "")
         );
+        _predictThlnk(deployer, _envOr("THLNK_SALT", ""));
         _predictRegistry(deployer, _envOr("COMMITMENT_REGISTRY_SALT", ""), _envAddrOr("COMMITMENT_REGISTRY", address(0)));
     }
 
@@ -397,6 +415,28 @@ contract DeployINFT4 is DeployOps {
             _claim(_companionAt[i]);
         }
         _companionsOn = true;
+    }
+
+    /// @notice Stage 1 for THlNK. Optional, and only with the companions.
+    function _predictThlnk(address deployer, string memory label) internal {
+        if (bytes(label).length == 0) return;
+        require(_companionsOn, "DeployINFT4: THLNK_SALT needs the companions' labels too");
+        (_thlnkSalt, _thlnkAt) = stage1Predict(deployer, label);
+        _claim(_thlnkAt);
+        _thlnkLabel = label;
+    }
+
+    /// @notice Stages 3, 4 and 7 for THlNK.
+    function _deployThlnk(uint256 pk, address deployer, address thot) internal {
+        _startBroadcastAs(pk, deployer);
+        address at = stage3Create3d(_thlnkSalt, abi.encodePacked(type(THlNK).creationCode, abi.encode(thot)));
+        vm.stopBroadcast();
+        console2.log("stage 3 DEPLOY     THlNK          :", at);
+        stage1Confirm(_thlnkAt, at);
+        stage4Verify(at, "THlNK.sol:THlNK");
+        require(address(THlNK(at).thot()) == thot, "THlNK does not read back");
+        vm.serializeAddress("inft4", "THlNK", at);
+        vm.serializeString("inft4", "salt_THlNK", _thlnkLabel);
     }
 
     /// @notice Stage 1 for the commitment registry. A label places a new one; an address names one that exists.
@@ -448,7 +488,8 @@ contract DeployINFT4 is DeployOps {
                 && iNFTAttributes(attr).accountOf(1) == ERC6551Registry(_tbaRegistryAt).account(_tbaImplAt, bytes32(0), block.chainid, nft, 1),
             "companions: iNFTAttributes does not read back"
         );
-        console2.log("stage 7 ASSERT     the three companions have no owner and no roles: nothing to hand off");
+        if (_thlnkAt != address(0)) _deployThlnk(pk, deployer, thot);
+        console2.log("stage 7 ASSERT     the companions have no owner and no roles: nothing to hand off");
         vm.serializeAddress("inft4", "iNFTEvolution", evo);
         vm.serializeAddress("inft4", "dNFTEvolution", dnft);
         vm.serializeAddress("inft4", "iNFTAttributes", attr);
@@ -572,7 +613,8 @@ contract DeployINFT4 is DeployOps {
         bool standIn = _isPublicTestAccount(deployer) || _isPublicTestAccount(overlord)
             || _isPublicTestAccount(feeRecipient) || _isPublicTestAccount(oracle_)
             || _isPublicTestAccount(_envAddrOr("ROYALTY_RECEIVER", dflt))
-            || _isPublicTestAccount(_envAddrOr("TREASURY", dflt));
+            || _isPublicTestAccount(_envAddrOr("TREASURY", dflt))
+            || _isPublicTestAccount(_envAddrOr("THOT_PLATFORM", dflt));
         if (!standIn) return;
         require(
             keccak256(bytes(_envOr("ALLOW_PUBLIC_TEST_KEYS", "0"))) == keccak256(bytes("1")),
@@ -613,14 +655,14 @@ contract DeployINFT4 is DeployOps {
         body = vm.serializeString(key, "addressing", "create3d");
         body = vm.serializeAddress(key, "create3dFactory", CREATE3D_FACTORY);
         body = vm.serializeString(key, "salt_iNFT_7857", labels.nft);
-        body = vm.serializeString(key, "salt_THOT_v1", labels.thot);
+        body = vm.serializeString(key, "salt_THOT_v3", labels.thot);
         body = vm.serializeString(key, "salt_Agency", labels.agency);
         // NOT the inclusion block: a forge script serialises during simulation.
         body = vm.serializeUint(key, "simulatedAtBlock", block.number);
         body = vm.serializeAddress(key, "deployer", deployer);
         body = vm.serializeAddress(key, "overlord", overlord);
         body = vm.serializeAddress(key, "iNFT_7857", nft);
-        body = vm.serializeAddress(key, "THOT_v1", thot);
+        body = vm.serializeAddress(key, "THOT_v3", thot);
         body = vm.serializeAddress(key, "Agency", agency);
         body = vm.serializeBytes32(key, "iNFT_runtimeHash", nftRuntimeHash);
         // custody: "overlord-direct" (bankon.eth deployed and holds every role, DICTATOR until devolution),

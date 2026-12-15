@@ -27,7 +27,8 @@ folder is how that promise stays readable.
 
 ```
 src/iNFT_7857.sol   · .md    the intelligent NFT + the open (unsealed) mint path
-src/THOT_v1.sol     · .md    memory anchoring: one reasoning step, one token, a parent DAG
+src/THOT_v3.sol     · .md    a fixed reference to data, locked until its royalty is paid; THlNK.sol collects and links them
+src/THOT_v1.sol     · .md    the earlier memory anchor, on Hedera testnet only
 src/Fee.sol         · .md    the BANKON φ/10 fee — every fee formula, nothing else
 src/Agency.sol      · .md    bulk agent creation: one parent token that OWNS N agents
 src/interfaces/

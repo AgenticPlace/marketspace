@@ -74,7 +74,7 @@ def inft(cid):
     p = WWW / "chains.json"; d = json.loads(p.read_text()); d["inft"][str(cid)] = e
     if not any(b["chainId"] == cid for b in d["builtin"]):
         d["builtin"].append({"chainId": cid, "name": e["network"], "shortName": "", "nativeCurrency": {"name": c["coin"], "symbol": c["coin"], "decimals": 18}, "rpc": [c["rpc"]], "explorers": [{"url": c["explorer"]}]})
-    write(p, dump(d), f"{c['name']} ({cid}): nine contracts there, the Agency is open, its fee goes to bankon.eth, ERC-8004 registry {'present' if 'identity' in e else 'absent'}")
+    write(p, dump(d), f"{c['name']} ({cid}): {len(A)} contracts there, the Agency is open, its fee goes to bankon.eth, ERC-8004 registry {'present' if 'identity' in e else 'absent'}")
 
 
 def names():

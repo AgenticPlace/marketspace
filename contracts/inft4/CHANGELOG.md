@@ -3,6 +3,20 @@
 One row per behavioural change. A row here means a deployed ABI, a storage layout, or a security
 invariant moved; anything smaller belongs in the diff.
 
+## v4.5.0 — 2026-12-15 — THOT_v3 replaces THOT_v1; THlNK joins the run
+
+On Base Sepolia (`testnet/base-sepolia.json`: 62 transactions, 43 checks). On no mainnet. Not audited. `iNFT_7857` and
+`Agency` are not touched. The definition of THOT is kept in the AgenticPlace/THOT repository.
+
+| Change | Where |
+|---|---|
+| **THOT_v3 takes THOT_v1's place**, label and address. New ABI. Anyone may anchor; a THOT moves only when its royalty is paid; `rootOf` lets an evolution cite a THOT (closes K-1) | `src/THOT_v3.sol` |
+| **THlNK**: collects and links THOTs, and pays each author when it moves. Optional `THLNK_SALT`, only with the companions | `src/THlNK.sol` |
+| **THOTSeal**: the encrypted field, sold with its key. Not in the mainnet run | `src/THOTSeal.sol` |
+| **The platform's fee is the φ fee on the gas** of each paid move, on top of the price and priced at no less than the Agency's floor. It takes nothing from the price. The buyer names the price, and anything sent beyond price and fee comes back | `src/THOT_v3.sol`, `src/THlNK.sol` |
+
+**Breaks:** anything that calls `commit` or reads a THOT_v1 record. Hedera testnet (296) keeps THOT_v1.
+
 ## v4.4.0 — 2026-12-09 — the capped launch: Agency launch values, the deferred minter, the companions and the THOT registry in the run
 
 Prepared for the OVERLORD handoff (`deploy/OVERLORD_HANDOFF.md`, section 3). Not deployed. `iNFT_7857` and `THOT_v1`

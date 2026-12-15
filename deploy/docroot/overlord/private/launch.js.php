@@ -23,7 +23,7 @@ const say = (text, bad) => { $('ln-msg').textContent = text || ''; $('ln-msg').c
 const num = (n) => Number(n).toLocaleString('en-US');
 const coin = (wei, c, dp = 6) => { const [a, b = ''] = formatUnits(wei, 18).split('.'); const f = b.slice(0, dp).replace(/0+$/, ''); return (f ? a + '.' + f : b.replace(/0/g, '') && a === '0' ? 'under 0.' + '0'.repeat(dp - 1) + '1' : a) + ' ' + c.coin; };
 const OPENS = new Set(['open-agency', 'open']);
-const ABI = parseAbi(['function ownerOf(uint256) view returns (address)', 'function feeRecipient() view returns (address)', 'function paused() view returns (bool)', 'function oracle() view returns (address)', 'function treasury() view returns (address)', 'function hasRole(bytes32,address) view returns (bool)', 'function findOwner(string) view returns (address)']);
+const ABI = parseAbi(['function ownerOf(uint256) view returns (address)', 'function feeRecipient() view returns (address)', 'function paused() view returns (bool)', 'function oracle() view returns (address)', 'function treasury() view returns (address)', 'function platform() view returns (address)', 'function thot() view returns (address)', 'function hasRole(bytes32,address) view returns (bool)', 'function findOwner(string) view returns (address)']);
 
 const S = { targets: [], t: null, account: null, busy: false, done: [], checked: null, facts: {}, ready: null, run: 0 };
 
@@ -44,9 +44,9 @@ function decisions(t) {
   const c = t.c, out = [['audit', 'No outside audit has been done. I accept that.']];
   if (t.kind === 'suite') {
     const floor = coin(BigInt(c.launch.gasPriceFloorWei) * 10n ** BigInt(18 - c.evmDecimals) * 1000000n, c, 9);
-    out.push(['addresses', 'These addresses are final. Six of the nine were picked by the salt search, not by me.'],
-      ['launch', 'The Agency opens at ' + c.launch.agenciesPerDay + ' agencies a day and ' + c.launch.seatCap + ' agents each. Both can only be raised. Its fee is never priced below ' + floor + ' per million gas, for good.'],
-      ['thot', 'On these contracts an evolution cannot cite a THOT memory. That cannot be changed later.'],
+    out.push(['addresses', 'These addresses are final. Six were picked by the salt search and THlNK has a plain one; I did not choose those seven.'],
+      ['launch', 'The Agency opens at ' + c.launch.agenciesPerDay + ' agencies a day and ' + c.launch.seatCap + ' agents each. I can raise both later, never lower them; pausing is the brake. The fee follows the gas price and is never worked out on a gas price below ' + floor + ' per million gas. That last figure is permanent.'],
+      ['thot', 'On every paid move of a THOT or a THlNK, bankon.eth is owed the φ fee on the gas: the golden ratio\'s digits one decimal place after the first digit of the gas cost. 0.001 ' + c.coin + ' of gas adds 0.000161803398874989. Whoever pays the gas pays it. It takes nothing from the sale price, and is never worked out on a gas price below the figure above. I can change who is paid, never the rule. Evolutions, attributes and THlNK are tied to this THOT contract for good.'],
       ['canonical', 'savante, jaimla and luvai are minted to bankon.eth as tokens 1, 2 and 3, transferable, with no record yet.']);
   }
   if (t.kind === 'names') out.push(['prices', 'Prices are ' + t.N.pricesEth.join(', ') + ' ETH for names of 1 to 3, 4, 5, 6, 7, 8, 9, 10, and 11 or more characters. I can change them later.'],
@@ -81,7 +81,9 @@ async function readiness(t, pub) {
   const A = t.c.addresses, rows = [], OV = t.L.deployer, row = async (what, f, note) => rows.push([what, await f().catch(() => null), note || '']);
   if (t.kind === 'suite') {
     for (const [i, n] of ['savante', 'jaimla', 'luvai'].entries()) await row('Token ' + (i + 1) + ', ' + n + ', is held by bankon.eth', async () => same(await ask(pub, A.iNFT_7857, 'ownerOf', [BigInt(i + 1)]), OV));
-    await row('bankon.eth is the admin of the iNFT, the Agency and THOT', async () => (await Promise.all([A.iNFT_7857, A.Agency, A.THOT_v1].map((a) => ask(pub, a, 'hasRole', ['0x' + '00'.repeat(32), OV])))).every(Boolean));
+    await row('bankon.eth is the admin of the iNFT, the Agency and THOT', async () => (await Promise.all([A.iNFT_7857, A.Agency, A.THOT_v3].map((a) => ask(pub, a, 'hasRole', ['0x' + '00'.repeat(32), OV])))).every(Boolean));
+    await row('THOT owes the φ fee to bankon.eth', async () => same(await ask(pub, A.THOT_v3, 'platform'), OV));
+    await row('THlNK reads this THOT', async () => same(await ask(pub, A.THlNK, 'thot'), A.THOT_v3));
     await row('The Agency pays its fee to bankon.eth', async () => same(await ask(pub, A.Agency, 'feeRecipient'), OV));
     await row('The iNFT\'s treasury is bankon.eth', async () => same(await ask(pub, A.iNFT_7857, 'treasury'), OV));
     await row('The iNFT\'s oracle is the kairos-oracle', async () => same(await ask(pub, A.iNFT_7857, 'oracle'), t.L.oracle));
