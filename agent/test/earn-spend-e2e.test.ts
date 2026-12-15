@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodePaymentRequiredHeader, encodePaymentRequiredHeader, encodePaymentResponseHeader, encodePaymentSignatureHeader } from "@x402/core/http";
 import { booksOf, mirrorId, type MirrorTx, type TopicMessage } from "../src/ledger.js";
+import { memoFor } from "../src/txid-rail.js";
 
 const AGENT_DIR = fileURLToPath(new URL("..", import.meta.url));
 const market = JSON.parse(readFileSync(join(AGENT_DIR, "market.json"), "utf8")) as { prices: Record<string, string>; builderAccounts: string[] };
@@ -24,6 +25,7 @@ const NET = "hedera:testnet", WRITE_FEE = 80000, INPUT_PRICE = "1000000";
 const dir = mkdtempSync(join(tmpdir(), "ap-e2e-"));
 const lines: { line: any; tx: string }[] = []; // what the server asked the signer to write to the topic
 const history: MirrorTx[] = []; // the account history a mirror node would show for the same events
+const direct = new Map<string, any>(); // transfers a buyer sent itself, no facilitator (the hedera-txid rail), by mirror id
 let clock = 1800000000, servers: Server[] = [], child: ChildProcess | undefined, log = "", base = "", admin = "", sellerUrl = "";
 
 const body = (q: IncomingMessage) => new Promise<any>((res) => { let s = ""; q.on("data", (c) => (s += c)); q.on("end", () => res(s ? JSON.parse(s) : {})); });
@@ -69,7 +71,10 @@ before(async () => {
             return json(r, { success: true, transaction: transfer(payer, b.paymentRequirements.payTo, b.paymentRequirements.amount), network: NET, payer });
         }
         if (url.startsWith("/api/v1/accounts/")) return json(r, { account: AGENT, balance: { balance: 10_000_000_000 } }); // 100 HBAR: list prices
-        if (url.startsWith("/api/v1/transactions/")) { const id = url.split("/").pop()!; return json(r, { transactions: [{ transaction_id: id, charged_tx_fee: WRITE_FEE }] }); }
+        if (url.startsWith("/api/v1/transactions/")) {
+            const id = url.split("/").pop()!, known = direct.get(id);
+            return known ? json(r, { transactions: [known] }) : json(r, { transactions: [{ transaction_id: id, charged_tx_fee: WRITE_FEE }] });
+        }
         if (url.includes("exchangerate")) return json(r, { current_rate: { cent_equivalent: 146460, hbar_equivalent: 30000, expiration_time: 1 } });
         if (url.includes("supply")) return json(r, { released_supply: "1", total_supply: "2" });
         if (url === "/feed") { // another agent's x402 product
@@ -85,7 +90,7 @@ before(async () => {
     child = spawn(process.execPath, ["--import", "tsx", "src/server.ts"], {
         cwd: AGENT_DIR,
         env: { PATH: process.env.PATH, HOME: process.env.HOME, SIGNERD_SOCKET: sock, SIGND_SOCKET: join(dir, "none.sock"), FACILITATOR_URL: `http://127.0.0.1:${world}`, HEDERA_MIRROR: `http://127.0.0.1:${world}`,
-            PORT: String(port), ADMIN_PORT: String(adminPort), PUBLIC_URL: "https://agent.example", FEE_FLUSH_SEC: "2" },
+            PORT: String(port), ADMIN_PORT: String(adminPort), PUBLIC_URL: "https://agent.example", FEE_FLUSH_SEC: "2", TXID_BOOK: join(dir, "txid-used.jsonl") },
     });
     child.stdout!.on("data", (c) => (log += c));
     child.stderr!.on("data", (c) => (log += c));
@@ -143,4 +148,37 @@ test("earn, test payment, spend and fee lines reach the ledger, and the books co
     assert.equal(b.operatingResult, BigInt(market.prices.signal) - BigInt(INPUT_PRICE) - b.fees);
     assert.equal(b.statement.funding, BigInt(market.prices.signal), "the builder's test payment is owner money in the statement");
     assert.equal(b.unbooked.length, 0);
+});
+
+test("hedera-txid rail: a plain HBAR transfer, proven by its id and the memo's secret, buys one call and is booked as earn", { timeout: 60000 }, async () => {
+    const first = await fetch(base + "/signal");
+    assert.equal(first.status, 402);
+    const terms = JSON.parse(first.headers.get("x-hedera-txid")!);
+    assert.deepEqual([terms.scheme, terms.payTo, terms.amount], ["hedera-txid", AGENT, market.prices.signal]);
+
+    const secret = "e2e-secret-".padEnd(40, "x"), s = Math.floor(Date.now() / 1000) - 5, fee = 100000;
+    const mid = `${BUYER}-${s}-000000042`, sdk = `${BUYER}@${s}.000000042`;
+    const t = { transaction_id: mid, consensus_timestamp: `${s + 2}.000000001`, name: "CRYPTOTRANSFER", result: "SUCCESS", charged_tx_fee: fee, scheduled: false, nonce: 0,
+        memo_base64: Buffer.from(memoFor(secret)).toString("base64"),
+        transfers: [{ account: BUYER, amount: -Number(terms.amount) - fee }, { account: AGENT, amount: Number(terms.amount) }, { account: "0.0.98", amount: fee }] };
+    direct.set(mid, t);
+    history.push(t as MirrorTx);
+
+    assert.equal((await fetch(base + "/signal", { headers: { "x-payment-txid": sdk, "x-payment-secret": "y".repeat(40) } })).status, 402, "the wrong secret is refused");
+    const paid = await fetch(base + "/signal", { headers: { "x-payment-txid": sdk, "x-payment-secret": secret } });
+    assert.equal(paid.status, 200, log);
+    assert.equal(typeof ((await paid.json()) as any).usdPerHbar, "number");
+    assert.equal(JSON.parse(paid.headers.get("x-payment-response-txid")!).payer, BUYER);
+    const again = await fetch(base + "/signal", { headers: { "x-payment-txid": mid, "x-payment-secret": secret } });
+    assert.equal(again.status, 402, "one id, one call, in either form");
+    assert.match(((await again.json()) as any).error, /already bought/);
+
+    const line = await until("the txid earn line", () => lines.find((l) => l.line.scheme === "hedera-txid"));
+    assert.deepEqual([line.line.kind, line.line.amount, line.line.counterparty, line.line.tx], ["earn", market.prices.signal, BUYER, mid]);
+    const stamp = new Map(history.map((h) => [h.transaction_id, h.consensus_timestamp]));
+    const messages: TopicMessage[] = lines.map((l, i) => ({ sequence_number: i + 1, consensus_timestamp: stamp.get(mirrorId(l.tx)!)!, payer_account_id: AGENT, message: Buffer.from(JSON.stringify(l.line)).toString("base64") }));
+    const checked = booksOf(AGENT, history, messages, market.builderAccounts).lines.find((l) => l.tx === mid)!;
+    assert.equal(checked.check.status, "verified", checked.check.detail);
+    // The exact-rail settlements from the first test share the replay book.
+    assert.match(readFileSync(join(dir, "txid-used.jsonl"), "utf8"), /"via":"exact"[\s\S]*"via":"hedera-txid"/);
 });

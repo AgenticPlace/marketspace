@@ -28,6 +28,7 @@ import { DEFAULT_FACILITATORS, earnFromAccepted, offersFor, type Market, type Of
 import { BalanceWatch, modeFor, priceFor, type Mode } from "./pricing.js";
 import { allowancePolicyFrom, decideDraw } from "./allowance.js";
 import { FeeMeter } from "./fees.js";
+import { DEFAULT_MAX_AGE_SEC, parseTxId, termsFor, TxidBook, TXID_SCHEME, verifyTxidPayment, type TxidRailConfig } from "./txid-rail.js";
 import { accountInfo } from "./saucer/rpc.js";
 import type { SettleResponse } from "@x402/core/types";
 import { handleMcp, type Tool } from "./mcp.js";
@@ -60,8 +61,12 @@ const status = (await uds(SIGNERD, "GET", "/status")).json as { accountId: strin
 const network = status.network as Network;
 
 // ── the books ────────────────────────────────────────────────────────────────────────────────────────────────
-export type LedgerLine = { v: 1; agent: string; kind: "earn" | "test" | "spend" | "fund"; rail?: "hedera" | "base"; amount: string; asset: string; counterparty?: string; tx?: string; resource: string; thot?: string; mode?: Mode; count?: number; ts: number };
+export type LedgerLine = { v: 1; agent: string; kind: "earn" | "test" | "spend" | "fund"; rail?: "hedera" | "base"; scheme?: typeof TXID_SCHEME; amount: string; asset: string; counterparty?: string; tx?: string; resource: string; thot?: string; mode?: Mode; count?: number; ts: number };
 const fees = new FeeMeter(MIRROR);
+// One replay guard for every Hedera payment the agent accepts: ids paid on the hedera-txid rail, and ids settled on the
+// exact rail, so neither rail can take a payment the other already used (src/txid-rail.ts).
+const txids = new TxidBook(process.env.TXID_BOOK ?? join(HERE, "..", "state", "txid-used.jsonl"));
+const spentOnExact = (transaction: string | undefined) => { const t = parseTxId(transaction); if (t) txids.spend(t.mirror, "exact"); };
 async function book(line: LedgerLine): Promise<void> {
     const r = await uds(SIGNERD, "POST", "/hcs/submit", { line });
     if (r.status !== 200) return void console.error(`ledger: ${r.json.error ?? r.status}`);
@@ -177,6 +182,7 @@ await x402Server.initialize(); // reads each facilitator's /supported once; MCP 
 const bookSettled = (via: "mcp" | "a2a") => (product: string, s: SettleResponse, output: unknown, accepted: { network: string; asset: string; amount: string }) => {
     const earn = earnFromAccepted(accepted, network); // the amount the buyer signed, right under adaptive prices
     const thot = (output as any)?.provenance?.content_sha256 as string | undefined;
+    spentOnExact(s.transaction);
     book({ v: 1, agent: AGENT, kind: earnKind(s.payer, market.builderAccounts), ...earn, counterparty: s.payer, tx: s.transaction, resource: `${via}:${product}`, thot, ts: Date.now() }).catch((e) => console.error(e));
 };
 const productOffers = liveOffers;
@@ -216,7 +222,7 @@ app.post("/a2a", async (c) => c.json(await a2a.handle(await c.req.json().catch((
 const { login: login333 } = loginFromEnv();
 app.route("/login333", login333.app);
 
-app.get("/", async (c) => c.json({ mode: await currentMode(), prices: { signal: (await liveOffers("signal")()).map((o) => o.price.amount), research: (await liveOffers("research")()).map((o) => o.price.amount) }, agent: AGENT, account: status.accountId, evm: status.evm, network, ledgerTopic: status.topicId, products: { hedera: market.prices, base: market.base?.enabled ? market.base.prices : undefined }, facilitators: FACILITATORS }));
+app.get("/", async (c) => c.json({ mode: await currentMode(), prices: { signal: (await liveOffers("signal")()).map((o) => o.price.amount), research: (await liveOffers("research")()).map((o) => o.price.amount) }, agent: AGENT, account: status.accountId, evm: status.evm, network, ledgerTopic: status.topicId, products: { hedera: market.prices, base: market.base?.enabled ? market.base.prices : undefined }, facilitators: FACILITATORS, txidRail: txidOpen ? { scheme: TXID_SCHEME, maxAgeSec: TXID_MAX_AGE, how: "GET a product without payment: the 402 carries the terms in x-hedera-txid" } : undefined }));
 
 // Book revenue after the payment middleware has settled (it sets PAYMENT-RESPONSE on the way out).
 app.use("*", async (c, next) => {
@@ -225,6 +231,7 @@ app.use("*", async (c, next) => {
     if (!h) return;
     const settled = decodePaymentResponseHeader(h);
     if (!settled.success) return;
+    spentOnExact(settled.transaction);
     const resource = new URL(c.req.url).pathname;
     const thot = c.res.headers.get("x-thot-commitment") ?? undefined;
     const sig = c.req.header("payment-signature");
@@ -399,6 +406,53 @@ if (names?.enabled) {
         await next();
     });
 }
+// ── the hedera-txid fallback rail (src/txid-rail.ts): pay with a plain HBAR transfer, prove it with its id ─────────
+// No facilitator: the mirror node judges. Registered before the exact-scheme middleware, so a request carrying
+// x-payment-txid is answered here and never reaches it; every other request goes on, and a 402 coming back for a
+// product gains an x-hedera-txid header with this rail's terms. On when market.json txidRail.enabled is true.
+const txidCfg = (market as any).txidRail as TxidRailConfig | undefined;
+const txidOpen = !!txidCfg?.enabled && network.startsWith("hedera:");
+const TXID_MAX_AGE = txidCfg?.maxAgeSec ?? DEFAULT_MAX_AGE_SEC;
+const txidProducts: Record<string, { product: string; respond: (c: any) => Promise<Response> }> = {
+    "/signal": { product: "signal", respond: signalResponse },
+    "/research": { product: "research", respond: researchResponse },
+};
+if (txidOpen) app.use("*", async (c, next) => {
+    const path = new URL(c.req.url).pathname, p = txidProducts[path];
+    if (!p || c.req.method !== "GET") return next();
+    const price = (await liveOffers(p.product)()).find((o) => o.network === network)!.price.amount;
+    const terms = JSON.stringify(termsFor({ network, payTo: status.accountId, amount: price, maxAgeSec: TXID_MAX_AGE }));
+    const txId = c.req.header("x-payment-txid");
+    if (!txId) {
+        await next();
+        if (c.res.status === 402) { c.res = new Response(c.res.body, c.res); c.res.headers.set("x-hedera-txid", terms); }
+        return;
+    }
+    const refuse = (reason: string, retryAfterSec?: number) => {
+        if (retryAfterSec) c.header("retry-after", String(retryAfterSec));
+        c.header("x-hedera-txid", terms);
+        return c.json({ error: reason, scheme: TXID_SCHEME }, 402);
+    };
+    const id = parseTxId(txId);
+    if (!id) return refuse("x-payment-txid is not a Hedera transaction id");
+    if (!txids.reserve(id.mirror)) return refuse("this transaction id has already bought a call");
+    let v;
+    try {
+        v = await verifyTxidPayment({ mirror: MIRROR, txId, secret: c.req.header("x-payment-secret") ?? "", payTo: status.accountId, price, maxAgeSec: TXID_MAX_AGE });
+    } catch (e) {
+        txids.release(id.mirror);
+        return c.json({ error: `the payment could not be checked right now: ${(e as Error).message}` }, 502);
+    }
+    if (!v.ok) { txids.release(id.mirror); return refuse(v.reason, v.retryAfterSec); }
+    let res: Response;
+    try { res = await p.respond(c); } catch (e) { txids.release(id.mirror); throw e; } // the buyer may retry with the same id
+    if (res.status >= 400) { txids.release(id.mirror); return res; }
+    txids.spend(id.mirror, TXID_SCHEME);
+    const thot = res.headers.get("x-thot-commitment") ?? undefined;
+    book({ v: 1, agent: AGENT, kind: earnKind(v.payer, market.builderAccounts), rail: "hedera", scheme: TXID_SCHEME, amount: v.paid, asset: "0.0.0", mode: await currentMode(), counterparty: v.payer, tx: v.txId, resource: path, thot, ts: Date.now() }).catch((e) => console.error(e));
+    res.headers.set("x-payment-response-txid", JSON.stringify({ success: true, scheme: TXID_SCHEME, network, transaction: v.txId, payer: v.payer, paid: v.paid }));
+    return res;
+});
 app.use("*", paymentMiddleware(routes as any, x402Server));
 for (const product of nameProducts) {
     // Reached only with a verified payment. The middleware settles it after this handler; the order is written once
@@ -411,12 +465,14 @@ for (const product of nameProducts) {
         } catch (e) { return refusal(c, e); }
     });
 }
-app.get("/signal", async (c) => c.json(await signal()));
-app.get("/research", async (c) => {
+async function signalResponse(c: any): Promise<Response> { return c.json(await signal()); }
+async function researchResponse(c: any): Promise<Response> {
     const r = await research(String(c.req.query("q") ?? "state of the Hedera network"));
     if (r.provenance?.content_sha256) c.header("x-thot-commitment", r.provenance.content_sha256);
     return c.json(r);
-});
+}
+app.get("/signal", signalResponse);
+app.get("/research", researchResponse);
 
 // ── the wallet (x402 buyer, admin port on loopback only) ─────────────────────────────────────────────────────
 const admin = new Hono();
