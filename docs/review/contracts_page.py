@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""contracts_page.py: write www/contracts.html, every live testnet contract with a link to its explorer page.
-Read from testnet/proof.json, the same record docs/review/testnet_proof.py checks live. Run by build.py."""
+"""contracts_page.py: write www/contracts.html, every live contract with a link to its explorer page. Run by build.py.
+Testnets: testnet/proof.json, the same record docs/review/testnet_proof.py checks live. Live networks: only what a receipt
+read from the chain says (contracts/inft4/deployments/<chain>/inft4.json, written by script/receipt.py), so a contract
+that is prepared but not deployed is never listed."""
 import html
 import json
 from pathlib import Path
@@ -28,6 +30,12 @@ USE = [  # name starts with -> (page, label): where a visitor can use the contra
     ("dNFTEvolution", "dnft.html?id=1", "dNFT"), ("iNFTAttributes", "dnft.html?id=1", "dNFT"),
     ("THOT", "inft.html?id=1", "iNFT"), ("ERC6551Registry", "inft.html?id=1", "iNFT"), ("iNFTAccount", "inft.html?id=1", "iNFT"), ("Agency", "registry.html", "Agents"), ("SaucerSwap", "hedera.html", "Hedera"),
 ]
+MAIN = [(8453, "Base", "https://basescan.org/address/{a}"), (1, "Ethereum", "https://etherscan.io/address/{a}"),
+        (16661, "0G Aristotle", "https://chainscan.0g.ai/address/{a}"), (295, "Hedera", "https://hashscan.io/mainnet/contract/{a}")]
+ROLE = {"iNFT_7857": "The agent as a token (ERC-7857)", "THOT_v1": "Anchors one reasoning step of an agent", "Agency": "Mints agents for a fee",
+        "ERC6551Registry": "Gives each token its own account", "iNFTAccount": "The account of a token", "iNFTEvolution": "Records each version of an agent",
+        "dNFTEvolution": "The locked token of a version", "iNFTAttributes": "The attributes of an agent", "THOTCommitmentRegistry": "Who may issue THOT roots"}
+USE_MAIN = {"iNFT_7857": ("inft.html", "iNFT"), "Agency": ("mint.html", "Mint"), "THOT_v1": ("thot.html", "THOT"), "dNFTEvolution": ("dnft.html", "dNFT")}
 e = html.escape
 
 
@@ -40,6 +48,18 @@ def row(c, link):
     return (f'<tr><td>{e(c["name"])}</td><td><a class="mono" href="{link.format(a=a)}" rel="noopener">{a}</a> '
             f'<button type="button" class="copy" data-copy="{a}" aria-label="Copy the address of {e(c["name"])}">Copy</button></td>'
             f'<td>{e(c.get("role", ""))}</td><td>{use}</td></tr>')
+
+
+def live_section(cid, name, link, rc):
+    """One live network, from its receipt."""
+    rows = ""
+    for k, c in rc["contracts"].items():
+        use = f'<a href="{USE_MAIN[k][0]}?chain={cid}">{USE_MAIN[k][1]}</a>' if k in USE_MAIN else ""
+        rows += f'<tr><td>{e(k)}</td><td><a class="mono" href="{link.format(a=c["address"])}" rel="noopener">{c["address"]}</a></td><td>{e(ROLE[k])}</td><td>{use}</td></tr>'
+    return (f'<section id="live-{cid}"><h2>{name} <small>live network, chain {cid} · {len(rc["contracts"])} live</small></h2>'
+            f'<p>The fee and the gas are real money, paid in this chain&#39;s coin. Read from the chain {e(rc["readAt"])}.</p>'
+            '<div class="table"><table><thead><tr><th>Contract</th><th>Address</th><th>What it does</th><th>Use it</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div></section>')
 
 
 def main():
@@ -57,20 +77,28 @@ def main():
             t += (f'<details><summary>{len(past)} earlier deployments, replaced on 2026-12-05</summary>'
                   f'<div class="table"><table>{head}<tbody>{"".join(row(c, link) for c in past)}</tbody></table></div></details>')
         parts.append(t + "</section>")
-    jump = " · ".join(f'<a href="#{k}">{n}</a>' for k, n, *_ in NETS)
+    receipts = [(cid, n, link, ROOT / f"contracts/inft4/deployments/{cid}/inft4.json") for cid, n, link in MAIN]
+    receipts = [(cid, n, link, json.loads(f.read_text())) for cid, n, link, f in receipts if f.exists()]
+    parts = [live_section(*x) for x in receipts] + parts
+    real = sum(len(x[3]["contracts"]) for x in receipts)
+    jump = " · ".join(f'<a href="#{k}">{n}</a>' for k, n in [(f"live-{x[0]}", x[1]) for x in receipts] + [x[:2] for x in NETS])
+    each = 'Each address opens on its explorer, and "Use it" opens the page of this site that calls it.'
+    sub = (f"{real} contracts on {len(receipts)} live network{'s' if len(receipts) > 1 else ''} and {total} on four public testnets. {each} Nothing has had an outside audit."
+           if real else f"{total} contracts live on four public testnets. {each} Nothing here is on a mainnet, and nothing is audited.")
+    word = "" if real else "testnet "
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contracts: every live testnet contract of AgenticPlace Marketspace</title>
+<title>Contracts: every live {word}contract of AgenticPlace Marketspace</title>
 <link rel="stylesheet" href="ap.css">
 </head>
 <body>
 <script src="ap-shell.js" data-root="" data-page="contracts"></script>
 <header class="top"><div class="wrap">
   <h1>Contracts</h1>
-  <p class="sub">{total} contracts live on four public testnets. Each address opens on its explorer, and "Use it" opens the page of this site that calls it. Nothing here is on a mainnet, and nothing is audited.</p>
+  <p class="sub">{sub}</p>
   <p>{jump}</p>
 </div></header>
 <main class="wrap">
