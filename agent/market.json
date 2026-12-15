@@ -22,6 +22,11 @@
     "https://api.testnet.blocky402.com",
     "https://x402.org/facilitator"
   ],
+  "txidRail": {
+    "_comment": "Fallback rail with no facilitator (src/txid-rail.ts): a plain HBAR transfer with memo x402:<sha256(secret)>, proven by its transaction id plus the secret and checked on the mirror node. /signal and /research only. Each id buys one call (state/txid-used.jsonl).",
+    "enabled": true,
+    "maxAgeSec": 3600
+  },
   "pricing": {
     "_comment": "Adaptive prices from the agent's HBAR balance (src/pricing.ts). Below floor: prices x (1 + raiseBps/10000) on every rail. Below min: raised prices and discretionary spending (buys, paid inference) pauses. Selling never stops.",
     "floorTinybar": "2000000000",
