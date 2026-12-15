@@ -106,6 +106,8 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 
 - [Proof of testnet](status/TESTNET_PROOF.md): every testnet claim, checked live against the chains.
 - [Proof of testnet, the short page](TESTNET_PROOF.md): the path the project description names; it gives the last result and points to the full page.
+- [The testnet minters, kept for reference](../testnet/minters/README.md): every minter that ran on a testnet (iNFT, THOT, dNFT, names, PAI, AgentPass), its contracts, page, config and deploy evidence, saved when the minters moved toward mainnet.
+- [The testnet deployment, audited](../testnet/minters/AUDIT.md): code at every address, the deployed bytes against this source, which tokens trade on a marketplace and which do not, and what to decide before mainnet.
 - [Tests and logs](../test/README.md): every suite and log from this week, and how to run them again.
 - [iNFT4 tests](../contracts/inft4/test/README.md): the contract suite's tests.
 - [The vendored THOT registry](../contracts/inft4/src/vendor/mindX/README.md): mindX's registry, unedited; deployed with the suite since v4.4.0.

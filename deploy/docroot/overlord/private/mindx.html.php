@@ -15,7 +15,9 @@
   <p class="muted">In ETH, paid once, by the label's length. These are placeholders: set your own before step 3. A name also makes its holder VIP, so the lowest price here is the price of VIP.</p>
   <div id="mn-prices" class="mn-prices"></div>
   <div class="jd-row" style="margin-top:.5rem"><input id="mn-payee" autocomplete="off" spellcheck="false" aria-label="The address every payment goes to"></div>
-  <p class="muted">Not for sale: <span id="mn-reserved"></span>. The holder can still give these out by hand.</p>
+  <p class="muted">Not for sale: <span id="mn-reserved"></span>. The holder can still give these out by hand, or sell one at an asking price or by accepting an offer, from the public tab.</p>
+  <label style="display:block;margin-top:.5rem">Exclusive fee, in ETH, on top of the price <input id="mn-fee" inputmode="decimal"></label>
+  <p class="muted">An exclusive name is one that no one, you included, can change or take back. The optional steps below make that true on chain: the registrar takes over the parent powers, then you give up yours and the right to upgrade the registry (permanent), then the fee is set. Without them no exclusive name can be sold. The last optional step gives up detaching mindx.eth's registry (permanent), which protects every name under it.</p>
 </section>
 <section class="card wide"><h2>3. The steps <span id="mn-state" class="tag">reading</span></h2>
   <ol id="mn-steps" class="steps"></ol>

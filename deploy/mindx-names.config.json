@@ -13,5 +13,7 @@
   "$term": "100 years, as on the bankon.eth test registrar. A name lives only while mindx.eth is registered: today until 2032-12-14.",
   "pricesEth": ["0.04", "0.02", "0.008", "0.004", "0.002", "0.0016", "0.0012", "0.0008", "0.0004"],
   "$prices": "Placeholders, the same nine as bankon.eth's registry: 1 to 3 characters, 4, 5, 6, 7, 8, 9, 10, 11 or more. The holder sets the real ones on the gated page; a name also opens the VIP door, so the price is the price of VIP.",
+ "exclusiveFeeEth": "0.01",
+ "$exclusiveFee": "Placeholder. What a buyer pays on top of the price for an exclusive name: one that no one, the holder included, can override. On sale only after the optional steps \"powers\" and \"guard\" are on chain. The holder sets the real fee on the gated page.",
   "reserved": ["admin", "root", "overlord", "overseer", "bankon", "mindx", "mastermind", "deltaverse", "agenticplace", "parsec", "rage", "pythai", "treasury", "dao", "daio", "boardroom", "dojo", "ceo", "coordinator", "guardian", "authoragent", "automindx", "savante", "jaimla", "luvai", "codephreak", "livesub", "vip", "www", "mail", "api", "app", "registry", "resolver", "vault", "wallet", "ens", "eth", "support", "help", "security", "official"]
 }

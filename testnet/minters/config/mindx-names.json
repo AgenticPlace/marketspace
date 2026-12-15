@@ -1,0 +1,23 @@
+{
+ "$what": "Where yourname.mindx.eth is minted, and what each step of the agent workflow reads. Written by deploy/publish_mindx.py. The addresses are fixed beforehand; the page reads the chain and opens when the contracts are there and open.",
+ "parent": "mindx.eth",
+ "chainId": 1,
+ "network": "Ethereum",
+ "rpc": "https://ethereum-rpc.publicnode.com",
+ "explorer": "https://etherscan.io",
+ "ensApp": "https://app.ens.domains/",
+ "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+ "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+ "registry": "0xD5821d21e2cF4d1B1819aCED75114d195eFb8335",
+ "registrar": "0x9D4791db5FD2Ff0Fc0b9E7a74eF08D44B9C9FC07",
+ "agent": {
+  "chainId": 296,
+  "network": "Hedera testnet",
+  "rpc": "https://testnet.hashio.io/api",
+  "explorer": "https://hashscan.io/testnet",
+  "inft": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953",
+  "evolution": "0xe740A0f4869032096d2A7F11a6F5C7495b74bA27",
+  "dnft": "0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9",
+  "thot": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6"
+ }
+}

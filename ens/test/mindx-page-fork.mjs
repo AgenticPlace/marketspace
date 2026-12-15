@@ -1,12 +1,18 @@
 // mindx-page-fork.mjs: www/mindx.html run in jsdom against an anvil fork of Ethereum, before and after the holder's
-// steps, with a stand-in wallet that forwards to the fork. The agent side is read live from Hedera testnet, through a
-// small proxy that adds one THOT whose parent is the live one. Nothing is sent to a real network.
+// steps, with a stand-in wallet that forwards to the fork. The agent side is configured for Ethereum (iNFT4 v4.4.0, not
+// deployed yet), so the page must say so; its workflow is then read live from the Hedera testnet suite (testnet/minters),
+// through a small proxy that adds one THOT whose parent is the live one and one ERC-8004 entry. Nothing is sent to a real network.
 //   node ens/test/mindx-page-fork.mjs <jsdom folder>     needs anvil; FORK_PORT default 8578
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import { readFileSync, mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os';
 import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), WWW = path.join(ROOT, 'www');
 const { JSDOM } = createRequire(import.meta.url)(path.resolve(process.argv[2])); const PORT = process.env.FORK_PORT || 8578, FORK = 'http://127.0.0.1:' + PORT;
 const M = JSON.parse(readFileSync(path.join(ROOT, 'deploy/mindx-names.json'))), C = JSON.parse(readFileSync(path.join(WWW, 'mindx-names.json')));
+// the Hedera testnet suite stands in for the Ethereum one in the workflow section (addresses: testnet/minters/README.md)
+const HEDERA = { chainId: 296, network: 'Hedera testnet', rpc: 'https://testnet.hashio.io/api', explorer: 'https://hashscan.io/testnet', suite: 'iNFT4 testnet',
+  inft: '0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953', evolution: '0xe740A0f4869032096d2A7F11a6F5C7495b74bA27', dnft: '0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9', thot: '0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6',
+  identity: '0x8004A818BFB912233c491871b3d84c89A494BD9e', identity7930: '0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e' };
+let CFG = C;
 const V = await import(path.join(WWW, 'vendor/viem-2.58.8.js'));
 const BANKON = '0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169', BUYER = '0x00000000000000000000000000000000000B0b01';
 const THOT1 = BigInt('0xdcd3bafb80b38cb00f562479ab50da3d8ae2b8c4e272471727f534881efbdebc');
@@ -14,12 +20,14 @@ let pass = 0, fail = 0; const ok = (c, w) => { c ? pass++ : fail++; console.log(
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rpc = async (method, params = [], url = FORK) => { const j = await (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json(); if (j.error) throw Object.assign(new Error(j.error.message), { code: j.error.code, data: j.error.data }); return j.result; };
 const anvil = spawn('anvil', ['--fork-url', process.env.MAINNET_RPC || C.rpc, '--port', String(PORT), '--silent'], { stdio: 'ignore' });
-const tabi = V.parseAbi(['function memories(uint256) view returns (bytes32,bytes32,address,bytes32,uint40,address,address)']);
+const tabi = V.parseAbi(['function memories(uint256) view returns (bytes32,bytes32,address,bytes32,uint40,address,address)']), iabi = V.parseAbi(['function ownerOf(uint256) view returns (address)', 'function tokenURI(uint256) view returns (string)']);
 let root1 = null;
 const proxy = http.createServer((q, r) => { let b = ''; q.on('data', (d) => (b += d)); q.on('end', async () => {
   const j = JSON.parse(b), call = j.params && j.params[0] && j.params[0].data; let out;
   if (j.method === 'eth_call' && call === V.encodeFunctionData({ abi: tabi, functionName: 'memories', args: [777n] })) out = { jsonrpc: '2.0', id: j.id, result: V.encodeAbiParameters(['bytes32', 'bytes32', 'address', 'bytes32', 'uint40', 'address', 'address'].map((type) => ({ type })), ['0x' + '77'.repeat(32), '0x' + '11'.repeat(32), BANKON, root1, 1797000000, BANKON, BANKON]) };
-  else out = await (await fetch(C.agent.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: b })).json();
+  else if (j.method === 'eth_call' && V.getAddress(j.params[0].to || BANKON) === V.getAddress(HEDERA.identity) && call === V.encodeFunctionData({ abi: iabi, functionName: 'ownerOf', args: [7n] })) out = { jsonrpc: '2.0', id: j.id, result: V.encodeAbiParameters([{ type: 'address' }], [BANKON]) };
+  else if (j.method === 'eth_call' && V.getAddress(j.params[0].to || BANKON) === V.getAddress(HEDERA.identity) && call === V.encodeFunctionData({ abi: iabi, functionName: 'tokenURI', args: [7n] })) out = { jsonrpc: '2.0', id: j.id, result: V.encodeAbiParameters([{ type: 'string' }], ['data:application/json,' + encodeURIComponent(JSON.stringify({ name: 'agent777', services: [{ name: 'ENS', endpoint: 'agent777.mindx.eth' }] }))]) };
+  else out = await (await fetch(HEDERA.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: b })).json();
   r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(out)); }); }); await new Promise((r) => proxy.listen(0, '127.0.0.1', r)); const AGENT = 'http://127.0.0.1:' + proxy.address().port;
 const W = { account: BUYER, chain: 1, asks: [], sent: 0, decline: false, refuseSwitch: false, flip: null };
 const wallet = { on() {}, async request({ method, params = [] }) { W.asks.push(method);
@@ -33,14 +41,16 @@ const REQ = await new Promise((res, rej) => { const c = spawn('npx', ['tsx', 'te
   c.stdout.once('data', (d) => res({ c, base: 'http://127.0.0.1:' + String(d).trim() })); c.once('error', rej); setTimeout(() => rej(new Error('no request server')), 30000); });
 process.on('exit', () => { try { process.kill(-REQ.c.pid); } catch (e) { /* gone */ } try { anvil.kill(); } catch (e) { /* gone */ } });   // also when a page throws
 const signed = (a, recognized = []) => ({ address: a, evm: a, token: a, rung: {}, recognized });
-let n = 0;
+let n = 0; const TIMERS = [], every = globalThis.setInterval;
+globalThis.setInterval = (...a) => { const t = every(...a); TIMERS.push(t); return t; };   // an old page's refresh must not draw into the next page
 async function page(query = '', session = null) {
+  for (const t of TIMERS.splice(0)) clearInterval(t);
   const html = readFileSync(path.join(WWW, 'mindx.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
   const d = new JSDOM(html, { url: 'https://agenticplace.pythai.net/marketspace/mindx.html' + query, pretendToBeVisual: true }), w = d.window;
   w.localStorage.setItem('mindxNames', JSON.stringify({ rpc: FORK, agentRpc: AGENT })); w.ethereum = wallet;
   if (session) w.APLogin = { state: () => session, provider: () => wallet, base: REQ.base, open() { w.opened = true; }, close() {} };
   const net = globalThis.fetch.real || globalThis.fetch;
-  globalThis.fetch = Object.assign((u, o) => String(u).startsWith('mindx-names.json') ? Promise.resolve(new Response(JSON.stringify(C))) : net(u, o), { real: net });
+  globalThis.fetch = Object.assign((u, o) => String(u).startsWith('mindx-names.json') ? Promise.resolve(new Response(JSON.stringify(CFG))) : net(u, o), { real: net });
   Object.assign(globalThis, { window: w, document: w.document, localStorage: w.localStorage, location: w.location, CustomEvent: w.CustomEvent, Node: w.Node });
   await import(path.join(WWW, 'mindx-names.js') + '?t=' + ++n);
   const $ = (id) => w.document.getElementById(id);
@@ -107,6 +117,25 @@ try {
   ok(await p.until(() => /marked issued/.test(p.$('mx-req-msg').textContent), 60000), p.$('mx-req-msg').textContent); ok(W.sent === n3 + 2, 'two transactions from mindx.eth');
   ok(await p.until(() => /client-req.mindx.eth0x10f7…D169issued 0x/.test(req())), 'the request shows issued, with its transaction: ' + req());
   ok(V.getAddress(await V.createPublicClient({ transport: V.http(FORK) }).readContract({ address: M.registry, abi: V.parseAbi(['function findOwner(string) view returns (address)']), functionName: 'findOwner', args: ['client-req'] })) === BANKON, 'the registry shows bankon.eth as the owner');
+  console.log('\n## asking prices, offers and exclusive names');
+  const R = V.createPublicClient({ transport: V.http(FORK) }), AN2 = V.parseAbi(['function terms(string) view returns (uint256,address,bool,uint256,bool)', 'function guarded() view returns (bool)']), owner = (l) => R.readContract({ address: M.registry, abi: V.parseAbi(['function findOwner(string) view returns (address)']), functionName: 'findOwner', args: [l] });
+  ok(await R.readContract({ address: M.registrar, abi: AN2, functionName: 'guarded' }), 'the holder ran the optional steps: the registry is guarded');
+  W.account = BUYER; p = await page('', signed(BUYER)); ok(/Exclusive names are on sale/.test(p.$('mx-guard-line').textContent) && /given up detaching/.test(p.$('mx-guard-line').textContent), 'the tab says what exclusive covers today: ' + p.$('mx-guard-line').textContent);
+  await p.type('mx-label', 'solo77'); await p.until(() => !p.$('mx-go').disabled); ok(!p.$('mx-excl-row').hidden, 'a free name offers the exclusive option');
+  p.$('mx-excl').checked = true; p.$('mx-excl').dispatchEvent(new p.w.Event('change')); ok(/exclusive/.test(p.$('mx-price').textContent), 'the price shown includes the fee: ' + p.$('mx-price').textContent);
+  p.$('mx-go').click(); ok(await p.until(() => /is yours/.test(p.$('mx-msg').textContent), 60000), p.$('mx-msg').textContent); ok((await R.readContract({ address: M.registrar, abi: AN2, functionName: 'terms', args: ['solo77'] }))[2], 'solo77 is exclusive on chain');
+  p.$('mx-excl').checked = false; await p.type('mx-label', 'deal77'); await p.until(() => !p.$('mx-offer-row').hidden); await p.type('mx-offer-amt', 'x'); p.$('mx-offer').click(); ok(await p.until(() => /above 0/.test(p.$('mx-offer-line').textContent)), 'a bad amount is refused before the wallet');
+  const s0 = W.sent; await p.type('mx-offer-amt', '0.004'); p.$('mx-offer').click(); ok(await p.until(() => /Your offer: 0.004 ETH/.test(p.$('mx-offer-line').textContent), 60000) && W.sent === s0 + 1, 'the offer stands: ' + p.$('mx-offer-line').textContent);
+  ok(!p.$('mx-withdraw').hidden, 'and can be taken back'); p.$('mx-withdraw').click(); ok(await p.until(() => /back in your wallet/.test(p.$('mx-offer-line').textContent), 60000), 'taken back');
+  await p.until(() => p.$('mx-withdraw').hidden); await p.type('mx-offer-amt', '0.005'); p.$('mx-excl').checked = true; p.$('mx-offer').click(); ok(await p.until(() => /Your offer: 0.005 ETH, exclusive/.test(p.$('mx-offer-line').textContent), 60000), 'offered again, as exclusive');
+  W.account = M.holder; p = await page('', signed(M.holder, [{ id: 'mindx-owner' }])); const acc = () => [...p.$('mx-offers').querySelectorAll('button')].find((b) => /^Accept/.test(b.textContent));
+  ok(await p.until(() => acc() && !acc().disabled), 'the holder sees the offer: ' + p.$('mx-offers').textContent); acc().click();
+  ok(await p.until(() => /went to/.test(p.$('mx-offers-msg').textContent), 60000), p.$('mx-offers-msg').textContent); ok((await owner('deal77')) === BUYER && (await R.readContract({ address: M.registrar, abi: AN2, functionName: 'terms', args: ['deal77'] }))[2], 'deal77 is the buyer\'s, and exclusive');
+  ok(await p.until(() => /No offer is waiting/.test(p.$('mx-offers-msg').textContent)), 'and the list is empty again');
+  console.log('\n## the agent on Ethereum: not there yet, and no fallback');
+  W.account = BANKON; p = await page('?name=client-req', signed(BANKON)); ok(await p.until(() => /not on Ethereum yet/.test(p.$('mx-t1').textContent) && /bankon.eth deploys them/.test(p.$('mx-m1').textContent)), 'the steps say the suite is not on Ethereum yet: ' + p.$('mx-m1').textContent);
+  await p.type('mx-inft', '4'); ok(p.$('mx-t1').textContent !== 'done' && /not on Ethereum yet/.test(p.$('mx-t1').textContent), 'a testnet id is not read from anywhere else');
+  CFG = { ...C, agent: HEDERA };
   console.log('\n## the agent, read from Hedera testnet');
   W.account = BANKON; const st = { address: BANKON, evm: BANKON, token: 't', rung: {}, recognized: [{ id: 'bankon-owner', rung: 'overlord' }] };
   p = await page('', st); await p.type('mx-label', 'agent777'); await p.until(() => !p.$('mx-go').disabled); p.$('mx-go').click(); await p.until(() => /is yours/.test(p.$('mx-msg').textContent));
@@ -116,6 +145,8 @@ try {
   await p.type('mx-thot2', String(THOT1)); ok(await p.until(() => p.$('mx-t4').textContent === 'not linked'), 'a THOT with another parent is not accepted as the second');
   ok(/^3 |^2 /.test(p.$('mx-save-msg').textContent), 'only what the chain confirmed is offered: ' + p.$('mx-save-msg').textContent);
   await p.type('mx-thot2', '777'); ok(await p.until(() => p.$('mx-t4').textContent === 'done'), 'a THOT whose parent is the first one closes the chain'); ok(await p.until(() => /^3 records/.test(p.$('mx-save-msg').textContent)), 'three records to write');
+  await p.type('mx-reg', '7'); ok(await p.until(() => p.$('mx-t5').textContent === 'done' && /link holds both ways/.test(p.$('mx-m5').textContent)), 'ERC-8004 agent #7 is the holder\'s and names the name back: ' + p.$('mx-m5').textContent);
+  ok(await p.until(() => /^4 records/.test(p.$('mx-save-msg').textContent)), 'four records to write, the ENSIP-25 one included');
   const was = W.sent; p.$('mx-save').click(); ok(await p.until(() => /^Saved/.test(p.$('mx-save-msg').textContent)), p.$('mx-save-msg').textContent); ok(W.sent === was + 1, 'in one transaction');
   console.log('\n## someone else opens the same name');
   W.account = BUYER; p = await page('?name=agent777', { address: BUYER, evm: BUYER, token: 't', rung: {}, recognized: [] });

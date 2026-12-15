@@ -17,7 +17,11 @@ ROOT = Path(__file__).resolve().parent.parent
 RPC = os.environ.get("MAINNET_RPC", "https://ethereum-rpc.publicnode.com")
 P = json.loads((ROOT / "deploy/mindx-names.config.json").read_text())
 E = json.loads((ROOT / "ens/config/mainnet.json").read_text())
-ART = json.loads((ROOT / "ens/contracts/out/agent_names.sol/AgentNames.json").read_text())
+ART = json.loads((ROOT / "ens/contracts/out/agent_names_v2.sol/AgentNamesV2.json").read_text())
+# Roles (docs.ens.domains/ensv2/permissioned-registry). The same constants as AgentNamesV2.PARENT_POWERS and NOBODY.
+PARENT_POWERS = (1 << 12) | (1 << 20) | (1 << 24)
+NOBODY = (PARENT_POWERS << 128) | ((1 << 28) << 128) | (1 << 124) | ((1 << 124) << 128)
+SUBREGISTRY = (1 << 20) | ((1 << 20) << 128)
 ALL = "0x" + "1" * 64
 ZERO = "0x" + "0" * 40
 
@@ -61,12 +65,20 @@ def build() -> dict:
         ("parent", "tell the registry its name is mindx.eth", registry, d("setParent(address,string)", P["ethRegistry"], label)),
         ("attach", "attach the registry to mindx.eth", P["ethRegistry"], d("setSubregistry(uint256,address)", str(int(cast("keccak", label), 16)), registry)),
         ("open", "open minting", registrar, d("setOpen(bool)", "true")),
+        # Optional, for exclusive names (ens/MINDX_NAMES.md, "Exclusive names"). Each is one-way where it says so.
+        ("powers", "optional: give the registrar the parent powers (change or remove a normal name)", registry,
+         d("grantRootRoles(uint256,address)", str(PARENT_POWERS), registrar)),
+        ("guard", "optional, permanent: give up the parent powers and the right to upgrade the registry, so exclusive names cannot be overridden", registry,
+         d("revokeRootRoles(uint256,address)", str(PARENT_POWERS | NOBODY), holder)),
+        ("exclusive", "optional: set the extra fee for an exclusive name", registrar, d("setExclusiveFee(uint256)", cast("to-wei", P["exclusiveFeeEth"]))),
+        ("lock", "optional, permanent: give up detaching mindx.eth's registry, so no name under it can be cut off", P["ethRegistry"],
+         d("revokeRoles(uint256,uint256,address)", str(int(cast("keccak", label), 16)), str(SUBREGISTRY), holder)),
     ]
     return {"$what": "Written by deploy/publish_mindx.py from deploy/mindx-names.config.json. Do not edit by hand.",
             "parent": parent, "label": label, "node": node, "chainId": 1, "holder": holder, "payee": P["payee"], "ethRegistry": P["ethRegistry"],
             "create3d": P["create3d"], "create3dCodeHash": P["create3dCodeHash"], "registry": registry, "registrar": registrar,
-            "termSeconds": P["termSeconds"], "pricesEth": P["pricesEth"], "reserved": P["reserved"], "contract": "AgentNames (ens/contracts/src/agent_names.sol)",
-            "steps": [{"id": i, "what": w, "to": t, "data": x} for i, w, t, x in steps]}
+            "termSeconds": P["termSeconds"], "pricesEth": P["pricesEth"], "reserved": P["reserved"], "contract": "AgentNamesV2 (ens/contracts/src/agent_names_v2.sol)", "exclusiveFeeEth": P["exclusiveFeeEth"], "optionalFrom": "powers",
+            "steps": [{"id": i, "what": w, "to": t, "data": x, **({"optional": True} if w.startswith("optional") else {})} for i, w, t, x in steps]}
 
 
 def main() -> int:
@@ -81,9 +93,14 @@ def main() -> int:
         pub = {"$what": "Where yourname.mindx.eth is minted, and what each step of the agent workflow reads. Written by deploy/publish_mindx.py. The addresses are fixed beforehand; the page reads the chain and opens when the contracts are there and open.",
                "parent": j["parent"], "chainId": 1, "network": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "explorer": "https://etherscan.io",
                "ensApp": "https://app.ens.domains/", "universalResolver": E["universalResolver"], "ethRegistry": j["ethRegistry"], "registry": j["registry"], "registrar": j["registrar"],
-               "agent": {"chainId": 296, "network": "Hedera testnet", "rpc": "https://testnet.hashio.io/api", "explorer": "https://hashscan.io/testnet",
-                         "inft": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953", "evolution": "0xe740A0f4869032096d2A7F11a6F5C7495b74bA27", "dnft": "0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9",
-                         "thot": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6"}}
+               # iNFT4 v4.4.0 on Ethereum: the vanity addresses of deploy/OVERLORD_HANDOFF.md section 3, signed by bankon.eth. Until they have
+               # code the tab says "not on Ethereum yet"; it never falls back to the Hedera testnet copies (testnet/minters/README.md).
+               "agent": {"chainId": 1, "network": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "explorer": "https://etherscan.io", "suite": "iNFT4 v4.4.0",
+                         "inft": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88", "evolution": "0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6", "dnft": "0xd7857C2F393FE0cD100879e115C52F9997b30EAC",
+                         "thot": "0x88877Da0d977536504375DC79c9b36b3465ab888",
+                         # ERC-8004 IdentityRegistry on Ethereum (name() "AgentIdentity"), and the same address as an ERC-7930 interoperable
+                         # address for ENSIP-25: version 0001, EVM 0000, chain reference length 01, chain 01, address length 14, address
+                         "identity": "0x8004A818BFB912233c491871b3d84c89A494BD9e", "identity7930": "0x000100000101148004a818bfb912233c491871b3d84c89a494bd9e"}}
         www.write_text(json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
     print(f"registry  {j['registry']}\nregistrar {j['registrar']}\nsteps     {len(j['steps'])}")
     return 0

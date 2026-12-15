@@ -10,7 +10,7 @@ identity, mindx.eth. The OVERLORD names (`yourname_overlord.ar.io` and the banko
   to that wallet through the Universal Resolver.
 - Its registry and registrar are not on chain yet: `getSubregistry("mindx")` on the ETHRegistry is zero, and there is no
   code at either planned address below.
-- Until the holder signs the nine setup steps, nothing can be minted or issued. Names can already be **asked for**, and
+- Until the holder signs the nine required setup steps, nothing can be minted or issued. Names can already be **asked for**, and
   the holder can already **confirm** or decline those requests.
 - Live: the tab, the request list, and the sign-in server that keeps the requests (agents.agenticplace.pythai.net).
 - Rehearsed on a fork of mainnet. Not audited.
@@ -45,7 +45,7 @@ Rules on the server ([`agent/src/mindx-requests.ts`](../agent/src/mindx-requests
 | `POST /mindx/decide` | the holder of mindx.eth | `{label, decision: "confirm" \| "decline"}` |
 | `POST /mindx/issued` | the holder of mindx.eth | `{label, tx}`; checked against the registry |
 
-**Minting** calls `AgentNames.mint(label, owner)` with the price. In one transaction it makes the name's resolver
+**Minting** calls `AgentNamesV2.mint(label, owner)` (or `mint(label, owner, exclusive)`) with the price. In one transaction it makes the name's resolver
 through ENS's VerifiableFactory, registers the name in mindx.eth's registry, and pays the payee.
 
 **Issuing** does the same two things as two transactions from the holder: `deployProxy` on the VerifiableFactory for
@@ -73,7 +73,40 @@ From docs.ens.domains, read in the local mirror `~/ethglobal-refs/docs/docs.ens.
   stored token id.
 - **Read through the Universal Resolver proxy** `0xeEeE…EeEe`, never a pinned implementation.
 
-## The nine setup steps
+## Buying a name: asking price, offer, exclusive
+
+The registrar is `AgentNamesV2` ([`ens/contracts/src/agent_names_v2.sol`](contracts/src/agent_names_v2.sol)). The
+Sepolia-verified `agent_names.sol` stays as it was. Besides the price by length, the holder can sell one name to one
+buyer, at a fixed price or by accepting an offer, and the name a buyer receives carries the right to mint under it.
+
+- **Asking price.** `setAsk(label, price, buyer)`: a price for one label, for anyone (`buyer` zero) or for one named
+  buyer. It overrides the length price and the reserved list, so a reserved or premium label can be sold. Price 0
+  removes it.
+- **Offers.** Anyone sends `offer(label, owner, exclusive)` with ETH; it is held by the registrar, per label and buyer,
+  and can be topped up. `withdrawOffer(label)` returns it at any time before it is accepted. The holder accepts with
+  `acceptOffer(label, buyer, amount)`, which must name the exact amount held, so an offer cannot be swapped under the
+  holder's click. Accepting works on reserved labels and while minting is closed. Other offers on that label stay
+  withdrawable.
+- **Exclusive names (optional, extra fee).** A buyer may pay `exclusiveFee` on top of the price, at mint, in an offer,
+  or later with `makeExclusive(label)`. An exclusive name cannot be changed or taken back by anyone, the holder of
+  mindx.eth included. The fee goes to the payee.
+
+**What protects a name, stated plainly.** ENSv2 roles at the root of a registry reach every name in it. While the holder
+of mindx.eth keeps those roles, it can change any name's resolver or subregistry, or remove the name. Exclusive names
+are therefore sold only after optional step 11 (below) is on chain: the registrar takes the parent powers, refuses
+them on exclusive names, and the holder gives up its own, together with the right to upgrade the registry. The
+registrar reports this as `guarded()`, and every exclusive purchase (mint, offer, accept, `makeExclusive`) is refused
+while it is false, so no buyer pays for a promise the chain does not keep yet. One lever remains after that: the
+holder of mindx.eth can detach the whole registry from mindx.eth. Optional step 13 gives it up. The tab reads both
+from the chain and says which are in force. Every name lasts while mindx.eth is registered (until 2032-12-14 unless
+renewed). Closing the registrar stops new mints only; it never touches names already issued.
+
+**Minting under your name.** A minted name carries `ROLE_SET_SUBREGISTRY` and its admin, so its owner can attach a
+registry of its own and mint `agent.yourname.mindx.eth`: create a UserRegistry through the factory, place an
+`AgentNamesV2` for it, grant it `ROLE_REGISTRAR`, `setParent`, then `setSubregistry` on the name. The rehearsal does
+exactly this under `alpha77.mindx.eth`, and the holder of mindx.eth cannot detach it.
+
+## The setup steps
 
 Signed by the holder of mindx.eth on the gated page `/overlord/?tool=mindx` (opened only by the OVERLORD's sign-in;
 the holder then switches the wallet to `0x92d7…4871`). Each step is dry-run from the holder's address first. The
@@ -91,6 +124,14 @@ addresses are fixed before anything exists (Create3d factory `0xa5A2581d56424880
 | 7 | tell the registry its name is mindx.eth | registry |
 | 8 | attach the registry to mindx.eth | ETHRegistry `0xf60aba43e1f7f3dab1186ff03b561401c9df85e2` |
 | 9 | open minting | AgentNames |
+| 10 | optional: give the registrar the parent powers (change or remove a normal name) | registry |
+| 11 | optional, permanent: the holder gives up the parent powers and the right to upgrade the registry | registry |
+| 12 | optional: set the exclusive fee (0.01 ETH placeholder) | AgentNames |
+| 13 | optional, permanent: the holder gives up detaching mindx.eth's registry | ETHRegistry |
+
+Gas, from the rehearsal on today's mainnet: the nine required steps 4.59 million (the registrar's placement alone
+2.79 million), the four optional ones 0.22 million together. At 0.083 gwei that is about 0.0004 ETH. The gated page
+marks steps 11 and 13 permanent and enables their button only after the holder ticks that it understands.
 
 Prices (placeholders until the holder sets them, by label length 1–3, 4, 5, 6, 7, 8, 9, 10, 11+): 0.04, 0.02, 0.008,
 0.004, 0.002, 0.0016, 0.0012, 0.0008, 0.0004 ETH. Payee: the holder.
@@ -120,7 +161,20 @@ transaction. A step is marked done only when the chain shows it, and the name an
 | `agenticplace.thot.genesis` | the first THOT |
 | `agenticplace.thot.latest` | a THOT whose parent root is the first one's root |
 
-The iNFT, THOT and dNFT contracts are on Hedera testnet today.
+A fifth step ties the name to its ERC-8004 entry: the IdentityRegistry on Ethereum
+`0x8004A818BFB912233c491871b3d84c89A494BD9e`. Saving writes the ENSIP-25 record
+
+`agent-registration[0x000100000101148004a818bfb912233c491871b3d84c89a494bd9e][<agentId>] = "1"`
+
+(the registry as an ERC-7930 address: version 1, EVM, chain 1). The step counts only if the entry is held by the
+name's holder; the tab also reads the entry's registration file and says whether it names the name back. So one name
+identifies the agent's iNFT, its THOTs and its ERC-8004 entry.
+
+The agent contracts the tab reads are the iNFT4 v4.4.0 suite on Ethereum, at the addresses fixed in
+[`deploy/OVERLORD_HANDOFF.md`](../deploy/OVERLORD_HANDOFF.md) section 3 (iNFT `0x7857…5d88`, THOT `0x8887…b888`, dNFT
+`0xd785…0EAC`, iNFTEvolution `0xe785…7D6`). They are not deployed yet (no code on 2026-12-15), so the steps say "not on
+Ethereum yet" and read nothing; they never fall back to the Hedera testnet copies, which are kept for reference in
+[`testnet/minters/`](../testnet/minters/README.md).
 
 ## Records of every transaction
 
@@ -135,8 +189,8 @@ kept in the browser, exportable as CSV or JSON; failed transactions are listed w
 |---|---|---|
 | [`agent/test/mindx-requests.test.ts`](../agent/test/mindx-requests.test.ts) | the request rules and routes | 8 passed |
 | [`agent/test/mindx-names.test.ts`](../agent/test/mindx-names.test.ts) | mindX, VIP and the one OVERLORD in recognition | passed |
-| [`ens/test/mindx-page-fork.mjs`](test/mindx-page-fork.mjs) | the tab in jsdom on a fork of mainnet: ask, refuse a false mindX, confirm, the nine steps, mint, issue, records | 73 passed |
-| [`ens/test/mindx-opener-fork.mjs`](test/mindx-opener-fork.mjs) | the gated setup page: the nine steps, holder only | 23 passed |
-| [`ens/test/rehearse-mindx-mainnet.sh`](test/rehearse-mindx-mainnet.sh) | the contracts on a fork of mainnet | 48 passed |
+| [`ens/test/mindx-page-fork.mjs`](test/mindx-page-fork.mjs) | the tab in jsdom on a fork of mainnet: ask, refuse a false mindX, confirm, all thirteen steps, mint, issue, exclusive mint, offer, withdraw, accept, no testnet fallback, ERC-8004 and ENSIP-25, records | 92 passed |
+| [`ens/test/mindx-opener-fork.mjs`](test/mindx-opener-fork.mjs) | the gated setup page: the thirteen steps, holder only, permanent steps behind a tick | 33 passed |
+| [`ens/test/rehearse-mindx-mainnet.sh`](test/rehearse-mindx-mainnet.sh) | the contracts on a fork of mainnet: setup, asks, offers, exclusive names, guard and lock, minting under a bought name | 118 passed |
 
 Nothing in these tests was sent to a real network.
