@@ -1,6 +1,6 @@
 {
  "$what": "Machine twin of the step tables in deploy/OVERLORD_HANDOFF.md: each prepared live deployment as one request waiting for bankon.eth, step by step. Operator-only: it is not copied into www/. deploy/docroot/overlord/build.py wraps it for the server gate, and the OVERLORD page (www/overlord/overlord.js) asks the gate for it after sign-in and reads each step's state from the chains. A step is done only when its check reads so, or when it carries a transaction.",
- "updated": "2026-12-09",
+ "updated": "2026-12-14",
  "rpc": {
   "1": [
    "Ethereum",
@@ -46,6 +46,21 @@
    "0G Aristotle",
    "https://evmrpc.0g.ai",
    "0G"
+  ],
+  "1439": [
+   "Injective testnet",
+   "https://k8s.testnet.json-rpc.injective.network",
+   "INJ"
+  ],
+  "1776": [
+   "Injective",
+   "https://sentry.evm-rpc.injective.network",
+   "INJ"
+  ],
+  "43114": [
+   "Avalanche C-Chain",
+   "https://api.avax.network/ext/bc/C/rpc",
+   "AVAX"
   ]
  },
  "requests": [
@@ -509,7 +524,8 @@
       "all": [
        "1"
       ]
-     }
+     },
+     "list": "token"
     },
     {
      "n": 2,
@@ -517,6 +533,226 @@
      "what": "Verify the source on Etherscan the same day (contracts/bankon-pythai/standard-input/BankonPythai.json; constructor argument: bankon.eth)",
      "undo": "Nothing to undo",
      "where": "the explorer"
+    }
+   ]
+  },
+  {
+   "id": "mastermind",
+   "title": "MASTERMIND (MIND): the token, on Ethereum",
+   "asks": "bankon.eth",
+   "target": "0xDE35C92c9382d161B1212bd17537f48c4e2A75C0",
+   "ready": "Armed 2026-12-14. Not deployed on any live chain. Rehearsed on a copy of Ethereum mainnet as bankon.eth and signed from the deployer page with a stand-in wallet (one transaction, 2,336,972 gas). 24 tests. Not audited from outside. The salt label deltaverse.mastermind.v1 and the chain are provisional until the OVERLORD confirms them. Ethereum only: the same address elsewhere would be a second supply.",
+   "record": "deploy/OVERLORD_HANDOFF.md, section 5",
+   "steps": [
+    {
+     "n": 1,
+     "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+     "what": "Ethereum: Verify the list, then deploy the token (deployer, list \"MASTERMIND token (MIND)\", step 2). The whole supply, 221,200,200, is minted to bankon.eth, which controls the contract",
+     "undo": "No. The salt is spent and the supply is fixed",
+     "where": "deployer",
+     "tool": "inft",
+     "chain": "1",
+     "check": {
+      "kind": "code",
+      "all": [
+       "1"
+      ]
+     },
+     "list": "mind"
+    },
+    {
+     "n": 2,
+     "signer": "operator",
+     "what": "Verify the source on Etherscan the same day (contracts/mastermind-token/standard-input/MasterMind.json; constructor arguments: bankon.eth, then the zero address)",
+     "undo": "Nothing to undo",
+     "where": "the explorer"
+    }
+   ]
+  },
+  {
+   "id": "scientific",
+   "title": "SCIEN·TIFIC: five more chains, on Injective, 0G Aristotle, Hedera, Polygon and Avalanche",
+   "asks": "bankon.eth",
+   "target": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+   "ready": "Armed 2026-12-14. The same call that is live on Ethereum, Optimism, Base and Arbitrum One, byte for byte, so the address is the same. One signature per chain; each chain stands alone and can be signed in any order. Rehearsed on copies of all six networks and signed from the deployer page with a stand-in wallet. Every live network also answered a dry run with this address. Not audited from outside. Each chain mints its own full supply, 2^256-1, as the first four did.",
+   "record": "deploy/OVERLORD_HANDOFF.md, section 6",
+   "steps": [
+    {
+     "n": 1,
+     "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+     "what": "Injective testnet, the rehearsal with test coins: Verify the list, then deploy SCIEN·TIFIC (deployer, list \"SCIEN·TIFIC, further chains\"). about 0.0002 test INJ; bankon.eth holds 1",
+     "undo": "No. The address is spent on that chain and the supply is fixed",
+     "where": "deployer",
+     "tool": "inft",
+     "chain": "1439",
+     "check": {
+      "kind": "code",
+      "all": [
+       "1439"
+      ]
+     },
+     "list": "scien"
+    },
+    {
+     "n": 2,
+     "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+     "what": "0G Aristotle: Verify the list, then deploy SCIEN·TIFIC (deployer, list \"SCIEN·TIFIC, further chains\"). about 0.003 0G",
+     "undo": "No. The address is spent on that chain and the supply is fixed",
+     "where": "deployer",
+     "tool": "inft",
+     "chain": "16661",
+     "check": {
+      "kind": "code",
+      "all": [
+       "16661"
+      ]
+     },
+     "list": "scien"
+    },
+    {
+     "n": 3,
+     "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+     "what": "Hedera: Verify the list, then deploy SCIEN·TIFIC (deployer, list \"SCIEN·TIFIC, further chains\"). about 1.4 HBAR",
+     "undo": "No. The address is spent on that chain and the supply is fixed",
+     "where": "deployer",
+     "tool": "inft",
+     "chain": "295",
+     "check": {
+      "kind": "code",
+      "all": [
+       "295"
+      ]
+     },
+     "list": "scien"
+    },
+    {
+     "n": 4,
+     "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+     "what": "Polygon: Verify the list, then deploy SCIEN·TIFIC (deployer, list \"SCIEN·TIFIC, further chains\"). about 0.21 POL",
+     "undo": "No. The address is spent on that chain and the supply is fixed",
+     "where": "deployer",
+     "tool": "inft",
+     "chain": "137",
+     "check": {
+      "kind": "code",
+      "all": [
+       "137"
+      ]
+     },
+     "list": "scien"
+    },
+    {
+     "n": 5,
+     "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+     "what": "Avalanche C-Chain: Verify the list, then deploy SCIEN·TIFIC (deployer, list \"SCIEN·TIFIC, further chains\"). about 0.006 AVAX",
+     "undo": "No. The address is spent on that chain and the supply is fixed",
+     "where": "deployer",
+     "tool": "inft",
+     "chain": "43114",
+     "check": {
+      "kind": "code",
+      "all": [
+       "43114"
+      ]
+     },
+     "list": "scien"
+    },
+    {
+     "n": 6,
+     "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+     "what": "Injective: Verify the list, then deploy SCIEN·TIFIC (deployer, list \"SCIEN·TIFIC, further chains\"). about 0.0002 INJ. bankon.eth holds none: send it a little INJ first",
+     "undo": "No. The address is spent on that chain and the supply is fixed",
+     "where": "deployer",
+     "tool": "inft",
+     "chain": "1776",
+     "check": {
+      "kind": "code",
+      "all": [
+       "1776"
+      ]
+     },
+     "list": "scien"
+    },
+    {
+     "n": 7,
+     "signer": "operator",
+     "what": "Verify the source on each explorer the same day (contracts/scientific/standard-input/Scientific.json; constructor argument: bankon.eth), then add each chain to agent/recognition.json, agent/access.json and agent/destinations.json so its holders are recognised",
+     "undo": "Nothing to undo",
+     "where": "the explorers, then the sign-in server"
+    }
+   ]
+  },
+  {
+   "id": "x402infra",
+   "title": "x402 plumbing on 0G Aristotle and Injective: DelegationManager (owner mindx.eth), bankon.eth's account code on 0G, the x402 Permit2 proxy on Injective",
+   "asks": "mindx.eth",
+   "target": "0xFE379DBD5C406bF694Bb8C2a5adb9C6819412Adb",
+   "ready": "Armed 2026-12-14. Upstream's audited creation code, only the owner changed to mindx.eth. Rehearsed 16/16 on copies of both networks. Fund mindx.eth first: about 0.021 0G and 0.0005 INJ.",
+   "record": "contracts/x402-infra/README.md",
+   "steps": [
+    {
+     "n": 1,
+     "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+     "signerNote": "mindx.eth",
+     "what": "0G Aristotle: DelegationManager, owner mindx.eth. Send to the CREATE2 proxy with the data in contracts/x402-infra/calls/calls.json",
+     "undo": "No. The address is spent on that chain; mindx.eth can pause the DelegationManager",
+     "where": "a wallet holding mindx.eth",
+     "chain": "16661",
+     "check": {
+      "kind": "code",
+      "target": "0xFE379DBD5C406bF694Bb8C2a5adb9C6819412Adb",
+      "all": [
+       "16661"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+     "signerNote": "mindx.eth",
+     "what": "0G Aristotle: EIP7702StatelessDeleGator on that DelegationManager (for bankon.eth on 0G). Send to the CREATE2 proxy with the data in contracts/x402-infra/calls/calls.json",
+     "undo": "No. The address is spent on that chain; mindx.eth can pause the DelegationManager",
+     "where": "a wallet holding mindx.eth",
+     "chain": "16661",
+     "check": {
+      "kind": "code",
+      "target": "0x0886C312829497f362272aB9d63cE7Fc9849B7Dc",
+      "all": [
+       "16661"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+     "signerNote": "mindx.eth",
+     "what": "Injective: x402ExactPermit2Proxy at its usual address (no owner). Send to the CREATE2 proxy with the data in contracts/x402-infra/calls/calls.json",
+     "undo": "No. The address is spent on that chain",
+     "where": "a wallet holding mindx.eth",
+     "chain": "1776",
+     "check": {
+      "kind": "code",
+      "target": "0x402085c248EeA27D92E8b30b2C58ed07f9E20001",
+      "all": [
+       "1776"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+     "signerNote": "mindx.eth",
+     "what": "Injective: DelegationManager, owner mindx.eth (smart accounts only: Injective ignored 7702 in a test). Send to the CREATE2 proxy with the data in contracts/x402-infra/calls/calls.json",
+     "undo": "No. The address is spent on that chain; mindx.eth can pause the DelegationManager",
+     "where": "a wallet holding mindx.eth",
+     "chain": "1776",
+     "check": {
+      "kind": "code",
+      "target": "0xFE379DBD5C406bF694Bb8C2a5adb9C6819412Adb",
+      "all": [
+       "1776"
+      ]
+     }
     }
    ]
   }

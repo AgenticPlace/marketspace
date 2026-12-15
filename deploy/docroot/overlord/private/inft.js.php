@@ -1,6 +1,6 @@
 <?php http_response_code(404); __halt_compiler(); ?>
 /* overlord/inft.js: the OVERLORD places the iNFT4 suite (iNFT, THOT, Agency, token accounts, companions, THOT
- * commitment registry) and the BANKON PYTHAI token on a live chain, from the wallet, one transaction at a time.
+ * commitment registry) and the BANKON PYTHAI and MASTERMIND (MIND) tokens, or SCIEN·TIFIC, on a live chain, from the wallet, one transaction at a time.
  * The transactions are not built here. They are read from inft.json (written by deploy/publish_inft.py from the
  * rehearsal on copies of the live chains), so what is signed is what was rehearsed.
  * Four acts, in order: LOAD (read the chain and mark what is done), VERIFY (the list is checked against itself and
@@ -35,8 +35,11 @@ function landsAt(salt) {
   const proxy = slice(keccak256(concat(['0xff', S.M.factory, ns, PROXY_HASH])), 12);
   return getAddress(slice(keccak256(concat(['0xd694', proxy, '0x01'])), 12));
 }
-/** the salt and creation bytes inside a Create3d deploy(bytes32,bytes) call */
-function unpack(data) {
+/** a CREATE2 proxy's address for a salt and creation bytes, computed here: one different byte is another address */
+const landsAt2 = (salt, init) => getAddress(slice(keccak256(concat(['0xff', S.M.create2, salt, keccak256(init)])), 12));
+/** the salt and creation bytes inside a deployment: Create3d's deploy(bytes32,bytes), or the CREATE2 proxy's salt and bytes */
+function unpack(data, via) {
+  if (via === 'create2') return { salt: slice(data, 0, 32), init: slice(data, 32) };
   const salt = slice(data, 4, 36), len = Number(BigInt(slice(data, 68, 100)));
   return { salt, init: slice(data, 100, 100 + len) };
 }
@@ -57,17 +60,17 @@ async function check(c) {
 async function verify() {
   const c = S.chain, faults = [], tb = $('nd-proof'); tb.textContent = '';
   for (const s of c.steps.filter((x) => x.source)) {
-    const u = unpack(s.data), src = s.source, tr = el('tr'), bad = [];
+    const src = s.source, two = src.via === 'create2', u = unpack(s.data, src.via), tr = el('tr'), bad = [];
     if (keccak256(u.init) !== src.initHash) bad.push('the bytes do not hash to the recorded value');
     if (keccak256(slice(u.init, 0, src.bytes)) !== src.creationHash) bad.push('the creation code is not the recorded build');
     const tail = size(u.init) > src.bytes ? slice(u.init, src.bytes) : '0x'; // slice() refuses an empty tail
     if (tail !== src.args.toLowerCase()) bad.push('the constructor arguments differ');
     if (u.salt !== keccak256(new TextEncoder().encode(src.salt))) bad.push('the salt is not the label shown');
-    if (!same(landsAt(u.salt), s.at)) bad.push('it would not land at the address shown');
-    if (!same(s.to, S.M.factory)) bad.push('it is not sent to the factory');
+    if (!same(two ? landsAt2(u.salt, u.init) : landsAt(u.salt), s.at)) bad.push('it would not land at the address shown');
+    if (!same(s.to, two ? S.M.create2 : S.M.factory)) bad.push('it is not sent to the ' + (two ? 'CREATE2 proxy' : 'factory'));
     // the whole call, rebuilt: deploy(bytes32,bytes) with this salt and these bytes, and not one byte more
-    const whole = concat(['0xcdcb760a', u.salt, pad('0x40'), pad(toHex(size(u.init))), u.init, toHex(new Uint8Array((32 - (size(u.init) % 32)) % 32))]);
-    if (whole !== s.data.toLowerCase()) bad.push('the call is not exactly deploy(salt, bytes)');
+    const whole = two ? concat([u.salt, u.init]) : concat(['0xcdcb760a', u.salt, pad('0x40'), pad(toHex(size(u.init))), u.init, toHex(new Uint8Array((32 - (size(u.init) % 32)) % 32))]);
+    if (whole !== s.data.toLowerCase()) bad.push('the call is not exactly the salt and these bytes');
     if (BigInt(s.value) !== 0n) bad.push('it sends value');
     const at = el('td'); at.append(link(short(s.at), c.explorer + '/address/' + s.at));
     const args = el('td', src.args.length > 2 ? (src.args.length - 2) / 64 + ' words' : 'none'); args.title = src.args;
@@ -77,12 +80,19 @@ async function verify() {
   }
   const id = await S.pub.getChainId().catch(() => null);
   if (id !== c.chainId) faults.push('the RPC did not answer as chain ' + c.chainId);
+  const proxied = c.steps.some((s) => s.source && s.source.via === 'create2'), notes = [];
+  if (proxied) { // this list never touches Create3d: its factory is the CREATE2 proxy
+    const px = await S.pub.getCode({ address: S.M.create2 }).catch(() => null);
+    if (!px || keccak256(px) !== S.M.create2CodeHash) faults.push('the CREATE2 proxy on this chain is absent, unread or not the canonical one');
+    else notes.push('The CREATE2 proxy on ' + c.name + ' is the canonical one.');
+  } else {
   const code = await S.pub.getCode({ address: S.M.factory }).catch(() => null);
   const there = !!code && code.length > 2;
   if (there && keccak256(code) !== S.M.factoryCodeHash) faults.push('the code at the factory address is not the canonical Create3d');
   if (!there && c.steps[0].id !== 'create3d') faults.push('the factory is absent and the list does not place it');
   if (!there && c.steps[0].id === 'create3d' && !same(c.steps[0].check.at, S.M.factory)) faults.push('the first step does not place the factory');
-  const notes = [there ? 'The factory on ' + c.name + ' is the canonical Create3d.' : 'The factory is not on ' + c.name + ' yet: step 1 places it, and it is checked again before every deployment.'];
+  notes.push(there ? 'The factory on ' + c.name + ' is the canonical Create3d.' : 'The factory is not on ' + c.name + ' yet: step 1 places it, and it is checked again before every deployment.');
+  }
   if (S.signerCode && S.signerCode.length > 2) notes.push('bankon.eth has delegated code on this chain (EIP-7702, ' + short(S.signerCode) + '). Whoever controls that delegate can act as bankon.eth, the admin of everything here. The handoff lists this as a decision to accept or clear.');
   S.verified[key()] = faults.length === 0;
   tag('nd-proof-state', faults.length ? 'failed' : 'verified', faults.length ? 'bad' : 'ok');
@@ -145,7 +155,14 @@ function draw() {
 
 async function act() {
   const c = S.chain, n = S.next; if (n < 0) return;
-  if ($('nd-go').dataset.switch) { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x' + c.chainId.toString(16) }] }); S.walletChain = Number(await window.ethereum.request({ method: 'eth_chainId' })); return; }
+  if ($('nd-go').dataset.switch) {
+    const id = '0x' + c.chainId.toString(16), to = () => window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: id }] });
+    try { await to(); } catch (e) { // 4902: the wallet does not know this chain (Injective, 0G, Hedera). Offer it, then switch
+      if (!e || (e.code !== 4902 && !(e.data && e.data.originalError && e.data.originalError.code === 4902))) throw e;
+      await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: id, chainName: c.name, rpcUrls: [c.rpc], blockExplorerUrls: [c.explorer], nativeCurrency: { name: c.coin, symbol: c.coin, decimals: 18 } }] });
+      await to();
+    }
+    S.walletChain = Number(await window.ethereum.request({ method: 'eth_chainId' })); return; }
   if (S.verified[key()] !== true) throw new Error('The list is not verified. Nothing was sent.');
   const s = c.steps[n];
   // asked again here, not only by the button: a deployment from any other signer lands at another address
@@ -153,6 +170,10 @@ async function act() {
   if (!S.account || S.walletChain !== c.chainId) throw new Error('Connect a wallet on ' + c.name + ' first. Nothing was sent.');
   if (S.armed !== n) { S.armed = n; say('Armed: step ' + s.n + ' on ' + c.name + ' (' + s.undo.split('.')[0].split(':')[0].toLowerCase().replace(/^no$/, 'cannot be undone').replace(/^yes.*/, 'can be undone') + '). Press again to sign, or pick another chain to stand down.'); return; }
   S.armed = -1;
+  if (s.source && s.source.via === 'create2') {
+    const px = await S.pub.getCode({ address: S.M.create2 });
+    if (!px || keccak256(px) !== S.M.create2CodeHash) throw new Error('The CREATE2 proxy on ' + c.name + ' is not the canonical one. Nothing was sent.');
+  }
   if (same(s.to, S.M.factory)) { // a deployment: the factory is read again at the moment of signing
     const code = await S.pub.getCode({ address: S.M.factory });
     if (!code || keccak256(code) !== S.M.factoryCodeHash) throw new Error('The factory on ' + c.name + ' is not the canonical Create3d. Nothing was sent.');
@@ -179,8 +200,8 @@ function pick(id) {
   $('nd-proof').textContent = ''; say('', false, 'nd-proof-msg'); say('');
 }
 function chooseList(name) {
-  S.list = name === 'token' && S.M.token ? 'token' : 'suite'; $('nd-list').value = S.list;
-  S.chains = S.list === 'token' ? S.M.token.chains : S.M.chains;
+  S.list = ['token', 'mind', 'scien'].includes(name) && S.M[name] ? name : 'suite'; $('nd-list').value = S.list;
+  S.chains = S.list === 'suite' ? S.M.chains : S.M[S.list].chains;
   const sel = $('nd-chain'); sel.textContent = '';
   S.chains.forEach((c) => { const o = el('option', c.name + ' (' + c.steps.length + ' steps)'); o.value = c.chainId; sel.append(o); });
   drawReview();
@@ -233,7 +254,7 @@ function openDoc(name) {
 }
 function drawReview() {
   if (!R.M) return;
-  const g = R.M[S.list === 'token' ? 'token' : 'suite'], tb = $('rv-files'); tb.textContent = '';
+  const g = R.M[S.list], tb = $('rv-files'); tb.textContent = '';
   g.files.forEach((n) => { const f = R.M.files[n], tr = el('tr'), td = el('td'), a = el('a', n, 'mono'); a.href = '#'; a.addEventListener('click', (e) => { e.preventDefault(); openDoc(n); });
     td.append(a); tr.append(td, el('td', f.what), el('td', String(f.lines)), el('td', f.sha256.slice(0, 16) + '…', 'mono')); tb.append(tr); });
   const ts = $('rv-salts'); ts.textContent = '';
@@ -260,7 +281,7 @@ async function start() {
   S.M = await (await (window.overlordGet ? window.overlordGet('inft.json') : fetch('inft.json', { cache: 'no-store' }))).json();
   $('nd-date').textContent = S.M.measured.date;
   const q = new URLSearchParams(location.search), sel = $('nd-chain');
-  if (!S.M.token) $('nd-list').querySelector('[value=token]').disabled = true;
+  for (const t of ['token', 'mind', 'scien']) if (!S.M[t]) $('nd-list').querySelector('[value=' + t + ']').disabled = true;
   chooseList(q.get('list'));
   const want = Number(q.get('chain')); if (S.chains.some((c) => c.chainId === want)) sel.value = want;
   pick(Number(sel.value));
