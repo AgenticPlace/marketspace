@@ -64,3 +64,14 @@ test("guarded signer: a reserved spend counts even if the payment never settles"
     await s.createPartiallySignedTransferTransaction(req("100000000"));
     await assert.rejects(s.createPartiallySignedTransferTransaction(req("60000000")), /daily cap/);
 });
+
+// x402 audit (AgenticPlace/x402 AUDIT.md, 2026-12-14)
+test("guarded signer: refuses a 402 that names the agent itself as feePayer", async () => {
+    const s = guardedSigner(ME, PrivateKey.generateECDSA(), "hedera:testnet", new SpendPolicy(cfg), () => assert.fail("must not sign"));
+    await assert.rejects(s.createPartiallySignedTransferTransaction(req("1000", { extra: { feePayer: ME } })), /network fee/);
+});
+
+test("policy: a denied Hedera payee is denied however it is spelled", () => {
+    const p = new SpendPolicy(cfg);
+    for (const payTo of ["0.0.05005", "0.0.5005-abcde", " 0.0.5005"]) assert.throws(() => p.check({ network: "hedera:testnet", asset: "0.0.0", amount: "1", payTo }), /denied/, payTo);
+});

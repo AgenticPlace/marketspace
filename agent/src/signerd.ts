@@ -29,6 +29,7 @@
 //                                          minOut is the caller's own minimum: a quote under it is refused, and it can
 //                                          raise the floor, never lower it. policy.defi.maxOracleShortfallBps, when set,
 //                                          refuses a quote that far under fair value at the network exchange rate
+import { serial } from "./serial.js";
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
@@ -180,7 +181,7 @@ const send = (res: ServerResponse, code: number, obj: unknown) => {
     res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(obj));
 };
 
-const srv = createServer(async (req, res) => {
+const handle = async (req: IncomingMessage, res: ServerResponse) => {
     try {
         if (req.method === "GET" && req.url === "/status") {
             return send(res, 200, {
@@ -400,7 +401,11 @@ const srv = createServer(async (req, res) => {
     } catch (e) {
         send(res, 400, { error: (e as Error).message });
     }
-});
+};
+// Spending routes run one at a time, so each reads a 24 h total that includes every spend before it (src/serial.ts).
+const SPENDING = new Set(["/x402/pay", "/bridge/raise", "/transfer", "/allowance/draw", "/defi/swap"]);
+const spendLane = serial();
+const srv = createServer((req, res) => void (SPENDING.has(req.url ?? "") ? spendLane(() => handle(req, res)) : handle(req, res)));
 
 mkdirSync(dirname(SOCK), { recursive: true, mode: 0o700 });
 if (existsSync(SOCK)) unlinkSync(SOCK);
