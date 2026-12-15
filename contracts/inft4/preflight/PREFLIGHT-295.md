@@ -1,8 +1,8 @@
 # Pre-flight: iNFT4 suite on Hedera (295)
 
-Read 2026-12-10 03:22 UTC by `contracts/inft4/preflight/preflight.py`. Read-only: nothing was sent.
+Read 2026-12-15 08:19 UTC by `contracts/inft4/preflight/preflight.py`. Read-only: nothing was sent.
 
-**NO-GO**: 1 to clear.
+**GO**, with 2 for the OVERLORD to accept.
 
 | | Check | Detail |
 |---|---|---|
@@ -15,5 +15,5 @@ Read 2026-12-10 03:22 UTC by `contracts/inft4/preflight/preflight.py`. Read-only
 | ok | source proof: the 9 deployments in the list are what this tree builds now | solc 0.8.24, cancun, via IR, 200 runs |
 | ok | the suite's addresses | all free |
 | WARN | the Agency's launch values | seat 310,000 and creation 222,400 gas units; floor 100 per gas in the chain's own unit (tinybar); 25 agencies a day; 10 agents each. Marked provisional until the OVERLORD confirms them |
-| STOP | bankon.eth can pay for the list at the gas price now | holds 10.000000 HBAR; the list is 21,730,638 gas, about 45.895107 HBAR with a fifth added, at 1760.0000 gwei |
+| ok | bankon.eth can pay for the list at the gas price now | holds 488.582000 HBAR; the list is 21,730,638 gas, about 48.763552 HBAR with a fifth added, at 1870.0000 gwei |
 | ok | the explorer's standard input is prepared for every contract | contracts/inft4/standard-input/, for sourcify |

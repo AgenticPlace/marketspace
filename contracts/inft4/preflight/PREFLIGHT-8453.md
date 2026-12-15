@@ -1,6 +1,6 @@
 # Pre-flight: iNFT4 suite on Base (8453)
 
-Read 2026-12-10 03:21 UTC by `contracts/inft4/preflight/preflight.py`. Read-only: nothing was sent.
+Read 2026-12-15 08:19 UTC by `contracts/inft4/preflight/preflight.py`. Read-only: nothing was sent.
 
 **GO**, with 1 for the OVERLORD to accept.
 
@@ -15,5 +15,5 @@ Read 2026-12-10 03:21 UTC by `contracts/inft4/preflight/preflight.py`. Read-only
 | ok | source proof: the 9 deployments in the list are what this tree builds now | solc 0.8.24, cancun, via IR, 200 runs |
 | ok | the suite's addresses | all free |
 | WARN | the Agency's launch values | seat 310,000 and creation 222,400 gas units; floor 5,000,000 per gas in the chain's own unit (wei); 25 agencies a day; 10 agents each. Marked provisional until the OVERLORD confirms them |
-| ok | bankon.eth can pay for the list at the gas price now | holds 0.021332 ETH; the list is 21,845,538 gas, about 0.000157 ETH with a fifth added, at 0.0060 gwei |
+| ok | bankon.eth can pay for the list at the gas price now | holds 0.021332 ETH; the list is 21,845,538 gas, about 0.000161 ETH with a fifth added, at 0.0061 gwei |
 | ok | the explorer's standard input is prepared for every contract | contracts/inft4/standard-input/, for etherscan |

@@ -1,8 +1,8 @@
 <?php http_response_code(404); __halt_compiler(); ?>
 # The OVERLORD handoff: production contracts awaiting a signature
 
-Written 2026-12-07 01:40 UTC. Document of record for what goes to live chains, in the order it goes. It starts with
-ENS. A live deployment is the OVERLORD's signature, never a script's and never an agent's: every script named here
+Written 2026-12-07 01:40 UTC. Document of record for what goes to live chains, in the order it goes. Start with
+section 0. A live deployment is the OVERLORD's signature, never a script's and never an agent's: every script named here
 prints by default and sends only with `--send` and a signer the operator supplies.
 
 Machine twins: [`name-registry.json`](name-registry.json) and [`handoff.json`](handoff.json), the step tables below as requests waiting, which the OVERLORD page shows under *Requests waiting* after sign-in (through the server gate, never from the site's files). Artifact: [`artifacts/name-registry/NameRegistry.json`](artifacts/name-registry/NameRegistry.json).
@@ -26,7 +26,59 @@ Two earlier projects of this estate proved the rail on live networks, and this h
 Both were deployed from bankon.eth's address `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`. The plan below uses the
 same account.
 
-## 1. ENS: our own registry for bankon.eth names
+## 0. The mainnet launch: check, deploy, open
+
+Written 2026-12-15 UTC. One page walks every launch below in three buttons: `/overlord/?tool=launch`, or on your own
+machine `python3 deploy/local.py` and `http://127.0.0.1:8790/overlord/launch.html`.
+
+| Button | What it does |
+|---|---|
+| **1 Check** | Signs nothing. Proves every byte, salt and address, the factory, the signer, the balance and the gas price |
+| **2 Deploy** | Locked until Check passes and you have ticked each line you accept. One wallet confirmation per transaction. It stops at the first refusal and goes on from what the chain shows, also after a closed tab. It never opens public minting |
+| **3 Open** | Locked until the chain shows everything in place and the sources are published. One transaction |
+
+| Order | Launch | Chain | Signer | Deploy + open | Cost, about (gas price of 2026-12-15) | Signer holds |
+|---|---|---|---|---|---|---|
+| 1 | iNFT, dNFT, THOT, Agency (section 3) | Base | bankon.eth | 14 + 1 | 0.00013 ETH | 0.0213 ETH |
+| 2 | `yourname.mindx.eth` | Ethereum | the holder of mindx.eth, `0x92d7795EF1e654543b15a3945ABe9a6B620b4871` | 8 + 1 | 0.0003 ETH | 0.0534 ETH |
+| 3 | BANKON PYTHAI (section 4) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
+| 4 | MASTERMIND, MIND (section 5) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
+| 5 | iNFT, dNFT, THOT, Agency | Ethereum | bankon.eth | 14 + 1 | 0.0018 ETH | 0.0360 ETH |
+| 6 | iNFT, dNFT, THOT, Agency | 0G Aristotle | bankon.eth | 15 + 1 | 0.09 0G | 224.27 0G |
+| 7 | iNFT, dNFT, THOT, Agency | Hedera | bankon.eth | 15 + 1 | 40 HBAR | 488.58 HBAR |
+
+**For each launch, in order**
+
+1. Press Check, read what it says, tick what you accept, press Deploy. Save the receipt.
+2. Publish the sources: `python3 deploy/verify_sources.py suite:8453` (or `names:1`, `token:1`, `mind:1`, `suite:1`,
+   `suite:16661`, `suite:295`). It sends them to Sourcify, which covers all four chains and needs no key. That makes
+   the source public for good.
+3. Press Open.
+4. For a suite, write the record: `python3 contracts/inft4/script/receipt.py <chainId> --page <the saved receipt>`. It
+   looks up each transaction and refuses one that is not the rehearsed call.
+5. Buy one small agency from an ordinary wallet, then wire the site: `python3 deploy/wire_site.py inft <chainId>`,
+   then `python3 deploy/publish_mindx.py`, which moves the names page's agent steps to Base once Base is wired.
+
+**Know before signing**
+
+- **Names are signed from another account.** The gate admits bankon.eth only. Sign in as bankon.eth, choose the names
+  launch, then switch the wallet to the holder of mindx.eth. The page follows.
+- **The name prices are placeholders** in `deploy/mindx-names.config.json`. Change them there and run
+  `python3 deploy/publish_mindx.py` before launching, or later on the names page.
+- **iNFT_7857 will show as "match", not "exact match".** The prepared source builds the same code with another metadata
+  hash, as on the testnet. The other contracts reproduce exactly (`verify_sources.py <launch> --match`).
+- **On Ethereum bankon.eth has MetaMask's delegator code** (EIP-7702). The page names it as a line to accept, and
+  refuses if the code is ever a different one.
+
+**Rehearsed 2026-12-15** in a real browser with a stand-in wallet, on copies of all four chains
+(`node deploy/test_launch_page.mjs suite:8453`): a wrong signer, too few coins, one changed byte, a declined signature, a
+reverted transaction, a tab closed while a transaction was waiting, and Open staying locked. 126 checks, 0 failed.
+Nothing was sent to a live network. Not shown by a copy: Hedera's real charges, and a sealed mint, which needs the
+kairos-oracle's key online.
+
+**Superseded:** section 1. The subname minter is mindx.eth; NameRegistry for bankon.eth is kept for the record.
+
+## 1. ENS: our own registry for bankon.eth names (superseded 2026-12-15 by section 0)
 
 **What it is.** [`NameRegistry`](../ens/contracts/src/name_registry.sol): one contract that is the registry (each name
 an ERC-721 token), the registrar (anyone mints by paying the price) and the resolver (the name's owner writes its

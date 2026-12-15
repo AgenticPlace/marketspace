@@ -1,11 +1,11 @@
 {
  "chainId": 16661,
  "name": "0G Aristotle",
- "at": "2026-12-10 03:22 UTC",
+ "at": "2026-12-15 08:19 UTC",
  "verdict": "GO",
  "facts": {
   "factoryPresent": false,
-  "balanceWei": 117628661574224766627,
+  "balanceWei": 224266861574224766627,
   "gasPriceWei": 4000000007,
   "nonce": 0,
   "signerCode": "0x",
@@ -64,7 +64,7 @@
   {
    "level": "ok",
    "check": "bankon.eth can pay for the list at the gas price now",
-   "detail": "holds 117.628662 0G; the list is 21,730,662 gas, about 0.104307 0G with a fifth added, at 4.0000 gwei"
+   "detail": "holds 224.266862 0G; the list is 21,730,662 gas, about 0.104307 0G with a fifth added, at 4.0000 gwei"
   },
   {
    "level": "ok",

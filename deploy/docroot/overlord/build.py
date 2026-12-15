@@ -6,7 +6,8 @@
 src/ holds the pages as they are written and tested: the names deployer (deploy.html, deploy.js, name-registry.json from
 deploy/publish.py) the bridge deployer (bridge.html, bridge.js, bridge.json from deploy/publish_bridge.py) and the iNFT suite deployer
 (inft.html, inft.js, inft.json from deploy/publish_inft.py, review.json from deploy/publish_review.py), and the mindx.eth names
-(mindx.html, mindx.js, mindx.json from deploy/publish_mindx.py).
+(mindx.html, mindx.js, mindx.json from deploy/publish_mindx.py). The mainnet launch (launch.html, launch.js) walks the last two lists
+in three buttons; deploy-core.js is the engine it shares with inft.js.
 The names minter and publisher (/overlord/?tool=mint) is built from www/: names.html and names.js (overlord-names.*
 until 2026-12-10, now a redirect), with the modules names.js loads (overlord-publish.js, overlord-x402.js,
 overlord-landing.js, pai-oracle.js, names-ledger.js, names-submit.js, names-bind.js) and arns-mint.json and
@@ -119,6 +120,9 @@ def main() -> int:
             "bridge.html": page("bridge.html"),
             "bridge.js": own_viem("bridge.js"),
             "bridge.json": (HERE / "src/bridge.json").read_text(encoding="utf-8"),
+            "launch.html": page("launch.html"),  # the mainnet launch in three buttons, over inft.json and mindx.json
+            "launch.js": inft_js("launch.js"),
+            "deploy-core.js": inft_js("deploy-core.js"),   # the engine launch.js and inft.js share
             "inft.html": page("inft.html"),
             "inft.js": inft_js(),
             "inft-meta.js": inft_js("inft-meta.js"),

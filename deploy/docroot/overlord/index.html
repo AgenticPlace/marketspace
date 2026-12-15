@@ -53,7 +53,7 @@
   var GATE = '/api/overlord-gate.php?f=', OUT = '/marketspace/';
   var $ = function (id) { return document.getElementById(id); };
   var asked = '', done = false, token = '';
-  var TOOL = /[?&]tool=bridge(&|$)/.test(location.search) ? 'bridge' : /[?&]tool=inft(&|$)/.test(location.search) ? 'inft' : /[?&]tool=mint(&|$)/.test(location.search) ? 'mint' : /[?&]tool=mindx(&|$)/.test(location.search) ? 'mindx' : /[?&]tool=x402(&|$)/.test(location.search) ? 'x402' : 'deploy'; // names deployer (default), the mindx.eth names, the bridge, the iNFT suite, or the ar.io names minter
+  var TOOL = /[?&]tool=launch(&|$)/.test(location.search) ? 'launch' : /[?&]tool=bridge(&|$)/.test(location.search) ? 'bridge' : /[?&]tool=inft(&|$)/.test(location.search) ? 'inft' : /[?&]tool=mint(&|$)/.test(location.search) ? 'mint' : /[?&]tool=mindx(&|$)/.test(location.search) ? 'mindx' : /[?&]tool=x402(&|$)/.test(location.search) ? 'x402' : 'deploy'; // the mainnet launch, the names deployer (default), the mindx.eth names, the bridge, the iNFT suite, or the ar.io names minter
   function say(text, cls, line) { $('ov-verdict').textContent = text; $('ov-verdict').className = 'ov-verdict' + (cls ? ' ' + cls : ''); $('ov-note').textContent = line || ''; }
   function get(name) { return fetch(GATE + encodeURIComponent(name), { method: 'POST', cache: 'no-store', body: new URLSearchParams({ token: token }) }); }
   $('ov-connect').addEventListener('click', function () {
@@ -65,8 +65,8 @@
     window.overlordGet = function (name) { return get(name).then(function (r) { if (!r.ok) throw new Error('the gate answered ' + r.status); return r; }); };
     setTimeout(function () {
       var stage = $('ov-stage'); stage.innerHTML = html; stage.hidden = false;
-      // the two tools every gated page leads to: the ENS subname minter (it runs on mindx.eth) and x402
-      stage.insertAdjacentHTML('afterbegin', '<p class="wrap" style="padding-top:1rem">' + [['mindx', 'mindx.eth subname minter'], ['x402', 'x402 payments']].filter(function (x) { return x[0] !== TOOL; }).map(function (x) { return '<a class="cta alt" href="/overlord/?tool=' + x[0] + '">' + x[1] + '</a>'; }).join(' ') + '</p>'); $('ov').hidden = true;
+      // the tools every gated page leads to: the mainnet launch, the ENS subname minter (it runs on mindx.eth) and x402
+      stage.insertAdjacentHTML('afterbegin', '<p class="wrap" style="padding-top:1rem">' + [['launch', 'Launch on mainnet'], ['mindx', 'mindx.eth subname minter'], ['x402', 'x402 payments']].filter(function (x) { return x[0] !== TOOL; }).map(function (x) { return '<a class="cta alt" href="/overlord/?tool=' + x[0] + '">' + x[1] + '</a>'; }).join(' ') + '</p>'); $('ov').hidden = true;
       stage.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[data-gated]'); if (!a) return; e.preventDefault();
         window.overlordGet(a.getAttribute('data-gated')).then(function (r) { return r.text(); }).then(function (t) {

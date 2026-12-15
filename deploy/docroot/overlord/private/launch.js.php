@@ -1,0 +1,250 @@
+<?php http_response_code(404); __halt_compiler(); ?>
+/* overlord/launch.js: the OVERLORD's mainnet launch in three buttons. New work, 2026-12-15.
+ *   1 Check    proves the list against itself and the chain; nothing is signed
+ *   2 Deploy   walks every transaction up to, and not including, the one that opens public minting
+ *   3 Open     that one transaction, once the chain shows everything in place and the sources are verified
+ * The transactions are not built here: inft.json (deploy/publish_inft.py) and mindx.json (deploy/publish_mindx.py) are the
+ * rehearsed lists. Proofs, reads and sending are deploy-core.js, shared with inft.js. Progress is always read from the
+ * chain, so a closed tab resumes where the chain is. Fork test: localStorage.overlordDeploy = {"rpc":{"8453":"http://…"}}. */
+import { createPublicClient, http, formatUnits, getAddress, encodeFunctionData, decodeFunctionResult, parseAbi } from 'https://agenticplace.pythai.net/overlord/viem-2.58.8-85a64c8e.js';
+const gated = async (name) => import(URL.createObjectURL(new Blob([await (await window.overlordGet(name)).text()], { type: 'text/javascript' })));
+const CORE = window.overlordGet ? await gated('deploy-core.js') : await import('./deploy-core.js');
+const { same, short, why } = CORE;
+const load = async (name) => (await (window.overlordGet ? window.overlordGet(name) : fetch(name, { cache: 'no-store' }))).json();
+
+const OVER = (() => { try { return JSON.parse(localStorage.getItem('overlordDeploy') || '{}'); } catch (e) { return {}; } })();
+const SOURCIFY = OVER.sourcify || 'https://sourcify.dev/server';
+const DELEGATOR = '0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b'; // EIP7702StatelessDeleGator (MetaMask), checked in DeltaVerse 2026-12-01
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const link = (text, href) => { const a = el('a', text, 'mono'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+const tag = (id, text, cls) => { $(id).textContent = text; $(id).className = 'tag ' + (cls || ''); };
+const say = (text, bad) => { $('ln-msg').textContent = text || ''; $('ln-msg').className = bad ? 'bad' : 'muted'; };
+const num = (n) => Number(n).toLocaleString('en-US');
+const coin = (wei, c, dp = 6) => { const [a, b = ''] = formatUnits(wei, 18).split('.'); const f = b.slice(0, dp).replace(/0+$/, ''); return (f ? a + '.' + f : b.replace(/0/g, '') && a === '0' ? 'under 0.' + '0'.repeat(dp - 1) + '1' : a) + ' ' + c.coin; };
+const OPENS = new Set(['open-agency', 'open']);
+const ABI = parseAbi(['function ownerOf(uint256) view returns (address)', 'function feeRecipient() view returns (address)', 'function paused() view returns (bool)', 'function oracle() view returns (address)', 'function treasury() view returns (address)', 'function hasRole(bytes32,address) view returns (bool)', 'function findOwner(string) view returns (address)']);
+
+const S = { targets: [], t: null, account: null, busy: false, done: [], checked: null, facts: {}, ready: null, run: 0 };
+
+/* ── what can be launched ── */
+function targets(I, N) {
+  const suite = (id) => { const c = I.chains.find((x) => x.chainId === id); return { id: 'suite:' + id, kind: 'suite', title: 'iNFT, dNFT, THOT and Agency', who: 'bankon.eth', L: I, c, verify: c.addresses }; };
+  const one = (k, title) => { const c = I[k].chains[0]; return { id: k + ':' + c.chainId, kind: 'token', title, who: 'bankon.eth', L: I, c, verify: c.addresses, token: k }; };
+  const names = { id: 'names:1', kind: 'names', title: 'yourname.mindx.eth', who: 'the mindx.eth holder', c: N, N, verify: { AgentNames: N.registrar },
+    L: { deployer: N.holder, factory: N.create3d, factoryCodeHash: N.create3dCodeHash } };
+  return [suite(8453), names, one('token', 'BANKON PYTHAI token'), one('mind', 'MASTERMIND token (MIND)'), suite(1), suite(16661), suite(295)];
+}
+const pre = (t) => t.c.steps.filter((s) => !OPENS.has(s.id));
+const opener = (t) => t.c.steps.find((s) => OPENS.has(s.id));
+function client(c) { const own = OVER.rpc && OVER.rpc[String(c.chainId)]; return createPublicClient({ transport: http(own || c.rpc, { timeout: 30000, retryCount: 4, retryDelay: 400 }) }); }
+
+/* ── what is accepted: shown in full, ticked one by one, kept in the receipt ── */
+function decisions(t) {
+  const c = t.c, out = [['audit', 'No outside audit has been done. I accept that.']];
+  if (t.kind === 'suite') {
+    const floor = coin(BigInt(c.launch.gasPriceFloorWei) * 10n ** BigInt(18 - c.evmDecimals) * 1000000n, c, 9);
+    out.push(['addresses', 'These addresses are final. Six of the nine were picked by the salt search, not by me.'],
+      ['launch', 'The Agency opens at ' + c.launch.agenciesPerDay + ' agencies a day and ' + c.launch.seatCap + ' agents each. Both can only be raised. Its fee is never priced below ' + floor + ' per million gas, for good.'],
+      ['thot', 'On these contracts an evolution cannot cite a THOT memory. That cannot be changed later.'],
+      ['canonical', 'savante, jaimla and luvai are minted to bankon.eth as tokens 1, 2 and 3, transferable, with no record yet.']);
+  }
+  if (t.kind === 'names') out.push(['prices', 'Prices are ' + t.N.pricesEth.join(', ') + ' ETH for names of 1 to 3, 4, 5, 6, 7, 8, 9, 10, and 11 or more characters. I can change them later.'],
+    ['payee', 'Payments go to ' + t.N.payee + '. I can change it later.']);
+  if (t.kind === 'token') { out.push(['supply', 'The whole supply is minted once to bankon.eth, on Ethereum only. It cannot be repeated or changed.']);
+    out.push(['address', 'The address ' + Object.values(c.addresses)[0] + ' is final' + (t.token === 'mind' ? '. It is the salt search\'s pick, not one I chose' : '') + '.']); }
+  if (S.facts.code && same(S.facts.code, DELEGATOR)) out.push(['delegate', t.who.replace('the ', 'The ') + ' has MetaMask\'s smart-account code on ' + c.name + '. Whoever controls that code can act as the owner of these contracts.']);
+  return out;
+}
+
+/* ── kept in this browser, per launch; a test keeps its own ── */
+const key = () => 'overlordLaunch:' + (OVER.rpc ? 'test:' : '') + S.t.id;
+function book() { try { return { accepted: {}, txs: [], pending: null, ...JSON.parse(localStorage.getItem(key()) || '{}') }; } catch (e) { return { accepted: {}, txs: [], pending: null }; } }
+function keep(f) { const b = book(); f(b); localStorage.setItem(key(), JSON.stringify(b)); return b; }
+const accepted = () => { const b = book(); return decisions(S.t).every(([id, text]) => b.accepted[id] && b.accepted[id].text === text); };
+
+/* ── reading the chain ── */
+const ask = async (pub, to, functionName, args = []) => decodeFunctionResult({ abi: ABI, functionName, data: (await pub.call({ to, data: encodeFunctionData({ abi: ABI, functionName, args }) })).data });
+async function readSteps(t, pub) { // a few at a time: public nodes refuse bursts
+  const out = []; for (let i = 0; i < t.c.steps.length; i += 4) out.push(...await Promise.all(t.c.steps.slice(i, i + 4).map((s) => CORE.check(pub, s.check)))); return out;
+}
+async function read() {
+  const t = S.t, run = ++S.run, pub = client(t.c); tag('ln-state', 'reading');
+  const [done, price, balance, code] = await Promise.all([readSteps(t, pub), pub.getGasPrice().catch(() => null), pub.getBalance({ address: t.L.deployer }).catch(() => null), pub.getCode({ address: t.L.deployer }).then((x) => x || '0x', () => null)]);
+  if (run !== S.run) return; // another launch was chosen meanwhile
+  S.done = done; S.facts = { price, balance, code };
+  S.ready = pre(t).every((s) => done[s.n - 1] === true) ? await readiness(t, pub) : null;
+  if (run === S.run) draw();
+}
+/** everything that must hold before public minting opens: [what, true | false | null, note] */
+async function readiness(t, pub) {
+  const A = t.c.addresses, rows = [], OV = t.L.deployer, row = async (what, f, note) => rows.push([what, await f().catch(() => null), note || '']);
+  if (t.kind === 'suite') {
+    for (const [i, n] of ['savante', 'jaimla', 'luvai'].entries()) await row('Token ' + (i + 1) + ', ' + n + ', is held by bankon.eth', async () => same(await ask(pub, A.iNFT_7857, 'ownerOf', [BigInt(i + 1)]), OV));
+    await row('bankon.eth is the admin of the iNFT, the Agency and THOT', async () => (await Promise.all([A.iNFT_7857, A.Agency, A.THOT_v1].map((a) => ask(pub, a, 'hasRole', ['0x' + '00'.repeat(32), OV])))).every(Boolean));
+    await row('The Agency pays its fee to bankon.eth', async () => same(await ask(pub, A.Agency, 'feeRecipient'), OV));
+    await row('The iNFT\'s treasury is bankon.eth', async () => same(await ask(pub, A.iNFT_7857, 'treasury'), OV));
+    await row('The iNFT\'s oracle is the kairos-oracle', async () => same(await ask(pub, A.iNFT_7857, 'oracle'), t.L.oracle));
+    await row('Nothing is paused', async () => !(await ask(pub, A.Agency, 'paused')) && !(await ask(pub, A.iNFT_7857, 'paused')));
+  }
+  if (t.kind === 'names') await row('mindx.eth is still held by ' + short(t.N.holder), async () => same(await ask(pub, t.N.ethRegistry, 'findOwner', [t.N.label]), t.N.holder));
+  for (const [name, a] of Object.entries(t.verify)) await row('Source of ' + name + ' is published', async () => {
+    const r = await fetch(SOURCIFY + '/v2/contract/' + t.c.chainId + '/' + a); if (r.status === 404) return false; if (!r.ok) return null;
+    return /match/.test((await r.json()).match || ''); }, 'Sourcify');
+  return rows;
+}
+async function overview() { // one quiet pass: is each launch untouched, started or open?
+  for (const t of S.targets) { const pub = client(t.c), dep = t.c.steps.filter((s) => s.at), o = opener(t);
+    const [first, last, open] = await Promise.all([CORE.check(pub, dep[0].check), CORE.check(pub, pre(t)[pre(t).length - 1].check), o ? CORE.check(pub, o.check) : false]);
+    t.now = open ? ['open', 'ok'] : last ? [o ? 'deployed, not open' : 'deployed', o ? 'warn' : 'ok'] : first ? ['started', 'warn'] : first === false ? ['not started', ''] : ['not read', 'bad']; drawOrder(); }
+}
+
+/* ── drawing ── */
+function drawOrder() {
+  const tb = $('ln-order'); tb.textContent = '';
+  S.targets.forEach((t, i) => { const tr = el('tr', undefined, t === S.t ? 'on' : ''), st = el('td'), go = el('td'), b = el('button', t === S.t ? 'Chosen' : 'Choose', 'cta alt');
+    b.type = 'button'; b.disabled = S.busy || t === S.t; b.addEventListener('click', () => choose(t.id));
+    st.append(el('span', t.now ? t.now[0] : '…', 'tag ' + (t.now ? t.now[1] : ''))); go.append(b);
+    tr.append(el('td', String(i + 1)), el('td', t.title), el('td', t.c.name), el('td', t.who), st, go); tb.append(tr); });
+}
+function needed() { const t = S.t, left = t.c.steps.filter((s) => S.done[s.n - 1] !== true); return S.facts.price === null || S.facts.price === undefined ? null : left.reduce((a, s) => a + BigInt(s.gas), 0n) * S.facts.price * 12n / 10n; }
+function draw() {
+  const t = S.t, c = t.c, p = pre(t), o = opener(t), left = p.filter((s) => S.done[s.n - 1] !== true).length, isOpen = !!o && S.done[o.n - 1] === true, b = book();
+  drawOrder(); $('ln-title').textContent = t.title + ' on ' + c.name;
+  tag('ln-state', isOpen ? 'open' : !left ? (o ? 'deployed, not open' : 'deployed') : (p.length - left) + ' of ' + p.length + ' deployed', isOpen || (!left && !o) ? 'ok' : left === p.length ? '' : 'warn');
+  // facts
+  const f = $('ln-facts'); f.textContent = '';
+  const row = (k, v, note, bad) => { const tr = el('tr'), td = el('td'); td.append(v); if (note) td.append(' ', el('span', note, bad ? 'bad' : 'muted')); tr.append(el('td', k), td); f.append(tr); };
+  const need = needed(), who = link(t.L.deployer, c.explorer + '/address/' + t.L.deployer);
+  row('Signed by', who, t.who); row('Your wallet', S.account || 'not connected', S.account && !same(S.account, t.L.deployer) ? 'not the signer: switch accounts' : '', true);
+  row('Signer holds', S.facts.balance === null ? 'not read' : coin(S.facts.balance, c), need !== null && S.facts.balance !== null && S.facts.balance < need ? 'less than what is left to pay' : '', true);
+  row('Left to pay, about', need === null ? 'not read' : coin(need, c), 'at the gas price now, plus a fifth');
+  Object.entries(c.addresses || { Registry: t.N.registry, Registrar: t.N.registrar }).forEach(([k, a]) => row(k, link(a, c.explorer + '/address/' + a)));
+  // steps
+  const tb = $('ln-steps'); tb.textContent = ''; const next = c.steps.find((s) => S.done[s.n - 1] !== true);
+  c.steps.forEach((s) => { const tr = el('tr'), st = el('td'), d = S.done[s.n - 1], x = b.txs.find((y) => y.id === s.id);
+    st.append(el('span', d === true ? 'done' : d === null ? 'not read' : s === next ? 'next' : 'waits', 'tag ' + (d === true ? 'ok' : d === null ? 'bad' : s === next ? 'warn' : '')));
+    if (x) st.append(' ', link(short(x.hash), c.explorer + '/tx/' + x.hash));
+    tr.append(el('td', String(s.n)), el('td', s.what.charAt(0).toUpperCase() + s.what.slice(1)), el('td', num(s.gas)), el('td', s.undo), st); tb.append(tr); });
+  // what is accepted
+  $('ln-accept-box').hidden = !left; const ac = $('ln-accept'); ac.textContent = '';
+  decisions(t).forEach(([id, text]) => { const l = el('label'), i = el('input'); i.type = 'checkbox'; i.id = 'ln-ok-' + id; i.disabled = S.busy; i.checked = !!(b.accepted[id] && b.accepted[id].text === text);
+    i.addEventListener('change', () => { keep((k) => { if (i.checked) k.accepted[id] = { text, at: new Date().toISOString() }; else delete k.accepted[id]; }); buttons(); }); l.append(i, text); ac.append(l); });
+  // before it can open
+  $('ln-ready-box').hidden = !S.ready || isOpen; $('ln-ready').textContent = '';
+  (S.ready || []).forEach(([what, ok, note]) => { const tr = el('tr'), td = el('td'); td.append(el('span', ok === true ? 'yes' : ok === null ? 'not read' : 'not yet', 'tag ' + (ok === true ? 'ok' : ok === null ? 'bad' : 'warn'))); tr.append(el('td', what), el('td', note, 'muted'), td); $('ln-ready').append(tr); });
+  $('ln-save').disabled = !b.txs.length; buttons();
+}
+function buttons() {
+  const t = S.t, p = pre(t), o = opener(t), left = p.filter((s) => S.done[s.n - 1] !== true).length, isOpen = !!o && S.done[o.n - 1] === true, ready = !!S.ready && S.ready.every((r) => r[1] === true), pass = S.checked === t.id;
+  const set = (n, on, text) => { const x = $('ln-' + n); x.disabled = S.busy || !on; x.textContent = n + ' · ' + text; $('ln-a' + n).className = on && !S.busy ? 'on' : ''; };
+  set(1, true, pass ? 'Checked' : 'Check');
+  set(2, left > 0 && pass && accepted(), !left ? 'Deployed' : left < p.length ? 'Deploy, ' + left + ' left' : 'Deploy, ' + left + ' transactions');
+  set(3, !!o && !isOpen && !left && ready && pass, isOpen ? 'Open' : 'Open to the public');
+  $('ln-a3').hidden = !o;
+  $('ln-2-what').textContent = !left ? 'Everything is on ' + t.c.name + '.' : !pass ? 'Press Check first.' : !accepted() ? 'Tick each line below first.' : 'One wallet confirmation each.' + (o ? ' Stops before public minting.' : '');
+  if (o) $('ln-3-what').textContent = isOpen ? 'Anyone can mint.' : left ? 'Waits until everything is deployed.' : !ready ? 'Waits for the list below.' : !pass ? 'Press Check first.' : 'One transaction. Anyone can mint after it.';
+  $('ln-again').disabled = S.busy;
+}
+
+/* ── 1 CHECK ── */
+async function connect() {
+  if (!window.ethereum) throw new Error('No wallet was found in this browser.');
+  const a = await window.ethereum.request({ method: 'eth_requestAccounts' }); S.account = a && a[0] ? getAddress(a[0]) : null;
+}
+async function prove(t, pub) {
+  const faults = [];
+  for (const s of t.c.steps.filter((x) => x.source)) CORE.faultsOf(t.L, s).forEach((b) => faults.push(s.id + ': ' + b));
+  const ch = await CORE.chainFaults(t.L, t.c, pub); faults.push(...ch.faults);
+  for (const s of t.c.steps) { // a deployment another factory makes: ask that factory where it would land
+    if (!s.returns || S.done[s.n - 1] === true) continue;
+    const out = await pub.call({ account: t.L.deployer, to: s.to, data: s.data }).catch(() => null);
+    if (!out || !same(out.data, s.returns)) faults.push(s.id + ': its factory does not answer with the address shown');
+  }
+  if (S.done.some((d) => d === null)) faults.push('some steps could not be read from the chain');
+  if (t.kind === 'names' && !same(await ask(pub, t.N.ethRegistry, 'findOwner', [t.N.label]).catch(() => null), t.N.holder)) faults.push('mindx.eth is not held by the planned account');
+  if (S.facts.code === null) faults.push('the signer\'s account could not be read');
+  else if (S.facts.code !== '0x' && !same(S.facts.code, DELEGATOR)) faults.push('the signer has unknown code on this chain (' + short(S.facts.code) + ')');
+  const need = needed(); if (need === null || S.facts.balance === null) faults.push('the gas price or the balance could not be read');
+  else if (S.facts.balance < need) faults.push('the signer holds ' + coin(S.facts.balance, t.c) + ' and needs about ' + coin(need, t.c));
+  return { faults, notes: ch.notes };
+}
+async function checkAll() {
+  const t = S.t; S.checked = null; say('Checking…'); let wallet = '';
+  try { await connect(); if (!same(S.account, t.L.deployer)) wallet = 'Your wallet is on ' + short(S.account || '0x0000000000') + '. Switch to ' + short(t.L.deployer) + ' before deploying.'; } catch (e) { wallet = 'No wallet is connected yet.'; }
+  await read(); const r = await prove(t, client(t.c));
+  if (r.faults.length) throw new Error('Not passed: ' + r.faults.join('; ') + '. Nothing can be signed.');
+  S.checked = t.id; return 'Passed. ' + r.notes.join(' ') + (wallet ? ' ' + wallet : '');
+}
+
+/* ── 2 DEPLOY and 3 OPEN ── */
+async function signer(t) { // the wallet itself, asked again before every transaction
+  const a = (await window.ethereum.request({ method: 'eth_accounts' }))[0]; S.account = a ? getAddress(a) : null;
+  if (!same(a, t.L.deployer)) throw new Error('Your wallet is not on ' + t.L.deployer + ' (' + t.who + '). Nothing was sent.');
+  if (Number(await window.ethereum.request({ method: 'eth_chainId' })) !== t.c.chainId) throw new Error('Your wallet is not on ' + t.c.name + '. Nothing was sent.');
+}
+async function arm(t, pub) {
+  if (S.checked !== t.id) throw new Error('Press Check first. Nothing was sent.');
+  await connect(); await CORE.onChain(window.ethereum, t.c); await signer(t);
+  const b = book(); // a transaction sent before the page was closed
+  if (b.pending) {
+    say('Waiting for the transaction sent earlier, ' + short(b.pending.hash) + '…');
+    const known = await pub.getTransaction({ hash: b.pending.hash }).catch(() => null), s = t.c.steps.find((x) => x.id === b.pending.id);
+    if (known) record(t, s, await CORE.mined(pub, b.pending.hash).catch((e) => { if (/reverted by the chain/.test(e.message)) keep((k) => { k.pending = null; }); throw e; }));
+    else { await idle(t, pub); keep((k) => { k.pending = null; }); }
+  }
+  await idle(t, pub);
+}
+async function idle(t, pub) {
+  const [sent, mined] = await Promise.all(['pending', 'latest'].map((blockTag) => pub.getTransactionCount({ address: t.L.deployer, blockTag })));
+  if (sent > mined) throw new Error('This wallet has a transaction still waiting on ' + t.c.name + '. Let it finish, or cancel it in the wallet, then press again.');
+}
+function record(t, s, rc) {
+  keep((k) => { k.pending = null; k.txs = k.txs.filter((x) => x.id !== s.id); k.txs.push({ n: s.n, id: s.id, hash: rc.transactionHash, block: String(rc.blockNumber), gasUsed: String(rc.gasUsed), gasPrice: String(rc.effectiveGasPrice || 0), at: new Date().toISOString() }); });
+}
+async function one(t, s, pub, label) {
+  const rc = await CORE.send({ L: t.L, c: t.c, s, pub, eth: window.ethereum, account: getAddress(t.L.deployer), retry: 30000, before: () => signer(t), on: (k, x) => {
+    if (k === 'dry') say(label + ': trying it without sending…');
+    if (k === 'sign') say(label + ': confirm in your wallet. ' + s.what.charAt(0).toUpperCase() + s.what.slice(1) + '.');
+    if (k === 'sent') { keep((b) => { b.pending = { id: s.id, hash: x }; }); say(label + ': sent, waiting for ' + t.c.name + '…'); }
+  } }).catch((e) => { if (/reverted by the chain/.test(e.message)) keep((b) => { b.pending = null; }); throw e; });
+  record(t, s, rc);
+  if (!await CORE.settled(pub, s.check)) throw new Error('Transaction ' + s.n + ' went through, but the chain does not show its result yet. Press Check, then go on.');
+}
+async function deploy() {
+  const t = S.t, pub = client(t.c), p = pre(t);
+  if (!accepted()) throw new Error('Tick each line first. Nothing was sent.');
+  await arm(t, pub); await read();
+  const r = await prove(t, pub); if (r.faults.length) { S.checked = null; throw new Error('Not passed: ' + r.faults.join('; ') + '. Nothing was sent.'); }
+  for (const s of p) {
+    const d = await CORE.check(pub, s.check); if (d === true) { S.done[s.n - 1] = true; continue; }
+    if (d === null) throw new Error('Transaction ' + s.n + ' could not be read from the chain. Press Check, then go on.');
+    S.done[s.n - 1] = false; draw(); await one(t, s, pub, s.n + ' of ' + p.length); S.done[s.n - 1] = true; draw();
+  }
+  return 'Deployed on ' + t.c.name + '. Save the receipt. ' + (opener(t) ? 'Public minting is still closed.' : '');
+}
+async function open() {
+  const t = S.t, pub = client(t.c), s = opener(t); if (!s) return '';
+  await arm(t, pub); await read();
+  if (!S.ready || !S.ready.every((r) => r[1] === true)) throw new Error('Not everything is in place yet. Nothing was sent.');
+  if (S.done[s.n - 1] === true) return 'Already open.';
+  await one(t, s, pub, 'Opening'); return 'Open on ' + t.c.name + '. Save the receipt.';
+}
+function save() {
+  const t = S.t, b = book(), out = { kind: 'overlord-launch-receipt', test: !!OVER.rpc, launch: t.id, title: t.title, chainId: t.c.chainId, network: t.c.name, signer: t.L.deployer, accepted: b.accepted, transactions: [...b.txs].sort((x, y) => x.n - y.n) };
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1) + '\n'], { type: 'application/json' })); a.download = 'launch-' + t.id.replace(':', '-') + '.json'; document.body.append(a); a.click(); a.remove();
+}
+
+function act(f) { return async () => { if (S.busy) return; S.busy = true; buttons(); drawOrder(); let msg = '', bad = false;
+  try { msg = await f() || ''; } catch (e) { bad = true; msg = e && e.code === 4001 ? 'You declined in the wallet. Nothing more was sent. Press again to go on.' : why(e); }
+  S.busy = false; await read().catch(() => {}); if (S.done.length) draw(); say(msg, bad); const o = S.t; o.now = undefined; overview().catch(() => {}); }; }
+async function choose(id) { if (S.busy) return; S.t = S.targets.find((t) => t.id === id) || S.targets[0]; S.checked = null; S.done = []; S.ready = null; S.facts = {}; say(''); drawOrder(); $('ln-title').textContent = S.t.title + ' on ' + S.t.c.name; $('ln-1').disabled = $('ln-2').disabled = $('ln-3').disabled = true; await read(); }
+
+try {
+  S.targets = targets(await load('inft.json'), await load('mindx.json')); $('ln-test').hidden = !OVER.rpc;
+  $('ln-1').addEventListener('click', act(checkAll)); $('ln-2').addEventListener('click', act(deploy)); $('ln-3').addEventListener('click', act(open));
+  $('ln-again').addEventListener('click', act(async () => '')); $('ln-save').addEventListener('click', save);
+  if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => { S.account = a && a[0] ? getAddress(a[0]) : null; if (!S.busy && S.done.length) draw(); });
+  const q = new URLSearchParams(location.search), list = q.get('list'); // the handoff's own links say ?list=…&chain=…
+  await choose(q.get('launch') || (['names', 'token', 'mind'].includes(list) ? list : 'suite') + ':' + (q.get('chain') || 8453)); overview().catch(() => {});
+} catch (e) { tag('ln-state', 'not loaded', 'bad'); say('The launch lists could not be loaded: ' + why(e), true); }

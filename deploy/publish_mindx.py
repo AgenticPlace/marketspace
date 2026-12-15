@@ -62,11 +62,43 @@ def build() -> dict:
         ("attach", "attach the registry to mindx.eth", P["ethRegistry"], d("setSubregistry(uint256,address)", str(int(cast("keccak", label), 16)), registry)),
         ("open", "open minting", registrar, d("setOpen(bool)", "true")),
     ]
+    # what the chain answers when a step is done: the same form as deploy/docroot/overlord/src/inft.json, read by deploy-core.js
+    h32 = lambda x: "0x" + x.lower().replace("0x", "").rjust(64, "0")
+    eq = lambda to, sig, expect, *a: {"kind": "equals", "to": to, "data": d(sig, *a), "expect": expect}
+    yes = lambda to, sig, *a: {"kind": "word", "to": to, "data": d(sig, *a), "word": 0, "expect": "nonzero"}
+    checks = {
+        "registry": {"kind": "code", "at": registry},
+        "registrar": {"all": [{"kind": "code", "at": registrar}, eq(registrar, "REGISTRY()", h32(registry)), eq(registrar, "controller()", h32(holder))]},
+        "prices": {"all": [eq(registrar, "prices(uint256)", h32(hex(int(w))), str(i)) for i, w in enumerate(wei)]},
+        "payee": eq(registrar, "payee()", h32(P["payee"])),
+        "reserve": {"all": [yes(registrar, "reserved(bytes32)", cast("keccak", x)) for x in P["reserved"]]},
+        "grant": yes(registry, "hasRootRoles(uint256,address)", "1", registrar),
+        "parent": eq(registry, "getParent()", cast("abi-encode", "f(address,string)", P["ethRegistry"], label)),
+        "attach": eq(P["ethRegistry"], "getSubregistry(string)", h32(registry), label),
+        "open": yes(registrar, "open()"),
+    }
+    more = {"registry": {"at": registry, "returns": h32(registry), "undo": "No. The salt is spent; unattached, it changes nothing"},
+            "registrar": {"at": registrar, "undo": "No. The salt is spent; without the grant it can register nothing",
+                          "source": {"artifact": "src/agent_names.sol:AgentNames", "creationHash": cast("keccak", ART["bytecode"]["object"]), "bytes": len(ART["bytecode"]["object"]) // 2 - 1,
+                                     "args": args, "initHash": cast("keccak", code), "salt": P["salt"]}},
+            "grant": {"undo": "Yes: revokeRootRoles, by the holder"}, "parent": {"undo": "Yes, with the same call"},
+            "attach": {"undo": "Yes: setSubregistry to another registry, by the holder"}, "open": {"undo": "Yes: setOpen(false). Names already minted stay"}}
     return {"$what": "Written by deploy/publish_mindx.py from deploy/mindx-names.config.json. Do not edit by hand.",
             "parent": parent, "label": label, "node": node, "chainId": 1, "holder": holder, "payee": P["payee"], "ethRegistry": P["ethRegistry"],
             "create3d": P["create3d"], "create3dCodeHash": P["create3dCodeHash"], "registry": registry, "registrar": registrar,
             "termSeconds": P["termSeconds"], "pricesEth": P["pricesEth"], "reserved": P["reserved"], "contract": "AgentNames (ens/contracts/src/agent_names.sol)",
-            "steps": [{"id": i, "what": w, "to": t, "data": x} for i, w, t, x in steps]}
+            "name": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "explorer": "https://etherscan.io", "coin": "ETH",
+            "steps": [{"id": i, "n": n + 1, "what": w, "to": t, "data": x, "value": "0x0", "signer": "owner", "gas": P["gas"][i], "check": checks[i],
+                       "undo": "Yes, with the same call, by the holder", **more.get(i, {})} for n, (i, w, t, x) in enumerate(steps)]}
+
+
+def agent_side() -> dict:
+    """Where a new name's agent is minted: Base once wire_site.py has written it into www/chains.json, the testnet until then."""
+    c = json.loads((ROOT / "www/chains.json").read_text())["inft"]
+    cid = "8453" if "8453" in c else "296"
+    e = c[cid]
+    return {"chainId": int(cid), "network": e["network"], "rpc": e["rpc"], "explorer": e["explorer"], "inft": e["iNFT_7857"],
+            "evolution": e["iNFTEvolution"], "dnft": e["dNFTEvolution"], "thot": e["THOT_v1"]}
 
 
 def main() -> int:
@@ -81,9 +113,7 @@ def main() -> int:
         pub = {"$what": "Where yourname.mindx.eth is minted, and what each step of the agent workflow reads. Written by deploy/publish_mindx.py. The addresses are fixed beforehand; the page reads the chain and opens when the contracts are there and open.",
                "parent": j["parent"], "chainId": 1, "network": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "explorer": "https://etherscan.io",
                "ensApp": "https://app.ens.domains/", "universalResolver": E["universalResolver"], "ethRegistry": j["ethRegistry"], "registry": j["registry"], "registrar": j["registrar"],
-               "agent": {"chainId": 296, "network": "Hedera testnet", "rpc": "https://testnet.hashio.io/api", "explorer": "https://hashscan.io/testnet",
-                         "inft": "0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953", "evolution": "0xe740A0f4869032096d2A7F11a6F5C7495b74bA27", "dnft": "0xE261103BF53a5e7A8c35546D4Ae797a515ba93b9",
-                         "thot": "0xD29ed2D0153711Fc086B9A522d8EA5DCb3AA9Aa6"}}
+               "agent": agent_side()}
         www.write_text(json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
     print(f"registry  {j['registry']}\nregistrar {j['registrar']}\nsteps     {len(j['steps'])}")
     return 0

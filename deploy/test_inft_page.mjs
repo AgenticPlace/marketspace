@@ -62,7 +62,9 @@ async function page({ account, list, list_name = 'suite', knows = true }) {
   if (!src.includes("from './viem.js'")) throw new Error('the page no longer imports ./viem.js: update this test');
   const meta = readFileSync(join(HERE, 'docroot/overlord/src/inft-meta.js'), 'utf8'); // the records module, loaded beside the page
   writeFileSync(join(dir, 'inft-meta.mjs'), meta.replace("'./viem.js'", JSON.stringify(viem)));
-  const file = join(dir, 'inft.mjs'); writeFileSync(file, src.replace("'./viem.js'", JSON.stringify(viem)).replace("import('./inft-meta.js')", "import('./inft-meta.mjs')"));
+  const core = readFileSync(join(HERE, 'docroot/overlord/src/deploy-core.js'), 'utf8'); // the engine it shares with launch.js
+  writeFileSync(join(dir, 'deploy-core.mjs'), core.replace("'./viem.js'", JSON.stringify(viem)));
+  const file = join(dir, 'inft.mjs'); writeFileSync(file, src.replace("'./viem.js'", JSON.stringify(viem)).replace("import('./inft-meta.js')", "import('./inft-meta.mjs')").replace("import('./deploy-core.js')", "import('./deploy-core.mjs')"));
   await import(pathToFileURL(file).href + '?t=' + Date.now() + Math.random());
   for (let i = 0; i < 200 && !/^read /.test($('nd-chain-state').textContent); i++) await new Promise((r) => setTimeout(r, 100));
   if (!$('nd-go').handlers.click) throw new Error('the page did not start: ' + $('nd-msg').textContent + ' ' + $('nd-state').textContent);
