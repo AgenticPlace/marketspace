@@ -255,3 +255,6 @@ a stand-in signer that holds no key and refuses to sign. Open there: `/names`, `
 `/mcp`, `/a2a`, `/buy`, `/names/claim/*`, because a sale could not be written to the ledger without the key.
 `agent/deploy/vps-desk.sh` installs it as the user `marketspace` (two systemd services, low priority, memory caps,
 Apache proxy, Let's Encrypt). The agent's key stays in the vault on the operator's machine.
+`vps-desk.sh <branch>` deploys that branch as committed (default `next`), never the checked-out tree. It stops when the
+branch differs from origin or its dependencies differ from this tree's, saves the running code on the host first, and
+writes the deployed commit to `/home/marketspace/app/DEPLOYED`. `DESK_CHECK=1` runs only the checks.
