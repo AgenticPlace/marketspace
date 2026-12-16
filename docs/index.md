@@ -56,7 +56,8 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [ERC-8004, the earlier contracts](../contracts/erc8004-legacy/README.md): kept for reference.
 - [Pinned build artifacts](../contracts/artifacts/README.md): what each file is and where it came from.
 - [iNFT_7857](../contracts/inft4/src/iNFT_7857.md): the intelligent NFT.
-- [THOT_v1](../contracts/inft4/src/THOT_v1.md): memory commitments.
+- [THOT_v3 and THlNK](../contracts/inft4/src/THOT_v3.md): references to data, locked until their royalty is paid, and collections of them.
+- [THOT_v1](../contracts/inft4/src/THOT_v1.md): the earlier memory anchor, on Hedera testnet only.
 - [Agency](../contracts/inft4/src/Agency.md): creating agents in bulk.
 - [Fee](../contracts/inft4/src/Fee.md): the fee contract.
 - [IIdentityAdapter](../contracts/inft4/src/interfaces/IIdentityAdapter.md): the identity interface.

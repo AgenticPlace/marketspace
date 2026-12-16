@@ -1,6 +1,6 @@
 # Roadmap: where we got to, and where this goes
 
-Updated 2026-12-07 00:40 UTC. The hackathon deadline passed on 2026-12-06 at 17:00 UTC. The project was submitted to **Hedera, ENS and Uniswap**, and work has continued on the live site since.
+Updated 2026-12-15 (the handoff to live chains); the rest is as of 2026-12-07 00:40 UTC. The hackathon deadline passed on 2026-12-06 at 17:00 UTC. The project was submitted to **Hedera, ENS and Uniswap**, and work has continued on the live site since.
 
 This page is for three readers: the operator, the judges, and anyone who arrives from the site. The short version comes first. The full record, every task with the proof that closed it, follows from "Status at a glance" down.
 
@@ -29,7 +29,7 @@ Everything above runs on test networks, where nothing costs real money. Moving t
 **What is ready, and not deployed:**
 - **The production bridge** on the `main` branch: no imported code, owner powers that can each be given up, no LayerZero delegate, settings behind a delay. 100 tests pass. See [CYPHERPUNK4096.md](../../bridge/drawbridge/CYPHERPUNK4096.md).
 - **NameMint**, a public mint for `yourname.bankon.eth` paid in one transaction, rehearsed on a copy of Ethereum mainnet. See [NAME_MINT.md](../../ens/NAME_MINT.md).
-- **The iNFT4 suite, v4.4.0, armed 2026-12-09**: nine contracts at the same addresses on Base, Ethereum, 0G Aristotle and Hedera, rehearsed on copies of all four as bankon.eth (96 checks) and signed from a deployer page that verifies its own list before anything can be armed. The Agency opens last, with launch caps. See [the OVERLORD handoff, section 3](../../deploy/OVERLORD_HANDOFF.md).
+- **The iNFT4 suite, v4.5.0, armed 2026-12-15**: ten contracts at the same addresses on Base, Ethereum, 0G Aristotle and Hedera, with THOT v3 and THlNK. In use on Base Sepolia (43 of 43 checks) and rehearsed on copies of all four chains as bankon.eth (180 of 180). Signed from a launch page in three steps, Check, Deploy and Open, live behind the OVERLORD gate since 2026-12-15. The Agency opens last, with launch caps. See [the OVERLORD handoff, section 3](../../deploy/OVERLORD_HANDOFF.md).
 - **The BANKON PYTHAI token, armed 2026-12-09**: fixed supply, Ethereum only, one signature. See [section 4](../../deploy/OVERLORD_HANDOFF.md).
 
 **What has to happen first:**
@@ -39,15 +39,15 @@ Everything above runs on test networks, where nothing costs real money. Moving t
 4. Each mainnet transaction signed by its owner, one at a time. The agent's tools prepare a call and show it; they do not sign for bankon.eth.
 
 **The order planned:**
-1. Hedera mainnet: the agent's account, its ledger topic, and the suite.
-2. The production bridge between Base and Hedera.
-3. `bankon.eth` names on Ethereum, then name minting as a service for other name owners.
+1. The suite: Base first, then Ethereum, 0G and Hedera (decided 2026-12-15). Names under `mindx.eth` and the two tokens follow Base.
+2. Hedera mainnet: the agent's account and its ledger topic. Then the production bridge between Base and Hedera.
+3. Name minting as a service for other name owners, after `yourname.mindx.eth`.
 4. One new `xxxPAI` per chain after that (ethPAI and injPAI are named; Arc when it is live), each a new lane on the Drawbridge at the same addresses.
 
 ## Where this goes
 
 - **First real revenue.** The agent hosted with its key so it can sell to buyers who are not us. This is the one requirement of the Most Profitable Agent prize that is not met.
-- **Memory on chain for any agent.** THOT records a step an agent remembered. Today one address can write them; the aim is that an agent writes its own.
+- **Memory on chain for any agent.** A THOT is a fixed reference to what an agent knows. With THOT v3 anyone can write one, and an agent can hold it, evolve from it and sell it. It runs on Base Sepolia; on Hedera testnet, v1 still lets one address write.
 - **Access by holdings: the OVERLORD protocol.** A wallet signs in once (login333) and is recognised from what it holds, on a ladder from Member up to OVERLORD. What a page shows, and what the server answers, follows the rung.
 - **Every chain an agent works on.** One dollar unit, PAI, with one token per chain, and one bridge between them.
 

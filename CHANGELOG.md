@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-15: THOT v3 in the suite, the φ fee on THOT sales, and the launch page live behind the gate
+
+Nothing is on a mainnet, and nothing has had an outside audit.
+
+- **iNFT4 v4.5.0** ([`contracts/inft4/CHANGELOG.md`](contracts/inft4/CHANGELOG.md)): `THOT_v3` replaces `THOT_v1` in the mainnet list, and `THlNK` joins it: ten contracts. A THOT moves only when its author's royalty is paid. THlNK collects and links THOTs, and pays every author when it moves. An agent can now evolve from a THOT.
+- **The platform's fee on a THOT or THlNK sale is the φ fee on the gas,** paid to bankon.eth on top of the price. It takes nothing from the price and follows the live gas price.
+- **THOTSeal**, the encrypted private field, is built and on Base Sepolia. It is not in the mainnet list: nobody is chosen to run its oracle.
+- **Base Sepolia:** the whole suite in use, 62 transactions, 43 of 43 checks (`contracts/inft4/testnet/base-sepolia.json`). **Copies of Base, Ethereum, 0G and Hedera:** 180 of 180 checks.
+- **The launch page is live** at `/overlord/?tool=launch`: Check, Deploy, Open. Only the bankon.eth wallet can open it. Tested on copies of the four chains, 21 of 21 checks each.
+- **Costs at live gas prices.** The suite on Ethereum is about 0.0040 ETH at the price of 2026-12-15, and the price moved from 0.04 to 17 gwei that week.
+- **AgenticPlace/THOT** (private) is the source of record for THOT: specification, economy, live gas costs, tests and history.
+
 ## 2026-12-09: the iNFT suite and the BANKON PYTHAI token are armed for mainnet (prepared, not deployed, not audited from outside)
 
 - **Document of record:** [`deploy/OVERLORD_HANDOFF.md`](deploy/OVERLORD_HANDOFF.md) sections 3 and 4, with `deploy/handoff.json` as its machine twin (requests `inft` and `pythai`). Nothing was sent to a live chain; every live step is bankon.eth's own signature.

@@ -27,8 +27,8 @@ same account.
 
 ## 0. The mainnet launch: check, deploy, open
 
-Written 2026-12-15 UTC. One page walks every launch below in three buttons: `/overlord/?tool=launch`, or on your own
-machine `python3 deploy/local.py` and `http://127.0.0.1:8790/overlord/launch.html`.
+Written 2026-12-15 UTC. One page walks every launch below in three buttons:
+<https://agenticplace.pythai.net/overlord/?tool=launch> (live since 2026-12-15, bankon.eth only), or on your own machine `python3 deploy/local.py` and `http://127.0.0.1:8790/overlord/launch.html`.
 
 | Button | What it does |
 |---|---|
@@ -220,7 +220,7 @@ Base mainnet and Hedera mainnet with bankon.eth impersonated; nothing was sent t
 
 1. On your own machine: `python3 deploy/local.py`, then open `http://127.0.0.1:8790/overlord/bridge.html`. It needs no
    server and no sign-in, and nothing operator-only leaves the machine. (The same page is served by the gate at
-   `/overlord/?tool=bridge` once the gated deployer is uploaded and the sign-in server runs.)
+   `/overlord/?tool=bridge` behind the sign-in.)
 2. Connect bankon.eth, pick a chain, and press the one button: once to arm the next step, once to sign it. The page
    reads the chain to see which steps are done, dry-runs each step from your address before the wallet opens, and
    refuses to offer a deployment step to any wallet but bankon.eth.
@@ -340,7 +340,7 @@ The Watch is left out until watchers are named. Put their addresses and the quor
 steps a chain and a third verifier. Each watcher runs `script/watch.mjs` with its own key and its own nodes.
 
 Still open: no one but their author has reviewed the two contracts; delivery and fee withdrawal have not run on the
-real Hedera network (its token service is a stand-in on a copy); the gated deployer is not uploaded to the site.
+real Hedera network (its token service is a stand-in on a copy); the gated pages are on the site since 2026-12-15.
 
 ## 3. The iNFT suite, THOT, the agent companions and the THOT commitment registry
 
@@ -363,7 +363,7 @@ of which goes to bankon.eth. `ERC6551Registry` and `iNFTAccount` give every agen
 ### The short way to deploy
 
 1. On your own machine: `python3 deploy/local.py`, then open `http://127.0.0.1:8790/overlord/inft.html`. (The gate
-   serves the same page at `/overlord/?tool=inft` once the gated deployer is uploaded.)
+   serves the same page at `/overlord/?tool=inft`, behind the sign-in.)
 2. **Load.** Pick a chain and connect bankon.eth. The page reads the chain and marks what is already done, so a run
    that stopped half way continues where it stopped.
 3. **Verify.** Press "Verify this list". The page rebuilds every deployment call from its parts and checks that the

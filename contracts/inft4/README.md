@@ -5,7 +5,7 @@ ceremony that ends in the OVERLORD's hands.
 
 ```bash
 forge build
-forge test -vv          # 522 passed, 0 failed (2026-12-09, v4.4.0). On a machine with under 8 GB, run by --match-path groups
+forge test -vv          # v4.4.0: 522 passed, 0 failed (2026-12-09). v4.5.0 adds 44, all passing. On a machine with under 8 GB, run by --match-path groups
 forge test --gas-report # where SEAT_GAS_UNITS and MAX_AGENCY_SIZE come from
 ```
 
@@ -29,6 +29,7 @@ folder is how that promise stays readable.
 src/iNFT_7857.sol   · .md    the intelligent NFT + the open (unsealed) mint path
 src/THOT_v3.sol     · .md    a fixed reference to data, locked until its royalty is paid; THlNK.sol collects and links them
 src/THOT_v1.sol     · .md    the earlier memory anchor, on Hedera testnet only
+src/THOTSeal.sol             the encrypted private field of a THOT, sold with its key; not on the mainnet list
 src/Fee.sol         · .md    the BANKON φ/10 fee — every fee formula, nothing else
 src/Agency.sol      · .md    bulk agent creation: one parent token that OWNS N agents
 src/interfaces/

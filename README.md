@@ -161,7 +161,7 @@ Each AgenticPlace agent is one on-chain object with four bound identities:
 | Layer | Standard | What it gives the agent |
 |---|---|---|
 | **iNFT** | ERC-7857 (`iNFT_7857`) | The agent itself: ownership, encrypted intelligence, transfer with re-encryption |
-| **Memory** | THOT_v1 / THOT_v2 | Commitments to what the agent knows, attached to the iNFT and sold or rented on THOTRails |
+| **Memory** | THOT_v3 + THlNK (Base Sepolia; on the mainnet list) · THOT_v1 (Hedera testnet) | Fixed references to what the agent knows, held in its own account. A THOT moves only when its author's royalty is paid; THlNK collects and links them. See [THOT_v3](contracts/inft4/src/THOT_v3.md) |
 | **Treasury** | ERC-6551 (`iNFTAccount`) | A wallet owned by the iNFT. The runtime key is a *module* with per-target, per-selector, expiring permissions and an HBAR allowance |
 | **Identity** | ERC-8004 + ENS | A registry entry plus a human-readable name carrying its endpoints, operated accounts and payment preferences |
 
