@@ -23,6 +23,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [Pre-existing work](../PREEXISTING.md): what existed before the event, with origin repositories and commits.
 - [AI attribution](../AI_ATTRIBUTION.md): which files and parts were AI-assisted, as the rules require.
 - [Architecture](project/ARCHITECTURE.md): the components, the trust boundaries, and where the keys live.
+- [The 100 year plan](project/100yearplan.md): a roadmap, not built: how names under mindx.eth can last 100 years, what it costs, paying for it from the fees, and the record on Arweave.
 
 ## 2. The agent
 
