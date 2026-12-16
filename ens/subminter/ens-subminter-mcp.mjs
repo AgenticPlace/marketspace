@@ -11,7 +11,7 @@ var MINDX = {
   explorer: "https://etherscan.io",
   ethRegistry: "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
   registry: "0xD5821d21e2cF4d1B1819aCED75114d195eFb8335",
-  registrar: "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+  registrar: "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b",
   universalResolver: "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
   reverseRegistrar: "0xa58E81fe9b61B5c3fE2AFD33CF304c454AbFc7Cb",
   // owner(addr.reverse), read 2026-12-16

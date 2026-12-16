@@ -9,7 +9,7 @@ import { createPublicClient, http, encodeFunctionData, parseAbi, keccak256, stri
 const OVER = (() => { try { return JSON.parse(localStorage.getItem('overlordMindx') || '{}'); } catch (e) { return {}; } })();
 const RPC = OVER.rpc || 'https://ethereum-rpc.publicnode.com', EX = 'https://etherscan.io/';
 const REG = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function roles(uint256 resource, address account) view returns (uint256)', 'function roleCount(uint256 resource) view returns (uint256)', 'function getParent() view returns (address parent, string label)']);
-const AN = parseAbi(['function locked() view returns (bool)', 'function REGISTRY() view returns (address)', 'function controller() view returns (address)', 'function payee() view returns (address)', 'function open() view returns (bool)', 'function prices(uint256) view returns (uint256)', 'function reserved(bytes32) view returns (bool)', 'function minted() view returns (uint256)', 'function setPrices(uint256[9] p)', 'function setPayee(address p)', 'function setOpen(bool o)']);
+const AN = parseAbi(['function redeem() returns (uint256)', 'function locked() view returns (bool)', 'function REGISTRY() view returns (address)', 'function controller() view returns (address)', 'function payee() view returns (address)', 'function open() view returns (bool)', 'function prices(uint256) view returns (uint256)', 'function reserved(bytes32) view returns (bool)', 'function minted() view returns (uint256)', 'function setPrices(uint256[9] p)', 'function setPayee(address p)', 'function setOpen(bool o)']);
 const TIERS = ['1 to 3', '4', '5', '6', '7', '8', '9', '10', '11 or more'];
 // the names pages' own ledger, in this browser: same site, same list as both minters
 const LEDGER = await import('https://agenticplace.pythai.net/marketspace/names-ledger.js?v=a52cbb7aae').catch(() => null);
@@ -46,7 +46,8 @@ async function read() {
     S.allowed = (its & 1n) === 1n; D.parent = same(par[0], M.ethRegistry) && par[1] === M.label; }
   D.attach = same(sub, M.registry); S.done = D;
   const rows = [['mindx.eth is held by', holder, same(holder, M.holder) ? 'as planned' : 'NOT the planned holder: the addresses below no longer apply'], ['Registry', M.registry, D.registry ? 'there' : 'free'], ['Registrar', M.registrar, D.registrar ? 'there, for this registry' : 'free'], ['Gas price now', Number(gas) / 1e9 + ' gwei', 'left to pay, about: ' + [...new Set([M.deployer, M.holder])].map((a) => Number(formatEther(gas * BigInt(M.steps.filter((s) => !D[s.id] && same(s.from, a)).reduce((n, s) => n + s.gas, 0)))).toFixed(5) + ' ETH by ' + named(a)).join(', ')]];
-  if (minted !== null) rows.push(['Names minted', String(minted), '']);
+  S.held = D.registrar ? await pub.getBalance({ address: M.registrar }) : 0n;
+  if (minted !== null) rows.push(['Names minted', String(minted), ''], ['Held by the minter', formatEther(S.held) + ' ETH', 'redeemed to ' + S.now.payee]);
   if (D.registry && !S.allowed) rows.push(['Permission', 'withdrawn', 'mindx.eth\'s holder has taken the registrar\'s right away: nothing mints']);
   if (S.account) rows.push(['Connected', S.account, formatEther(await pub.getBalance({ address: S.account })).slice(0, 9) + ' ETH']);
   $('mn-facts').textContent = ''; for (const [k, v, n] of rows) { const tr = el('tr'), td = el('td'); if (isAddress(v)) { const a = el('a', v, 'mono'); a.href = EX + 'address/' + v; a.target = '_blank'; a.rel = 'noopener'; td.append(a); } else td.append(v); if (n) td.append(' ', el('span', n, 'muted')); tr.append(el('td', k), td); $('mn-facts').append(tr); }
@@ -60,6 +61,7 @@ function draw() {
   tag('mn-state', next < 0 ? 'open and locked' : D.open ? 'open, not locked' : next + ' of ' + M.steps.length + ' done', next < 0 ? 'ok' : '');
   M.steps.forEach((s, i) => { const li = el('li', s.what.charAt(0).toUpperCase() + s.what.slice(1) + ' '); li.append(el('span', '(' + named(s.from) + ') ', 'muted'), el('span', D[s.id] ? 'done' : i === next ? 'next' : 'later', 'tag ' + (D[s.id] ? 'ok' : '')));
     if (i === next) { const b = el('button', 'Sign step ' + (i + 1), 'cta'); b.type = 'button'; b.id = 'mn-go'; b.disabled = S.busy || !signs(s.from); b.addEventListener('click', () => act(s)); li.append(' ', b); } ol.append(li); });
+  const rd = $('mn-redeem'); rd.hidden = !D.registrar || !S.held; rd.disabled = S.busy || !(signs(M.deployer) || (S.now && same(S.account, S.now.payee))); if (S.held) rd.textContent = 'Redeem ' + formatEther(S.held) + ' ETH to ' + short(S.now.payee);
   $('mn-close').hidden = !D.open; $('mn-close').disabled = S.busy || !signs(M.deployer);
   if (!S.busy && !$('mn-msg').classList.contains('bad')) say(next < 0 ? 'Names under mindx.eth are open, and can be made sovereign.' : !S.account ? 'Connect the wallet of ' + named(turn) + '.' : !signs(turn) ? 'Step ' + (next + 1) + ' is signed by ' + named(turn) + '. Switch to ' + turn + ' in the wallet.' : '');
 }
@@ -95,6 +97,7 @@ async function start() {
   const again = () => { say(''); read().catch((e) => say('Ethereum could not be read: ' + why(e), true)); };
   for (const id of [...TIERS.map((_, i) => 'mn-p' + i), 'mn-payee']) $(id).addEventListener('change', again);
   $('mn-connect').addEventListener('click', async () => { try { await wallet('wallet_requestPermissions', [{ eth_accounts: {} }]).catch((e) => { if (e && e.code === 4001) throw e; }); const a = await wallet('eth_requestAccounts'); S.account = a[0] ? getAddress(a[0]) : null; again(); } catch (e) { say(why(e), true); } });
+  $('mn-redeem').addEventListener('click', () => act({ id: 'redeem', to: S.M.registrar, from: signs(S.M.deployer) ? S.M.deployer : S.now.payee, what: 'redeem the payments held by the minter' }, encodeFunctionData({ abi: AN, functionName: 'redeem', args: [] })));
   $('mn-close').addEventListener('click', () => act({ id: 'open', to: S.M.registrar, from: S.M.deployer, what: 'close minting' }, encodeFunctionData({ abi: AN, functionName: 'setOpen', args: [false] })));
   if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => { S.account = a && a[0] ? getAddress(a[0]) : null; again(); });
   await read(); if (S.now) { S.now.prices.some((x) => x > 0n) && S.now.prices.forEach((x, i) => { $('mn-p' + i).value = formatEther(x); }); if (!/^0x0+$/.test(S.now.payee)) $('mn-payee').value = S.now.payee; await read(); }

@@ -1,6 +1,6 @@
 # ens/contracts: NameEscrow, mintPAI and NameDesk
 
-**SovereignNames** (`src/sovereign_names.sol`) is the minter for `yourname.mindx.eth` on Ethereum, not deployed yet: AgentNames, plus names their owners can make sovereign for a fee. See [sovereign_names.md](src/sovereign_names.md).
+**SovereignNames** (`src/sovereign_names.sol`) is the minter for `yourname.mindx.eth` on Ethereum, not deployed yet. It grew from AgentNames: names their owners can make sovereign for a fee, payments held until they are redeemed, and names that resolve on every EVM chain. See [sovereign_names.md](src/sovereign_names.md).
 
 Two more contracts mint a name straight from the buyer's wallet and are described in [NAME_MINT.md](../NAME_MINT.md): **AgentNames** (`src/agent_names.sol`, ENSv2 registrar, live on Sepolia at `0x2ECb07C042C1058Abe2285BBDa30d7bD853BD19E`) and **NameMint** (`src/name_mint.sol`, for `bankon.eth` in the ENSv1 Name Wrapper, not deployed).
 

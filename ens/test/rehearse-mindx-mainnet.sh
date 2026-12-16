@@ -57,13 +57,12 @@ after="$(self 'addr(bytes32)') $(self 'text(bytes32,string)' url)"
 expect "mindx.eth itself resolves exactly as before" "$after" "$before"
 
 echo; echo "## 3. a stranger mints live"
-P=$(c "$AN" 'priceOf(string)(uint256)' trader7 | cut -d' ' -f1); B0=$(cast balance --rpc-url "$FORK" "$(j .payee)")
-raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' trader7 "$BUYER"; sent "trader7.mindx.eth minted for $(cast from-wei "$P") ETH"; MG=$G
+P=$(c "$AN" 'priceOf(string)(uint256)' trader7 | cut -d' ' -f1); raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' trader7 "$BUYER"; sent "trader7.mindx.eth minted for $(cast from-wei "$P") ETH"; MG=$G
 expect "the buyer owns it" "$(c "$REG" 'findOwner(string)(address)' trader7)" "$BUYER"
-expect "the payee was paid exactly the price" "$(python3 -c "print($(cast balance --rpc-url "$FORK" "$(j .payee)")-$B0)")" "$P"
-expect "the registrar keeps no ETH" "$(cast balance --rpc-url "$FORK" "$AN")" 0
+expect "the minter holds exactly the price" "$(cast balance --rpc-url "$FORK" "$AN")" "$P"
 DNS=$(c "$AN" 'dnsName(string)(bytes)' trader7) NODE=$(cast namehash trader7.mindx.eth)
 ur() { c "$UR" 'resolve(bytes,bytes)(bytes,address)' "$DNS" "$1" 2>/dev/null | head -1; }
+for x in "Base 8453" "Arbitrum 42161" "0G 16661" "Hedera 295"; do set -- $x; expect "and on $1, chain $2" "$(cast abi-decode 'f()(bytes)' "$(ur "$(cast calldata 'addr(bytes32,uint256)' "$NODE" $((0x80000000 + $2)))")")" "$BUYER"; done
 expect "ENS resolves trader7.mindx.eth to the buyer" "0x$(ur "$(cast calldata 'addr(bytes32)' "$NODE")" | tail -c 41)" "$BUYER"
 raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' trader7 "$BUYER"; refused "it cannot be minted twice"
 raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' overlord "$BUYER"; refused "a reserved label cannot be bought"
@@ -113,12 +112,12 @@ expect "mindx.eth is still the holder's and resolves as before" "$(c "$ETHREG" '
 echo; echo "## 7. paying to be sovereign"
 KID=0x00000000000000000000000000000000000c41d0
 raw "$BUYER" "$REG" 'setSubregistry(uint256,address)' "$(id trader7)" "$KID"; sent "the owner sets a child registry first"
-EXP=$(c "$REG" 'getExpiry(uint256)(uint64)' "$(id trader7)") B0=$(cast balance --rpc-url "$FORK" "$(j .payee)")
+EXP=$(c "$REG" 'getExpiry(uint256)(uint64)' "$(id trader7)") B0=$(cast balance --rpc-url "$FORK" "$AN")
 raw "$OUTSIDER" --value "$F" "$AN" 'makeSovereign(string)' trader7; refused "only the owner can make a name sovereign"
 raw "$BUYER" --value 1 "$AN" 'makeSovereign(string)' trader7; refused "a wrong fee is refused"
 raw "$BUYER" --value "$F" "$AN" 'makeSovereign(string)' trader7; sent "the owner pays $(cast from-wei "$F") ETH: trader7.mindx.eth is sovereign"; SG=$G
 expect "isSovereign says yes, removable says no" "$(sov trader7) $(c "$AN" 'removable(string)(bool)' trader7)" "true false"
-expect "the payee was paid exactly the fee" "$(python3 -c "print($(cast balance --rpc-url "$FORK" "$(j .payee)")-$B0)")" "$F"
+expect "the minter holds exactly the fee more" "$(python3 -c "print($(cast balance --rpc-url "$FORK" "$AN")-$B0)")" "$F"
 expect "owner, resolver, child registry and expiry are what they were" "$(own trader7) $(c "$REG" 'getResolver(string)(address)' trader7) $(c "$REG" 'getSubregistry(string)(address)' trader7) $(c "$REG" 'getExpiry(uint256)(uint64)' "$(id trader7)")" "$BUYER $RES $(cast to-check-sum-address $KID) $EXP"
 expect "and the records" "$(text trader7.mindx.eth agenticplace.inft)" 'eip155:296/erc721:0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953/7'
 raw "$BUYER" --value "$F" "$AN" 'makeSovereign(string)' trader7; refused "it cannot be paid for twice"
@@ -140,7 +139,32 @@ expect "mindx.eth's right on it stays" "$(own plain77) $(sov plain77)" "$FRIEND 
 raw "$BUYER" "$REG" "$(safe trader7)"; sent "a sovereign name moves by the ordinary market transfer"
 expect "and stays sovereign with its new owner" "$(own trader7) $(sov trader7)" "$FRIEND true"
 
-echo; echo "## 9. what each of the two can still do, and how to stop"
+echo; echo "## 9. the money: held, redeemed, rescued"
+SAFE=0x00000000000000000000000000000000005aFe01 WETH=0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 BAYC=0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D
+bal() { cast balance --rpc-url "$FORK" "$1"; }
+raw "$OUTSIDER" "$AN" 'setPayee(address)' "$OUTSIDER"; refused "an outsider cannot change the payee"
+raw "$HOLDER" "$AN" 'setPayee(address)' "$SAFE"; sent "mindx.eth changes the payee"
+expect "the new payee is what the chain has" "$(c "$AN" 'payee()(address)')" "$SAFE"
+raw "$OUTSIDER" --value 5 "$AN"; sent "anyone can send it ETH"; HELD=$(bal "$AN")
+raw "$OUTSIDER" "$AN" 'redeem()'; refused "an outsider cannot redeem"; raw "$BANKON" "$AN" 'redeem()'; refused "nor can bankon.eth"
+raw "$HOLDER" "$AN" 'redeem()'; sent "mindx.eth redeems"
+expect "all of it went to the new payee" "$(bal "$SAFE") $(bal "$AN")" "$HELD 0"
+impersonate "$SAFE"; raw "$BUYER" --value 7 "$AN"; raw "$SAFE" "$AN" 'redeem()'; sent "the payee can redeem too"; expect "nothing is left" "$(bal "$AN")" 0
+raw "$BUYER" --value 1000 "$WETH" 'deposit()'; raw "$BUYER" "$WETH" 'transfer(address,uint256)' "$AN" 1000
+raw "$OUTSIDER" "$AN" 'rescue(address,uint256)' "$WETH" 1000; refused "an outsider cannot take tokens out"
+raw "$HOLDER" "$AN" 'rescue(address,uint256)' "$WETH" 1001; refused "nor can more be taken than is there"
+raw "$HOLDER" "$AN" 'rescue(address,uint256)' "$WETH" 1000; sent "an ERC-20 sent by mistake is rescued"
+expect "it went to the payee" "$(c "$WETH" 'balanceOf(address)(uint256)' "$SAFE" | w)" 1000
+APE=$(c "$BAYC" 'ownerOf(uint256)(address)' 1); impersonate "$APE"; raw "$APE" "$BAYC" 'transferFrom(address,address,uint256)' "$APE" "$AN" 1
+raw "$OUTSIDER" "$AN" 'rescueNFT(address,uint256)' "$BAYC" 1; refused "an outsider cannot take an NFT out"
+raw "$HOLDER" "$AN" 'rescueNFT(address,uint256)' "$BAYC" 1; sent "an NFT sent by mistake is rescued"
+expect "it went to the payee" "$(c "$BAYC" 'ownerOf(uint256)(address)' 1)" "$SAFE"
+raw "$HOLDER" "$AN" 'rescue(address,uint256)' "$OUTSIDER" 1; refused "an address that is no token is refused"
+raw "$HOLDER" "$AN" 'setPayee(address)' "$WETH"; raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' later55 "$BUYER"; sent "sales do not depend on the payee"
+raw "$HOLDER" "$AN" 'setPayee(address)' "$REG"; raw "$HOLDER" "$AN" 'redeem()'; refused "a payee that cannot take ETH makes redeem fail, with nothing lost"
+raw "$HOLDER" "$AN" 'setPayee(address)' "$(j .payee)"; raw "$HOLDER" "$AN" 'redeem()'; sent "put right, it redeems"
+
+echo; echo "## 10. what each of the two can still do, and how to stop"
 raw "$HOLDER" "$AN" 'issue(string,address)' overlord "$BANKON"; sent "the holder gives overlord.mindx.eth to bankon.eth, ordinary, no payment"
 expect "bankon.eth owns it, not sovereign" "$(own overlord) $(sov overlord)" "$BANKON false"
 raw "$BANKON" "$AN" 'issue(string,address)' vip "$BANKON"; refused "bankon.eth cannot give names away"

@@ -89,6 +89,8 @@ contract SovereignNames {
     event Reserved(string label, bool reserved);
     event Minted(string label, address indexed owner, address indexed payer, address resolver, uint256 tokenId, uint256 price, uint64 expiry);
     event Sovereign(string label, address indexed owner, uint256 tokenId, uint256 fee);
+    event Redeemed(address indexed payee, uint256 amount);
+    event Rescued(address indexed token, address indexed payee, uint256 value);
     event Removed(string label, address indexed owner, address indexed by);
 
     error NotController();
@@ -101,7 +103,7 @@ contract SovereignNames {
     error IsReserved();
     error NoPrice();
     error WrongPayment();
-    error PaymentFailed();
+    error TransferFailed();
     error Reentered();
     error NotLocked();
     error AlreadySovereign();
@@ -231,7 +233,6 @@ contract SovereignNames {
         uint256 price = _sale(label);
         if (msg.value != price) revert WrongPayment();
         (tokenId, resolver) = _make(label, owner, price, false);
-        _pay();
     }
 
     /// @notice Mint a sovereign name for the exact price plus fee
@@ -241,7 +242,6 @@ contract SovereignNames {
         if (msg.value != price + fee) revert WrongPayment();
         (tokenId, resolver) = _make(label, owner, price, true);
         emit Sovereign(label, owner, tokenId, fee);
-        _pay();
     }
 
     /// @notice Owner pays the fee to make an ordinary name sovereign for good
@@ -260,7 +260,6 @@ contract SovereignNames {
         KEEPER.remove(id);
         tokenId = REGISTRY.register(label, msg.sender, child, resolver, keep, expiry);
         emit Sovereign(label, msg.sender, tokenId, fee);
-        _pay();
     }
 
     /// @notice Parent holder mints an ordinary name for free even when closed or reserved
@@ -282,10 +281,46 @@ contract SovereignNames {
         emit Removed(label, owner, msg.sender);
     }
 
+    /// @notice Sends all held ETH to the payee
+    function redeem() external once returns (uint256 amount) {
+        address to = _sweep();
+        amount = address(this).balance;
+        (bool sent,) = to.call{value: amount}("");
+        if (!sent) revert TransferFailed();
+        emit Redeemed(to, amount);
+    }
+
+    /// @notice Sends held ERC20 tokens to the payee
+    function rescue(address token, uint256 amount) external once {
+        _rescue(token, amount, abi.encodeWithSignature("transfer(address,uint256)", _sweep(), amount));
+    }
+
+    /// @notice Sends a held ERC721 token to the payee
+    function rescueNFT(address token, uint256 id) external once {
+        _rescue(token, id, abi.encodeWithSignature("transferFrom(address,address,uint256)", address(this), _sweep(), id));
+    }
+
+    receive() external payable {}
+
     /// @dev Accepts only the registry during a mint
     function onERC1155Received(address, address, uint256, uint256, bytes calldata) external view returns (bytes4) {
         if (msg.sender != address(REGISTRY) || lock != 2) revert BadOwner();
         return this.onERC1155Received.selector;
+    }
+
+    /// @dev Funds leave only to the payee and only when the controller or payee asks
+    function _sweep() private view returns (address to) {
+        to = payee;
+        if (msg.sender != controller && msg.sender != to) revert NotController();
+        if (to == address(0)) revert Closed();
+    }
+
+    /// @dev Tolerates tokens that return nothing
+    function _rescue(address token, uint256 value, bytes memory data) private {
+        if (token.code.length == 0) revert TransferFailed();
+        (bool ok, bytes memory out) = token.call(data);
+        if (!ok || (out.length != 0 && !abi.decode(out, (bool)))) revert TransferFailed();
+        emit Rescued(token, payee, value);
     }
 
     function _id(string calldata label) private pure returns (uint256) {
@@ -317,8 +352,10 @@ contract SovereignNames {
         if (owner == address(0) || owner == address(this) || owner == address(KEEPER)) revert BadOwner();
         Grant[] memory grants = new Grant[](1);
         grants[0] = Grant(owner, RESOLVER_ROLES);
-        bytes[] memory calls = new bytes[](1);
+        // ENSIP19 default record resolves on every EVM chain and is skipped for contract owners except EIP7702
+        bytes[] memory calls = new bytes[](owner.code.length == 0 || owner.code.length == 23 ? 2 : 1);
         calls[0] = abi.encodeWithSignature("setAddress(bytes,uint256,bytes)", dnsName(label), uint256(60), abi.encodePacked(owner));
+        if (calls.length == 2) calls[1] = abi.encodeWithSignature("setAddress(bytes,uint256,bytes)", dnsName(label), uint256(1 << 31), abi.encodePacked(owner));
         resolver = FACTORY.deployProxy(
             RESOLVER_IMPL,
             uint256(keccak256(abi.encodePacked(label, minted))),
@@ -338,10 +375,5 @@ contract SovereignNames {
         }
         unchecked { ++minted; }
         emit Minted(label, owner, msg.sender, resolver, tokenId, price, expiry);
-    }
-
-    function _pay() private {
-        (bool sent,) = payee.call{value: msg.value}("");
-        if (!sent) revert PaymentFailed();
     }
 }

@@ -65,7 +65,7 @@ def build() -> dict:
          d("deployProxy(address,uint256,bytes)", E["userRegistryImpl"], str(int(reg_salt, 16)), d("initialize((address,uint256)[])", f"[({holder},{HOLDER_ROLES}),({registrar},1)]"))),
         ("registrar", "place the registrar SovereignNames through the Create3d factory", P["create3d"], d("deploy(bytes32,bytes)", salt, code)),
         ("prices", "set the nine prices", registrar, d("setPrices(uint256[9])", "[" + ",".join(wei) + "]")),
-        ("payee", "set who is paid", registrar, d("setPayee(address)", P["payee"])),
+        ("payee", "set the address that payments are redeemed to", registrar, d("setPayee(address)", P["payee"])),
         ("reserve", "reserve the labels that are not for sale", registrar, d("reserve(string[],bool)", "[" + ",".join(P["reserved"]) + "]", "true")),
         ("parent", "tell the registry its name is mindx.eth", registry, d("setParent(address,string)", P["ethRegistry"], label)),
         ("attach", "attach the registry to mindx.eth", P["ethRegistry"], d("setSubregistry(uint256,address)", str(int(cast("keccak", label), 16)), registry)),

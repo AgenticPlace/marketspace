@@ -1,8 +1,10 @@
-# `agent_names.sol`: AgentNames, the subminter for yourname.mindx.eth
+# `agent_names.sol`: AgentNames, a subminter for ENSv2 names, live on Sepolia
 
 Source: [`agent_names.sol`](agent_names.sol). One file, no imports, Solidity 0.8.24.
 
-AgentNames sells subnames of one ENSv2 name. Anyone pays the price and receives `label.mindx.eth` in one transaction:
+**Not used for mindx.eth.** Its names are sold by [SovereignNames](sovereign_names.md), which grew from this contract.
+
+AgentNames sells subnames of one ENSv2 name. Anyone pays the price and receives `label.parent.eth` in one transaction:
 a token in their wallet, and the name's own resolver with their address already in it. ENS's registry keeps the names
 ([`UserRegistry.md`](../../vendor/registry/UserRegistry.md)); this contract stands in front of it with the prices and the label rules.
 
@@ -10,15 +12,15 @@ a token in their wallet, and the name's own resolver with their address already 
 
 | | |
 |---|---|
-| Chain and signer | Ethereum, by bankon.eth, transaction 2 of the names launch |
-| Factory | Create3d: the address follows from bankon.eth and the salt label only, not from the code or the arguments |
-| `REGISTRY` | mindx.eth's own names registry, made in transaction 1 |
+| `yourname.agenticplace.eth` | Sepolia, `0x2ECb07C042C1058Abe2285BBDa30d7bD853BD19E` |
+| the test copy of `yourname.bankon.eth` | Sepolia, `0x0410b4d0b73a54d0e6679d43e6aba68ea8fd43cc` |
+| `REGISTRY` | the parent name's own registry |
 | `FACTORY`, `RESOLVER_IMPL` | ENS's VerifiableFactory and PermissionedResolver: each name's resolver is a new one |
-| `parentDns` | `mindx.eth` in DNS form |
-| `TERM` | 100 years. A name still lives only while mindx.eth is registered |
-| `controller` | bankon.eth |
+| `parentDns` | the parent name in DNS form |
+| `TERM` | how long a name is registered for. It still lives only while the parent is registered |
+| `controller` | agent-8004 |
 
-Those first five can never change. Addresses and salts: the Source and Salt grinder pages.
+All but the controller can never change.
 
 ## One mint, step by step
 
@@ -43,8 +45,8 @@ Those first five can never change. Addresses and salts: the Source and Salt grin
 
 ## Who can do what
 
-- **bankon.eth (controller)** sets prices, payee, reserved labels and open or closed. It cannot change or take back a name, and it has no right on the registry.
-- **The holder of mindx.eth** decides whether this contract may register names at all. It gives the contract one right, `ROLE_REGISTRAR`, and can take it away at any time. It can also mint names itself, for gas only, reserved ones included, whether minting is open or closed.
+- **The controller** sets prices, payee, reserved labels and open or closed. It cannot change or take back a name, and it has no right on the registry.
+- **Whoever runs the parent's registry** decides whether this contract may register names at all. It gives the contract one right, `ROLE_REGISTRAR`, and can take it away at any time. It can also mint names itself, for gas only, reserved ones included, whether minting is open or closed.
 - **The buyer** owns the token and is the only one who can edit the name's records.
 
 ## Know before signing
@@ -52,7 +54,7 @@ Those first five can never change. Addresses and salts: the Source and Salt grin
 - `setController` has no second step. A wrong address loses the settings for good. Setting it to the zero address gives them up on purpose: prices, payee and open or closed are then fixed.
 - The payee must be able to receive ETH, or every mint fails until it is changed.
 - The price must match exactly. If it changes while someone is minting, their mint fails and they lose only gas.
-- The holder of mindx.eth keeps every right over the registry, so it could also change or remove a name. Buyers trust it for that.
+- Whoever runs the parent's registry may also be able to change or remove a name, if it kept those rights. Buyers trust it for that. SovereignNames was written to end this.
 - There is no pause, upgrade or withdrawal: closing is `setOpen(false)`.
 
-Tested: `ens/test/rehearse-mindx-mainnet.sh` (57 checks on a copy of Ethereum) and `ens/test/mindx-login-fork.mjs` (25). Live on Sepolia for bankon.eth and agenticplace.eth. **No outside audit.**
+Tested: `ens/test/rehearse-agent-names.sh` (43 checks on a copy of Sepolia) and `ens/test/rehearse-bankon-names-mainnet.sh` (65 on a copy of Ethereum). **No outside audit.**

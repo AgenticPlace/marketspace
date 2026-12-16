@@ -310,7 +310,7 @@
       "id": "mindxnames",
       "title": "yourname.mindx.eth: the subname minter, on Ethereum",
       "asks": "mindx.eth",
-      "target": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+      "target": "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b",
       "ready": "Armed 2026-12-16 on the launch page. One wallet signs them all: the one that holds mindx.eth. Rehearsed on a copy of Ethereum mainnet in a real browser (7 transactions, then the one that opens minting, then the lock). The operator set the prices on 2026-12-16; mindx.eth can change them later. Not audited from outside.",
       "record": "deploy/OVERLORD_HANDOFF.md, section 0",
       "steps": [
@@ -345,7 +345,7 @@
             "all": [
               "1"
             ],
-            "target": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b"
+            "target": "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b"
           }
         },
         {
@@ -360,7 +360,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+            "to": "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b",
             "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000008",
             "expect": "0x00000000000000000000000000000000000000000000000000016bcc41e90000"
           }
@@ -368,7 +368,7 @@
         {
           "n": 4,
           "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
-          "what": "Ethereum: set who is paid",
+          "what": "Ethereum: set the address that payments are redeemed to",
           "undo": "Yes, with the same call, by mindx.eth",
           "where": "deployer",
           "tool": "launch",
@@ -377,7 +377,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+            "to": "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b",
             "data": "0xae90b213",
             "expect": "0x00000000000000000000000092d7795ef1e654543b15a3945abe9a6b620b4871"
           }
@@ -394,7 +394,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+            "to": "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b",
             "data": "0x92698814f23ec0bb4210edd5cba85afd05127efcd2fc6a781bfed49188da1081670b22d8",
             "expect": "nonzero"
           }
@@ -452,7 +452,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+            "to": "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b",
             "data": "0xfcfff16f",
             "expect": "nonzero"
           }
@@ -469,7 +469,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+            "to": "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b",
             "data": "0xcf309012",
             "expect": "nonzero"
           }

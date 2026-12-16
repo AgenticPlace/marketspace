@@ -56,7 +56,7 @@ function decisions(t) {
       ['canonical', 'savante, jaimla and luvai are minted to bankon.eth as tokens 1, 2 and 3, transferable, with no record yet.']);
   }
   if (t.kind === 'names') out.push(['prices', 'Prices are ' + t.N.pricesEth.join(', ') + ' ETH for names of 1 to 3, 4, 5, 6, 7, 8, 9, 10, and 11 or more characters. I can change them later.'],
-    ['payee', 'Payments go to ' + t.N.payee + ' (' + who(t, t.N.payee) + '). mindx.eth can change it later.'],
+    ['payee', 'Payments stay in the minter until they are redeemed, to ' + t.N.payee + ' (' + who(t, t.N.payee) + ') and nowhere else. mindx.eth can change that address at any time.'],
     ['two', 'The mindx.eth wallet signs everything here: it deploys the minter, runs it, is paid by it, can mint names itself, and can stop it at any time. bankon.eth has no part in it. Nobody gets a right over all names to remove, redirect or upgrade them.'],
     ['sovereign', 'The holder of mindx.eth can remove an ordinary name. Its owner can pay the φ fee, ' + t.N.sovereignFeeEth + ' ETH, to end that for good. This is sold only after the last transaction, which locks mindx.eth to this registry and cannot be undone while mindx.eth stays registered. I sign that one separately, after opening.']);
   if (t.kind === 'token') { out.push(['supply', 'The whole supply is minted once to bankon.eth, on Ethereum only. It cannot be repeated or changed.']);
