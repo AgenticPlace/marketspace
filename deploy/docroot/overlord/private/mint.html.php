@@ -338,4 +338,4 @@
 <p>A new name pays a small deposit in SOL for the account that holds its record, and the network's fee. The slot itself is already paid for. The page reads the deposit.</p><p>Changing where a name points pays only the network's fee.</p>
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
-<script src="/marketspace/ap-login.js?v=5a60ccd8e2"></script>
+<script src="/marketspace/ap-login.js?v=688114ded0"></script>

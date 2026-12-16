@@ -42,11 +42,11 @@ for the constructor arguments by hand: they are `source.args`.
 
 ## 2. The receipt
 
-One file per chain: `deployments/<chainId>/inft4.json`, written by hand from the page's own lines ("Step n is on
-<chain>: <hash> (block …, … gas)") or by `script/receipt.py <chainId>`, which reads the chain and fills in what the
+One file per chain: `deployments/<chainId>/inft4.json`, written by `script/receipt.py <chainId> --page <the
+launch page's saved record>`, which reads the chain and fills in what the
 chain can tell: every address with its code hash, every role's holder, the Agency's launch values, whether the Agency
-can mint, the commitment registry, and the block and UTC time it was read. Transaction hashes are added from the
-page's lines; the script does not guess them.
+can mint, the commitment registry, and the block and UTC time it was read. Transaction hashes come from the saved
+record, and each is checked on the chain first; the script does not guess them.
 
 **Do not verify against these.** The files under `deployments/mainnet-rehearsal/` are from local copies of the
 chains: their transaction hashes and blocks never existed on a live network. The addresses in them are the real

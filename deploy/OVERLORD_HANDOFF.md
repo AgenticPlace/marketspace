@@ -51,12 +51,14 @@ that. What bankon.eth holds covers it up to about 1.3 gwei. Check shows the pric
 
 **For each launch, in order**
 
-1. Press Check, read what it says, tick what you accept, press Deploy. Save the receipt.
+1. Press Check, read what it says, tick what you accept, press Deploy. Save the deployment record, as data and as
+   text. The page fills it as you sign, from the chain: each address, hash, block, time, cost, and whether the source is
+   published. If a browser loses the hashes, load the saved file or paste a hash: it is taken only if the chain confirms it.
 2. Publish the sources: `python3 deploy/verify_sources.py suite:8453` (or `names:1`, `token:1`, `mind:1`, `suite:1`,
    `suite:16661`, `suite:295`). It sends them to Sourcify, which covers all four chains and needs no key. That makes
    the source public for good.
 3. Press Open.
-4. For a suite, write the record: `python3 contracts/inft4/script/receipt.py <chainId> --page <the saved receipt>`. It
+4. For a suite, write the record: `python3 contracts/inft4/script/receipt.py <chainId> --page <the saved record>`. It
    looks up each transaction and refuses one that is not the rehearsed call.
 5. Buy one small agency from an ordinary wallet, then wire the site: `python3 deploy/wire_site.py inft <chainId>`,
    then `python3 deploy/publish_mindx.py`, which moves the names page's agent steps to Base once Base is wired.
@@ -473,7 +475,7 @@ Gas counts from the rehearsal of 2026-12-15; gas prices read 2026-12-10 02:16 UT
 - The whole deployment ran three ways on each of the four chains: the forge script as bankon.eth; the page's own
   list replayed on a fresh fork with each step's check read from the chain (`contracts/inft4/script/rehearse-suite.sh`,
   180 checks on 2026-12-15, all passing); and the launch page pressed through in a real browser on all
-  four (`deploy/test_launch_page.mjs`: 21 checks each on 2026-12-15).
+  four (`deploy/test_launch_page.mjs`: 30 checks each on 2026-12-16).
 - The page loads nothing from another site: its one library, viem 2.58.8, is a local bundle of the ten functions it
   uses (`deploy/docroot/overlord/src/viem.js`, rebuilt by `vendor-viem.sh`), and the test runs against that same file.
 - From the page: nothing can be armed before Verify passes; a list with one byte of code changed fails Verify; a call

@@ -18,6 +18,21 @@ main>section.card{margin-top:1rem}
 #ln-accept input{width:1.05rem;height:1.05rem;margin:0 .65rem 0 0;vertical-align:-.15rem}
 #ln-order tr.on td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
 #ln-order button{margin:0;padding:.2rem .7rem}
+#ln-log{margin:.2rem 0 .8rem;padding-left:2rem}
+#ln-log li{margin:.35rem 0;overflow-wrap:anywhere}
+.ln-rec td{vertical-align:top}
+.ln-full a,.ln-hash{overflow-wrap:anywhere;word-break:break-all}
+.ln-hash{font-size:.8rem;margin-top:.2rem}
+.ln-copy{margin:0;padding:.05rem .5rem;font-size:.78rem}
+.ln-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.ln-row input[type=text]{flex:1 1 20rem;min-width:0}
+@media (max-width:800px){
+  .ln-rec thead{display:none}
+  .ln-rec tr,.ln-rec td{display:block;width:auto}
+  .ln-rec tr{border-top:1px solid var(--line);padding:.5rem 0}
+  .ln-rec td{border:0;padding:.2rem 0}
+  .ln-rec td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}
+}
 </style>
 <section id="ln-test" class="card wide ln-test" hidden><b>Test.</b> This page is reading a local copy of the chain, not the live network.</section>
 
@@ -32,6 +47,7 @@ main>section.card{margin-top:1rem}
     <div id="ln-a3"><button id="ln-3" class="cta" type="button" disabled>3 · Open</button><p class="muted" id="ln-3-what">One transaction. Anyone can mint after it.</p></div>
   </div>
   <p id="ln-msg" class="muted" role="status" aria-live="polite"></p>
+  <ol id="ln-log" hidden></ol>
   <div id="ln-accept-box"><h3>Accept before deploying</h3><div id="ln-accept"></div></div>
   <div id="ln-ready-box" hidden><h3>Before it can open</h3><div class="table"><table class="data"><tbody id="ln-ready"></tbody></table></div><p><button id="ln-again" class="cta alt" type="button">Read again</button></p></div>
 </section>
@@ -42,6 +58,19 @@ main>section.card{margin-top:1rem}
 
 <section class="card wide"><h2>Transactions</h2>
   <div class="table"><table class="data"><thead><tr><th>#</th><th>Transaction</th><th>Gas, rehearsed</th><th>Can it be undone?</th><th>State</th></tr></thead><tbody id="ln-steps"></tbody></table></div>
-  <p><button id="ln-save" class="cta alt" type="button" disabled>Save the receipt</button> <span class="muted">Transaction hashes, blocks and what you accepted. Kept in this browser until you save it.</span></p>
+</section>
+
+<section class="card wide" id="ln-record"><h2>Deployment record</h2>
+  <p class="muted">Read back from the chain. Save it when the launch is done: this browser keeps only the hashes.</p>
+  <p id="ln-sum" role="status"></p>
+  <h3>Contracts</h3>
+  <div class="table"><table class="data ln-rec"><thead><tr><th>Contract</th><th>Address</th><th>On chain</th><th>Source</th></tr></thead><tbody id="ln-contracts"></tbody></table></div>
+  <h3>Transaction history</h3>
+  <div class="table"><table class="data ln-rec"><thead><tr><th>#</th><th>Transaction</th><th>Block</th><th>Time, UTC</th><th>Gas used</th><th>Paid</th><th>Confirmed</th></tr></thead><tbody id="ln-history"></tbody></table></div>
+  <p class="ln-row"><button id="ln-save" class="cta alt" type="button" disabled>Save the record</button> <button id="ln-text" class="cta alt" type="button" disabled>Save as text</button></p>
+  <div id="ln-lost" hidden><h3>Missing from this record</h3><p id="ln-lost-what"></p>
+    <p class="ln-row"><label for="ln-hash">Transaction hash</label> <input id="ln-hash" type="text" spellcheck="false" autocomplete="off" placeholder="0x"> <button id="ln-add" class="cta alt" type="button">Add it</button></p>
+    <p class="ln-row"><label for="ln-file">Or load a saved record</label> <input id="ln-file" type="file" accept=".json,application/json"></p>
+    <p class="muted">Each one is checked on the chain before it is added.</p></div>
 </section>
 </main>

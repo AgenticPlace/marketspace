@@ -5,7 +5,7 @@
  * The transactions are not built here: inft.json (deploy/publish_inft.py) and mindx.json (deploy/publish_mindx.py) are the
  * rehearsed lists. Proofs, reads and sending are deploy-core.js, shared with inft.js. Progress is always read from the
  * chain, so a closed tab resumes where the chain is. Fork test: localStorage.overlordDeploy = {"rpc":{"8453":"http://…"}}. */
-import { createPublicClient, http, formatUnits, getAddress, encodeFunctionData, decodeFunctionResult, parseAbi } from './viem.js';
+import { createPublicClient, http, formatUnits, getAddress, encodeFunctionData, decodeFunctionResult, keccak256, parseAbi } from './viem.js';
 const gated = async (name) => import(URL.createObjectURL(new Blob([await (await window.overlordGet(name)).text()], { type: 'text/javascript' })));
 const CORE = window.overlordGet ? await gated('deploy-core.js') : await import('./deploy-core.js');
 const { same, short, why } = CORE;
@@ -21,10 +21,11 @@ const tag = (id, text, cls) => { $(id).textContent = text; $(id).className = 'ta
 const say = (text, bad) => { $('ln-msg').textContent = text || ''; $('ln-msg').className = bad ? 'bad' : 'muted'; };
 const num = (n) => Number(n).toLocaleString('en-US');
 const coin = (wei, c, dp = 6) => { const [a, b = ''] = formatUnits(wei, 18).split('.'); const f = b.slice(0, dp).replace(/0+$/, ''); return (f ? a + '.' + f : b.replace(/0/g, '') && a === '0' ? 'under 0.' + '0'.repeat(dp - 1) + '1' : a) + ' ' + c.coin; };
+const ERC8004 = '0x8004A169FB4a3325136EB29fA0ceB6D2e539a432'; // the standard's own identity registry, one address on every mainnet that has it; not ours
 const OPENS = new Set(['open-agency', 'open']);
-const ABI = parseAbi(['function ownerOf(uint256) view returns (address)', 'function feeRecipient() view returns (address)', 'function paused() view returns (bool)', 'function oracle() view returns (address)', 'function treasury() view returns (address)', 'function platform() view returns (address)', 'function thot() view returns (address)', 'function hasRole(bytes32,address) view returns (bool)', 'function findOwner(string) view returns (address)']);
+const ABI = parseAbi(['function ownerOf(uint256) view returns (address)', 'function feeRecipient() view returns (address)', 'function paused() view returns (bool)', 'function oracle() view returns (address)', 'function treasury() view returns (address)', 'function platform() view returns (address)', 'function thot() view returns (address)', 'function hasRole(bytes32,address) view returns (bool)', 'function findOwner(string) view returns (address)', 'function getVersion() view returns (string)']);
 
-const S = { targets: [], t: null, account: null, busy: false, done: [], checked: null, facts: {}, ready: null, run: 0 };
+const S = { targets: [], t: null, account: null, busy: false, done: [], checked: null, facts: {}, ready: null, run: 0, log: [], rec: {} };
 
 /* ── what can be launched ── */
 function targets(I, N) {
@@ -69,11 +70,17 @@ async function readSteps(t, pub) { // a few at a time: public nodes refuse burst
 }
 async function read() {
   const t = S.t, run = ++S.run, pub = client(t.c); tag('ln-state', 'reading');
-  const [done, price, balance, code] = await Promise.all([readSteps(t, pub), pub.getGasPrice().catch(() => null), pub.getBalance({ address: t.L.deployer }).catch(() => null), pub.getCode({ address: t.L.deployer }).then((x) => x || '0x', () => null)]);
+  const [done, price, balance, code, erc8004] = await Promise.all([readSteps(t, pub), pub.getGasPrice().catch(() => null), pub.getBalance({ address: t.L.deployer }).catch(() => null), pub.getCode({ address: t.L.deployer }).then((x) => x || '0x', () => null),
+    t.kind === 'suite' ? pub.getCode({ address: ERC8004 }).then((x) => (x && x !== '0x' ? ask(pub, ERC8004, 'getVersion').catch(() => '') : false), () => null) : undefined]);
   if (run !== S.run) return; // another launch was chosen meanwhile
-  S.done = done; S.facts = { price, balance, code };
+  S.done = done; S.facts = { price, balance, code, erc8004 };
   S.ready = pre(t).every((s) => done[s.n - 1] === true) ? await readiness(t, pub) : null;
-  if (run === S.run) draw();
+  if (run === S.run) { draw(); history(t).catch(() => {}); }
+}
+/** is the source public? true, false, or null when Sourcify did not answer */
+async function published(c, a) {
+  const r = await fetch(SOURCIFY + '/v2/contract/' + c.chainId + '/' + a); if (r.status === 404) return false; if (!r.ok) return null;
+  return /match/.test((await r.json()).match || '');
 }
 /** everything that must hold before public minting opens: [what, true | false | null, note] */
 async function readiness(t, pub) {
@@ -89,9 +96,7 @@ async function readiness(t, pub) {
     await row('Nothing is paused', async () => !(await ask(pub, A.Agency, 'paused')) && !(await ask(pub, A.iNFT_7857, 'paused')));
   }
   if (t.kind === 'names') await row('mindx.eth is still held by ' + short(t.N.holder), async () => same(await ask(pub, t.N.ethRegistry, 'findOwner', [t.N.label]), t.N.holder));
-  for (const [name, a] of Object.entries(t.verify)) await row('Source of ' + name + ' is published', async () => {
-    const r = await fetch(SOURCIFY + '/v2/contract/' + t.c.chainId + '/' + a); if (r.status === 404) return false; if (!r.ok) return null;
-    return /match/.test((await r.json()).match || ''); }, 'Sourcify');
+  for (const [name, a] of Object.entries(t.verify)) await row('Source of ' + name + ' is published', () => published(t.c, a), 'Sourcify');
   return rows;
 }
 async function overview() { // one quiet pass: is each launch untouched, started or open?
@@ -121,6 +126,8 @@ function draw() {
   row('Signer holds', S.facts.balance === null ? 'not read' : coin(S.facts.balance, c), need !== null && S.facts.balance !== null && S.facts.balance < need ? 'less than what is left to pay' : '', true);
   row('Left to pay, about', need === null ? 'not read' : coin(need, c), 'at the gas price now, plus a fifth');
   Object.entries(c.addresses || { Registry: t.N.registry, Registrar: t.N.registrar }).forEach(([k, a]) => row(k, link(a, c.explorer + '/address/' + a)));
+  if (S.facts.erc8004 !== undefined) row('ERC-8004 registry', S.facts.erc8004 === false ? 'not on ' + c.name : link(ERC8004, c.explorer + '/address/' + ERC8004),
+    S.facts.erc8004 === false ? 'agents made here cannot register until it is' : S.facts.erc8004 === null ? 'not read' : 'already there, version ' + S.facts.erc8004 + '. Not ours and not deployed here: an agent registers in it after it is made', S.facts.erc8004 === null);
   // steps
   const tb = $('ln-steps'); tb.textContent = ''; const next = c.steps.find((s) => S.done[s.n - 1] !== true);
   c.steps.forEach((s) => { const tr = el('tr'), st = el('td'), d = S.done[s.n - 1], x = b.txs.find((y) => y.id === s.id);
@@ -134,7 +141,7 @@ function draw() {
   // before it can open
   $('ln-ready-box').hidden = !S.ready || isOpen; $('ln-ready').textContent = '';
   (S.ready || []).forEach(([what, ok, note]) => { const tr = el('tr'), td = el('td'); td.append(el('span', ok === true ? 'yes' : ok === null ? 'not read' : 'not yet', 'tag ' + (ok === true ? 'ok' : ok === null ? 'bad' : 'warn'))); tr.append(el('td', what), el('td', note, 'muted'), td); $('ln-ready').append(tr); });
-  $('ln-save').disabled = !b.txs.length; buttons();
+  drawLog(); drawRecord(); buttons();
 }
 function buttons() {
   const t = S.t, p = pre(t), o = opener(t), left = p.filter((s) => S.done[s.n - 1] !== true).length, isOpen = !!o && S.done[o.n - 1] === true, ready = !!S.ready && S.ready.every((r) => r[1] === true), pass = S.checked === t.id;
@@ -202,12 +209,13 @@ async function idle(t, pub) {
 }
 function record(t, s, rc) {
   keep((k) => { k.pending = null; k.txs = k.txs.filter((x) => x.id !== s.id); k.txs.push({ n: s.n, id: s.id, hash: rc.transactionHash, block: String(rc.blockNumber), gasUsed: String(rc.gasUsed), gasPrice: String(rc.effectiveGasPrice || 0), at: new Date().toISOString() }); });
+  if (!S.log.includes(s.id)) S.log.push(s.id); drawLog(); history(t).catch(() => {});
 }
 async function one(t, s, pub, label) {
   const rc = await CORE.send({ L: t.L, c: t.c, s, pub, eth: window.ethereum, account: getAddress(t.L.deployer), retry: 30000, before: () => signer(t), on: (k, x) => {
     if (k === 'dry') say(label + ': trying it without sending…');
     if (k === 'sign') say(label + ': confirm in your wallet. ' + s.what.charAt(0).toUpperCase() + s.what.slice(1) + '.');
-    if (k === 'sent') { keep((b) => { b.pending = { id: s.id, hash: x }; }); say(label + ': sent, waiting for ' + t.c.name + '…'); }
+    if (k === 'sent') { keep((b) => { b.pending = { id: s.id, hash: x }; }); drawLog(); say(label + ': sent, waiting for ' + t.c.name + '…'); }
   } }).catch((e) => { if (/reverted by the chain/.test(e.message)) keep((b) => { b.pending = null; }); throw e; });
   record(t, s, rc);
   if (!await CORE.settled(pub, s.check)) throw new Error('Transaction ' + s.n + ' went through, but the chain does not show its result yet. Press Check, then go on.');
@@ -222,29 +230,134 @@ async function deploy() {
     if (d === null) throw new Error('Transaction ' + s.n + ' could not be read from the chain. Press Check, then go on.');
     S.done[s.n - 1] = false; draw(); await one(t, s, pub, s.n + ' of ' + p.length); S.done[s.n - 1] = true; draw();
   }
-  return 'Deployed on ' + t.c.name + '. Save the receipt. ' + (opener(t) ? 'Public minting is still closed.' : '');
+  return 'Deployed on ' + t.c.name + '. Save the record. ' + (opener(t) ? 'Public minting is still closed.' : '');
 }
 async function open() {
   const t = S.t, pub = client(t.c), s = opener(t); if (!s) return '';
   await arm(t, pub); await read();
   if (!S.ready || !S.ready.every((r) => r[1] === true)) throw new Error('Not everything is in place yet. Nothing was sent.');
   if (S.done[s.n - 1] === true) return 'Already open.';
-  await one(t, s, pub, 'Opening'); return 'Open on ' + t.c.name + '. Save the receipt.';
+  await one(t, s, pub, 'Opening'); return 'Open on ' + t.c.name + '. Save the record.';
 }
-function save() {
-  const t = S.t, b = book(), out = { kind: 'overlord-launch-receipt', test: !!OVER.rpc, launch: t.id, title: t.title, chainId: t.c.chainId, network: t.c.name, signer: t.L.deployer, accepted: b.accepted, transactions: [...b.txs].sort((x, y) => x.n - y.n) };
-  const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1) + '\n'], { type: 'application/json' })); a.download = 'launch-' + t.id.replace(':', '-') + '.json'; document.body.append(a); a.click(); a.remove();
+/* ── the deployment record: what this launch did, read back from the chain ──
+ * The browser keeps the hashes. Everything else here comes from the chain each time: that the transaction succeeded, that
+ * the signer sent it, that it carried exactly the rehearsed call, its block, time and cost, and the code at each address. */
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+const utc = (sec) => new Date(Number(sec) * 1000).toISOString().slice(0, 19).replace('T', ' ');
+const recOf = (t) => S.rec[t.id] || (S.rec[t.id] = { txs: {}, contracts: {} });
+const places = (t) => Object.entries(t.c.addresses || { Registry: t.N.registry, Registrar: t.N.registrar });
+const verified = (t, a) => Object.values(t.verify).some((v) => same(v, a));
+const txUrl = (c, h) => c.explorer + '/tx/' + h, atUrl = (c, a) => c.explorer + '/address/' + a, srcUrl = (c, a) => 'https://repo.sourcify.dev/' + c.chainId + '/' + a;
+async function proveTx(t, pub, s, hash) {
+  const [tx, rc] = await Promise.all([pub.getTransaction({ hash }), pub.getTransactionReceipt({ hash })]), bl = await pub.getBlock({ blockNumber: rc.blockNumber }), bad = [];
+  if (rc.status !== 'success') bad.push('it failed');
+  if (s.signer !== 'anyone' && !same(tx.from, t.L.deployer)) bad.push('another account sent it');
+  if (!same(tx.to, s.to) || !same(tx.input, s.data)) bad.push('it is not the rehearsed call');
+  return { hash: rc.transactionHash, from: getAddress(tx.from), to: getAddress(tx.to), block: String(rc.blockNumber), blockHash: rc.blockHash, time: utc(bl.timestamp), gasUsed: String(rc.gasUsed),
+    paid: String(rc.gasUsed * (rc.effectiveGasPrice || 0n) + BigInt(rc.l1Fee || 0)), bad }; // on Base the data posted to Ethereum is charged apart
+}
+let reading = null, again = false;
+function history(t) { // one reading at a time; a second request while it runs makes it run once more
+  if (reading) { again = true; return reading; }
+  reading = (async () => { do { again = false; await readHistory(S.t); } while (again); })().finally(() => { reading = null; if (S.done.length) drawRecord(); });
+  return reading;
+}
+async function readHistory(t) {
+  const pub = client(t.c), R = recOf(t), b = book(), todo = b.txs.filter((x) => !R.txs[x.id] || !same(R.txs[x.id].hash, x.hash));
+  for (let i = 0; i < todo.length; i += 3) { await Promise.all(todo.slice(i, i + 3).map(async (x) => { const s = t.c.steps.find((y) => y.id === x.id); const p = s && await proveTx(t, pub, s, x.hash).catch(() => null); if (p) R.txs[x.id] = p; })); if (S.t === t) drawRecord(); }
+  for (const [name, a] of places(t)) { const k = R.contracts[name] || (R.contracts[name] = { address: a, code: null, source: null });
+    if (!k.code) k.code = await pub.getCode({ address: a }).then((x) => (x && x !== '0x' ? { hash: keccak256(x), bytes: x.length / 2 - 1 } : false), () => null);
+    if (k.code && k.source !== true && verified(t, a)) k.source = await published(t.c, a).catch(() => null); }
+  if (S.t === t) drawRecord();
+}
+/** steps the chain shows as done whose transaction this record does not hold */
+const missing = (t) => { const b = book(); return t.c.steps.filter((s) => S.done[s.n - 1] === true && s.signer !== 'anyone' && !b.txs.some((x) => x.id === s.id)); };
+function full(text, href) { // a whole hash or address, linked, with a copy button
+  const w = el('span', undefined, 'ln-full'), c = el('button', 'Copy', 'ln-copy'); c.type = 'button'; c.setAttribute('aria-label', 'Copy ' + text);
+  c.addEventListener('click', () => { const ok = () => { c.textContent = 'Copied'; setTimeout(() => { c.textContent = 'Copy'; }, 1500); }; navigator.clipboard.writeText(text).then(ok, () => { c.textContent = 'Select it'; }); });
+  w.append(link(text, href), ' ', c); return w;
+}
+const badge = (text, cls) => el('span', text, 'tag ' + (cls || ''));
+/** under the buttons, as on the iNFT minter: one line per transaction of this visit, with its links */
+function drawLog() {
+  const t = S.t, b = book(), ol = $('ln-log'); ol.textContent = '';
+  for (const id of S.log) { const s = t.c.steps.find((x) => x.id === id), x = b.txs.find((y) => y.id === id); if (!s || !x) continue;
+    const li = el('li'); li.value = s.n; li.append(cap(s.what) + '. Block ' + num(x.block) + ', ' + num(x.gasUsed) + ' gas. ', link('view the transaction', txUrl(t.c, x.hash)));
+    if (s.at) li.append(' · ', link('view the contract', atUrl(t.c, s.at))); ol.append(li); }
+  if (b.pending) { const s = t.c.steps.find((x) => x.id === b.pending.id), li = el('li'); if (s) { li.value = s.n; li.append(cap(s.what) + '. Sent, not confirmed yet. ', link('view the transaction', txUrl(t.c, b.pending.hash))); ol.append(li); } }
+  ol.hidden = !ol.children.length;
+}
+function drawRecord() {
+  const t = S.t, c = t.c, b = book(), R = recOf(t), K = $('ln-contracts'), H = $('ln-history'); if (!S.done.length) return;
+  const td = (label, ...kids) => { const x = el('td'); x.dataset.l = label; x.append(...kids); return x; };
+  K.textContent = ''; H.textContent = ''; let live = 0, src = 0, need = 0, good = 0, paid = 0n;
+  for (const [name, a] of places(t)) { const k = R.contracts[name] || {}, s = c.steps.find((x) => x.at && same(x.at, a)), v = verified(t, a); if (v) need++; if (k.code) live++; if (k.source === true) src++;
+    const so = !v ? el('span', 'not ours to publish', 'muted') : k.source === true ? el('span') : badge(!k.code ? 'after deployment' : k.source === false ? 'not published yet' : 'not read', k.code ? 'warn' : '');
+    if (v && k.source === true) so.append(badge('published', 'ok'), ' ', link('view the source', srcUrl(c, a)));
+    const tr = el('tr'); tr.append(td('Contract', el('b', name), s ? el('div', 'Transaction ' + s.n, 'muted') : ''), td('Address', full(a, atUrl(c, a)), k.code ? el('div', num(k.code.bytes) + ' bytes, code hash ' + k.code.hash, 'mono muted ln-hash') : ''),
+      td('On chain', badge(k.code ? 'yes' : k.code === false ? 'not yet' : 'not read', k.code ? 'ok' : '')), td('Source', so)); K.append(tr); }
+  for (const x of [...b.txs].sort((p, q) => p.n - q.n)) { const s = c.steps.find((y) => y.id === x.id), r = R.txs[x.id]; if (!s) continue; if (r && !r.bad.length) { good++; paid += BigInt(r.paid); }
+    const tr = el('tr'); tr.append(td('#', String(s.n)), td('Transaction', el('b', cap(s.what)), el('div'), full(x.hash, txUrl(c, x.hash))), td('Block', num(x.block)), td('Time, UTC', r ? r.time : '…'), td('Gas used', num(x.gasUsed)), td('Paid', r ? coin(BigInt(r.paid), c, 9) : '…'),
+      td('Confirmed', badge(!r ? 'not read' : r.bad.length ? 'no: ' + r.bad.join(', ') : 'yes', !r ? 'warn' : r.bad.length ? 'bad' : 'ok'))); H.append(tr); }
+  if (!H.children.length) { const tr = el('tr'), x = el('td', 'Nothing sent yet. Each transaction appears here as soon as the chain confirms it.', 'muted'); x.colSpan = 7; tr.append(x); H.append(tr); }
+  const lost = missing(t), total = b.txs.length;
+  $('ln-sum').textContent = live + ' of ' + places(t).length + ' contracts on ' + c.name + ' · ' + src + ' of ' + need + ' sources published · ' + good + ' of ' + total + ' transactions confirmed' + (good ? ' · ' + coin(paid, c, 9) + ' paid' : '');
+  $('ln-lost').hidden = !lost.length; $('ln-lost-what').textContent = lost.length ? 'The chain shows ' + (lost.length === 1 ? 'transaction ' : 'transactions ') + lost.map((s) => s.n).join(', ') + ' done, but this browser does not have ' + (lost.length === 1 ? 'its hash.' : 'their hashes.') : '';
+  $('ln-save').disabled = $('ln-text').disabled = !total;
+}
+/** take a hash in: it must be, on the chain, one of this launch's own transactions */
+async function addHash(t, pub, hash) {
+  const tx = await pub.getTransaction({ hash }).catch(() => null); if (!tx) throw new Error(short(hash) + ' was not found on ' + t.c.name + '.');
+  const s = t.c.steps.find((x) => same(x.to, tx.to) && same(x.data, tx.input)); if (!s) throw new Error(short(hash) + ' is not one of the transactions of this launch.');
+  const p = await proveTx(t, pub, s, hash); if (p.bad.length) throw new Error(short(hash) + ': ' + p.bad.join(', ') + '.');
+  recOf(t).txs[s.id] = p;
+  keep((k) => { k.txs = k.txs.filter((x) => x.id !== s.id); k.txs.push({ n: s.n, id: s.id, hash: p.hash, block: p.block, gasUsed: p.gasUsed, at: p.time.replace(' ', 'T') + 'Z' }); if (k.pending && same(k.pending.hash, hash)) k.pending = null; });
+}
+async function restore(hashes, acc) {
+  const t = S.t, pub = client(t.c), bad = []; let n = 0;
+  for (const h of hashes) try { await addHash(t, pub, h); n++; } catch (e) { bad.push(why(e)); }
+  // what was accepted comes back only once there is nothing left for it to unlock
+  if (acc && pre(t).every((s) => S.done[s.n - 1] === true)) keep((k) => { for (const [id, v] of Object.entries(acc)) if (!k.accepted[id] && v && typeof v.text === 'string') k.accepted[id] = { text: v.text, at: String(v.at || '') }; });
+  if (bad.length) throw new Error((n ? n + ' added. ' : '') + bad.join(' ')); return n + (n === 1 ? ' transaction' : ' transactions') + ' found on ' + t.c.name + ' and added to the record.';
+}
+async function addTyped() { const hs = $('ln-hash').value.match(/0x[0-9a-fA-F]{64}(?![0-9a-fA-F])/g); if (!hs) throw new Error('Paste a transaction hash: 0x and 64 characters.'); const m = await restore([...new Set(hs)]); $('ln-hash').value = ''; return m; }
+async function addFile() {
+  const f = $('ln-file').files[0]; $('ln-file').value = ''; if (!f) return '';
+  let d; try { d = JSON.parse(await f.text()); } catch (e) { throw new Error('That file is not a saved record.'); }
+  if (d.kind !== 'overlord-launch-receipt' || !Array.isArray(d.transactions)) throw new Error('That file is not a saved record.');
+  if (d.launch !== S.t.id) throw new Error('That record is for ' + (d.title || d.launch) + ' on ' + (d.network || d.chainId) + '. Choose that launch first.');
+  return restore(d.transactions.map((x) => String(x.hash)).filter((h) => /^0x[0-9a-fA-F]{64}$/.test(h)), d.accepted);
+}
+function whole() { // the whole record, as saved
+  const t = S.t, b = book(), R = recOf(t);
+  return { kind: 'overlord-launch-receipt', test: !!OVER.rpc, launch: t.id, title: t.title, chainId: t.c.chainId, network: t.c.name, signer: t.L.deployer, savedAt: new Date().toISOString(), accepted: b.accepted,
+    contracts: places(t).map(([name, a]) => { const k = R.contracts[name] || {}, s = t.c.steps.find((x) => x.at && same(x.at, a)); return { name, address: a, explorer: atUrl(t.c, a), transaction: s ? s.id : null, artifact: s && s.source ? s.source.artifact : null, constructorArgs: s && s.source ? s.source.args : null, runtimeHash: k.code ? k.code.hash : null, runtimeBytes: k.code ? k.code.bytes : null, sourcePublished: verified(t, a) ? k.source : 'not ours to publish' }; }),
+    transactions: [...b.txs].sort((x, y) => x.n - y.n).map((x) => { const r = R.txs[x.id], s = t.c.steps.find((y) => y.id === x.id); return { ...x, what: s ? s.what : '', explorer: txUrl(t.c, x.hash), confirmed: !!r && !r.bad.length, ...(r ? { from: r.from, to: r.to, blockHash: r.blockHash, timeUTC: r.time, paidWei: r.paid } : {}) }; }) };
+}
+function asText(d, c) { // the same record, to read or to keep in a repository
+  const at = d.savedAt.slice(0, 16).replace('T', ' ') + ' UTC', cell = (x) => String(x).replace(/\|/g, '\\|');
+  return ['# ' + d.title + ' on ' + d.network, '', (d.test ? '**A test on a local copy. Not a live deployment.** ' : '') + 'Read from the chain ' + at + '. Chain ' + d.chainId + ', signed by `' + d.signer + '`.', '', '## Contracts', '', '| Contract | Address | Code hash | Source |', '|---|---|---|---|',
+    ...d.contracts.map((k) => '| ' + k.name + ' | [`' + k.address + '`](' + k.explorer + ') | ' + (k.runtimeHash ? '`' + k.runtimeHash + '`' : 'not on chain') + ' | ' + (k.sourcePublished === true ? '[published](' + srcUrl(c, k.address) + ')' : k.sourcePublished === false ? 'not published' : k.sourcePublished || 'not read') + ' |'),
+    '', '## Transactions', '', '| # | What | Transaction | Block | Time, UTC | Gas used | Paid, ' + c.coin + ' | Confirmed |', '|---|---|---|---|---|---|---|---|',
+    ...d.transactions.map((x) => '| ' + [x.n, cell(cap(x.what)), '[`' + x.hash + '`](' + x.explorer + ')', x.block, x.timeUTC || 'not read', x.gasUsed, x.paidWei ? formatUnits(BigInt(x.paidWei), 18) : 'not read', x.confirmed ? 'yes' : 'not read'].join(' | ') + ' |'),
+    '', '## Accepted before deploying', '', ...Object.values(d.accepted).map((v) => '- ' + v.text + ' (' + String(v.at).slice(0, 16).replace('T', ' ') + ' UTC)'), ''].join('\n');
+}
+async function save(text) {
+  await history(S.t); const d = whole(), a = el('a'); // everything read before it is written
+  a.href = URL.createObjectURL(new Blob([text ? asText(d, S.t.c) : JSON.stringify(d, null, 1) + '\n'], { type: text ? 'text/markdown' : 'application/json' })); a.download = 'launch-' + S.t.id.replace(':', '-') + (text ? '.md' : '.json'); document.body.append(a); a.click(); a.remove();
+  const unread = d.transactions.filter((x) => !x.confirmed).length; return 'Saved.' + (unread ? ' ' + unread + ' could not be confirmed on the chain just now: save it again later.' : '');
 }
 
 function act(f) { return async () => { if (S.busy) return; S.busy = true; buttons(); drawOrder(); let msg = '', bad = false;
   try { msg = await f() || ''; } catch (e) { bad = true; msg = e && e.code === 4001 ? 'You declined in the wallet. Nothing more was sent. Press again to go on.' : why(e); }
   S.busy = false; await read().catch(() => {}); if (S.done.length) draw(); say(msg, bad); const o = S.t; o.now = undefined; overview().catch(() => {}); }; }
-async function choose(id) { if (S.busy) return; S.t = S.targets.find((t) => t.id === id) || S.targets[0]; S.checked = null; S.done = []; S.ready = null; S.facts = {}; say(''); drawOrder(); $('ln-title').textContent = S.t.title + ' on ' + S.t.c.name; $('ln-1').disabled = $('ln-2').disabled = $('ln-3').disabled = true; await read(); }
+async function choose(id) { if (S.busy) return; S.t = S.targets.find((t) => t.id === id) || S.targets[0]; S.checked = null; S.done = []; S.ready = null; S.facts = {}; S.log = []; say(''); $('ln-log').hidden = true; drawOrder(); $('ln-title').textContent = S.t.title + ' on ' + S.t.c.name; $('ln-1').disabled = $('ln-2').disabled = $('ln-3').disabled = true; await read(); }
 
 try {
   S.targets = targets(await load('inft.json'), await load('mindx.json')); $('ln-test').hidden = !OVER.rpc;
   $('ln-1').addEventListener('click', act(checkAll)); $('ln-2').addEventListener('click', act(deploy)); $('ln-3').addEventListener('click', act(open));
-  $('ln-again').addEventListener('click', act(async () => '')); $('ln-save').addEventListener('click', save);
+  $('ln-again').addEventListener('click', act(async () => '')); $('ln-save').addEventListener('click', act(() => save(false))); $('ln-text').addEventListener('click', act(() => save(true)));
+  $('ln-add').addEventListener('click', act(addTyped)); $('ln-file').addEventListener('change', act(addFile));
   if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => { S.account = a && a[0] ? getAddress(a[0]) : null; if (!S.busy && S.done.length) draw(); });
   const q = new URLSearchParams(location.search), list = q.get('list'); // the handoff's own links say ?list=…&chain=…
   await choose(q.get('launch') || (['names', 'token', 'mind'].includes(list) ? list : 'suite') + ':' + (q.get('chain') || 8453)); overview().catch(() => {});

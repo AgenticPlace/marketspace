@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16: a deployment record on the launch page, and ERC-8004 in the steps of making an agency
+
+Prepared and tested on local copies. Nothing is on a mainnet.
+
+- **Deployment record** on `/overlord/?tool=launch`: every contract and transaction of a launch, read back from the chain, with whole addresses and hashes, block, time, cost, code hash and whether the source is published. It saves as data (`receipt.py --page` reads it) and as text, and a lost record is rebuilt from a saved file or a pasted hash. While signing, each transaction gets its own line with links, as on the iNFT minter.
+- **ERC-8004 in the minter:** two more steps after the mint. The agent's own account registers, so the entry belongs to the agent and changes hands with it, and the iNFT records the number. On by default where the chain has the registry: Base, Ethereum and 0G, not Hedera mainnet yet. The minter is in `www/`, which is not in this repository.
+- **[`docs/project/agency.md`](docs/project/agency.md):** the build for Base and each step, with what it means for the protocol.
+- **Tests:** `deploy/test_launch_page.mjs`, 30 checks for each suite; new `deploy/test_mint_page.mjs`, 28 checks on a copy of Base Sepolia.
+
 ## 2026-12-16: the OVERLORD entrance: wallets under Connect, and a holdings viewer
 
 - **The wallet list opens directly under Connect**, one row per wallet. Signed out, the page shows one Connect button.

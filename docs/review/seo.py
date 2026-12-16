@@ -44,7 +44,7 @@ DESCRIPTIONS = {
     "names-desk.html": "The name desk: live prices for names, free names, pending bankon.eth requests read from the chain, paid orders, and the calls an agent makes.",
     "names-faq.html": "Names FAQ: minting a subname of agenticplace.eth, requesting one under bankon.eth, what a name costs, and the records an agent keeps on it.",
     "mint-recent.html": "The newest iNFTs on Hedera testnet, read live: who holds each one, when it was minted, and its own account.",
-    "mint-faq.html": "iNFT FAQ: what an iNFT is, how minting works in three steps, what it costs, what is written on chain, and what the minter does not do.",
+    "mint-faq.html": "iNFT FAQ: what an iNFT is, how minting works step by step, what it costs, what is written on chain, and what the minter does not do.",
     "thot.html": "Mint a THOT on Hedera testnet: anchor one reasoning step of an agent on chain. The page reads your wallet's role and runs a dry run first.",
     "thot-lookup.html": "Look up a THOT by token id or root hash, read live from Hedera testnet: holder, author, hashes, parent and time.",
     "thot-faq.html": "THOT FAQ: what a THOT records, who can mint one, how the token id is made, and how a THOT relates to an agent's iNFT.",

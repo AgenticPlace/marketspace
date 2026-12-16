@@ -22,6 +22,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [README](../README.md): the submission. What the agent is, how it earns and spends, where each partner's technology is used, and the status of every part.
 - [Pre-existing work](../PREEXISTING.md): what existed before the event, with origin repositories and commits.
 - [AI attribution](../AI_ATTRIBUTION.md): which files and parts were AI-assisted, as the rules require.
+- [The agency build](project/agency.md): what goes onto Base, each transaction in order, and what it means for the protocol.
 - [Architecture](project/ARCHITECTURE.md): the components, the trust boundaries, and where the keys live.
 
 ## 2. The agent

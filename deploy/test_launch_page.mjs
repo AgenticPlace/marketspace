@@ -129,6 +129,28 @@ try {
       ok(say('with the sources published, Open unlocks'), !(await off(3)), (await list()).join(' | '));
       m = await press(3); ok(say('3 Open signs one transaction, and the chain shows it open'), (await sent()) === n0 + 1 && /^Open on/.test(m) && await open(), m); await shot(id + '-3-open');
     } else { ok(say('there is no third button for a token'), await js(`document.getElementById('ln-a3').hidden`)); await shot(id + '-2-deployed'); }
+    // the deployment record, read back from the chain
+    const K = `overlordLaunch:test:${id}`, cells = (tb, l) => js(`[...document.querySelectorAll('#${tb} td[data-l="${l}"]')].map(x => x.textContent)`), every = async (tb, l, w) => { const v = await cells(tb, l); return v.length > 0 && v.every((x) => x === w); };
+    const total = signed + (openId ? 1 : 0), whole = () => until(async () => (await cells('ln-history', 'Confirmed')).length === total && await every('ln-history', 'Confirmed', 'yes') && await every('ln-contracts', 'On chain', 'yes'), 60000);
+    ok(say('the record confirms every transaction and contract on the chain'), await whole(), await text('ln-sum'));
+    const at = await js(`[...document.querySelectorAll('#ln-contracts td[data-l=Address] a')].map(x => x.textContent)`), hs = await js(`[...document.querySelectorAll('#ln-history a')].map(x => x.textContent)`);
+    ok(say('it shows whole addresses and whole hashes, with times'), at.every((x) => /^0x[0-9a-fA-F]{40}$/.test(x)) && hs.every((x) => /^0x[0-9a-f]{64}$/.test(x)) && (await cells('ln-history', 'Time, UTC')).every((x) => /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(x)), hs[0]);
+    const lines = await js(`[...document.querySelectorAll('#ln-log li')].map(x => x.value + x.textContent)`); ok(say('each transaction of this visit has its line under the buttons, with its link'), lines.length > 0 && lines.every((x) => /view the transaction/.test(x)), lines.length);
+    await shot(id + '-4-record');
+    const saved = async (b) => { await js(`window.__b = null; window.__c ||= URL.createObjectURL.bind(URL); URL.createObjectURL = (x) => { x.text().then((y) => { window.__b = y; }); return window.__c(x); }; document.getElementById('${b}').click()`); await until(() => js('window.__b !== null'), 30000); await idle(); return js('window.__b'); };
+    const sv = JSON.parse(await saved('ln-save')), md = await saved('ln-text');
+    ok(say('the saved record holds them, confirmed, with each address and code hash'), sv.kind === 'overlord-launch-receipt' && sv.transactions.length === total && sv.transactions.every((x) => x.confirmed && x.timeUTC && BigInt(x.paidWei) > 0n) && sv.contracts.every((x) => /^0x[0-9a-f]{64}$/.test(x.runtimeHash)), JSON.stringify(sv.transactions[0]));
+    ok(say('the same record saves as text'), sv.transactions.every((x) => md.includes(x.hash)) && sv.contracts.every((x) => md.includes(x.address)) && !/undefined|not read/.test(md), md.slice(0, 200));
+    if (process.env.RECEIPTS) { writeFileSync(join(process.env.RECEIPTS, id.replace(':', '-') + '.page.json'), JSON.stringify(sv, null, 1)); writeFileSync(join(process.env.RECEIPTS, id.replace(':', '-') + '.md'), md); }
+    // a browser that lost it
+    const was = await js(`localStorage.getItem('${K}')`); await js(`localStorage.removeItem('${K}')`); await page(id, signer);
+    ok(say('a browser without the hashes says which are missing'), !(await js(`document.getElementById('ln-lost').hidden`)) && /done, but this browser/.test(await text('ln-lost-what')), await text('ln-lost-what'));
+    const add = async (h) => { await js(`document.getElementById('ln-hash').value = '${h}'; document.getElementById('ln-add').click()`); await sleep(400); await idle(); return text('ln-msg'); };
+    await rpc('anvil_setBalance', [OUTSIDER, '0x3635c9adc5dea00000']); const other = await rpc('eth_sendTransaction', [{ from: OUTSIDER, to: OUTSIDER, value: '0x0' }]); await sleep(600);
+    m = await add(other); ok(say('a hash from some other transaction is refused'), /is not one of the transactions/.test(m) && (await cells('ln-history', '#')).length === 0, m);
+    m = await add(sv.transactions[0].hash); ok(say('one of its own is taken in by its hash'), /^1 transaction found/.test(m) && (await cells('ln-history', '#')).length === 1, m);
+    await js(`(() => { const d = new DataTransfer(), i = document.getElementById('ln-file'); d.items.add(new File([${JSON.stringify(JSON.stringify(sv))}], 'r.json')); i.files = d.files; i.dispatchEvent(new Event('change')); })()`); await sleep(400); await idle();
+    ok(say('a saved record brings back the rest'), await whole() && await js(`document.getElementById('ln-lost').hidden`), await text('ln-msg')); await js(`localStorage.setItem('${K}', ${JSON.stringify(was)})`);
     const b = JSON.parse(await js(`localStorage.getItem('overlordLaunch:test:${id}')`)); ok(say('the receipt holds every transaction it signed'), b.txs.length === signed + (openId ? 1 : 0) && b.pending === null && b.txs.every((x) => /^0x[0-9a-f]{64}$/.test(x.hash)) && Object.keys(b.accepted).length > 1, b.txs.length);
     if (process.env.RECEIPTS) writeFileSync(join(process.env.RECEIPTS, id.replace(':', '-') + '.json'), JSON.stringify(b, null, 1));
   }
