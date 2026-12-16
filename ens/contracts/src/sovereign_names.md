@@ -130,7 +130,7 @@ Removing a sovereign name is refused by ENS's registry itself.
 - If mindx.eth is ever left to expire, every name under it stops resolving, sovereign or not, and the minter stops selling by itself. Anyone may pay ENS to renew it.
 - What the controller approves through `execute`, such as a token allowance, stays approved after the controller changes.
 - `setController` has no second step. A wrong address loses the settings for good.
-- A name lasts 100 years and its owner cannot extend that, sovereign or not. The holder of mindx.eth can. At the end the label is free to buy again.
+- A name lasts 100 years and its owner cannot extend that, sovereign or not. The holder of mindx.eth can. At the end the label is free to buy again. Roadmap: [the 100 year plan](../../../docs/project/100yearplan.md).
 - The payee must be able to receive ETH, or `redeem` fails until it is changed. Sales go on. Payments must be exact.
 - Whoever has the controller's key can change the payee and take what is held. Redeem often, to a wallet whose key is kept elsewhere. The same key commands every contract the minter owns.
 
