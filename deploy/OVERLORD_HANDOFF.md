@@ -36,15 +36,18 @@ machine `python3 deploy/local.py` and `http://127.0.0.1:8790/overlord/launch.htm
 | **2 Deploy** | Locked until Check passes and you have ticked each line you accept. One wallet confirmation per transaction. It stops at the first refusal and goes on from what the chain shows, also after a closed tab. It never opens public minting |
 | **3 Open** | Locked until the chain shows everything in place and the sources are published. One transaction |
 
-| Order | Launch | Chain | Signer | Deploy + open | Cost, about (gas price of 2026-12-15) | Signer holds |
+| Order | Launch | Chain | Signer | Deploy + open | Cost, about (live gas price, 2026-12-15 23:47 UTC for the suite) | Signer holds |
 |---|---|---|---|---|---|---|
 | 1 | iNFT, dNFT, THOT, Agency (section 3) | Base | bankon.eth | 15 + 1 | 0.00017 ETH | 0.0213 ETH |
 | 2 | `yourname.mindx.eth` | Ethereum | the holder of mindx.eth, `0x92d7795EF1e654543b15a3945ABe9a6B620b4871` | 8 + 1 | 0.0003 ETH | 0.0534 ETH |
 | 3 | BANKON PYTHAI (section 4) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
 | 4 | MASTERMIND, MIND (section 5) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
-| 5 | iNFT, dNFT, THOT, Agency | Ethereum | bankon.eth | 15 + 1 | 0.0023 ETH | 0.0360 ETH |
+| 5 | iNFT, dNFT, THOT, Agency | Ethereum | bankon.eth | 15 + 1 | 0.0040 ETH | 0.0360 ETH |
 | 6 | iNFT, dNFT, THOT, Agency | 0G Aristotle | bankon.eth | 16 + 1 | 0.11 0G | 224.27 0G |
-| 7 | iNFT, dNFT, THOT, Agency | Hedera | bankon.eth | 16 + 1 | 50 HBAR | 488.58 HBAR |
+| 7 | iNFT, dNFT, THOT, Agency | Hedera | bankon.eth | 16 + 1 | 51 HBAR | 488.58 HBAR |
+
+**Ethereum's gas price ran from 0.04 to 17 gwei in the week to 2026-12-15.** The suite would have cost 0.47 ETH at the top of
+that. What bankon.eth holds covers it up to about 1.3 gwei. Check shows the price before you sign.
 
 **For each launch, in order**
 
