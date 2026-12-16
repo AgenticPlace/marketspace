@@ -16,6 +16,6 @@ Mint and run `<label>.mindx.eth` names from any page, project or agent. Built fr
 
 It holds no key. An agent gets an unsigned, dry-run transaction, and the key holder signs it.
 
-bankon.eth deploys and runs the registrar, and mindx.eth's holder allows it. Until both have signed
+The wallet that holds mindx.eth deploys and runs the registrar. Until it has signed
 (`/overlord/?tool=launch&launch=names:1`), it answers "not open yet".
 Full guide: PARSEC `docs/ens.md`. Rehearsal on a copy of mainnet: `node ens/test/subminter-fork.mjs`.

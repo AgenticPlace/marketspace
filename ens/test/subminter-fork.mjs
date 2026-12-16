@@ -46,9 +46,9 @@ try {
   await says('nothing can be planned', m.planMint('trader7', BUYER), /not open yet/);
 
   console.log('\n## the launch steps, then a mint through the module');
-  for (const s of PLAN.steps.slice(0, -1)) await m.confirm(await sendAs(s.from)({ to: s.to, data: s.data }));
+  for (const s of PLAN.steps.filter((x) => x.id !== 'open' && x.id !== 'lock')) await m.confirm(await sendAs(s.from)({ to: s.to, data: s.data }));
   const c0 = await m.check('trader7'); ok('before the last step: closed', c0.state === 'closed', c0);
-  await m.confirm(await sendAs(PLAN.deployer)(PLAN.steps.at(-1)));
+  await m.confirm(await sendAs(PLAN.deployer)(PLAN.steps.find((x) => x.id === 'open')));
   ok('open', (await m.status()).open === true, await m.status());
   const c = await m.check('Trader7.mindx.eth'); ok('free, with the price', c.state === 'free' && BigInt(c.price) > 0n, c);
   ok('reserved', (await m.check('overlord')).state === 'reserved'); ok('invalid', (await m.check('a_b')).state === 'invalid'); ok('another parent is refused', (await m.check('a.bankon.eth')).state === 'invalid');

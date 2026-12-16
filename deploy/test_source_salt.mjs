@@ -45,10 +45,10 @@ try {
     if (await text('src-title') === p.split('/').pop() && (await text('src-meta')).includes(J.files[p].sha256)) opened++;
     const other = p === c.sol ? c.md : c.sol; if (await text('src-links') !== (p === c.sol ? 'Description: ' : 'Source: ') + other.split('/').pop()) dead.push(p); } }
   ok('each opens, and links the other', opened === 32 && !dead.length, opened + ' ' + dead);
-  ok('a source is shown whole', await (async () => { await js(`[...document.querySelectorAll('#src-list a')].find(a => a.textContent === 'agent_names.sol').click()`); const t = await js(`document.querySelector('#src-body pre').textContent.split('\\n').map(l => l.replace(/^ *\\d+  /, '')).join('\\n')`); return t === J.files['ens/contracts/src/agent_names.sol'].text.replace(/\n$/, ''); })());
+  ok('a source is shown whole', await (async () => { await js(`[...document.querySelectorAll('#src-list a')].find(a => a.textContent === 'sovereign_names.sol').click()`); const t = await js(`document.querySelector('#src-body pre').textContent.split('\\n').map(l => l.replace(/^ *\\d+  /, '')).join('\\n')`); return t === J.files['ens/contracts/src/sovereign_names.sol'].text.replace(/\n$/, ''); })());
   await js(`[...document.querySelectorAll('#src-links a')][0].click()`);
-  ok('the description links its source in the text', await js(`(() => { const a = [...document.querySelectorAll('#src-body a')].find(a => a.textContent === 'agent_names.sol'); a.click(); return document.getElementById('src-title').textContent; })()`) === 'agent_names.sol');
-  await js('history.back()'); ok('Back returns to the description', await until(async () => await text('src-title') === 'agent_names.md', 5000)); await shot('source-description');
+  ok('the description links its source in the text', await js(`(() => { const a = [...document.querySelectorAll('#src-body a')].find(a => a.textContent === 'sovereign_names.sol'); a.click(); return document.getElementById('src-title').textContent; })()`) === 'sovereign_names.sol');
+  await js('history.back()'); ok('Back returns to the description', await until(async () => await text('src-title') === 'sovereign_names.md', 5000)); await shot('source-description');
   await go('source', '#UserRegistry.md'); ok('a link from another page opens the file', await until(async () => await text('src-title') === 'UserRegistry.md'));
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await sleep(300); ok('it fits a phone', await wide() <= 0, await wide()); await js('scrollTo(0,0)'); await shot('source-phone'); await cdp('Emulation.clearDeviceMetricsOverride');
   /* grinder */

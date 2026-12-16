@@ -93,9 +93,8 @@ try {
     // a stranger, and a press out of order
     await rpc('anvil_setBalance', [signer, '0x1']); await page(id, OUTSIDER);
     ok(say('opens on this launch, with Deploy and Open locked'), (await off(2)) && (await off(3)) && /^1/.test(await text('ln-1')), await text('ln-title'));
-    let m = await press(1); ok(say('a signer without enough coins fails the check'), /^Not passed: (the signer|bankon\.eth) holds/.test(m), m);
+    let m = await press(1); ok(say('a signer without enough coins fails the check'), /^Not passed: the signer holds/.test(m), m);
     await rpc('anvil_setBalance', [signer, '0x3635c9adc5dea00000']);
-    if (kind === 'names') { await rpc('anvil_setBalance', [N.holder, '0x1']); m = await press(1); ok(say('so does a second signer without enough'), /^Not passed: the mindx\.eth holder holds/.test(m), m); await rpc('anvil_setBalance', [N.holder, '0x3635c9adc5dea00000']); }
     m = await press(1); ok(say('1 Check passes, and says the wallet is not the signer'), /^Passed\./.test(m) && /Switch to/.test(m), m);
     ok(say('Deploy stays locked until each line is ticked'), (await off(2)) && /Tick/.test(await text('ln-2-what')), await text('ln-2-what'));
     await shot(id + '-1-checked'); await tick(); ok(say('ticking them unlocks it'), !(await off(2)));
@@ -106,7 +105,7 @@ try {
     if (kind === 'names') { T.bend = { file, f: (l) => { l.steps[0].data = l.steps[0].data.slice(0, 140) + (l.steps[0].data[140] === '0' ? '1' : '0') + l.steps[0].data.slice(141); return JSON.stringify(l); } };
       await page(id, signer); m = await press(1); ok(say('a changed registry call fails the check'), /registry: its factory does not answer/.test(m), m); T.bend = null; }
     // the signer
-    await page(id, signer); await press(1); const before = c.steps.filter((s) => s.id !== openId).length - (await js(`document.querySelectorAll('#ln-steps .tag.ok').length`)); let signed = 0;
+    await page(id, signer); await press(1); const before = c.steps.filter((s) => s.id !== openId && s.id !== 'lock').length - (await js(`document.querySelectorAll('#ln-steps .tag.ok').length`)); let signed = 0;
     ok(say('what was ticked is remembered'), !(await off(2)), await text('ln-2-what'));
     if (before > 4) {
       await wallet({ declineAt: 2 }); m = await press(2); signed += await sent();
@@ -119,11 +118,7 @@ try {
       const p = press(2); await sleep(2500); ok(say('it waits for the earlier transaction instead of signing it twice'), (await sent()) === 0, await text('ln-msg'));
       await rpc('evm_setAutomine', [true]); await rpc('evm_mine'); m = await p; signed += await sent();
     } else { m = await press(2); signed += await sent(); }
-    if (kind === 'names') { // the second wallet's turn
-      ok(say('it stops after bankon.eth\'s five and names the next wallet'), /^Done so far: 5 of 7/.test(m) && m.includes(N.holder) && signed === 5, m); await shot(id + '-2-switch'); await wallet({ sent: [] });
-      m = await press(2); ok(say('bankon.eth cannot sign the other wallet\'s part'), (await sent()) === 0 && /the mindx\.eth holder\)\. Nothing was sent/.test(m), m);
-      await wallet({ account: N.holder }); m = await press(2); signed += await sent(); const from = await js(`window.__w.sent.map(x => x.from.toLowerCase())`);
-      ok(say('the mindx.eth holder signs two'), from.length === 2 && from.every((a) => a === N.holder.toLowerCase()), from.join()); }
+    if (kind === 'names') ok(say('every step of it is signed by mindx.eth'), c.steps.every((x) => x.from === N.holder));
     ok(say('2 Deploy finishes, one confirmation each: ' + signed), /^Deployed on/.test(m) && signed === before, m + ' / ' + signed + ' of ' + before);
     for (const s of c.steps.filter((x) => x.at)) if (!await runtime(s.at)) ok(say('code at ' + s.at), false);
     if (openId) {
@@ -132,19 +127,25 @@ try {
       const list = () => js(`[...document.querySelectorAll('#ln-ready tr')].map(r => r.lastChild.textContent + ' ' + r.firstChild.textContent)`);
       if (kind === 'names') { // mindx.eth mints first
         ok(say('Open waits for mindx.eth\'s own first mint'), (await list()).some((r) => /^not yet mindx\.eth has minted/.test(r)), (await list()).join(' | '));
-        const W = (n) => BigInt(n).toString(16).padStart(64, '0'), roles = (1n << 20n) | (1n << 148n) | (1n << 24n) | (1n << 152n) | (1n << 156n);
-        const data = KECCAK('register(string,address,address,address,uint256,uint64)').slice(0, 10) + W(192) + W(N.holder) + W(0) + W(0) + W(roles) + W(2000000000) + W(5) + Buffer.from('first').toString('hex').padEnd(64, '0');
-        const h = await rpc('eth_sendTransaction', [{ from: N.holder, to: N.registry, data }]); await until(async () => (await rpc('eth_getTransactionReceipt', [h]))?.status === '0x1', 20000); await js(`document.getElementById('ln-again').click()`); await sleep(400); await idle(); }
+        const W = (n) => BigInt(n).toString(16).padStart(64, '0');
+        const data = KECCAK('issue(string,address)').slice(0, 10) + W(64) + W(N.holder) + W(5) + Buffer.from('first').toString('hex').padEnd(64, '0');
+        const h = await rpc('eth_sendTransaction', [{ from: N.holder, to: N.registrar, data }]); await until(async () => (await rpc('eth_getTransactionReceipt', [h]))?.status === '0x1', 20000); await js(`document.getElementById('ln-again').click()`); await sleep(400); await idle(); }
       const rows = await list(); ok(say('Open is locked only because the sources are not published'), (await off(3)) && rows.every((r) => /^yes/.test(r) || /Source of/.test(r)) && rows.some((r) => /^not yet Source/.test(r)), rows.join(' | '));
       await js(`document.getElementById('ln-3').click()`); await sleep(300); const n0 = await sent(); ok(say('pressing Open anyway signs nothing'), n0 === (await sent()) && !(await open()));
       T.sources = true; await js(`document.getElementById('ln-again').click()`); await sleep(400); await idle();
       ok(say('with the sources published, Open unlocks'), !(await off(3)), (await list()).join(' | '));
-      if (kind === 'names') { const n1 = await sent(); m = await press(3); ok(say('the mindx.eth holder cannot open it'), n1 === (await sent()) && /bankon\.eth\)\. Nothing was sent/.test(m), m); await wallet({ account: signer }); }
+      if (kind === 'names') { await wallet({ account: I.deployer }); const n1 = await sent(); m = await press(3); ok(say('bankon.eth cannot open it'), n1 === (await sent()) && /\(mindx\.eth\)\. Nothing was sent/.test(m), m); await wallet({ account: signer }); }
       m = await press(3); ok(say('3 Open signs one transaction, and the chain shows it open'), (await sent()) === n0 + 1 && /^Open on/.test(m) && await open(), m); await shot(id + '-3-open');
+      if (kind === 'names') { // the lock: last, and only from mindx.eth's wallet
+        const k = c.steps.find((s) => s.id === 'lock').check, locked = async () => BigInt(await rpc('eth_call', [{ to: k.to, data: k.data }, 'latest'])) === 1n;
+        ok(say('once open, the button offers the lock and says it is permanent'), /Lock mindx\.eth/.test(await text('ln-3')) && /cannot be undone/.test(await text('ln-3-what')) && !(await locked()), await text('ln-3-what'));
+        await wallet({ account: I.deployer }); const n2 = await sent(); m = await press(3); ok(say('bankon.eth cannot lock it'), n2 === (await sent()) && /\(mindx\.eth\)\. Nothing was sent/.test(m), m);
+        await wallet({ account: N.holder }); m = await press(3); ok(say('the mindx.eth holder locks it with one transaction'), (await sent()) === n2 + 1 && /^Locked/.test(m) && await locked(), m);
+        ok(say('then nothing is left to sign'), await off(3), await text('ln-3-what')); await wallet({ account: signer }); }
     } else { ok(say('there is no third button for a token'), await js(`document.getElementById('ln-a3').hidden`)); await shot(id + '-2-deployed'); }
     // the deployment record, read back from the chain
     const K = `overlordLaunch:test:${id}`, cells = (tb, l) => js(`[...document.querySelectorAll('#${tb} td[data-l="${l}"]')].map(x => x.textContent)`), every = async (tb, l, w) => { const v = await cells(tb, l); return v.length > 0 && v.every((x) => x === w); };
-    const total = signed + (openId ? 1 : 0), whole = () => until(async () => (await cells('ln-history', 'Confirmed')).length === total && await every('ln-history', 'Confirmed', 'yes') && await every('ln-contracts', 'On chain', 'yes'), 60000);
+    const total = signed + (openId ? 1 : 0) + (kind === 'names' ? 1 : 0), whole = () => until(async () => (await cells('ln-history', 'Confirmed')).length === total && await every('ln-history', 'Confirmed', 'yes') && await every('ln-contracts', 'On chain', 'yes'), 60000);
     ok(say('the record confirms every transaction and contract on the chain'), await whole(), await text('ln-sum'));
     const at = await js(`[...document.querySelectorAll('#ln-contracts td[data-l=Address] a')].map(x => x.textContent)`), hs = await js(`[...document.querySelectorAll('#ln-history a')].map(x => x.textContent)`);
     ok(say('it shows whole addresses and whole hashes, with times'), at.every((x) => /^0x[0-9a-fA-F]{40}$/.test(x)) && hs.every((x) => /^0x[0-9a-f]{64}$/.test(x)) && (await cells('ln-history', 'Time, UTC')).every((x) => /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(x)), hs[0]);
@@ -164,7 +165,7 @@ try {
     m = await add(sv.transactions[0].hash); ok(say('one of its own is taken in by its hash'), /^1 transaction found/.test(m) && (await cells('ln-history', '#')).length === 1, m);
     await js(`(() => { const d = new DataTransfer(), i = document.getElementById('ln-file'); d.items.add(new File([${JSON.stringify(JSON.stringify(sv))}], 'r.json')); i.files = d.files; i.dispatchEvent(new Event('change')); })()`); await sleep(400); await idle();
     ok(say('a saved record brings back the rest'), await whole() && await js(`document.getElementById('ln-lost').hidden`), await text('ln-msg')); await js(`localStorage.setItem('${K}', ${JSON.stringify(was)})`);
-    const b = JSON.parse(await js(`localStorage.getItem('overlordLaunch:test:${id}')`)); ok(say('the receipt holds every transaction it signed'), b.txs.length === signed + (openId ? 1 : 0) && b.pending === null && b.txs.every((x) => /^0x[0-9a-f]{64}$/.test(x.hash)) && Object.keys(b.accepted).length > 1, b.txs.length);
+    const b = JSON.parse(await js(`localStorage.getItem('overlordLaunch:test:${id}')`)); ok(say('the receipt holds every transaction it signed'), b.txs.length === total && b.pending === null && b.txs.every((x) => /^0x[0-9a-f]{64}$/.test(x.hash)) && Object.keys(b.accepted).length > 1, b.txs.length);
     if (process.env.RECEIPTS) writeFileSync(join(process.env.RECEIPTS, id.replace(':', '-') + '.json'), JSON.stringify(b, null, 1));
   }
   const mine = errors.filter((e) => /launch|deploy-core|blob:/.test(e)); ok('no script error on the page', mine.length === 0, mine[0]);

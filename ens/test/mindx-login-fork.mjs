@@ -53,8 +53,9 @@ try {
   await hand(M.holder, mindx.address);
   ok('on the copy, mindx.eth is held by a key made for this test', low(await read(M.ethRegistry, 'findOwner', ['mindx'])) === low(mindx.address));
   const swap = (d) => d.replaceAll(low(M.holder).slice(2), low(mindx.address).slice(2));
-  for (const s of M.steps.filter((x) => x.id !== 'open')) await as(low(s.from) === low(M.holder) ? mindx.address : M.deployer, s.to, s.id === 'payee' ? s.data : swap(s.data), s.id);
-  ok('bankon.eth\'s five and mindx.eth\'s two are done; public minting was never opened', await read(M.registrar, 'open') === false);
+  // the two deployments come from the planned account, as their addresses follow from it; the rest from the new holder
+  for (const s of M.steps.filter((x) => x.id !== 'open' && x.id !== 'lock')) await as(['registry', 'registrar'].includes(s.id) ? M.deployer : mindx.address, s.to, s.id === 'payee' ? s.data : swap(s.data), s.id);
+  ok('the first seven steps are done; public minting was never opened', await read(M.registrar, 'open') === false);
 
   // the real sign-in server, its rules unchanged: only the Ethereum node is the copy
   for (const f of ['recognition', 'login333-chains']) writeFileSync(join(tmp, f + '.json'), readFileSync(join(ROOT, 'agent', f + '.json'), 'utf8').replaceAll(NODE, FORK));
@@ -99,7 +100,7 @@ try {
   console.log('\n## mindx.eth mints'); await type('mx-i-label', 'firstlight');
   ok('for itself, with no price', await until(`return $('mx-i-go').textContent==='Mint firstlight.mindx.eth'&&!$('mx-i-go').disabled&&$('mx-i-line').textContent.includes('${mindx.address}')`), await text('mx-i-line'));
   await ev(`$('mx-i-go').click();return 1`); ok('minted', await until(`return /now belongs to/.test($('mx-i-msg').textContent)`, 90000), await text('mx-i-msg')); await shot('mindx-2-minted');
-  ok('the registry shows mindx.eth holding firstlight.mindx.eth', low(await read(M.registry, 'findOwner', ['firstlight'])) === low(mindx.address)); ok('in two transactions it signed itself', W.sent.length === 2);
+  ok('the registry shows mindx.eth holding firstlight.mindx.eth', low(await read(M.registry, 'findOwner', ['firstlight'])) === low(mindx.address)); ok('in one transaction it signed itself', W.sent.length === 1);
   ok('ENS resolves it to mindx.eth', low(await pub.getEnsAddress({ name: 'firstlight.mindx.eth', universalResolverAddress: V.getAddress('0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe') }) ?? '') === low(mindx.address));
   ok('the visit\'s record has the recognition', /recognised by the server as the holder of mindx\.eth/.test(await text('mx-trace')));
 
@@ -107,7 +108,7 @@ try {
   const row = (t) => `const b=[...$('mx-req-rows').querySelectorAll('button')].find(b=>b.textContent==='${t}');if(!b||b.disabled)return 0;b.click();return 1`;
   ok('confirms the request', await until(row('Confirm')) && await until(`return /to be issued/.test($('mx-req-rows').textContent)`)); ok('and mints it', await until(row('Issue')) && await until(`return /marked issued/.test($('mx-req-msg').textContent)`, 90000), await text('mx-req-msg')); await shot('mindx-3-client');
   ok('the client holds client-one.mindx.eth', low(await read(M.registry, 'findOwner', ['client-one'])) === low(client.address)); ok('the client paid and sent nothing', (await rpc('eth_getTransactionCount', [client.address, 'latest'])) === '0x0');
-  ok('public minting is still closed, and the public minter made no name', await read(M.registrar, 'open') === false && await read(M.registrar, 'minted') === 0n);
+  ok('public minting is still closed, and only mindx.eth\'s two names were made', await read(M.registrar, 'open') === false && await read(M.registrar, 'minted') === 2n);
 
   console.log('\n## recognition is read when it matters'); await type('mx-i-label', 'toolate'); await free('mx-i-go'); await hand(mindx.address, M.holder); const k = W.sent.length; await ev(`$('mx-i-go').click();return 1`);
   ok('once mindx.eth is held by another wallet, the same sign-in mints nothing', await until(`return /does not recognise/.test($('mx-i-msg').textContent)`, 60000) && W.sent.length === k, await text('mx-i-msg'));

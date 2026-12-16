@@ -1,10 +1,10 @@
 {
-  "$what": "The plan for yourname.mindx.eth on Ethereum mainnet, edited by hand. deploy/publish_mindx.py turns it into deploy/mindx-names.json (the exact steps), the gated page's copy and the public page's www/mindx-names.json. mindx.eth was registered on ENSv2 on 2026-12-14 UTC, so it needs no migration: attach a UserRegistry, put AgentNames (ens/contracts/src/agent_names.sol, the contract live on Sepolia for bankon.eth and agenticplace.eth) in front.",
+  "$what": "The plan for yourname.mindx.eth on Ethereum mainnet, edited by hand. deploy/publish_mindx.py turns it into deploy/mindx-names.json (the exact steps), the gated page's copy and the public page's www/mindx-names.json. mindx.eth was registered on ENSv2 on 2026-12-14 UTC, so it needs no migration: attach a UserRegistry, put SovereignNames (ens/contracts/src/sovereign_names.sol: AgentNames, live on Sepolia, plus names their owners can make sovereign) in front.",
   "label": "mindx",
   "holder": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
-  "$holder": "ETHRegistry.findOwner(\"mindx\"), read 2026-12-14. It signs only what mindx.eth itself must allow: the registry's parent, and the link from mindx.eth to the registry. It holds every role on the registry, so it can take the registrar's right away at any time.",
-  "deployer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-  "$deployer": "bankon.eth, the OVERLORD. Deploys the registry and the registrar, and controls the registrar: prices, payee, reserved labels, open and closed. It has no role on the registry. Both addresses follow from this account and the salts.",
+  "$holder": "ETHRegistry.findOwner(\"mindx\"), read 2026-12-14. It signs every step. It may mint names and take the registrar's right away at any time. Nobody has a right over all names to remove, redirect or upgrade them.",
+  "deployer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+  "$deployer": "The mindx.eth wallet, by the operator's word of 2026-12-16: it deploys, controls and is paid, so that nothing here depends on bankon.eth and its key can be used by a program. Both addresses follow from this account and the salts.",
   "payee": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
   "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
   "create3d": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
@@ -16,8 +16,10 @@
   "termSeconds": 3153600000,
   "$term": "100 years, as on the bankon.eth test registrar. A name lives only while mindx.eth is registered: today until 2032-12-14.",
   "pricesEth": ["0.1", "0.02", "0.008", "0.004", "0.002", "0.0016", "0.0012", "0.0008", "0.0004"],
-  "$prices": "Set by the operator 2026-12-16: 1 to 3 characters, 4, 5, 6, 7, 8, 9, 10, 11 or more. bankon.eth can change them later; a name also opens the VIP door, so the price is the price of VIP.",
+  "$prices": "Set by the operator 2026-12-16: 1 to 3 characters, 4, 5, 6, 7, 8, 9, 10, 11 or more. mindx.eth can change them later; a name also opens the VIP door, so the price is the price of VIP.",
+  "sovereignFeeEth": "0.001618033988749894",
+  "$sovereignFeeEth": "Set by the operator 2026-12-16: the phi fee, the golden ratio's digits from 0.001618 to 18 decimals, once, for any name. mindx.eth can change it later; 0 stops the sale.",
   "$gas": "Gas each step used in ens/test/rehearse-mindx-mainnet.sh on a copy of Ethereum, 2026-12-16.",
-  "gas": {"registry": 229904, "registrar": 1533531, "prices": 228101, "payee": 47218, "reserve": 1091319, "parent": 80780, "attach": 57568, "open": 29904},
+  "gas": {"registry": 229904, "registrar": 2973228, "prices": 228136, "payee": 47263, "reserve": 1091357, "parent": 80780, "attach": 57580, "open": 29898, "lock": 79798},
   "reserved": ["admin", "root", "overlord", "overseer", "bankon", "mindx", "mastermind", "deltaverse", "agenticplace", "parsec", "rage", "pythai", "treasury", "dao", "daio", "boardroom", "dojo", "ceo", "coordinator", "guardian", "authoragent", "automindx", "savante", "jaimla", "luvai", "codephreak", "livesub", "vip", "www", "mail", "api", "app", "registry", "resolver", "vault", "wallet", "ens", "eth", "support", "help", "security", "official"]
 }

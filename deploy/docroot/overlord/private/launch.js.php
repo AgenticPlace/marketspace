@@ -32,16 +32,17 @@ const S = { targets: [], t: null, account: null, busy: false, done: [], checked:
 function targets(I, N) {
   const suite = (id) => { const c = I.chains.find((x) => x.chainId === id); return { id: 'suite:' + id, kind: 'suite', title: 'iNFT, dNFT, THOT and Agency', who: 'bankon.eth', L: I, c, verify: c.addresses }; };
   const one = (k, title) => { const c = I[k].chains[0]; return { id: k + ':' + c.chainId, kind: 'token', title, who: 'bankon.eth', L: I, c, verify: c.addresses, token: k }; };
-  const names = { id: 'names:1', kind: 'names', title: 'yourname.mindx.eth', who: 'bankon.eth, then the mindx.eth holder', c: N, N, verify: { AgentNames: N.registrar },
+  const names = { id: 'names:1', kind: 'names', title: 'yourname.mindx.eth', who: 'mindx.eth', c: N, N, verify: { SovereignNames: N.registrar },
     L: { deployer: N.deployer, factory: N.create3d, factoryCodeHash: N.create3dCodeHash } };
   return [suite(8453), names, one('token', 'BANKON PYTHAI token'), one('mind', 'MASTERMIND token (MIND)'), suite(1), suite(16661), suite(295)];
 }
-const pre = (t) => t.c.steps.filter((s) => !OPENS.has(s.id));
+const locker = (t) => t.c.steps.find((s) => s.id === 'lock'); // after opening: what cannot be undone comes last
+const pre = (t) => t.c.steps.filter((s) => !OPENS.has(s.id) && s.id !== 'lock');
 const opener = (t) => t.c.steps.find((s) => OPENS.has(s.id));
 /* who signs a step: its own account when it names one, else the list's. A names launch has two, in two wallets. */
 const by = (t, s) => (s && s.from) || t.L.deployer;
 const signers = (t) => t.c.steps.map((s) => by(t, s)).filter((a, i, all) => all.findIndex((x) => same(x, a)) === i);
-const who = (t, a) => (t.N && same(a, t.N.holder) ? 'the mindx.eth holder' : 'bankon.eth');
+const who = (t, a) => (t.N && same(a, t.N.holder) ? 'mindx.eth' : 'bankon.eth');
 const upNext = (t, list = pre(t)) => list.find((s) => S.done[s.n - 1] !== true);
 function client(c) { const own = OVER.rpc && OVER.rpc[String(c.chainId)]; return createPublicClient({ transport: http(own || c.rpc, { timeout: 30000, retryCount: 4, retryDelay: 400 }) }); }
 
@@ -56,8 +57,9 @@ function decisions(t) {
       ['canonical', 'savante, jaimla and luvai are minted to bankon.eth as tokens 1, 2 and 3, transferable, with no record yet.']);
   }
   if (t.kind === 'names') out.push(['prices', 'Prices are ' + t.N.pricesEth.join(', ') + ' ETH for names of 1 to 3, 4, 5, 6, 7, 8, 9, 10, and 11 or more characters. I can change them later.'],
-    ['payee', 'Payments go to ' + t.N.payee + ' (' + who(t, t.N.payee) + '). bankon.eth can change it later.'],
-    ['two', 'bankon.eth deploys and runs the minter. mindx.eth\'s wallet signs two transactions to allow it, keeps every right over the names registry, and can stop the minter at any time.']);
+    ['payee', 'Payments go to ' + t.N.payee + ' (' + who(t, t.N.payee) + '). mindx.eth can change it later.'],
+    ['two', 'The mindx.eth wallet signs everything here: it deploys the minter, runs it, is paid by it, can mint names itself, and can stop it at any time. bankon.eth has no part in it. Nobody gets a right over all names to remove, redirect or upgrade them.'],
+    ['sovereign', 'The holder of mindx.eth can remove an ordinary name. Its owner can pay the φ fee, ' + t.N.sovereignFeeEth + ' ETH, to end that for good. This is sold only after the last transaction, which locks mindx.eth to this registry and cannot be undone while mindx.eth stays registered. I sign that one separately, after opening.']);
   if (t.kind === 'token') { out.push(['supply', 'The whole supply is minted once to bankon.eth, on Ethereum only. It cannot be repeated or changed.']);
     out.push(['address', 'The address ' + Object.values(c.addresses)[0] + ' is final' + (t.token === 'mind' ? '. It is the salt search\'s pick, not one I chose' : '') + '.']); }
   for (const [i, a] of signers(t).entries()) if (S.facts.who && same((S.facts.who[a] || {}).code, DELEGATOR)) out.push([i ? 'delegate-' + i : 'delegate', who(t, a).replace('the ', 'The ') + ' has MetaMask\'s smart-account code on ' + c.name + '. Whoever controls that code can act as the owner of these contracts.']);
@@ -89,12 +91,12 @@ async function published(c, a) {
   const r = await fetch(SOURCIFY + '/v2/contract/' + c.chainId + '/' + a); if (r.status === 404) return false; if (!r.ok) return null;
   return /match/.test((await r.json()).match || '');
 }
-const REGISTERED = keccak256(new TextEncoder().encode('LabelRegistered(uint256,bytes32,string,address,uint64,address)'));
-/** has this account registered a name in the registry itself? Read from the registry's events, newest first */
-async function minted(pub, registry, sender, since) {
+const MINTED = keccak256(new TextEncoder().encode('Minted(string,address,address,address,uint256,uint256,uint64)'));
+/** has this account minted a name through the minter? Read from its events, newest first */
+async function minted(pub, minter, sender, since) {
   const tip = await pub.getBlockNumber(), start = since ? BigInt(since) : tip > 9900n ? tip - 9900n : 0n;
   for (let to = tip, i = 0; to >= start && i < 60; i++) { const a = to > 9900n ? to - 9900n : 0n, from = a > start ? a : start;
-    const l = await pub.request({ method: 'eth_getLogs', params: [{ address: registry, topics: [REGISTERED, null, null, pad(sender).toLowerCase()], fromBlock: toHex(from), toBlock: toHex(to) }] }); if (l.length) return true;
+    const l = await pub.request({ method: 'eth_getLogs', params: [{ address: minter, topics: [MINTED, null, pad(sender).toLowerCase()], fromBlock: toHex(from), toBlock: toHex(to) }] }); if (l.length) return true;
     if (from === 0n) break; to = from - 1n; }
   return false;
 }
@@ -112,7 +114,7 @@ async function readiness(t, pub) {
     await row('Nothing is paused', async () => !(await ask(pub, A.Agency, 'paused')) && !(await ask(pub, A.iNFT_7857, 'paused')));
   }
   if (t.kind === 'names') await row('mindx.eth is still held by ' + short(t.N.holder), async () => same(await ask(pub, t.N.ethRegistry, 'findOwner', [t.N.label]), t.N.holder));
-  if (t.kind === 'names') await row('mindx.eth has minted a name itself', () => minted(pub, t.N.registry, t.N.holder, (book().txs.find((x) => x.id === 'registry') || {}).block), 'On the mindX names page, signed in as mindx.eth. Public minting waits for it');
+  if (t.kind === 'names') await row('mindx.eth has minted a name itself', () => minted(pub, t.N.registrar, t.N.holder, (book().txs.find((x) => x.id === 'registrar') || {}).block), 'On the mindX names page, signed in as mindx.eth. Public minting waits for it');
   for (const [name, a] of Object.entries(t.verify)) await row('Source of ' + name + ' is published', () => published(t.c, a), 'Sourcify');
   return rows;
 }
@@ -168,9 +170,11 @@ function buttons() {
   set(1, true, pass ? 'Checked' : 'Check');
   set(2, left > 0 && pass && accepted(), !left ? 'Deployed' : left < p.length ? 'Deploy, ' + left + ' left' : 'Deploy, ' + left + ' transactions');
   set(3, !!o && !isOpen && !left && ready && pass, isOpen ? 'Open' : 'Open to the public');
+  const k = locker(t), lockLeft = !!k && isOpen && S.done[k.n - 1] !== true;
+  if (lockLeft) set(3, pass, 'Lock mindx.eth');
   $('ln-a3').hidden = !o;
   $('ln-2-what').textContent = !left ? 'Everything is on ' + t.c.name + '.' : !pass ? 'Press Check first.' : !accepted() ? 'Tick each line below first.' : (signers(t).length > 1 ? 'Now: ' + who(t, by(t, upNext(t))) + '. ' : '') + 'One wallet confirmation each.' + (o ? ' Stops before public minting.' : '');
-  if (o) $('ln-3-what').textContent = isOpen ? 'Anyone can mint.' : left ? 'Waits until everything is deployed.' : !ready ? 'Waits for the list below.' : !pass ? 'Press Check first.' : 'One transaction. Anyone can mint after it.';
+  if (o) $('ln-3-what').textContent = lockLeft ? 'Anyone can mint. To sell sovereign names, mindx.eth signs one more. It cannot be undone.' : isOpen ? 'Anyone can mint.' + (k ? ' Names can be made sovereign.' : '') : left ? 'Waits until everything is deployed.' : !ready ? 'Waits for the list below.' : !pass ? 'Press Check first.' : 'One transaction. Anyone can mint after it.';
   $('ln-again').disabled = S.busy;
 }
 
@@ -257,11 +261,12 @@ async function deploy() {
   return 'Deployed on ' + t.c.name + '. Save the record. ' + (opener(t) ? 'Public minting is still closed.' : '');
 }
 async function open() {
-  const t = S.t, pub = client(t.c), s = opener(t); if (!s) return '';
+  const t = S.t, pub = client(t.c), o = opener(t), k = locker(t); if (!o) return '';
+  const s = k && S.done[o.n - 1] === true ? k : o; // once open, the same button locks
   await arm(t, pub, [s]);
   if (!S.ready || !S.ready.every((r) => r[1] === true)) throw new Error('Not everything is in place yet. Nothing was sent.');
-  if (S.done[s.n - 1] === true) return 'Already open.';
-  await one(t, s, pub, 'Opening'); return 'Open on ' + t.c.name + '. Save the record.';
+  if (S.done[s.n - 1] === true) return s === k ? 'Already locked.' : 'Already open.';
+  await one(t, s, pub, s === k ? 'Locking' : 'Opening'); if (s === k) return 'Locked. Names under mindx.eth can now be made sovereign. Save the record.'; return 'Open on ' + t.c.name + '. Save the record.';
 }
 /* ── the deployment record: what this launch did, read back from the chain ──
  * The browser keeps the hashes. Everything else here comes from the chain each time: that the transaction succeeded, that

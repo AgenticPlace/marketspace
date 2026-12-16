@@ -34,7 +34,10 @@ const REQ = await new Promise((res, rej) => { const c = spawn('npx', ['tsx', 'te
 process.on('exit', () => { try { process.kill(-REQ.c.pid); } catch (e) { /* gone */ } try { anvil.kill(); } catch (e) { /* gone */ } });   // also when a page throws
 const signed = (a, recognized = []) => ({ address: a, evm: a, token: a, rung: {}, recognized });
 let n = 0;
+// every copy of the page draws on the same globals here, so an earlier copy's timers are stopped before the next opens
+const every = globalThis.setInterval, timers = []; globalThis.setInterval = (...a) => { const t = every(...a); timers.push(t); return t; };
 async function page(query = '', session = null) {
+  timers.splice(0).forEach(clearInterval);
   const html = readFileSync(path.join(WWW, 'mindx.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
   const d = new JSDOM(html, { url: 'https://agenticplace.pythai.net/marketspace/mindx.html' + query, pretendToBeVisual: true }), w = d.window;
   w.localStorage.setItem('mindxNames', JSON.stringify({ rpc: FORK, agentRpc: AGENT })); w.ethereum = wallet;
@@ -71,7 +74,8 @@ try {
   [...p.$('mx-req-rows').querySelectorAll('button')].find((b) => b.textContent === 'Confirm').click();
   ok(await p.until(() => /confirmed by mindX, to be issued/.test(req())), 'mindx.eth confirms it: ' + req()); ok([...p.$('mx-req-rows').querySelectorAll('button')].find((b) => b.textContent === 'Issue').disabled, 'it cannot be issued before the registry exists'); ok(W.sent === 0, 'still nothing on chain'); W.account = BUYER;
   console.log("\n## after the holder's steps, no file changed");
-  for (const s of M.steps) { const h = await rpc('eth_sendTransaction', [{ from: s.from, to: s.to, data: s.data }]); let r; while (!(r = await rpc('eth_getTransactionReceipt', [h]))) await sleep(100); if (r.status !== '0x1') throw new Error('step ' + s.id + ' failed'); }
+  const sign = async (s) => { const h = await rpc('eth_sendTransaction', [{ from: s.from, to: s.to, data: s.data }]); let r; while (!(r = await rpc('eth_getTransactionReceipt', [h]))) await sleep(100); if (r.status !== '0x1') throw new Error('step ' + s.id + ' failed'); };
+  for (const s of M.steps) if (s.id !== 'lock') await sign(s);
   p = await page(); ok(p.$('mx-state').textContent === 'open', 'the same page is open');
   await p.type('mx-label', 'Bad_Name'); ok(/Use 1 to 63/.test(p.$('mx-line').textContent) && p.$('mx-go').disabled, 'a bad label is refused');
   await p.type('mx-label', 'mastermind'); await p.until(() => /reserved/.test(p.$('mx-line').textContent)); ok(p.$('mx-go').disabled, 'a reserved label is refused');
@@ -85,6 +89,17 @@ try {
   ok(rows().length === 1 && rows()[0].kind === 'mint' && rows()[0].trace.length >= 4 && /paid to 0x92d7.*price 0.002 ETH.*block/.test(rows()[0].note), 'the ledger has the mint: payee, price, block, gas, and its steps');
   ok(/declined the switch/.test(trace()) && /declined in the wallet/.test(trace()) && /ENS: trader7.mindx.eth resolves to/.test(trace()), 'the trace has the refusals and what ENS says at the end');
   ok(p.$('mx-issue').hidden, 'a buyer is not offered to issue names');
+  console.log('\n## sovereign');
+  const sov = (l) => V.createPublicClient({ transport: V.http(FORK) }).readContract({ address: M.registrar, abi: V.parseAbi(['function isSovereign(string) view returns (bool)']), functionName: 'isSovereign', args: [l] });
+  await p.type('mx-label', 'free7777'); await p.until(() => !p.$('mx-go').disabled); ok(p.$('mx-sov-box').hidden && p.$('mx-sov-go').hidden, 'before mindx.eth is locked, nothing sovereign is offered');
+  await sign(M.steps.find((s) => s.id === 'lock')); const keptSent = W.sent, keptLedger = p.w.localStorage.getItem('apNamesLedger.v1');
+  p = await page(); p.$('mx-connect').click(); await p.until(() => !/not connected/.test(p.$('mx-wallet').textContent)); await p.type('mx-label', 'trader7');
+  ok(await p.until(() => !p.$('mx-sov-go').hidden), 'the owner of trader7 is offered: ' + p.$('mx-sov-go').textContent); p.$('mx-sov-go').click();
+  ok(await p.until(() => /is sovereign\. Only you/.test(p.$('mx-msg').textContent)) && await sov('trader7'), p.$('mx-msg').textContent);
+  ok(await p.until(() => p.$('mx-sov-go').hidden && /sovereign/.test(p.$('mx-line').textContent)), 'and is not offered again: ' + p.$('mx-line').textContent);
+  await p.type('mx-label', 'sov-mint'); ok(await p.until(() => !p.$('mx-go').disabled && !p.$('mx-sov-box').hidden), 'a free name can be minted sovereign: ' + p.$('mx-sov-fee').textContent); const plain = p.$('mx-price').textContent;
+  p.$('mx-sov').checked = true; p.$('mx-sov').dispatchEvent(new p.w.Event('change')); ok(p.$('mx-price').textContent === V.formatEther(V.parseEther(plain.slice(0, -4)) + 1618033988749894n) + ' ETH', 'the price shown includes the fee: ' + plain + ' becomes ' + p.$('mx-price').textContent);
+  p.$('mx-go').click(); ok(await p.until(() => /is yours, and sovereign/.test(p.$('mx-msg').textContent)) && await sov('sov-mint'), p.$('mx-msg').textContent); ok(W.sent === keptSent + 2, 'one transaction each');
   console.log('\n## the operator\'s test: bankon.eth buys a name as a client, mindx.eth issues one itself');
   W.account = BANKON; p = await page(); await p.until(() => /trader7/.test(feed())); ok(/Minted for 0.002 ETH/.test(feed()), 'bankon.eth sees the first mint in the feed'); ok(p.$('mx-issue').hidden, 'bankon.eth, the OVERLORD, cannot issue names as mindX');
   const before = BigInt(await rpc('eth_getBalance', [M.payee, 'latest'])); await p.type('mx-label', 'client-one'); await p.until(() => !p.$('mx-go').disabled); p.$('mx-go').click(); ok(await p.until(() => /is yours/.test(p.$('mx-msg').textContent)), 'bankon.eth minted client-one.mindx.eth');
@@ -93,10 +108,10 @@ try {
   await p.type('mx-i-label', 'client-one'); await p.type('mx-i-owner', 'bankon.eth'); ok(await p.until(() => /is taken/.test(p.$('mx-i-line').textContent)) && p.$('mx-i-go').disabled, 'a taken name cannot be issued again');
   await p.type('mx-i-owner', 'no-such-name-zzzz.eth'); await p.type('mx-i-label', 'mastermind'); ok(await p.until(() => /0x address, or an ENS/.test(p.$('mx-i-line').textContent) || /could not be read/.test(p.$('mx-i-line').textContent)) && p.$('mx-i-go').disabled, 'an unknown owner is refused');
   await p.type('mx-i-owner', 'bankon.eth'); ok(await p.until(() => !p.$('mx-i-go').disabled) && p.$('mx-i-line').textContent.includes(BANKON), 'bankon.eth is turned into its address, shown before signing');
-  let n2 = W.sent; const real = wallet.request; wallet.request = async (q) => { if (q.method === 'eth_sendTransaction' && W.sent === n2 + 1) throw Object.assign(new Error('User rejected'), { code: 4001 }); return real(q); };
-  p.$('mx-i-go').click(); ok(await p.until(() => /declined/.test(p.$('mx-i-msg').textContent)), 'the second signature declined: the name is not registered'); wallet.request = real;
-  await p.until(() => !p.$('mx-i-go').disabled); p.$('mx-i-go').click(); ok(await p.until(() => /now belongs to/.test(p.$('mx-i-msg').textContent)), p.$('mx-i-msg').textContent); ok(W.sent === n2 + 2, 'tried again with the same resolver: two transactions in all');
-  ok(/ENS: mastermind.mindx.eth resolves to 0x10f7/.test(trace()), 'a reserved label, given by hand, and ENS resolves it'); ok(await p.until(() => /Issued by mindX/.test(feed())), 'the feed tells issued from minted'); ok(rows().map((r) => r.kind).join() === 'issue,resolver', 'both transactions are in the ledger');
+  let n2 = W.sent; const real = wallet.request; wallet.request = async (q) => { if (q.method === 'eth_sendTransaction' && W.sent === n2) throw Object.assign(new Error('User rejected'), { code: 4001 }); return real(q); };
+  p.$('mx-i-go').click(); ok(await p.until(() => /declined/.test(p.$('mx-i-msg').textContent)), 'the signature declined: the name is not registered'); wallet.request = real;
+  await p.until(() => !p.$('mx-i-go').disabled); p.$('mx-i-go').click(); ok(await p.until(() => /now belongs to/.test(p.$('mx-i-msg').textContent)), p.$('mx-i-msg').textContent); ok(W.sent === n2 + 1 && !(await sov('mastermind')), 'tried again: one transaction, and an ordinary name');
+  ok(/ENS: mastermind.mindx.eth resolves to 0x10f7/.test(trace()), 'a reserved label, given by hand, and ENS resolves it'); ok(await p.until(() => /Issued by mindX/.test(feed())), 'the feed tells issued from minted'); ok(rows().map((r) => r.kind).join() === 'issue', 'it is in the ledger');
   W.account = BANKON; p = await page('?name=mastermind'); ok(await p.until(() => /held by 0x10f7/.test(p.$('mx-name-line').textContent)), 'bankon.eth holds it'); const set = V.encodeFunctionData({ abi: V.parseAbi(['function setText(bytes,string,string)']), functionName: 'setText', args: ['0x0a' + Buffer.from('mastermind').toString('hex') + '056d696e6478' + '0365746800', 'url', 'https://mindx.pythai.net'] }); const resv = await V.createPublicClient({ transport: V.http(FORK) }).readContract({ address: M.registry, abi: V.parseAbi(['function getResolver(string) view returns (address)']), functionName: 'getResolver', args: ['mastermind'] });
   ok(await rpc('eth_call', [{ from: BANKON, to: resv, data: set }, 'latest']).then(() => true, () => false) && !(await rpc('eth_call', [{ from: M.holder, to: resv, data: set }, 'latest']).then(() => true, () => false)), 'its new owner can write its records, mindx.eth cannot');
   for (let i = 0; i < 1; i++) { const late = wallet.request; await p.type('mx-label', 'reverts-now'); await p.until(() => !p.$('mx-go').disabled); wallet.request = async (q) => { if (q.method === 'eth_sendTransaction') { const t = { ...q.params[0], gas: '0x249f0' }; W.sent++; return rpc('eth_sendTransaction', [t]); } return late(q); }; p.$('mx-go').click(); ok(await p.until(() => /reverted/.test(p.$('mx-msg').textContent)), 'a transaction that fails on chain says so'); wallet.request = late; }
@@ -104,9 +119,14 @@ try {
   console.log('\n## mindx.eth issues the confirmed request');
   W.account = M.holder; p = await page('', signed(M.holder, [{ id: 'mindx-owner' }])); const issueBtn = () => [...p.$('mx-req-rows').querySelectorAll('button')].find((b) => b.textContent === 'Issue');
   ok(await p.until(() => issueBtn() && !issueBtn().disabled), 'now Issue is offered'); const n3 = W.sent; issueBtn().click();
-  ok(await p.until(() => /marked issued/.test(p.$('mx-req-msg').textContent), 60000), p.$('mx-req-msg').textContent); ok(W.sent === n3 + 2, 'two transactions from mindx.eth');
+  ok(await p.until(() => /marked issued/.test(p.$('mx-req-msg').textContent), 60000), p.$('mx-req-msg').textContent); ok(W.sent === n3 + 1, 'one transaction from mindx.eth');
   ok(await p.until(() => /client-req.mindx.eth0x10f7…D169issued 0x/.test(req())), 'the request shows issued, with its transaction: ' + req());
   ok(V.getAddress(await V.createPublicClient({ transport: V.http(FORK) }).readContract({ address: M.registry, abi: V.parseAbi(['function findOwner(string) view returns (address)']), functionName: 'findOwner', args: ['client-req'] })) === BANKON, 'the registry shows bankon.eth as the owner');
+  console.log('\n## mindx.eth and a bad actor');
+  await p.type('mx-i-label', 'trader7'); ok(await p.until(() => /sovereign/.test(p.$('mx-i-line').textContent)) && p.$('mx-i-rm').hidden, 'a sovereign name offers no Remove: ' + p.$('mx-i-line').textContent);
+  await p.type('mx-i-label', 'client-req'); ok(await p.until(() => !p.$('mx-i-rm').hidden), 'an ordinary one does: ' + p.$('mx-i-rm').textContent); const n4 = W.sent; p.$('mx-i-rm').click(); await sleep(500); ok(W.sent === n4 && /no refund/.test(p.$('mx-i-msg').textContent), 'the first press only says what will happen');
+  p.$('mx-i-rm').click(); ok(await p.until(() => /is removed, and its label is reserved/.test(p.$('mx-i-msg').textContent)) && W.sent === n4 + 1, p.$('mx-i-msg').textContent);
+  W.account = BUYER; p = await page(); await p.type('mx-label', 'client-req'); ok(await p.until(() => /reserved/.test(p.$('mx-line').textContent)) && p.$('mx-go').disabled && p.$('mx-issue').hidden, 'nobody can buy it again');
   console.log('\n## the agent, read from Hedera testnet');
   W.account = BANKON; const st = { address: BANKON, evm: BANKON, token: 't', rung: {}, recognized: [{ id: 'bankon-owner', rung: 'overlord' }] };
   p = await page('', st); await p.type('mx-label', 'agent777'); await p.until(() => !p.$('mx-go').disabled); p.$('mx-go').click(); await p.until(() => /is yours/.test(p.$('mx-msg').textContent));
@@ -120,7 +140,7 @@ try {
   console.log('\n## someone else opens the same name');
   W.account = BUYER; p = await page('?name=agent777', { address: BUYER, evm: BUYER, token: 't', rung: {}, recognized: [] });
   ok(await p.until(() => [1, 2, 3, 4].every((i) => p.$('mx-t' + i).textContent === 'done')), 'all four steps are read back from the name alone'); ok(p.$('mx-inft').value === '4' && p.$('mx-thot2').value === '777', 'with the recorded ids');
-  ok(p.$('mx-save').disabled && p.$('mx-you').hidden, 'a stranger cannot write, and is neither VIP, mindX nor OVERLORD');
+  ok(await p.until(() => p.$('mx-save').disabled && p.$('mx-you').hidden, 15000), 'a stranger cannot write, and is neither VIP, mindX nor OVERLORD');
   await p.type('mx-name', 'trader7'); await p.until(() => /trader7.mindx.eth is held/.test(p.$('mx-name-line').textContent)); await p.type('mx-inft', '4'); ok(await p.until(() => p.$('mx-t1').textContent === 'another holder') && p.$('mx-save').disabled, "another wallet's iNFT cannot be claimed under a name");
   ok(p.$('mx-you').textContent === 'VIP', "the holder of trader7 is VIP on it"); W.account = M.holder; p = await page('', { address: M.holder, evm: M.holder, token: 't', rung: {}, recognized: [] }); ok(await p.until(() => p.$('mx-you').textContent === 'mindX'), "mindx.eth's holder is shown as mindX");
 } catch (e) { fail++; console.log('FAIL stopped: ' + (e.stack || e)); }

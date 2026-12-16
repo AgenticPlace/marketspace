@@ -10,8 +10,8 @@ var MINDX = {
   rpc: "https://ethereum-rpc.publicnode.com",
   explorer: "https://etherscan.io",
   ethRegistry: "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
-  registry: "0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066",
-  registrar: "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
+  registry: "0xD5821d21e2cF4d1B1819aCED75114d195eFb8335",
+  registrar: "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
   universalResolver: "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
   reverseRegistrar: "0xa58E81fe9b61B5c3fE2AFD33CF304c454AbFc7Cb",
   // owner(addr.reverse), read 2026-12-16

@@ -98,7 +98,7 @@ try {
   J = await (await (window.overlordGet ? window.overlordGet('source.json') : fetch('source.json', { cache: 'no-store' }))).json();
   W = await WebAssembly.compile(Uint8Array.from(atob(J.wasm), (c) => c.charCodeAt(0)));
   selfTest();
-  Object.entries(J.targets).forEach(([k, t]) => { const o = el('option', k === 'minter' ? 'AgentNames, the subminter for yourname.mindx.eth' : k === 'registry' ? 'UserRegistry, where the mindx.eth names are kept' : t.contract); o.value = k; $('sg-target').append(o); });
+  Object.entries(J.targets).forEach(([k, t]) => { const o = el('option', k === 'minter' ? 'SovereignNames, the subminter for yourname.mindx.eth' : k === 'registry' ? 'UserRegistry, where the mindx.eth names are kept' : t.contract); o.value = k; $('sg-target').append(o); });
   if (J.targets[location.hash.slice(1)]) $('sg-target').value = location.hash.slice(1);
   $('sg-cores').value = Math.max(1, (navigator.hardwareConcurrency || 2) - 1); $('sg-start').value = '111111';
   $('sg-state').textContent = 'ready'; $('sg-state').className = 'tag ok';

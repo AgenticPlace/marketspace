@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """grind.py: find a salt for a contract in the launch plans, with the deployer and factory filled in.
 
-  python3 deploy/saltgrinder/grind.py minter   --start 1111111          yourname.mindx.eth's minter (AgentNames)
+  python3 deploy/saltgrinder/grind.py minter   --start 1111111          yourname.mindx.eth's minter (SovereignNames)
   python3 deploy/saltgrinder/grind.py registry --start 1111111          its names registry (ENS's UserRegistry)
   python3 deploy/saltgrinder/grind.py Agency   --start 77 --end 777     any contract of the suite or the tokens
       --hits 3   --threads 2   --from 0   --stem my.label.   --check    (--check asks the live factory about each hit)
@@ -25,10 +25,11 @@ def targets() -> dict:
     m, p, e, s = read("deploy/mindx-names.json"), read("deploy/mindx-names.config.json"), read("ens/config/mainnet.json"), read("contracts/inft4/config/mainnet.json")
     c3 = {"kind": "create3d", "deployer": m["deployer"], "factory": m["create3d"]}
     stem = lambda label: label if label.count(".") < 2 else label.rsplit(".", 1)[0] + "."
-    out = {"minter": {**c3, "contract": "AgentNames", "stem": "mindx.agent.names.", "now": p["salt"], "address": m["registrar"]},
+    out = {"minter": {**c3, "contract": "SovereignNames", "stem": "mindx.agent.names.", "now": p["salt"], "address": m["registrar"]},
            "registry": {"kind": "registry", "deployer": m["deployer"], "factory": e["userRegistryFactory"], "node": m["node"], "logic": p["registryLogic"],
                         "contract": "UserRegistry", "now": str(p["registrySaltVersion"]), "address": m["registry"]}}
-    addr = read("deploy/docroot/overlord/src/inft.json")["chains"][0]["addresses"]
+    suite = read("deploy/docroot/overlord/src/inft.json")
+    addr, c3 = suite["chains"][0]["addresses"], {**c3, "deployer": suite["deployer"]}  # bankon.eth; only the names are mindx.eth's
     for name, label in s["salts"].items():
         out[name] = {**c3, "contract": name, "stem": stem(label), "now": label, "address": addr[name]}
     for name, f in (("BankonPythai", "contracts/bankon-pythai"), ("MasterMind", "contracts/mastermind-token")):

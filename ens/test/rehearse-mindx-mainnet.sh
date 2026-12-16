@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rehearse-mindx-mainnet.sh: opening yourname.mindx.eth on a local anvil fork of Ethereum mainnet, sending exactly the
-# steps deploy/mindx-names.json lists, each from its own signer (bankon.eth or mindx.eth's holder, impersonated), then minting as a stranger. Nothing is
+# steps deploy/mindx-names.json lists, all from the wallet that holds mindx.eth (impersonated), then minting as a stranger. Nothing is
 # sent to a real network and no key is used.
 #
 #   ens/test/rehearse-mindx-mainnet.sh        MAINNET_RPC  upstream to fork     PORT  default 8577
@@ -32,20 +32,23 @@ before="$(self 'addr(bytes32)') $(self 'text(bytes32,string)' url)"; [[ ${before
 
 echo; echo "## 2. the steps, in order, each from its signer"
 n=$(j '.steps | length'); TOTAL=0
-for ((i = 0; i < n; i++)); do
+for ((i = 0; i < n - 1; i++)); do
   to=$(j ".steps[$i].to"); data=$(j ".steps[$i].data"); what=$(j ".steps[$i].what")
-  from=$(j ".steps[$i].from"); [[ $from == "$HOLDER" ]] && { other=$DEPLOYER name='mindx.eth holder'; } || { other=$HOLDER name=bankon.eth; }
-  if ((i >= 2)); then raw "$OUTSIDER" "$to" "$data"; refused "an outsider cannot do: $what"; raw "$other" "$to" "$data"; refused "nor can the other of the two wallets"; fi
+  from=$(j ".steps[$i].from"); other=$BANKON name=mindx.eth; [[ $from == "$HOLDER" ]] || bad "step $((i + 1)) is not signed by mindx.eth"
+  if ((i >= 2)); then raw "$OUTSIDER" "$to" "$data"; refused "an outsider cannot do: $what"; raw "$other" "$to" "$data"; refused "nor can bankon.eth"; fi
   raw "$from" "$to" "$data"; sent "$((i + 1)). ($name) $what"; TOTAL=$((TOTAL + G))
 done
-echo "     all $n steps: $TOTAL gas"
+echo "     the first $((n - 1)) steps: $TOTAL gas"
 expect "the registry is attached to mindx.eth" "$(c "$ETHREG" 'getSubregistry(string)(address)' mindx)" "$REG"
-expect "the registrar is at its planned address and bankon.eth controls it" "$(c "$AN" 'controller()(address)')" "$DEPLOYER"
-expect "bankon.eth has no right on the registry" "$(c "$REG" 'roles(uint256,address)(uint256)' 0 "$DEPLOYER")" 0
-raw "$DEPLOYER" "$REG" 'grantRootRoles(uint256,address)' 1 "$DEPLOYER"; refused "and cannot give itself one"
+expect "the registrar is at its planned address and mindx.eth controls it" "$(c "$AN" 'controller()(address)')" "$DEPLOYER"
+expect "bankon.eth has no right on the registry" "$(c "$REG" 'roles(uint256,address)(uint256)' 0 "$BANKON")" 0
+raw "$BANKON" "$REG" 'grantRootRoles(uint256,address)' 1 "$BANKON"; refused "and cannot give itself one"
 expect "the registrar may register names, and nothing else" "$(c "$REG" 'roles(uint256,address)(uint256)' 0 "$AN")" 1
 expect "the nine prices are the ones in the file" "$(for i in 0 1 2 3 4 5 6 7 8; do c "$AN" 'prices(uint256)(uint256)' $i | cut -d' ' -f1; done | xargs)" "$(for x in $(jq -r '.pricesEth[]' "$M"); do cast to-wei "$x"; done | xargs)"
 expect "the payee is the one in the file" "$(c "$AN" 'payee()(address)')" "$(j .payee)"
+expect "nobody can remove, redirect, transfer or upgrade over the whole registry" "$(c "$REG" 'isEmancipated()(bool)') $(c "$REG" 'getAssigneeCount(uint256,uint256)(uint256,uint256)' 0 "$(python3 -c 'print(1<<124|1<<252)')" | head -1)" "true 0"
+raw "$HOLDER" "$REG" 'grantRootRoles(uint256,address)' 4096 "$HOLDER"; refused "the holder cannot give itself the right to remove names"
+raw "$HOLDER" "$REG" 'upgradeToAndCall(address,bytes)' "$(jq -r .userRegistryImpl "$CONFIG")" 0x; refused "nor upgrade the registry"
 expect "minting is open" "$(c "$AN" 'open()(bool)')" true
 miss=0; for l in $(j '.reserved[]'); do [[ $(c "$AN" 'reserved(bytes32)(bool)' "$(cast keccak -- "$l")") == true ]] || { miss=1; bad "label $l is not reserved"; }; done   # by hash: cast reads a bare "help" as its own command
 ((miss)) || ok "all $(j '.reserved | length') reserved labels are reserved in the contract"
@@ -74,17 +77,83 @@ expect "the record reads back through ENS" "$(text trader7.mindx.eth agenticplac
 raw "$HOLDER" "$RES" 'setText(bytes,string,string)' "$DNS" x y; refused "mindx.eth's holder cannot write a buyer's records"
 raw "$OUTSIDER" "$RES" 'setText(bytes,string,string)' "$DNS" x y; refused "an outsider cannot write them either"
 
-echo; echo "## 5. what each of the two can still do, and how to stop"
-raw "$HOLDER" "$REG" "$(cast calldata 'register(string,address,address,address,uint256,uint64)' overlord "$BANKON" "$ZERO" "$ZERO" "$(c "$AN" 'TOKEN_ROLES()(uint256)' | cut -d' ' -f1)" 2000000000)"; sent "the holder gives overlord.mindx.eth to bankon.eth by hand"
-expect "bankon.eth owns overlord.mindx.eth" "$(c "$REG" 'findOwner(string)(address)' overlord)" "$BANKON"
-ID=$(c "$REG" 'getTokenId(uint256)(uint256)' "$(cast keccak trader7)" | cut -d' ' -f1)
-raw "$OUTSIDER" "$REG" 'unsafeTransfer(address,uint256,bytes)' "$OUTSIDER" "$ID" 0x; refused "an outsider cannot move a buyer's name"
-raw "$BUYER" "$REG" 'unsafeTransfer(address,uint256,bytes)' "$FRIEND" "$ID" 0x; sent "the owner gives the name to someone else"
-expect "the new holder owns it" "$(c "$REG" 'findOwner(string)(address)' trader7)" "$FRIEND"
-raw "$DEPLOYER" "$AN" 'setOpen(bool)' false; sent "bankon.eth closes minting"
+echo; echo "## 5. an ordinary name, and a sovereign one"
+w() { cut -d' ' -f1; }
+own() { c "$REG" 'findOwner(string)(address)' "$1"; }
+sov() { c "$AN" 'isSovereign(string)(bool)' "$1"; }
+F=$(c "$AN" 'sovereignFee()(uint256)' | w)
+id() { c "$REG" 'getTokenId(uint256)(uint256)' "$(cast keccak "$1")" | w; }
+KEEPER=$(c "$AN" 'KEEPER()(address)') LINK=$(python3 -c 'print(1<<20|1<<148)') MX=$(cast to-dec "$(cast keccak mindx)")
+expect "the sovereign fee is phi from 0.001618, to 18 decimals" "$F" 1618033988749894
+expect "trader7 is not sovereign, and removable" "$(sov trader7) $(c "$AN" 'removable(string)(bool)' trader7)" "false true"
+raw "$BUYER" --value "$F" "$AN" 'makeSovereign(string)' trader7; refused "before mindx.eth is locked, no name can be made sovereign"
+raw "$BUYER" --value $((P + F)) "$AN" 'mintSovereign(string,address)' early77 "$BUYER"; refused "nor minted sovereign"
+raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' naughty "$BUYER"; sent "a second ordinary name, naughty.mindx.eth"
+raw "$HOLDER" "$REG" 'unregister(uint256)' "$(id naughty)"; refused "the holder cannot remove it in the registry directly"
+raw "$HOLDER" "$REG" 'setResolver(uint256,address)' "$(id naughty)" "$HOLDER"; refused "nor point it at another resolver"
+raw "$HOLDER" "$REG" 'setSubregistry(uint256,address)' "$(id naughty)" "$HOLDER"; refused "nor take the names under it"
+raw "$BANKON" "$AN" 'remove(string)' naughty; refused "bankon.eth cannot remove it"
+raw "$OUTSIDER" "$AN" 'remove(string)' naughty; refused "an outsider cannot remove it"
+raw "$HOLDER" "$KEEPER" 'remove(uint256)' "$(id naughty)"; refused "the keeper obeys nobody but the registrar"
+raw "$BUYER" "$REG" 'revokeRoles(uint256,uint256,address)' "$(id naughty)" 4096 "$KEEPER"; refused "the buyer cannot shake the right off without paying"
+raw "$HOLDER" "$AN" 'remove(string)' naughty; sent "the holder of mindx.eth removes an ordinary name"
+expect "nobody holds it, and its label is reserved" "$(own naughty) $(c "$AN" 'reserved(bytes32)(bool)' "$(cast keccak naughty)")" "$ZERO true"
+raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' naughty "$BUYER"; refused "so the bad actor cannot buy it again"
+
+echo; echo "## 6. the lock"
+i=$((n - 1)); to=$(j ".steps[$i].to"); data=$(j ".steps[$i].data")
+expect "locked() says no" "$(c "$AN" 'locked()(bool)')" false
+raw "$OUTSIDER" "$to" "$data"; refused "an outsider cannot lock mindx.eth"; raw "$BANKON" "$to" "$data"; refused "nor can bankon.eth"
+raw "$HOLDER" "$to" "$data"; sent "$n. (mindx.eth holder) $(j ".steps[$i].what")"
+expect "locked() says yes" "$(c "$AN" 'locked()(bool)')" true
+raw "$HOLDER" "$ETHREG" 'setSubregistry(uint256,address)' "$MX" "$ZERO"; refused "mindx.eth's holder can no longer detach or swap the registry"
+raw "$HOLDER" "$ETHREG" 'grantRoles(uint256,uint256,address)' "$MX" $((1 << 20)) "$HOLDER"; refused "nor give itself that right again"
+expect "mindx.eth is still the holder's and resolves as before" "$(c "$ETHREG" 'findOwner(string)(address)' mindx) $(self 'addr(bytes32)') $(self 'text(bytes32,string)' url)" "$HOLDER $before"
+
+echo; echo "## 7. paying to be sovereign"
+KID=0x00000000000000000000000000000000000c41d0
+raw "$BUYER" "$REG" 'setSubregistry(uint256,address)' "$(id trader7)" "$KID"; sent "the owner sets a child registry first"
+EXP=$(c "$REG" 'getExpiry(uint256)(uint64)' "$(id trader7)") B0=$(cast balance --rpc-url "$FORK" "$(j .payee)")
+raw "$OUTSIDER" --value "$F" "$AN" 'makeSovereign(string)' trader7; refused "only the owner can make a name sovereign"
+raw "$BUYER" --value 1 "$AN" 'makeSovereign(string)' trader7; refused "a wrong fee is refused"
+raw "$BUYER" --value "$F" "$AN" 'makeSovereign(string)' trader7; sent "the owner pays $(cast from-wei "$F") ETH: trader7.mindx.eth is sovereign"; SG=$G
+expect "isSovereign says yes, removable says no" "$(sov trader7) $(c "$AN" 'removable(string)(bool)' trader7)" "true false"
+expect "the payee was paid exactly the fee" "$(python3 -c "print($(cast balance --rpc-url "$FORK" "$(j .payee)")-$B0)")" "$F"
+expect "owner, resolver, child registry and expiry are what they were" "$(own trader7) $(c "$REG" 'getResolver(string)(address)' trader7) $(c "$REG" 'getSubregistry(string)(address)' trader7) $(c "$REG" 'getExpiry(uint256)(uint64)' "$(id trader7)")" "$BUYER $RES $(cast to-check-sum-address $KID) $EXP"
+expect "and the records" "$(text trader7.mindx.eth agenticplace.inft)" 'eip155:296/erc721:0xb2fb2F2bfA5B69DF50eb267c815506dbf189A953/7'
+raw "$BUYER" --value "$F" "$AN" 'makeSovereign(string)' trader7; refused "it cannot be paid for twice"
+raw "$HOLDER" "$AN" 'remove(string)' trader7; refused "the holder of mindx.eth can no longer remove it"
+raw "$HOLDER" "$REG" 'unregister(uint256)' "$(id trader7)"; refused "not in the registry either"
+raw "$HOLDER" "$REG" 'setResolver(uint256,address)' "$(id trader7)" "$HOLDER"; refused "nor change it"
+raw "$HOLDER" "$REG" 'register(string,address,address,address,uint256,uint64)' trader7 "$HOLDER" "$ZERO" "$ZERO" 0 4000000000; refused "nor register over it"
+raw "$BANKON" "$AN" 'remove(string)' trader7; refused "bankon.eth cannot remove it"
+raw "$BUYER" --value $((P + F)) "$AN" 'mintSovereign(string,address)' free777 "$BUYER"; sent "free777.mindx.eth is minted sovereign, price and fee together"; MS=$G
+expect "it is sovereign" "$(sov free777)" true
+raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' plain77 "$BUYER"; sent "plain77.mindx.eth is minted ordinary"
+
+echo; echo "## 8. transfers"
+raw "$OUTSIDER" "$REG" 'unsafeTransfer(address,uint256,bytes)' "$OUTSIDER" "$(id trader7)" 0x; refused "an outsider cannot move a buyer's name"
+safe() { cast calldata 'safeTransferFrom(address,address,uint256,uint256,bytes)' "$BUYER" "$FRIEND" "$(id "$1")" 1 0x; }
+raw "$BUYER" "$REG" "$(safe plain77)"; refused "ENS refuses the ordinary market transfer for an ordinary name"
+raw "$BUYER" "$REG" 'unsafeTransfer(address,uint256,bytes)' "$FRIEND" "$(id plain77)" 0x; sent "its owner can still hand it over"
+expect "mindx.eth's right on it stays" "$(own plain77) $(sov plain77)" "$FRIEND false"
+raw "$BUYER" "$REG" "$(safe trader7)"; sent "a sovereign name moves by the ordinary market transfer"
+expect "and stays sovereign with its new owner" "$(own trader7) $(sov trader7)" "$FRIEND true"
+
+echo; echo "## 9. what each of the two can still do, and how to stop"
+raw "$HOLDER" "$AN" 'issue(string,address)' overlord "$BANKON"; sent "the holder gives overlord.mindx.eth to bankon.eth, ordinary, no payment"
+expect "bankon.eth owns it, not sovereign" "$(own overlord) $(sov overlord)" "$BANKON false"
+raw "$BANKON" "$AN" 'issue(string,address)' vip "$BANKON"; refused "bankon.eth cannot give names away"
+raw "$HOLDER" "$REG" 'register(string,address,address,address,uint256,uint64)' dojo "$BANKON" "$ZERO" "$ZERO" "$(c "$AN" 'TOKEN_ROLES()(uint256)' | w)" 2000000000; sent "a name the holder registers in the registry by hand, past the minter"
+expect "is sovereign from the start" "$(sov dojo)" true
+raw "$OUTSIDER" "$AN" 'setSovereignFee(uint256)' 1; refused "an outsider cannot change the fee"; raw "$BANKON" "$AN" 'setPayee(address)' "$BANKON"; refused "bankon.eth cannot take the payments"
+raw "$DEPLOYER" "$AN" 'setSovereignFee(uint256)' 0; sent "mindx.eth stops the sovereign sale"
+raw "$FRIEND" --value 0 "$AN" 'makeSovereign(string)' plain77; refused "then nothing becomes sovereign, not even for nothing"
+raw "$DEPLOYER" "$AN" 'setOpen(bool)' false; sent "mindx.eth closes minting"
 raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' later77 "$BUYER"; refused "closed: nothing mints"
 raw "$HOLDER" "$REG" 'revokeRootRoles(uint256,address)' 1 "$AN"; sent "mindx.eth's holder takes the registrar's right back"
-raw "$DEPLOYER" "$AN" 'setOpen(bool)' true; sent "bankon.eth opens minting again"
+raw "$DEPLOYER" "$AN" 'setOpen(bool)' true; sent "mindx.eth opens minting again"
 raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' later77 "$BUYER"; refused "but without mindx.eth's permission nothing mints"
-echo; echo "     one mint: $MG gas"
+expect "trader7 is still sovereign" "$(own trader7) $(sov trader7)" "$FRIEND true"
+echo; echo "     one ordinary mint: $MG gas; one sovereign mint: $MS gas; making a name sovereign: $SG gas"
 finish rehearse-mindx-mainnet

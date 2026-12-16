@@ -308,15 +308,15 @@
     {
       "id": "mindxnames",
       "title": "yourname.mindx.eth: the subname minter, on Ethereum",
-      "asks": "bankon.eth, then the holder of mindx.eth",
-      "target": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
-      "ready": "Armed 2026-12-16 on the launch page. Two wallets: bankon.eth signs 1 to 5 and 8, the holder of mindx.eth signs 6 and 7. Rehearsed on a copy of Ethereum mainnet in a real browser (7 transactions, then the one that opens minting). The operator set the prices on 2026-12-16; bankon.eth can change them later. Not audited from outside.",
+      "asks": "mindx.eth",
+      "target": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+      "ready": "Armed 2026-12-16 on the launch page. One wallet signs them all: the one that holds mindx.eth. Rehearsed on a copy of Ethereum mainnet in a real browser (7 transactions, then the one that opens minting, then the lock). The operator set the prices on 2026-12-16; mindx.eth can change them later. Not audited from outside.",
       "record": "deploy/OVERLORD_HANDOFF.md, section 0",
       "steps": [
         {
           "n": 1,
-          "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-          "what": "Ethereum: create mindx.eth's own name registry (ENS's UserRegistry): every role to the mindx.eth holder, and the registrar may register names, nothing else",
+          "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+          "what": "Ethereum: create mindx.eth's own name registry (ENS's UserRegistry): the mindx.eth holder may mint names and manage the registry, the registrar may register names, and nobody can remove, redirect or upgrade them all",
           "undo": "No. The salt is spent; unattached, it changes nothing",
           "where": "deployer",
           "tool": "launch",
@@ -327,13 +327,13 @@
             "all": [
               "1"
             ],
-            "target": "0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066"
+            "target": "0xD5821d21e2cF4d1B1819aCED75114d195eFb8335"
           }
         },
         {
           "n": 2,
-          "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
-          "what": "Ethereum: place the registrar AgentNames through the Create3d factory",
+          "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+          "what": "Ethereum: place the registrar SovereignNames through the Create3d factory",
           "undo": "No. The salt is spent; until mindx.eth is attached, its names resolve nowhere",
           "where": "deployer",
           "tool": "launch",
@@ -344,14 +344,14 @@
             "all": [
               "1"
             ],
-            "target": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15"
+            "target": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b"
           }
         },
         {
           "n": 3,
-          "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+          "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
           "what": "Ethereum: set the nine prices",
-          "undo": "Yes, with the same call, by bankon.eth",
+          "undo": "Yes, with the same call, by mindx.eth",
           "where": "deployer",
           "tool": "launch",
           "chain": "1",
@@ -359,16 +359,16 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
+            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
             "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000008",
             "expect": "0x00000000000000000000000000000000000000000000000000016bcc41e90000"
           }
         },
         {
           "n": 4,
-          "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+          "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
           "what": "Ethereum: set who is paid",
-          "undo": "Yes, with the same call, by bankon.eth",
+          "undo": "Yes, with the same call, by mindx.eth",
           "where": "deployer",
           "tool": "launch",
           "chain": "1",
@@ -376,16 +376,16 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
+            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
             "data": "0xae90b213",
             "expect": "0x00000000000000000000000092d7795ef1e654543b15a3945abe9a6b620b4871"
           }
         },
         {
           "n": 5,
-          "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+          "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
           "what": "Ethereum: reserve the labels that are not for sale",
-          "undo": "Yes, with the same call, by bankon.eth",
+          "undo": "Yes, with the same call, by mindx.eth",
           "where": "deployer",
           "tool": "launch",
           "chain": "1",
@@ -393,7 +393,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
+            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
             "data": "0x92698814f23ec0bb4210edd5cba85afd05127efcd2fc6a781bfed49188da1081670b22d8",
             "expect": "nonzero"
           }
@@ -410,7 +410,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066",
+            "to": "0xD5821d21e2cF4d1B1819aCED75114d195eFb8335",
             "data": "0x80f76021",
             "expect": "0x000000000000000000000000f60aba43e1f7f3dab1186ff03b561401c9df85e2000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000056d696e6478000000000000000000000000000000000000000000000000000000"
           }
@@ -419,7 +419,7 @@
           "n": 7,
           "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
           "what": "Ethereum: attach the registry to mindx.eth",
-          "undo": "Yes: setSubregistry to another registry, by the mindx.eth holder",
+          "undo": "Yes, until step 9: setSubregistry to another registry, by the mindx.eth holder",
           "where": "deployer",
           "tool": "launch",
           "chain": "1",
@@ -429,7 +429,7 @@
             "chain": "1",
             "to": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
             "data": "0x35af6216000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000056d696e6478000000000000000000000000000000000000000000000000000000",
-            "expect": "0x0000000000000000000000001e35040fb2a4eeb63d627fb8f4365e6e00f33066"
+            "expect": "0x000000000000000000000000d5821d21e2cf4d1b1819aced75114d195efb8335"
           }
         },
         {
@@ -441,7 +441,7 @@
         },
         {
           "n": 8,
-          "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+          "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
           "what": "Ethereum: open minting",
           "undo": "Yes: setOpen(false). Names already minted stay",
           "where": "deployer",
@@ -451,8 +451,25 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
+            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
             "data": "0xfcfff16f",
+            "expect": "nonzero"
+          }
+        },
+        {
+          "n": 9,
+          "signer": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+          "what": "Ethereum: lock mindx.eth to this registry, for good, so that names can be made sovereign",
+          "undo": "No. While mindx.eth stays registered, it can never be given another names registry",
+          "where": "deployer",
+          "tool": "launch",
+          "chain": "1",
+          "list": "names",
+          "check": {
+            "kind": "call",
+            "chain": "1",
+            "to": "0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b",
+            "data": "0xcf309012",
             "expect": "nonzero"
           }
         }

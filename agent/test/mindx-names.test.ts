@@ -9,7 +9,7 @@ import { isOverlord } from "../src/destinations.js";
 const all = JSON.parse(readFileSync(new URL("../recognition.json", import.meta.url), "utf8")) as RecognitionConfig;
 const cfg: RecognitionConfig = { ...all, rules: all.rules.filter((r) => r.id.startsWith("mindx-")) };
 const HOLDER = "0x92d7795EF1e654543b15a3945ABe9a6B620b4871", ALICE = "0x00000000000000000000000000000000000B0b01", BOB = "0x00000000000000000000000000000000000B0B02";
-const HOME = "0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066", ZERO = "0x0000000000000000000000000000000000000000";
+const HOME = "0xD5821d21e2cF4d1B1819aCED75114d195eFb8335", ZERO = "0x0000000000000000000000000000000000000000";
 
 function fake(o: { home?: string; names?: Record<string, string>; primary?: string | null; reverseDown?: boolean; asked?: string[] }) {
     return {

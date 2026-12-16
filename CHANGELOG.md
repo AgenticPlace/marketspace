@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-16: sovereign names under mindx.eth
+
+Prepared and tested on local copies of Ethereum. Nothing is on a mainnet, and the live pages still have the version before.
+
+- **Nobody can harm all the names.** The registry is now created without the rights to remove, redirect, transfer or upgrade over every name. Before, the holder of mindx.eth had them all.
+- **Ordinary and sovereign.** The holder of mindx.eth can remove an ordinary name, and nothing more. Its owner can pay a fee, at the mint or later, and that right is destroyed for good. The fee is the φ fee, 0.001618033988749894 ETH for any name; mindx.eth can change it.
+- **Against bad actors,** the names page gives mindx.eth a Remove button for ordinary names. The label is then reserved. Names mindx.eth gives away are ordinary too: only payment makes one sovereign.
+- **New contract** [`sovereign_names.sol`](ens/contracts/src/sovereign_names.sol) takes AgentNames' place in the launch. AgentNames stays as it is on Sepolia.
+- **mindx.eth alone deploys, runs and is paid.** bankon.eth has no part in it, so the mindx.eth key can be used by a program on its own. The addresses moved with the deployer: registry `0xD5821d21e2cF4d1B1819aCED75114d195eFb8335`, minter `0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b`.
+- **A ninth transaction,** signed by mindx.eth after opening, locks mindx.eth to its registry. It is permanent while mindx.eth stays registered. No sovereign name is sold before it.
+- **Tests:** `ens/test/rehearse-mindx-mainnet.sh` 112 checks, and the names page and launch page tests with the new steps. No outside audit.
+
 ## 2026-12-16: every contract's source and description, and a salt grinder
 
 Prepared and tested on local copies. Nothing is on a mainnet. The pages are live behind the OVERLORD sign-in.

@@ -23,7 +23,7 @@ import grind  # noqa: E402
 
 SRC = ROOT / "deploy/docroot/overlord/src"
 LAUNCH = {"suite": "Base, then Ethereum, 0G and Hedera", "names": "Ethereum", "token": "Ethereum", "mind": "Ethereum", "scien": "further chains, not in this launch"}
-TARGET = {"AgentNames": "minter", "UserRegistry": "registry"}
+TARGET = {"SovereignNames": "minter", "UserRegistry": "registry"}
 NOTE = {"UserRegistry": "ENS's own contract, already on Ethereum and published by ENS as an exact match. We deploy a small proxy that runs it.",
         "Create3d": "Already on Base and Ethereum. 0G and Hedera get the same bytes as there, not a new compile.",
         "Scientific": "Already live on four chains. Not compiled in this repository."}

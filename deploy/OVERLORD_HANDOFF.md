@@ -65,19 +65,25 @@ that. What bankon.eth holds covers it up to about 1.3 gwei. Check shows the pric
 
 **Know before signing**
 
-- **Names need two wallets.** bankon.eth deploys and runs the minter (prices, payee, reserved labels, open and closed).
-  The wallet that holds mindx.eth signs two transactions to allow it, keeps every right over the names registry, and
-  can stop the minter at any time. bankon.eth has no right on that registry. Stay signed in as bankon.eth: Deploy stops
-  after transaction 5, names the other wallet, and goes on once you have switched.
+- **Names are signed by the mindx.eth wallet alone.** It deploys the minter, runs it (prices, fee, payee, reserved labels,
+  open and closed) and is paid by it. bankon.eth has no part in it, so the mindx.eth key can be used by a program without
+  touching bankon.eth. Stay signed in to these pages as bankon.eth, and connect the mindx.eth wallet for this launch.
+  Nobody has a right over all names to remove, redirect or upgrade them.
 - **mindx.eth mints first.** After transaction 7, sign in on the [mindX names page](https://agenticplace.pythai.net/marketspace/mindx.html)
   with the mindx.eth wallet and mint a name there. It costs gas only and works while public minting is closed. Clients
   ask for a name on the same page; mindx.eth confirms and mints it to them. Open stays locked until the chain shows a
   name minted by mindx.eth.
-- **The names addresses changed on 2026-12-16**, because they follow from the account that deploys: registry
-  `0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066`, minter `0x8f85a80c9E9091a25af2e12092e1B9A448730D15`. Nothing was ever
+- **Ordinary and sovereign names.** The holder of mindx.eth can remove an ordinary name, and nothing more. Its owner can
+  pay the φ fee, 0.001618033988749894 ETH, and that right is destroyed for good. mindx.eth can change
+  the fee later. What it does: [`sovereign_names.md`](../ens/contracts/src/sovereign_names.md).
+- **The lock is transaction 9, after Open, signed by the mindx.eth wallet, and it cannot be undone.** While mindx.eth
+  stays registered it can never be given another names registry, by a later owner either. Nothing sovereign is sold
+  before it. Names sell normally without it, so there is time to see the minter work first.
+- **The names addresses changed on 2026-12-16**, because they follow from the account that deploys, now mindx.eth: registry
+  `0xD5821d21e2cF4d1B1819aCED75114d195eFb8335`, minter `0x2035DB1c6bC8Ef198d67c42c5390026f3922Fc4b`. Nothing was ever
   deployed at the earlier ones.
 - **The name prices were set by the operator on 2026-12-16:** 0.1 ETH for 1 to 3 characters, then 0.02, 0.008, 0.004, 0.002, 0.0016,
-  0.0012, 0.0008, and 0.0004 for 11 or more. Payments go to the mindx.eth wallet. bankon.eth can change both later on the names page.
+  0.0012, 0.0008, and 0.0004 for 11 or more. Payments go to the mindx.eth wallet, which can change both later on the names page.
 - **iNFT_7857 will show as "match", not "exact match".** The prepared source builds the same code with another metadata
   hash, as on the testnet. The other contracts reproduce exactly (`verify_sources.py <launch> --match`).
 - **On Ethereum bankon.eth has MetaMask's delegator code** (EIP-7702). The page names it as a line to accept, and
