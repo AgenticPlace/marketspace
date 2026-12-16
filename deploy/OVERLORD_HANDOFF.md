@@ -76,8 +76,8 @@ that. What bankon.eth holds covers it up to about 1.3 gwei. Check shows the pric
 - **The names addresses changed on 2026-12-16**, because they follow from the account that deploys: registry
   `0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066`, minter `0x8f85a80c9E9091a25af2e12092e1B9A448730D15`. Nothing was ever
   deployed at the earlier ones.
-- **The name prices are placeholders** in `deploy/mindx-names.config.json`. Change them there and run
-  `python3 deploy/publish_mindx.py` before launching, or later on the names page.
+- **The name prices were set by the operator on 2026-12-16:** 0.1 ETH for 1 to 3 characters, then 0.02, 0.008, 0.004, 0.002, 0.0016,
+  0.0012, 0.0008, and 0.0004 for 11 or more. Payments go to the mindx.eth wallet. bankon.eth can change both later on the names page.
 - **iNFT_7857 will show as "match", not "exact match".** The prepared source builds the same code with another metadata
   hash, as on the testnet. The other contracts reproduce exactly (`verify_sources.py <launch> --match`).
 - **On Ethereum bankon.eth has MetaMask's delegator code** (EIP-7702). The page names it as a line to accept, and

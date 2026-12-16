@@ -44,6 +44,7 @@ expect "the registrar is at its planned address and bankon.eth controls it" "$(c
 expect "bankon.eth has no right on the registry" "$(c "$REG" 'roles(uint256,address)(uint256)' 0 "$DEPLOYER")" 0
 raw "$DEPLOYER" "$REG" 'grantRootRoles(uint256,address)' 1 "$DEPLOYER"; refused "and cannot give itself one"
 expect "the registrar may register names, and nothing else" "$(c "$REG" 'roles(uint256,address)(uint256)' 0 "$AN")" 1
+expect "the nine prices are the ones in the file" "$(for i in 0 1 2 3 4 5 6 7 8; do c "$AN" 'prices(uint256)(uint256)' $i | cut -d' ' -f1; done | xargs)" "$(for x in $(jq -r '.pricesEth[]' "$M"); do cast to-wei "$x"; done | xargs)"
 expect "the payee is the one in the file" "$(c "$AN" 'payee()(address)')" "$(j .payee)"
 expect "minting is open" "$(c "$AN" 'open()(bool)')" true
 miss=0; for l in $(j '.reserved[]'); do [[ $(c "$AN" 'reserved(bytes32)(bool)' "$(cast keccak -- "$l")") == true ]] || { miss=1; bad "label $l is not reserved"; }; done   # by hash: cast reads a bare "help" as its own command

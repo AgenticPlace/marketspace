@@ -311,7 +311,7 @@
       "title": "yourname.mindx.eth: the subname minter, on Ethereum",
       "asks": "bankon.eth, then the holder of mindx.eth",
       "target": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
-      "ready": "Armed 2026-12-16 on the launch page. Two wallets: bankon.eth signs 1 to 5 and 8, the holder of mindx.eth signs 6 and 7. Rehearsed on a copy of Ethereum mainnet in a real browser (7 transactions, then the one that opens minting). Prices are placeholders until bankon.eth sets them. Not audited from outside.",
+      "ready": "Armed 2026-12-16 on the launch page. Two wallets: bankon.eth signs 1 to 5 and 8, the holder of mindx.eth signs 6 and 7. Rehearsed on a copy of Ethereum mainnet in a real browser (7 transactions, then the one that opens minting). The operator set the prices on 2026-12-16; bankon.eth can change them later. Not audited from outside.",
       "record": "deploy/OVERLORD_HANDOFF.md, section 0",
       "steps": [
         {

@@ -8,6 +8,7 @@ Prepared and tested on local copies. Nothing is on a mainnet. The pages are live
 - **Descriptions:** twelve new `name.md` files beside their `name.sol`, and four completed. `deploy/contract_docs.py` checks that each links its source and names every function.
 - **Salt grinder** (`/overlord/?tool=salt` and `deploy/saltgrinder/grind.py`): for the subminter, its names registry and every Create3d contract of the launches. Each find is computed twice and confirmed by the factory on Ethereum. `deploy/publish_mindx.py --salt` and `--registry-version` put one in the plan.
 - **The subminter's salt is `mindx.agent.names`,** so its address is `0x8f85a80c9E9091a25af2e12092e1B9A448730D15`. The registry's address is unchanged.
+- **Name prices set:** 0.1 ETH for 1 to 3 characters; the others as planned, down to 0.0004 ETH. Payments go to the mindx.eth wallet.
 - **ENS's registry and factory sources** are in `ens/vendor/registry/`, copied from what ENS published on Sourcify.
 - **Tests:** `deploy/test_source_salt.mjs` 27 checks.
 

@@ -15,8 +15,8 @@
   "$registryLogic": "proxyLogic() of ENS's UserRegistryFactory, read 2026-12-16. The salt grinder needs it; publish_mindx.py reads it from the chain again.",
   "termSeconds": 3153600000,
   "$term": "100 years, as on the bankon.eth test registrar. A name lives only while mindx.eth is registered: today until 2032-12-14.",
-  "pricesEth": ["0.04", "0.02", "0.008", "0.004", "0.002", "0.0016", "0.0012", "0.0008", "0.0004"],
-  "$prices": "Placeholders, the same nine as bankon.eth's registry: 1 to 3 characters, 4, 5, 6, 7, 8, 9, 10, 11 or more. bankon.eth sets the real ones on the gated page; a name also opens the VIP door, so the price is the price of VIP.",
+  "pricesEth": ["0.1", "0.02", "0.008", "0.004", "0.002", "0.0016", "0.0012", "0.0008", "0.0004"],
+  "$prices": "Set by the operator 2026-12-16: 1 to 3 characters, 4, 5, 6, 7, 8, 9, 10, 11 or more. bankon.eth can change them later; a name also opens the VIP door, so the price is the price of VIP.",
   "$gas": "Gas each step used in ens/test/rehearse-mindx-mainnet.sh on a copy of Ethereum, 2026-12-16.",
   "gas": {"registry": 229904, "registrar": 1533531, "prices": 228101, "payee": 47218, "reserve": 1091319, "parent": 80780, "attach": 57568, "open": 29904},
   "reserved": ["admin", "root", "overlord", "overseer", "bankon", "mindx", "mastermind", "deltaverse", "agenticplace", "parsec", "rage", "pythai", "treasury", "dao", "daio", "boardroom", "dojo", "ceo", "coordinator", "guardian", "authoragent", "automindx", "savante", "jaimla", "luvai", "codephreak", "livesub", "vip", "www", "mail", "api", "app", "registry", "resolver", "vault", "wallet", "ens", "eth", "support", "help", "security", "official"]
