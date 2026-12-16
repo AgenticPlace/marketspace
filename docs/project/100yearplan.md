@@ -7,8 +7,8 @@ still work in 100 years, what that costs, how the fees collected can pay for it,
 
 - `yourname.mindx.eth` is sold for **100 years**. It works only while **mindx.eth** itself is registered, and that is paid to **2032-12-14**. The gap is 94 years.
 - At ENS's prices today, closing it costs **about $423, once**. Anyone may pay it, to ENS directly, and paid time cannot be shortened.
-- **The six years already paid are enough to open sales.** The fees can then pay for the rest, long before 2032.
-- Neither way needs a new contract: pay the $423 at once, or let the fees build up to it.
+- **The six years already paid are enough to open sales.** The sales then pay for the rest.
+- **68.3% of all revenue is used to extend mindx.eth until the 100 year renewal date is met.** The operator does this by hand at the beginning.
 - After that, each further year of sales needs one more year of mindx.eth: **$4.50 to $8 a year**.
 - Later, a small contract can take a share of the fees and do this without anyone being trusted.
 - The record of who owned what can be stored on Arweave, whose fee is set to pay for **200 years** at today's costs.
@@ -71,32 +71,62 @@ mindx.eth's registry. If the first is later than the second, the name is covered
 - It does not depend on us, our keys or our company being there.
 - Renewing needs no permission. If we vanish, any name owner can do it.
 
+## The 68.3% rule
+
+Decided by the operator, 2026-12-16.
+
+> **68.3% of all revenue is used to extend mindx.eth until the 100 year renewal date is met.**
+
+| | |
+|---|---|
+| Revenue | everything the minter earns: the price of every name and every sovereign fee, counted when it is redeemed, before gas |
+| The other 31.7% | the operator's, through the payee |
+| The renewal date to meet | **2128-11-21**: 96 more years, so that every name sold until late 2028 is covered for its full 100 years |
+| What that costs | $432 at ENS's price today, 0.31 ETH at $1,373 |
+| Revenue needed | **$633, about 0.46 ETH**: 285 sovereign fees, or five names of 1 to 3 characters |
+| Who does it | the operator, by hand, at the beginning; later the century fund (phase 3) |
+
+If it takes longer than 2028, the date moves on with the newest name sold. The rule above decides, not the calendar.
+
+**In steps, not all at the end.** ENS's best price starts at 6 years, so each time 68.3% of what came in reaches **$27** (about $40 of
+revenue), mindx.eth can be extended by 6 more years. Sixteen such steps make the 96 years and cost the same as one payment. Each step is
+safe at once from a later price rise, and buyers see the date move.
+
+**It is the operator's word, not code.** The minter does not enforce it: it pays everything to the payee. What can be checked by anyone is
+the result. Every sale, every `redeem` and every renewal is on Ethereum, so what came in can be set against what was spent on
+mindx.eth. The table of renewals below is where it is shown.
+
+| Date | Revenue redeemed | 68.3% of it | Extended by | mindx.eth paid until | Transaction |
+|---|---|---|---|---|---|
+| before launch | | | | 2032-12-14 | |
+
 ## Roadmap
 
 ### Phase 0. Decide (the operator)
 
-1. Grow into 100 years from the fees, on the six years already paid, or pay for them before sales open.
-2. The share of the fees set aside. Suggested: **everything until the rule holds, then 10%**.
-3. What buyers are told. Suggested words are below.
+1. **Decided:** grow into 100 years from sales, on the six years already paid.
+2. **Decided:** 68.3% of all revenue until the renewal date is met.
+3. Open: the share after that date is met. Keeping up then costs $8 to $14 a year. Suggested: 10%.
+4. Open: what buyers are told. Suggested words are below.
 
-### Phase 1. Reach 100 years, with no new code
+### Phase 1. Reach 100 years, by hand, with no new code
 
-mindx.eth is paid for six years already, so this does not hold up the launch.
+mindx.eth is paid for six years already, so this does not hold up the launch. From the first sale on, the operator:
 
-**From the fees:** open sales now, and set all the fees aside until they reach about $432, 0.31 ETH at the price above. Then do the steps below.
-Until then the names page says what is true: paid until 2032-12-14.
+1. Redeems the minter's ETH and notes the amount.
+2. Sets 68.3% of it aside, and changes it into USDC.
+3. Each time that reaches $27, renews mindx.eth by 6 years or more, in ENS's own app or by one call to ENS's registrar.
+4. Checks the new expiry on the chain and adds a line to the table above.
 
-**Or at once,** from the operator's own money, if the 100 years should be covered from the first sale:
+It is done when mindx.eth is paid until 2128-11-21. Until then the names page should show the date it is paid until, read from the chain.
 
-1. The operator renews mindx.eth by **96 years** in ENS's own app, or by one call to ENS's registrar: about **$432** in USDC and a little ETH for gas. That covers every name sold until late 2028.
-2. Check the new expiry on the chain and record the transaction here.
-3. Put the 100 years, and who can extend them, on the public names page.
+Gas is the one thing to watch: a renewal is about 116,000 gas. That is one cent at 0.07 gwei, the price on 2026-12-16, and about $2.70 at 17 gwei, the highest of the week before. If gas is high, wait and do two steps in one.
 
-### Phase 2. A yearly habit, paid from the fees
+### Phase 2. A yearly habit, paid from sales
 
 Once phase 1 is done, each December until phase 3 replaces it:
 
-1. `redeem` the minter's ETH to the payee.
+1. Redeem the minter's ETH.
 2. Change what is needed into USDC.
 3. Renew mindx.eth so that the rule holds for the next two years of sales.
 4. Publish one line: date, transaction, new expiry, what was collected, what was spent.
@@ -105,7 +135,7 @@ Cost: $8 to $14 a year. Buying 6 years at a time is $27.
 
 ### Phase 3. The century fund, a small contract
 
-It does phase 2 by itself, and lets buyers stop trusting us for it. **The minter needs no change:** the payee can be any
+It does phase 2 by itself, and lets buyers stop trusting us for it: the 68.3% becomes code. **The minter needs no change:** the payee can be any
 address, and the payee itself may call `redeem`.
 
 ```
@@ -119,7 +149,7 @@ address, and the payee itself may call `redeem`.
 | `collect()` | anyone | has the minter pay out to the fund, keeps the share, passes the rest to the mindx.eth wallet |
 | `extend()` | anyone | if the rule needs it, changes ETH into USDC and renews mindx.eth |
 | `covered(label)` | anyone, free | is mindx.eth paid past the end of this name |
-| `setShare()` | the controller | within fixed limits, and never so low that the rule breaks |
+| `share()` | anyone, free | 68.3% until the renewal date is met; after that the share decided in phase 0 |
 
 **Rules it must keep**
 
@@ -147,6 +177,28 @@ mindx.eth's holder has that right and can give it on.
 
 It must refuse names that have ended, or the old owner could be brought back over a new sale. With mindx.eth paid 200 years
 ahead (about $900 at today's price), names could run for 200 years.
+
+### Next: the minter on Arweave
+
+Soon, and before phases 3 to 5. The page where names are minted goes onto Arweave, so that buying and managing a name does not depend
+on our server.
+
+**What goes there is the page, not the contract.** The minter's contract lives on Ethereum and stays there. The page is what people see; their
+wallet signs, and Ethereum does the rest.
+
+What it needs, read from the page as it is today:
+
+| Part | Today | For Arweave |
+|---|---|---|
+| the page, its script and style | about 140 KB, in several files on our server | uploaded together, with links that work from any address |
+| viem, the library that talks to Ethereum | our own copy, beside the page | uploaded with it: 308 KB, the largest part. All of it together costs about one cent at today's price |
+| the settings, with the contract's addresses | a file that is read when the page opens | uploaded with it, **after** the contract is on Ethereum |
+| reading Ethereum | one public node | a list of several, which the visitor can change, because any one will be gone in 100 years |
+| sign-in and name requests | our server | optional. Without it, minting, sovereign names and managing a name must still work |
+| menus and links to other pages | same folder | full addresses |
+
+An upload can never be changed. A new version is a new upload, and an ArNS name such as one on ar.io points to the newest. The fingerprint of
+each version belongs in this repository, so that anybody can tell ours from a copy.
 
 ### Phase 5. The 200 year record, on Arweave
 
@@ -198,12 +250,14 @@ be added.
 
 ## What buyers should be told
 
-Suggested for the names page, once phase 1 is done:
+Suggested for the names page:
 
+> 68.3% of all revenue goes to extending mindx.eth until every name is covered for its 100 years.
+>
 > Your name is yours for 100 years. It works while mindx.eth is registered, which is paid until [date read from the chain]. Anyone
 > can extend mindx.eth, including you. Your name's own 100 years can be extended only by mindx.eth.
 
-Until phase 1 is done, the page must say 2032-12-14. The date should be read from the chain, never typed in.
+The date is 2032-12-14 today. It should be read from the chain, never typed in.
 
 ## What nobody can promise
 
@@ -218,14 +272,16 @@ Until phase 1 is done, the page must say 2032-12-14. The date should be read fro
 | Ethereum or ENS ends | the record on Arweave | the names no longer resolve |
 | Arweave ends | copies elsewhere; the files are ordinary files | the same as for any archive |
 
-"Guaranteed for 100 years" would be too strong. **"Paid for 100 years, and checkable"** is true after phase 1.
+"Guaranteed for 100 years" would be too strong. **"Paid for 100 years, and checkable"** is true after phase 1. Until then:
+**"paid until 2032, and 68.3% of revenue extends it"**.
 
 ## Order of work
 
 | Phase | Needs | Built | Depends on |
 |---|---|---|---|
 | 0 Decide | the operator | no | nothing |
-| 1 Reach 100 years | about $432, from the fees or at once | no code needed | 0 |
+| 1 Reach 100 years | 68.3% of revenue, by hand, until about $432 is spent | no code needed | sales |
+| Next: the minter on Arweave | the page made to stand alone, one upload | not built | the contract on Ethereum |
 | 2 Yearly habit | 15 minutes a year | no code needed | sales |
 | 3 Century fund | a contract, tests, an outside review | not built | steady sales; 2 is enough until then |
 | 4 Renewal desk | a contract, tests, an outside review | not built | 3, or 1 alone |
