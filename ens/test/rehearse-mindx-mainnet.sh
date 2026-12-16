@@ -164,7 +164,41 @@ raw "$HOLDER" "$AN" 'setPayee(address)' "$WETH"; raw "$BUYER" --value "$P" "$AN"
 raw "$HOLDER" "$AN" 'setPayee(address)' "$REG"; raw "$HOLDER" "$AN" 'redeem()'; refused "a payee that cannot take ETH makes redeem fail, with nothing lost"
 raw "$HOLDER" "$AN" 'setPayee(address)' "$(j .payee)"; raw "$HOLDER" "$AN" 'redeem()'; sent "put right, it redeems"
 
-echo; echo "## 10. what each of the two can still do, and how to stop"
+echo; echo "## 10. contracts it owns"
+ART=$ROOT/ens/contracts/out/test_owned.sol/TestOwned.json; (cd "$ROOT/ens/contracts" && forge build >/dev/null)
+ex() { local from=$1 to=$2; shift 2; raw "$from" "${V[@]}" "$AN" 'execute(address,bytes)' "$to" "$(cast calldata "$@")"; }; V=(--value 0)
+OWNED=$(cast send --rpc-url "$FORK" --unlocked --from "$HOLDER" --json --create "$(jq -r .bytecode.object "$ART")$(cast abi-encode 'f(address)' "$HOLDER" | cut -c3-)" | jq -r .contractAddress)
+opt() { c "$OWNED" 'options(string)(uint256)' "$1" | w; }
+expect "a contract owned by mindx.eth's wallet is not the minter's" "$(c "$AN" 'owns(address)(bool)' "$OWNED")" false
+raw "$HOLDER" "$OWNED" 'transferOwnership(address)' "$AN"; sent "its owner offers it to the minter"
+ex "$OUTSIDER" "$OWNED" 'acceptOwnership()'; refused "an outsider cannot make the minter accept"
+ex "$HOLDER" "$OWNED" 'acceptOwnership()'; sent "the minter accepts"
+expect "the minter owns it" "$(c "$OWNED" 'owner()(address)') $(c "$AN" 'owns(address)(bool)' "$OWNED")" "$AN true"
+raw "$HOLDER" "$OWNED" 'setOption(string,uint256)' limit 1; refused "mindx.eth's wallet can no longer set its options directly"
+ex "$HOLDER" "$OWNED" 'setOption(string,uint256)' limit 42; sent "but can through the minter"; expect "the option is set" "$(opt limit)" 42
+for x in "$OUTSIDER:an outsider" "$BANKON:bankon.eth" "$(j .registry):the registry"; do impersonate "${x%%:*}"; ex "${x%%:*}" "$OWNED" 'setOption(string,uint256)' limit 9; refused "${x#*:} cannot use it"; done
+raw "$OUTSIDER" --value 11 "$AN"; HELD=$(bal "$AN"); V=(--value 5); ex "$HOLDER" "$OWNED" 'setOption(string,uint256)' paid 7; sent "a call that carries ETH"; V=(--value 0)
+expect "spent what was sent with it, not what the minter holds" "$(bal "$OWNED") $(bal "$AN")" "5 $HELD"
+ex "$HOLDER" "$OWNED" 'withdraw()'; sent "what the owned contract earns comes to the minter"; expect "and waits there for redeem" "$(bal "$AN")" $((HELD + 5))
+ERR=$(cast call --rpc-url "$FORK" --from "$HOLDER" "$AN" 'execute(address,bytes)' "$OWNED" "$(cast calldata 'acceptOwnership()')" 2>&1 || true)
+expect "the owned contract's own reason for a refusal comes through" "$(grep -c "$(cast sig 'NotOwner(address)' | cut -c3-)\|NotOwner" <<<"$ERR" | sed 's/^[1-9].*/yes/')" yes
+for f in "redeem()" "setPayee(address) $OUTSIDER" "issue(string,address) stolen $OUTSIDER" "execute(address,bytes) $OWNED 0x"; do ex "$HOLDER" "$OWNED" 'callBack(bytes)' "$(cast calldata $f)"; refused "called back by it, the minter refuses ${f%%(*}"; done
+ID=$(id trader7)
+ex "$HOLDER" "$REG" 'register(string,address,address,address,uint256,uint64)' free99 "$HOLDER" "$ZERO" "$ZERO" 0 2000000000; refused "it cannot register a name past the price"
+ex "$HOLDER" "$REG" 'unregister(uint256)' "$ID"; refused "nor touch a name in the registry"
+ex "$HOLDER" "$(c "$AN" 'KEEPER()(address)')" 'remove(uint256)' "$(id plain77)"; refused "nor reach the keeper"
+ex "$HOLDER" "$(c "$AN" 'FACTORY()(address)')" 'deployProxy(address,uint256,bytes)' "$(c "$AN" 'RESOLVER_IMPL()(address)')" 1 0x; refused "nor ENS's factory"
+ex "$HOLDER" "$ETHREG" 'setSubregistry(uint256,address)' "$(id mindx)" "$ZERO"; refused "nor ENS's .eth registry"
+ex "$HOLDER" "$AN" 'setController(address)' "$OUTSIDER"; refused "nor itself"
+ex "$HOLDER" "$OUTSIDER" 'anything()'; refused "nor an address with no code"
+C3=$(j .create3d); SALT=$(cast keccak mindx.owned.test); INIT=$(jq -r .bytecode.object "$ART")$(cast abi-encode 'f(address)' "$AN" | cut -c3-); BORN=$(c "$C3" 'addressOf(address,bytes32)(address)' "$AN" "$SALT")
+ex "$HOLDER" "$C3" 'deploy(bytes32,bytes)' "$SALT" "$INIT"; sent "the minter deploys a contract of its own through Create3d"
+expect "and owns it from the first block, at the address foretold" "$(c "$AN" 'owns(address)(bool)' "$BORN") $(c "$BORN" 'owner()(address)')" "true $AN"
+ex "$HOLDER" "$OWNED" 'transferOwnership(address)' "$HOLDER"; raw "$HOLDER" "$OWNED" 'acceptOwnership()'; sent "ownership can be handed back"
+expect "and then the minter has no say" "$(c "$AN" 'owns(address)(bool)' "$OWNED") $(c "$OWNED" 'owner()(address)')" "false $HOLDER"
+expect "through all of it trader7 stayed its owner's, and sovereign" "$(own trader7) $(sov trader7)" "$FRIEND true"
+
+echo; echo "## 11. what each of the two can still do, and how to stop"
 raw "$HOLDER" "$AN" 'issue(string,address)' overlord "$BANKON"; sent "the holder gives overlord.mindx.eth to bankon.eth, ordinary, no payment"
 expect "bankon.eth owns it, not sovereign" "$(own overlord) $(sov overlord)" "$BANKON false"
 raw "$BANKON" "$AN" 'issue(string,address)' vip "$BANKON"; refused "bankon.eth cannot give names away"

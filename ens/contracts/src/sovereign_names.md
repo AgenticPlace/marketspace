@@ -27,6 +27,13 @@ The controller can change the payee at any time with `setPayee`; whatever is sti
 can send ETH to the contract. ERC-20 tokens and ERC-721 tokens that land there by mistake are taken out with `rescue` and
 `rescueNFT`, to the payee too.
 
+## Owning other contracts
+
+The minter can be the owner of other contracts, so features and settings can be added beside it while its own code stays
+fixed. `execute` makes it call one; `owns` says whether one names it as owner. `execute` refuses the names registry, the
+keeper, ENS's registry and factory and the minter itself, and spends only ETH sent with the call, so it can touch no name and
+no payment held. How it works: [How a contract can own another contract](../../../docs/reference/CONTRACT_OWNERSHIP.md).
+
 ## Other blockchains
 
 This contract works only on Ethereum, because ENS's registry is there. The names it sells are recognised elsewhere:
@@ -83,15 +90,17 @@ All but the last two can never change. `payee` starts empty and is set in transa
 | `setSovereignFee` | controller | the fee. Zero stops the sale; names already sovereign stay so |
 | `redeem` | controller or payee | sends all held ETH to the payee |
 | `rescue`, `rescueNFT` | controller or payee | sends held ERC-20 or ERC-721 tokens to the payee |
+| `execute` | controller | calls another contract as the minter, to use what it owns |
+| `owns` | anyone, free | does that contract name the minter as its owner |
 | `setPayee`, `setOpen`, `reserve` | controller | the address payments are redeemed to; open or closed; labels that cannot be bought |
 | `setController` | controller | hands these settings on, in one step |
 | a plain ETH transfer | anyone | is kept until `redeem` |
-| `onERC1155Received` | the registry, during a mint | lets this contract hold an ordinary name while it is made |
+| `onERC1155Received` | the registry | accepts only the name this contract is registering at that moment. Any other name sent here is refused, because it would be stuck |
 | `REGISTRY`, `PARENT`, `FACTORY`, `RESOLVER_IMPL`, `KEEPER`, `TERM`, `parentLabel`, `parentDns`, `TOKEN_ROLES`, `RESOLVER_ROLES`, `controller`, `prices`, `sovereignFee`, `payee`, `open`, `reserved`, `minted` | anyone, free | the settings and the number minted |
 
 ## Events and refusals
 
-Events: `Minted`, `Sovereign`, `Removed`, `Reserved`, `Redeemed`, `Rescued`, `ControllerSet`, `PricesSet`,
+Events: `Minted`, `Sovereign`, `Removed`, `Reserved`, `Redeemed`, `Rescued`, `Executed`, `ControllerSet`, `PricesSet`,
 `SovereignFeeSet`, `PayeeSet`, `OpenSet`.
 
 | Refusal | When |
@@ -104,6 +113,8 @@ Events: `Minted`, `Sovereign`, `Removed`, `Reserved`, `Redeemed`, `Rescued`, `Co
 | `NotLocked`, `AlreadySovereign`, `NotOwner` | a sovereign sale before the lock; it already is; the caller does not own the name |
 | `NotHolder`, `NotController` | the caller may not do this |
 | `TransferFailed` | `redeem`, `rescue` or `rescueNFT` could not send. Nothing is lost |
+| `Forbidden` | `execute` was aimed at the names, their machinery or the minter itself |
+| `CallFailed` | `execute` was aimed at an address with no code, or the target refused without a reason. If it gives one, that comes back instead |
 | `Reentered` | a call from inside another one |
 
 Removing a sovereign name is refused by ENS's registry itself.
@@ -117,8 +128,9 @@ Removing a sovereign name is refused by ENS's registry itself.
 - Nobody can upgrade the registry, so later ENS fixes to it cannot be applied.
 - The holder of mindx.eth can still stop new sales, by taking this contract's right to register. Making a name sovereign stops with it. Names already sold are not affected.
 - If mindx.eth is ever left to expire, every name under it stops resolving, sovereign or not. Anyone may pay ENS to renew it.
+- What the controller approves through `execute`, such as a token allowance, stays approved after the controller changes.
 - `setController` has no second step. A wrong address loses the settings for good.
 - The payee must be able to receive ETH, or `redeem` fails until it is changed. Sales go on. Payments must be exact.
-- Whoever has the controller's key can change the payee and take what is held. Redeem often, to a wallet whose key is kept elsewhere.
+- Whoever has the controller's key can change the payee and take what is held. Redeem often, to a wallet whose key is kept elsewhere. The same key commands every contract the minter owns.
 
-Tested: `ens/test/rehearse-mindx-mainnet.sh` (136 checks on a copy of Ethereum), `ens/test/mindx-opener-fork.mjs` (28, the payee and Redeem), `ens/test/mindx-page-fork.mjs` (86), `ens/test/mindx-login-fork.mjs` (25) and `ens/test/subminter-fork.mjs` (44). New: it has not been live on a testnet. Its older sibling without sovereign names, [AgentNames](agent_names.md), is live on Sepolia. **No outside audit.**
+Tested: `ens/test/rehearse-mindx-mainnet.sh` (168 checks on a copy of Ethereum), `ens/contracts/test/sovereign_execute.t.sol` (Foundry, 15 tests that attack `execute` and the minter), `ens/test/mindx-opener-fork.mjs` (28, the payee and Redeem), `ens/test/mindx-page-fork.mjs` (86), `ens/test/mindx-login-fork.mjs` (25) and `ens/test/subminter-fork.mjs` (44). New: it has not been live on a testnet. Its older sibling without sovereign names, [AgentNames](agent_names.md), is live on Sepolia. **No outside audit.**

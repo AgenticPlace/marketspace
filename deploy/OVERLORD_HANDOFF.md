@@ -76,6 +76,8 @@ that. What bankon.eth holds covers it up to about 1.3 gwei. Check shows the pric
 - **Ordinary and sovereign names.** The holder of mindx.eth can remove an ordinary name, and nothing more. Its owner can
   pay the φ fee, 0.001618033988749894 ETH, and that right is destroyed for good. mindx.eth can change
   the fee later. A name made before the lock can be made sovereign after it. What it does: [`sovereign_names.md`](../ens/contracts/src/sovereign_names.md).
+- **The minter can own other contracts,** so features can be added beside it. Nothing to sign for that at launch. Guide:
+  [How a contract can own another contract](../docs/reference/CONTRACT_OWNERSHIP.md).
 - **The lock is transaction 9, after Open, signed by the mindx.eth wallet, and it cannot be undone.** While mindx.eth
   stays registered it can never be given another names registry, by a later owner either. Nothing sovereign is sold
   before it. Names sell normally without it, so there is time to see the minter work first.

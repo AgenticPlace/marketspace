@@ -99,7 +99,7 @@ try {
     const call=async(method,params=[])=>{const j=await(await f(N,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})})).json();if(j.error)throw new Error(j.error.message);return j.result};
     window.ethereum={request:({method,params})=>{if(/Accounts|accounts/.test(method))return Promise.resolve([who]);if(method==='eth_sendTransaction'){if(window.decline)return Promise.reject(Object.assign(new Error('no'),{code:4001}));window.sent.push(params[0])}return call(method,params)}}}` });
   await cdp('Page.navigate', { url: `http://127.0.0.1:${WEB}/host.html` });
-  const R = "const w=document.querySelector('iframe').contentWindow,R=w.document.querySelector('ens-subminter')?.shadowRoot;if(!R)return null;const T=()=>[...R.querySelectorAll('p')].map(x=>x.textContent).join(' / '),B=R.querySelector('button');";
+  const R = "const w=document.querySelector('iframe')?.contentWindow,R=w?.document?.querySelector('ens-subminter')?.shadowRoot;if(!R)return null;const T=()=>[...R.querySelectorAll('p')].map(x=>x.textContent).join(' / '),B=R.querySelector('button');";
   ok('the name is read and priced', /framed77\.mindx\.eth is free/.test(await until(R + "return /is free/.test(T())?T():null") ?? ''), await ev(R + 'return T()').catch((e) => e.message));
   await ev(R + 'B.click()'); await until(R + "return /belong to/.test(T())"); const seen = await ev(R + "return {t:T(),b:B.textContent,s:w.sent.length}");
   ok('the first press only connects, and says who it is for', seen.s === 0 && seen.t.includes(BUYER) && /^Mint for 0\.\d+ ETH$/.test(seen.b), seen);

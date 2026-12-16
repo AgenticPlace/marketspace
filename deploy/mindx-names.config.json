@@ -20,6 +20,6 @@
   "sovereignFeeEth": "0.001618033988749894",
   "$sovereignFeeEth": "Set by the operator 2026-12-16: the phi fee, the golden ratio's digits from 0.001618 to 18 decimals, once, for any name. mindx.eth can change it later; 0 stops the sale.",
   "$gas": "Gas each step used in ens/test/rehearse-mindx-mainnet.sh on a copy of Ethereum, 2026-12-16.",
-  "gas": {"registry": 230004, "registrar": 3242290, "prices": 228236, "payee": 47363, "reserve": 1091479, "parent": 80880, "attach": 57680, "open": 29998, "lock": 79898},
+  "gas": {"registry": 230004, "registrar": 3472513, "prices": 228236, "payee": 47363, "reserve": 1091479, "parent": 80880, "attach": 57680, "open": 29998, "lock": 79898},
   "reserved": ["admin", "root", "overlord", "overseer", "bankon", "mindx", "mastermind", "deltaverse", "agenticplace", "parsec", "rage", "pythai", "treasury", "dao", "daio", "boardroom", "dojo", "ceo", "coordinator", "guardian", "authoragent", "automindx", "savante", "jaimla", "luvai", "codephreak", "livesub", "vip", "www", "mail", "api", "app", "registry", "resolver", "vault", "wallet", "ens", "eth", "support", "help", "security", "official"]
 }

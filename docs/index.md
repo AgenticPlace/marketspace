@@ -128,6 +128,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [The OVERLORD handoff: production contracts awaiting a signature](../deploy/OVERLORD_HANDOFF.md): what goes to live chains and in what order, who signs each step, and what cannot be undone. Starts with ENS.
 - [The deploy folder](../deploy/README.md): the handoff, its machine twin and the artifact that is placed.
 - [The ar.io SDK bundle for the overlord names page](../deploy/arns-bundle/README.md): how the one browser file that reads and writes ar.io names is built, and how the list of a name's records is written at deploy time.
+- [How a contract can own another contract](reference/CONTRACT_OWNERSHIP.md): what ownership is, how the mindx.eth minter owns and uses other contracts, how to add functions that way, and what to watch for.
 - [ENS contracts: the map](reference/ENS_CONTRACTS.md): every official ENS contract on Ethereum and Sepolia, checked on chain, with the files here that use it, and our own (generated).
 - [References](reference/REFERENCES.md): the primary sources, as a map of the local mirror.
 - [x402 URL map](reference/X402_MAP.md): the x402 documentation mapped to the mirror.

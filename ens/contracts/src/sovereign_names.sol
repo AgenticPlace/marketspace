@@ -91,6 +91,7 @@ contract SovereignNames {
     event Sovereign(string label, address indexed owner, uint256 tokenId, uint256 fee);
     event Redeemed(address indexed payee, uint256 amount);
     event Rescued(address indexed token, address indexed payee, uint256 value);
+    event Executed(address indexed target, uint256 value, bytes data);
     event Removed(string label, address indexed owner, address indexed by);
 
     error NotController();
@@ -104,6 +105,8 @@ contract SovereignNames {
     error NoPrice();
     error WrongPayment();
     error TransferFailed();
+    error Forbidden();
+    error CallFailed();
     error Reentered();
     error NotLocked();
     error AlreadySovereign();
@@ -300,11 +303,35 @@ contract SovereignNames {
         _rescue(token, id, abi.encodeWithSignature("transferFrom(address,address,uint256)", address(this), _sweep(), id));
     }
 
+    /// @notice Controller calls another contract as this one so this one can own it
+    /// @dev Never reaches the names or their machinery and spends only ETH sent with the call
+    function execute(address target, bytes calldata data) external payable onlyController once returns (bytes memory out) {
+        if (
+            target == address(this) || target == address(REGISTRY) || target == address(PARENT)
+                || target == address(KEEPER) || target == address(FACTORY) || target == RESOLVER_IMPL
+        ) revert Forbidden();
+        if (target.code.length == 0) revert CallFailed();
+        bool ok;
+        (ok, out) = target.call{value: msg.value}(data);
+        if (!ok) {
+            if (out.length == 0) revert CallFailed();
+            // pass on the reason the target gave
+            assembly { revert(add(out, 32), mload(out)) }
+        }
+        emit Executed(target, msg.value, data);
+    }
+
+    /// @notice True when the target reports this contract as its owner
+    function owns(address target) external view returns (bool) {
+        (bool ok, bytes memory out) = target.staticcall(abi.encodeWithSignature("owner()"));
+        return ok && out.length == 32 && uint256(bytes32(out)) == uint160(address(this));
+    }
+
     receive() external payable {}
 
-    /// @dev Accepts only the registry during a mint
-    function onERC1155Received(address, address, uint256, uint256, bytes calldata) external view returns (bytes4) {
-        if (msg.sender != address(REGISTRY) || lock != 2) revert BadOwner();
+    /// @dev Accepts only what this contract is registering since any other name would be stuck here
+    function onERC1155Received(address operator, address, uint256, uint256, bytes calldata) external view returns (bytes4) {
+        if (msg.sender != address(REGISTRY) || operator != address(this)) revert BadOwner();
         return this.onERC1155Received.selector;
     }
 
