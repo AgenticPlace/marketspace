@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16: the OVERLORD entrance: wallets under Connect, and a holdings viewer
+
+- **The wallet list opens directly under Connect**, one row per wallet. Signed out, the page shows one Connect button.
+- **Holdings viewer** in the signed-in card, and on the gated pages behind "Wallet holdings": a list or a row, put in order by dragging, by the grip on a phone, or with the arrow keys. Each holding says who checked it: the gate, the sign-in server, or this browser (coin balances only).
+- Live. 41 browser checks with example holdings, and the gate test, pass. The card and the viewer are in `www/`, which is not in this repository; the entrance is `deploy/docroot/overlord/index.html`.
+
 ## 2026-12-15: THOT v3 in the suite, the φ fee on THOT sales, and the launch page live behind the gate
 
 Nothing is on a mainnet, and nothing has had an outside audit.
