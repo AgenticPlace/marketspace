@@ -7,7 +7,8 @@ still work in 100 years, what that costs, how the fees collected can pay for it,
 
 - `yourname.mindx.eth` is sold for **100 years**. It works only while **mindx.eth** itself is registered, and that is paid to **2032-12-14**. The gap is 94 years.
 - At ENS's prices today, closing it costs **about $423, once**. Anyone may pay it, to ENS directly, and paid time cannot be shortened.
-- So the simplest guarantee needs no new contract: **renew mindx.eth past the end of the first names before sales open.**
+- **The six years already paid are enough to open sales.** The fees can then pay for the rest, long before 2032.
+- Neither way needs a new contract: pay the $423 at once, or let the fees build up to it.
 - After that, each further year of sales needs one more year of mindx.eth: **$4.50 to $8 a year**.
 - Later, a small contract can take a share of the fees and do this without anyone being trusted.
 - The record of who owned what can be stored on Arweave, whose fee is set to pay for **200 years** at today's costs.
@@ -74,21 +75,26 @@ mindx.eth's registry. If the first is later than the second, the name is covered
 
 ### Phase 0. Decide (the operator)
 
-1. Cover 100 years before sales open, or grow into it from the fees.
+1. Grow into 100 years from the fees, on the six years already paid, or pay for them before sales open.
 2. The share of the fees set aside. Suggested: **everything until the rule holds, then 10%**.
 3. What buyers are told. Suggested words are below.
 
-### Phase 1. Prepay, with no new code (recommended before opening sales)
+### Phase 1. Reach 100 years, with no new code
+
+mindx.eth is paid for six years already, so this does not hold up the launch.
+
+**From the fees:** open sales now, and set all the fees aside until they reach about $432, 0.31 ETH at the price above. Then do the steps below.
+Until then the names page says what is true: paid until 2032-12-14.
+
+**Or at once,** from the operator's own money, if the 100 years should be covered from the first sale:
 
 1. The operator renews mindx.eth by **96 years** in ENS's own app, or by one call to ENS's registrar: about **$432** in USDC and a little ETH for gas. That covers every name sold until late 2028.
 2. Check the new expiry on the chain and record the transaction here.
 3. Put the 100 years, and who can extend them, on the public names page.
 
-If $432 is too much at the start: renew by 6 years for $27, say so plainly, and do phase 1 from the first sales.
-
 ### Phase 2. A yearly habit, paid from the fees
 
-Each December, until phase 3 replaces it:
+Once phase 1 is done, each December until phase 3 replaces it:
 
 1. `redeem` the minter's ETH to the payee.
 2. Change what is needed into USDC.
@@ -219,7 +225,7 @@ Until phase 1 is done, the page must say 2032-12-14. The date should be read fro
 | Phase | Needs | Built | Depends on |
 |---|---|---|---|
 | 0 Decide | the operator | no | nothing |
-| 1 Prepay | one payment, about $432 | no code needed | 0 |
+| 1 Reach 100 years | about $432, from the fees or at once | no code needed | 0 |
 | 2 Yearly habit | 15 minutes a year | no code needed | sales |
 | 3 Century fund | a contract, tests, an outside review | not built | steady sales; 2 is enough until then |
 | 4 Renewal desk | a contract, tests, an outside review | not built | 3, or 1 alone |
