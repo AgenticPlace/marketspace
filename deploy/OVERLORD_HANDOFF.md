@@ -74,7 +74,7 @@ that. What bankon.eth holds covers it up to about 1.3 gwei. Check shows the pric
   ask for a name on the same page; mindx.eth confirms and mints it to them. Open stays locked until the chain shows a
   name minted by mindx.eth.
 - **The names addresses changed on 2026-12-16**, because they follow from the account that deploys: registry
-  `0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066`, minter `0xE027aAb2C822e32D34d6945bA43b5b56698B0016`. Nothing was ever
+  `0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066`, minter `0x8f85a80c9E9091a25af2e12092e1B9A448730D15`. Nothing was ever
   deployed at the earlier ones.
 - **The name prices are placeholders** in `deploy/mindx-names.config.json`. Change them there and run
   `python3 deploy/publish_mindx.py` before launching, or later on the names page.

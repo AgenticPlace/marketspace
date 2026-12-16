@@ -310,7 +310,7 @@
       "id": "mindxnames",
       "title": "yourname.mindx.eth: the subname minter, on Ethereum",
       "asks": "bankon.eth, then the holder of mindx.eth",
-      "target": "0xE027aAb2C822e32D34d6945bA43b5b56698B0016",
+      "target": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
       "ready": "Armed 2026-12-16 on the launch page. Two wallets: bankon.eth signs 1 to 5 and 8, the holder of mindx.eth signs 6 and 7. Rehearsed on a copy of Ethereum mainnet in a real browser (7 transactions, then the one that opens minting). Prices are placeholders until bankon.eth sets them. Not audited from outside.",
       "record": "deploy/OVERLORD_HANDOFF.md, section 0",
       "steps": [
@@ -345,7 +345,7 @@
             "all": [
               "1"
             ],
-            "target": "0xE027aAb2C822e32D34d6945bA43b5b56698B0016"
+            "target": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15"
           }
         },
         {
@@ -360,7 +360,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0xE027aAb2C822e32D34d6945bA43b5b56698B0016",
+            "to": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
             "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000008",
             "expect": "0x00000000000000000000000000000000000000000000000000016bcc41e90000"
           }
@@ -377,7 +377,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0xE027aAb2C822e32D34d6945bA43b5b56698B0016",
+            "to": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
             "data": "0xae90b213",
             "expect": "0x00000000000000000000000092d7795ef1e654543b15a3945abe9a6b620b4871"
           }
@@ -394,7 +394,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0xE027aAb2C822e32D34d6945bA43b5b56698B0016",
+            "to": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
             "data": "0x92698814f23ec0bb4210edd5cba85afd05127efcd2fc6a781bfed49188da1081670b22d8",
             "expect": "nonzero"
           }
@@ -452,7 +452,7 @@
           "check": {
             "kind": "call",
             "chain": "1",
-            "to": "0xE027aAb2C822e32D34d6945bA43b5b56698B0016",
+            "to": "0x8f85a80c9E9091a25af2e12092e1B9A448730D15",
             "data": "0xfcfff16f",
             "expect": "nonzero"
           }

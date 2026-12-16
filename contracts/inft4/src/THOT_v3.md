@@ -1,5 +1,7 @@
 # THOT v3 and THlNK
 
+Source: [`THOT_v3.sol`](THOT_v3.sol) and [`THlNK.sol`](THlNK.sol). THlNK also has its own page: [`THlNK.md`](THlNK.md).
+
 Both are new (2026-12-15), tested, and have had no outside audit. Neither can be upgraded or paused.
 
 ## THOT_v3.sol
@@ -25,6 +27,24 @@ Policies: `ROYAL` (default, locked until paid), `OPEN` (moves freely), `BOUND` (
 one decimal place after the first digit of the gas cost. 0.001 of gas adds 0.000161803398874989, 0.001161803398874989 in
 all. The gas is a fixed 120,000 units at the transaction's gas price, and never below the chain's floor. The admin (bankon.eth) can name pillars and attesters and change who the platform's share is paid to. It cannot move, stop
 or change a THOT, and it can renounce.
+
+## The rest of THOT_v3.sol
+
+| Call | Who | What |
+|---|---|---|
+| `setPayout` | an author | where their royalties go from now on, when not to their own address |
+| `withdraw` | anyone owed | takes what the contract holds for them |
+| `setPlatform` | admin | who receives the platform's fee |
+| `referenceOf`, `evidenceOf`, `permanenceOf` | anyone, free | the whole record; the claims that the bytes are kept; and how strong those are: referenced, committed, stored or attested |
+| `authorOf`, `payoutOf`, `isBound`, `locked`, `cellsOf`, `locatorCount`, `locatorAt`, `priceOf`, `clearedBy`, `balanceDue`, `platform` | anyone, free | reads |
+| `royaltyDue`, `royaltyInfo` | anyone, free | what one move owes; ERC-2981, where a ROYAL THOT answers zero because it collects its own |
+| `idOf` | anyone, free | the id an anchor will get |
+| `hashIndex` | anyone, free | the first THOT that recorded a hash. An aid for looking up, not proof of authorship |
+| `GAS_PRICE_FLOOR`, `MOVE_GAS_UNITS`, `MAX_ROYALTY_BPS`, `MAX_URI_LENGTH`, `PILLAR_ROLE`, `ATTESTER_ROLE` | anyone, free | constants |
+
+The usual ERC-721 calls: `ownerOf`, `balanceOf`, `approve`, `getApproved`, `setApprovalForAll`, `isApprovedForAll`, `transferFrom`, `safeTransferFrom`, `name`, `symbol`, `tokenURI`, `supportsInterface`.
+
+`grantRole`, `revokeRole` (the admin), `renounceRole` (anyone, for their own), `hasRole`, `getRoleAdmin`, `DEFAULT_ADMIN_ROLE`: OpenZeppelin's roles.
 
 ## THlNK.sol
 

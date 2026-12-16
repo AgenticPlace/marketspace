@@ -2,6 +2,8 @@
 """publish_mindx.py: the steps that open yourname.mindx.eth, from deploy/mindx-names.config.json.
 
   python3 deploy/publish_mindx.py          # writes deploy/mindx-names.json, the gated copy and www/mindx-names.json
+  python3 deploy/publish_mindx.py --salt mindx.agent.names   # first puts a ground salt for the minter in the config
+  python3 deploy/publish_mindx.py --registry-version <n>        # and one for the names registry (deploy/saltgrinder/)
   python3 deploy/publish_mindx.py --check  # exits 1 when deploy/mindx-names.json is not what the config gives
 
 Both contracts get addresses known beforehand: the registry from UserRegistryFactory (deployer and salt), the registrar
@@ -10,6 +12,7 @@ holder of mindx.eth allows it. Each step names its signer in "from". The public 
 by itself once both have signed. Reads the chain through cast (MAINNET_RPC); sends nothing."""
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -102,7 +105,29 @@ def agent_side() -> dict:
             "evolution": e["iNFTEvolution"], "dnft": e["dNFTEvolution"], "thot": e.get("THOT_v3") or e["THOT_v1"]}
 
 
+def choose(args: list) -> None:
+    """Puts a ground salt in the config. Refused once the contract it moves is on the chain."""
+    path = ROOT / "deploy/mindx-names.config.json"
+    text, now = path.read_text(), json.loads((ROOT / "deploy/mindx-names.json").read_text())
+    for flag, key, at, shape in (("--salt", "salt", "registrar", r"[a-z0-9.]{3,64}"), ("--registry-version", "registrySaltVersion", "registry", r"[0-9]{1,18}")):
+        if flag not in args:
+            continue
+        v = args[args.index(flag) + 1] if args.index(flag) + 1 < len(args) else ""
+        if not re.fullmatch(shape, v):
+            raise SystemExit(f"{flag}: {v or 'nothing'} is not a usable salt")
+        if any(cast("code", "--rpc-url", RPC, now[x]) != "0x" for x in ("registry", "registrar")):
+            raise SystemExit("A contract of this plan is already on Ethereum: its addresses are final.")
+        P[key] = v if key == "salt" else int(v)
+        text, n = re.subn(rf'("{key}": )[^,\n]+', lambda m: m[1] + json.dumps(P[key]), text)
+        if n != 1:
+            raise SystemExit(f"{key} was not found in the config")
+    path.write_text(text)
+
+
 def main() -> int:
+    moved = [x for x in ("--salt", "--registry-version") if x in sys.argv]
+    if moved:
+        choose(sys.argv)
     out, text = ROOT / "deploy/mindx-names.json", json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         return 0 if out.exists() and out.read_text() == text else 1
@@ -116,6 +141,12 @@ def main() -> int:
                "ensApp": "https://app.ens.domains/", "universalResolver": E["universalResolver"], "ethRegistry": j["ethRegistry"], "registry": j["registry"], "registrar": j["registrar"],
                "agent": agent_side()}
         www.write_text(json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
+    if moved:
+        req = ROOT / "agent/mindx-requests.json"
+        req.write_text(re.sub(r'("registry": ")0x[0-9a-fA-F]{40}', lambda m: m[1] + j["registry"], req.read_text()))
+        print("The addresses moved. Still to do: HOME in agent/test/mindx-names.test.ts; the addresses in deploy/OVERLORD_HANDOFF.md, deploy/handoff.json\n"
+              "and parsec-wallet src/lib/ens/config.ts (then ens/subminter); python3 deploy/publish_source.py; ens/test/rehearse-mindx-mainnet.sh;\n"
+              "then the page uploads and the sign-in server.")
     print(f"registry  {j['registry']}\nregistrar {j['registrar']}\nsteps     {len(j['steps'])}")
     return 0
 

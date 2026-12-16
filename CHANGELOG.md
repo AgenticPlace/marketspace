@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16: every contract's source and description, and a salt grinder
+
+Prepared and tested on local copies. Nothing is on a mainnet. The pages are live behind the OVERLORD sign-in.
+
+- **Contract sources** (`/overlord/?tool=source`): the 16 contracts of the launches, each with its source, its description and every file it was compiled with. `deploy/publish_source.py` refuses to write the page unless the files are the ones the compiler read and the compiled code is in the launch lists.
+- **Descriptions:** twelve new `name.md` files beside their `name.sol`, and four completed. `deploy/contract_docs.py` checks that each links its source and names every function.
+- **Salt grinder** (`/overlord/?tool=salt` and `deploy/saltgrinder/grind.py`): for the subminter, its names registry and every Create3d contract of the launches. Each find is computed twice and confirmed by the factory on Ethereum. `deploy/publish_mindx.py --salt` and `--registry-version` put one in the plan.
+- **The subminter's salt is `mindx.agent.names`,** so its address is `0x8f85a80c9E9091a25af2e12092e1B9A448730D15`. The registry's address is unchanged.
+- **ENS's registry and factory sources** are in `ens/vendor/registry/`, copied from what ENS published on Sourcify.
+- **Tests:** `deploy/test_source_salt.mjs` 27 checks.
+
 ## 2026-12-16: yourname.mindx.eth from two wallets, and mindx.eth mints first
 
 Nothing is on Ethereum yet. Tested on local copies of it.

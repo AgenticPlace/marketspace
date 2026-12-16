@@ -2,7 +2,7 @@
 <header class="top"><div class="wrap">
   <h1>Deploy the iNFT suite, THOT, BANKON PYTHAI, MASTERMIND and SCIEN·TIFIC</h1>
   <p class="sub">For the OVERLORD. Place the iNFT, THOT, the Agency, the token accounts, the three companions and the THOT commitment registry on a live chain, mint the canonical tokens, then open the Agency: one signature at a time, from your wallet. Each chain is independent; do each in full. The token is its own short list.</p>
-  <p><a class="cta alt" href="/overlord/" data-tool="names">Names deployer</a> <a class="cta alt" href="/overlord/?tool=bridge" data-tool="bridge">Bridge deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a></p>
+  <p><a class="cta alt" href="/overlord/" data-tool="names">Names deployer</a> <a class="cta alt" href="/overlord/?tool=bridge" data-tool="bridge">Bridge deployer</a> <a class="cta alt" href="/marketspace/overlord/index.html">OVERLORD page</a> <a class="cta alt" href="/overlord/?tool=source">Contract sources</a> <a class="cta alt" href="/overlord/?tool=salt">Salt grinder</a></p>
 </div></header>
 <main class="wrap">
 <section class="card wide"><h2>0. Review: source, explanation and salts <span id="rv-state" class="tag">reading</span></h2>

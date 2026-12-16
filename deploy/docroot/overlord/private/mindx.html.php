@@ -2,7 +2,7 @@
 <header class="top"><div class="wrap">
   <h1>Open the mindx.eth names</h1>
   <p class="sub">Eight steps on Ethereum, from two wallets: bankon.eth deploys and runs the minter, and the wallet that holds <code>mindx.eth</code> allows it. When the last one lands, anyone can mint <code>yourname.mindx.eth</code> on the <a href="/marketspace/mindx.html">mindX names page</a>. No file has to change.</p>
-  <p><a class="cta alt" href="/overlord/">bankon.eth names deployer</a> <a class="cta alt" href="/overlord/?tool=bridge">Bridge deployer</a> <a class="cta alt" href="/overlord/?tool=inft">iNFT deployer</a></p>
+  <p><a class="cta alt" href="/overlord/?tool=source#agent_names.sol">The minter's source</a> <a class="cta alt" href="/overlord/?tool=source#agent_names.md">What it does</a> <a class="cta alt" href="/overlord/?tool=salt#minter">Salt grinder</a> <a class="cta alt" href="/overlord/">bankon.eth names deployer</a> <a class="cta alt" href="/overlord/?tool=bridge">Bridge deployer</a> <a class="cta alt" href="/overlord/?tool=inft">iNFT deployer</a></p>
 </div></header>
 <main class="wrap">
 <style>.mn-prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}.mn-prices label{display:grid;gap:.2rem;font-size:.85rem}.mn-prices input{min-width:0}</style>
@@ -18,6 +18,7 @@
   <p class="muted">Not for sale: <span id="mn-reserved"></span>. The holder of mindx.eth can still give these out by hand.</p>
 </section>
 <section class="card wide"><h2>3. The steps <span id="mn-state" class="tag">reading</span></h2>
+  <p class="muted">Two contracts are placed. Step 1 is ENS's own registry (<a href="/overlord/?tool=source#UserRegistry.sol">source</a>, <a href="/overlord/?tool=source#UserRegistry.md">description</a>). Step 2 is the minter, AgentNames, which is ours (<a href="/overlord/?tool=source#agent_names.sol">source</a>, <a href="/overlord/?tool=source#agent_names.md">description</a>).</p>
   <ol id="mn-steps" class="steps"></ol>
   <p id="mn-msg" class="muted" role="status" aria-live="polite"></p>
   <p><button id="mn-close" class="cta alt" type="button" hidden>Close minting</button></p>

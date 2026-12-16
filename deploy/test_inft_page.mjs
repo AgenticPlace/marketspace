@@ -64,7 +64,8 @@ async function page({ account, list, list_name = 'suite', knows = true }) {
   writeFileSync(join(dir, 'inft-meta.mjs'), meta.replace("'./viem.js'", JSON.stringify(viem)));
   const core = readFileSync(join(HERE, 'docroot/overlord/src/deploy-core.js'), 'utf8'); // the engine it shares with launch.js
   writeFileSync(join(dir, 'deploy-core.mjs'), core.replace("'./viem.js'", JSON.stringify(viem)));
-  const file = join(dir, 'inft.mjs'); writeFileSync(file, src.replace("'./viem.js'", JSON.stringify(viem)).replace("import('./inft-meta.js')", "import('./inft-meta.mjs')").replace("import('./deploy-core.js')", "import('./deploy-core.mjs')"));
+  writeFileSync(join(dir, 'doc-view.mjs'), readFileSync(join(HERE, 'docroot/overlord/src/doc-view.js'), 'utf8')); // the file viewer it shares with source.js
+  const file = join(dir, 'inft.mjs'); writeFileSync(file, src.replace("'./viem.js'", JSON.stringify(viem)).replace("import('./inft-meta.js')", "import('./inft-meta.mjs')").replace("import('./deploy-core.js')", "import('./deploy-core.mjs')").replace("import('./doc-view.js')", "import('./doc-view.mjs')"));
   await import(pathToFileURL(file).href + '?t=' + Date.now() + Math.random());
   for (let i = 0; i < 200 && !/^read /.test($('nd-chain-state').textContent); i++) await new Promise((r) => setTimeout(r, 100));
   if (!$('nd-go').handlers.click) throw new Error('the page did not start: ' + $('nd-msg').textContent + ' ' + $('nd-state').textContent);

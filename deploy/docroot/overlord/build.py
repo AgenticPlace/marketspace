@@ -7,7 +7,8 @@ src/ holds the pages as they are written and tested: the names deployer (deploy.
 deploy/publish.py) the bridge deployer (bridge.html, bridge.js, bridge.json from deploy/publish_bridge.py) and the iNFT suite deployer
 (inft.html, inft.js, inft.json from deploy/publish_inft.py, review.json from deploy/publish_review.py), and the mindx.eth names
 (mindx.html, mindx.js, mindx.json from deploy/publish_mindx.py). The mainnet launch (launch.html, launch.js) walks the last two lists
-in three buttons; deploy-core.js is the engine it shares with inft.js.
+in three buttons; deploy-core.js is the engine it shares with inft.js. source.html shows every contract's source and
+description, and salt.html grinds salts; both read source.json (deploy/publish_source.py).
 The names minter and publisher (/overlord/?tool=mint) is built from www/: names.html and names.js (overlord-names.*
 until 2026-12-10, now a redirect), with the modules names.js loads (overlord-publish.js, overlord-x402.js,
 overlord-landing.js, pai-oracle.js, names-ledger.js, names-submit.js, names-bind.js) and arns-mint.json and
@@ -42,6 +43,7 @@ def page(name: str = "deploy.html") -> str:
     f = re.sub(r'href="\.\./', 'href="/marketspace/', f)
     f = re.sub(r'href="(names\.html|index\.html)"', r'href="/marketspace/overlord/\1"', f)
     f = f.replace('href="deploy.html"', 'href="/overlord/"').replace('href="bridge.html"', 'href="/overlord/?tool=bridge"').replace('href="inft.html"', 'href="/overlord/?tool=inft"').replace('href="mindx.html"', 'href="/overlord/?tool=mindx"')
+    f = re.sub(r'href="(launch|source|salt)\.html(#[^"]*)?"', r'href="/overlord/?tool=\1\2"', f)
     return f
 
 
@@ -129,6 +131,12 @@ def main() -> int:
             "inft.json": (HERE / "src/inft.json").read_text(encoding="utf-8"),
             "review.json": (HERE / "src/review.json").read_text(encoding="utf-8"),
             "name-registry.json": (HERE / "src/name-registry.json").read_text(encoding="utf-8"),
+            "source.html": page("source.html"),  # every contract's source and description (deploy/publish_source.py)
+            "source.js": (HERE / "src/source.js").read_text(encoding="utf-8"),
+            "source.json": (HERE / "src/source.json").read_text(encoding="utf-8"),
+            "doc-view.js": (HERE / "src/doc-view.js").read_text(encoding="utf-8"),  # the viewer source.js and inft.js share
+            "salt.html": page("salt.html"),      # the salt grinder (deploy/saltgrinder/), fed by source.json
+            "salt.js": inft_js("salt.js"),
             "mindx.html": page("mindx.html"),   # the steps that open yourname.mindx.eth (deploy/publish_mindx.py)
             "mindx.js": own_viem("mindx.js"),
             "mindx.json": (HERE / "src/mindx.json").read_text(encoding="utf-8"),

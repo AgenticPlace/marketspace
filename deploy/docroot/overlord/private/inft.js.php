@@ -12,6 +12,7 @@ import { createPublicClient, http, formatUnits, getAddress } from 'https://agent
 // the engine shared with launch.js, and the records module (section 5): from a blob in the gated entrance, which has no file paths
 const gated = async (name) => import(URL.createObjectURL(new Blob([await (await window.overlordGet(name)).text()], { type: 'text/javascript' })));
 const CORE = window.overlordGet ? await gated('deploy-core.js') : await import('./deploy-core.js');
+const DOC = window.overlordGet ? await gated('doc-view.js') : await import('./doc-view.js');
 const META = window.overlordGet ? await gated('inft-meta.js') : await import('./inft-meta.js');
 const { same, short, why } = CORE;
 
@@ -133,48 +134,11 @@ function chooseList(name) {
 }
 /* ── 0. REVIEW: the files read before signing (review.json, deploy/publish_review.py) ── */
 const R = { M: null };
-function inline(parent, text) { // `code`, **bold**, [text](href) — built as nodes, never as HTML
-  const re = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)\s]+\))/g; let at = 0, m;
-  while ((m = re.exec(text))) {
-    if (m.index > at) parent.append(text.slice(at, m.index));
-    const t = m[0];
-    if (t[0] === '`') parent.append(el('code', t.slice(1, -1)));
-    else if (t.startsWith('**')) parent.append(el('b', t.slice(2, -2)));
-    else if (t[0] === '*') parent.append(el('i', t.slice(1, -1)));
-    else { const k = t.indexOf(']('), href = t.slice(k + 2, -1), name = t.slice(1, k);
-      if (/^https:\/\//.test(href)) parent.append(link(name, href));
-      else { const f = Object.keys(R.M.files).find((n) => href.endsWith(R.M.files[n].path.split('/').pop()));
-        if (f) { const a = el('a', name); a.href = '#'; a.addEventListener('click', (e) => { e.preventDefault(); openDoc(f); }); parent.append(a); } else parent.append(el('code', name)); } }
-    at = m.index + t.length;
-  }
-  if (at < text.length) parent.append(text.slice(at));
-}
-function markdown(text) {
-  const out = document.createDocumentFragment(), L = text.split('\n'); let i = 0;
-  while (i < L.length) {
-    const l = L[i];
-    if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; out.append(el('pre', b.join('\n'), 'mono')); continue; }
-    const h = /^(#{1,4})\s+(.*)/.exec(l);
-    if (h) { const e = el('h' + Math.min(6, h[1].length + 2)); inline(e, h[2]); out.append(e); i++; continue; }
-    if (/^\|/.test(l)) { const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++]);
-      const tb = el('table', undefined, 'data'), cells = (r) => r.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
-      rows.forEach((r, k) => { if (k === 1 && /^[\s|:-]+$/.test(r)) return; const tr = el('tr'); cells(r).forEach((c) => { const td = el(k === 0 ? 'th' : 'td'); inline(td, c); tr.append(td); }); tb.append(tr); });
-      const w = el('div', undefined, 'table'); w.append(tb); out.append(w); continue; }
-    if (/^\s*[-*]\s+/.test(l)) { const ul = el('ul'); while (i < L.length && /^\s*[-*]\s+/.test(L[i])) { let t = L[i++].replace(/^\s*[-*]\s+/, ''); while (i < L.length && /^\s{2,}\S/.test(L[i]) && !/^\s*[-*]\s+/.test(L[i])) t += ' ' + L[i++].trim(); const li = el('li'); inline(li, t); ul.append(li); } out.append(ul); continue; }
-    if (/^ {4}\S/.test(l)) { const b = []; while (i < L.length && /^ {4}/.test(L[i])) b.push(L[i++].slice(4)); out.append(el('pre', b.join('\n'), 'mono')); continue; }
-    if (!l.trim()) { i++; continue; }
-    const b = [l]; i++; while (i < L.length && L[i].trim() && !/^(#|```|\||\s*[-*]\s|    \S)/.test(L[i])) b.push(L[i++]);
-    const p = el('p'); inline(p, b.join(' ')); out.append(p);
-  }
-  return out;
-}
 function openDoc(name) {
   const f = R.M.files[name]; if (!f) return;
   $('rv-doc-title').textContent = name; $('rv-doc-meta').textContent = f.path + ' · ' + f.lines + ' lines · sha256 ' + f.sha256;
   const body = $('rv-doc-body'); body.textContent = '';
-  if (/\.md$/.test(name)) body.append(markdown(f.text));
-  else { const pre = el('pre', undefined, 'mono'); pre.style.cssText = 'max-height:75vh;overflow:auto;font-size:.8rem;line-height:1.35';
-    const w = String(f.lines + 1).length; pre.textContent = f.text.split('\n').map((t, k) => String(k + 1).padStart(w) + '  ' + t).join('\n'); body.append(pre); }
+  body.append(/\.md$/.test(name) ? DOC.markdown(f.text, (href) => { const n = Object.keys(R.M.files).find((x) => href.endsWith(R.M.files[x].path.split('/').pop())); return n && { open: () => openDoc(n) }; }) : DOC.source(f.text));
   $('rv-doc').hidden = false; $('rv-doc').scrollIntoView({ behavior: 'smooth' });
 }
 function drawReview() {

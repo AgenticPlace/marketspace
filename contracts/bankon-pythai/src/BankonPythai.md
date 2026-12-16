@@ -1,5 +1,7 @@
 # `BankonPythai.sol` — BANKON PYTHAI, the token that represents PYTHAI
 
+Source: [`BankonPythai.sol`](BankonPythai.sol).
+
 A fixed-supply ERC-20. Name **BANKON**, symbol **PYTHAI**, 18 decimals, **111,111.111111111111111111** in all,
 minted once to the overlord (bankon.eth) at construction and never again. One file, no imports, about 300 lines.
 The review is [`../AUDIT.md`](../AUDIT.md); the deployment is section 4 of `deploy/OVERLORD_HANDOFF.md`.
@@ -158,3 +160,8 @@ the token never meets a chain older than that. Runtime 8,925 bytes. The explorer
 25 pass (`forge test` in `contracts/bankon-pythai`), two of them invariants; the first 13 also at 20,000 fuzz
 runs. The fork rehearsal (`script/rehearse.sh`) checks on a copy of Ethereum that the supply is bankon.eth's,
 the factory's proxy holds nothing, wBTC is the first pair asset, and a transfer moves.
+
+## Settings anyone can read
+
+`pendingOverlord` is the address proposed for the overlord role, until it accepts. `liquidityWallet` is the wallet kept for liquidity; it
+starts as the overlord and is never capped. `MAINNET_WBTC` is WBTC's address on Ethereum, set as the first pair asset there.
