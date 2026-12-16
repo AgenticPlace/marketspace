@@ -40,7 +40,7 @@ Written 2026-12-15 UTC. One page walks every launch below in three buttons:
 | Order | Launch | Chain | Signer | Deploy + open | Cost, about (live gas price, 2026-12-15 23:47 UTC for the suite) | Signer holds |
 |---|---|---|---|---|---|---|
 | 1 | iNFT, dNFT, THOT, Agency (section 3) | Base | bankon.eth | 15 + 1 | 0.00017 ETH | 0.0213 ETH |
-| 2 | `yourname.mindx.eth` | Ethereum | the holder of mindx.eth, `0x92d7795EF1e654543b15a3945ABe9a6B620b4871` | 8 + 1 | 0.0003 ETH | 0.0534 ETH |
+| 2 | `yourname.mindx.eth` | Ethereum | bankon.eth signs 1 to 5 and 8; the holder of mindx.eth, `0x92d7795EF1e654543b15a3945ABe9a6B620b4871`, signs 6 and 7 | 7 + 1 | 0.0003 ETH and 0.00001 ETH | 0.0360 and 0.0500 ETH |
 | 3 | BANKON PYTHAI (section 4) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
 | 4 | MASTERMIND, MIND (section 5) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
 | 5 | iNFT, dNFT, THOT, Agency | Ethereum | bankon.eth | 15 + 1 | 0.0040 ETH | 0.0360 ETH |
@@ -66,8 +66,17 @@ that. What bankon.eth holds covers it up to about 1.3 gwei. Check shows the pric
 
 **Know before signing**
 
-- **Names are signed from another account.** The gate admits bankon.eth only. Sign in as bankon.eth, choose the names
-  launch, then switch the wallet to the holder of mindx.eth. The page follows.
+- **Names need two wallets.** bankon.eth deploys and runs the minter (prices, payee, reserved labels, open and closed).
+  The wallet that holds mindx.eth signs two transactions to allow it, keeps every right over the names registry, and
+  can stop the minter at any time. bankon.eth has no right on that registry. Stay signed in as bankon.eth: Deploy stops
+  after transaction 5, names the other wallet, and goes on once you have switched.
+- **mindx.eth mints first.** After transaction 7, sign in on the [mindX names page](https://agenticplace.pythai.net/marketspace/mindx.html)
+  with the mindx.eth wallet and mint a name there. It costs gas only and works while public minting is closed. Clients
+  ask for a name on the same page; mindx.eth confirms and mints it to them. Open stays locked until the chain shows a
+  name minted by mindx.eth.
+- **The names addresses changed on 2026-12-16**, because they follow from the account that deploys: registry
+  `0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066`, minter `0xE027aAb2C822e32D34d6945bA43b5b56698B0016`. Nothing was ever
+  deployed at the earlier ones.
 - **The name prices are placeholders** in `deploy/mindx-names.config.json`. Change them there and run
   `python3 deploy/publish_mindx.py` before launching, or later on the names page.
 - **iNFT_7857 will show as "match", not "exact match".** The prepared source builds the same code with another metadata

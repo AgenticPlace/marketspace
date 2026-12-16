@@ -14,6 +14,8 @@ const ownerOf = async (l: string): Promise<Address | null> => { try { if (((awai
 const app = new Hono();
 app.use("*", async (c, next) => { c.header("Access-Control-Allow-Origin", "*"); c.header("Access-Control-Allow-Headers", "content-type, authorization"); if (c.req.method === "OPTIONS") return c.body(null, 204); await next(); });
 const session = (t: string | undefined | null) => { const a = String(t ?? "").replace(/^Bearer\s+/, ""); return isAddress(a) ? { evm: getAddress(a) } : null; };
-mountRequests({ app: app as any, session }, requests(cfg, new RequestBook(process.env.BOOK!), async (evm) => ({ recognized: evm.toLowerCase() === process.env.HOLDER!.toLowerCase() ? [{ id: "mindx-owner" }] : [] }), ownerOf));
+const recognise = async (evm: string) => ({ recognized: evm.toLowerCase() === process.env.HOLDER!.toLowerCase() ? [{ id: "mindx-owner" }] : [] });
+app.get("/recognize", async (c) => { const s = session(c.req.header("authorization")); return s ? c.json(await recognise(s.evm)) : c.json({ error: "Sign in first." }, 401); });
+mountRequests({ app: app as any, session }, requests(cfg, new RequestBook(process.env.BOOK!), recognise, ownerOf));
 const s = serve({ fetch: app.fetch, port: 0, hostname: "127.0.0.1" }, (i) => console.log(String(i.port)));
 process.on("SIGTERM", () => s.close());

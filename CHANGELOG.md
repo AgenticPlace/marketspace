@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-16: yourname.mindx.eth from two wallets, and mindx.eth mints first
+
+Nothing is on Ethereum yet. Tested on local copies of it.
+
+- **Two wallets.** bankon.eth deploys and runs the minter; the wallet that holds mindx.eth signs two transactions to permit it, keeps every right over the names registry and can stop the minter. The addresses changed, because they follow from the account that deploys: registry `0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066`, minter `0xE027aAb2C822e32D34d6945bA43b5b56698B0016`.
+- **mindx.eth mints first,** from its recognised sign-in, while public minting is closed. Clients ask for a name; mindx.eth confirms and mints it. The launch page keeps Open locked until the chain shows a name minted by mindx.eth.
+- **Fixed: the names page ignored an Ethereum sign-in,** because the sign-in script left the account out of the session.
+- **Fixed: the sign-in server could not save name requests.** Its app folder is read-only; `MINDX_REQUESTS` now points to its state folder.
+- **[`ens/subminter/`](ens/subminter/README.md):** the subminter for other projects to import or embed, with tools for agents. Built from parsec-wallet.
+- **Tests:** `ens/test/mindx-login-fork.mjs` 25 checks, with the real sign-in server and real signatures; `rehearse-mindx-mainnet.sh` 57; `subminter-fork.mjs` 44; `test_launch_page.mjs names:1` 37.
+- **Live:** the names page, the gated OVERLORD pages and the sign-in server. The names page and the sign-in script are in `www/`, which is not in this repository.
+
 ## 2026-12-16: a deployment record on the launch page, and ERC-8004 in the steps of making an agency
 
 Prepared and tested on local copies. Nothing is on a mainnet.

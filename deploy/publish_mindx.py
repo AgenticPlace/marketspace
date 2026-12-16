@@ -4,9 +4,10 @@
   python3 deploy/publish_mindx.py          # writes deploy/mindx-names.json, the gated copy and www/mindx-names.json
   python3 deploy/publish_mindx.py --check  # exits 1 when deploy/mindx-names.json is not what the config gives
 
-Both contracts get addresses known beforehand: the registry from UserRegistryFactory (holder and salt), the registrar
-from the Create3d factory (holder and salt). So the public page carries them now and opens by itself when the holder has
-signed. Reads the chain through cast (MAINNET_RPC); sends nothing."""
+Both contracts get addresses known beforehand: the registry from UserRegistryFactory (deployer and salt), the registrar
+from the Create3d factory (deployer and salt). Two accounts sign: bankon.eth deploys and runs the registrar, and the
+holder of mindx.eth allows it. Each step names its signer in "from". The public page carries the addresses now and opens
+by itself once both have signed. Reads the chain through cast (MAINNET_RPC); sends nothing."""
 import json
 import os
 import subprocess
@@ -39,25 +40,24 @@ def predict(factory: str, sender: str, salt: str) -> str:
 
 
 def build() -> dict:
-    label, holder, parent = P["label"], P["holder"], P["label"] + ".eth"
+    label, holder, deployer, parent = P["label"], P["holder"], P["deployer"], P["label"] + ".eth"
     node = cast("namehash", parent)
     reg_salt = cast("keccak", cast("abi-encode", "f(bytes32,bytes32,uint256)", cast("keccak", "UserRegistry"), node, str(P["registrySaltVersion"])))
-    registry = predict(E["userRegistryFactory"], holder, reg_salt)
+    registry = predict(E["userRegistryFactory"], deployer, reg_salt)
     salt = cast("keccak", P["salt"])
-    registrar = call(P["create3d"], "addressOf(address,bytes32)(address)", holder, salt)
+    registrar = call(P["create3d"], "addressOf(address,bytes32)(address)", deployer, salt)
     dns = "0x" + "".join(f"{len(x):02x}{x.encode().hex()}" for x in parent.split(".")) + "00"
-    args = cast("abi-encode", "c(address,address,address,bytes,uint64,address)", registry, E["verifiableFactory"], E["permissionedResolverImpl"], dns, str(P["termSeconds"]), holder)
+    args = cast("abi-encode", "c(address,address,address,bytes,uint64,address)", registry, E["verifiableFactory"], E["permissionedResolverImpl"], dns, str(P["termSeconds"]), deployer)
     code = ART["bytecode"]["object"] + args[2:]
     wei = [cast("to-wei", x) for x in P["pricesEth"]]
     d = lambda sig, *a: cast("calldata", sig, *a)
     steps = [
-        ("registry", "create mindx.eth's own name registry (ENS's UserRegistry, every role to the holder)", E["userRegistryFactory"],
-         d("deployProxy(address,uint256,bytes)", E["userRegistryImpl"], str(int(reg_salt, 16)), d("initialize((address,uint256)[])", f"[({holder},{ALL})]"))),
+        ("registry", "create mindx.eth's own name registry (ENS's UserRegistry): every role to the mindx.eth holder, and the registrar may register names, nothing else", E["userRegistryFactory"],
+         d("deployProxy(address,uint256,bytes)", E["userRegistryImpl"], str(int(reg_salt, 16)), d("initialize((address,uint256)[])", f"[({holder},{ALL}),({registrar},1)]"))),
         ("registrar", "place the registrar AgentNames through the Create3d factory", P["create3d"], d("deploy(bytes32,bytes)", salt, code)),
         ("prices", "set the nine prices", registrar, d("setPrices(uint256[9])", "[" + ",".join(wei) + "]")),
         ("payee", "set who is paid", registrar, d("setPayee(address)", P["payee"])),
         ("reserve", "reserve the labels that are not for sale", registrar, d("reserve(string[],bool)", "[" + ",".join(P["reserved"]) + "]", "true")),
-        ("grant", "let the registrar register names in the registry, and nothing else", registry, d("grantRootRoles(uint256,address)", "1", registrar)),
         ("parent", "tell the registry its name is mindx.eth", registry, d("setParent(address,string)", P["ethRegistry"], label)),
         ("attach", "attach the registry to mindx.eth", P["ethRegistry"], d("setSubregistry(uint256,address)", str(int(cast("keccak", label), 16)), registry)),
         ("open", "open minting", registrar, d("setOpen(bool)", "true")),
@@ -67,29 +67,30 @@ def build() -> dict:
     eq = lambda to, sig, expect, *a: {"kind": "equals", "to": to, "data": d(sig, *a), "expect": expect}
     yes = lambda to, sig, *a: {"kind": "word", "to": to, "data": d(sig, *a), "word": 0, "expect": "nonzero"}
     checks = {
-        "registry": {"kind": "code", "at": registry},
-        "registrar": {"all": [{"kind": "code", "at": registrar}, eq(registrar, "REGISTRY()", h32(registry)), eq(registrar, "controller()", h32(holder))]},
+        # who holds which right on the registry, all of it: the holder everything, the registrar one, nobody else any
+        "registry": {"all": [{"kind": "code", "at": registry}, eq(registry, "roles(uint256,address)", ALL, "0", holder), eq(registry, "roles(uint256,address)", h32("0x1"), "0", registrar),
+                             eq(registry, "roleCount(uint256)", hex(int(ALL, 16) + 1), "0")]},
+        "registrar": {"all": [{"kind": "code", "at": registrar}, eq(registrar, "REGISTRY()", h32(registry)), eq(registrar, "controller()", h32(deployer))]},
         "prices": {"all": [eq(registrar, "prices(uint256)", h32(hex(int(w))), str(i)) for i, w in enumerate(wei)]},
         "payee": eq(registrar, "payee()", h32(P["payee"])),
         "reserve": {"all": [yes(registrar, "reserved(bytes32)", cast("keccak", x)) for x in P["reserved"]]},
-        "grant": yes(registry, "hasRootRoles(uint256,address)", "1", registrar),
         "parent": eq(registry, "getParent()", cast("abi-encode", "f(address,string)", P["ethRegistry"], label)),
         "attach": eq(P["ethRegistry"], "getSubregistry(string)", h32(registry), label),
         "open": yes(registrar, "open()"),
     }
     more = {"registry": {"at": registry, "returns": h32(registry), "undo": "No. The salt is spent; unattached, it changes nothing"},
-            "registrar": {"at": registrar, "undo": "No. The salt is spent; without the grant it can register nothing",
+            "registrar": {"at": registrar, "undo": "No. The salt is spent; until mindx.eth is attached, its names resolve nowhere",
                           "source": {"artifact": "src/agent_names.sol:AgentNames", "creationHash": cast("keccak", ART["bytecode"]["object"]), "bytes": len(ART["bytecode"]["object"]) // 2 - 1,
                                      "args": args, "initHash": cast("keccak", code), "salt": P["salt"]}},
-            "grant": {"undo": "Yes: revokeRootRoles, by the holder"}, "parent": {"undo": "Yes, with the same call"},
-            "attach": {"undo": "Yes: setSubregistry to another registry, by the holder"}, "open": {"undo": "Yes: setOpen(false). Names already minted stay"}}
+            "parent": {"undo": "Yes, with the same call, by the mindx.eth holder"},
+            "attach": {"undo": "Yes: setSubregistry to another registry, by the mindx.eth holder"}, "open": {"undo": "Yes: setOpen(false). Names already minted stay"}}
     return {"$what": "Written by deploy/publish_mindx.py from deploy/mindx-names.config.json. Do not edit by hand.",
-            "parent": parent, "label": label, "node": node, "chainId": 1, "holder": holder, "payee": P["payee"], "ethRegistry": P["ethRegistry"],
+            "parent": parent, "label": label, "node": node, "chainId": 1, "holder": holder, "deployer": deployer, "payee": P["payee"], "ethRegistry": P["ethRegistry"],
             "create3d": P["create3d"], "create3dCodeHash": P["create3dCodeHash"], "registry": registry, "registrar": registrar,
             "termSeconds": P["termSeconds"], "pricesEth": P["pricesEth"], "reserved": P["reserved"], "contract": "AgentNames (ens/contracts/src/agent_names.sol)",
             "name": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "explorer": "https://etherscan.io", "coin": "ETH",
-            "steps": [{"id": i, "n": n + 1, "what": w, "to": t, "data": x, "value": "0x0", "signer": "owner", "gas": P["gas"][i], "check": checks[i],
-                       "undo": "Yes, with the same call, by the holder", **more.get(i, {})} for n, (i, w, t, x) in enumerate(steps)]}
+            "steps": [{"id": i, "n": n + 1, "what": w, "to": t, "data": x, "value": "0x0", "signer": "owner", "from": holder if i in ("parent", "attach") else deployer, "gas": P["gas"][i], "check": checks[i],
+                       "undo": "Yes, with the same call, by bankon.eth", **more.get(i, {})} for n, (i, w, t, x) in enumerate(steps)]}
 
 
 def agent_side() -> dict:

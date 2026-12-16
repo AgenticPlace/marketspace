@@ -23,6 +23,7 @@ const OF = (id) => { const [k, c] = id.split(':'); return k === 'suite' ? I.chai
 const cid = OF(want[0]).chainId; if (want.some((w) => OF(w).chainId !== cid)) { console.error('one chain at a time'); process.exit(2); }
 const BROWSER = process.env.BROWSER || ['/opt/brave.com/brave/brave', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 const FORK = 'http://127.0.0.1:8597', OUTSIDER = '0x7070707070707070707070707070707070707071', GATED = !!process.env.GATED;
+const { keccak256 } = await import(join(SRC, 'viem.js')), KECCAK = (x) => keccak256(new TextEncoder().encode(x));
 let pass = 0, fail = 0; const ok = (name, cond, got) => { cond ? pass++ : fail++; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond || got === undefined ? '' : ': ' + got)); return cond; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rpc = async (method, params = []) => { const j = await (await fetch(FORK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json(); if (j.error) throw new Error(j.error.message); return j.result; };
@@ -87,13 +88,14 @@ try {
   await cdp('Page.enable'); await cdp('Runtime.enable');
 
   for (const id of want) {
-    const c = OF(id), kind = id.split(':')[0], signer = kind === 'names' ? N.holder : I.deployer, openId = { suite: 'open-agency', names: 'open' }[kind];
+    const c = OF(id), kind = id.split(':')[0], signer = kind === 'names' ? N.deployer : I.deployer, openId = { suite: 'open-agency', names: 'open' }[kind];
     const file = kind === 'names' ? 'mindx.json' : 'inft.json', say = (t) => id + ': ' + t; T.sources = false; console.log('\n## ' + id);
     // a stranger, and a press out of order
     await rpc('anvil_setBalance', [signer, '0x1']); await page(id, OUTSIDER);
     ok(say('opens on this launch, with Deploy and Open locked'), (await off(2)) && (await off(3)) && /^1/.test(await text('ln-1')), await text('ln-title'));
-    let m = await press(1); ok(say('a signer without enough coins fails the check'), /^Not passed: the signer holds/.test(m), m);
+    let m = await press(1); ok(say('a signer without enough coins fails the check'), /^Not passed: (the signer|bankon\.eth) holds/.test(m), m);
     await rpc('anvil_setBalance', [signer, '0x3635c9adc5dea00000']);
+    if (kind === 'names') { await rpc('anvil_setBalance', [N.holder, '0x1']); m = await press(1); ok(say('so does a second signer without enough'), /^Not passed: the mindx\.eth holder holds/.test(m), m); await rpc('anvil_setBalance', [N.holder, '0x3635c9adc5dea00000']); }
     m = await press(1); ok(say('1 Check passes, and says the wallet is not the signer'), /^Passed\./.test(m) && /Switch to/.test(m), m);
     ok(say('Deploy stays locked until each line is ticked'), (await off(2)) && /Tick/.test(await text('ln-2-what')), await text('ln-2-what'));
     await shot(id + '-1-checked'); await tick(); ok(say('ticking them unlocks it'), !(await off(2)));
@@ -117,16 +119,27 @@ try {
       const p = press(2); await sleep(2500); ok(say('it waits for the earlier transaction instead of signing it twice'), (await sent()) === 0, await text('ln-msg'));
       await rpc('evm_setAutomine', [true]); await rpc('evm_mine'); m = await p; signed += await sent();
     } else { m = await press(2); signed += await sent(); }
+    if (kind === 'names') { // the second wallet's turn
+      ok(say('it stops after bankon.eth\'s five and names the next wallet'), /^Done so far: 5 of 7/.test(m) && m.includes(N.holder) && signed === 5, m); await shot(id + '-2-switch'); await wallet({ sent: [] });
+      m = await press(2); ok(say('bankon.eth cannot sign the other wallet\'s part'), (await sent()) === 0 && /the mindx\.eth holder\)\. Nothing was sent/.test(m), m);
+      await wallet({ account: N.holder }); m = await press(2); signed += await sent(); const from = await js(`window.__w.sent.map(x => x.from.toLowerCase())`);
+      ok(say('the mindx.eth holder signs two'), from.length === 2 && from.every((a) => a === N.holder.toLowerCase()), from.join()); }
     ok(say('2 Deploy finishes, one confirmation each: ' + signed), /^Deployed on/.test(m) && signed === before, m + ' / ' + signed + ' of ' + before);
     for (const s of c.steps.filter((x) => x.at)) if (!await runtime(s.at)) ok(say('code at ' + s.at), false);
     if (openId) {
       const open = async () => BigInt(await rpc('eth_call', [{ to: c.steps.find((s) => s.id === openId).check.to, data: c.steps.find((s) => s.id === openId).check.data }, 'latest'])) === 1n;
       ok(say('public minting is still closed on the chain'), !(await open())); await shot(id + '-2-deployed');
       const list = () => js(`[...document.querySelectorAll('#ln-ready tr')].map(r => r.lastChild.textContent + ' ' + r.firstChild.textContent)`);
+      if (kind === 'names') { // mindx.eth mints first
+        ok(say('Open waits for mindx.eth\'s own first mint'), (await list()).some((r) => /^not yet mindx\.eth has minted/.test(r)), (await list()).join(' | '));
+        const W = (n) => BigInt(n).toString(16).padStart(64, '0'), roles = (1n << 20n) | (1n << 148n) | (1n << 24n) | (1n << 152n) | (1n << 156n);
+        const data = KECCAK('register(string,address,address,address,uint256,uint64)').slice(0, 10) + W(192) + W(N.holder) + W(0) + W(0) + W(roles) + W(2000000000) + W(5) + Buffer.from('first').toString('hex').padEnd(64, '0');
+        const h = await rpc('eth_sendTransaction', [{ from: N.holder, to: N.registry, data }]); await until(async () => (await rpc('eth_getTransactionReceipt', [h]))?.status === '0x1', 20000); await js(`document.getElementById('ln-again').click()`); await sleep(400); await idle(); }
       const rows = await list(); ok(say('Open is locked only because the sources are not published'), (await off(3)) && rows.every((r) => /^yes/.test(r) || /Source of/.test(r)) && rows.some((r) => /^not yet Source/.test(r)), rows.join(' | '));
       await js(`document.getElementById('ln-3').click()`); await sleep(300); const n0 = await sent(); ok(say('pressing Open anyway signs nothing'), n0 === (await sent()) && !(await open()));
       T.sources = true; await js(`document.getElementById('ln-again').click()`); await sleep(400); await idle();
       ok(say('with the sources published, Open unlocks'), !(await off(3)), (await list()).join(' | '));
+      if (kind === 'names') { const n1 = await sent(); m = await press(3); ok(say('the mindx.eth holder cannot open it'), n1 === (await sent()) && /bankon\.eth\)\. Nothing was sent/.test(m), m); await wallet({ account: signer }); }
       m = await press(3); ok(say('3 Open signs one transaction, and the chain shows it open'), (await sent()) === n0 + 1 && /^Open on/.test(m) && await open(), m); await shot(id + '-3-open');
     } else { ok(say('there is no third button for a token'), await js(`document.getElementById('ln-a3').hidden`)); await shot(id + '-2-deployed'); }
     // the deployment record, read back from the chain

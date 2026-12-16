@@ -71,7 +71,7 @@ try {
   [...p.$('mx-req-rows').querySelectorAll('button')].find((b) => b.textContent === 'Confirm').click();
   ok(await p.until(() => /confirmed by mindX, to be issued/.test(req())), 'mindx.eth confirms it: ' + req()); ok([...p.$('mx-req-rows').querySelectorAll('button')].find((b) => b.textContent === 'Issue').disabled, 'it cannot be issued before the registry exists'); ok(W.sent === 0, 'still nothing on chain'); W.account = BUYER;
   console.log("\n## after the holder's steps, no file changed");
-  for (const s of M.steps) { const h = await rpc('eth_sendTransaction', [{ from: M.holder, to: s.to, data: s.data }]); let r; while (!(r = await rpc('eth_getTransactionReceipt', [h]))) await sleep(100); if (r.status !== '0x1') throw new Error('step ' + s.id + ' failed'); }
+  for (const s of M.steps) { const h = await rpc('eth_sendTransaction', [{ from: s.from, to: s.to, data: s.data }]); let r; while (!(r = await rpc('eth_getTransactionReceipt', [h]))) await sleep(100); if (r.status !== '0x1') throw new Error('step ' + s.id + ' failed'); }
   p = await page(); ok(p.$('mx-state').textContent === 'open', 'the same page is open');
   await p.type('mx-label', 'Bad_Name'); ok(/Use 1 to 63/.test(p.$('mx-line').textContent) && p.$('mx-go').disabled, 'a bad label is refused');
   await p.type('mx-label', 'mastermind'); await p.until(() => /reserved/.test(p.$('mx-line').textContent)); ok(p.$('mx-go').disabled, 'a reserved label is refused');
@@ -89,7 +89,7 @@ try {
   W.account = BANKON; p = await page(); await p.until(() => /trader7/.test(feed())); ok(/Minted for 0.002 ETH/.test(feed()), 'bankon.eth sees the first mint in the feed'); ok(p.$('mx-issue').hidden, 'bankon.eth, the OVERLORD, cannot issue names as mindX');
   const before = BigInt(await rpc('eth_getBalance', [M.payee, 'latest'])); await p.type('mx-label', 'client-one'); await p.until(() => !p.$('mx-go').disabled); p.$('mx-go').click(); ok(await p.until(() => /is yours/.test(p.$('mx-msg').textContent)), 'bankon.eth minted client-one.mindx.eth');
   ok(BigInt(await rpc('eth_getBalance', [M.payee, 'latest'])) - before === V.parseEther(M.pricesEth[7]), 'the payee received exactly the price, ' + M.pricesEth[7] + ' ETH');
-  W.account = M.holder; p = await page(); ok(await p.until(() => /client-one/.test(feed())), 'mindx.eth sees it arrive: ' + p.$('mx-feed').rows[0].textContent); ok(!p.$('mx-issue').hidden, 'and is offered to issue names');
+  W.account = M.holder; p = await page('', signed(M.holder, [{ id: 'mindx-owner' }])); ok(await p.until(() => /client-one/.test(feed())), 'mindx.eth sees it arrive: ' + p.$('mx-feed').rows[0].textContent); ok(!p.$('mx-issue').hidden, 'and is offered to issue names');
   await p.type('mx-i-label', 'client-one'); await p.type('mx-i-owner', 'bankon.eth'); ok(await p.until(() => /is taken/.test(p.$('mx-i-line').textContent)) && p.$('mx-i-go').disabled, 'a taken name cannot be issued again');
   await p.type('mx-i-owner', 'no-such-name-zzzz.eth'); await p.type('mx-i-label', 'mastermind'); ok(await p.until(() => /0x address, or an ENS/.test(p.$('mx-i-line').textContent) || /could not be read/.test(p.$('mx-i-line').textContent)) && p.$('mx-i-go').disabled, 'an unknown owner is refused');
   await p.type('mx-i-owner', 'bankon.eth'); ok(await p.until(() => !p.$('mx-i-go').disabled) && p.$('mx-i-line').textContent.includes(BANKON), 'bankon.eth is turned into its address, shown before signing');

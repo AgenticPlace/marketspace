@@ -5,7 +5,7 @@
  * The transactions are not built here: inft.json (deploy/publish_inft.py) and mindx.json (deploy/publish_mindx.py) are the
  * rehearsed lists. Proofs, reads and sending are deploy-core.js, shared with inft.js. Progress is always read from the
  * chain, so a closed tab resumes where the chain is. Fork test: localStorage.overlordDeploy = {"rpc":{"8453":"http://…"}}. */
-import { createPublicClient, http, formatUnits, getAddress, encodeFunctionData, decodeFunctionResult, keccak256, parseAbi } from './viem.js';
+import { createPublicClient, http, formatUnits, getAddress, encodeFunctionData, decodeFunctionResult, keccak256, pad, parseAbi, toHex } from './viem.js';
 const gated = async (name) => import(URL.createObjectURL(new Blob([await (await window.overlordGet(name)).text()], { type: 'text/javascript' })));
 const CORE = window.overlordGet ? await gated('deploy-core.js') : await import('./deploy-core.js');
 const { same, short, why } = CORE;
@@ -31,12 +31,17 @@ const S = { targets: [], t: null, account: null, busy: false, done: [], checked:
 function targets(I, N) {
   const suite = (id) => { const c = I.chains.find((x) => x.chainId === id); return { id: 'suite:' + id, kind: 'suite', title: 'iNFT, dNFT, THOT and Agency', who: 'bankon.eth', L: I, c, verify: c.addresses }; };
   const one = (k, title) => { const c = I[k].chains[0]; return { id: k + ':' + c.chainId, kind: 'token', title, who: 'bankon.eth', L: I, c, verify: c.addresses, token: k }; };
-  const names = { id: 'names:1', kind: 'names', title: 'yourname.mindx.eth', who: 'the mindx.eth holder', c: N, N, verify: { AgentNames: N.registrar },
-    L: { deployer: N.holder, factory: N.create3d, factoryCodeHash: N.create3dCodeHash } };
+  const names = { id: 'names:1', kind: 'names', title: 'yourname.mindx.eth', who: 'bankon.eth, then the mindx.eth holder', c: N, N, verify: { AgentNames: N.registrar },
+    L: { deployer: N.deployer, factory: N.create3d, factoryCodeHash: N.create3dCodeHash } };
   return [suite(8453), names, one('token', 'BANKON PYTHAI token'), one('mind', 'MASTERMIND token (MIND)'), suite(1), suite(16661), suite(295)];
 }
 const pre = (t) => t.c.steps.filter((s) => !OPENS.has(s.id));
 const opener = (t) => t.c.steps.find((s) => OPENS.has(s.id));
+/* who signs a step: its own account when it names one, else the list's. A names launch has two, in two wallets. */
+const by = (t, s) => (s && s.from) || t.L.deployer;
+const signers = (t) => t.c.steps.map((s) => by(t, s)).filter((a, i, all) => all.findIndex((x) => same(x, a)) === i);
+const who = (t, a) => (t.N && same(a, t.N.holder) ? 'the mindx.eth holder' : 'bankon.eth');
+const upNext = (t, list = pre(t)) => list.find((s) => S.done[s.n - 1] !== true);
 function client(c) { const own = OVER.rpc && OVER.rpc[String(c.chainId)]; return createPublicClient({ transport: http(own || c.rpc, { timeout: 30000, retryCount: 4, retryDelay: 400 }) }); }
 
 /* ── what is accepted: shown in full, ticked one by one, kept in the receipt ── */
@@ -50,10 +55,11 @@ function decisions(t) {
       ['canonical', 'savante, jaimla and luvai are minted to bankon.eth as tokens 1, 2 and 3, transferable, with no record yet.']);
   }
   if (t.kind === 'names') out.push(['prices', 'Prices are ' + t.N.pricesEth.join(', ') + ' ETH for names of 1 to 3, 4, 5, 6, 7, 8, 9, 10, and 11 or more characters. I can change them later.'],
-    ['payee', 'Payments go to ' + t.N.payee + '. I can change it later.']);
+    ['payee', 'Payments go to ' + t.N.payee + ' (' + who(t, t.N.payee) + '). bankon.eth can change it later.'],
+    ['two', 'bankon.eth deploys and runs the minter. mindx.eth\'s wallet signs two transactions to allow it, keeps every right over the names registry, and can stop the minter at any time.']);
   if (t.kind === 'token') { out.push(['supply', 'The whole supply is minted once to bankon.eth, on Ethereum only. It cannot be repeated or changed.']);
     out.push(['address', 'The address ' + Object.values(c.addresses)[0] + ' is final' + (t.token === 'mind' ? '. It is the salt search\'s pick, not one I chose' : '') + '.']); }
-  if (S.facts.code && same(S.facts.code, DELEGATOR)) out.push(['delegate', t.who.replace('the ', 'The ') + ' has MetaMask\'s smart-account code on ' + c.name + '. Whoever controls that code can act as the owner of these contracts.']);
+  for (const [i, a] of signers(t).entries()) if (S.facts.who && same((S.facts.who[a] || {}).code, DELEGATOR)) out.push([i ? 'delegate-' + i : 'delegate', who(t, a).replace('the ', 'The ') + ' has MetaMask\'s smart-account code on ' + c.name + '. Whoever controls that code can act as the owner of these contracts.']);
   return out;
 }
 
@@ -70,10 +76,10 @@ async function readSteps(t, pub) { // a few at a time: public nodes refuse burst
 }
 async function read() {
   const t = S.t, run = ++S.run, pub = client(t.c); tag('ln-state', 'reading');
-  const [done, price, balance, code, erc8004] = await Promise.all([readSteps(t, pub), pub.getGasPrice().catch(() => null), pub.getBalance({ address: t.L.deployer }).catch(() => null), pub.getCode({ address: t.L.deployer }).then((x) => x || '0x', () => null),
+  const [done, price, accounts, erc8004] = await Promise.all([readSteps(t, pub), pub.getGasPrice().catch(() => null), Promise.all(signers(t).map(async (a) => [a, { balance: await pub.getBalance({ address: a }).catch(() => null), code: await pub.getCode({ address: a }).then((x) => x || '0x', () => null) }])),
     t.kind === 'suite' ? pub.getCode({ address: ERC8004 }).then((x) => (x && x !== '0x' ? ask(pub, ERC8004, 'getVersion').catch(() => '') : false), () => null) : undefined]);
   if (run !== S.run) return; // another launch was chosen meanwhile
-  S.done = done; S.facts = { price, balance, code, erc8004 };
+  S.done = done; S.facts = { price, who: Object.fromEntries(accounts), erc8004 };
   S.ready = pre(t).every((s) => done[s.n - 1] === true) ? await readiness(t, pub) : null;
   if (run === S.run) { draw(); history(t).catch(() => {}); }
 }
@@ -81,6 +87,15 @@ async function read() {
 async function published(c, a) {
   const r = await fetch(SOURCIFY + '/v2/contract/' + c.chainId + '/' + a); if (r.status === 404) return false; if (!r.ok) return null;
   return /match/.test((await r.json()).match || '');
+}
+const REGISTERED = keccak256(new TextEncoder().encode('LabelRegistered(uint256,bytes32,string,address,uint64,address)'));
+/** has this account registered a name in the registry itself? Read from the registry's events, newest first */
+async function minted(pub, registry, sender, since) {
+  const tip = await pub.getBlockNumber(), start = since ? BigInt(since) : tip > 9900n ? tip - 9900n : 0n;
+  for (let to = tip, i = 0; to >= start && i < 60; i++) { const a = to > 9900n ? to - 9900n : 0n, from = a > start ? a : start;
+    const l = await pub.request({ method: 'eth_getLogs', params: [{ address: registry, topics: [REGISTERED, null, null, pad(sender).toLowerCase()], fromBlock: toHex(from), toBlock: toHex(to) }] }); if (l.length) return true;
+    if (from === 0n) break; to = from - 1n; }
+  return false;
 }
 /** everything that must hold before public minting opens: [what, true | false | null, note] */
 async function readiness(t, pub) {
@@ -96,6 +111,7 @@ async function readiness(t, pub) {
     await row('Nothing is paused', async () => !(await ask(pub, A.Agency, 'paused')) && !(await ask(pub, A.iNFT_7857, 'paused')));
   }
   if (t.kind === 'names') await row('mindx.eth is still held by ' + short(t.N.holder), async () => same(await ask(pub, t.N.ethRegistry, 'findOwner', [t.N.label]), t.N.holder));
+  if (t.kind === 'names') await row('mindx.eth has minted a name itself', () => minted(pub, t.N.registry, t.N.holder, (book().txs.find((x) => x.id === 'registry') || {}).block), 'On the mindX names page, signed in as mindx.eth. Public minting waits for it');
   for (const [name, a] of Object.entries(t.verify)) await row('Source of ' + name + ' is published', () => published(t.c, a), 'Sourcify');
   return rows;
 }
@@ -113,7 +129,7 @@ function drawOrder() {
     st.append(el('span', t.now ? t.now[0] : '…', 'tag ' + (t.now ? t.now[1] : ''))); go.append(b);
     tr.append(el('td', String(i + 1)), el('td', t.title), el('td', t.c.name), el('td', t.who), st, go); tb.append(tr); });
 }
-function needed() { const t = S.t, left = t.c.steps.filter((s) => S.done[s.n - 1] !== true); return S.facts.price === null || S.facts.price === undefined ? null : left.reduce((a, s) => a + BigInt(s.gas), 0n) * S.facts.price * 12n / 10n; }
+function needed(a) { const t = S.t, left = t.c.steps.filter((s) => S.done[s.n - 1] !== true && same(by(t, s), a)); return S.facts.price === null || S.facts.price === undefined ? null : left.reduce((a, s) => a + BigInt(s.gas), 0n) * S.facts.price * 12n / 10n; }
 function draw() {
   const t = S.t, c = t.c, p = pre(t), o = opener(t), left = p.filter((s) => S.done[s.n - 1] !== true).length, isOpen = !!o && S.done[o.n - 1] === true, b = book();
   drawOrder(); $('ln-title').textContent = t.title + ' on ' + c.name;
@@ -121,10 +137,12 @@ function draw() {
   // facts
   const f = $('ln-facts'); f.textContent = '';
   const row = (k, v, note, bad) => { const tr = el('tr'), td = el('td'); td.append(v); if (note) td.append(' ', el('span', note, bad ? 'bad' : 'muted')); tr.append(el('td', k), td); f.append(tr); };
-  const need = needed(), who = link(t.L.deployer, c.explorer + '/address/' + t.L.deployer);
-  row('Signed by', who, t.who); row('Your wallet', S.account || 'not connected', S.account && !same(S.account, t.L.deployer) ? 'not the signer: switch accounts' : '', true);
-  row('Signer holds', S.facts.balance === null ? 'not read' : coin(S.facts.balance, c), need !== null && S.facts.balance !== null && S.facts.balance < need ? 'less than what is left to pay' : '', true);
-  row('Left to pay, about', need === null ? 'not read' : coin(need, c), 'at the gas price now, plus a fifth');
+  const turn = by(t, upNext(t, c.steps)), many = signers(t).length > 1;
+  for (const a of signers(t)) { const need = needed(a), has = (S.facts.who[a] || {}).balance, n = c.steps.filter((s) => same(by(t, s), a)).map((s) => s.n);
+    row('Signed by', link(a, c.explorer + '/address/' + a), who(t, a) + (many ? ', ' + (n.length === 1 ? 'transaction ' : 'transactions ') + n.join(', ') : ''));
+    row('Holds', has === null || has === undefined ? 'not read' : coin(has, c), need !== null && has !== null && has !== undefined && has < need ? 'less than what is left to pay' : '', true);
+    row('Left to pay, about', need === null ? 'not read' : coin(need, c), 'at the gas price now, plus a fifth'); }
+  row('Your wallet', S.account || 'not connected', S.account && !same(S.account, turn) ? 'the next transaction is signed by ' + who(t, turn) + ': switch accounts' : '', true);
   Object.entries(c.addresses || { Registry: t.N.registry, Registrar: t.N.registrar }).forEach(([k, a]) => row(k, link(a, c.explorer + '/address/' + a)));
   if (S.facts.erc8004 !== undefined) row('ERC-8004 registry', S.facts.erc8004 === false ? 'not on ' + c.name : link(ERC8004, c.explorer + '/address/' + ERC8004),
     S.facts.erc8004 === false ? 'agents made here cannot register until it is' : S.facts.erc8004 === null ? 'not read' : 'already there, version ' + S.facts.erc8004 + '. Not ours and not deployed here: an agent registers in it after it is made', S.facts.erc8004 === null);
@@ -133,7 +151,7 @@ function draw() {
   c.steps.forEach((s) => { const tr = el('tr'), st = el('td'), d = S.done[s.n - 1], x = b.txs.find((y) => y.id === s.id);
     st.append(el('span', d === true ? 'done' : d === null ? 'not read' : s === next ? 'next' : 'waits', 'tag ' + (d === true ? 'ok' : d === null ? 'bad' : s === next ? 'warn' : '')));
     if (x) st.append(' ', link(short(x.hash), c.explorer + '/tx/' + x.hash));
-    tr.append(el('td', String(s.n)), el('td', s.what.charAt(0).toUpperCase() + s.what.slice(1)), el('td', num(s.gas)), el('td', s.undo), st); tb.append(tr); });
+    tr.append(el('td', String(s.n)), el('td', s.what.charAt(0).toUpperCase() + s.what.slice(1) + (many ? '. Signed by ' + who(t, by(t, s)) : '')), el('td', num(s.gas)), el('td', s.undo), st); tb.append(tr); });
   // what is accepted
   $('ln-accept-box').hidden = !left; const ac = $('ln-accept'); ac.textContent = '';
   decisions(t).forEach(([id, text]) => { const l = el('label'), i = el('input'); i.type = 'checkbox'; i.id = 'ln-ok-' + id; i.disabled = S.busy; i.checked = !!(b.accepted[id] && b.accepted[id].text === text);
@@ -150,7 +168,7 @@ function buttons() {
   set(2, left > 0 && pass && accepted(), !left ? 'Deployed' : left < p.length ? 'Deploy, ' + left + ' left' : 'Deploy, ' + left + ' transactions');
   set(3, !!o && !isOpen && !left && ready && pass, isOpen ? 'Open' : 'Open to the public');
   $('ln-a3').hidden = !o;
-  $('ln-2-what').textContent = !left ? 'Everything is on ' + t.c.name + '.' : !pass ? 'Press Check first.' : !accepted() ? 'Tick each line below first.' : 'One wallet confirmation each.' + (o ? ' Stops before public minting.' : '');
+  $('ln-2-what').textContent = !left ? 'Everything is on ' + t.c.name + '.' : !pass ? 'Press Check first.' : !accepted() ? 'Tick each line below first.' : (signers(t).length > 1 ? 'Now: ' + who(t, by(t, upNext(t))) + '. ' : '') + 'One wallet confirmation each.' + (o ? ' Stops before public minting.' : '');
   if (o) $('ln-3-what').textContent = isOpen ? 'Anyone can mint.' : left ? 'Waits until everything is deployed.' : !ready ? 'Waits for the list below.' : !pass ? 'Press Check first.' : 'One transaction. Anyone can mint after it.';
   $('ln-again').disabled = S.busy;
 }
@@ -166,45 +184,48 @@ async function prove(t, pub) {
   const ch = await CORE.chainFaults(t.L, t.c, pub); faults.push(...ch.faults);
   for (const s of t.c.steps) { // a deployment another factory makes: ask that factory where it would land
     if (!s.returns || S.done[s.n - 1] === true) continue;
-    const out = await pub.call({ account: t.L.deployer, to: s.to, data: s.data }).catch(() => null);
+    const out = await pub.call({ account: by(t, s), to: s.to, data: s.data }).catch(() => null);
     if (!out || !same(out.data, s.returns)) faults.push(s.id + ': its factory does not answer with the address shown');
   }
   if (S.done.some((d) => d === null)) faults.push('some steps could not be read from the chain');
   if (t.kind === 'names' && !same(await ask(pub, t.N.ethRegistry, 'findOwner', [t.N.label]).catch(() => null), t.N.holder)) faults.push('mindx.eth is not held by the planned account');
-  if (S.facts.code === null) faults.push('the signer\'s account could not be read');
-  else if (S.facts.code !== '0x' && !same(S.facts.code, DELEGATOR)) faults.push('the signer has unknown code on this chain (' + short(S.facts.code) + ')');
-  const need = needed(); if (need === null || S.facts.balance === null) faults.push('the gas price or the balance could not be read');
-  else if (S.facts.balance < need) faults.push('the signer holds ' + coin(S.facts.balance, t.c) + ' and needs about ' + coin(need, t.c));
+  for (const a of signers(t)) { const name = signers(t).length > 1 ? who(t, a) : 'the signer', { code, balance } = S.facts.who[a], need = needed(a);
+    if (code === null) faults.push(name + ': the account could not be read');
+    else if (code !== '0x' && !same(code, DELEGATOR)) faults.push(name + ' has unknown code on this chain (' + short(code) + ')');
+    if (need === null || balance === null) faults.push('the gas price or the balance of ' + name + ' could not be read');
+    else if (balance < need) faults.push(name + ' holds ' + coin(balance, t.c) + ' and needs about ' + coin(need, t.c)); }
   return { faults, notes: ch.notes };
 }
 async function checkAll() {
-  const t = S.t; S.checked = null; say('Checking…'); let wallet = '';
-  try { await connect(); if (!same(S.account, t.L.deployer)) wallet = 'Your wallet is on ' + short(S.account || '0x0000000000') + '. Switch to ' + short(t.L.deployer) + ' before deploying.'; } catch (e) { wallet = 'No wallet is connected yet.'; }
-  await read(); const r = await prove(t, client(t.c));
+  const t = S.t; S.checked = null; say('Checking…'); let wallet = '', on = true;
+  try { await connect(); } catch (e) { on = false; wallet = 'No wallet is connected yet.'; }
+  await read(); const turn = by(t, upNext(t, t.c.steps)); if (on && !same(S.account, turn)) wallet = 'Your wallet is on ' + short(S.account || '0x0000000000') + '. Switch to ' + short(turn) + ' (' + who(t, turn) + ') before signing.';
+  const r = await prove(t, client(t.c));
   if (r.faults.length) throw new Error('Not passed: ' + r.faults.join('; ') + '. Nothing can be signed.');
   S.checked = t.id; return 'Passed. ' + r.notes.join(' ') + (wallet ? ' ' + wallet : '');
 }
 
 /* ── 2 DEPLOY and 3 OPEN ── */
-async function signer(t) { // the wallet itself, asked again before every transaction
+async function signer(t, s) { // the wallet itself, asked again before every transaction
   const a = (await window.ethereum.request({ method: 'eth_accounts' }))[0]; S.account = a ? getAddress(a) : null;
-  if (!same(a, t.L.deployer)) throw new Error('Your wallet is not on ' + t.L.deployer + ' (' + t.who + '). Nothing was sent.');
+  if (!same(a, by(t, s))) throw new Error('Your wallet is not on ' + by(t, s) + ' (' + who(t, by(t, s)) + '). Nothing was sent.');
   if (Number(await window.ethereum.request({ method: 'eth_chainId' })) !== t.c.chainId) throw new Error('Your wallet is not on ' + t.c.name + '. Nothing was sent.');
 }
-async function arm(t, pub) {
+/** ready to sign the first of these steps that is not done: the launch is checked, nothing is in flight, the wallet is its signer */
+async function arm(t, pub, list) {
   if (S.checked !== t.id) throw new Error('Press Check first. Nothing was sent.');
-  await connect(); await CORE.onChain(window.ethereum, t.c); await signer(t);
+  await connect(); await CORE.onChain(window.ethereum, t.c);
   const b = book(); // a transaction sent before the page was closed
   if (b.pending) {
     say('Waiting for the transaction sent earlier, ' + short(b.pending.hash) + '…');
     const known = await pub.getTransaction({ hash: b.pending.hash }).catch(() => null), s = t.c.steps.find((x) => x.id === b.pending.id);
     if (known) record(t, s, await CORE.mined(pub, b.pending.hash).catch((e) => { if (/reverted by the chain/.test(e.message)) keep((k) => { k.pending = null; }); throw e; }));
-    else { await idle(t, pub); keep((k) => { k.pending = null; }); }
+    else { await idle(t, pub, by(t, s)); keep((k) => { k.pending = null; }); }
   }
-  await idle(t, pub);
+  await read(); const s = upNext(t, list); if (s) { await signer(t, s); await idle(t, pub, by(t, s)); }
 }
-async function idle(t, pub) {
-  const [sent, mined] = await Promise.all(['pending', 'latest'].map((blockTag) => pub.getTransactionCount({ address: t.L.deployer, blockTag })));
+async function idle(t, pub, a) {
+  const [sent, mined] = await Promise.all(['pending', 'latest'].map((blockTag) => pub.getTransactionCount({ address: a, blockTag })));
   if (sent > mined) throw new Error('This wallet has a transaction still waiting on ' + t.c.name + '. Let it finish, or cancel it in the wallet, then press again.');
 }
 function record(t, s, rc) {
@@ -212,7 +233,7 @@ function record(t, s, rc) {
   if (!S.log.includes(s.id)) S.log.push(s.id); drawLog(); history(t).catch(() => {});
 }
 async function one(t, s, pub, label) {
-  const rc = await CORE.send({ L: t.L, c: t.c, s, pub, eth: window.ethereum, account: getAddress(t.L.deployer), retry: 30000, before: () => signer(t), on: (k, x) => {
+  const rc = await CORE.send({ L: t.L, c: t.c, s, pub, eth: window.ethereum, account: getAddress(by(t, s)), retry: 30000, before: () => signer(t, s), on: (k, x) => {
     if (k === 'dry') say(label + ': trying it without sending…');
     if (k === 'sign') say(label + ': confirm in your wallet. ' + s.what.charAt(0).toUpperCase() + s.what.slice(1) + '.');
     if (k === 'sent') { keep((b) => { b.pending = { id: s.id, hash: x }; }); drawLog(); say(label + ': sent, waiting for ' + t.c.name + '…'); }
@@ -223,18 +244,20 @@ async function one(t, s, pub, label) {
 async function deploy() {
   const t = S.t, pub = client(t.c), p = pre(t);
   if (!accepted()) throw new Error('Tick each line first. Nothing was sent.');
-  await arm(t, pub); await read();
+  await arm(t, pub, p);
   const r = await prove(t, pub); if (r.faults.length) { S.checked = null; throw new Error('Not passed: ' + r.faults.join('; ') + '. Nothing was sent.'); }
   for (const s of p) {
     const d = await CORE.check(pub, s.check); if (d === true) { S.done[s.n - 1] = true; continue; }
     if (d === null) throw new Error('Transaction ' + s.n + ' could not be read from the chain. Press Check, then go on.');
-    S.done[s.n - 1] = false; draw(); await one(t, s, pub, s.n + ' of ' + p.length); S.done[s.n - 1] = true; draw();
+    S.done[s.n - 1] = false; draw();
+    if (!same(S.account, by(t, s))) return 'Done so far: ' + (s.n - 1) + ' of ' + p.length + '. The next transaction is signed by ' + who(t, by(t, s)) + '. Switch your wallet to ' + by(t, s) + ', then press Deploy again.';
+    await one(t, s, pub, s.n + ' of ' + p.length); S.done[s.n - 1] = true; draw();
   }
   return 'Deployed on ' + t.c.name + '. Save the record. ' + (opener(t) ? 'Public minting is still closed.' : '');
 }
 async function open() {
   const t = S.t, pub = client(t.c), s = opener(t); if (!s) return '';
-  await arm(t, pub); await read();
+  await arm(t, pub, [s]);
   if (!S.ready || !S.ready.every((r) => r[1] === true)) throw new Error('Not everything is in place yet. Nothing was sent.');
   if (S.done[s.n - 1] === true) return 'Already open.';
   await one(t, s, pub, 'Opening'); return 'Open on ' + t.c.name + '. Save the record.';
@@ -251,7 +274,7 @@ const txUrl = (c, h) => c.explorer + '/tx/' + h, atUrl = (c, a) => c.explorer + 
 async function proveTx(t, pub, s, hash) {
   const [tx, rc] = await Promise.all([pub.getTransaction({ hash }), pub.getTransactionReceipt({ hash })]), bl = await pub.getBlock({ blockNumber: rc.blockNumber }), bad = [];
   if (rc.status !== 'success') bad.push('it failed');
-  if (s.signer !== 'anyone' && !same(tx.from, t.L.deployer)) bad.push('another account sent it');
+  if (s.signer !== 'anyone' && !same(tx.from, by(t, s))) bad.push('another account sent it');
   if (!same(tx.to, s.to) || !same(tx.input, s.data)) bad.push('it is not the rehearsed call');
   return { hash: rc.transactionHash, from: getAddress(tx.from), to: getAddress(tx.to), block: String(rc.blockNumber), blockHash: rc.blockHash, time: utc(bl.timestamp), gasUsed: String(rc.gasUsed),
     paid: String(rc.gasUsed * (rc.effectiveGasPrice || 0n) + BigInt(rc.l1Fee || 0)), bad }; // on Base the data posted to Ethereum is charged apart
@@ -330,13 +353,13 @@ async function addFile() {
 }
 function whole() { // the whole record, as saved
   const t = S.t, b = book(), R = recOf(t);
-  return { kind: 'overlord-launch-receipt', test: !!OVER.rpc, launch: t.id, title: t.title, chainId: t.c.chainId, network: t.c.name, signer: t.L.deployer, savedAt: new Date().toISOString(), accepted: b.accepted,
+  return { kind: 'overlord-launch-receipt', test: !!OVER.rpc, launch: t.id, title: t.title, chainId: t.c.chainId, network: t.c.name, signer: t.L.deployer, signers: signers(t), savedAt: new Date().toISOString(), accepted: b.accepted,
     contracts: places(t).map(([name, a]) => { const k = R.contracts[name] || {}, s = t.c.steps.find((x) => x.at && same(x.at, a)); return { name, address: a, explorer: atUrl(t.c, a), transaction: s ? s.id : null, artifact: s && s.source ? s.source.artifact : null, constructorArgs: s && s.source ? s.source.args : null, runtimeHash: k.code ? k.code.hash : null, runtimeBytes: k.code ? k.code.bytes : null, sourcePublished: verified(t, a) ? k.source : 'not ours to publish' }; }),
     transactions: [...b.txs].sort((x, y) => x.n - y.n).map((x) => { const r = R.txs[x.id], s = t.c.steps.find((y) => y.id === x.id); return { ...x, what: s ? s.what : '', explorer: txUrl(t.c, x.hash), confirmed: !!r && !r.bad.length, ...(r ? { from: r.from, to: r.to, blockHash: r.blockHash, timeUTC: r.time, paidWei: r.paid } : {}) }; }) };
 }
 function asText(d, c) { // the same record, to read or to keep in a repository
   const at = d.savedAt.slice(0, 16).replace('T', ' ') + ' UTC', cell = (x) => String(x).replace(/\|/g, '\\|');
-  return ['# ' + d.title + ' on ' + d.network, '', (d.test ? '**A test on a local copy. Not a live deployment.** ' : '') + 'Read from the chain ' + at + '. Chain ' + d.chainId + ', signed by `' + d.signer + '`.', '', '## Contracts', '', '| Contract | Address | Code hash | Source |', '|---|---|---|---|',
+  return ['# ' + d.title + ' on ' + d.network, '', (d.test ? '**A test on a local copy. Not a live deployment.** ' : '') + 'Read from the chain ' + at + '. Chain ' + d.chainId + ', signed by ' + d.signers.map((a) => '`' + a + '`').join(' and ') + '.', '', '## Contracts', '', '| Contract | Address | Code hash | Source |', '|---|---|---|---|',
     ...d.contracts.map((k) => '| ' + k.name + ' | [`' + k.address + '`](' + k.explorer + ') | ' + (k.runtimeHash ? '`' + k.runtimeHash + '`' : 'not on chain') + ' | ' + (k.sourcePublished === true ? '[published](' + srcUrl(c, k.address) + ')' : k.sourcePublished === false ? 'not published' : k.sourcePublished || 'not read') + ' |'),
     '', '## Transactions', '', '| # | What | Transaction | Block | Time, UTC | Gas used | Paid, ' + c.coin + ' | Confirmed |', '|---|---|---|---|---|---|---|---|',
     ...d.transactions.map((x) => '| ' + [x.n, cell(cap(x.what)), '[`' + x.hash + '`](' + x.explorer + ')', x.block, x.timeUTC || 'not read', x.gasUsed, x.paidWei ? formatUnits(BigInt(x.paidWei), 18) : 'not read', x.confirmed ? 'yes' : 'not read'].join(' | ') + ' |'),

@@ -2,7 +2,7 @@
  "$what": "Requests for <label>.mindx.eth (src/mindx-requests.ts). A signed-in wallet asks; the request waits until the holder of mindx.eth, signed in and recognised by the mindx-owner rule, confirms or declines it; the holder then issues the name on Ethereum, and the server marks it issued only when the registry shows the owner. reserved is a copy of deploy/mindx-names.config.json (a test keeps them equal).",
  "parent": "mindx.eth",
  "chainId": 1,
- "registry": "0xD5821d21e2cF4d1B1819aCED75114d195eFb8335",
+ "registry": "0x1E35040FB2A4Eeb63d627Fb8F4365e6e00f33066",
  "holderRule": "mindx-owner",
  "openPerWallet": 3,
  "openTotal": 500,
