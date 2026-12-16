@@ -18,7 +18,7 @@ runs = 1000
 [profile.default.invariant]
 runs = 24
 depth = 60
-fail_on_revert = false
+fail_on_revert = true
 
 # NameRegistry is built for every EVM chain: the "paris" EVM has none of the newer opcodes some chains lack.
 #   FOUNDRY_PROFILE=allchain forge build

@@ -102,6 +102,9 @@ raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' naughty "$BUYER"; refused
 echo; echo "## 6. the lock"
 i=$((n - 1)); to=$(j ".steps[$i].to"); data=$(j ".steps[$i].data")
 expect "locked() says no" "$(c "$AN" 'locked()(bool)')" false
+raw "$HOLDER" "$ETHREG" 'setSubregistry(uint256,address)' "$MX" "$ZERO"; sent "before the lock mindx.eth can still be detached"
+raw "$BUYER" --value "$P" "$AN" 'mint(string,address)' nowhere7 "$BUYER"; refused "then nothing is sold, because it would resolve nowhere"
+raw "$HOLDER" "$ETHREG" 'setSubregistry(uint256,address)' "$MX" "$REG"; sent "and attached again"
 raw "$OUTSIDER" "$to" "$data"; refused "an outsider cannot lock mindx.eth"; raw "$BANKON" "$to" "$data"; refused "nor can bankon.eth"
 raw "$HOLDER" "$to" "$data"; sent "$n. (mindx.eth holder) $(j ".steps[$i].what")"
 expect "locked() says yes" "$(c "$AN" 'locked()(bool)')" true

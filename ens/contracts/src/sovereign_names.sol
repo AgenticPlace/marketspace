@@ -197,7 +197,7 @@ contract SovereignNames {
         isValid = valid(label);
         isFree = isValid && available(label);
         isReserved = reserved[keccak256(bytes(label))];
-        isOpen = open && payee != address(0);
+        isOpen = _selling();
         price = isValid ? priceOf(label) : 0;
         canMint = isValid && isFree && !isReserved && isOpen && price != 0;
     }
@@ -216,7 +216,7 @@ contract SovereignNames {
     /// @dev Cannot revert to false while the parent stays registered
     function locked() public view returns (bool) {
         uint256 id = uint256(keccak256(bytes(parentLabel)));
-        return PARENT.getSubregistry(parentLabel) == address(REGISTRY)
+        return _linked()
             && _nobody(PARENT, id, SUBREGISTRY | REMOVE | REMOVE_ADMIN) && PARENT.isEmancipated()
             && _nobody(REGISTRY, 0, UPGRADE) && REGISTRY.isEmancipated();
     }
@@ -359,8 +359,17 @@ contract SovereignNames {
         return counts == 0;
     }
 
+    /// @dev False when the parent has lapsed or uses another registry so its names resolve nowhere
+    function _linked() private view returns (bool) {
+        return PARENT.getSubregistry(parentLabel) == address(REGISTRY);
+    }
+
+    function _selling() private view returns (bool) {
+        return open && payee != address(0) && _linked();
+    }
+
     function _sale(string calldata label) private view returns (uint256 price) {
-        if (!open || payee == address(0)) revert Closed();
+        if (!_selling()) revert Closed();
         if (!valid(label)) revert BadLabel();
         if (reserved[keccak256(bytes(label))]) revert IsReserved();
         if (!available(label)) revert Taken();

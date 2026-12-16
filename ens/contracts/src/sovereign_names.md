@@ -105,7 +105,7 @@ Events: `Minted`, `Sovereign`, `Removed`, `Reserved`, `Redeemed`, `Rescued`, `Ex
 
 | Refusal | When |
 |---|---|
-| `Closed` | minting is closed, or no payee is set |
+| `Closed` | minting is closed, no payee is set, or mindx.eth has lapsed or uses another registry, so a new name would resolve nowhere |
 | `BadLabel`, `IsReserved`, `Taken` | the label is not 1 to 63 of `a-z 0-9 -` (no hyphen first or last); it cannot be bought; somebody has it |
 | `NoPrice` | the price or the fee is zero, so it is not for sale |
 | `WrongPayment` | the payment is not exact |
@@ -127,10 +127,11 @@ Removing a sovereign name is refused by ENS's registry itself.
 - The holder of mindx.eth can also register a name in the registry directly, without this contract. Such a name is sovereign from the start. The names page never does this; it uses `issue`.
 - Nobody can upgrade the registry, so later ENS fixes to it cannot be applied.
 - The holder of mindx.eth can still stop new sales, by taking this contract's right to register. Making a name sovereign stops with it. Names already sold are not affected.
-- If mindx.eth is ever left to expire, every name under it stops resolving, sovereign or not. Anyone may pay ENS to renew it.
+- If mindx.eth is ever left to expire, every name under it stops resolving, sovereign or not, and the minter stops selling by itself. Anyone may pay ENS to renew it.
 - What the controller approves through `execute`, such as a token allowance, stays approved after the controller changes.
 - `setController` has no second step. A wrong address loses the settings for good.
+- A name lasts 100 years and its owner cannot extend that, sovereign or not. The holder of mindx.eth can. At the end the label is free to buy again.
 - The payee must be able to receive ETH, or `redeem` fails until it is changed. Sales go on. Payments must be exact.
 - Whoever has the controller's key can change the payee and take what is held. Redeem often, to a wallet whose key is kept elsewhere. The same key commands every contract the minter owns.
 
-Tested: `ens/test/rehearse-mindx-mainnet.sh` (168 checks on a copy of Ethereum), `ens/contracts/test/sovereign_execute.t.sol` (Foundry, 15 tests that attack `execute` and the minter), `ens/test/mindx-opener-fork.mjs` (28, the payee and Redeem), `ens/test/mindx-page-fork.mjs` (86), `ens/test/mindx-login-fork.mjs` (25) and `ens/test/subminter-fork.mjs` (44). New: it has not been live on a testnet. Its older sibling without sovereign names, [AgentNames](agent_names.md), is live on Sepolia. **No outside audit.**
+Tested: `ens/test/rehearse-mindx-mainnet.sh` (171 checks on a copy of Ethereum), `ens/contracts/test/sovereign_execute.t.sol` (Foundry, 15 tests that attack `execute`), `ens/contracts/test/sovereign_names.t.sol` (Foundry, 23 tests of the rest, with random buyers), `ens/test/mindx-opener-fork.mjs` (28, the payee and Redeem), `ens/test/mindx-page-fork.mjs` (86), `ens/test/mindx-login-fork.mjs` (25) and `ens/test/subminter-fork.mjs` (44). New: it has not been live on a testnet. Its older sibling without sovereign names, [AgentNames](agent_names.md), is live on Sepolia. **No outside audit.**
