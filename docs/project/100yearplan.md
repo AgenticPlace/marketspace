@@ -1,15 +1,17 @@
 # The 100 year plan for names under mindx.eth
 
-A roadmap, written 2026-12-16 UTC. **Nothing here is built, except where it says so.** It sets out how a name sold today can
+A roadmap, written 2026-12-16 UTC, audited 2026-12-17. **Nothing here is built, except where it says so.** It sets out how a name sold today can
 still work in 100 years, what that costs, how the fees collected can pay for it, and what nobody can promise.
 
 ## In short
 
-- `yourname.mindx.eth` is sold for **100 years**. It works only while **mindx.eth** itself is registered, and that is paid to **2032-12-14**. The gap is 94 years.
-- At ENS's prices today, closing it costs **about $423, once**. Anyone may pay it, to ENS directly, and paid time cannot be shortened.
+- `yourname.mindx.eth` is sold for **100 years**. It works only while **mindx.eth** itself is registered, and that is paid to **2032-12-14**. For a name sold today the gap is 94 years; the rule below aims at 96, to cover sales until late 2028.
+- At ENS's prices today, closing the 94 years costs **about $423, once**, and the 96 years $432. Anyone may pay it, to ENS directly, and paid time cannot be shortened.
 - **The six years already paid are enough to open sales.** The sales then pay for the rest.
 - **68.3% of all revenue is used to extend mindx.eth until the 100 year renewal date is met.** The operator does this by hand at the beginning.
 - After that, each further year of sales needs one more year of mindx.eth: **$4.50 to $8 a year**.
+- **Whatever sales are, mindx.eth is renewed by 6 years every 5th year: 20 renewals from 2031 to 2126.** Once the 68.3% rule has met the date, this keeps it met, because it gains a year every 5 years.
+- **[The agenda](100yearplan/README.md)** sets out one action each quarter, in three steps, from Q1 2027 to Q4 2127, with an annual goal for each year.
 - Later, a small contract can take a share of the fees and do this without anyone being trusted.
 - The record of who owned what can be stored on Arweave, whose fee is set to pay for **200 years** at today's costs.
 
@@ -50,9 +52,9 @@ later price rise.
 
 | To cover every name sold up to | mindx.eth must last to | Extend by | Cost |
 |---|---|---|---|
-| 2026-12-31 | 2126-12-07 | 94.1 years | $423 |
-| 2027-12-31 | 2127-12-07 | 95.1 years | $428 |
-| 2036-12-31 | 2136-12-07 | 104.1 years | $469 |
+| 2026-12-31 | 2126-12-07 | 94.0 years | $423 |
+| 2027-12-31 | 2127-12-07 | 95.0 years | $428 |
+| 2036-12-31 | 2136-12-07 | 104.0 years | $468 |
 
 At $1,373 for one ETH (Chainlink, the same day), $423 is 0.31 ETH. That is 191 sovereign fees, or four names of 1 to 3
 characters.
@@ -100,6 +102,36 @@ mindx.eth. The table of renewals below is where it is shown.
 |---|---|---|---|---|---|
 | before launch | | | | 2032-12-14 | |
 
+## The schedule: 20 renewals, and a quarterly agenda
+
+Added 2026-12-17. **The 68.3% rule catches up; the schedule keeps up.**
+
+- **20 scheduled renewals.** mindx.eth is renewed by 6 years (189,216,000 seconds, since ENS counts a year as 365 days) in the fourth quarter of every 5th plan year: 2031, 2036 and so on to 2126. That is 120 years in all, $540 at today's price. It is paid from the reserve. If the reserve is short, the operator pays, and anyone may.
+- **Why every 5 years for 6.** Every new year of sales needs one more year of mindx.eth. The schedule adds 1.2. Once the 68.3% rule has reached the 100 year renewal date, the schedule alone keeps every name covered, with a margin that grows.
+- **What the schedule alone does not do.** From 2032-12-14, the schedule reaches 2128-11-21 only at renewal 16, in 2106. The catch-up has to come from the 68.3% rule in the first years.
+- **One action each quarter, in three steps.** Q1 records last year on Arweave, Q2 accounts for the revenue and applies the 68.3% rule, Q3 takes one subject in a ten-year rotation, and Q4 holds the scheduled renewal or the check of the rule. The three steps of each quarter are the steps of its one action.
+- **The span.** The plan years are 2027 to 2126: 400 quarters, 1,200 steps, 100 annual goals. 2127 is added as the closing year, when the first names, sold in 2027, reach their 100 years: 404 quarters, 1,212 steps and 101 goals in all.
+
+**[The agenda: the 101 annual goals, the 20 renewals and the four quarters](100yearplan/README.md).** One file per decade, from [2027 to 2036](100yearplan/2027-2036.md) to [2117 to 2127](100yearplan/2117-2127.md). All of it is written by [`build.py`](100yearplan/build.py) from the numbers read on the chain; change that file and run it again, never the pages it writes.
+
+## The audit, 2026-12-17
+
+Every number in this plan was checked again against Ethereum and ENS's source.
+
+| What | Found | Done |
+|---|---|---|
+| mindx.eth paid until | `getExpiry(keccak("mindx"))` on the .eth registry: 1986613403, 2032-12-14 | holds |
+| price of 6 years | `getRenewPrice("mindx", 189216000, USDC)`: 27.000071 USDC | holds; the agenda allows 1% over |
+| the grace after expiry | `GRACE_PERIOD`: 2,419,200 seconds, 28 days | holds |
+| USDC accepted | `isPaymentToken(USDC)` on the price contract: true | holds |
+| mindx.eth's holder | `findOwner("mindx")`: `0x92d7…4871` | holds |
+| a renewal is one call | ENS takes the payment with `transferFrom`, so the USDC must be approved first | corrected to two transactions |
+| the years in the cost table | 94.1, 95.1 and 104.1 were rounded up from 94.04, 95.04 and 104.05 | corrected |
+| 94 years and $423, against 96 years and $432 | both right, for different dates: a name sold today, and sales until late 2028 | both now stated |
+| nothing renews if sales are slow | the 68.3% rule depends on sales | the 20 scheduled renewals |
+| "each December" | one date a year, with no check in between | the quarterly agenda |
+| owners read with `ownerOf` | ENS token ids carry a version, so `ownerOf` on the label's id gives nobody | `findOwner(label)` |
+
 ## Roadmap
 
 ### Phase 0. Decide (the operator)
@@ -115,16 +147,16 @@ mindx.eth is paid for six years already, so this does not hold up the launch. Fr
 
 1. Redeems the minter's ETH and notes the amount.
 2. Sets 68.3% of it aside, and changes it into USDC.
-3. Each time that reaches $27, renews mindx.eth by 6 years or more, in ENS's own app or by one call to ENS's registrar.
+3. Each time that reaches $27, renews mindx.eth by 6 years or more, in ENS's own app or on ENS's registrar: an `approve` of the USDC, then `renew("mindx", 189216000, USDC, 0x0)`. Two transactions, because ENS takes the payment itself.
 4. Checks the new expiry on the chain and adds a line to the table above.
 
 It is done when mindx.eth is paid until 2128-11-21. Until then the names page should show the date it is paid until, read from the chain.
 
-Gas is the one thing to watch: a renewal is about 116,000 gas. That is one cent at 0.07 gwei, the price on 2026-12-16, and about $2.70 at 17 gwei, the highest of the week before. If gas is high, wait and do two steps in one.
+Gas is the one thing to watch: a renewal is about 116,000 gas, and the `approve` before it a little more. That is one cent at 0.07 gwei, the price on 2026-12-16, and about $2.70 at 17 gwei, the highest of the week before. If gas is high, wait and do two steps in one.
 
 ### Phase 2. A yearly habit, paid from sales
 
-Once phase 1 is done, each December until phase 3 replaces it:
+Once phase 1 is done, until phase 3 replaces it. [The agenda](100yearplan/README.md) puts these steps in the second and fourth quarters of each year:
 
 1. Redeem the minter's ETH.
 2. Change what is needed into USDC.
@@ -162,7 +194,7 @@ address, and the payee itself may call `redeem`.
 **Keep little in it.** Money already paid to ENS is safe from a bug and from a price rise. Money waiting in the fund is not. So it
 should renew early and hold only the next step.
 
-How it fits the minter: [How a contract can own another contract](https://github.com/AgenticPlace/marketspace/blob/516f25f/docs/reference/CONTRACT_OWNERSHIP.md). Setting the fund as payee
+How it fits the minter: [How a contract can own another contract](https://github.com/AgenticPlace/marketspace/blob/c9d7c2e/docs/reference/CONTRACT_OWNERSHIP.md). Setting the fund as payee
 is one transaction, and can be undone by mindx.eth. That means the fund is a promise until it is also made permanent. The
 paid years are permanent at once.
 
@@ -282,7 +314,8 @@ The date is 2032-12-14 today. It should be read from the chain, never typed in.
 | 0 Decide | the operator | no | nothing |
 | 1 Reach 100 years | 68.3% of revenue, by hand, until about $432 is spent | no code needed | sales |
 | Next: the minter on Arweave | the page made to stand alone, one upload | not built | the contract on Ethereum |
-| 2 Yearly habit | 15 minutes a year | no code needed | sales |
+| 2 Yearly habit | the agenda's Q2 and Q4, by hand | no code needed | sales |
+| The 20 scheduled renewals | about $27 every 5 years at today's price | no code needed | nothing |
 | 3 Century fund | a contract, tests, an outside review | not built | steady sales; 2 is enough until then |
 | 4 Renewal desk | a contract, tests, an outside review | not built | 3, or 1 alone |
 | 5 Arweave record | an export script and one upload a year | not built | launch |
@@ -308,6 +341,7 @@ Phase 5 does not have to wait for 3 and 4. It is the cheapest after phase 1 and 
 
 **Ours**
 
-- [SovereignNames, the minter](https://github.com/AgenticPlace/marketspace/blob/516f25f/ens/contracts/src/sovereign_names.md)
-- [The names registry](https://github.com/AgenticPlace/marketspace/blob/516f25f/ens/vendor/registry/UserRegistry.md)
-- [How a contract can own another contract](https://github.com/AgenticPlace/marketspace/blob/516f25f/docs/reference/CONTRACT_OWNERSHIP.md)
+- [The agenda](100yearplan/README.md), from Q1 2027 to Q4 2127, and [`build.py`](100yearplan/build.py), which writes it
+- [SovereignNames, the minter](https://github.com/AgenticPlace/marketspace/blob/c9d7c2e/ens/contracts/src/sovereign_names.md)
+- [The names registry](https://github.com/AgenticPlace/marketspace/blob/c9d7c2e/ens/vendor/registry/UserRegistry.md)
+- [How a contract can own another contract](https://github.com/AgenticPlace/marketspace/blob/c9d7c2e/docs/reference/CONTRACT_OWNERSHIP.md)
