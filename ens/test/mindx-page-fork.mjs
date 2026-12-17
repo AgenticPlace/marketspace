@@ -59,6 +59,7 @@ try {
   ok(p.$('mx-state').textContent === 'not open yet', 'the page says it is not open'); await p.type('mx-label', 'trader7');
   ok(/not open yet/.test(p.$('mx-line').textContent) && p.$('mx-go').disabled, 'nothing can be minted or paid'); ok(W.sent === 0, 'no transaction was asked for');
   ok(/2032/.test(p.$('mx-until').textContent), "mindx.eth's end date is read: " + p.$('mx-until').textContent);
+  ok(p.$('mx-until2').textContent === p.$('mx-until').textContent && /68\.3%/.test(p.$('mx-century').textContent) && p.$('mx-century').querySelectorAll('a[href*="100yearplan"]').length === 2, 'the 100 year plan shows the same date, read from the chain, and links the plan and agenda');
   console.log('\n## asking mindX, before mindx.eth has its registry');
   p = await page('', null); await p.type('mx-label', 'client-req'); p.$('mx-ask').click(); ok(await p.until(() => /Sign in with your wallet first/.test(p.$('mx-msg').textContent)), 'asking needs a signature first');
   W.account = BANKON; p = await page('', signed(BANKON, [{ id: 'bankon-primary', rung: 'overlord' }])); await p.type('mx-label', 'client-req'); ok(!p.$('mx-ask').disabled && p.$('mx-go').hidden, 'bankon.eth can ask; there is no paid mint yet');
