@@ -114,6 +114,14 @@ def x402_kit() -> str:
     return base64.b64encode(buf.getvalue()).decode() + "\n"
 
 
+def tv_video() -> bytes:
+    """The television's video: media/overlord-480.mp4, a 480p copy of the operator's overlord.mp4. Neither is in git: the
+    repository is public and the video is for the OVERLORD only. Make it with
+      ffmpeg -i overlord.mp4 -vf scale=854:480:flags=lanczos -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart media/overlord-480.mp4"""
+    f = HERE / "media/overlord-480.mp4"
+    if not f.is_file():
+        raise SystemExit(f"{f}: missing; see tv_video() in build.py")
+    return f.read_bytes()
 def main() -> int:
     out = HERE / "private"
     out.mkdir(exist_ok=True)
@@ -147,7 +155,10 @@ def main() -> int:
             "mint.js": mint_js(),
             **mint_files(),
             "handoff.md": (ROOT / "deploy/OVERLORD_HANDOFF.md").read_text(encoding="utf-8"),
-            "handoff.json": (ROOT / "deploy/handoff.json").read_text(encoding="utf-8")}
+            "handoff.json": (ROOT / "deploy/handoff.json").read_text(encoding="utf-8"),
+            "tv.html": page("tv.html"),          # the OVERLORD television: channel 1 the video, channel 2 off the air
+            "tv.js": (HERE / "src/tv.js").read_text(encoding="utf-8"),
+            "tv.mp4": tv_video()}
     pairs = [(HERE / "index.html", "overlord/index.html"), (HERE / "gate.php", "api/overlord-gate.php"),
              (HERE / "src/viem.js", f"overlord/{VIEM}"),
              # a gated folder opened by its address goes to the sign-in; so does the names deployer's old public address
@@ -158,7 +169,8 @@ def main() -> int:
     if missing:
         raise SystemExit("gate.php does not serve: " + ", ".join(missing))
     for name, text in made.items():
-        (out / (name + ".php")).write_text(STOP + text, encoding="utf-8")
+        data = text if isinstance(text, bytes) else text.encode("utf-8")
+        (out / (name + ".php")).write_bytes(STOP.encode("utf-8") + data)
         if name.startswith("mint") and "--with-minter" not in sys.argv:
             continue  # built, not listed: the minter stays off the live site until payments are handled
         pairs.append((out / (name + ".php"), f"overlord/private/{name}.php"))

@@ -17,3 +17,7 @@ www/
 
 # THOT work imported from private repositories; local only (operator, 2026-12-07).
 thot/
+
+# The OVERLORD television's video: for the signed-in OVERLORD only, never in this public repository (operator, 2026-12-17).
+deploy/docroot/overlord/media/
+deploy/docroot/overlord/private/tv.mp4.php

@@ -56,6 +56,10 @@ def main():
         check("the minter is not there, even for the OVERLORD", ask(G + "mint.html", good)[0] == 404)
         files = sorted((root / "overlord/private").iterdir()); check("every private file answers a direct request with an empty 404 (%d)" % len(files), all(ask("overlord/private/" + f.name, method="GET")[:2] == (404, b"") for f in files))
         check("every private file reaches the OVERLORD whole", all(ask(G + f.name[:-4], good)[1] == f.read_bytes().split(b"?>\n", 1)[1] for f in files))
+        if (root / "overlord/private/tv.mp4.php").exists():
+            code, body, h = ask(G + "tv.mp4", good); want = (root / "overlord/private/tv.mp4.php").read_bytes().split(b"?>\n", 1)[1]
+            check("the television's video: whole, video/mp4, its length announced (%d bytes)" % len(want), code == 200 and body == want and h["Content-Type"] == "video/mp4" and h["Content-Length"] == str(len(want)))
+            check("the video is refused to anyone else", ask(G + "tv.mp4", {"token": "token-for-case-02"})[0] == 403 and ask("overlord/private/tv.mp4.php", method="GET")[:2] == (404, b""))
     finally: srv.terminate(); srv.wait(); shutil.rmtree(root)
     print("%d failed" % bad); return bad
 if __name__ == "__main__": sys.exit(1 if main() else 0)

@@ -63,6 +63,9 @@ const FILES = [
     'x402-kit.txt'       => 'text/plain; charset=utf-8',
     'handoff.md'         => 'text/plain; charset=utf-8',
     'handoff.json'       => 'application/json; charset=utf-8',
+    'tv.html'            => 'text/html; charset=utf-8',
+    'tv.js'              => 'text/javascript; charset=utf-8',
+    'tv.mp4'             => 'video/mp4',
 ];
 
 header('Cache-Control: no-store');
@@ -113,8 +116,16 @@ if ($code === 401) refuse(401, 'sign in');
 if ($code !== 200) refuse(403, 'denied');
 if (!is_overlord(json_decode($body, true))) refuse(403, 'denied');
 
-$raw = @file_get_contents(FROM . $f . '.php');
-$cut = $raw === false ? false : strpos($raw, "?>\n");
-if ($cut === false) refuse(404, 'no such file');
+// Sent from the disk as it is read, past the first line, so a large file (the television's video) never sits in memory.
+$path = FROM . $f . '.php';
+$h = @fopen($path, 'rb');
+$first = $h === false ? false : fgets($h, 256);
+if ($first === false || substr($first, -3) !== "?>\n") refuse(404, 'no such file');
+$size = filesize($path);
+if ($size === false) refuse(404, 'no such file');
+while (ob_get_level() > 0) ob_end_clean();
+@set_time_limit(600);
 header('Content-Type: ' . FILES[$f]);
-echo substr($raw, $cut + 3);
+header('Content-Length: ' . ($size - strlen($first)));
+fpassthru($h);
+fclose($h);

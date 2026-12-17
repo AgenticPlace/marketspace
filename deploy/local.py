@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "deploy/docroot/overlord/src"
 OVERLAY = {"/overlord/" + p.name: p for p in SRC.iterdir() if p.is_file()}
 OVERLAY["/overlord/handoff.json"] = ROOT / "deploy/handoff.json"
+OVERLAY["/overlord/tv.mp4"] = ROOT / "deploy/docroot/overlord/media/overlord-480.mp4"  # git-ignored; made from the operator's video
 
 
 class Handler(SimpleHTTPRequestHandler):
