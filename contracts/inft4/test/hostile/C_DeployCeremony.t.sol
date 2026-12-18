@@ -7,6 +7,7 @@ import {iNFT_7857} from "../../src/iNFT_7857.sol";
 import {Agency} from "../../src/Agency.sol";
 import {THOT_v1} from "../../src/THOT_v1.sol";
 import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
+import {AgencyLaunch} from "../AgencyLaunch.sol";
 
 /// Exposes the real DeployOps stages (no env reads), so the ceremony can be exercised without vm.setEnv,
 /// which is process-wide and would race the existing DeployGuards test.
@@ -131,7 +132,7 @@ contract C_DeployCeremonyTest is Test {
         address n = h.deploy3(keccak256("u.nft"), abi.encodePacked(type(iNFT_7857).creationCode,
             abi.encode("n", "N", address(h), address(h), uint96(500), address(0xCAFE), address(h), uint256(0))));
         address t = h.deploy3(keccak256("u.thot"), abi.encodePacked(type(THOT_v1).creationCode, abi.encode("T", "T", address(h))));
-        address a = h.deploy3(keccak256("u.agency"), abi.encodePacked(type(Agency).creationCode, abi.encode(n, address(h), address(h))));
+        address a = h.deploy3(keccak256("u.agency"), abi.encodePacked(type(Agency).creationCode, abi.encode(n, address(h), address(h), AgencyLaunch.open())));
         iNFT_7857 nft = iNFT_7857(payable(n));
         bytes32 minterRole = nft.MINTER_ROLE();
         vm.startPrank(thief);
@@ -175,7 +176,7 @@ contract C_DeployCeremonyTest is Test {
         address deployer = address(h);
         // ORACLE, TREASURY, ROYALTY_RECEIVER and FEE_RECIPIENT all equal to the deployer: none is refused by run().
         iNFT_7857 nft = new iNFT_7857("n", "N", deployer, deployer, 500, deployer, deployer, 0);
-        Agency agency = new Agency(address(nft), deployer, deployer);
+        Agency agency = new Agency(address(nft), deployer, deployer, AgencyLaunch.open());
         address overlord = makeAddr("overlord");
         h.handoff(address(nft), overlord, _nftRoles(nft));
         h.assertHanded(address(nft), overlord, _nftRoles(nft)); // passes: the receipt would say deployer_holds_none

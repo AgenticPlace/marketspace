@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVERLORD: launch on mainnet, 1 · 2 · 3</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../ap.css?v=14a4423a6f">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+</head>
+<body>
+<script src="../ap-shell.js?v=b8e79982fd" data-root="../" data-page="overlord"></script>
+<header class="top"><div class="wrap">
+  <h1>Launch on mainnet</h1>
+  <p class="sub">For the OVERLORD. Check, deploy, open. Your wallet confirms every transaction; this page never asks for a key.</p>
+  <p><a class="cta alt" href="#handoff" data-gated="handoff.md">Handoff</a> <a class="cta alt" href="inft.html" data-tool="inft">Suite and tokens in detail</a> <a class="cta alt" href="mindx.html" data-tool="mindx">Names in detail</a> <a class="cta alt" href="source.html">Contract sources</a> <a class="cta alt" href="salt.html">Salt grinder</a></p>
+</div></header>
+<main class="wrap">
+<style>
+main>section.card{margin-top:1rem}
+.ln-test{border-color:var(--warn)}
+.ln-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem;margin:1rem 0}
+.ln-acts>div{border:1px solid var(--line);border-radius:var(--r-m);padding:.9rem 1rem;min-width:0}
+.ln-acts>div.on{border-color:var(--acc)}
+.ln-acts button{width:100%;margin:.2rem 0 .5rem;font-size:1.05rem}
+.ln-acts button:disabled{opacity:.5;cursor:default}
+.ln-acts p{margin:0}
+#ln-accept label{display:block;margin:.5rem 0;padding-left:1.7rem;text-indent:-1.7rem}
+#ln-accept input{width:1.05rem;height:1.05rem;margin:0 .65rem 0 0;vertical-align:-.15rem}
+#ln-order tr.on td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+#ln-order button{margin:0;padding:.2rem .7rem}
+#ln-log{margin:.2rem 0 .8rem;padding-left:2rem}
+#ln-log li{margin:.35rem 0;overflow-wrap:anywhere}
+.ln-rec td{vertical-align:top}
+.ln-full a,.ln-hash{overflow-wrap:anywhere;word-break:break-all}
+.ln-hash{font-size:.8rem;margin-top:.2rem}
+.ln-copy{margin:0;padding:.05rem .5rem;font-size:.78rem}
+.ln-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.ln-row input[type=text]{flex:1 1 20rem;min-width:0}
+@media (max-width:800px){
+  .ln-rec thead{display:none}
+  .ln-rec tr,.ln-rec td{display:block;width:auto}
+  .ln-rec tr{border-top:1px solid var(--line);padding:.5rem 0}
+  .ln-rec td{border:0;padding:.2rem 0}
+  .ln-rec td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}
+}
+</style>
+<section id="ln-test" class="card wide ln-test" hidden><b>Test.</b> This page is reading a local copy of the chain, not the live network.</section>
+
+<section class="card wide"><h2>What to launch</h2>
+  <div class="table"><table class="data"><thead><tr><th>Order</th><th>Launch</th><th>Chain</th><th>Signed by</th><th>On chain now</th><th></th></tr></thead><tbody id="ln-order"></tbody></table></div>
+</section>
+
+<section class="card wide"><h2><span id="ln-title">…</span> <span id="ln-state" class="tag">reading</span></h2>
+  <div class="ln-acts">
+    <div id="ln-a1"><button id="ln-1" class="cta" type="button" disabled>1 · Check</button><p class="muted">Nothing is signed. Proves every byte, salt and address, and reads the signer, the balance and the gas price.</p></div>
+    <div id="ln-a2"><button id="ln-2" class="cta" type="button" disabled>2 · Deploy</button><p class="muted" id="ln-2-what">Walks through the transactions, one wallet confirmation each. Stops before public minting.</p></div>
+    <div id="ln-a3"><button id="ln-3" class="cta" type="button" disabled>3 · Open</button><p class="muted" id="ln-3-what">One transaction. Anyone can mint after it.</p></div>
+  </div>
+  <p id="ln-msg" class="muted" role="status" aria-live="polite"></p>
+  <ol id="ln-log" hidden></ol>
+  <div id="ln-accept-box"><h3>Accept before deploying</h3><div id="ln-accept"></div></div>
+  <div id="ln-ready-box" hidden><h3>Before it can open</h3><div class="table"><table class="data"><tbody id="ln-ready"></tbody></table></div><p><button id="ln-again" class="cta alt" type="button">Read again</button></p></div>
+</section>
+
+<section class="card wide"><h2>Facts</h2>
+  <div class="table"><table class="jd-kv"><tbody id="ln-facts"></tbody></table></div>
+</section>
+
+<section class="card wide"><h2>Transactions</h2>
+  <div class="table"><table class="data"><thead><tr><th>#</th><th>Transaction</th><th>Gas, rehearsed</th><th>Can it be undone?</th><th>State</th></tr></thead><tbody id="ln-steps"></tbody></table></div>
+</section>
+
+<section class="card wide" id="ln-record"><h2>Deployment record</h2>
+  <p class="muted">Read back from the chain. Save it when the launch is done: this browser keeps only the hashes.</p>
+  <p id="ln-sum" role="status"></p>
+  <h3>Contracts</h3>
+  <div class="table"><table class="data ln-rec"><thead><tr><th>Contract</th><th>Address</th><th>On chain</th><th>Source</th></tr></thead><tbody id="ln-contracts"></tbody></table></div>
+  <h3>Transaction history</h3>
+  <div class="table"><table class="data ln-rec"><thead><tr><th>#</th><th>Transaction</th><th>Block</th><th>Time, UTC</th><th>Gas used</th><th>Paid</th><th>Confirmed</th></tr></thead><tbody id="ln-history"></tbody></table></div>
+  <p class="ln-row"><button id="ln-save" class="cta alt" type="button" disabled>Save the record</button> <button id="ln-text" class="cta alt" type="button" disabled>Save as text</button></p>
+  <div id="ln-lost" hidden><h3>Missing from this record</h3><p id="ln-lost-what"></p>
+    <p class="ln-row"><label for="ln-hash">Transaction hash</label> <input id="ln-hash" type="text" spellcheck="false" autocomplete="off" placeholder="0x"> <button id="ln-add" class="cta alt" type="button">Add it</button></p>
+    <p class="ln-row"><label for="ln-file">Or load a saved record</label> <input id="ln-file" type="file" accept=".json,application/json"></p>
+    <p class="muted">Each one is checked on the chain before it is added.</p></div>
+</section>
+</main>
+<script type="module" src="launch.js"></script>
+</body>
+</html>

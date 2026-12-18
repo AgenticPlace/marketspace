@@ -3,6 +3,8 @@
 One library, one document. Every fee formula in the agent economy lives in `Fee.sol`; the recipients
 and the routing live in the contracts that call it.
 
+Callers: `Agency` (creating an agency) and, since 2026-12-15, `THOT_v3` and `THlNK` (each paid move).
+
 ```
 place = 10^⌊log10(cost)⌋      the cost's leading digit place  (0 for a zero cost)
 fee   = place × φ/10          φ/10 = 0.161803398874989484…   (18 dp)

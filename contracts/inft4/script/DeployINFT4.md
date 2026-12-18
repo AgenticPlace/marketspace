@@ -1,7 +1,7 @@
 # `DeployINFT4.s.sol` — the whole suite, ending in the OVERLORD's hands
 
-Deploys `iNFT_7857`, `THOT_v1` and `Agency`, wires them together, then moves every privileged role
-to the OVERLORD and **proves** the deployer kept nothing.
+Deploys `iNFT_7857`, `THOT_v3`, `Agency`, the agent companions, `THlNK` and the commitment
+registry, wires them together, then moves every privileged role to the OVERLORD and **proves** the deployer kept nothing.
 
 ## Run it
 
@@ -24,6 +24,8 @@ OVERLORD=0x70997970C51812dc3A010C7d01b50e0d17dc79C8 \
 | `ROYALTY_RECEIVER` / `ROYALTY_FEE_BPS` | no | OVERLORD / `500` (contract caps at 2500) |
 | `ORACLE` | **yes, off local chains** | unset is refused on any chain but 31337/1337 — see below. Equal to the deployer or the OVERLORD is refused off local chains too (v4.3, audit C13) |
 | `ALLOW_PUBLIC_TEST_KEYS` | no | `0`. Off 31337/1337 the script refuses any of 33 published test accounts (hardhat 0-19, ganache 0-9, private keys 1-3; v4.3, audit C14, extending N-4) as deployer, OVERLORD, fee recipient, royalty receiver, treasury or oracle. `=1` accepts it deliberately and the receipt records it. Never on a live run |
+| `GAS_PRICE_FLOOR_WEI` | **yes, off local chains** | the least gas price the Agency and THOT_v3 work their φ fee out on. Permanent |
+| `THOT_PLATFORM` | no | who is owed the φ fee on a THOT sale: `FEE_RECIPIENT`. The admin can change it later |
 | `TREASURY` / `CLONE_FEE_WEI` | no | OVERLORD / `0` |
 | `COMMITMENT_REGISTRY` | no | unset ⇒ **not wired** (none is deployed anywhere yet) |
 | `INFT_SALT` | no | `deltaverse.inft7857.pisfuu8j` — recorded in `deploy/inft7857-salt.json`; its vanity address `0x7857…5d88` holds only for deployer bankon.eth |

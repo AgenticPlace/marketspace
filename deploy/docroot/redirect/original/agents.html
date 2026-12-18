@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgenticPlace — Algorand Agent Explorer | On-Chain Agents Enhanced by Algorand</title>
+    <meta name="description" content="AgenticPlace Algorand agent explorer. Browse agents minted natively on Algorand, ordered by time.oracle blockstamp. Send directives, verify identity, explore the on-chain agent economy. Enhanced by Algorand.">
+    <meta name="keywords" content="AgenticPlace, Algorand agents, on-chain agents, agent explorer, agenticORacle, aORC, aNFT, dNFT, iNFT, THOT, ARC-69, directive protocol, Algorand enhanced, Parsec Wallet, agent economy, blockstamp">
+    <meta name="author" content="Professor Codephreak // mindX">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://agenticplace.pythai.net/agents">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://agenticplace.pythai.net/agents">
+    <meta property="og:title" content="AgenticPlace — Algorand Agent Explorer">
+    <meta property="og:description" content="On-chain agents enhanced by Algorand. Browse, verify, send directives. aNFT, dNFT, iNFT, THOT. This is AgenticPlace.">
+    <meta property="og:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+    <meta property="og:site_name" content="AgenticPlace">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://agenticplace.pythai.net/agents">
+    <meta name="twitter:title" content="AgenticPlace — Algorand Agent Explorer">
+    <meta name="twitter:description" content="On-chain agents enhanced by Algorand. Browse, verify, send directives. aNFT, dNFT, iNFT, THOT. This is AgenticPlace.">
+    <meta name="twitter:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+
+    <link rel="icon" type="image/png" href="/gfx/fav/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="/gfx/fav/favicon.svg">
+    <link rel="shortcut icon" href="/gfx/fav/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/gfx/fav/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@perawallet/connect@1.5.1/dist/index.umd.js"></script>
+    <style>
+        :root {
+            --primary-bg:#0E1117; --secondary-bg:#1b1f23; --accent-color:#00cc00;
+            --text-color:#fff; --text-secondary:#888; --border-color:#30363d;
+            --error:#ff4444; --warn:#ffaa00; --blue:#3b82f6;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:var(--primary-bg);color:var(--text-color);min-height:100vh;
+            background-image:url('https://agenticplace.pythai.net/agentaitrans.png');
+            background-size:cover;background-position:center;background-attachment:fixed}
+        .wrap{max-width:1200px;margin:0 auto;padding:20px;position:relative;z-index:1}
+
+        .nav-back{position:fixed;top:20px;left:20px;z-index:1000}
+        .nav-back a{display:inline-flex;align-items:center;padding:10px 20px;background:rgba(27,31,35,.9);
+            color:var(--text-color);text-decoration:none;border-radius:25px;border:1px solid var(--border-color);
+            backdrop-filter:blur(10px);transition:all .3s;font-size:.9rem}
+        .nav-back a:hover{background:var(--accent-color);color:#000;transform:translateY(-2px)}
+
+        .header{text-align:center;margin-bottom:30px;padding:40px 20px;background:rgba(27,31,35,.9);
+            border-radius:15px;backdrop-filter:blur(10px);border:1px solid var(--border-color)}
+        .header h1{font-size:2.6rem;font-weight:900;margin-bottom:8px;
+            background:linear-gradient(135deg,var(--accent-color),#00ff88);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .header p{font-size:1.1rem;color:var(--text-secondary);max-width:650px;margin:0 auto}
+        .header p strong{color:var(--accent-color);font-variant-numeric:tabular-nums}
+
+        /* Wallet */
+        .wallet-bar{display:flex;align-items:center;gap:12px;padding:12px 20px;
+            background:rgba(27,31,35,.9);border-radius:12px;border:1px solid var(--border-color);
+            backdrop-filter:blur(10px);margin-bottom:20px}
+        .wdot{width:10px;height:10px;border-radius:50%;background:var(--error);flex-shrink:0}
+        .wdot.on{background:var(--accent-color)}
+        .winfo{flex:1;font-size:.85rem}
+        .waddr{font-family:'Fira Code',monospace;font-size:.82rem;color:var(--accent-color)}
+        .btn{padding:9px 18px;border:none;border-radius:8px;font-family:'Inter',sans-serif;
+            font-weight:600;font-size:.82rem;cursor:pointer;transition:all .2s}
+        .btn-g{background:var(--accent-color);color:#000}
+        .btn-g:hover{background:#00ff88}
+        .btn-r{background:transparent;color:var(--error);border:1px solid var(--error)}
+        .btn:disabled{background:#333;color:#666;cursor:not-allowed}
+
+        /* Time oracle bar */
+        .time-bar{display:flex;gap:16px;padding:14px 20px;background:rgba(27,31,35,.9);
+            border-radius:12px;border:1px solid var(--border-color);backdrop-filter:blur(10px);
+            margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+        .tb-item{text-align:center;min-width:100px}
+        .tb-val{font-size:1.2rem;font-weight:700;color:var(--accent-color);font-variant-numeric:tabular-nums}
+        .tb-lbl{font-size:.68rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em}
+
+        /* Agent grid */
+        .agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+        @media(max-width:720px){.agent-grid{grid-template-columns:1fr}}
+
+        .agent-card{background:linear-gradient(145deg,var(--secondary-bg),#262730);border-radius:15px;
+            border:1px solid var(--border-color);padding:24px;position:relative;overflow:hidden;
+            transition:all .3s}
+        .agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+            background:linear-gradient(90deg,var(--accent-color),#00ff88)}
+        .agent-card:hover{transform:translateY(-4px);box-shadow:0 8px 16px rgba(0,0,0,.3)}
+
+        .agent-card .badge{position:absolute;top:12px;right:12px;padding:3px 8px;border-radius:10px;
+            font-size:.68rem;font-weight:700}
+        .badge.thot{background:rgba(139,92,246,.2);color:#a78bfa;border:1px solid rgba(139,92,246,.3)}
+        .badge.inft{background:rgba(59,130,246,.2);color:#60a5fa;border:1px solid rgba(59,130,246,.3)}
+        .badge.dnft{background:rgba(240,185,11,.2);color:var(--warn);border:1px solid rgba(240,185,11,.3)}
+        .badge.anft{background:rgba(0,204,0,.2);color:var(--accent-color);border:1px solid rgba(0,204,0,.3)}
+
+        .agent-avatar{width:56px;height:56px;border-radius:50%;
+            background:linear-gradient(135deg,var(--accent-color),#00ff88);
+            display:flex;align-items:center;justify-content:center;
+            font-size:1.4rem;font-weight:700;color:#000;margin-bottom:14px}
+        .agent-name{font-size:1.2rem;font-weight:700;margin-bottom:4px}
+        .agent-id{font-family:'Fira Code',monospace;font-size:.72rem;color:var(--text-secondary);margin-bottom:10px}
+        .agent-desc{color:var(--text-secondary);font-size:.85rem;margin-bottom:14px;
+            display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+        .agent-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+        .meta-chip{padding:3px 8px;border-radius:6px;font-size:.7rem;font-weight:600;
+            background:rgba(0,204,0,.1);color:var(--accent-color);border:1px solid rgba(0,204,0,.2)}
+
+        .agent-stats{display:flex;justify-content:space-between;margin-bottom:14px;font-size:.82rem}
+        .agent-stats .st{text-align:center}
+        .agent-stats .st-v{font-weight:700;color:var(--accent-color)}
+        .agent-stats .st-l{color:var(--text-secondary);font-size:.7rem}
+
+        .agent-ts{font-family:'Fira Code',monospace;font-size:.7rem;color:var(--text-secondary);
+            margin-bottom:14px;padding:6px 10px;background:rgba(0,0,0,.3);border-radius:6px}
+
+        /* Directive panel */
+        .directive-panel{border-top:1px solid var(--border-color);padding-top:12px;margin-top:4px}
+        .directive-panel textarea{width:100%;padding:8px 10px;background:rgba(0,0,0,.4);
+            border:1px solid var(--border-color);border-radius:8px;color:var(--text-color);
+            font-family:'Fira Code',monospace;font-size:.78rem;resize:vertical;min-height:50px}
+        .directive-panel textarea:focus{border-color:var(--accent-color);outline:none}
+        .directive-panel textarea::placeholder{color:#444}
+        .directive-tiers{display:flex;gap:4px;margin:8px 0}
+        .tier-btn{flex:1;padding:6px;border:1px solid var(--border-color);border-radius:6px;
+            background:transparent;color:var(--text-secondary);font-size:.68rem;cursor:pointer;
+            text-align:center;transition:all .2s;font-family:'Inter',sans-serif}
+        .tier-btn:hover{border-color:var(--accent-color);color:var(--accent-color)}
+        .tier-btn.on{border-color:var(--accent-color);background:rgba(0,204,0,.08);color:var(--accent-color)}
+        .tier-cost{font-weight:700;display:block}
+        .send-btn{width:100%;padding:10px;background:var(--accent-color);color:#000;border:none;
+            border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s;
+            font-family:'Inter',sans-serif}
+        .send-btn:hover{background:#00ff88}
+        .send-btn:disabled{background:#333;color:#666;cursor:not-allowed}
+
+        .status{padding:10px;border-radius:8px;margin-top:8px;font-size:.82rem;display:none}
+        .status.ok{display:block;background:rgba(0,204,0,.08);border:1px solid var(--accent-color);color:var(--accent-color)}
+        .status.err{display:block;background:rgba(255,68,68,.08);border:1px solid var(--error);color:var(--error)}
+        .status.info{display:block;background:rgba(59,130,246,.08);border:1px solid var(--blue);color:var(--blue)}
+
+        .empty-msg{text-align:center;padding:60px 20px;color:var(--text-secondary)}
+        .empty-msg h3{color:var(--text-color);margin-bottom:6px}
+
+        /* Filters */
+        .filters{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+        .filters input{flex:1;min-width:200px;padding:10px 14px;background:rgba(14,17,23,.8);
+            border:1px solid var(--border-color);border-radius:8px;color:var(--text-color);
+            font-size:.88rem;font-family:'Inter',sans-serif;outline:none}
+        .filters input:focus{border-color:var(--accent-color)}
+        .filters input::placeholder{color:#555}
+        .filter-chip{padding:6px 14px;border-radius:20px;border:1px solid var(--border-color);
+            background:transparent;color:var(--text-secondary);cursor:pointer;font-size:.8rem;
+            font-weight:600;transition:all .2s;font-family:'Inter',sans-serif}
+        .filter-chip:hover{border-color:#666}
+        .filter-chip.on{background:var(--accent-color);color:#000;border-color:var(--accent-color)}
+
+        .load-more{text-align:center;margin-top:20px}
+    </style>
+</head>
+<body>
+<div class="nav-back"><a href="/">&#8592; AgenticPlace</a></div>
+
+<div class="wrap">
+    <div class="header">
+        <h1>Algorand Agents</h1>
+        <p>On-chain agents minted via agenticORacle. Ordered by time.oracle blockstamp. Send directives via Algorand transaction.</p>
+    </div>
+
+    <div class="wallet-bar">
+        <div class="wdot" id="wdot"></div>
+        <div class="winfo"><span id="winfo" style="color:var(--error)">Not connected</span></div>
+        <button class="btn btn-g" id="wbtn" onclick="toggleWallet()">Connect Pera</button>
+    </div>
+
+    <div class="time-bar">
+        <div class="tb-item"><div class="tb-val" id="t-agents">--</div><div class="tb-lbl">Agents</div></div>
+        <div class="tb-item"><div class="tb-val" id="t-last">--</div><div class="tb-lbl">Last Mint</div></div>
+        <div class="tb-item"><div class="tb-val" id="t-avg">--</div><div class="tb-lbl">Avg Interval</div></div>
+        <div class="tb-item"><div class="tb-val" id="t-next">--</div><div class="tb-lbl">Predicted Next</div></div>
+        <div class="tb-item"><div class="tb-val" id="t-block">--</div><div class="tb-lbl">Last Round</div></div>
+    </div>
+
+    <div class="filters">
+        <input type="text" id="search" placeholder="Search agents by name, description, owner...">
+        <button class="filter-chip on" data-f="all" onclick="setFilter('all')">All</button>
+        <button class="filter-chip" data-f="anft" onclick="setFilter('anft')">aNFT</button>
+        <button class="filter-chip" data-f="dnft" onclick="setFilter('dnft')">dNFT</button>
+        <button class="filter-chip" data-f="inft" onclick="setFilter('inft')">iNFT</button>
+        <button class="filter-chip" data-f="thot" onclick="setFilter('thot')">THOT</button>
+    </div>
+
+    <div class="agent-grid" id="grid"></div>
+
+    <div class="load-more" id="loadMore" style="display:none">
+        <button class="btn btn-g" onclick="loadMore()">Load More</button>
+    </div>
+</div>
+
+<script>
+const ALGOD = 'https://mainnet-api.4160.nodely.dev';
+const INDEXER = 'https://mainnet-idx.4160.nodely.dev';
+const APP_ID = parseInt(localStorage.getItem('aORC_appId') || '0');
+const CREATOR = localStorage.getItem('aORC_creator') || '';
+const PAGE_SIZE = 20;
+
+const TIERS = {
+    base: { label:'Base', uAlgo:0, total:'0.001', conf:'0.3' },
+    phi:  { label:'φ', uAlgo:618, total:'0.001618', conf:'1.0' },
+    phi2: { label:'φ²', uAlgo:1618, total:'0.002618', conf:'1.0+' },
+    phi3: { label:'φ³', uAlgo:3236, total:'0.004236', conf:'1.0++' },
+};
+
+let peraWallet=null, algoAddr=null, agents=[], filteredAgents=[], filter='all', page=0;
+
+// ── Wallet ──
+function initPera(){
+    const PC=window.PeraWalletConnect?.PeraWalletConnect||window.PeraWalletConnect;
+    if(!PC)return; peraWallet=new PC();
+    peraWallet.reconnectSession().then(a=>{if(a?.length)onConn(a)}).catch(()=>{});
+}
+async function toggleWallet(){
+    if(algoAddr){peraWallet?.disconnect();algoAddr=null;updWallet();return}
+    if(!peraWallet){initPera();if(!peraWallet){alert('Pera SDK not loaded');return}}
+    try{const a=await peraWallet.connect();onConn(a)}catch(e){if(e?.data?.type==='CONNECT_MODAL_CLOSED')return}
+}
+function onConn(a){
+    algoAddr=a[0];peraWallet.connector?.on?.('disconnect',()=>{algoAddr=null;updWallet()});updWallet();
+}
+function updWallet(){
+    document.getElementById('wdot').classList.toggle('on',!!algoAddr);
+    document.getElementById('winfo').innerHTML=algoAddr
+        ?`<span class="waddr">${algoAddr.slice(0,6)}...${algoAddr.slice(-4)}</span>`
+        :`<span style="color:var(--error)">Not connected</span>`;
+    document.getElementById('wbtn').textContent=algoAddr?'Disconnect':'Connect Pera';
+    document.getElementById('wbtn').className=algoAddr?'btn btn-r':'btn btn-g';
+    document.querySelectorAll('.send-btn').forEach(b=>b.disabled=!algoAddr);
+}
+
+// ── Load agents from indexer ──
+async function loadAgents(){
+    document.getElementById('grid').innerHTML='<div class="empty-msg"><h3>Loading agents from Algorand...</h3></div>';
+
+    try{
+        // Read minted ASAs from the contract or creator
+        let asas=[];
+        if(APP_ID>0){
+            // Read from app boxes
+            const res=await fetch(`${ALGOD}/v2/applications/${APP_ID}/boxes?max=1000`);
+            const data=await res.json();
+            // For each box with 'a' prefix (agents), read the box
+            for(const box of (data.boxes||[])){
+                const nameB64=box.name;
+                // Decode and check prefix
+                try{
+                    const boxRes=await fetch(`${ALGOD}/v2/applications/${APP_ID}/box?name=${encodeURIComponent(nameB64)}`);
+                    const boxData=await boxRes.json();
+                    if(boxData.value){
+                        const raw=Uint8Array.from(atob(boxData.value),c=>c.charCodeAt(0));
+                        const agent=parseAgentBox(raw);
+                        if(agent)asas.push(agent);
+                    }
+                }catch{}
+            }
+        }
+
+        // Also search indexer for aORC ASAs created by app or creator
+        if(CREATOR){
+            const res=await fetch(`${INDEXER}/v2/accounts/${CREATOR}/created-assets?limit=100`);
+            const data=await res.json();
+            for(const asa of (data.assets||[])){
+                const p=asa.params;
+                if(p['unit-name']==='aORC'||p['unit-name']==='THOT'||p['unit-name']==='THLNK'){
+                    asas.push({
+                        asaId:asa.index,
+                        name:p.name||'Unnamed',
+                        unitName:p['unit-name'],
+                        url:p.url||'',
+                        creator:p.creator,
+                        type:detectType(p['unit-name'],p.name),
+                        metadata:null, // will load on demand
+                        round:0,
+                        timestamp:0,
+                    });
+                }
+            }
+        }
+
+        // Load ARC-69 metadata for each (from creation txn note)
+        for(const a of asas){
+            if(!a.metadata){
+                try{
+                    const res=await fetch(`${INDEXER}/v2/assets/${a.asaId}/transactions?tx-type=acfg&limit=1`);
+                    const data=await res.json();
+                    const txn=(data.transactions||[])[0];
+                    if(txn?.note){
+                        const note=atob(txn.note);
+                        try{a.metadata=JSON.parse(note)}catch{}
+                        a.round=txn['confirmed-round']||0;
+                        a.timestamp=txn['round-time']||0;
+                    }
+                }catch{}
+            }
+        }
+
+        // Sort by timestamp (time.oracle blockstamp order)
+        asas.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+        agents=asas;
+        applyFilters();
+        updateTimeOracle();
+
+    }catch(e){
+        document.getElementById('grid').innerHTML=`<div class="empty-msg"><h3>Error</h3><p>${e.message}</p></div>`;
+    }
+}
+
+function parseAgentBox(raw){
+    if(raw.length<104)return null;
+    const view=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);
+    const id=Number(view.getBigUint64(0));
+    const round=Number(view.getBigUint64(40));
+    const verifyCount=Number(view.getBigUint64(48));
+    const lastRound=Number(view.getBigUint64(56));
+    const ts=Number(view.getBigUint64(96));
+    const dataBytes=raw.slice(104);
+    let data={};
+    try{data=JSON.parse(new TextDecoder().decode(dataBytes))}catch{}
+    return{asaId:id,name:data.name||'Agent '+id,type:'inft',round,timestamp:ts,
+        verifyCount,lastVerifiedRound:lastRound,metadata:{properties:data}};
+}
+
+function detectType(unit,name){
+    if(unit==='THOT')return'thot';
+    if(unit==='THLNK')return'thlnk';
+    if(name?.includes('iNFT')||name?.includes('inft'))return'inft';
+    if(name?.includes('dNFT')||name?.includes('dnft'))return'dnft';
+    return'anft';
+}
+
+// ── Filters ──
+function setFilter(f){
+    filter=f;
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.toggle('on',c.dataset.f===f));
+    page=0;applyFilters();
+}
+
+let searchTimer;
+document.getElementById('search').addEventListener('input',()=>{
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(()=>{page=0;applyFilters()},200);
+});
+
+function applyFilters(){
+    const q=document.getElementById('search').value.trim().toLowerCase();
+    let list=agents;
+    if(filter!=='all')list=list.filter(a=>a.type===filter);
+    if(q.length>=2)list=list.filter(a=>
+        (a.name&&a.name.toLowerCase().includes(q))||
+        (a.metadata?.description&&a.metadata.description.toLowerCase().includes(q))||
+        (a.metadata?.properties?.owner&&a.metadata.properties.owner.toLowerCase().includes(q))
+    );
+    filteredAgents=list;
+    renderAgents();
+}
+
+// ── Render ──
+function renderAgents(){
+    const grid=document.getElementById('grid');
+    const show=filteredAgents.slice(0,(page+1)*PAGE_SIZE);
+
+    if(show.length===0){
+        grid.innerHTML='<div class="empty-msg"><h3>No agents found</h3><p>Mint agents via the aORC Minter or set APP_ID in localStorage</p></div>';
+        document.getElementById('loadMore').style.display='none';
+        return;
+    }
+
+    grid.innerHTML=show.map((a,i)=>{
+        const props=a.metadata?.properties||a.metadata||{};
+        const desc=a.metadata?.description||props.desc||props.description||'';
+        const name=a.name||props.name||'Unnamed';
+        const initial=name.charAt(0).toUpperCase();
+        const type=a.type||'anft';
+        const ts=a.timestamp?new Date(a.timestamp*1000).toISOString().replace('T',' ').slice(0,19):'--';
+        const owner=props.owner||props.verifier||a.creator||'';
+        const ownerShort=owner?owner.slice(0,6)+'...'+owner.slice(-4):'';
+
+        return`<div class="agent-card" data-idx="${i}">
+            <span class="badge ${type}">${type.toUpperCase()}</span>
+            <div class="agent-avatar">${initial}</div>
+            <div class="agent-name">${esc(name)}</div>
+            <div class="agent-id">ASA ${a.asaId||'--'} · Round ${a.round||'--'}</div>
+            <div class="agent-desc">${esc(desc)}</div>
+            <div class="agent-meta">
+                ${props.chainId?`<span class="meta-chip">Chain ${props.chainId}</span>`:''}
+                ${props.dimensions?`<span class="meta-chip">${props.dimensions}D</span>`:''}
+                ${a.verifyCount?`<span class="meta-chip">${a.verifyCount} verifications</span>`:''}
+                ${ownerShort?`<span class="meta-chip">${ownerShort}</span>`:''}
+            </div>
+            <div class="agent-ts">blockstamp: ${ts} · round: ${a.round||'--'}</div>
+            <div class="directive-panel">
+                <textarea id="dir-${i}" placeholder=".prompt directive for this agent..."></textarea>
+                <div class="directive-tiers">
+                    ${Object.entries(TIERS).map(([k,t])=>
+                        `<button class="tier-btn ${k==='base'?'on':''}" data-tier="${k}" onclick="selectTier(${i},'${k}')">
+                            <span class="tier-cost">${t.total}</span>${t.label}
+                        </button>`
+                    ).join('')}
+                </div>
+                <button class="send-btn" onclick="sendDirective(${i})" ${algoAddr?'':'disabled'}>Send Directive (0.001 ALGO)</button>
+                <div class="status" id="status-${i}"></div>
+            </div>
+        </div>`;
+    }).join('');
+
+    document.getElementById('loadMore').style.display=show.length<filteredAgents.length?'block':'none';
+    document.getElementById('t-agents').textContent=filteredAgents.length;
+}
+
+function esc(s){return s?s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):''}
+
+function loadMore(){page++;renderAgents()}
+
+// ── Time oracle ──
+function updateTimeOracle(){
+    if(agents.length===0)return;
+    const sorted=[...agents].filter(a=>a.timestamp>0).sort((a,b)=>a.timestamp-b.timestamp);
+    if(sorted.length===0)return;
+
+    const last=sorted[sorted.length-1];
+    const lastTime=new Date(last.timestamp*1000);
+    document.getElementById('t-last').textContent=lastTime.toTimeString().slice(0,8);
+    document.getElementById('t-block').textContent=last.round||'--';
+
+    if(sorted.length>=2){
+        let totalDelta=0;
+        for(let i=1;i<sorted.length;i++){
+            totalDelta+=sorted[i].timestamp-sorted[i-1].timestamp;
+        }
+        const avg=Math.round(totalDelta/(sorted.length-1));
+        document.getElementById('t-avg').textContent=avg+'s';
+
+        const predicted=new Date((last.timestamp+avg)*1000);
+        document.getElementById('t-next').textContent=predicted.toTimeString().slice(0,8);
+    }
+}
+
+// ── Directive tiers ──
+function selectTier(idx,tier){
+    const card=document.querySelectorAll('.agent-card')[idx];
+    if(!card)return;
+    card.querySelectorAll('.tier-btn').forEach(b=>b.classList.toggle('on',b.dataset.tier===tier));
+    const t=TIERS[tier];
+    card.querySelector('.send-btn').textContent=`Send Directive (${t.total} ALGO)`;
+    card.querySelector('.send-btn').dataset.tier=tier;
+}
+
+// ── Send directive via Algorand transaction ──
+async function sendDirective(idx){
+    const agent=filteredAgents[idx];
+    if(!agent||!algoAddr)return;
+
+    const textarea=document.getElementById('dir-'+idx);
+    const prompt=textarea.value.trim();
+    if(!prompt){showCardStatus(idx,'err','Enter a directive');return}
+
+    const card=document.querySelectorAll('.agent-card')[idx];
+    const tier=card?.querySelector('.send-btn')?.dataset?.tier||'base';
+    const t=TIERS[tier];
+
+    showCardStatus(idx,'info','Preparing transaction...');
+
+    try{
+        const algosdk=await loadAlgoSDK();
+        const client=new algosdk.Algodv2('',ALGOD,'');
+        const params=await client.getTransactionParams().do();
+
+        // Build directive note
+        const note=JSON.stringify({
+            type:'directive',
+            tier:tier,
+            agent:agent.asaId,
+            prompt:prompt,
+            sender:algoAddr,
+            timestamp:new Date().toISOString(),
+        });
+
+        // Receiver = agent owner or creator or app address
+        const props=agent.metadata?.properties||{};
+        const receiver=props.owner||props.verifier||agent.creator||
+            (APP_ID?algosdk.getApplicationAddress(APP_ID):algoAddr);
+
+        const txn=algosdk.makePaymentTxnWithSuggestedParamsFromObject({
+            sender:algoAddr,
+            receiver:receiver,
+            amount:t.uAlgo,
+            note:new TextEncoder().encode(note),
+            suggestedParams:params,
+        });
+
+        const signed=await peraWallet.signTransaction([[{txn,signers:[algoAddr]}]]);
+        const{txId}=await client.sendRawTransaction(signed).do();
+        await algosdk.waitForConfirmation(client,txId,4);
+
+        showCardStatus(idx,'ok',`Directive sent! Tx: ${txId.slice(0,12)}... (${t.label} tier)`);
+        textarea.value='';
+
+    }catch(e){
+        showCardStatus(idx,'err','Failed: '+e.message);
+    }
+}
+
+function showCardStatus(idx,type,msg){
+    const el=document.getElementById('status-'+idx);
+    if(!el)return;
+    el.className='status '+type;
+    el.innerHTML=msg;
+}
+
+// ── algosdk lazy load ──
+let _sdk=null;
+async function loadAlgoSDK(){
+    if(_sdk)return _sdk;
+    if(window.algosdk){_sdk=window.algosdk;return _sdk}
+    return new Promise((ok,no)=>{
+        const s=document.createElement('script');
+        s.src='https://unpkg.com/algosdk@3.0.0/dist/browser/algosdk.min.js';
+        s.onload=()=>{_sdk=window.algosdk;ok(_sdk)};s.onerror=no;
+        document.head.appendChild(s);
+    });
+}
+
+// ── Init ──
+initPera();
+loadAgents();
+</script>
+</body>
+</html>

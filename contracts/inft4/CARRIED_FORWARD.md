@@ -35,6 +35,17 @@
   the live-proof pass; the "do not verify against these" table.
 - Nothing in the contracts, the scripts or the addresses changed. The salt → address records are unchanged.
 
+## What the mainnet preparation of 2026-12-09 took from them
+
+| Lesson from the live launches | In the v4.4.0 preparation |
+|---|---|
+| Explorer verification was never done; SCIEN·TIFIC is deployed, not verified | Standard inputs are built before signing (`script/standard-input.sh`, nine files). Verification is a numbered step of the request, and a chain is not marked done before it ([`AFTER_SIGNATURE.md`](AFTER_SIGNATURE.md)) |
+| A record held anvil addresses under chain 1 | Rehearsal receipts live in `deployments/mainnet-rehearsal/` with stage `fork-rehearsal`; `script/receipt.py` writes a live receipt only from a live chain and refuses a local node |
+| The planned ownership move never ran | OVERLORD-direct: there is no move. Custody is read from the chain by the rehearsal and by the page's checks |
+| Something went public in mid-run | The Agency cannot mint until the last signature; stopping before it is a complete, closed deployment |
+| Testnet and mainnet ids were confused | Every list entry names its chain id; the page reads the id from the wallet and from the RPC, and the pre-flight from the RPC |
+| A signer trusted the bytes on the screen | The page's Verify rebuilds every deployment call and compares it with a build of the source; the publisher refuses a list the tree does not build |
+
 ## Still to learn from
 
 - **The LP lock matured, by plan.** LUV's liquidity lock reached maturity on 2026-11-22 and, read at

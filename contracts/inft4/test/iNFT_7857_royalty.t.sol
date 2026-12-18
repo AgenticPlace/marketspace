@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
 import {iNFT_7857} from "../src/iNFT_7857.sol";
 import {Agency} from "../src/Agency.sol";
+import {AgencyLaunch} from "./AgencyLaunch.sol";
 
 /// Tries to move the token onward from inside the safe-mint or safe-transfer callback.
 contract EscapeArtist is IERC721Receiver {
@@ -630,7 +631,7 @@ contract Agency_RoyaltyTest is RoyaltyBase {
 
     function setUp() public override {
         super.setUp();
-        agency = new Agency(address(nft), admin, feeRecipient);
+        agency = new Agency(address(nft), admin, feeRecipient, AgencyLaunch.open());
         bytes32 role = nft.MINTER_ROLE();
         vm.prank(admin);
         nft.grantRole(role, address(agency));

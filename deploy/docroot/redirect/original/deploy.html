@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgenticPlace — Deploy agenticORacle Contracts | Enhanced by Algorand</title>
+    <meta name="description" content="Deploy AgenticPlace verification infrastructure to Algorand mainnet. aORC Minter and Registry contracts from your browser in 5 steps. The trust layer for agents across the blockchain. Enhanced by Algorand.">
+    <meta name="keywords" content="AgenticPlace, deploy contracts, agenticORacle, aORC minter, aORC registry, Algorand smart contracts, browser deployer, Parsec Wallet, Pera Wallet, agent verification infrastructure, enhanced by Algorand">
+    <meta name="author" content="Professor Codephreak // mindX">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://agenticplace.pythai.net/deploy">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://agenticplace.pythai.net/deploy">
+    <meta property="og:title" content="AgenticPlace — Deploy agenticORacle Contracts">
+    <meta property="og:description" content="Deploy AgenticPlace verification infrastructure to Algorand. The trust layer for agents across the blockchain.">
+    <meta property="og:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+    <meta property="og:site_name" content="AgenticPlace">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://agenticplace.pythai.net/deploy">
+    <meta name="twitter:title" content="AgenticPlace — Deploy agenticORacle Contracts">
+    <meta name="twitter:description" content="Deploy AgenticPlace verification infrastructure to Algorand. The trust layer for agents across the blockchain.">
+    <meta name="twitter:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+
+    <link rel="icon" type="image/png" href="/gfx/fav/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="/gfx/fav/favicon.svg">
+    <link rel="shortcut icon" href="/gfx/fav/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/gfx/fav/apple-touch-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/algosdk@2.7.0/dist/browser/algosdk.min.js"></script>
+    <script src="https://unpkg.com/@perawallet/connect@1.5.1/dist/index.umd.js"></script>
+    <script src="modules/parsec-connect.js"></script>
+    <style>
+        :root{--bg:#0E1117;--bg2:#1b1f23;--green:#00cc00;--text:#fff;--text2:#888;
+            --border:#30363d;--glass:rgba(27,31,35,.92);--red:#ef4444;--yellow:#f0b90b;--blue:#3b82f6}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+            background-image:url('agentaitrans.png');background-size:cover;background-position:center;background-attachment:fixed}
+        .wrap{max-width:800px;margin:0 auto;padding:40px 20px}
+        a.back{position:fixed;top:20px;left:20px;z-index:100;padding:10px 20px;background:var(--glass);
+            color:var(--text);text-decoration:none;border-radius:25px;border:1px solid var(--border);
+            backdrop-filter:blur(10px);font-size:.9rem;transition:all .3s}
+        a.back:hover{background:var(--green);color:var(--bg)}
+
+        .header{text-align:center;padding:60px 0 30px}
+        .header h1{font-size:2rem;font-weight:900;letter-spacing:-.02em}
+        .header h1 span{color:var(--green)}
+        .header p{color:var(--text2);margin-top:8px;font-size:.95rem}
+
+        .panel{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:28px;
+            margin-bottom:20px;backdrop-filter:blur(12px)}
+        .panel h2{font-size:1.1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+        .panel h2 .dot{width:10px;height:10px;border-radius:50%}
+
+        .wallet-bar{display:flex;align-items:center;gap:12px;padding:16px;background:rgba(0,0,0,.2);
+            border-radius:12px;margin-bottom:20px;border:1px solid var(--border)}
+        .wdot{width:10px;height:10px;border-radius:50%;background:var(--red);flex-shrink:0}
+        .wdot.on{background:var(--green);box-shadow:0 0 8px rgba(0,204,0,.5)}
+        .winfo{flex:1;font-size:.88rem;color:var(--text2)}
+        .winfo strong{color:var(--text)}
+        .btn{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);
+            color:var(--text);cursor:pointer;font-size:.82rem;font-family:'Inter',sans-serif;transition:all .2s}
+        .btn:hover{border-color:var(--green)}
+        .btn:disabled{opacity:.4;cursor:not-allowed}
+        .btn.primary{background:var(--green);color:var(--bg);border-color:var(--green);font-weight:600}
+        .btn.primary:hover{background:#00aa00}
+        .btn.primary:disabled{background:var(--bg2);color:var(--text2);border-color:var(--border)}
+
+        .steps{display:flex;flex-direction:column;gap:12px}
+        .step{display:flex;align-items:flex-start;gap:14px;padding:16px;border-radius:12px;
+            border:1px solid var(--border);background:rgba(0,0,0,.15);transition:all .3s}
+        .step.active{border-color:var(--green);background:rgba(0,204,0,.03)}
+        .step.done{border-color:rgba(0,204,0,.3);background:rgba(0,204,0,.05)}
+        .step.error{border-color:var(--red);background:rgba(239,68,68,.05)}
+        .step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+            font-size:.75rem;font-weight:700;border:2px solid var(--border);flex-shrink:0;transition:all .3s}
+        .step.done .step-num{border-color:var(--green);background:var(--green);color:var(--bg)}
+        .step.active .step-num{border-color:var(--green);color:var(--green)}
+        .step.error .step-num{border-color:var(--red);color:var(--red)}
+        .step-body{flex:1}
+        .step-title{font-weight:600;font-size:.9rem;margin-bottom:2px}
+        .step-desc{font-size:.78rem;color:var(--text2)}
+        .step-result{font-family:'Fira Code',monospace;font-size:.75rem;color:var(--green);margin-top:6px;word-break:break-all}
+        .step-err{font-family:'Fira Code',monospace;font-size:.75rem;color:var(--red);margin-top:6px}
+
+        .cost-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:12px 0}
+        .cost-table td{padding:6px 0;border-bottom:1px solid rgba(48,54,61,.4)}
+        .cost-table td:last-child{text-align:right;font-family:'Fira Code',monospace;color:var(--green)}
+
+        .result-box{background:rgba(0,204,0,.05);border:1px solid rgba(0,204,0,.2);border-radius:12px;
+            padding:20px;margin-top:20px;font-family:'Fira Code',monospace;font-size:.8rem;line-height:1.8}
+        .result-box .label{color:var(--text2);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+        .result-box .val{color:var(--green)}
+
+        .log{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;
+            padding:12px;max-height:200px;overflow-y:auto;font-family:'Fira Code',monospace;
+            font-size:.72rem;color:var(--text2);margin-top:16px}
+        .log div{padding:2px 0;border-bottom:1px solid rgba(48,54,61,.2)}
+        .log .ok{color:var(--green)}.log .err{color:var(--red)}.log .info{color:var(--blue)}
+
+        .note{font-size:.78rem;color:var(--text2);padding:12px 16px;border-left:3px solid var(--yellow);
+            background:rgba(240,185,11,.05);border-radius:0 8px 8px 0;margin-top:16px}
+    </style>
+</head>
+<body>
+<a href="/" class="back">&larr; AgenticPlace</a>
+<div class="wrap">
+    <div class="header">
+        <h1>Deploy <span>aORC</span> Contracts</h1>
+        <p>Deploy the Minter and Registry contracts to Algorand mainnet from your wallet.</p>
+    </div>
+
+    <!-- Wallet -->
+    <div class="panel">
+        <div class="wallet-bar">
+            <div class="wdot" id="wdot"></div>
+            <div class="winfo" id="winfo">Connect wallet to deploy (~7 ALGO required)</div>
+            <button class="btn" id="btn-pera" onclick="connectPera()">Pera</button>
+            <button class="btn" id="btn-parsec" onclick="connectParsec()" disabled style="opacity:.5">Parsec</button>
+            <button class="btn" id="btn-disc" onclick="disconnectWallet()" style="display:none">Disconnect</button>
+        </div>
+    </div>
+
+    <!-- Deployment cost -->
+    <div class="panel">
+        <h2><span class="dot" style="background:var(--yellow)"></span> Deployment Cost</h2>
+        <table class="cost-table">
+            <tr><td>Deploy Minter contract</td><td>~0.5 ALGO</td></tr>
+            <tr><td>Fund Minter (min balance)</td><td>1 ALGO</td></tr>
+            <tr><td>Deploy Registry contract</td><td>~0.5 ALGO</td></tr>
+            <tr><td>Fund Registry (box storage MBR)</td><td>5 ALGO</td></tr>
+            <tr><td><strong>Total estimated</strong></td><td><strong>~7 ALGO</strong></td></tr>
+        </table>
+        <div class="note">Your wallet becomes the treasury admin. Contract fees (mint payments) accumulate in the contract address and can be withdrawn by you at any time.</div>
+    </div>
+
+    <!-- Deploy steps -->
+    <div class="panel">
+        <h2><span class="dot" style="background:var(--green)"></span> Deploy</h2>
+        <div class="steps">
+            <div class="step" id="s1">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    <div class="step-title">Deploy aORC Minter</div>
+                    <div class="step-desc">Creates the NFT minting contract (validates payments, logs events, manages treasury)</div>
+                    <div class="step-result" id="s1r"></div>
+                    <div class="step-err" id="s1e"></div>
+                </div>
+            </div>
+            <div class="step" id="s2">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    <div class="step-title">Fund Minter (1 ALGO)</div>
+                    <div class="step-desc">Minimum balance for the minter contract account</div>
+                    <div class="step-result" id="s2r"></div>
+                    <div class="step-err" id="s2e"></div>
+                </div>
+            </div>
+            <div class="step" id="s3">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                    <div class="step-title">Deploy aORC Registry</div>
+                    <div class="step-desc">Creates the chain verification registry (box storage for chain data, attestation logs)</div>
+                    <div class="step-result" id="s3r"></div>
+                    <div class="step-err" id="s3e"></div>
+                </div>
+            </div>
+            <div class="step" id="s4">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                    <div class="step-title">Fund Registry (5 ALGO)</div>
+                    <div class="step-desc">Box storage minimum balance requirement for chain verification data</div>
+                    <div class="step-result" id="s4r"></div>
+                    <div class="step-err" id="s4e"></div>
+                </div>
+            </div>
+            <div class="step" id="s5">
+                <div class="step-num">5</div>
+                <div class="step-body">
+                    <div class="step-title">Configure Frontend</div>
+                    <div class="step-desc">Saves contract App IDs so register.html and minter.html use them automatically</div>
+                    <div class="step-result" id="s5r"></div>
+                    <div class="step-err" id="s5e"></div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <button class="btn primary" id="deployBtn" onclick="runDeploy()" disabled>Connect Wallet to Deploy</button>
+        <div id="resultBox" style="display:none" class="result-box"></div>
+        <div class="log" id="log"></div>
+    </div>
+
+    <!-- Already deployed? -->
+    <div class="panel">
+        <h2><span class="dot" style="background:var(--blue)"></span> Already Deployed?</h2>
+        <p style="font-size:.85rem;color:var(--text2);margin-bottom:12px">If contracts are already deployed, enter their App IDs to configure this browser:</p>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="number" id="manualMinter" placeholder="Minter App ID" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Fira Code',monospace;font-size:.82rem;width:160px">
+            <input type="number" id="manualRegistry" placeholder="Registry App ID" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Fira Code',monospace;font-size:.82rem;width:160px">
+            <button class="btn" onclick="saveManual()">Save</button>
+        </div>
+        <div id="manualStatus" style="font-size:.78rem;margin-top:8px;color:var(--text2)"></div>
+        <div style="font-family:'Fira Code',monospace;font-size:.75rem;color:var(--text2);margin-top:12px">
+            Current: Minter=<span id="curMinter" style="color:var(--green)">none</span> | Registry=<span id="curRegistry" style="color:var(--green)">none</span>
+        </div>
+    </div>
+</div>
+
+<script>
+const ALGOD='https://mainnet-api.4160.nodely.dev';
+
+// Pre-compiled TEAL programs (base64) — generated by puya-ts from aORC-minter.algo.ts and aORC-registry.algo.ts
+// These will be populated after compilation. For now, the deployer uses the compile endpoint.
+// When TEAL source is available, set MINTER_APPROVAL_B64 and MINTER_CLEAR_B64 etc.
+let MINTER_APPROVAL_B64 = null;
+let MINTER_CLEAR_B64 = null;
+let REGISTRY_APPROVAL_B64 = null;
+let REGISTRY_CLEAR_B64 = null;
+
+let peraWallet=null,parsecWallet=null,algoAddr=null,algoBal=0,walletType=null;
+
+// Show current config
+function showCurrent(){
+    const m=localStorage.getItem('aORC_minterAppId')||'none';
+    const r=localStorage.getItem('aORC_registryAppId')||'none';
+    document.getElementById('curMinter').textContent=m;
+    document.getElementById('curRegistry').textContent=r;
+}
+showCurrent();
+
+function addLog(cls,msg){
+    const el=document.getElementById('log');
+    const d=document.createElement('div');
+    d.className=cls;
+    d.textContent=`[${new Date().toTimeString().slice(0,8)}] ${msg}`;
+    el.prepend(d);
+}
+
+function setStep(n,state,result,err){
+    const s=document.getElementById('s'+n);
+    s.className='step '+state;
+    if(result)document.getElementById('s'+n+'r').textContent=result;
+    if(err)document.getElementById('s'+n+'e').textContent=err;
+}
+
+// ── Wallet ──
+function initPera(){
+    const PC=window.PeraWalletConnect?.PeraWalletConnect||window.PeraWalletConnect;
+    if(!PC)return;peraWallet=new PC();
+}
+function detectParsec(){
+    if(window.parsecWallet){
+        document.getElementById('btn-parsec').disabled=false;
+        document.getElementById('btn-parsec').style.opacity='1';
+    }
+}
+async function connectPera(){
+    if(!peraWallet)initPera();
+    if(!peraWallet)return;
+    try{const accts=await peraWallet.connect();algoAddr=accts[0];walletType='pera';onConn();}catch(e){addLog('err','Pera: '+e.message)}
+}
+async function connectParsec(){
+    try{const accts=await window.parsecWallet.connect();algoAddr=accts[0];walletType='parsec';onConn();}catch(e){addLog('err','Parsec: '+e.message)}
+}
+async function onConn(){
+    const client=new algosdk.Algodv2('',ALGOD,'');
+    const info=await client.accountInformation(algoAddr).do();
+    algoBal=(info.amount||0)/1e6;
+    document.getElementById('wdot').classList.add('on');
+    document.getElementById('winfo').innerHTML=`<strong>${algoAddr.slice(0,8)}...${algoAddr.slice(-4)}</strong> | ${algoBal.toFixed(3)} ALGO`;
+    document.getElementById('btn-disc').style.display='';
+    document.getElementById('btn-pera').style.display='none';
+    document.getElementById('btn-parsec').style.display='none';
+    const btn=document.getElementById('deployBtn');
+    if(algoBal>=7){
+        btn.disabled=false;
+        btn.textContent='Deploy Contracts (~7 ALGO)';
+    }else{
+        btn.disabled=true;
+        btn.textContent=`Insufficient balance (need 7 ALGO, have ${algoBal.toFixed(2)})`;
+    }
+    addLog('ok','Connected: '+algoAddr.slice(0,12)+'... ('+algoBal.toFixed(3)+' ALGO)');
+}
+function disconnectWallet(){
+    if(walletType==='pera'&&peraWallet)peraWallet.disconnect();
+    algoAddr=null;algoBal=0;walletType=null;
+    document.getElementById('wdot').classList.remove('on');
+    document.getElementById('winfo').textContent='Connect wallet to deploy (~7 ALGO required)';
+    document.getElementById('btn-disc').style.display='none';
+    document.getElementById('btn-pera').style.display='';
+    document.getElementById('btn-parsec').style.display='';
+    document.getElementById('deployBtn').disabled=true;
+    document.getElementById('deployBtn').textContent='Connect Wallet to Deploy';
+}
+async function signTxns(txnGroups){
+    if(walletType==='pera'){
+        return await peraWallet.signTransaction(txnGroups);
+    }else if(walletType==='parsec'){
+        return await window.parsecWallet.signTransaction(txnGroups,'aORC Deploy');
+    }
+    throw new Error('No wallet');
+}
+
+// ── Deploy ──
+async function runDeploy(){
+    if(!algoAddr){addLog('err','Connect wallet first');return}
+    document.getElementById('deployBtn').disabled=true;
+    document.getElementById('deployBtn').textContent='Deploying...';
+    const client=new algosdk.Algodv2('',ALGOD,'');
+    let minterAppId=0,registryAppId=0;
+
+    try{
+        // Step 1: Deploy Minter
+        setStep(1,'active');
+        addLog('info','Deploying aORC Minter...');
+        minterAppId=await deployApp(client,'aORC Minter',{
+            globalInts:2,globalBytes:1,extraPages:0
+        });
+        setStep(1,'done','App ID: '+minterAppId+' | Address: '+algosdk.getApplicationAddress(minterAppId));
+        addLog('ok','Minter deployed: App ID '+minterAppId);
+
+        // Step 2: Fund Minter
+        setStep(2,'active');
+        addLog('info','Funding Minter with 1 ALGO...');
+        await fundApp(client,minterAppId,1000000);
+        setStep(2,'done','Funded 1 ALGO');
+        addLog('ok','Minter funded');
+
+        // Step 3: Deploy Registry
+        setStep(3,'active');
+        addLog('info','Deploying aORC Registry...');
+        registryAppId=await deployApp(client,'aORC Registry',{
+            globalInts:3,globalBytes:1,extraPages:1
+        });
+        setStep(3,'done','App ID: '+registryAppId+' | Address: '+algosdk.getApplicationAddress(registryAppId));
+        addLog('ok','Registry deployed: App ID '+registryAppId);
+
+        // Step 4: Fund Registry
+        setStep(4,'active');
+        addLog('info','Funding Registry with 5 ALGO...');
+        await fundApp(client,registryAppId,5000000);
+        setStep(4,'done','Funded 5 ALGO');
+        addLog('ok','Registry funded');
+
+        // Step 5: Save config
+        setStep(5,'active');
+        localStorage.setItem('aORC_minterAppId',String(minterAppId));
+        localStorage.setItem('aORC_registryAppId',String(registryAppId));
+        setStep(5,'done','Saved to browser. register.html and minter.html will use these automatically.');
+        showCurrent();
+        addLog('ok','Configuration saved');
+
+        // Show result
+        const rb=document.getElementById('resultBox');
+        rb.style.display='block';
+        rb.innerHTML=`
+            <div class="label">Minter</div>
+            <div class="val">App ID: ${minterAppId}</div>
+            <div class="val">Address: ${algosdk.getApplicationAddress(minterAppId)}</div>
+            <br>
+            <div class="label">Registry</div>
+            <div class="val">App ID: ${registryAppId}</div>
+            <div class="val">Address: ${algosdk.getApplicationAddress(registryAppId)}</div>
+            <br>
+            <div class="label">Explorer</div>
+            <div><a href="https://explorer.perawallet.app/application/${minterAppId}" target="_blank" style="color:var(--green)">Minter on Pera Explorer</a></div>
+            <div><a href="https://explorer.perawallet.app/application/${registryAppId}" target="_blank" style="color:var(--green)">Registry on Pera Explorer</a></div>
+        `;
+        document.getElementById('deployBtn').textContent='Deployment Complete';
+        addLog('ok','Deployment complete. All contracts live on mainnet.');
+
+    }catch(e){
+        addLog('err','Deploy failed: '+e.message);
+        document.getElementById('deployBtn').disabled=false;
+        document.getElementById('deployBtn').textContent='Retry Deploy';
+    }
+}
+
+async function deployApp(client,name,opts){
+    // For now, this creates a minimal application.
+    // When compiled TEAL is available, this deploys the full contract.
+    // The contracts must be compiled with puya-ts first.
+    // Check if pre-compiled programs are available
+    if(!MINTER_APPROVAL_B64){
+        throw new Error(
+            'Compiled TEAL not loaded. Compile contracts first with puya-ts, '+
+            'then set the base64 programs in deploy.html. '+
+            'See contracts/DEPLOY.md for instructions.'
+        );
+    }
+
+    const params=await client.getTransactionParams().do();
+    const isRegistry=name.includes('Registry');
+
+    const approval=new Uint8Array(atob(isRegistry?REGISTRY_APPROVAL_B64:MINTER_APPROVAL_B64).split('').map(c=>c.charCodeAt(0)));
+    const clear=new Uint8Array(atob(isRegistry?REGISTRY_CLEAR_B64:MINTER_CLEAR_B64).split('').map(c=>c.charCodeAt(0)));
+
+    const txn=algosdk.makeApplicationCreateTxnFromObject({
+        sender:algoAddr,
+        approvalProgram:approval,
+        clearProgram:clear,
+        numGlobalInts:opts.globalInts,
+        numGlobalByteSlices:opts.globalBytes,
+        numLocalInts:0,
+        numLocalByteSlices:0,
+        extraPages:opts.extraPages||0,
+        suggestedParams:params,
+        onComplete:algosdk.OnApplicationComplete.NoOpOC,
+    });
+
+    const signed=await signTxns([[{txn,signers:[algoAddr]}]]);
+    const{txId}=await client.sendRawTransaction(signed).do();
+    const confirmed=await algosdk.waitForConfirmation(client,txId,4);
+    return confirmed['application-index'];
+}
+
+async function fundApp(client,appId,amount){
+    const appAddr=algosdk.getApplicationAddress(appId);
+    const params=await client.getTransactionParams().do();
+    const txn=algosdk.makePaymentTxnWithSuggestedParamsFromObject({
+        sender:algoAddr,receiver:appAddr,amount,suggestedParams:params});
+    const signed=await signTxns([[{txn,signers:[algoAddr]}]]);
+    const{txId}=await client.sendRawTransaction(signed).do();
+    await algosdk.waitForConfirmation(client,txId,4);
+}
+
+function saveManual(){
+    const m=document.getElementById('manualMinter').value;
+    const r=document.getElementById('manualRegistry').value;
+    if(m)localStorage.setItem('aORC_minterAppId',m);
+    if(r)localStorage.setItem('aORC_registryAppId',r);
+    showCurrent();
+    document.getElementById('manualStatus').textContent='Saved. register.html and minter.html will use these App IDs.';
+    document.getElementById('manualStatus').style.color='var(--green)';
+}
+
+initPera();
+detectParsec();
+</script>
+</body>
+</html>

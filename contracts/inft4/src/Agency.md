@@ -1,5 +1,7 @@
 # `Agency.sol` — bulk agent creation, as a service
 
+Source: [`Agency.sol`](Agency.sol).
+
 One parent token that **owns** N agent tokens. A participant creates a whole agency in a single
 transaction: the agents are minted on `iNFT_7857`, optionally given BANKON identities, and the
 parent is handed to the participant. Selling the parent sells the agency, because the parent is what
@@ -164,3 +166,16 @@ The Agency needs `MINTER_ROLE` on the iNFT, and that grant must happen **while t
 holds admin** — after the OVERLORD handoff renounces it, nobody but the OVERLORD can grant it, and
 an Agency that cannot mint cannot do the one thing it exists for. `DeployINFT4.s.sol` does this at
 stage 5 and re-asserts after stage 7 that the Agency's minting right survived the handoff.
+
+## The rest of the functions
+
+| Call | Who | What |
+|---|---|---|
+| `raiseLaunchCaps` | `AGENCY_ADMIN_ROLE` | raises the number of agencies a day and agents in each. Neither can go down, and agents never pass `MAX_AGENCY_SIZE` |
+| `agenciesPerDay`, `seatCap`, `agenciesOnDay` | anyone, free | the two caps, and how many were made on a UTC day |
+| `agencyCount`, `inft`, `defaultRoyaltyPolicy`, `paused`, `GAS_PRICE_FLOOR` | anyone, free | reads |
+| `onERC721Received` | the iNFT | lets the Agency hold the agents it mints |
+
+The usual ERC-721 calls: `ownerOf`, `balanceOf`, `approve`, `getApproved`, `setApprovalForAll`, `isApprovedForAll`, `transferFrom`, `safeTransferFrom`, `name`, `symbol`, `tokenURI`, `supportsInterface`.
+
+`grantRole`, `revokeRole` (the admin), `renounceRole` (anyone, for their own), `hasRole`, `getRoleAdmin`, `DEFAULT_ADMIN_ROLE`: OpenZeppelin's roles.

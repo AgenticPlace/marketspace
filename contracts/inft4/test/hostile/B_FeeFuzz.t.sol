@@ -6,6 +6,7 @@ import {stdError} from "forge-std/StdError.sol";
 import {Fee} from "../../src/Fee.sol";
 import {Agency} from "../../src/Agency.sol";
 import {iNFT_7857} from "../../src/iNFT_7857.sol";
+import {AgencyLaunch} from "../AgencyLaunch.sol";
 
 /// External wrapper so overflow reverts can be observed with expectRevert.
 contract B_FeeHarness {
@@ -27,7 +28,7 @@ contract B_FeeFuzzTest is Test {
     function setUp() public {
         f = new B_FeeHarness();
         iNFT_7857 nft = new iNFT_7857("n", "N", address(this), address(this), 0, address(0), address(0), 0);
-        agency = new Agency(address(nft), address(this), address(0xBA0C0));
+        agency = new Agency(address(nft), address(this), address(0xBA0C0), AgencyLaunch.open());
     }
 
     /// Monotone: more cost never means less fee.

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mint a name under bankon.eth, as its owner</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../ap.css">
+<link rel="stylesheet" href="../ap-tool.css">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<style>
+.bk-steps{margin:0;padding-left:1.3rem;font-size:.92rem}.bk-steps li{margin:.2rem 0;overflow-wrap:anywhere}.bk-steps li.done{color:var(--mute)}.bk-steps li.done::marker{content:"✓  "}
+.bk-steps:empty{display:none}
+.bk-check{display:flex;gap:.6rem;align-items:flex-start;font-size:.92rem}.bk-check input{margin-top:.25rem;flex:none}
+.bk-list{margin:0;padding-left:1.2rem;font-size:.92rem}.bk-list li{margin:.25rem 0}
+#bk-out a{margin-right:1rem}
+#bk-who.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<script src="../ap-shell.js" data-root="../" data-page="names"></script>
+<main class="wrap">
+<div class="tool" id="bk">
+  <header class="tool-head"><h1>Mint a name <span id="bk-net" class="tag">Ethereum</span></h1></header>
+
+  <div class="tool-card">
+    <div class="tool-wallet"><button id="bk-connect" class="tool-go second" type="button" style="width:auto">Connect wallet</button><span id="bk-who" role="status" aria-live="polite">Reading Ethereum…</span></div>
+    <div class="tool-wallet" id="bk-wallets" hidden></div>
+    <div id="bk-approve-f" hidden>
+      <button id="bk-approve" class="tool-go second" type="button">Let bankon.eth's address mint too</button>
+      <p class="tool-msg">Optional, one transaction. It is setApprovalForAll on the Name Wrapper: it covers every wrapped name this wallet holds, and the same call set to false takes it back.</p>
+      <p id="bk-approve-msg" class="tool-msg" role="status" aria-live="polite"></p>
+    </div>
+    <dl class="tool-cost" id="bk-facts"></dl>
+    <div class="tool-f">
+      <label for="bk-label">Name <button type="button" class="q" popovertarget="b-name" aria-label="About the name">?</button></label>
+      <div class="tool-pair"><input id="bk-label" autocomplete="off" spellcheck="false" maxlength="63" placeholder="yourname" autofocus><span class="suffix">.bankon.eth</span></div>
+    </div>
+    <div class="tool-f">
+      <label for="bk-owner">Owner <span class="opt">optional</span> <button type="button" class="q" popovertarget="b-owner" aria-label="About the owner">?</button></label>
+      <input id="bk-owner" autocomplete="off" spellcheck="false" placeholder="Your wallet">
+    </div>
+    <div class="tool-f" id="bk-term-f" hidden>
+      <label for="bk-term">Registered for <button type="button" class="q" popovertarget="b-term" aria-label="About the term">?</button></label>
+      <select id="bk-term"></select>
+    </div>
+    <dl class="tool-cost"><div><dt>This name</dt><dd><span id="bk-state" class="tag">type a name</span></dd></div><div><dt>You pay</dt><dd>Gas only</dd></div></dl>
+    <ol class="bk-steps" id="bk-steps"></ol>
+    <button id="bk-go" class="tool-go" type="button" disabled>Mint</button>
+    <p id="bk-msg" class="tool-msg" role="status" aria-live="polite"></p>
+    <p id="bk-out"></p>
+  </div>
+
+  <div class="tool-card" id="bk-move" hidden>
+    <h2>Move bankon.eth to ENSv2 <button type="button" class="q" popovertarget="b-move" aria-label="About the move">?</button></h2>
+    <p id="bk-move-why" class="tool-msg"></p>
+    <ul class="bk-list" id="bk-move-facts"></ul>
+    <ol class="bk-steps" id="bk-move-steps"></ol>
+    <label class="bk-check" id="bk-move-okf"><input type="checkbox" id="bk-move-ok"><span>I understand the move cannot be undone, and that names minted the old way will stop resolving until they are minted again.</span></label>
+    <button id="bk-move-go" class="tool-go second" type="button" disabled>Move bankon.eth to ENSv2</button>
+    <p id="bk-move-msg" class="tool-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <p class="tool-links"><a href="../names.html">The public Names page</a> <a href="../ens.html?name=bankon.eth&amp;net=mainnet">Look up a name</a> <a href="../names-faq.html">How names work</a> <span>Ethereum mainnet · this machine only</span></p>
+</div>
+</main>
+
+<div id="b-name" popover class="note"><h2>The name</h2>
+<p>1 to 63 characters: lowercase a to z, 0 to 9 and hyphens, with no hyphen first or last. It ends in <b>.bankon.eth</b> and is minted on Ethereum from your own wallet. Nothing of ours stands between: the calls go to ENS's own contracts.</p>
+<p>The page reads how bankon.eth is held right now and mints the way that fits: through the Name Wrapper while it is an ENSv1 name, through bankon.eth's own registry once it is on ENSv2.</p>
+<p class="more"><button type="button" popovertarget="b-name" popovertargetaction="hide">Close</button></p></div>
+
+<div id="b-owner" popover class="note"><h2>The owner</h2>
+<p>The 0x address that will hold the name and that the name will point to. Leave it empty and the name goes to the wallet you connect.</p>
+<p>On ENSv2 the owner also gets the name's own resolver and is the only one who can edit its records.</p>
+<p class="more"><button type="button" popovertarget="b-owner" popovertargetaction="hide">Close</button></p></div>
+
+<div id="b-term" popover class="note"><h2>How long</h2>
+<p>On ENSv2 every name has an end date, set when it is minted. A name under bankon.eth also stops resolving if bankon.eth itself is not renewed, whatever its own date says.</p>
+<p class="more"><button type="button" popovertarget="b-term" popovertargetaction="hide">Close</button></p></div>
+
+<div id="b-move" popover class="note"><h2>ENSv1 and ENSv2</h2>
+<p>ENSv2 is the current ENS. A name minted there is a token in bankon.eth's own registry, shows as an ENS name in wallets and the ENS app, and has a resolver only its owner can edit.</p>
+<p>bankon.eth can stay where it is: names minted through the Name Wrapper work today. ENS advises against building new things on the Name Wrapper, and those names do not move with bankon.eth later.</p>
+<p>The move was rehearsed on a copy of Ethereum on 2026-12-08, with these same transactions.</p>
+<p class="more"><button type="button" popovertarget="b-move" popovertargetaction="hide">Close</button></p></div>
+
+<script type="module" src="bankon.js"></script>
+</body>
+</html>

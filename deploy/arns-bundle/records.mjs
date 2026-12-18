@@ -10,11 +10,18 @@ const here = new URL('.', import.meta.url), www = new URL('../../www/', here);
 const S = await import(new URL('vendor/ario-sdk.js', www).href);
 const cfg = JSON.parse(readFileSync(new URL('arns-mint.json', www), 'utf8'));
 const rpc = S.createSolanaRpc(process.env.SOLANA_RPC ?? 'https://api.mainnet-beta.solana.com');
-const rec = await S.ARIO.init({ rpc }).getArNSRecord({ name: cfg.name });
-const ant = await S.ANT.init({ rpc, processId: rec.processId });
-const records = await ant.getRecords();
-const out = { name: cfg.name, readAt: new Date().toISOString(), token: rec.processId, undernameLimit: Number(rec.undernameLimit), records: {} };
-for (const k of Object.keys(records).sort()) out.records[k] = { transactionId: records[k].transactionId, ttlSeconds: Number(records[k].ttlSeconds), ...(records[k].owner ? { owner: String(records[k].owner) } : {}) };
-writeFileSync(new URL('arns-records.json', www), JSON.stringify(out, null, 2) + '\n');
-console.log(`${cfg.name}: ${Object.keys(out.records).length} record(s), limit ${out.undernameLimit}, written to www/arns-records.json`);
+// every name the page may be opened for; the first is the page's own and is also written at the top level
+const all = [cfg.name, ...(cfg.names ?? []).filter((n) => n !== cfg.name)], names = {};
+for (const n of all) {
+  const rec = await S.ARIO.init({ rpc }).getArNSRecord({ name: n });
+  const ant = await S.ANT.init({ rpc, processId: rec.processId });
+  const records = await ant.getRecords();
+  const one = { name: n, readAt: new Date().toISOString(), token: rec.processId, undernameLimit: Number(rec.undernameLimit), records: {} };
+  for (const k of Object.keys(records).sort()) one.records[k] = { transactionId: records[k].transactionId, ttlSeconds: Number(records[k].ttlSeconds), ...(records[k].owner ? { owner: String(records[k].owner) } : {}) };
+  names[n] = one;
+  console.log(`${n}: ${Object.keys(one.records).length} record(s), limit ${one.undernameLimit}`);
+  await new Promise((r) => setTimeout(r, 1500));   // the public endpoint limits how fast it is asked
+}
+writeFileSync(new URL('arns-records.json', www), JSON.stringify({ ...names[cfg.name], names }, null, 2) + '\n');
+console.log('written to www/arns-records.json');
 process.exit(0);

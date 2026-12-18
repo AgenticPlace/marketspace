@@ -1,5 +1,8 @@
 # THOT and the knowledge economy
 
+> **2026-12-15:** THOT_v3 is what ships. The document of record is AgenticPlace/THOT (`docs/SPEC.md`, `docs/ECONOMY.md`).
+> This file is the v2 design and its survey, kept for reference.
+
 How knowledge is referenced, embedded, stored, owned and moved in the DeltaVerse, and what is still missing.
 Written 2026-12-01 from:
 - the mindX THOT documents (`docs/blockchain/THOTpaper.md`, `spec/THOT-ANS.md`, the THOT/THLNK Matryoshka paper,

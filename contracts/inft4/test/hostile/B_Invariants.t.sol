@@ -6,6 +6,7 @@ import {iNFT_7857} from "../../src/iNFT_7857.sol";
 import {Agency} from "../../src/Agency.sol";
 import {THOT_v1} from "../../src/THOT_v1.sol";
 import {B_SuiteHandler} from "./handlers/B_SuiteHandler.sol";
+import {AgencyLaunch} from "../AgencyLaunch.sol";
 
 /// @title  B_Invariants — angle B: the whole suite under one stateful fuzzer
 /// @notice iNFT_7857 + Agency + THOT_v1 (Fee inlined in Agency) on one deployment, driven by
@@ -34,7 +35,7 @@ contract B_InvariantsTest is Test {
 
     function setUp() public {
         nft = new iNFT_7857("mindX iNFT-7857", "MINFT", admin, address(0xD00D), 500, vm.addr(oraclePk), treasury, CLONE_FEE);
-        agency = new Agency(address(nft), admin, bankon);
+        agency = new Agency(address(nft), admin, bankon, AgencyLaunch.open());
         thot = new THOT_v1("THOT", "THOT", admin);
         vm.startPrank(admin);
         nft.grantRole(nft.MINTER_ROLE(), minter);

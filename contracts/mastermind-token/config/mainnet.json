@@ -1,0 +1,11 @@
+{
+ "$what": "What deploy/publish_inft.py is told about the MASTERMIND token (name MASTER, symbol MIND). Not deployed on any live chain. The salt label and the chain are provisional until the OVERLORD confirms them.",
+ "updated": "2026-12-14",
+ "salt": "deltaverse.mastermind.v1",
+ "address": "0xDE35C92c9382d161B1212bd17537f48c4e2A75C0",
+ "saltNote": "PROVISIONAL: deltaverse.mastermind.v1 is the label recorded in ~/DeltaVerse/deploy/suites.json (suite mastermind, E14). There the BANKON DAIO was to hold the deployment; the DAIO is not deployed, and on 2026-12-14 the operator handed the token to the OVERLORD, so the deployer is bankon.eth and the address is bankon.eth's. No vanity address was ground.",
+ "chains": [1],
+ "chainsNote": "Ethereum only, as for BANKON PYTHAI: the same address on another chain would be a second, separate supply of 221,200,200 MIND. The MASTERMIND and MINDZ NFTs it takes its number from are on Polygon.",
+ "agentNFT": "0x0000000000000000000000000000000000000000",
+ "agentNote": "No agent at construction: bankon.eth controls the contract. bindAgent(nft, id) binds one later, once the iNFT suite is live with a real oracle."
+}

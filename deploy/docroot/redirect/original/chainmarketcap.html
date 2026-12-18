@@ -1,0 +1,3348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Market Cap — Live Chain Rankings | Ethereum, Polygon, Arbitrum, Base, Optimism, Avalanche Market Data</title>
+    <meta name="description" content="Live blockchain market cap rankings for 2500+ chains. Compare Ethereum, Polygon, Arbitrum, Base, Optimism, Avalanche, BNB Chain, Fantom, zkSync, Linea, Scroll, Mantle, Blast, and every EVM blockchain by market capitalization, trading volume, native token price, and 24h change. Add any chain to MetaMask. The definitive blockchain market cap tracker.">
+    <meta name="keywords" content="blockchain market cap, chain market cap, crypto market cap, Ethereum market cap, Polygon market cap, Arbitrum market cap, Base market cap, Optimism market cap, Avalanche market cap, BNB Chain market cap, Fantom market cap, zkSync market cap, Linea market cap, Scroll market cap, Mantle market cap, Blast market cap, Cronos market cap, Celo market cap, Gnosis Chain market cap, Moonbeam market cap, Aurora market cap, Metis market cap, Boba market cap, blockchain rankings, chain rankings, EVM chains, Layer 2 market cap, L2 market cap, sidechain market cap, blockchain comparison, crypto chain data, DeFi chains, blockchain native token price, chain trading volume, blockchain 24h volume, blockchain price change, MetaMask add chain, RPC endpoints, block explorer, multi-chain, cross-chain, Web3 chains, blockchain networks, chain ID, blockchain list, all blockchains, blockchain index, blockchain directory, chain as a service, ALLCHAIN, AgenticPlace">
+    <meta name="author" content="Professor Codephreak // mindX">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://agenticplace.pythai.net/chainmarketcap">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Blockchain Market Cap — Live Rankings for 2500+ Chains">
+    <meta property="og:description" content="Compare blockchain market caps: Ethereum, Polygon, Arbitrum, Base, Optimism, Avalanche, BNB Chain, Fantom, zkSync and 2500+ EVM chains ranked by market cap, volume, and native token price. Add any chain to MetaMask instantly.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://agenticplace.pythai.net/chainmarketcap">
+    <meta property="og:site_name" content="AgenticPlace">
+    <meta property="og:image" content="https://agenticplace.pythai.net/gfx/og-chainmarketcap.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Blockchain Market Cap Rankings — All EVM Chains by Market Capitalization">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Blockchain Market Cap — 2500+ Chains Ranked by Market Cap">
+    <meta name="twitter:description" content="Live blockchain rankings: Ethereum, Polygon, Arbitrum, Base, Optimism, Avalanche and 2500+ EVM chains. Market cap, volume, price data. Add to MetaMask.">
+    <meta name="twitter:image" content="https://agenticplace.pythai.net/gfx/og-chainmarketcap.jpg">
+    <meta name="twitter:image:alt" content="Blockchain Market Cap Rankings by AgenticPlace">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Blockchain Market Cap",
+      "alternateName": ["Chain Market Cap", "ALLCHAIN Market Cap", "Crypto Chain Rankings"],
+      "description": "Live blockchain market cap rankings for 2500+ EVM chains. Compare Ethereum, Polygon, Arbitrum, Base, Optimism, Avalanche, BNB Chain, Fantom, zkSync, Linea, Scroll by market capitalization, trading volume, native token price. Add any blockchain to MetaMask with one click.",
+      "url": "https://agenticplace.pythai.net/chainmarketcap",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires MetaMask or compatible EVM wallet for chain integration",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "creator": { "@type": "Organization", "name": "PYTHAI / mindX", "url": "https://pythai.net" },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "AgenticPlace",
+        "url": "https://agenticplace.pythai.net"
+      },
+      "keywords": "blockchain market cap, chain market cap, Ethereum, Polygon, Arbitrum, Base, Optimism, Avalanche, BNB Chain, Fantom, zkSync, Linea, Scroll, Mantle, Blast, Layer 2, L2, sidechain, EVM chains"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "AgenticPlace", "item": "https://agenticplace.pythai.net" },
+        { "@type": "ListItem", "position": 2, "name": "Blockchain Market Cap", "item": "https://agenticplace.pythai.net/chainmarketcap" }
+      ]
+    }
+    </script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/gfx/fav/favicon-96x96.png" sizes="96x96">
+    <link rel="shortcut icon" href="/gfx/fav/favicon-96x96.png" type="image/png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/gfx/fav/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Chain Market Cap">
+    <link rel="manifest" href="/gfx/fav/site.webmanifest">
+    <style>
+        :root {
+            --bg0: #000000;
+            --bg1: #080a16;
+            --accent: #2F80ED;
+            --accent2: #56CCF2;
+            --text: #ffffff;
+            --muted: rgba(255,255,255,.72);
+            --border: #30363d;
+            --card-bg: rgba(27, 31, 35, 0.92);
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.4);
+            --transition: all 0.3s ease;
+            --success: #00cc00;
+            --warning: #ff6b35;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        #gl {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            background: radial-gradient(circle at center, #111827 0%, #000 70%);
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            /* Heavy fade at top so hero text pops, chains visible lower */
+            background:
+                linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 30%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.0) 70%, rgba(0,0,0,0.3) 100%),
+                radial-gradient(1200px 700px at 50% 45%, rgba(0,0,0,0) 0%, rgba(0,0,0,.5) 70%, rgba(0,0,0,.8) 100%);
+        }
+
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: transparent;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .page { position: relative; z-index: 2; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        .nav-back {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .nav-back a {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 20px;
+            background: var(--card-bg);
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 25px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        .nav-back a:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 80px 20px 40px;
+        }
+
+
+        .slogan-wrap {
+            position: relative;
+            display: inline-block;
+            padding: 20px 40px;
+            margin-bottom: 10px;
+        }
+
+        .slogan-wrap .slogan-bg {
+            position: absolute;
+            inset: 0;
+            background: url('/gfx/allchain-logo.png') center center / contain no-repeat;
+            opacity: 0.12;
+            pointer-events: none;
+            border-radius: 16px;
+        }
+
+        .hero .slogan {
+            position: relative;
+            font-size: 3rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0;
+            line-height: 1.2;
+            text-shadow: 0 0 30px rgba(47, 128, 237, 0.5), 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero .slogan .allchain-text {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(47, 128, 237, 0.4));
+        }
+
+        .hero .slogan .slogan-sm {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--accent2);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+
+        /* Wallet connect button */
+        /* Centered notification above connect button */
+        .hero-notification {
+            min-height: 0;
+            transition: all 0.3s ease;
+        }
+        .hero-notification:empty { display: none; }
+        .hero-notification .hero-notif-msg {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+            animation: notifFade 0.3s ease;
+            max-width: 500px;
+        }
+        .hero-notif-msg.success {
+            background: rgba(0,204,102,0.15);
+            border: 1px solid rgba(0,204,102,0.4);
+            color: #55ffaa;
+        }
+        .hero-notif-msg.error {
+            background: rgba(255,60,60,0.15);
+            border: 1px solid rgba(255,60,60,0.4);
+            color: #ff8888;
+        }
+        .hero-notif-msg.info {
+            background: rgba(47,128,237,0.15);
+            border: 1px solid rgba(47,128,237,0.4);
+            color: #7bb3ff;
+        }
+        @keyframes notifFade {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wallet-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 36px;
+            border: 2px solid var(--success);
+            border-radius: 30px;
+            background: transparent;
+            color: var(--success);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .wallet-btn:hover {
+            background: var(--success);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 204, 0, 0.3);
+        }
+
+        .wallet-btn.connected {
+            background: rgba(0, 204, 0, 0.15);
+            border-color: var(--success);
+            color: var(--success);
+            padding: 10px 28px;
+            font-size: 0.95rem;
+        }
+
+        .wallet-btn .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .wallet-btn.connected .dot {
+            box-shadow: 0 0 8px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .wallet-address {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--accent2);
+            margin-bottom: 8px;
+            min-height: 1.2em;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Config bar */
+        .config-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            font-size: 0.85rem;
+        }
+
+        .config-bar label { color: var(--muted); white-space: nowrap; }
+        .config-bar input[type="text"] {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            color: var(--text);
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Search */
+        .search-section {
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 14px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.2);
+        }
+
+        .search-box input::placeholder { color: rgba(255,255,255,0.4); }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        /* MarketCap toggle — bitcoin orange default, green when active */
+        .filter-btn.mcap-toggle {
+            border-color: #f7931a;
+            color: #f7931a;
+            font-weight: 600;
+        }
+
+        .filter-btn.mcap-toggle:hover {
+            background: rgba(247, 147, 26, 0.15);
+            border-color: #f7931a;
+            color: #f7931a;
+        }
+
+        .filter-btn.mcap-toggle.active {
+            background: rgba(0, 204, 0, 0.2);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .filter-btn.mcap-toggle.active:hover {
+            background: rgba(0, 204, 0, 0.3);
+        }
+
+        /* Stats */
+        .stats-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 120px;
+            padding: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Chain grid */
+        .chain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .chain-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .chain-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--accent);
+        }
+
+        .chain-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .chain-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(47, 128, 237, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .chain-icon img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chain-icon .fallback {
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .chain-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chain-id {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .chain-meta {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            flex-wrap: wrap;
+        }
+
+        .chain-meta span { display: flex; align-items: center; gap: 4px; }
+
+        /* Connection badge on card — only shown when wallet connected to that chain */
+        .chain-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .chain-type-badge {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chain-type-badge.l1 {
+            background: rgba(47, 128, 237, 0.15);
+            color: var(--accent2);
+            border: 1px solid rgba(47, 128, 237, 0.3);
+        }
+
+        .chain-type-badge.l2 {
+            background: rgba(155, 89, 255, 0.15);
+            color: #b388ff;
+            border: 1px solid rgba(155, 89, 255, 0.3);
+        }
+
+        .chain-type-badge.sidechain {
+            background: rgba(255, 152, 0, 0.15);
+            color: #ffb74d;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+
+        .chain-type-badge.appchain {
+            background: rgba(0, 230, 118, 0.15);
+            color: #69f0ae;
+            border: 1px solid rgba(0, 230, 118, 0.3);
+        }
+
+        .chain-type-badge.testnet {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .chain-connected-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(0, 204, 0, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(0, 204, 0, 0.3);
+        }
+
+        .chain-connected-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 6px var(--success);
+        }
+
+        .chain-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chain-btn {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-family: inherit;
+        }
+
+        .chain-btn:hover {
+            border-color: var(--accent);
+            background: rgba(47, 128, 237, 0.1);
+        }
+
+        .chain-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .chain-btn.primary:hover {
+            background: #1a6fd4;
+        }
+
+        /* ── Detail overlay panel ─────────────────────────── */
+        .detail-overlay-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 5000;
+        }
+
+        .detail-overlay-backdrop.visible { display: block; }
+
+        .detail-overlay {
+            display: none;
+            position: fixed;
+            z-index: 5001;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 680px;
+            max-width: calc(100vw - 40px);
+            max-height: calc(100vh - 120px);
+            background: #0d1117;
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(47,128,237,0.15);
+            overflow: hidden;
+        }
+
+        .detail-overlay.visible { display: flex; flex-direction: column; }
+
+        .detail-overlay-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: grab;
+            user-select: none;
+        }
+
+        .detail-overlay-header:active { cursor: grabbing; }
+
+        .detail-overlay-header .chain-icon {
+            width: 48px;
+            height: 48px;
+        }
+
+        .detail-overlay-header .chain-icon img {
+            width: 48px;
+            height: 48px;
+        }
+
+        .detail-overlay-header .info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .detail-overlay-header .chain-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .detail-overlay-header .chain-id {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .detail-overlay-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .detail-overlay-close:hover {
+            background: rgba(255,50,50,0.2);
+            border-color: #f44;
+            color: #f44;
+        }
+
+        .detail-overlay-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px 24px;
+        }
+
+        .detail-market-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .detail-market-item {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            background: rgba(47, 128, 237, 0.08);
+            border: 1px solid rgba(47, 128, 237, 0.2);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .detail-market-item .val {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .detail-market-item .lbl {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .detail-section { margin-bottom: 16px; }
+
+        .detail-section h4 {
+            font-size: 0.8rem;
+            color: var(--accent);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .rpc-item, .explorer-item, .faucet-item {
+            font-size: 0.8rem;
+            color: var(--muted);
+            padding: 3px 0;
+            word-break: break-all;
+            font-family: monospace;
+        }
+
+        .rpc-item a, .explorer-item a, .faucet-item a {
+            color: var(--accent2);
+            text-decoration: none;
+        }
+
+        .rpc-item a:hover, .explorer-item a:hover, .faucet-item a:hover { text-decoration: underline; }
+
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Load more */
+        .load-more {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        /* Status message */
+        .status-msg {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+        }
+
+        .loading { color: var(--accent); }
+
+        @media (max-width: 600px) {
+            .hero .slogan { font-size: 2rem; }
+            .hero .slogan .slogan-sm { font-size: 1rem; }
+            .slogan-wrap { padding: 15px 20px; }
+            .chain-grid { grid-template-columns: 1fr; }
+            .stats-row { gap: 10px; }
+            .stat-card { min-width: 80px; padding: 10px; }
+            .stat-card .value { font-size: 1.3rem; }
+            .detail-overlay {
+                top: 20px;
+                width: calc(100vw - 20px);
+                max-height: calc(100vh - 40px);
+            }
+        }
+        .app-close { position:fixed;top:12px;right:12px;z-index:10000;width:32px;height:32px;border-radius:50%;background:rgba(27,31,35,0.85);border:1px solid #30363d;color:#888;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;backdrop-filter:blur(10px);line-height:1; }
+        .app-close:hover { background:#f44;color:#fff;border-color:#f44; }
+    </style>
+</head>
+<body>
+    <canvas id="gl"></canvas>
+    <canvas id="chains" style="position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;"></canvas>
+    <button class="app-close" onclick="disconnectWallet().then(()=>{if(window.__TAURI__){try{window.__TAURI__.window.getCurrent().close();return;}catch(e){}}if(window.opener||window.history.length<=1){window.close();}else{window.location.href='/';}})" title="Logout wallet and close">&times;</button>
+    <div class="vignette"></div>
+
+    <div class="nav-back">
+        <a href="/">&#8592; Back to AgenticPlace</a>
+    </div>
+
+    <div class="page">
+        <section class="hero">
+            <div class="slogan-wrap">
+                <div class="slogan-bg"></div>
+                <h1 class="slogan"><span class="slogan-sm" id="titleNum" style="cursor:pointer;" title="Toggle numeric sort">123</span> <span class="allchain-text" data-action="logopopup">ALLCHAIN</span> <span class="slogan-sm" id="titleAlpha" style="cursor:pointer;" title="Toggle alphabetic sort">from A-Z</span></h1>
+            </div>
+            <p>Chain as a Service for AI agents and wallets. Browse 2500+ EVM networks, add chains to MetaMask, and discover RPCs.</p>
+            <div id="heroNotification" class="hero-notification"></div>
+            <button class="wallet-btn" id="walletBtn" onclick="connectWallet()">
+                <span class="dot"></span>
+                <span id="walletBtnLabel">Connect Wallet</span>
+            </button>
+            <div class="wallet-address" id="walletAddress"></div>
+        </section>
+
+        <div class="container">
+            <div class="config-bar">
+                <label>API:</label>
+                <input type="text" id="apiUrl" value="" />
+            </div>
+
+            <div id="stats-row" class="stats-row">
+                <div class="stat-card"><div class="value" id="stat-total">-</div><div class="label">Total Chains</div></div>
+                <div class="stat-card"><div class="value" id="stat-mainnet">-</div><div class="label">Mainnets</div></div>
+                <div class="stat-card"><div class="value" id="stat-testnet">-</div><div class="label">Testnets</div></div>
+                <div class="stat-card stat-wallet-card" id="stat-wallet-card" onclick="walletConnected ? disconnectWallet() : connectWallet()" style="cursor:pointer;">
+                    <div class="value" id="stat-connected" style="font-size:1.2rem;">Connect</div>
+                    <div class="label" id="stat-wallet-label">Wallet</div>
+                </div>
+            </div>
+            <div id="price-timer" style="text-align:right;font-family:'Fira Code',monospace;font-size:0.65rem;color:rgba(255,255,255,0.3);padding:4px 8px 0;letter-spacing:0.02em;"></div>
+
+            <div class="search-section">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search by chain name, ID, or symbol..." />
+                </div>
+                <div class="filter-row">
+                    <button class="filter-btn" data-filter="all">ALLCHAIN</button>
+                    <button class="filter-btn active" data-filter="mainnet">Mainnets</button>
+                    <button class="filter-btn" data-filter="testnet">Testnets</button>
+                    <button class="filter-btn mcap-toggle" id="mcapOnlyBtn" title="Show only chains with known market value">MarketCap</button>
+                    <span style="margin-left:auto; color:var(--muted); font-size:0.8rem;">Sort:</span>
+                    <button class="filter-btn active" data-sort="marketcap">MCap &#9660;</button>
+                    <button class="filter-btn" data-sort="marketcap_asc">MCap &#9650;</button>
+                    <button class="filter-btn" data-sort="name">A-Z</button>
+                    <button class="filter-btn" data-sort="name_desc">Z-A</button>
+                    <button class="filter-btn" data-sort="chainid">Chain ID</button>
+                    <button class="filter-btn" data-sort="rpc_count">RPCs</button>
+                </div>
+            </div>
+
+            <div id="chainGrid" class="chain-grid"></div>
+            <div id="loadMore" class="load-more" style="display:none">
+                <div style="color:var(--muted);font-size:0.85rem;padding:10px;">Loading more chains...</div>
+            </div>
+            <div id="scrollSentinel" style="height:1px;"></div>
+            <div id="statusMsg" class="status-msg loading">Loading chain data...</div>
+        </div>
+    </div>
+
+    <!-- Detail overlay -->
+    <div class="detail-overlay-backdrop" id="detailBackdrop" onclick="closeDetailOverlay()"></div>
+    <div class="detail-overlay" id="detailOverlay">
+        <div class="detail-overlay-header" id="detailDragHandle">
+            <div class="chain-icon" id="detailIcon"></div>
+            <div class="info">
+                <div class="chain-name" id="detailName"></div>
+                <div class="chain-id" id="detailChainId"></div>
+            </div>
+            <button class="detail-overlay-close" onclick="closeDetailOverlay()" title="Close">&times;</button>
+        </div>
+        <div class="detail-overlay-body" id="detailBody">
+        </div>
+    </div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────
+let allChains = [];
+let filteredChains = [];
+let displayCount = 30;
+let currentFilter = 'mainnet';
+let currentSort = 'marketcap';
+let mcapOnly = false;
+let walletConnected = false;
+let connectedChainId = null;
+
+// Chains available on Uniswap (for card badges and detail links)
+const UNISWAP_CHAIN_IDS = new Set([1, 10, 56, 137, 324, 480, 8453, 42161, 42220, 43114, 81457, 7777777]);
+let connectedAddress = null;
+
+function getApiUrl() {
+    return document.getElementById('apiUrl').value.replace(/\/+$/, '');
+}
+
+// ── Wallet Connection (Chainlist Pattern) ─────────────────
+let detectedWallets = [];
+let walletsReady = false;
+
+// EIP-6963 Event listener for wallet announcements
+function setupEIP6963WalletDetection() {
+    return new Promise((resolve) => {
+        console.log('🚀 Starting EIP-6963 wallet detection...');
+        let eventCount = 0;
+
+        function onAnnouncement(event) {
+            eventCount++;
+            const { info, provider } = event.detail;
+
+            console.log(`📡 EIP-6963 announcement ${eventCount}:`, {
+                name: info.name,
+                walletId: info.walletId,
+                uuid: info.uuid,
+                hasIcon: !!info.icon
+            });
+
+            // Prevent duplicate wallets
+            if (detectedWallets.some(wallet => wallet.uuid === info.uuid)) {
+                console.log(`⚠️ Duplicate wallet ignored: ${info.name}`);
+                return;
+            }
+
+            detectedWallets.push({
+                name: info.name,
+                provider: provider,
+                icon: info.icon,
+                id: info.walletId,
+                uuid: info.uuid
+            });
+
+            console.log(`✅ Added EIP-6963 wallet: ${info.name}`);
+        }
+
+        // Listen for wallet announcements
+        window.addEventListener('eip6963:announceProvider', onAnnouncement);
+        console.log('👂 Listening for EIP-6963 announcements...');
+
+        // Request all wallets to announce themselves
+        console.log('📤 Dispatching eip6963:requestProvider...');
+        window.dispatchEvent(new Event('eip6963:requestProvider'));
+
+        // Give wallets more time to respond, then fallback to legacy detection
+        setTimeout(() => {
+            window.removeEventListener('eip6963:announceProvider', onAnnouncement);
+
+            console.log(`📊 EIP-6963 phase complete: ${eventCount} events, ${detectedWallets.length} wallets`);
+
+            // Fallback to legacy detection for older wallets
+            console.log('🔄 Running legacy wallet detection fallback...');
+            const legacyWallets = detectLegacyWallets();
+            console.log(`📊 Legacy detection found: ${legacyWallets.length} wallets`);
+
+            for (const wallet of legacyWallets) {
+                if (!detectedWallets.some(w => w.id === wallet.id)) {
+                    detectedWallets.push(wallet);
+                    console.log(`✅ Added legacy wallet: ${wallet.name}`);
+                } else {
+                    console.log(`⚠️ Skipped duplicate legacy wallet: ${wallet.name}`);
+                }
+            }
+
+            walletsReady = true;
+            console.log(`🎉 Detection complete: ${detectedWallets.length} total wallets available`);
+            resolve(detectedWallets);
+        }, 800); // Increased timeout for slow wallets
+    });
+}
+
+// Legacy wallet detection (fallback for older wallets)
+function detectLegacyWallets() {
+    const wallets = [];
+    console.log('🔍 Running legacy wallet detection...');
+
+    // Debug window objects
+    console.log('Window objects check:', {
+        ethereum: !!window.ethereum,
+        'ethereum.isMetaMask': !!(window.ethereum?.isMetaMask),
+        'ethereum.isCoinbaseWallet': !!(window.ethereum?.isCoinbaseWallet),
+        phantom: !!window.phantom,
+        'phantom.ethereum': !!(window.phantom?.ethereum),
+    });
+
+    // IMPORTANT: Check providers[] array FIRST — window.ethereum is a proxy
+    // that causes selectExtension errors. The providers[] array has the
+    // actual extension instances.
+    if (window.ethereum && window.ethereum.providers && Array.isArray(window.ethereum.providers)) {
+        console.log('🔍 Multiple providers detected:', window.ethereum.providers.length);
+        window.ethereum.providers.forEach((provider, index) => {
+            console.log(`   Provider ${index}:`, {
+                isMetaMask: provider.isMetaMask,
+                isCoinbaseWallet: provider.isCoinbaseWallet,
+                constructor: provider.constructor?.name
+            });
+
+            if (provider.isMetaMask && !wallets.some(w => w.id === 'metamask')) {
+                wallets.push({
+                    name: 'MetaMask',
+                    provider: provider,  // Direct reference, NOT the proxy
+                    icon: '🦊',
+                    id: 'metamask',
+                    uuid: 'metamask-from-providers'
+                });
+                console.log('✅ MetaMask from providers[] array (not proxy)');
+            }
+
+            if (provider.isCoinbaseWallet && !wallets.some(w => w.id === 'coinbase')) {
+                wallets.push({
+                    name: 'Coinbase Wallet',
+                    provider: provider,
+                    icon: '🔵',
+                    id: 'coinbase',
+                    uuid: 'coinbase-from-providers'
+                });
+                console.log('✅ Coinbase from providers[] array');
+            }
+        });
+    }
+
+    // Only use window.ethereum directly if providers[] didn't yield MetaMask
+    if (!wallets.some(w => w.id === 'metamask') && window.ethereum && window.ethereum.isMetaMask) {
+        wallets.push({
+            name: 'MetaMask',
+            provider: window.ethereum,
+            icon: '🦊',
+            id: 'metamask',
+            uuid: 'metamask-legacy'
+        });
+        console.log('✅ Legacy MetaMask (single provider, no proxy issue)');
+    }
+
+    // Phantom
+    if (window.phantom && window.phantom.ethereum) {
+        wallets.push({
+            name: 'Phantom',
+            provider: window.phantom.ethereum,
+            icon: '👻',
+            id: 'phantom',
+            uuid: 'phantom-legacy'
+        });
+        console.log('✅ Phantom detected');
+    }
+
+    // Coinbase (single provider fallback)
+    if (!wallets.some(w => w.id === 'coinbase') && window.ethereum && window.ethereum.isCoinbaseWallet) {
+        wallets.push({
+            name: 'Coinbase Wallet',
+            provider: window.ethereum,
+            icon: '🔵',
+            id: 'coinbase',
+            uuid: 'coinbase-legacy'
+        });
+        console.log('✅ Legacy Coinbase Wallet detected');
+    }
+
+    // Generic fallback (only if nothing else found)
+    if (wallets.length === 0 && window.ethereum) {
+        wallets.push({
+            name: 'Ethereum Wallet',
+            provider: window.ethereum,
+            icon: '💎',
+            id: 'ethereum',
+            uuid: 'ethereum-legacy'
+        });
+        console.log('✅ Generic Ethereum provider (last resort)');
+    }
+
+    console.log(`📊 Legacy detection complete: ${wallets.length} wallets found`);
+    return wallets;
+}
+
+// Updated detectWallets function that uses EIP-6963
+async function detectWallets() {
+    if (!walletsReady) {
+        await setupEIP6963WalletDetection();
+    }
+    return detectedWallets;
+}
+
+// Chainlist pattern: Simple wallet state check (no permissions requested)
+function getWalletState() {
+    if (!window.ethereum) return { isAvailable: false, isConnected: false, address: null };
+
+    // Check if wallet is already connected (no permission request)
+    const address = window.ethereum.selectedAddress;
+    return {
+        isAvailable: true,
+        isConnected: !!address,
+        address: address
+    };
+}
+
+// ── Wallet Connect (MetaMask JSON-RPC API Compliant) ─────────────────
+// Implementation follows official MetaMask JSON-RPC API specification:
+// https://docs.metamask.io/metamask-connect/evm/reference/json-rpc-api
+//
+// Methods used:
+// • eth_requestAccounts - Request user account access
+// • eth_chainId - Get current chain ID (returns hex string)
+// • wallet_switchEthereumChain - Switch to existing chain
+// • wallet_addEthereumChain - Add new chain with all required parameters
+// • EIP-6963 - Modern wallet detection standard
+// Provider resolution: EIP-6963 → providers[] → window.ethereum
+
+// Get the best provider — uses the existing detection system
+// which properly extracts from providers[] and EIP-6963
+function getWalletProvider() {
+    // 1. Use detected wallets (EIP-6963 + legacy detection already ran)
+    if (detectedWallets && detectedWallets.length > 0) {
+        const mm = detectedWallets.find(w => w.id === 'metamask' || w.name === 'MetaMask');
+        if (mm) return mm.provider;
+        return detectedWallets[0].provider;
+    }
+
+    // 2. Run legacy detection now
+    const legacy = detectLegacyWallets();
+    if (legacy.length > 0) {
+        const mm = legacy.find(w => w.id === 'metamask');
+        if (mm) return mm.provider;
+        return legacy[0].provider;
+    }
+
+    return null;
+}
+
+async function connectWallet() {
+    const btn = document.getElementById('walletBtn');
+    const label = document.getElementById('walletBtnLabel');
+
+    if (walletConnected) {
+        await disconnectWallet();
+        return;
+    }
+
+    // Ensure wallet detection has run
+    if (!walletsReady) {
+        await detectWallets();
+    }
+
+    const provider = getWalletProvider();
+    if (!provider) {
+        alert('Please install MetaMask or another Web3 wallet to continue.');
+        return;
+    }
+
+    try {
+        label.textContent = 'Connecting...';
+        console.log('🔗 Using provider:', provider.constructor?.name, provider.isMetaMask ? '(MetaMask)' : '');
+
+        const accounts = await provider.request({
+            method: 'eth_requestAccounts'
+        });
+
+        if (!accounts || accounts.length === 0) {
+            throw new Error('No accounts returned from wallet');
+        }
+
+        const chainIdHex = await provider.request({
+            method: 'eth_chainId'
+        });
+
+        connectedAddress = accounts[0];
+        connectedChainId = parseInt(chainIdHex, 16);
+        walletConnected = true;
+
+        btn.classList.add('connected');
+        const short = connectedAddress.slice(0, 6) + '...' + connectedAddress.slice(-4);
+        label.textContent = short;
+        document.getElementById('walletAddress').textContent = connectedAddress;
+
+        const statValue = document.getElementById('stat-connected');
+        const statLabel = document.getElementById('stat-wallet-label');
+        statValue.textContent = 'Connected';
+        statValue.style.fontSize = '1rem';
+        statLabel.textContent = short;
+
+        updateStats();
+        renderChains();
+        setupWalletEventListeners(provider);
+
+        console.log(`✅ Wallet connected: ${connectedAddress} on chain ${connectedChainId}`);
+
+    } catch (err) {
+        console.error('Connection failed:', err);
+        label.textContent = 'Connect Wallet';
+
+        if (err.code === 4001) {
+            // User rejected - silent fail
+        } else if (err.code === -32002) {
+            alert('Connection request pending - please check your wallet');
+        } else {
+            alert(`Connection failed: ${err.message}`);
+        }
+    }
+}
+
+// Chainlist-style wallet event handling
+function setupWalletEventListeners(provider) {
+    if (!provider || !provider.on) return;
+
+    // Remove existing listeners
+    try {
+        provider.removeAllListeners?.('chainChanged');
+        provider.removeAllListeners?.('accountsChanged');
+    } catch {}
+
+    // Chain changed
+    provider.on('chainChanged', (chainIdHex) => {
+        if (walletConnected) {
+            connectedChainId = parseInt(chainIdHex, 16);
+            console.log(`Chain changed to ${connectedChainId}`);
+            updateStats();
+            renderChains();
+        }
+    });
+
+    // Account changed
+    provider.on('accountsChanged', (accounts) => {
+        if (accounts.length === 0) {
+            // Disconnected
+            console.log('Wallet disconnected');
+            disconnectWallet();
+        } else if (walletConnected && accounts[0] !== connectedAddress) {
+            // Account switched
+            connectedAddress = accounts[0];
+            const short = connectedAddress.slice(0, 6) + '...' + connectedAddress.slice(-4);
+            document.getElementById('walletBtnLabel').textContent = short;
+            document.getElementById('walletAddress').textContent = connectedAddress;
+
+            // Update stats
+            document.getElementById('stat-wallet-label').textContent = short;
+            console.log(`Account switched to ${connectedAddress}`);
+        }
+    });
+}
+
+// Centered notification — renders above the CONNECT button in the hero
+function showConnectionStatus(message, isError = false) {
+    const el = document.getElementById('heroNotification');
+    if (!el) return;
+    const cls = isError ? 'error' : 'success';
+    el.innerHTML = `<div class="hero-notif-msg ${cls}">${message}</div>`;
+    setTimeout(() => { el.innerHTML = ''; }, 5000);
+}
+
+async function disconnectWallet() {
+    try {
+        // Revoke MetaMask permissions — forces fresh popup on next connect
+        // Without this, MetaMask remembers the site and auto-connects
+        const provider = getWalletProvider();
+        if (provider) {
+            try {
+                await provider.request({
+                    method: 'wallet_revokePermissions',
+                    params: [{ eth_accounts: {} }]
+                });
+                console.log('🔒 Wallet permissions revoked');
+            } catch (e) {
+                // Not all wallets support this — fallback is fine
+                console.log('⚠️ wallet_revokePermissions not supported:', e.message);
+            }
+
+            // Remove event listeners to prevent ghost callbacks
+            try {
+                provider.removeAllListeners?.('accountsChanged');
+                provider.removeAllListeners?.('chainChanged');
+            } catch {}
+        }
+
+        // Clear all application state — no trace of previous wallet
+        walletConnected = false;
+        connectedChainId = null;
+        connectedAddress = null;
+
+        // Update UI
+        const btn = document.getElementById('walletBtn');
+        btn.classList.remove('connected');
+        document.getElementById('walletBtnLabel').textContent = 'Connect Wallet';
+        document.getElementById('walletAddress').textContent = '';
+
+        // Reset stats card
+        const statValue = document.getElementById('stat-connected');
+        const statLabel = document.getElementById('stat-wallet-label');
+        statValue.textContent = 'Connect';
+        statValue.style.fontSize = '1.2rem';
+        statLabel.textContent = 'Wallet';
+
+        // Clear notification
+        const notif = document.getElementById('heroNotification');
+        if (notif) notif.innerHTML = '';
+
+        updateStats();
+        renderChains();
+
+        showConnectionStatus('Wallet disconnected — all session data cleared');
+        console.log('✅ Wallet fully disconnected, permissions revoked');
+
+    } catch (error) {
+        console.error('Disconnect error:', error);
+    }
+}
+
+// ── Enhanced MetaMask Integration ────────────────────────────────────
+
+let chainAdditionInProgress = new Set(); // Prevent duplicate requests
+
+async function validateRPCs(rpcUrls, expectedChainId, maxConcurrent = 3) {
+    if (!rpcUrls || rpcUrls.length === 0) return [];
+
+    const testRPC = async (rpcUrl) => {
+        const startTime = Date.now();
+        try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 5000);
+
+            const response = await fetch(rpcUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    jsonrpc: '2.0',
+                    method: 'eth_chainId',
+                    params: [],
+                    id: 1
+                }),
+                signal: controller.signal
+            });
+
+            clearTimeout(timeout);
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const data = await response.json();
+            const responseTime = Date.now() - startTime;
+
+            // Validate chain ID matches
+            const receivedChainId = parseInt(data.result, 16);
+            if (receivedChainId !== expectedChainId) {
+                throw new Error(`Chain ID mismatch: expected ${expectedChainId}, got ${receivedChainId}`);
+            }
+
+            return {
+                url: rpcUrl,
+                responseTime,
+                working: true,
+                error: null
+            };
+        } catch (error) {
+            return {
+                url: rpcUrl,
+                responseTime: Date.now() - startTime,
+                working: false,
+                error: error.message
+            };
+        }
+    };
+
+    // Test RPCs in batches
+    const results = [];
+    for (let i = 0; i < rpcUrls.length; i += maxConcurrent) {
+        const batch = rpcUrls.slice(i, i + maxConcurrent);
+        const batchResults = await Promise.all(batch.map(testRPC));
+        results.push(...batchResults);
+    }
+
+    // Return working RPCs sorted by response time
+    return results
+        .filter(result => result.working)
+        .sort((a, b) => a.responseTime - b.responseTime)
+        .map(result => result.url);
+}
+
+function validateChainParams(params) {
+    if (!params || typeof params !== 'object') {
+        throw new Error('Invalid chain parameters: params is not an object');
+    }
+
+    // Validate required fields
+    if (!params.chainId) {
+        throw new Error('Missing chainId in parameters');
+    }
+
+    if (typeof params.chainId !== 'string') {
+        throw new Error(`Invalid chainId type: expected string, got ${typeof params.chainId}`);
+    }
+
+    if (!params.chainId.startsWith('0x')) {
+        throw new Error(`Invalid chainId format: "${params.chainId}" must be hex string starting with 0x`);
+    }
+
+    // Test if it's a valid hex number
+    const chainIdTest = parseInt(params.chainId, 16);
+    if (isNaN(chainIdTest) || chainIdTest < 0) {
+        throw new Error(`Invalid chainId hex value: "${params.chainId}" cannot be parsed as positive integer`);
+    }
+
+    if (!params.chainName || typeof params.chainName !== 'string') {
+        throw new Error('Missing or invalid chainName');
+    }
+
+    if (!params.nativeCurrency || typeof params.nativeCurrency !== 'object') {
+        throw new Error('Missing or invalid nativeCurrency');
+    }
+
+    const { name, symbol, decimals } = params.nativeCurrency;
+    if (!name || !symbol || decimals < 0 || decimals > 18) {
+        throw new Error('Invalid native currency format');
+    }
+
+    if (!params.rpcUrls || !Array.isArray(params.rpcUrls) || params.rpcUrls.length === 0) {
+        throw new Error('Missing or empty RPC URLs');
+    }
+
+    return true;
+}
+
+function showChainStatus(message, isError = false) {
+    const el = document.getElementById('heroNotification');
+    if (!el) return;
+    const cls = isError ? 'error' : message.includes('...') ? 'info' : 'success';
+    el.innerHTML = `<div class="hero-notif-msg ${cls}">${message}</div>`;
+    if (!isError) {
+        setTimeout(() => { el.innerHTML = ''; }, 4000);
+    }
+}
+
+function hideChainStatus() {
+    const overlay = document.getElementById('chain-status-overlay');
+    if (overlay) {
+        overlay.style.opacity = '0';
+        setTimeout(() => overlay.remove(), 300);
+    }
+}
+
+function getMetaMaskErrorMessage(error) {
+    const code = error.code;
+    const message = error.message || '';
+
+    // Official MetaMask JSON-RPC API Error Codes
+    // Ref: https://docs.metamask.io/metamask-connect/evm/reference/json-rpc-api
+    switch (code) {
+        case 4001:
+            return 'User rejected the request'; // User denied request
+        case 4100:
+            return 'The requested account and/or method has not been authorized';
+        case 4200:
+            return 'The requested method is not supported by this Ethereum provider';
+        case 4900:
+            return 'The provider is disconnected from all chains';
+        case 4901:
+            return 'The provider is disconnected from the specified chain';
+        case 4902:
+            return 'Unrecognized chain ID - adding chain to wallet...'; // Chain not in wallet
+        case -32000:
+            return `Internal JSON-RPC error: ${message}`;
+        case -32001:
+            return 'Resource not found';
+        case -32002:
+            return 'Resource unavailable - check MetaMask for pending request';
+        case -32003:
+            return 'Transaction rejected';
+        case -32004:
+            return 'Method not supported';
+        case -32005:
+            return 'Request limit exceeded';
+        case -32603:
+            return 'Internal error - please try again';
+        case 32000: // Legacy error code (missing negative sign)
+            return `Invalid parameters: ${message}`;
+        default:
+            // Handle common error message patterns
+            if (message.toLowerCase().includes('network')) {
+                return 'Network connection error - please check your internet';
+            }
+            if (message.toLowerCase().includes('timeout')) {
+                return 'Request timed out - please try again';
+            }
+            if (message.toLowerCase().includes('chainid') && message.toLowerCase().includes('format')) {
+                return 'Chain ID format error - this has been automatically fixed, please retry';
+            }
+            if (message.toLowerCase().includes('invalid') && message.toLowerCase().includes('chainid')) {
+                return 'Invalid chain ID detected - automatically correcting format...';
+            }
+            return `MetaMask error (${code}): ${message}`;
+    }
+}
+
+// WORKING MetaMask Chain Addition Function
+// This bypasses the broken API and uses known working RPC endpoints
+
+// Chainlist-Based Chain Addition + Verification Layer
+async function addToMetaMask(chainId, retryCount = 0) {
+    console.log(`🔗 Adding chain ${chainId} to wallet (attempt ${retryCount + 1})`);
+    const walletName = 'MetaMask';
+    const requestKey = `${chainId}-${walletName}`;
+
+    // Wallet availability check
+    const provider = getWalletProvider();
+    if (!provider) {
+        const shouldInstall = confirm(
+            'No wallet detected!\n\n' +
+            'Please install MetaMask or another Web3 wallet to add chains.\n\n' +
+            'Install MetaMask now?'
+        );
+        if (shouldInstall) {
+            window.open('https://metamask.io', '_blank');
+        }
+        return;
+    }
+
+    // VERIFICATION LAYER: Check if wallet is connected (privilege gate)
+    let address = connectedAddress;
+    if (!address) {
+        showChainStatus('🔐 Connecting wallet to add chain...');
+        try {
+            // Chainlist pattern: connect only when needed
+            await connectWallet();
+            address = connectedAddress;
+            if (!address) {
+                showChainStatus('❌ Wallet connection required to add chains', true);
+                return;
+            }
+        } catch (error) {
+            showChainStatus(`❌ Connection failed: ${error.message}`, true);
+            return;
+        }
+    }
+
+    try {
+        showChainStatus('Preparing chain data...');
+
+        // Enhanced chain configurations with icons and improved RPCs
+        const chainConfigs = {
+            1: {
+                chainName: 'Ethereum Mainnet',
+                nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+                rpcUrls: ['https://ethereum.publicnode.com', 'https://eth.llamarpc.com', 'https://ethereum-rpc.publicnode.com'],
+                blockExplorerUrls: ['https://etherscan.io'],
+                iconUrls: ['https://cryptologos.cc/logos/ethereum-eth-logo.png', 'https://ethereum.org/static/favicon.png']
+            },
+            10: {
+                chainName: 'Optimism',
+                nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+                rpcUrls: ['https://optimism.publicnode.com', 'https://mainnet.optimism.io', 'https://optimism.llamarpc.com'],
+                blockExplorerUrls: ['https://optimistic.etherscan.io'],
+                iconUrls: ['https://cryptologos.cc/logos/optimism-ethereum-op-logo.png']
+            },
+            25: {
+                chainName: 'Cronos Mainnet',
+                nativeCurrency: { name: 'Cronos', symbol: 'CRO', decimals: 18 },
+                rpcUrls: ['https://evm.cronos.org', 'https://cronos.blockpi.network/v1/rpc/public', 'https://cronos-evm.publicnode.com'],
+                blockExplorerUrls: ['https://cronoscan.com'],
+                iconUrls: ['https://cryptologos.cc/logos/cronos-cro-logo.png']
+            },
+            56: {
+                chainName: 'BNB Smart Chain',
+                nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+                rpcUrls: ['https://bsc.publicnode.com', 'https://binance.llamarpc.com', 'https://bsc-dataseed1.binance.org'],
+                blockExplorerUrls: ['https://bscscan.com'],
+                iconUrls: ['https://cryptologos.cc/logos/bnb-bnb-logo.png', 'https://assets.trustwallet.com/blockchains/smartchain/info/logo.png']
+            },
+            100: {
+                chainName: 'Gnosis Chain',
+                nativeCurrency: { name: 'xDAI', symbol: 'XDAI', decimals: 18 },
+                rpcUrls: ['https://gnosis.publicnode.com', 'https://rpc.gnosischain.com', 'https://gnosis-mainnet.public.blastapi.io'],
+                blockExplorerUrls: ['https://gnosisscan.io'],
+                iconUrls: ['https://cryptologos.cc/logos/gnosis-gno-gno-logo.png']
+            },
+            137: {
+                chainName: 'Polygon',
+                nativeCurrency: { name: 'MATIC', symbol: 'MATIC', decimals: 18 },
+                rpcUrls: ['https://polygon.llamarpc.com', 'https://polygon.publicnode.com', 'https://polygon-mainnet.public.blastapi.io'],
+                blockExplorerUrls: ['https://polygonscan.com'],
+                iconUrls: ['https://cryptologos.cc/logos/polygon-matic-logo.png', 'https://wallet-asset.matic.network/img/tokens/matic.svg']
+            },
+            250: {
+                chainName: 'Fantom',
+                nativeCurrency: { name: 'Fantom', symbol: 'FTM', decimals: 18 },
+                rpcUrls: ['https://fantom.publicnode.com', 'https://rpc.ftm.tools', 'https://fantom-mainnet.public.blastapi.io'],
+                blockExplorerUrls: ['https://ftmscan.com'],
+                iconUrls: ['https://cryptologos.cc/logos/fantom-ftm-logo.png']
+            },
+            324: {
+                chainName: 'zkSync Era',
+                nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+                rpcUrls: ['https://mainnet.era.zksync.io', 'https://zksync.publicnode.com', 'https://zksync-era.blockpi.network/v1/rpc/public'],
+                blockExplorerUrls: ['https://explorer.zksync.io'],
+                iconUrls: ['https://s2.coinmarketcap.com/static/img/coins/200x200/24091.png']
+            },
+            8453: {
+                chainName: 'Base',
+                nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+                rpcUrls: ['https://base.publicnode.com', 'https://mainnet.base.org', 'https://base.llamarpc.com'],
+                blockExplorerUrls: ['https://basescan.org'],
+                iconUrls: ['https://github.com/base-org/brand-kit/raw/main/logo/in-product/Base_Network_Logo.svg']
+            },
+            42161: {
+                chainName: 'Arbitrum One',
+                nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+                rpcUrls: ['https://arbitrum.publicnode.com', 'https://arb1.arbitrum.io/rpc', 'https://arbitrum.llamarpc.com'],
+                blockExplorerUrls: ['https://arbiscan.io'],
+                iconUrls: ['https://cryptologos.cc/logos/arbitrum-arb-logo.png']
+            },
+            43114: {
+                chainName: 'Avalanche C-Chain',
+                nativeCurrency: { name: 'AVAX', symbol: 'AVAX', decimals: 18 },
+                rpcUrls: ['https://avalanche.publicnode.com', 'https://api.avax.network/ext/bc/C/rpc', 'https://avalanche.drpc.org'],
+                blockExplorerUrls: ['https://snowtrace.io'],
+                iconUrls: ['https://cryptologos.cc/logos/avalanche-avax-logo.png']
+            }
+        };
+
+        // Prevent duplicate requests for the same chain
+        if (chainAdditionInProgress.has(requestKey)) {
+            console.log('⚠️ Chain addition already in progress for', chainId);
+            showChainStatus('⏳ Chain addition already in progress...', true);
+            return;
+        }
+
+        chainAdditionInProgress.add(requestKey);
+
+        try {
+            // Primary: Use database chain information (supports all 2500+ chains)
+            const chain = allChains.find(c => c.chainId === chainId);
+            if (!chain) {
+                throw new Error(`Chain ${chainId} not found in database. Please refresh and try again.`);
+            }
+
+            console.log(`📊 Found chain in database: ${chain.name}`);
+
+            // Build RPC URLs from database + hardcoded backups
+            let rpcUrls = [];
+
+            // 1. Database RPCs first
+            if (chain.rpc && Array.isArray(chain.rpc)) {
+                rpcUrls.push(...chain.rpc.filter(rpc => rpc && rpc.startsWith('http')));
+            }
+
+            // 2. Popular chain hardcoded backups (for reliability)
+            const hardcodedConfig = chainConfigs[chainId];
+            if (hardcodedConfig?.rpcUrls) {
+                // Add hardcoded RPCs that aren't already in the list
+                for (const rpc of hardcodedConfig.rpcUrls) {
+                    if (!rpcUrls.includes(rpc)) {
+                        rpcUrls.push(rpc);
+                    }
+                }
+            }
+
+            // 3. Generic fallbacks if needed
+            if (rpcUrls.length === 0) {
+                const shortName = chain.shortName || chain.name.toLowerCase().replace(/[\s\-\.]/g, '');
+                rpcUrls = [
+                    `https://rpc.ankr.com/${shortName}`,
+                    `https://${shortName}.public-rpc.com`,
+                    'https://cloudflare-eth.com'
+                ];
+            }
+
+            // Build block explorer URLs
+            let blockExplorerUrls = [];
+            if (chain.explorers && Array.isArray(chain.explorers)) {
+                blockExplorerUrls = chain.explorers
+                    .filter(explorer => explorer && explorer.url)
+                    .slice(0, 2) // MetaMask supports max 2 explorers
+                    .map(explorer => explorer.url);
+            }
+
+            // Build icon URLs (prioritize database, fallback to hardcoded)
+            let iconUrls = [];
+            if (chain.icon) {
+                const iconUrl = chain.icon.startsWith('http') || chain.icon.startsWith('/')
+                    ? chain.icon
+                    : getApiUrl() + chain.icon;
+                iconUrls.push(iconUrl);
+            }
+            if (hardcodedConfig?.iconUrls) {
+                iconUrls.push(...hardcodedConfig.iconUrls.filter(url => !iconUrls.includes(url)));
+            }
+
+            // Build currency info (use database data)
+            const nativeCurrency = {
+                name: chain.nativeCurrency?.name || chain.symbol || 'ETH',
+                symbol: chain.nativeCurrency?.symbol || chain.symbol || 'ETH',
+                decimals: chain.nativeCurrency?.decimals || 18
+            };
+
+            // Final parameters for wallet
+            const params = {
+                chainId: '0x' + chainId.toString(16),
+                chainName: chain.name,
+                nativeCurrency: nativeCurrency,
+                rpcUrls: rpcUrls,
+                blockExplorerUrls: blockExplorerUrls,
+                iconUrls: iconUrls
+            };
+
+            console.log(`🚀 Adding ${params.chainName} (Database Chain ${chainId})`);
+            console.log('📊 Chain Parameters:', params);
+
+            showChainStatus(`Adding ${params.chainName}...`);
+
+            // EIP-3085: Add chain using resolved provider (not proxy)
+            const result = await provider.request({
+                method: 'wallet_addEthereumChain',
+                params: [params, address]
+            });
+
+            // EIP-3085: null result means success
+            if (result === null) {
+                showChainStatus(`✅ ${params.chainName} added to wallet!`);
+
+                // Update local state if this was current chain
+                if (walletConnected) {
+                    connectedChainId = parseInt(params.chainId, 16);
+                    updateStats();
+                }
+                renderChains();
+
+                console.log(`✅ Successfully added ${params.chainName}`);
+            } else {
+                console.log('⚠️ Chain addition returned non-null result:', result);
+                showChainStatus(`⚠️ ${params.chainName} addition completed with warnings`, true);
+            }
+
+        } finally {
+            chainAdditionInProgress.delete(requestKey);
+        }
+
+    } catch (err) {
+        console.error(`Add to ${walletName} failed:`, err);
+
+        let errorMessage = '';
+        let shouldShowNotification = true;
+
+        switch (err.code) {
+            case 4001:
+                errorMessage = '⚠️ Chain addition cancelled by user';
+                break;
+            case 4902:
+                errorMessage = `❌ ${walletName} doesn't recognize this chain`;
+                break;
+            case -32002:
+                errorMessage = `⏳ Check ${walletName} - request pending`;
+                break;
+            case -32603:
+                errorMessage = '🔧 Internal wallet error - try refreshing';
+                break;
+            case 4100:
+                errorMessage = `🔒 ${walletName} unauthorized - reconnect wallet`;
+                break;
+            case 4200:
+                errorMessage = `❌ ${walletName} doesn't support this method`;
+                break;
+            default:
+                if (err.message.includes('User rejected')) {
+                    errorMessage = '⚠️ Chain addition cancelled';
+                } else if (err.message.includes('already pending')) {
+                    errorMessage = '⏳ Request already pending in wallet';
+                } else if (err.message.includes('network')) {
+                    errorMessage = '🌐 Network error - check connection';
+                } else if (err.message.includes('Invalid chain')) {
+                    errorMessage = '🔧 Invalid chain configuration';
+                } else {
+                    errorMessage = `❌ Failed: ${err.message}`;
+                }
+        }
+
+        showChainStatus(errorMessage, true);
+
+        if (shouldShowNotification) {
+            showConnectionStatus(`${errorMessage} (Chain ${chainId})`, true);
+        }
+
+        // Retry logic for certain errors
+        if ((err.code === -32603 || err.message.includes('network')) && retryCount < 2) {
+            console.log(`🔄 Retrying chain addition (attempt ${retryCount + 2}/3)...`);
+            setTimeout(() => {
+                addToMetaMask(chainId, retryCount + 1);
+            }, 2000);
+        }
+
+    } finally {
+        // Ensure we clean up the progress tracking
+        chainAdditionInProgress.delete(requestKey);
+    }
+}
+// ── IndexedDB Cache ───────────────────────────────────────────────
+const IDB_NAME = 'allchainz';
+const IDB_STORE = 'chains';
+const IDB_VERSION = 1;
+
+function openIDB() {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+async function saveToIDB(chains) {
+    try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        store.clear();
+        store.put({ id: 'chains', data: chains, ts: Date.now() });
+        db.close();
+    } catch (e) { /* IndexedDB unavailable — silent */ }
+}
+
+async function loadFromIDB() {
+    try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get('chains');
+            req.onsuccess = () => {
+                db.close();
+                resolve(req.result ? req.result.data : null);
+            };
+            req.onerror = () => { db.close(); resolve(null); };
+        });
+    } catch (e) { return null; }
+}
+
+// ── CDN Fallback ──────────────────────────────────────────────────
+const CDN_URL = 'https://chainid.network/chains.json';
+
+function getTrustWalletIcon(chainId) {
+    const chainIdInt = parseInt(chainId);
+
+    // Map of chain IDs to Trust Wallet blockchain directory names
+    const chainToBlockchain = {
+        1: 'ethereum',
+        10: 'optimism',
+        25: 'cronos',
+        30: 'rootstock',
+        56: 'binance',
+        66: 'okx',
+        70: 'hoo',
+        100: 'xdai',
+        128: 'heco',
+        137: 'polygon',
+        169: 'manta',
+        250: 'fantom',
+        288: 'boba',
+        295: 'hedera',
+        324: 'zksync',
+        1088: 'metis',
+        1101: 'polygonzkevm',
+        1284: 'moonbeam',
+        1285: 'moonriver',
+        2222: 'kavaevm',
+        5000: 'mantle',
+        8453: 'base',
+        10001: 'ethereumpow',
+        32659: 'fusion',
+        42161: 'arbitrum',
+        42220: 'celo',
+        43114: 'avalanchec',
+        59144: 'linea',
+        81457: 'blast',
+        534352: 'scroll',
+        1313161554: 'aurora',
+        1666600000: 'harmony'
+    };
+
+    const blockchainName = chainToBlockchain[chainIdInt];
+
+    if (blockchainName) {
+        // Use Trust Wallet assets directory structure
+        return `/gfx/assets/blockchains/${blockchainName}/info/logo.png`;
+    }
+
+    // Fallback to existing chains directory
+    return `/gfx/chains/${chainId}.png`;
+}
+
+function normalizeCDNChain(c) {
+    return {
+        chainId: c.chainId,
+        name: c.name,
+        chain: c.chain || c.shortName || '',
+        nativeCurrency: c.nativeCurrency || { name: 'Ether', symbol: 'ETH', decimals: 18 },
+        rpcCount: (c.rpc || []).filter(r => !r.includes('${')).length,
+        faucetCount: (c.faucets || []).length,
+        explorerCount: (c.explorers || []).length,
+        infoUrl: c.infoURL || '',
+        shortName: c.shortName || '',
+        icon: getTrustWalletIcon(c.chainId),
+        features: c.features || [],
+        source: 'cdn'
+    };
+}
+
+async function fetchFromCDN() {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(CDN_URL, { signal: controller.signal });
+    if (!res.ok) throw new Error(`CDN returned ${res.status}`);
+    const raw = await res.json();
+    return raw.map(normalizeCDNChain);
+}
+
+// ── CoinGecko Client-Side Market Data ─────────────────────────────
+// Maps chainId → CoinGecko coin ID for native gas token price
+// Mirrors backend CHAIN_TO_COINGECKO — used as fallback when API has no market data
+const CHAIN_COINGECKO_MAP = {
+    // Bitcoin (non-EVM, chainId 0)
+    0: 'bitcoin',
+    // L1s
+    1: 'ethereum', 14: 'flare-networks', 19: 'songbird', 20: 'elastos',
+    24: 'kardiachain', 25: 'crypto-com-chain', 30: 'rootstock', 40: 'telos',
+    42: 'lukso-token-2', 50: 'xdce-crowd-sale', 52: 'coinex-token', 56: 'binancecoin',
+    61: 'ethereum-classic', 66: 'oec-token', 82: 'meter-stable', 88: 'tomochain',
+    96: 'bitkub-coin', 100: 'xdai', 106: 'velas', 122: 'fuse-network-token',
+    137: 'polygon-ecosystem-token', 143: 'monad', 146: 'sonic-3',
+    151: 'redbelly-network-token', 196: 'okb', 199: 'bittorrent',
+    250: 'sonic-3', 295: 'hedera-hashgraph', 311: 'omax-token', 314: 'filecoin',
+    361: 'theta-fuel', 369: 'pulsechain', 397: 'near', 416: 'sx-network-2',
+    520: 'xtcom-token', 530: 'fx-coin', 592: 'astar', 648: 'endurance',
+    888: 'wanchain', 1088: 'metis-token', 1111: 'wemix-token',
+    1116: 'coredaoorg', 1130: 'defichain', 1135: 'lisk', 1284: 'moonbeam',
+    1285: 'moonriver', 1329: 'sei-network', 1339: 'lava', 2001: 'cardano',
+    2040: 'vanar-chain', 2222: 'kava', 2366: 'kiteai', 4337: 'beam-2',
+    4689: 'iotex', 5000: 'mantle', 5165: 'fasttoken', 5888: 'mantra',
+    6001: 'bouncebit', 7000: 'zetachain', 9001: 'evmos', 9745: 'plasma',
+    10088: 'gatechain-token', 11820: 'artela-network', 16661: 'zero-gravity',
+    17777: 'eos', 22776: 'marcopolo', 23294: 'oasis-network', 32520: 'bitrise-token',
+    32769: 'zilliqa', 39797: 'energi', 42220: 'celo', 42262: 'oasis-network',
+    43114: 'avalanche-2', 50104: 'sophon', 53935: 'defi-kingdoms', 88888: 'chiliz',
+    100009: 'vechain', 245022934: 'neon', 333000333: 'meld-2', 1666600000: 'harmony',
+    // L2s (native = ETH, BNB, BTC, XRP, ADA)
+    10: 'ethereum', 169: 'ethereum', 200901: 'bitcoin', 204: 'binancecoin', 252: 'ethereum',
+    288: 'ethereum', 324: 'ethereum', 480: 'ethereum', 570: 'ethereum',
+    1101: 'ethereum', 1868: 'ethereum', 1890: 'ethereum', 3776: 'ethereum',
+    5112: 'ethereum', 7560: 'ethereum', 7777777: 'ethereum', 7887: 'ethereum',
+    8453: 'ethereum', 27563: 'ethereum', 34443: 'ethereum', 42161: 'ethereum',
+    42170: 'ethereum', 48900: 'ethereum', 59144: 'ethereum', 81457: 'ethereum',
+    167000: 'ethereum', 534352: 'ethereum', 810180: 'ethereum',
+    888888888: 'ethereum', 1313161554: 'ethereum', 1380012617: 'ethereum',
+    1440000: 'ripple', 2001: 'cardano', 10241024: 'ethereum'
+};
+
+// Protocol tokens for L2s (separate from native gas token — used for market cap)
+const CHAIN_PROTOCOL_MAP = {
+    10: 'optimism', 169: 'manta-network', 252: 'frax-share', 288: 'boba-network',
+    324: 'zksync', 480: 'worldcoin-wld', 570: 'syscoin', 3776: 'astar',
+    34443: 'mode', 42161: 'arbitrum', 59144: 'linea', 81457: 'blast',
+    167000: 'taiko', 534352: 'scroll', 810180: 'zklink',
+    1313161554: 'aurora-near'
+};
+
+let lastCoinGeckoFetch = 0;
+// Free tier: 10-30 calls/min. With API key: higher limits.
+// Refresh every 5 min without key, 2 min with key.
+const COINGECKO_API_KEY = ''; // Set via server env or paste here
+const COINGECKO_COOLDOWN = COINGECKO_API_KEY ? 2 * 60 * 1000 : 5 * 60 * 1000;
+const PRICE_REFRESH_INTERVAL = COINGECKO_API_KEY ? 2 * 60 * 1000 : 5 * 60 * 1000;
+
+async function fetchCoinGeckoPrices() {
+    const now = Date.now();
+    if (now - lastCoinGeckoFetch < COINGECKO_COOLDOWN) return false;
+
+    const allIds = new Set([...Object.values(CHAIN_COINGECKO_MAP), ...Object.values(CHAIN_PROTOCOL_MAP)]);
+    const ids = [...allIds].join(',');
+    let url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&order=market_cap_desc&per_page=250&sparkline=false`;
+    // If API key is set, use the pro endpoint
+    if (COINGECKO_API_KEY) {
+        url = `https://pro-api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&order=market_cap_desc&per_page=250&sparkline=false&x_cg_pro_api_key=${COINGECKO_API_KEY}`;
+    }
+
+    try {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 10000);
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) return false;
+        const coins = await res.json();
+        lastCoinGeckoFetch = Date.now();
+
+        const coinMap = {};
+        coins.forEach(c => { coinMap[c.id] = c; });
+
+        // Enrich allChains with market data
+        // L2s where native token is ETH/BNB/BTC/XRP/ADA — don't assign parent chain market cap
+        const l2NativeChains = new Set(Object.keys(CHAIN_PROTOCOL_MAP).map(Number).concat([
+            200901, 204, 1101, 1440000, 1868, 1890, 2001, 5112, 7560,
+            7777777, 7887, 8453, 27563, 42170, 48900,
+            888888888, 1380012617, 10241024
+        ]));
+        allChains.forEach(chain => {
+            const geckoId = CHAIN_COINGECKO_MAP[chain.chainId];
+            if (!geckoId) return;
+            const coin = coinMap[geckoId];
+            if (!coin) return;
+
+            chain.nativePrice = coin.current_price;
+            chain.priceChange24h = coin.price_change_percentage_24h;
+
+            // L2s using ETH/BNB as gas: don't assign ETH's market cap to them
+            const isL2 = l2NativeChains.has(chain.chainId);
+            const protoId = CHAIN_PROTOCOL_MAP[chain.chainId];
+            const protoCoin = protoId ? coinMap[protoId] : null;
+
+            if (protoCoin && protoCoin.id !== geckoId) {
+                chain.marketCap = protoCoin.market_cap || 0;
+                chain.volume24h = protoCoin.total_volume || 0;
+                chain.protocolSymbol = protoCoin.symbol?.toUpperCase();
+                chain.protocolPrice = protoCoin.current_price;
+            } else if (!isL2) {
+                chain.marketCap = coin.market_cap || 0;
+                chain.volume24h = coin.total_volume || 0;
+            }
+        });
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+// ── Fetch (3-tier: API → CDN → IndexedDB) ────────────────────────
+async function fetchChains() {
+    const statusEl = document.getElementById('statusMsg');
+    statusEl.style.display = 'block';
+    statusEl.className = 'status-msg loading';
+    statusEl.textContent = 'Loading chain data...';
+
+    let source = '';
+
+    // Tier 1: Backend API
+    try {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(`${getApiUrl()}/chains?limit=5000`, { signal: controller.signal });
+        if (!res.ok) throw new Error(`API returned ${res.status}`);
+        const data = await res.json();
+        allChains = data.chains || [];
+        source = 'api';
+    } catch (err) {
+        // Tier 2: chainid.network CDN
+        try {
+            statusEl.textContent = 'API unavailable, loading from chainid.network...';
+            allChains = await fetchFromCDN();
+            source = 'cdn';
+        } catch (cdnErr) {
+            // Tier 3: IndexedDB cache
+            statusEl.textContent = 'Loading from local cache...';
+            const cached = await loadFromIDB();
+            if (cached && cached.length > 0) {
+                allChains = cached;
+                source = 'cache';
+            }
+        }
+    }
+
+    // Enrich chains with known missing data (upstream has gaps)
+    const CHAIN_ENRICHMENT = {
+        1130: {
+            rpc: ['https://dmc.mydefichain.com/mainnet', 'https://blockscout.mainnet.ocean.jellyfishsdk.com'],
+            explorers: [{ name: 'DeFiChain Explorer', url: 'https://defiscan.live', standard: 'none' }, { name: 'Blockscout', url: 'https://blockscout.mainnet.ocean.jellyfishsdk.com', standard: 'EIP3091' }],
+            infoURL: 'https://defichain.com',
+        },
+        1131: {
+            rpc: ['https://dmc.mydefichain.com/testnet'],
+            explorers: [{ name: 'DeFiChain Testnet Explorer', url: 'https://defiscan.live/testnet', standard: 'none' }],
+            infoURL: 'https://defichain.com',
+        },
+    };
+    for (const chain of allChains) {
+        const enrich = CHAIN_ENRICHMENT[chain.chainId];
+        if (enrich) {
+            if (enrich.rpc && (!chain.rpc || chain.rpc.length === 0)) {
+                chain.rpc = enrich.rpc;
+                chain.rpcCount = enrich.rpc.length;
+            }
+            if (enrich.explorers && (!chain.explorers || chain.explorers.length === 0)) {
+                chain.explorers = enrich.explorers;
+                chain.explorerCount = enrich.explorers.length;
+            }
+            if (enrich.infoURL && !chain.infoUrl) {
+                chain.infoUrl = enrich.infoURL;
+                chain.infoURL = enrich.infoURL;
+            }
+        }
+    }
+
+    if (allChains.length > 0) {
+        // Always fetch latest prices from CoinGecko to enrich/update
+        statusEl.textContent = 'Fetching live prices from CoinGecko...';
+        const priceOk = await fetchCoinGeckoPrices();
+        if (priceOk) {
+            priceRefreshStatus = 'updated';
+        } else {
+            priceRefreshStatus = 'initial fetch skipped/failed';
+        }
+
+        updateStats();
+        applyFilter();
+        saveToIDB(allChains);
+        const label = source === 'api' ? 'API' : source === 'cdn' ? 'chainid.network' : 'local cache';
+        statusEl.textContent = `Loaded ${allChains.length.toLocaleString()} chains from ${label}`;
+        statusEl.className = 'status-msg';
+        setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
+    } else {
+        statusEl.className = 'status-msg';
+        statusEl.textContent = 'No chain data available. Check API (' + getApiUrl() + '), internet, or try again later.';
+    }
+}
+
+function updateStats() {
+    document.getElementById('stat-total').textContent = allChains.length.toLocaleString();
+    const testnets = allChains.filter(c => isTestnet(c));
+    document.getElementById('stat-mainnet').textContent = (allChains.length - testnets.length).toLocaleString();
+    document.getElementById('stat-testnet').textContent = testnets.length.toLocaleString();
+
+    const walletCard = document.getElementById('stat-wallet-card');
+    const walletLabel = document.getElementById('stat-wallet-label');
+    const walletValue = document.getElementById('stat-connected');
+    if (walletConnected && connectedAddress) {
+        walletValue.textContent = 'Disconnect';
+        walletValue.style.cssText = 'font-size:1.2rem; background:linear-gradient(135deg,#ff4444,#ff6b6b); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;';
+        walletLabel.textContent = connectedAddress.slice(0, 6) + '...' + connectedAddress.slice(-4);
+        walletCard.style.borderColor = 'rgba(0,204,0,0.4)';
+    } else {
+        walletValue.textContent = 'Connect';
+        walletValue.style.cssText = 'font-size:1.2rem;';
+        walletLabel.textContent = 'Wallet';
+        walletCard.style.borderColor = '';
+    }
+}
+
+const MAINNET_WITH_FAUCETS = new Set([
+    100, 122, 137, 1088, 42220, 1284, 1285, 1666600000, 369, 40, 82, 592,
+    7000, 2222, 288, 42170, 1776, 32769, 108, 106, 30,
+]);
+
+function isTestnet(chain) {
+    if (MAINNET_WITH_FAUCETS.has(chain.chainId)) return false;
+    const n = (chain.name || '').toLowerCase();
+    if (n.includes('testnet') || n.includes('sepolia') || n.includes('goerli') || n.includes('devnet')) return true;
+    if (n.includes('mainnet') || n.includes('main net')) return false;
+    return (chain.faucetCount > 0);
+}
+
+// ── Filter & Search ────────────────────────────────────────────────
+function applyFilter() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    let result = [...allChains];
+
+    // Only apply mainnet/testnet filter when NOT searching
+    if (!q) {
+        if (currentFilter === 'mainnet') result = result.filter(c => !isTestnet(c));
+        else if (currentFilter === 'testnet') result = result.filter(c => isTestnet(c));
+    }
+
+    // Filter to only chains with market cap data
+    if (mcapOnly) {
+        result = result.filter(c => c.marketCap && c.marketCap > 0);
+    }
+
+    if (q) {
+        const num = parseInt(q, 10);
+        result = result.filter(c => {
+            if (!isNaN(num) && c.chainId === num) return true;
+            return (c.name || '').toLowerCase().includes(q) ||
+                   (c.chain || '').toLowerCase().includes(q) ||
+                   (c.nativeCurrency?.symbol || '').toLowerCase().includes(q);
+        });
+    }
+
+    // Sort
+    if (currentSort === 'name') result.sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); });
+    else if (currentSort === 'name_desc') result.sort(function(a,b){ return (b.name||'').localeCompare(a.name||''); });
+    else if (currentSort === 'chainid') result.sort(function(a,b){ return a.chainId - b.chainId; });
+    else if (currentSort === 'chainid_desc') result.sort(function(a,b){ return b.chainId - a.chainId; });
+    else if (currentSort === 'marketcap') result.sort(function(a,b){ return (b.marketCap||0) - (a.marketCap||0); });
+    else if (currentSort === 'marketcap_asc') result.sort(function(a,b){ return (a.marketCap||0) - (b.marketCap||0); });
+    else if (currentSort === 'rpc_count') result.sort(function(a,b){ return (b.rpcCount||0) - (a.rpcCount||0); });
+
+    filteredChains = result;
+    displayCount = 30;
+    renderChains();
+}
+
+function renderChains() {
+    const grid = document.getElementById('chainGrid');
+    const toShow = filteredChains.slice(0, displayCount);
+
+    grid.innerHTML = toShow.map(chain => {
+        const isConnected = walletConnected && connectedChainId === chain.chainId;
+        const iconSrc = chain.icon
+            ? (chain.icon.startsWith('http') || chain.icon.startsWith('/') ? chain.icon : getApiUrl() + chain.icon)
+            : '';
+        const iconHtml = iconSrc
+            ? `<img src="${iconSrc}" alt="${chain.name}" onerror="this.parentElement.innerHTML='<span class=\\'fallback\\'>${(chain.chain || chain.name || '?')[0]}</span>'">`
+            : `<span class="fallback">${(chain.chain || chain.name || '?')[0]}</span>`;
+
+        const connectedBadge = isConnected
+            ? `<span class="chain-connected-badge"><span class="dot"></span> Connected</span>`
+            : '';
+
+        const ct = (chain.chainType || 'L1').toLowerCase();
+        const typeBadge = `<span class="chain-type-badge ${ct}">${chain.chainType || 'L1'}</span>`;
+
+        // For L2s with protocol token: show protocol token as primary, ETH as secondary
+        // For L1s: show native token as primary
+        const hasProto = !!chain.protocolSymbol;
+        let primaryToken, secondaryToken;
+
+        if (hasProto) {
+            // L2 with its own token: protocol token is primary
+            primaryToken = `<span>${chain.protocolSymbol} $${formatPrice(chain.protocolPrice)}</span>`;
+            secondaryToken = `<span style="opacity:0.6">${chain.nativeCurrency?.symbol || 'ETH'} $${formatPrice(chain.nativePrice)}</span>`;
+        } else {
+            // L1 or L2 without own token: native is primary
+            primaryToken = `<span>${chain.nativeCurrency?.symbol || '\u2014'}${chain.nativePrice ? ' $' + formatPrice(chain.nativePrice) : ''}</span>`;
+            secondaryToken = '';
+        }
+
+        return `
+        <div class="chain-card" onclick="openDetailOverlay(${chain.chainId})" data-chainid="${chain.chainId}">
+            <div class="chain-header">
+                <div class="chain-icon">${iconHtml}</div>
+                <div style="flex:1;min-width:0;">
+                    <div class="chain-name">${chain.name}</div>
+                    <div class="chain-id">Chain ID: ${chain.chainId} (0x${chain.chainId.toString(16)})</div>
+                </div>
+                <div class="chain-badges">
+                    ${typeBadge}
+                    ${UNISWAP_CHAIN_IDS.has(chain.chainId) ? '<span class="chain-type-badge" style="background:linear-gradient(135deg,#ff007a,#a020f0);color:#fff;font-size:0.65rem;" title="Available on Uniswap">UNI</span>' : ''}
+                    ${connectedBadge}
+                </div>
+            </div>
+            <div class="chain-meta">
+                ${primaryToken}
+                ${chain.marketCap ? '<span>MCap $' + formatCompact(chain.marketCap) + '</span>' : ''}
+                ${secondaryToken}
+                <span>${chain.rpcCount || 0} RPCs</span>
+                <span>${chain.explorerCount || 0} Explorers</span>
+                ${chain.priceChange24h ? '<span style="color:' + (chain.priceChange24h >= 0 ? '#00cc00' : '#ff4444') + '">' + (chain.priceChange24h >= 0 ? '+' : '') + chain.priceChange24h.toFixed(1) + '%</span>' : ''}
+            </div>
+            <div class="chain-actions">
+                ${chain.nonEvm
+                    ? `<button class="chain-btn primary btc-info-btn" style="background:#f7931a;" data-action="btcinfo">&#8383; Bitcoin in MetaMask</button>`
+                    : `<button class="chain-btn primary" onclick="event.stopPropagation(); addToMetaMask(${chain.chainId})">Add to Wallet</button>`
+                }
+                <button class="chain-btn" onclick="event.stopPropagation(); openDetailOverlay(${chain.chainId})">
+                    Details &#9662;
+                </button>
+            </div>
+        </div>`;
+    }).join('');
+
+    const loadMoreEl = document.getElementById('loadMore');
+    loadMoreEl.style.display = displayCount < filteredChains.length ? 'block' : 'none';
+}
+
+function loadMoreChains() {
+    if (displayCount >= filteredChains.length) return;
+    displayCount += 30;
+    renderChains();
+}
+
+// Infinite scroll via IntersectionObserver
+var _scrollObserver = new IntersectionObserver(function(entries) {
+    if (entries[0].isIntersecting && displayCount < filteredChains.length) {
+        loadMoreChains();
+    }
+}, { rootMargin: '200px' });
+_scrollObserver.observe(document.getElementById('scrollSentinel'));
+
+// ── Detail Overlay ─────────────────────────────────────────────────
+async function openDetailOverlay(chainId) {
+    const overlay = document.getElementById('detailOverlay');
+    const backdrop = document.getElementById('detailBackdrop');
+    const body = document.getElementById('detailBody');
+
+    // Find chain summary from loaded data
+    const chain = allChains.find(c => c.chainId === chainId);
+    const iconSrc = chain && chain.icon
+        ? (chain.icon.startsWith('http') || chain.icon.startsWith('/') ? chain.icon : getApiUrl() + chain.icon)
+        : '';
+
+    // Set header
+    document.getElementById('detailIcon').innerHTML = iconSrc
+        ? `<img src="${iconSrc}" alt="${chain?.name || ''}" onerror="this.parentElement.innerHTML='<span class=\\'fallback\\'>?</span>'">`
+        : `<span class="fallback">${(chain?.chain || chain?.name || '?')[0]}</span>`;
+    document.getElementById('detailName').textContent = chain?.name || 'Chain ' + chainId;
+    document.getElementById('detailChainId').textContent = `Chain ID: ${chainId} (0x${chainId.toString(16)})`;
+
+    body.innerHTML = '<div class="status-msg loading" style="padding:20px">Loading details...</div>';
+
+    // Reset position to center
+    overlay.style.left = '50%';
+    overlay.style.top = '80px';
+    overlay.style.transform = 'translateX(-50%)';
+
+    backdrop.classList.add('visible');
+    overlay.classList.add('visible');
+
+    // Try API first, fall back to local chain data
+    let data = null;
+    try {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(`${getApiUrl()}/chains/${chainId}`, { signal: controller.signal });
+        if (res.ok) data = await res.json();
+    } catch (e) { /* API unavailable — use local data */ }
+
+    // Fall back to local chain summary
+    if (!data && chain) {
+        data = {
+            chainId: chain.chainId,
+            name: chain.name,
+            chain: chain.chain,
+            nativeCurrency: chain.nativeCurrency,
+            rpc: [],
+            rpcCount: chain.rpcCount || 0,
+            explorers: [],
+            explorerCount: chain.explorerCount || 0,
+            faucets: [],
+            faucetCount: chain.faucetCount || 0,
+            shortName: chain.shortName || '',
+            infoURL: chain.infoUrl || '',
+            networkId: chain.chainId,
+            status: chain.status || '',
+            market: chain.marketCap ? {
+                marketCap: chain.marketCap,
+                volume24h: chain.volume24h,
+                price: chain.nativePrice,
+                priceChange24h: chain.priceChange24h,
+                protocolSymbol: chain.protocolSymbol,
+                protocolPrice: chain.protocolPrice
+            } : null,
+            source: chain.source || 'api'
+        };
+    }
+
+    if (!data) {
+        body.innerHTML = '<div class="status-msg">Chain not found.</div>';
+        return;
+    }
+
+    let html = '';
+
+    // Market data row
+    if (data.market || chain?.nativePrice) {
+        const md = data.market || {};
+        const hasProto = !!md.protocolSymbol;
+        html += '<div class="detail-market-row">';
+
+        if (hasProto && md.protocolPrice !== undefined) {
+            html += `<div class="detail-market-item"><div class="val">$${formatPrice(md.protocolPrice)}</div><div class="lbl">${md.protocolSymbol} Price</div></div>`;
+        }
+
+        if (md.price || chain?.nativePrice) {
+            const nPrice = md.price || chain?.nativePrice || 0;
+            const lbl = hasProto ? (data.nativeCurrency?.symbol || '') + ' (Gas)' : (data.nativeCurrency?.symbol || '') + ' Price';
+            html += `<div class="detail-market-item"><div class="val">$${formatPrice(nPrice)}</div><div class="lbl">${lbl}</div></div>`;
+        }
+
+        if (md.marketCap || chain?.marketCap) {
+            const mcapLabel = hasProto ? md.protocolSymbol + ' MCap' : 'Market Cap';
+            html += `<div class="detail-market-item"><div class="val">$${formatCompact(md.marketCap || chain?.marketCap || 0)}</div><div class="lbl">${mcapLabel}</div></div>`;
+        }
+        if (md.volume24h) {
+            html += `<div class="detail-market-item"><div class="val">$${formatCompact(md.volume24h)}</div><div class="lbl">24h Volume</div></div>`;
+        }
+        if (md.priceChange24h || chain?.priceChange24h) {
+            const pct = md.priceChange24h || chain?.priceChange24h || 0;
+            const color = pct >= 0 ? '#00cc00' : '#ff4444';
+            html += `<div class="detail-market-item"><div class="val" style="color:${color}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</div><div class="lbl">24h Change</div></div>`;
+        }
+        html += '</div>';
+    }
+
+    // Native currency
+    if (data.nativeCurrency) {
+        html += `<div class="detail-section"><h4>Native Currency</h4>`;
+        html += `<div class="rpc-item">${data.nativeCurrency.name} (${data.nativeCurrency.symbol}) — ${data.nativeCurrency.decimals} decimals</div>`;
+        html += `</div>`;
+    }
+
+    // Uniswap availability
+    // chainId → Uniswap chain slug for app.uniswap.org deep links
+    const UNISWAP_CHAINS = {
+        1: 'ethereum', 10: 'optimism', 56: 'bnb', 137: 'polygon',
+        324: 'zksync', 480: 'worldchain', 8453: 'base', 42161: 'arbitrum',
+        42220: 'celo', 43114: 'avalanche', 81457: 'blast', 7777777: 'zora'
+    };
+    const uniSlug = UNISWAP_CHAINS[chainId];
+    if (uniSlug) {
+        const swapUrl = `https://app.uniswap.org/swap?chain=${uniSlug}`;
+        const exploreUrl = `https://app.uniswap.org/explore/tokens/${uniSlug}`;
+        html += `<div class="detail-section"><h4>Uniswap</h4>`;
+        html += `<div class="rpc-item"><a href="${swapUrl}" target="_blank" rel="noopener">Swap on ${data.name || uniSlug}</a></div>`;
+        html += `<div class="rpc-item"><a href="${exploreUrl}" target="_blank" rel="noopener">Explore tokens on ${uniSlug}</a></div>`;
+        html += `</div>`;
+    }
+
+    // CoinGecko asset platform info
+    const geckoId = CHAIN_COINGECKO_MAP[chainId];
+    if (geckoId) {
+        html += `<div class="detail-section"><h4>Asset Platform</h4>`;
+        html += `<div class="rpc-item">CoinGecko ID: <code>${geckoId}</code></div>`;
+        const protoId = CHAIN_PROTOCOL_MAP[chainId];
+        if (protoId) html += `<div class="rpc-item">Protocol Token: <code>${protoId}</code></div>`;
+        html += `<div class="rpc-item"><a href="https://www.coingecko.com/en/coins/${protoId || geckoId}" target="_blank" rel="noopener">View on CoinGecko</a></div>`;
+        html += `</div>`;
+    }
+
+    if (data.rpc && data.rpc.length > 0) {
+        html += `<div class="detail-section"><h4>RPC Endpoints (${data.rpc.length})</h4>`;
+        data.rpc.slice(0, 10).forEach(r => {
+            html += `<div class="rpc-item">${r}</div>`;
+        });
+        if (data.rpc.length > 10) html += `<div class="rpc-item" style="color:var(--accent)">... and ${data.rpc.length - 10} more</div>`;
+        html += `</div>`;
+    } else if (data.rpcCount > 0) {
+        html += `<div class="detail-section"><h4>RPC Endpoints</h4><div class="rpc-item">${data.rpcCount} available (connect API for details)</div></div>`;
+    }
+
+    if (data.explorers && data.explorers.length > 0) {
+        html += `<div class="detail-section"><h4>Block Explorers</h4>`;
+        data.explorers.forEach(e => {
+            html += `<div class="explorer-item"><a href="${e.url}" target="_blank" rel="noopener">${e.name} — ${e.url}</a></div>`;
+        });
+        html += `</div>`;
+    } else if (data.explorerCount > 0) {
+        html += `<div class="detail-section"><h4>Block Explorers</h4><div class="rpc-item">${data.explorerCount} available</div></div>`;
+    }
+
+    if (data.faucets && data.faucets.length > 0) {
+        html += `<div class="detail-section"><h4>Faucets</h4>`;
+        data.faucets.forEach(f => {
+            html += `<div class="faucet-item"><a href="${f}" target="_blank" rel="noopener">${f}</a></div>`;
+        });
+        html += `</div>`;
+    }
+
+    html += `<div class="detail-section"><h4>Info</h4>`;
+    html += `<div class="rpc-item">Network ID: ${data.networkId ?? chainId}</div>`;
+    if (data.shortName) html += `<div class="rpc-item">Short Name: ${data.shortName}</div>`;
+    if (data.status) html += `<div class="rpc-item">Status: ${data.status}</div>`;
+    if (data.source) html += `<div class="rpc-item">Source: ${data.source}</div>`;
+    if (data.infoURL) html += `<div class="rpc-item"><a href="${data.infoURL}" target="_blank" rel="noopener">${data.infoURL}</a></div>`;
+    html += `</div>`;
+
+    // Action buttons
+    html += `<div class="detail-actions">`;
+    if (chainId === 0) {
+        html += `<button class="chain-btn primary btc-info-btn" style="background:#f7931a;" data-action="btcinfo">&#8383; Bitcoin in MetaMask</button>`;
+    } else {
+        html += `<button class="chain-btn primary" onclick="addToMetaMask(${chainId})">Add to Wallet</button>`;
+    }
+    if (data.explorers && data.explorers[0]) {
+        html += `<button class="chain-btn" onclick="window.open('${data.explorers[0].url}','_blank')">Open Explorer</button>`;
+    }
+    if (data.infoURL) {
+        html += `<button class="chain-btn" onclick="window.open('${data.infoURL}','_blank')">Website</button>`;
+    }
+    if (uniSlug) {
+        html += `<button class="chain-btn" style="background:linear-gradient(135deg,#ff007a,#a020f0);color:#fff;border:none;" onclick="window.open('https://app.uniswap.org/swap?chain=${uniSlug}','_blank')">Swap on Uniswap</button>`;
+    }
+    html += `</div>`;
+
+    body.innerHTML = html || '<div class="status-msg">No additional details available.</div>';
+}
+
+function closeDetailOverlay() {
+    document.getElementById('detailOverlay').classList.remove('visible');
+    document.getElementById('detailBackdrop').classList.remove('visible');
+}
+
+// Close on Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeDetailOverlay();
+});
+
+// ── Draggable overlay ──────────────────────────────────────────────
+(function initDrag() {
+    const overlay = document.getElementById('detailOverlay');
+    const handle = document.getElementById('detailDragHandle');
+    let isDragging = false;
+    let startX, startY, origLeft, origTop;
+
+    function onStart(e) {
+        // Don't drag if clicking close button
+        if (e.target.closest('.detail-overlay-close')) return;
+        isDragging = true;
+        const touch = e.touches ? e.touches[0] : e;
+        const rect = overlay.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        startX = touch.clientX;
+        startY = touch.clientY;
+        // Switch from centered transform to absolute positioning
+        overlay.style.transform = 'none';
+        overlay.style.left = rect.left + 'px';
+        overlay.style.top = rect.top + 'px';
+        e.preventDefault();
+    }
+
+    function onMove(e) {
+        if (!isDragging) return;
+        const touch = e.touches ? e.touches[0] : e;
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+        overlay.style.left = (origLeft + dx) + 'px';
+        overlay.style.top = (origTop + dy) + 'px';
+    }
+
+    function onEnd() {
+        isDragging = false;
+    }
+
+    handle.addEventListener('mousedown', onStart);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+    handle.addEventListener('touchstart', onStart, { passive: false });
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+})();
+
+// ── Events ─────────────────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input', () => {
+    clearTimeout(window._searchTimeout);
+    window._searchTimeout = setTimeout(applyFilter, 200);
+});
+
+// Filter buttons (network type)
+document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        applyFilter();
+    });
+});
+
+// MCap Only toggle
+document.getElementById('mcapOnlyBtn').addEventListener('click', async function() {
+    mcapOnly = !mcapOnly;
+    this.classList.toggle('active', mcapOnly);
+    this.title = mcapOnly ? 'Show all chains' : 'Show only chains with known market value';
+
+    // If toggling on and no chains have market data, fetch from CoinGecko
+    if (mcapOnly && !allChains.some(c => c.marketCap && c.marketCap > 0)) {
+        const statusEl = document.getElementById('statusMsg');
+        statusEl.style.display = 'block';
+        statusEl.className = 'status-msg loading';
+        statusEl.textContent = 'Fetching market data from CoinGecko...';
+        const ok = await fetchCoinGeckoPrices();
+        if (ok) {
+            saveToIDB(allChains);
+            statusEl.style.display = 'none';
+        } else {
+            statusEl.className = 'status-msg';
+            statusEl.textContent = 'Could not fetch market data. Try again later.';
+            setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
+        }
+    }
+
+    applyFilter();
+});
+
+// Sort buttons
+function updateTitleForSort() {
+    const numEl = document.getElementById('titleNum');
+    const alphaEl = document.getElementById('titleAlpha');
+    if (currentSort === 'chainid') { numEl.textContent = '123'; alphaEl.textContent = 'from A-Z'; }
+    else if (currentSort === 'chainid_desc') { numEl.textContent = '321'; alphaEl.textContent = 'from A-Z'; }
+    else if (currentSort === 'name') { numEl.textContent = '123'; alphaEl.textContent = 'from A-Z'; }
+    else if (currentSort === 'name_desc') { numEl.textContent = '321'; alphaEl.textContent = 'from Z-A'; }
+    else if (currentSort === 'marketcap') { numEl.textContent = '123'; alphaEl.textContent = 'from A-Z'; }
+    else if (currentSort === 'marketcap_asc') { numEl.textContent = '321'; alphaEl.textContent = 'from Z-A'; }
+    else { numEl.textContent = '123'; alphaEl.textContent = 'from A-Z'; }
+}
+
+function setSort(sort) {
+    currentSort = sort;
+    document.querySelectorAll('.filter-btn[data-sort]').forEach(b => {
+        b.classList.toggle('active', b.dataset.sort === sort);
+    });
+    updateTitleForSort();
+    applyFilter();
+}
+
+document.querySelectorAll('.filter-btn[data-sort]').forEach(btn => {
+    btn.addEventListener('click', () => setSort(btn.dataset.sort));
+});
+
+// Title click toggles: "123" toggles chainid/chainid_desc, "A-Z" toggles name/name_desc
+document.getElementById('titleNum').addEventListener('click', () => {
+    setSort(currentSort === 'chainid' ? 'chainid_desc' : 'chainid');
+});
+document.getElementById('titleAlpha').addEventListener('click', () => {
+    setSort(currentSort === 'name' ? 'name_desc' : 'name');
+});
+
+function formatPrice(n) {
+    if (!n && n !== 0) return '?';
+    if (n >= 100) return n.toLocaleString(undefined, {maximumFractionDigits:2});
+    if (n >= 1) return n.toFixed(2);
+    if (n >= 0.01) return n.toFixed(4);
+    return n.toFixed(6);
+}
+
+function formatCompact(n) {
+    if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+    if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return n.toFixed(0);
+}
+
+document.getElementById('apiUrl').addEventListener('change', fetchChains);
+
+// Chainlist-style wallet event handling
+function setupWalletEventListeners(provider) {
+    if (!provider || !provider.on) return;
+
+    // Remove existing listeners
+    try {
+        provider.removeAllListeners?.('chainChanged');
+        provider.removeAllListeners?.('accountsChanged');
+    } catch {}
+
+    // Chain changed
+    provider.on('chainChanged', (chainIdHex) => {
+        if (walletConnected) {
+            connectedChainId = parseInt(chainIdHex, 16);
+            console.log(`Chain changed to ${connectedChainId}`);
+            updateStats();
+            renderChains();
+        }
+    });
+
+    // Account changed
+    provider.on('accountsChanged', (accounts) => {
+        if (accounts.length === 0) {
+            // Disconnected
+            console.log('Wallet disconnected');
+            disconnectWallet();
+        } else if (walletConnected && accounts[0] !== connectedAddress) {
+            // Account switched
+            connectedAddress = accounts[0];
+            const short = connectedAddress.slice(0, 6) + '...' + connectedAddress.slice(-4);
+            document.getElementById('walletBtnLabel').textContent = short;
+            document.getElementById('walletAddress').textContent = connectedAddress;
+
+            // Update stats
+            document.getElementById('stat-wallet-label').textContent = short;
+            console.log(`Account switched to ${connectedAddress}`);
+        }
+    });
+}
+
+// Enhanced wallet initialization
+async function initializeWallets() {
+    console.log('🚀 Initializing enhanced wallet system...');
+
+    try {
+        // Start wallet detection process
+        const wallets = await detectWallets();
+        console.log(`✅ Wallet detection complete: ${wallets.length} wallets found`);
+
+        if (wallets.length > 0) {
+            console.log('Detected wallets:', wallets.map(w => `${w.name} (${w.uuid.includes('legacy') ? 'Legacy' : 'EIP-6963'})`));
+
+            // Setup basic event listeners for all wallets (but don't activate them)
+            wallets.forEach(wallet => {
+                try {
+                    if (wallet.provider && typeof wallet.provider.on === 'function') {
+                        // Only setup disconnect detection for all wallets
+                        wallet.provider.on('disconnect', () => {
+                            if (wallet.provider === currentWalletProvider) {
+                                console.log(`💔 Active wallet ${wallet.name} disconnected`);
+                            }
+                        });
+                    }
+                } catch (err) {
+                    console.warn(`Failed to setup basic listeners for ${wallet.name}:`, err);
+                }
+            });
+
+            // Try to auto-connect if user has a preferred wallet
+            const lastWalletId = localStorage.getItem('preferredWalletId');
+            if (lastWalletId) {
+                const preferredWallet = wallets.find(w => w.id === lastWalletId);
+                if (preferredWallet) {
+                    console.log(`🔄 Auto-connecting to preferred wallet: ${preferredWallet.name}`);
+                    setTimeout(() => {
+                        // Don't auto-connect aggressively, just prepare
+                        console.log('Auto-connect available for', preferredWallet.name);
+                    }, 1000);
+                }
+            }
+
+            return wallets;
+        } else {
+            console.log('⚠️ No wallets detected on initialization');
+            return [];
+        }
+    } catch (error) {
+        console.error('❌ Wallet initialization failed:', error);
+        return [];
+    }
+}
+
+// Chainlist pattern: Simple page load setup
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('📱 Page loaded - chainlist pattern initialized');
+
+    // Set up wallet event listeners if wallet is available
+    if (window.ethereum) {
+        setupWalletEventListeners(window.ethereum);
+
+        // Check if wallet is already connected (no permission request)
+        if (window.ethereum.selectedAddress) {
+            console.log('Wallet already connected:', window.ethereum.selectedAddress);
+            // Don't auto-connect, just note it's available
+        }
+    }
+});
+
+// ── Init ───────────────────────────────────────────────────────────
+// Smart default: saved > localhost dev > same-origin via Caddy
+const savedApiUrl = localStorage.getItem('allchain_api_url');
+const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const defaultApiUrl = isLocal ? 'http://localhost:4025' : '/api/allchainz';
+document.getElementById('apiUrl').value = savedApiUrl || defaultApiUrl;
+document.getElementById('apiUrl').addEventListener('change', (e) => {
+    localStorage.setItem('allchain_api_url', e.target.value);
+});
+
+// ── Bitcoin / Logo popup functions (use event delegation to bypass SES lockdown) ──
+document.addEventListener('click', function(e) {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    if (action === 'btcinfo') { e.stopPropagation(); showBitcoinInfo(); }
+    else if (action === 'btcopen') { openMetaMaskBitcoin(); }
+    else if (action === 'logopopup') { showLogoPopup(e); }
+    else if (action === 'closepopup') { el.closest('.popup-overlay')?.remove(); }
+});
+
+async function openMetaMaskBitcoin() {
+    const status = document.getElementById('btc-connect-status');
+    const btn = document.getElementById('btc-open-btn');
+
+    if (!window.ethereum || !walletConnected) {
+        alert('Please connect your wallet first.');
+        return;
+    }
+
+    // Only proceed if it's MetaMask (Bitcoin feature is MetaMask specific)
+    if (!window.ethereum.isMetaMask) {
+        alert('Bitcoin account feature is only available with MetaMask.');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Opening...';
+
+    try {
+        // Try the Multichain API to request Bitcoin scope (CAIP-25)
+        // bip122:000000000019d6689c085ae165831e93 = Bitcoin mainnet
+        try {
+            const btcProvider = getWalletProvider();
+            await btcProvider.request({
+                method: 'wallet_createSession',
+                params: [{
+                    requiredScopes: {
+                        'bip122:000000000019d6689c085ae165831e93': { methods: [], notifications: [] }
+                    }
+                }]
+            });
+            status.innerHTML = '<div style="color:#00cc66;padding:8px;">&#10003; Bitcoin session requested — check MetaMask</div>';
+            btn.textContent = '&#8383; Bitcoin Active';
+            btn.style.background = '#00cc66';
+            return;
+        } catch {
+            // Multichain API not yet available for BTC — fall back to opening MetaMask
+        }
+
+        // Fallback: open MetaMask via permissions request
+        const btcFallback = getWalletProvider();
+        await btcFallback.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
+        status.innerHTML = '<div style="color:#f7931a;padding:8px;">&#8383; MetaMask opened — switch to your <b>Bitcoin account</b> in the account selector</div>';
+        btn.textContent = '&#8383; Open Again';
+        btn.style.background = '#00cc66';
+    } catch (err) {
+        if (err.code === 4001) {
+            status.innerHTML = '<div style="color:#ff8800;padding:4px;">Cancelled — try again</div>';
+        } else {
+            status.innerHTML = '<div style="color:#ff4444;padding:4px;">' + (err.message || 'Failed') + '</div>';
+        }
+    }
+    btn.disabled = false;
+}
+
+function showBitcoinInfo() {
+    const overlay = document.createElement('div');
+    overlay.className = 'popup-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:100000;cursor:pointer;backdrop-filter:blur(4px);';
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
+
+    const hasMetaMask = typeof window.ethereum !== 'undefined';
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#1a1a2e;border:2px solid #f7931a;border-radius:16px;padding:24px;max-width:420px;width:90%;max-height:85vh;overflow-y:auto;cursor:default;text-align:center;color:#e0e0e0;font-size:0.9rem;';
+    card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <img src="/gfx/chains/0.png" alt="Bitcoin" style="width:40px;height:40px;">
+                <h2 style="color:#f7931a;margin:0;font-size:1.2rem;">Bitcoin on MetaMask</h2>
+            </div>
+            <button data-action="closepopup" style="background:none;border:none;color:#888;font-size:1.4rem;cursor:pointer;padding:0 4px;">&times;</button>
+        </div>
+        <p style="margin:0 0 12px;line-height:1.5;">
+            Native support since <b>Dec 2025</b>. BTC address <b>auto-created</b> with your account.
+        </p>
+        <div style="text-align:left;background:#0d0d1a;border-radius:8px;padding:12px;margin:0 0 12px;line-height:1.7;">
+            <div>&#10003; <b>Buy</b> BTC with fiat</div>
+            <div>&#10003; <b>Send/Receive</b> native Bitcoin</div>
+            <div>&#10003; <b>Swap</b> BTC ↔ ETH, SOL, EVM tokens</div>
+        </div>
+        <div id="btc-connect-status" style="margin:0 0 12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            ${hasMetaMask
+                ? '<button id="btc-open-btn" data-action="btcopen" style="background:#f7931a;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:0.95rem;cursor:pointer;font-weight:bold;">&#8383; Open MetaMask</button>'
+                : '<a href="https://metamask.io/download/" target="_blank" style="background:#f7931a;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:0.95rem;cursor:pointer;font-weight:bold;text-decoration:none;display:inline-block;">Install MetaMask</a>'
+            }
+            <button data-action="closepopup" style="background:#333;color:#fff;border:1px solid #555;padding:10px 20px;border-radius:8px;font-size:0.95rem;cursor:pointer;">Close</button>
+        </div>
+    `;
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+}
+
+function showLogoPopup(e) {
+    e.stopPropagation();
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:100000;cursor:pointer;backdrop-filter:blur(4px);';
+    overlay.onclick = () => overlay.remove();
+    const img = document.createElement('img');
+    img.src = '/gfx/allchain-logo.png';
+    img.alt = 'ALLCHAIN';
+    img.style.cssText = 'max-width:80vw;max-height:80vh;border-radius:16px;box-shadow:0 0 60px rgba(247,147,26,0.5);animation:logoPop 0.3s ease-out;';
+    overlay.appendChild(img);
+    // Add animation keyframes if not already present
+    if (!document.getElementById('logo-pop-style')) {
+        const style = document.createElement('style');
+        style.id = 'logo-pop-style';
+        style.textContent = '@keyframes logoPop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }';
+        document.head.appendChild(style);
+    }
+    document.body.appendChild(overlay);
+}
+
+fetchChains();
+
+// ── Price refresh timer diagnostic ──
+let priceRefreshStatus = 'waiting';
+function updatePriceTimer() {
+    const el = document.getElementById('price-timer');
+    if (!el) return;
+    if (lastCoinGeckoFetch === 0) {
+        el.textContent = 'prices: waiting for first fetch...';
+        return;
+    }
+    const ago = Math.floor((Date.now() - lastCoinGeckoFetch) / 1000);
+    const mins = Math.floor(ago / 60);
+    const secs = ago % 60;
+    const timeStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+    const nextIn = Math.max(0, Math.floor((PRICE_REFRESH_INTERVAL - (Date.now() - lastCoinGeckoFetch)) / 1000));
+    const nextMins = Math.floor(nextIn / 60);
+    const nextSecs = nextIn % 60;
+    const nextStr = nextMins > 0 ? `${nextMins}m ${nextSecs}s` : `${nextSecs}s`;
+    el.textContent = `prices: ${timeStr} ago \u00b7 next in ${nextStr} \u00b7 ${priceRefreshStatus}`;
+}
+setInterval(updatePriceTimer, 1000);
+
+// ── Auto-refresh prices on a slow cycle ──
+setInterval(async () => {
+    try {
+        priceRefreshStatus = 'fetching...';
+        updatePriceTimer();
+        const ok = await fetchCoinGeckoPrices();
+        if (ok && allChains.length > 0) {
+            saveToIDB(allChains);
+            updateStats();
+            applyFilter();
+            priceRefreshStatus = 'updated';
+        } else {
+            priceRefreshStatus = ok === false ? 'cooldown' : 'no data';
+        }
+    } catch (e) {
+        priceRefreshStatus = 'error: ' + (e.message || 'unknown').substring(0, 30);
+    }
+}, PRICE_REFRESH_INTERVAL);
+</script>
+
+<script>
+// ── Part 1: WebGL Nebula Background (proven pattern from index.html) ──
+(() => {
+    const c = document.getElementById('gl');
+    const gl = c.getContext('webgl', { alpha: false, antialias: false });
+    if(!gl) return;
+    function resize(){const d=Math.min(2,devicePixelRatio||1);const w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);
+      if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.viewport(0,0,w,h);}}
+    const vs=`attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=(a_pos*0.5)+0.5;gl_Position=vec4(a_pos,0.0,1.0);}`;
+    const fs=`precision highp float;varying vec2 v_uv;uniform vec2 u_res;uniform float u_time;
+      float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);float a=hash(i);float b=hash(i+vec2(1.0,0.0));float c=hash(i+vec2(0.0,1.0));float d=hash(i+vec2(1.0,1.0));vec2 u=f*f*(3.0-2.0*f);return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;}
+      void main(){vec2 uv=v_uv;vec2 p=(uv*u_res-0.5*u_res)/min(u_res.x,u_res.y);float t=u_time*0.12;
+        vec3 col=mix(vec3(0.03,0.04,0.09),vec3(0.0),smoothstep(0.0,1.25,length(p)));
+        vec2 q=p*2.4;float n=(noise(q+vec2(t,-t*1.3))*0.65+noise(q*1.7+vec2(-t*0.7,t*1.1))*0.35);
+        float ridges=pow(1.0-abs(sin((p.x*2.2+p.y*1.4+n*2.0)*3.14159)),6.0);
+        float ring=smoothstep(0.28,0.26,abs(length(p)-0.62))*(0.55+0.45*sin(u_time*0.4+p.x*6.0));
+        vec3 neon=mix(vec3(0.08,0.70,0.85),vec3(0.50,0.15,0.85),smoothstep(0.15,0.95,n));
+        col+=neon*(ridges*0.14)+neon*(ring*0.10);
+        col+=vec3(0.08,0.70,0.85)*(0.5+0.5*sin(uv.y*900.0+u_time*2.0))*0.005;
+        col*=1.0-smoothstep(0.65,1.15,length(p))*0.55;
+        gl_FragColor=vec4(col,1.0);}`;
+    function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null;}return o;}
+    const vsh=sh(gl.VERTEX_SHADER,vs),fsh=sh(gl.FRAGMENT_SHADER,fs);
+    if(!vsh||!fsh)return;
+    const pr=gl.createProgram();gl.attachShader(pr,vsh);gl.attachShader(pr,fsh);gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
+    gl.useProgram(pr);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+    const pl=gl.getAttribLocation(pr,'a_pos');gl.enableVertexAttribArray(pl);
+    gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+    const tl=gl.getUniformLocation(pr,'u_time'),rl=gl.getUniformLocation(pr,'u_res');
+    let start=performance.now();resize();
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    (function draw(now){const t=(now-start)/1000;resize();
+      gl.uniform1f(tl,t);gl.uniform2f(rl,c.width,c.height);
+      gl.drawArrays(gl.TRIANGLES,0,6);requestAnimationFrame(draw);})(0);
+})();
+</script>
+
+
+<script>
+// ── Part 2: Hyperreal Chain Network Overlay ──────────────────────
+// Many chains stretching across the viewport — crossing chains,
+// parallel chains, sidechains branching off main chains. Interconnected
+// with glowing bridge junctions. Subtle, immersive depth.
+(() => {
+    const cv = document.getElementById('chains');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    function resize() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    resize(); addEventListener('resize', resize, { passive: true });
+    const W = () => innerWidth, H = () => innerHeight;
+
+    const COLS = [
+        { base: '#2F80ED', hi: '#7BB3FF', dark: '#1A4A8A', glow: 'rgba(47,128,237,' },
+        { base: '#56CCF2', hi: '#A8E8FF', dark: '#2A7A8F', glow: 'rgba(86,204,242,' },
+        { base: '#00CC66', hi: '#55FFaa', dark: '#007744', glow: 'rgba(0,204,102,' },
+        { base: '#F7931A', hi: '#FFCC66', dark: '#8A5500', glow: 'rgba(247,147,26,' },
+        { base: '#836EF9', hi: '#B8AAFF', dark: '#4A3C8A', glow: 'rgba(131,110,249,' },
+        { base: '#E84393', hi: '#FDA7DF', dark: '#8B1A5A', glow: 'rgba(232,67,147,' },
+        { base: '#00B894', hi: '#55EFC4', dark: '#006B5A', glow: 'rgba(0,184,148,' },
+        { base: '#FDCB6E', hi: '#FFEAA7', dark: '#8B7032', glow: 'rgba(253,203,110,' },
+    ];
+
+    const sp = 20;
+    const GROW_INTERVAL = 0.9;
+    const MAX_LINKS = 65;
+
+    // Main chains — stretched across viewport, different angles
+    const chains = [
+        // Horizontal stretches (L1 mainchains)
+        { ci: 0, sx: 0.02, sy: 0.20, ang: 0.08,  curve: 0.004, depth: 1.0 },
+        { ci: 1, sx: 0.95, sy: 0.35, ang: 3.10,  curve:-0.005, depth: 1.0 },
+        { ci: 2, sx: 0.05, sy: 0.75, ang: 0.15,  curve: 0.003, depth: 0.9 },
+        // Crossing chains (L2 / rollups)
+        { ci: 3, sx: 0.30, sy: 0.05, ang: 1.30,  curve:-0.008, depth: 0.7 },
+        { ci: 4, sx: 0.70, sy: 0.05, ang: 1.80,  curve: 0.007, depth: 0.7 },
+        { ci: 5, sx: 0.50, sy: 0.95, ang:-1.20,  curve: 0.006, depth: 0.6 },
+        // Parallel chains (sidechains — run alongside a main chain)
+        { ci: 0, sx: 0.04, sy: 0.25, ang: 0.10,  curve: 0.004, depth: 0.4 },
+        { ci: 1, sx: 0.93, sy: 0.40, ang: 3.08,  curve:-0.005, depth: 0.4 },
+        // Diagonal stretches
+        { ci: 6, sx: 0.10, sy: 0.90, ang:-0.70,  curve: 0.009, depth: 0.5 },
+        { ci: 7, sx: 0.85, sy: 0.85, ang: 2.40,  curve:-0.007, depth: 0.5 },
+        // Short sidechains (branch off near main chain paths)
+        { ci: 2, sx: 0.25, sy: 0.72, ang:-0.60,  curve: 0.020, depth: 0.3 },
+        { ci: 3, sx: 0.55, sy: 0.30, ang: 0.90,  curve:-0.018, depth: 0.3 },
+    ].map(c => ({
+        ...c, links: [], nextGrow: 1 + Math.random() * 2, ph: Math.random() * 6.28,
+        maxLinks: c.depth < 0.5 ? 20 : MAX_LINKS,
+    }));
+
+    const junctions = [];
+
+    // A real chain: every link is an elongated oval aligned along the
+    // chain direction. Odd links rotate 90° and thread THROUGH the
+    // even links at the shared connection point.
+    //
+    // Each link is drawn as a rounded rectangle (stadium/oblong) with
+    // a hole — like a real metal link viewed from above when the chain
+    // is pulled taut on the ground.
+    //
+    // half: 'back' = bottom half (drawn first, goes behind the next link)
+    //       'front' = top half (drawn last, passes over the previous link)
+
+    const LINK_W = 22;  // half-width of a link (short axis)
+    const LINK_H = 9;   // half-height of a link (narrow axis / thickness)
+    const TUBE = 3.2;   // tube diameter of the metal
+
+    function drawChainLink(x, y, angle, col, alpha, half, depthScale) {
+        const s = depthScale || 1;
+        const w = LINK_W * s, h = LINK_H * s, tb = TUBE * s;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        // The link shape: stadium (rectangle with semicircle caps)
+        // Outer path
+        function stadiumPath(hw, hh) {
+            ctx.beginPath();
+            ctx.moveTo(-hw + hh, -hh);
+            ctx.lineTo(hw - hh, -hh);
+            ctx.arc(hw - hh, 0, hh, -Math.PI / 2, Math.PI / 2);
+            ctx.lineTo(-hw + hh, hh);
+            ctx.arc(-hw + hh, 0, hh, Math.PI / 2, -Math.PI / 2);
+            ctx.closePath();
+        }
+
+        if (half === 'back') {
+            // Draw bottom half — the part that goes behind the interlocking link
+            ctx.globalAlpha = alpha * 0.3;
+            ctx.lineWidth = tb * 1.4;
+            ctx.strokeStyle = col.dark;
+            // Draw only the bottom arc of the stadium
+            ctx.beginPath();
+            ctx.moveTo(-w + h, h * 0.15);
+            ctx.lineTo(-w + h, h);
+            ctx.arc(-w + h, 0, h, Math.PI / 2, -Math.PI / 2, true);
+            ctx.lineTo(-w + h, -h * 0.15);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(w - h, h * 0.15);
+            ctx.lineTo(w - h, h);
+            ctx.arc(w - h, 0, h, Math.PI / 2, -Math.PI / 2);
+            ctx.lineTo(w - h, -h * 0.15);
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
+
+        // Front half — the visible top with metallic shading
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = col.glow + '0.25)';
+        ctx.shadowBlur = 8 * s;
+
+        // Gradient for 3D metal look
+        const grad = ctx.createLinearGradient(0, -h - tb, 0, h + tb);
+        grad.addColorStop(0, col.hi);
+        grad.addColorStop(0.3, col.base);
+        grad.addColorStop(0.7, col.dark);
+        grad.addColorStop(1, col.dark);
+
+        ctx.lineWidth = tb * 1.8;
+        ctx.strokeStyle = grad;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Draw the full stadium outline
+        stadiumPath(w, h);
+        ctx.stroke();
+
+        // Inner highlight — thin bright line on the top edge
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = alpha * 0.3;
+        ctx.lineWidth = tb * 0.3;
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.beginPath();
+        ctx.moveTo(-w + h + 2 * s, -h + tb * 0.3);
+        ctx.lineTo(w - h - 2 * s, -h + tb * 0.3);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    function drawTipNode(x, y, col, t, phase) {
+        const pulse = 1.0 + Math.sin(t * 2.5 + phase) * 0.3;
+        const r = 8 * pulse;
+        ctx.save();
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+        g.addColorStop(0, col.glow + '0.6)'); g.addColorStop(0.5, col.glow + '0.15)');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r * 3, 0, Math.PI * 2); ctx.fill();
+        const cg = ctx.createRadialGradient(x - 2, y - 2, 0, x, y, r);
+        cg.addColorStop(0, '#fff'); cg.addColorStop(0.3, col.hi); cg.addColorStop(1, col.base);
+        ctx.fillStyle = cg; ctx.globalAlpha = 0.9;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col.base; ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.3 + Math.sin(t * 3 + phase) * 0.15;
+        ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawJunction(x, y, colA, colB, age) {
+        const fade = Math.min(1, age * 0.5);
+        ctx.save(); ctx.globalAlpha = fade * 0.5;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, 25);
+        g.addColorStop(0, 'rgba(255,255,255,0.4)');
+        g.addColorStop(0.3, colA.glow + '0.3)');
+        g.addColorStop(0.6, colB.glow + '0.15)');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    }
+
+    let t0 = performance.now();
+
+    function draw(now) {
+        const t = (now - t0) / 1000;
+        const w = W(), h = H();
+        ctx.clearRect(0, 0, w, h);
+
+        // Grow chains — links share endpoints like a real chain.
+        // Each new link's center is one link-width ahead along the chain
+        // direction. The chain direction curves gently.
+        chains.forEach(ch => {
+            if (t >= ch.nextGrow && ch.links.length < (ch.maxLinks || MAX_LINKS)) {
+                let x, y, ang;
+                if (ch.links.length === 0) {
+                    x = ch.sx * w; y = ch.sy * h; ang = ch.ang;
+                } else {
+                    const tip = ch.links[ch.links.length - 1];
+                    // Chain direction evolves smoothly
+                    ang = tip.ang + ch.curve + Math.sin(t * 0.15 + ch.ph) * 0.02;
+                    // New link center is LINK_W ahead (links overlap at shared ends)
+                    x = tip.x + Math.cos(ang) * (LINK_W * 1.1);
+                    y = tip.y + Math.sin(ang) * (LINK_W * 1.1);
+                }
+                // Bounce off edges
+                if (x < 40) ang = Math.abs(ang) * 0.5 + 0.1;
+                if (x > w - 40) ang = Math.PI - Math.abs(ang) * 0.5;
+                if (y < 40) ang = Math.abs(ang);
+                if (y > h - 40) ang = -Math.abs(ang);
+                ch.links.push({ x, y, ang });
+                ch.nextGrow = t + GROW_INTERVAL + Math.random() * 0.5;
+            }
+        });
+
+        // Check for junctions — every link of each chain against every link of other chains
+        for (let ai = 0; ai < chains.length; ai++) {
+            const linksA = chains[ai].links;
+            if (linksA.length < 2) continue;
+            for (let bi = ai + 1; bi < chains.length; bi++) {
+                const linksB = chains[bi].links;
+                if (linksB.length < 2) continue;
+                let found = false;
+                // Sample every 3rd link for performance
+                for (let ia = 0; ia < linksA.length && !found; ia += 3) {
+                    for (let ib = 0; ib < linksB.length && !found; ib += 3) {
+                        const d = Math.hypot(linksA[ia].x - linksB[ib].x, linksA[ia].y - linksB[ib].y);
+                        if (d < 45 && d > 3) {
+                            // Check for existing junction nearby between this pair
+                            const exists = junctions.some(j =>
+                                ((j.ciA === ai && j.ciB === bi) || (j.ciA === bi && j.ciB === ai)) &&
+                                Math.hypot(j.x - linksA[ia].x, j.y - linksA[ia].y) < 80
+                            );
+                            if (!exists) {
+                                found = true;
+                                junctions.push({
+                                    x: (linksA[ia].x + linksB[ib].x) * 0.5,
+                                    y: (linksA[ia].y + linksB[ib].y) * 0.5,
+                                    ciA: ai, ciB: bi,
+                                    ang: Math.atan2(linksB[ib].y - linksA[ia].y, linksB[ib].x - linksA[ia].x),
+                                    age: 0,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        junctions.forEach(j => { j.age += 1 / 60; });
+
+        // Draw interlocking chain links.
+        // A real chain pulled taut: all links align along the chain direction.
+        // Even links lie flat, odd links stand upright (rotated 90°) and
+        // thread through the ends of the even links.
+        //
+        // 3 passes for correct overlapping:
+        //   0: back halves of even links (go behind the odd links)
+        //   1: full odd links (they sit inside the even links' ends)
+        //   2: front halves of even links (pass over the odd links)
+        for (let pass = 0; pass < 3; pass++) {
+            chains.forEach(ch => {
+                const col = COLS[ch.ci % COLS.length];
+                const da = ch.depth || 1.0;
+                const ds = 0.6 + da * 0.4; // depth scale for size
+                ch.links.forEach((link, i) => {
+                    const isEven = (i % 2 === 0);
+                    // All links follow the chain direction.
+                    // Odd links rotate 90° to thread through even links.
+                    const rot = link.ang + (isEven ? 0 : Math.PI / 2);
+                    const age = ch.links.length - 1 - i;
+                    const fadeIn = Math.min(1, age * 0.6 + 0.4);
+                    const alpha = fadeIn * 0.75 * da;
+
+                    if (pass === 0 && isEven) {
+                        drawChainLink(link.x, link.y, rot, col, alpha, 'back', ds);
+                    } else if (pass === 1 && !isEven) {
+                        drawChainLink(link.x, link.y, rot, col, alpha * 0.85, 'back', ds);
+                        drawChainLink(link.x, link.y, rot, col, alpha, 'front', ds);
+                    } else if (pass === 2 && isEven) {
+                        drawChainLink(link.x, link.y, rot, col, alpha, 'front', ds);
+                    }
+                });
+            });
+        }
+
+        // Junction bridges — interlocking link where chains cross
+        junctions.forEach(j => {
+            const colA = COLS[chains[j.ciA].ci % COLS.length];
+            const colB = COLS[chains[j.ciB].ci % COLS.length];
+            drawJunction(j.x, j.y, colA, colB, j.age);
+            const fade = Math.min(1, j.age * 0.5);
+            const mixed = { base: colA.base, hi: colB.hi, dark: colA.dark, glow: colB.glow };
+            drawChainLink(j.x, j.y, j.ang, mixed, fade * 0.5, 'back', 0.85);
+            drawChainLink(j.x, j.y, j.ang + Math.PI / 2, colB, fade * 0.6, 'front', 0.85);
+            drawChainLink(j.x, j.y, j.ang, mixed, fade * 0.6, 'front', 0.85);
+        });
+
+        // Pulsating tip nodes
+        chains.forEach(ch => {
+            const col = COLS[ch.ci % COLS.length];
+            if (ch.links.length === 0) {
+                drawTipNode(ch.sx * w, ch.sy * h, col, t, ch.ph);
+            } else {
+                drawTipNode(ch.links[ch.links.length - 1].x, ch.links[ch.links.length - 1].y, col, t, ch.ph);
+                ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = col.base;
+                ctx.beginPath(); ctx.arc(ch.links[0].x, ch.links[0].y, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+        });
+
+        // Slow data pulses
+        chains.forEach((ch, ci) => {
+            if (ch.links.length < 3) return;
+            const prog = ((t * 0.06 + ci * 1.1) % 4.0) / 4.0;
+            const li = Math.min(Math.floor(prog * ch.links.length), ch.links.length - 1);
+            const p = ch.links[li], col = COLS[ch.ci % COLS.length];
+            ctx.save();
+            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 10);
+            g.addColorStop(0, '#fff'); g.addColorStop(0.3, col.hi);
+            g.addColorStop(0.7, col.glow + '0.3)'); g.addColorStop(1, 'transparent');
+            ctx.fillStyle = g; ctx.globalAlpha = 0.6;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.8; ctx.fill();
+            ctx.restore();
+        });
+
+        requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+})();
+
+// Debug function for testing wallet detection
+async function testWalletDetection() {
+    console.log('🧪 Manual wallet detection test started');
+
+    // Show current state
+    console.log('Current state:', {
+        detectedWallets: detectedWallets.length,
+        walletsReady,
+        hasEthereum: !!window.ethereum,
+        hasPhantom: !!window.phantom,
+        'ethereum.isMetaMask': !!(window.ethereum?.isMetaMask),
+        'phantom.ethereum': !!(window.phantom?.ethereum)
+    });
+
+    // Force fresh detection
+    detectedWallets = [];
+    walletsReady = false;
+
+    try {
+        const wallets = await detectWallets();
+
+        if (wallets.length === 0) {
+            console.log('❌ No wallets detected in test');
+            alert('❌ No wallets detected!\n\nCheck browser console for details.');
+        } else {
+            console.log('✅ Test detection success:', wallets.length, 'wallets');
+
+            let message = `✅ Found ${wallets.length} wallet(s):\n\n`;
+            wallets.forEach((wallet, i) => {
+                message += `${i + 1}. ${wallet.name}\n`;
+                message += `   UUID: ${wallet.uuid}\n`;
+                message += `   ID: ${wallet.id}\n\n`;
+            });
+
+            alert(message);
+        }
+    } catch (error) {
+        console.error('❌ Detection test failed:', error);
+        alert(`❌ Detection failed:\n${error.message}\n\nCheck browser console for details.`);
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+ "$what": "SCIEN·TIFIC on further chains, for deploy/publish_inft.py. Already live on Ethereum, Optimism, Base and Arbitrum One. Placed with CREATE2, so the address holds only while the creation bytes are exactly the live ones: Scientific.sol and foundry.toml here must not change.",
+ "updated": "2026-12-14",
+ "salt": "deltaverse.scientific.crexx0c7",
+ "address": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+ "saltNote": "Chosen by the OVERLORD 2026-07-22 and spent on four chains since. CREATE2 through 0x4e59b448…956C: the address is made from the salt and the creation bytes, so it cannot be chosen again here.",
+ "liveCallHash": "0xd1cd1ab3fee4248120a75adcd8200254a2768ffa51737ddf0138204b1ede8a24",
+ "liveCallNote": "keccak256 of the whole creation call, read from all four live transactions on 2026-12-14 (Ethereum 0x6506b53f…14b7, Optimism 0x71c2c243…9e64, Base 0x69c61b14…643e, Arbitrum 0xee7108f0…8e35). The four are identical. The publisher refuses any other call.",
+ "runtimeHash": "0xd47edfc0918e9a0049a3a3396412403ff9029109d434108c5a6eed9fd7bcef7e",
+ "live": [1, 10, 8453, 42161],
+ "order": [1439, 16661, 295, 137, 43114, 1776],
+ "gasNote": "eth_estimateGas of this exact call from bankon.eth on each live network, 2026-12-14. Local copies measure 729,667 everywhere, which is too low for Hedera.",
+ "chains": {
+  "1439": {"gas": 739562, "name": "Injective testnet", "testnet": true, "rpc": "https://k8s.testnet.json-rpc.injective.network", "explorer": "https://testnet.blockscout.injective.network", "coin": "INJ", "evmDecimals": 18, "verify": "blockscout"},
+  "1776": {"gas": 739562, "name": "Injective", "rpc": "https://sentry.evm-rpc.injective.network", "explorer": "https://blockscout.injective.network", "coin": "INJ", "evmDecimals": 18, "verify": "blockscout"},
+  "16661": {"gas": 743585, "name": "0G Aristotle", "rpc": "https://evmrpc.0g.ai", "explorer": "https://chainscan.0g.ai", "coin": "0G", "evmDecimals": 18, "verify": "0g-chainscan"},
+  "295": {"gas": 780766, "name": "Hedera", "rpc": "https://mainnet.hashio.io/api", "explorer": "https://hashscan.io/mainnet", "coin": "HBAR", "evmDecimals": 8, "verify": "sourcify"},
+  "137": {"gas": 748705, "name": "Polygon", "rpc": "https://polygon-bor-rpc.publicnode.com", "explorer": "https://polygonscan.com", "coin": "POL", "evmDecimals": 18, "verify": "etherscan"},
+  "43114": {"gas": 743585, "name": "Avalanche C-Chain", "rpc": "https://api.avax.network/ext/bc/C/rpc", "explorer": "https://snowtrace.io", "coin": "AVAX", "evmDecimals": 18, "verify": "etherscan"}
+ }
+}
