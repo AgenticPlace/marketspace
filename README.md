@@ -161,7 +161,7 @@ Each AgenticPlace agent is one on-chain object with four bound identities:
 | Layer | Standard | What it gives the agent |
 |---|---|---|
 | **iNFT** | ERC-7857 (`iNFT_7857`) | The agent itself: ownership, encrypted intelligence, transfer with re-encryption |
-| **Memory** | THOT_v1 / THOT_v2 | Commitments to what the agent knows, attached to the iNFT and sold or rented on THOTRails |
+| **Memory** | THOT_v3 + THlNK (Base Sepolia; on the mainnet list) · THOT_v1 (Hedera testnet) | Fixed references to what the agent knows, held in its own account. A THOT moves only when its author's royalty is paid; THlNK collects and links them. See [THOT_v3](contracts/inft4/src/THOT_v3.md) |
 | **Treasury** | ERC-6551 (`iNFTAccount`) | A wallet owned by the iNFT. The runtime key is a *module* with per-target, per-selector, expiring permissions and an HBAR allowance |
 | **Identity** | ERC-8004 + ENS | A registry entry plus a human-readable name carrying its endpoints, operated accounts and payment preferences |
 
@@ -320,7 +320,7 @@ Permalinks to commit `0be6dff`.
 ```bash
 git clone --recurse-submodules https://github.com/AgenticPlace/marketspace
 cd marketspace/contracts/create3d && forge test      # Create3d factory
-cd ../inft4 && forge build --sizes && forge test     # iNFT4 suite (via_ir: allow several minutes)
+cd ../inft4 && forge build --sizes && forge test     # iNFT4 suite (via_ir: allow several minutes; under 8 GB of memory, run by --match-path groups)
 ```
 Every suite, one command each, and the latest results (163 passed, 0 failed in the final run): [test/README.md](test/README.md).
 Hedera deployment, step by step: [docs/reference/HEDERA_DEPLOY.md](docs/reference/HEDERA_DEPLOY.md).
@@ -364,6 +364,7 @@ Milestones of the new work on Hedera testnet, 2026-12-03 to 2026-12-05:
 | Contribution | State |
 |---|---|
 | Contracts imported, pinned and tested | Create3d 7/7. iNFT4 core suite **280/280**, one file at a time ([test/](test/)) |
+| Mainnet, after the event (2026-12-09) | iNFT4 v4.4.0 (522 tests) and the BANKON PYTHAI token are armed, rehearsed on copies of Base, Ethereum, 0G Aristotle and Hedera, and **not deployed**: [the OVERLORD handoff](deploy/OVERLORD_HANDOFF.md), sections 3 and 4 |
 | Contract sizes (`forge build --sizes`) | All deployable contracts are under EIP-170. iNFT_7857 deploys through Create3d on Hedera (§5 of the [Hedera guide](docs/reference/HEDERA_DEPLOY.md)) |
 | Deploy rehearsals on anvil | Mainnet shape as bankon.eth (impersonated) and the testnet runbook on chain 296: both 8/8 ([receipts](hedera/deployments/rehearsals/)) |
 | Hedera testnet access | agent-8004 is **0.0.11711769**, created and funded 2026-12-03 ([how](docs/reference/HEDERA_DEPLOY.md)) and completed by its first vault-signed transaction. **[The agent's public ledger](https://hashscan.io/testnet/topic/0.0.11711903)** (Hedera topic 0.0.11711903) is live, with four lines |

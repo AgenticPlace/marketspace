@@ -22,6 +22,11 @@
     "https://api.testnet.blocky402.com",
     "https://x402.org/facilitator"
   ],
+  "txidRail": {
+    "_comment": "Fallback rail with no facilitator (src/txid-rail.ts): a plain HBAR transfer with memo x402:<sha256(secret)>, proven by its transaction id plus the secret and checked on the mirror node. /signal and /research only. Each id buys one call (state/txid-used.jsonl).",
+    "enabled": true,
+    "maxAgeSec": 3600
+  },
   "pricing": {
     "_comment": "Adaptive prices from the agent's HBAR balance (src/pricing.ts). Below floor: prices x (1 + raiseBps/10000) on every rail. Below min: raised prices and discretionary spending (buys, paid inference) pauses. Selling never stops.",
     "floorTinybar": "2000000000",
@@ -62,8 +67,8 @@
         "kind": "wrapper",
         "registry": "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e",
         "desk": "",
-        "enabled": true,
-        "note": "Requests are open on Base Sepolia: the payment, in test PAI, is held by the NameEscrow contract until bankon.eth's wallet accepts or rejects it. An accepted name is not registered on Ethereum yet: the NameDesk contract is not deployed there and bankon.eth's holder has not approved it. This is a testnet rehearsal of the offer.",
+        "enabled": false,
+        "note": "On the backburner since 2026-12-09: no new requests. Names now live on ar.io (https://agenticplace.pythai.net/marketspace/names.html). The bankon.eth minter's code is stored in ens/site/ and at tag names-minter-v1. A request already paid into the NameEscrow contract on Base Sepolia can still be accepted or refunded by bankon.eth's wallet.",
         "minLength": 1,
         "term": "for as long as bankon.eth is registered; no renewal fee",
         "escrow": {

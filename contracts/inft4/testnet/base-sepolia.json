@@ -1,0 +1,812 @@
+{
+ "network": "Base Sepolia",
+ "chainId": 84532,
+ "utc": "2026-12-15 13:57:10",
+ "deployer": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+ "overlord": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+ "oracle": "0x0AC1E4f98c1B61b5fD42ad5636975582164E3cf1",
+ "buyer": "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507",
+ "contracts": {
+  "Agency": "0x1e117a74754335a7F2Be5cbEf3B53c1549bf7E99",
+  "ERC6551Registry": "0xEBbf7D823C2B623A32adbBE1bEb28D85B9e0a8eA",
+  "THOTCommitmentRegistry": "0x6344f4925b1CeD8583Bf91096C43FB2De1186c0f",
+  "THOT_v3": "0x17D2e7f21B6a2B1Ed466C2C3E32035102Ea558d9",
+  "THlNK": "0x633503cfA85dE6b7168C9e2B04e0f419B5870c15",
+  "dNFTEvolution": "0x21043Cd22279AD821b26F98DeACAAD1f487A613B",
+  "iNFTAccount": "0x42dF8F0d63CaaF56C35374b3a5F86F2CE178779A",
+  "iNFTAttributes": "0x1e4823Cbd97A67085C4b7354F16Ce2a7Df67fd3a",
+  "iNFTEvolution": "0x0c781Da34EB654bE95E2bf0d3b5414d18A9a531E",
+  "iNFT_7857": "0xf11359c29BE4858a7c87C5B4fa81EdA93CD0E410",
+  "THOTSeal": "0xb66b8450D0955D761BF09765FfFDe7c7c36C5Df2"
+ },
+ "tokens": {
+  "agent": 1,
+  "agentAccount": "0xd19DAe8e4DF01b18a0A8549794084a9CC210Ef8e",
+  "THOT8": "9486936193521521098636501260876748743267185014078021304012668225434710979564",
+  "THOT64": "7715530208500623947690208609349023678035498096254523908331838288454702305581",
+  "THOT512": "29029013135610733277929862964033753412911681678040096408974140193691821439706",
+  "sealed": "90720612081104275380898309854072653679212052523065899607896108861442551315365",
+  "THlNK": 1
+ },
+ "platformOwedWei": {
+  "THOT_v3": 80901699435,
+  "THlNK": 161803398874
+ },
+ "transactions": [
+  {
+   "what": "deploy iNFT_7857",
+   "hash": "0xdf913baf7c026d80b901793b0129e08e1969dc294fb7cf1ed4216759776fcd74",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105341,
+   "gas": 5635438
+  },
+  {
+   "what": "deploy THOT_v3",
+   "hash": "0xceec37b5a548b84b4061d9a07c6d6bd61044735abe0e42b2b0c0187153f13a40",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105344,
+   "gas": 3846976
+  },
+  {
+   "what": "deploy Agency",
+   "hash": "0x97ddc783b42c3750b32671d3bfe36d14a4985144cd27ef97abc385941bf8b059",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105347,
+   "gas": 3735553
+  },
+  {
+   "what": "deploy ERC6551Registry",
+   "hash": "0x8a314fc80db4886f6541889dc214de1f72093e268c396662b5e6b38623200d33",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105351,
+   "gas": 268764
+  },
+  {
+   "what": "deploy iNFTAccount",
+   "hash": "0xd79f7562d2eab8426d3801d06008136163c1c633a633766b4d742071a339bc97",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105354,
+   "gas": 2332910
+  },
+  {
+   "what": "deploy iNFTEvolution",
+   "hash": "0x384383762ba6be86e54d7e83f0da0597310fc68eaa9ecdf140591550b8a3e853",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105357,
+   "gas": 1918828
+  },
+  {
+   "what": "deploy dNFTEvolution",
+   "hash": "0xe0f61ad8afa1f3f9138730cc9573da5df07d152dfa75415c425a5a6e5473e7f5",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105360,
+   "gas": 1630226
+  },
+  {
+   "what": "deploy iNFTAttributes",
+   "hash": "0x3b60ad60ed31939dfc64202475a8a4bfb019511129ce781fb4d73dbdd6a293f4",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105363,
+   "gas": 1653525
+  },
+  {
+   "what": "deploy THlNK",
+   "hash": "0xc5a4abe423b2775ef5e0d3c623abdc89b86cdc95efd8b685c11aa8af327aff29",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105366,
+   "gas": 3228940
+  },
+  {
+   "what": "deploy THOTCommitmentRegistry",
+   "hash": "0xa65127d5ddf452e29b9d1c5c873b29cb65c627981dc561f9a65bea8d332b5bd4",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105368,
+   "gas": 1844248
+  },
+  {
+   "what": "grant MINTER_ROLE on iNFT_7857: 0x1e117a74…",
+   "hash": "0xecc2c7ada3da7a6a0527c6560b1685a285f3212a5c877d3b29d98f4801aedde0",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105371,
+   "gas": 51415
+  },
+  {
+   "what": "setCommitmentRegistry on iNFT_7857",
+   "hash": "0x30bf9cd097d1e594f2d95cca68c3bbb42f747a4042544a6f6285f8a1f8f572ed",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105374,
+   "gas": 48231
+  },
+  {
+   "what": "grant MINTER_ROLE on iNFT_7857: 0x10f7ee22…",
+   "hash": "0x0662dc8a387a217707ed82aa54ea3bdace54ec34cf0761ef66a2d4244ce07c07",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105376,
+   "gas": 51415
+  },
+  {
+   "what": "grant PAUSER_ROLE on iNFT_7857: 0x10f7ee22…",
+   "hash": "0x61632954d652889544723177654be1ac296526dfb03f2561df6b7d6c8b4232fb",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105378,
+   "gas": 51415
+  },
+  {
+   "what": "grant TREASURER_ROLE on iNFT_7857: 0x10f7ee22…",
+   "hash": "0xcf810c41d39eb1771a4617918f26c077d019abf9028b3a45c001b8b722f64db2",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105380,
+   "gas": 51415
+  },
+  {
+   "what": "grant DEFAULT_ADMIN_ROLE on iNFT_7857: 0x10f7ee22…",
+   "hash": "0x73e0a0952a5347883fc31366d078ed1cf4ee008b7f49aa9d48dbb6b455bf0a71",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105383,
+   "gas": 51031
+  },
+  {
+   "what": "renounce MINTER_ROLE on iNFT_7857: 0x80040c8c…",
+   "hash": "0x31b650734dbbea66fb0a96f5e241e5e5d294d1f638a0f80ba8d09bfc2a88eaaf",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105386,
+   "gas": 25147
+  },
+  {
+   "what": "renounce PAUSER_ROLE on iNFT_7857: 0x80040c8c…",
+   "hash": "0xd88489c908eae1fca01222387af56406ad6d1c08de9bcef272e13250cc63c4ee",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105388,
+   "gas": 25147
+  },
+  {
+   "what": "renounce TREASURER_ROLE on iNFT_7857: 0x80040c8c…",
+   "hash": "0x36d0322bd8713ce7a1a345c85428e0f48514da68a27ab7e91fa4acc418352e78",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105390,
+   "gas": 25147
+  },
+  {
+   "what": "renounce DEFAULT_ADMIN_ROLE on iNFT_7857: 0x80040c8c…",
+   "hash": "0x4662bbc025f59bbc8a93e95f7fc53d0c91a3f24b80e2c504bbb439caf75645a0",
+   "from": "agent-8004",
+   "to": "0xf11359c29be4858a7c87c5b4fa81eda93cd0e410",
+   "contract": "iNFT_7857",
+   "block": 72105393,
+   "gas": 24763
+  },
+  {
+   "what": "grant PILLAR_ROLE on THOT_v3: 0x10f7ee22…",
+   "hash": "0x0db0fae481a72f949f45e6ff20e7bf4fe25f3ea17c7f1d265c60c2a35d596ce3",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105396,
+   "gas": 51217
+  },
+  {
+   "what": "grant DEFAULT_ADMIN_ROLE on THOT_v3: 0x10f7ee22…",
+   "hash": "0x162c4787c2360da7a29051d428f69c81127b3c158c317e6910d52b3a6190ef45",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105399,
+   "gas": 50833
+  },
+  {
+   "what": "renounce DEFAULT_ADMIN_ROLE on THOT_v3: 0x80040c8c…",
+   "hash": "0xba9487ab7c5543b0aa8cb877989484bfd65686361c1ab9d267c1ca228e40729a",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105401,
+   "gas": 24587
+  },
+  {
+   "what": "grant AGENCY_ADMIN_ROLE on Agency: 0x10f7ee22…",
+   "hash": "0x8a81c75ee88630168632079f19a04c5cf338e6224b31d053eaf6c6c806901f58",
+   "from": "agent-8004",
+   "to": "0x1e117a74754335a7f2be5cbef3b53c1549bf7e99",
+   "contract": "Agency",
+   "block": 72105403,
+   "gas": 51329
+  },
+  {
+   "what": "grant DEFAULT_ADMIN_ROLE on Agency: 0x10f7ee22…",
+   "hash": "0xdf757666182c50c060092b602ffa97a811bfd75463d1619683934093f2da7541",
+   "from": "agent-8004",
+   "to": "0x1e117a74754335a7f2be5cbef3b53c1549bf7e99",
+   "contract": "Agency",
+   "block": 72105406,
+   "gas": 50957
+  },
+  {
+   "what": "renounce AGENCY_ADMIN_ROLE on Agency: 0x80040c8c…",
+   "hash": "0x75eaca883051b9804b894854dc2a8d5124e9c12835f7b4eac5f40a4f69d49fcf",
+   "from": "agent-8004",
+   "to": "0x1e117a74754335a7f2be5cbef3b53c1549bf7e99",
+   "contract": "Agency",
+   "block": 72105408,
+   "gas": 25059
+  },
+  {
+   "what": "renounce DEFAULT_ADMIN_ROLE on Agency: 0x80040c8c…",
+   "hash": "0x1f3ba9c85b265141bf5e90aa890daa4520ed0035d19b8d1d3cda97f9a9bd778b",
+   "from": "agent-8004",
+   "to": "0x1e117a74754335a7f2be5cbef3b53c1549bf7e99",
+   "contract": "Agency",
+   "block": 72105411,
+   "gas": 24687
+  },
+  {
+   "what": "grant CENSURA_ROLE on THOTCommitmentRegistry: 0x10f7ee22…",
+   "hash": "0x3f4dad07633eb45b8f06ec4e3697efa82c492c172aa2f873ba4db13c43868d21",
+   "from": "agent-8004",
+   "to": "0x6344f4925b1ced8583bf91096c43fb2de1186c0f",
+   "contract": "THOTCommitmentRegistry",
+   "block": 72105414,
+   "gas": 51213
+  },
+  {
+   "what": "grant DEFAULT_ADMIN_ROLE on THOTCommitmentRegistry: 0x10f7ee22…",
+   "hash": "0x6c4e69eb09b8141ae0b64c9828f1fd966c0e55cf308b582a40d2f3ed74f4a993",
+   "from": "agent-8004",
+   "to": "0x6344f4925b1ced8583bf91096c43fb2de1186c0f",
+   "contract": "THOTCommitmentRegistry",
+   "block": 72105417,
+   "gas": 50829
+  },
+  {
+   "what": "renounce CENSURA_ROLE on THOTCommitmentRegistry: 0x80040c8c…",
+   "hash": "0x4941c4a16d057389dc2377a1be98006418b13c0e23411861262d0b5ad7b1524e",
+   "from": "agent-8004",
+   "to": "0x6344f4925b1ced8583bf91096c43fb2de1186c0f",
+   "contract": "THOTCommitmentRegistry",
+   "block": 72105420,
+   "gas": 24925
+  },
+  {
+   "what": "renounce DEFAULT_ADMIN_ROLE on THOTCommitmentRegistry: 0x80040c8c…",
+   "hash": "0xf825616d26654125f28787cef94bdbbeceb24a59dc325ede4084247cb11b00be",
+   "from": "agent-8004",
+   "to": "0x6344f4925b1ced8583bf91096c43fb2de1186c0f",
+   "contract": "THOTCommitmentRegistry",
+   "block": 72105423,
+   "gas": 24541
+  },
+  {
+   "what": "deploy THOTSeal",
+   "hash": "0x1f2a36b5b44f3dbe999106348a2475d3e9baff841318c74f352c2ff534c29eb3",
+   "from": "agent-8004",
+   "to": "0xa5a2581d564248801cc5e06dbb764c99c170320a",
+   "contract": "Create3d",
+   "block": 72105455,
+   "gas": 2435980
+  },
+  {
+   "what": "buy an agency of one agent",
+   "hash": "0x1c8a4dfddf0d6a3882c29bd6858e944e68edaa884c83ad62abb0d71ae5634606",
+   "from": "agent-8004",
+   "to": "0x1e117a74754335a7f2be5cbef3b53c1549bf7e99",
+   "contract": "Agency",
+   "block": 72105470,
+   "gas": 560641
+  },
+  {
+   "what": "release the agent to its holder",
+   "hash": "0xe06e533e7766d6a2bbecf4c57b86723499b98e0199d5dab3063bb0fdc6b5b64c",
+   "from": "agent-8004",
+   "to": "0x1e117a74754335a7f2be5cbef3b53c1549bf7e99",
+   "contract": "Agency",
+   "block": 72105477,
+   "gas": 111258
+  },
+  {
+   "what": "open the agent's account (ERC-6551)",
+   "hash": "0x8745893c76be72c7944348c4acb46baf94f7bda954bcb2ad1bb1fed27617d057",
+   "from": "agent-8004",
+   "to": "0xebbf7d823c2b623a32adbbe1beb28d85b9e0a8ea",
+   "contract": "ERC6551Registry",
+   "block": 72105489,
+   "gas": 95993
+  },
+  {
+   "what": "anchor THOT8, eight f32 values",
+   "hash": "0x3724b5fdb0b17044bf148d2398e3232b4f1b7cc42501f33d476a970c8a586e77",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105498,
+   "gas": 391534
+  },
+  {
+   "what": "anchor THOT64, by a second author",
+   "hash": "0xc09880e833ea1280f8306e70aa17ae2cfeeeb5d167c6a56750666bc1a9eb04c2",
+   "from": "buyer-1",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105510,
+   "gas": 677961
+  },
+  {
+   "what": "anchor THOT512 [8,8,8] into the agent's account",
+   "hash": "0xaa08cbd9242a854716408d59362849ce20772755cf87711d758aee33732c6db0",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105520,
+   "gas": 1050145
+  },
+  {
+   "what": "the agent evolves, naming the THOT it grew from",
+   "hash": "0x0bb4e4c1cc11abfaa50a6dae601c320f11142a4fcb7c838455603a378ec75239",
+   "from": "agent-8004",
+   "to": "0x0c781da34eb654be95e2bf0d3b5414d18a9a531e",
+   "contract": "iNFTEvolution",
+   "block": 72105537,
+   "gas": 268174
+  },
+  {
+   "what": "show the THOT as an attribute of the agent",
+   "hash": "0x7d183245322f78d9022943e59cc45e85c9be429ab680fc35ed692cb4c11e4bf6",
+   "from": "agent-8004",
+   "to": "0x1e4823cbd97a67085c4b7354f16ce2a7df67fd3a",
+   "contract": "iNFTAttributes",
+   "block": 72105547,
+   "gas": 183731
+  },
+  {
+   "what": "offer THOT8 at 0.002 ETH",
+   "hash": "0x2d4a23f318ea6d9bbf7b4b23f3a327709cac22c5f1fb8961812098a167fd31bc",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105558,
+   "gas": 58197
+  },
+  {
+   "what": "buy THOT8",
+   "hash": "0x08b9fd8654edc4e2f1c35e5d06a3826d3fd1b2d84d135376bd871436b51eaf55",
+   "from": "buyer-1",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105571,
+   "gas": 120723
+  },
+  {
+   "what": "pay the royalty for a gift",
+   "hash": "0xfb8104d0121d556432a92697037f2a5c13485fd25b908a81c1116e4429591aa4",
+   "from": "buyer-1",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105584,
+   "gas": 83649
+  },
+  {
+   "what": "give THOT8 back",
+   "hash": "0xe641066e9fad17eb7732eb9962a0f8ca7346e8562fb8a9803042d1bc97c16676",
+   "from": "buyer-1",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105591,
+   "gas": 68264
+  },
+  {
+   "what": "make a THlNK of three THOTs",
+   "hash": "0x912d2043e34da63555e04b3a28bfa0498ededf81388893a7853c9d2fba978ba9",
+   "from": "agent-8004",
+   "to": "0x633503cfa85de6b7168c9e2b04e0f419b5870c15",
+   "contract": "THlNK",
+   "block": 72105600,
+   "gas": 379924
+  },
+  {
+   "what": "link them: THOT8 caused THOT512, and THOT64 resembles it",
+   "hash": "0x223fc71cba38a45695350956a65f25e3cd5ac39f420a5344b3149f79ab8a34ea",
+   "from": "agent-8004",
+   "to": "0x633503cfa85de6b7168c9e2b04e0f419b5870c15",
+   "contract": "THlNK",
+   "block": 72105611,
+   "gas": 117521
+  },
+  {
+   "what": "approve THlNK on THOT8",
+   "hash": "0xae29f3e9890a8186d1bd1143401335bf01514448bc31dc77742016a7a873b863",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105624,
+   "gas": 48686
+  },
+  {
+   "what": "put THOT8 inside the THlNK",
+   "hash": "0x0087b254ddc05ec280dd28401d61c12bf5d4a22a2d61fe9fe7ce61c081e6aa70",
+   "from": "agent-8004",
+   "to": "0x633503cfa85de6b7168c9e2b04e0f419b5870c15",
+   "contract": "THlNK",
+   "block": 72105634,
+   "gas": 154607
+  },
+  {
+   "what": "offer the THlNK at 0.002 ETH",
+   "hash": "0x6f88abd69eafb30b9861f5dbc87e0afeb1264385f6cca3e705f2db426ca0494e",
+   "from": "agent-8004",
+   "to": "0x633503cfa85de6b7168c9e2b04e0f419b5870c15",
+   "contract": "THlNK",
+   "block": 72105651,
+   "gas": 92744
+  },
+  {
+   "what": "buy the THlNK",
+   "hash": "0x25b6a941f3ee5e05384267583dce5f6fded007c05006611511663263b0206e55",
+   "from": "buyer-1",
+   "to": "0x633503cfa85de6b7168c9e2b04e0f419b5870c15",
+   "contract": "THlNK",
+   "block": 72105665,
+   "gas": 235518
+  },
+  {
+   "what": "take THOT8 out of it",
+   "hash": "0xa3e20c4f88a99adf25da6f0f3fdf2ddc6fceb56afcb79d7725e12b9718d58dbb",
+   "from": "buyer-1",
+   "to": "0x633503cfa85de6b7168c9e2b04e0f419b5870c15",
+   "contract": "THlNK",
+   "block": 72105678,
+   "gas": 118105
+  },
+  {
+   "what": "anchor an encrypted THOT, guarded by THOTSeal",
+   "hash": "0xdccec6570b1950eb8ff652973c20c941c376c2c2bae16be56891053446d3c942",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105690,
+   "gas": 462593
+  },
+  {
+   "what": "agent-8004 publishes a reading key",
+   "hash": "0x804054f5b03b05acf33d1adbd8b8ace84f093a2623a305b8ea0b9b5b893ce3f3",
+   "from": "agent-8004",
+   "to": "0xb66b8450d0955d761bf09765fffde7c7c36c5df2",
+   "contract": "THOTSeal",
+   "block": 72105699,
+   "gas": 69581
+  },
+  {
+   "what": "buyer-1 publishes a reading key",
+   "hash": "0xbeeb51ea8d229870ced4003651d20c0644b927fc1f68ec89c858992eca60e2de",
+   "from": "buyer-1",
+   "to": "0xb66b8450d0955d761bf09765fffde7c7c36c5df2",
+   "contract": "THOTSeal",
+   "block": 72105706,
+   "gas": 69569
+  },
+  {
+   "what": "seal the private field",
+   "hash": "0x84d574219a3e90b97a62da310a5f3d92d2728e37d0a5aec4f6705fabc0e2da5b",
+   "from": "agent-8004",
+   "to": "0xb66b8450d0955d761bf09765fffde7c7c36c5df2",
+   "contract": "THOTSeal",
+   "block": 72105713,
+   "gas": 398148
+  },
+  {
+   "what": "approve THOTSeal on it",
+   "hash": "0x3b5603073722507703f9800190649d8a7e15f825525fed6a182a6bb3a152da27",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105720,
+   "gas": 48686
+  },
+  {
+   "what": "offer 0.002 ETH for the sealed THOT",
+   "hash": "0xf44a93ebf020c9bda8106261a7a787827cc9cd6bde2616a1d269266c2a46dc75",
+   "from": "buyer-1",
+   "to": "0xb66b8450d0955d761bf09765fffde7c7c36c5df2",
+   "contract": "THOTSeal",
+   "block": 72105730,
+   "gas": 167824
+  },
+  {
+   "what": "deliver: payment, royalty, key and token in one transaction",
+   "hash": "0x6cd77accd1a67d4f98d14a880d97e4129820b69fa14796f65c9fb1434739d769",
+   "from": "agent-8004",
+   "to": "0xb66b8450d0955d761bf09765fffde7c7c36c5df2",
+   "contract": "THOTSeal",
+   "block": 72105745,
+   "gas": 239199
+  },
+  {
+   "what": "agent-8004 withdraws from THOT_v3",
+   "hash": "0xb82fad78fb1f8cbd613a38e0f141e5f2d3bacbe0a1c6b0f3fbc29afc815e70d4",
+   "from": "agent-8004",
+   "to": "0x17d2e7f21b6a2b1ed466c2c3e32035102ea558d9",
+   "contract": "THOT_v3",
+   "block": 72105781,
+   "gas": 33395
+  },
+  {
+   "what": "agent-8004 withdraws from THlNK",
+   "hash": "0x6bd02d6fc558c0f8b92338fc437a4399153e179e4d6f97c68ee4c43255d8b904",
+   "from": "agent-8004",
+   "to": "0x633503cfa85de6b7168c9e2b04e0f419b5870c15",
+   "contract": "THlNK",
+   "block": 72105788,
+   "gas": 33317
+  },
+  {
+   "what": "agent-8004 withdraws from THOTSeal",
+   "hash": "0x7641c701c7a0af7f7d6d3f8fcbf14bb8a248f2289f8cfa2277d38e975f2de891",
+   "from": "agent-8004",
+   "to": "0xb66b8450d0955d761bf09765fffde7c7c36c5df2",
+   "contract": "THOTSeal",
+   "block": 72105795,
+   "gas": 33159
+  },
+  {
+   "what": "buyer-1 withdraws from THlNK",
+   "hash": "0xebea7f0f36aff1e883d3a2b5b1ede4da1c56d400f3da9fedac30482f45f83bc8",
+   "from": "buyer-1",
+   "to": "0x633503cfa85de6b7168c9e2b04e0f419b5870c15",
+   "contract": "THlNK",
+   "block": 72105802,
+   "gas": 33317
+  }
+ ],
+ "checks": [
+  {
+   "what": "bankon.eth is the admin of iNFT_7857",
+   "ok": true,
+   "got": "true"
+  },
+  {
+   "what": "agent-8004 kept no admin role on iNFT_7857",
+   "ok": true,
+   "got": "false"
+  },
+  {
+   "what": "bankon.eth is the admin of THOT_v3",
+   "ok": true,
+   "got": "true"
+  },
+  {
+   "what": "agent-8004 kept no admin role on THOT_v3",
+   "ok": true,
+   "got": "false"
+  },
+  {
+   "what": "bankon.eth is the admin of Agency",
+   "ok": true,
+   "got": "true"
+  },
+  {
+   "what": "agent-8004 kept no admin role on Agency",
+   "ok": true,
+   "got": "false"
+  },
+  {
+   "what": "bankon.eth is the admin of THOTCommitmentRegistry",
+   "ok": true,
+   "got": "true"
+  },
+  {
+   "what": "agent-8004 kept no admin role on THOTCommitmentRegistry",
+   "ok": true,
+   "got": "false"
+  },
+  {
+   "what": "THOT's gas-price floor",
+   "ok": true,
+   "got": "5000000"
+  },
+  {
+   "what": "the fee on 0.001 of gas is 0.000161803398874989",
+   "ok": true,
+   "got": "161803398874989"
+  },
+  {
+   "what": "THlNK reads this THOT",
+   "ok": true,
+   "got": "0x17D2e7f21B6a2B1Ed466C2C3E32035102Ea558d9"
+  },
+  {
+   "what": "THOTSeal reads this THOT",
+   "ok": true,
+   "got": "0x17D2e7f21B6a2B1Ed466C2C3E32035102Ea558d9"
+  },
+  {
+   "what": "agent-8004 holds agent 1",
+   "ok": true,
+   "got": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0"
+  },
+  {
+   "what": "anchor THOT8, eight f32 values: the chain holds the hash of the bytes",
+   "ok": true,
+   "got": "0x27f159fdb21539038cdf0d7797ce2116d45b6d3813f6393bbad41c814b458a66"
+  },
+  {
+   "what": "anchor THOT64, by a second author: the chain holds the hash of the bytes",
+   "ok": true,
+   "got": "0x0544ea029fc001b445bac3969f55da19f08df485d98abbb9ed57db3566cb1df8"
+  },
+  {
+   "what": "anchor THOT512 [8,8,8] into the agent's account: the chain holds the hash of the bytes",
+   "ok": true,
+   "got": "0x32ba27d287b02b8b0ff3d68aa67eb7819c4de26e7c637d918d7a747cd4da51f2"
+  },
+  {
+   "what": "the THOT512 bytes read from the chain hash to its identity",
+   "ok": true,
+   "got": "0x32ba27d287b02b8b0ff3d68aa67eb7819c4de26e7c637d918d7a747cd4da51f2"
+  },
+  {
+   "what": "THOT512 counts 512 values",
+   "ok": true,
+   "got": "512"
+  },
+  {
+   "what": "the evolution is recorded with its THOT",
+   "ok": true,
+   "got": "1"
+  },
+  {
+   "what": "a THOT sent without its royalty: refused with RoyaltyNotPaid",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "a move declared at a price of 0, with nothing paid: refused with WrongPayment",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "buying without the fee: refused with WrongPayment",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "buying at another price than asked: refused with PriceChanged",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "buyer-1 holds THOT8",
+   "ok": true,
+   "got": "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507"
+  },
+  {
+   "what": "bankon.eth is owed the φ fee on the gas: 16180339887 wei at 6000000 wei per gas",
+   "ok": true,
+   "got": "16180339887"
+  },
+  {
+   "what": "what was sent beyond the price and the fee came back",
+   "ok": true,
+   "got": "2000016180339887"
+  },
+  {
+   "what": "a second move on one payment: refused with RoyaltyNotPaid",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "two links",
+   "ok": true,
+   "got": "2"
+  },
+  {
+   "what": "the THlNK holds one THOT inside",
+   "ok": true,
+   "got": "1"
+  },
+  {
+   "what": "a THlNK sent without its royalties: refused with RoyaltyNotPaid",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "buying a THlNK with other contents than it has: refused with StateChanged",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "bankon.eth is owed the φ fee on the THlNK's gas: 161803398874 wei",
+   "ok": true,
+   "got": "161803398874"
+  },
+  {
+   "what": "buyer-1 holds the THlNK",
+   "ok": true,
+   "got": "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507"
+  },
+  {
+   "what": "the second author is owed 10% of their third",
+   "ok": true,
+   "got": "66666666666666"
+  },
+  {
+   "what": "THOT8 went with the THlNK to its buyer",
+   "ok": true,
+   "got": "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507"
+  },
+  {
+   "what": "anchor an encrypted THOT, guarded by THOTSeal: the chain holds the hash of the bytes",
+   "ok": true,
+   "got": "0x4eebba955eccf6157f6453211412b8a37f6e11e6c09602fe6eb1c5b16e5143a6"
+  },
+  {
+   "what": "selling the sealed THOT without its key: refused with Guarded",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "a delivery with another key than the oracle checked: refused with BadDeliveryProof",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "buyer-1 holds the sealed THOT",
+   "ok": true,
+   "got": "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507"
+  },
+  {
+   "what": "buyer-1 reads the private field from chain data alone",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "what": "THOT_v3 holds exactly what it owes",
+   "ok": true,
+   "got": "0"
+  },
+  {
+   "what": "THlNK holds exactly what it owes",
+   "ok": true,
+   "got": "0"
+  },
+  {
+   "what": "THOTSeal holds exactly what it owes",
+   "ok": true,
+   "got": "0"
+  }
+ ]
+}

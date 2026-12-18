@@ -1,0 +1,74 @@
+{
+  "_comment": "Doors that open for holders (src/access.ts), shown on /marketspace/access/. A door opens when the signed-in wallet meets any of the recognition.json rules named in 'holds', read live from the chain. 'inside' is sent only to a wallet whose door is open; everything else here is public. A new token is a row in recognition.json, a row here, and a route in destinations.json. bankon.eth opens every door.",
+  "doors": [
+    {
+      "id": "mastermind",
+      "title": "MASTERMIND",
+      "holds": ["mastermind", "mindz"],
+      "need": "a MASTERMIND or MINDZ NFT on Polygon",
+      "kind": "NFT",
+      "state": "The NFTs are live on Polygon. The MASTERMIND token (MASTER, symbol MIND) is not deployed on any live chain: anything trading under that name is not it.",
+      "get": "https://opensea.io/collection/mrmind",
+      "inside": {
+        "say": "Professor Codephreak → AUTOMINDx → MASTERMIND. Your wallet carries the lineage.",
+        "links": [
+          { "label": "The war council", "href": "https://mastermind.pythai.net/" },
+          { "label": "The MASTERMIND agent", "href": "https://chat.openai.com/g/g-NO8ax8aMU-mastermind" },
+          { "label": "mindX", "href": "https://mindx.pythai.net/" }
+        ],
+        "note": "The token is prepared and waits for the OVERLORD's signature: 221,200,200 MIND, the number struck on the MASTERMIND MINT coin, fixed for good."
+      }
+    },
+    {
+      "id": "scientific",
+      "title": "SCIEN·TIFIC",
+      "holds": ["scientist-1", "scientist-10", "scientist-8453", "scientist-42161"],
+      "need": "1 SCIEN·TIFIC on Ethereum, Optimism, Base or Arbitrum",
+      "kind": "token",
+      "state": "Live on Ethereum, Optimism, Base and Arbitrum, at one address.",
+      "get": "https://scientific.pythai.net/",
+      "inside": {
+        "say": "You hold the first-light asset. Your balance on each chain, read just now, is above.",
+        "links": [
+          { "label": "The deployment record", "href": "https://scientific.pythai.net/" },
+          { "label": "The substrate", "href": "https://deltaverse.pythai.net/" }
+        ]
+      }
+    },
+    {
+      "id": "luv",
+      "title": "SHAMBA LUV",
+      "holds": ["patron"],
+      "need": "1,000,000 LUV on Ethereum",
+      "kind": "token",
+      "state": "Live on Ethereum.",
+      "get": "https://luv.pythai.net/",
+      "inside": {
+        "say": "1 LUV == 1 LUV. You hold it, so every market trade pays you a share.",
+        "links": [
+          { "label": "The chart", "href": "https://luv.pythai.net/chart.html" },
+          { "label": "The LUV app", "href": "https://luv.pythai.net/app.html" },
+          { "label": "The roadmap", "href": "https://luv.pythai.net/roadmap.html" }
+        ]
+      }
+    },
+    {
+      "id": "vip",
+      "title": "VIP",
+      "holds": ["mindx-subname", "mindx-owner"],
+      "need": "a name under mindx.eth, such as yourname.mindx.eth, set as your wallet's primary name",
+      "kind": "name",
+      "state": "Names open when the holder of mindx.eth signs the registry on Ethereum. Until then this door opens for mindx.eth itself.",
+      "get": "https://agenticplace.pythai.net/marketspace/mindx.html",
+      "inside": {
+        "say": "Your name is your agent's root: its iNFT, its THOTs and its dNFT all hang from it.",
+        "links": [
+          { "label": "Your name and its agent", "href": "https://agenticplace.pythai.net/marketspace/mindx.html" },
+          { "label": "mindX", "href": "https://mindx.pythai.net/" },
+          { "label": "DeltaVerse", "href": "https://deltaverse.pythai.net/" }
+        ],
+        "note": "VIP is held, not granted: when the name moves, the door moves with it."
+      }
+    }
+  ]
+}

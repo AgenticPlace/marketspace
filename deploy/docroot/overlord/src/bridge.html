@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVERLORD: deploy the bridge and PAI</title>
+<link rel="stylesheet" href="../ap.css?v=14a4423a6f">
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="Read from the chains; the contracts enforce every role. Sepolia treasury account · Diagnostics · Operator&#x27;s to-do · Roadmap · How governance works">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/overlord/bridge.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="OVERLORD: deploy the bridge and PAI">
+<meta property="og:description" content="Read from the chains; the contracts enforce every role. Sepolia treasury account · Diagnostics · Operator&#x27;s to-do · Roadmap · How governance works">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/overlord/bridge.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OVERLORD: deploy the bridge and PAI">
+<meta name="twitter:description" content="Read from the chains; the contracts enforce every role. Sepolia treasury account · Diagnostics · Operator&#x27;s to-do · Roadmap · How governance works">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Overlord","item":"https://agenticplace.pythai.net/marketspace/overlord/"},{"@type":"ListItem","position":3,"name":"OVERLORD: deploy the bridge and PAI","item":"https://agenticplace.pythai.net/marketspace/overlord/bridge.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="../ap-shell.js?v=b8e79982fd" data-root="../" data-page="overlord"></script>
+<header class="top"><div class="wrap">
+  <h1>Deploy the bridge and PAI</h1>
+  <p class="sub">For the OVERLORD. Place the Drawbridge, the Troll, the Treasury, PAI and the CreditWell on a live chain, pin the verifiers, switch the lane on and fund the moat: one signature at a time, from your wallet. The two chains are independent; do each in full.</p>
+  <p><a class="cta alt" href="deploy.html" data-tool="names">Names deployer</a> <a class="cta alt" href="index.html">OVERLORD page</a></p>
+</div></header>
+<main class="wrap">
+<section class="card wide"><h2>1. Wallet and chain <span id="bd-chain-state" class="tag">reading</span></h2>
+  <div class="jd-row"><select id="bd-chain" aria-label="The chain to deploy on"></select> <button id="bd-connect" class="cta" type="button">Connect wallet</button></div>
+  <div class="table"><table class="jd-kv"><tbody id="bd-facts"></tbody></table></div>
+  <p id="bd-wallet-msg" class="muted" role="status" aria-live="polite"></p>
+</section>
+
+<section class="card wide"><h2>2. The steps <span id="bd-state" class="tag">reading</span></h2>
+  <p class="muted">Each row is one transaction, exactly as it ran on a copy of this chain on <span id="bd-date"></span>. The page reads the chain to see which are done, dry-runs the next one from your address, and only then opens your wallet. Press the button twice: once to arm it, once to sign.</p>
+  <div class="table"><table class="data"><thead><tr><th>#</th><th>Step</th><th>Signed by</th><th>Gas, rehearsed</th><th>Can it be undone?</th><th>State</th></tr></thead><tbody id="bd-steps"></tbody></table></div>
+  <div id="bd-fund" hidden class="jd-row" style="margin-top:.6rem"><label for="bd-fares">Return fares to fund</label> <input id="bd-fares" type="number" min="1" max="1000" step="1" value="25" style="max-width:7rem"> <span id="bd-fund-note" class="muted"></span></div>
+  <p style="margin-top:.8rem"><button id="bd-go" class="cta" type="button" disabled>Reading…</button> <button id="bd-read" class="cta alt" type="button">Read the chain again</button></p>
+  <p id="bd-msg" class="muted" role="status" aria-live="polite"></p>
+</section>
+
+<section class="card wide"><h2>3. Where everything lands</h2>
+  <p class="muted">The addresses depend only on the factory, the deployer and the salt, so they are the same on both chains, and only when <b>bankon.eth</b> itself signs the deployments.</p>
+  <div class="table"><table class="jd-kv"><tbody id="bd-addr"></tbody></table></div>
+</section>
+
+<section class="card wide muted"><h2>What to know before you sign</h2>
+  <ul>
+    <li><b>One day must pass.</b> A new lane and new verifiers each wait 24 hours in public before anyone can switch them on. Sign steps up to "propose the verifiers" on both chains on day one; finish on day two.</li>
+    <li><b>Verifiers.</b> LayerZero's own default for Base and Hedera is a placeholder that refuses every message, so the bridge pins its own. Which verifiers to trust is your decision; the pair here was rehearsed. To change it, edit <code>bridge/drawbridge/config/mainnet.json</code> and run <code>deploy/publish_bridge.py</code> again before signing.</li>
+    <li><b>The moat comes last.</b> Its size is taken from the return fare the chain quotes at that moment. Until it is funded the gate reads <code>UP:MOAT_DRY</code> and no crossing can start.</li>
+    <li><b>Not audited from outside.</b> The contracts have in-house tests, attack tests and a rehearsal on copies of both live chains. An independent audit has not been done. The limits (1,000 PAI a day each way) bound what a fault could mint.</li>
+    <li><b>Owner and guardian.</b> After these steps bankon.eth owns the bridge on both chains and no guardian is set. A guardian held apart from the owner, and a move to a governed account, are separate steps described in the handoff.</li>
+    <li>This page never asks for a key. The record: <a href="../docs/deploy/OVERLORD_HANDOFF.html">the handoff</a>.</li>
+  </ul>
+</section>
+</main>
+<script type="module" src="bridge.js"></script>
+</body>
+</html>

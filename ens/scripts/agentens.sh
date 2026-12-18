@@ -175,6 +175,9 @@ step() { # description to calldata
 
 # ---------------------------------------------------------------- discovery + checks
 UR=$(cfg .universalResolver); REGISTRAR=$(cfg .ethRegistrar); FACTORY=$(cfg .verifiableFactory)
+# Mainnet has two factories (docs.ens.domains/ensv2/verifiable-factory): UserRegistryFactory deploys registries and
+# VerifiableFactory deploys resolvers. Sepolia has one for both, so its config has no userRegistryFactory.
+REG_FACTORY=$(cfg '.userRegistryFactory // .verifiableFactory')
 RES_IMPL=$(cfg .permissionedResolverImpl); REG_IMPL=$(cfg .userRegistryImpl); TOKEN=$(cfg .paymentToken)
 DURATION=$(cfg .registration.durationSeconds); REFERRER=$(cfg .registration.referrer)
 OP_ROLES=$(cfg .operatorRoleBitmap); RES_V=$(cfg .resolverSaltVersion); REG_V=$(cfg .registrySaltVersion)
@@ -202,7 +205,7 @@ discover() {
   [[ $(call "$REGISTRAR" 'supportsInterface(bytes4)(bool)' 0xc1401b80) == true ]] || die "not an IETHRegistrar"
   ORACLE=$(call "$REGISTRAR" 'rentPriceOracle()(address)')
   [[ $(call "$ORACLE" 'isPaymentToken(address)(bool)' "$TOKEN") == true ]] || die "payment token not accepted by the oracle"
-  PROXY_LOGIC=$(call "$FACTORY" 'proxyLogic()(address)')
+  PROXY_LOGIC=$(call "$FACTORY" 'proxyLogic()(address)'); REG_PROXY_LOGIC=$(call "$REG_FACTORY" 'proxyLogic()(address)')
   has_code "$RES_IMPL" || die "no code at PermissionedResolverImpl"; has_code "$REG_IMPL" || die "no code at UserRegistryImpl"
   MIN_AGE=$(call "$REGISTRAR" 'MIN_COMMITMENT_AGE()(uint64)' | first)
   MAX_AGE=$(call "$REGISTRAR" 'MAX_COMMITMENT_AGE()(uint64)' | first)
@@ -213,7 +216,7 @@ discover() {
 parent_addresses() {
   [[ -n $SENDER ]] || die "--sender is needed (even in dry-run): CREATE2 addresses depend on the deployer"
   PRES=$(predict_proxy "$FACTORY" "$PROXY_LOGIC" "$SENDER" "$(resolver_salt "$SENDER" "$RES_V")")
-  PREG=$(predict_proxy "$FACTORY" "$PROXY_LOGIC" "$SENDER" "$(registry_salt "$PNODE" "$REG_V")")
+  PREG=$(predict_proxy "$REG_FACTORY" "$REG_PROXY_LOGIC" "$SENDER" "$(registry_salt "$PNODE" "$REG_V")")
 }
 
 # ---------------------------------------------------------------- agent JSON
@@ -413,7 +416,7 @@ cmd_parent() {
         "$(cast calldata 'initialize((address,uint256)[],bytes[])' "[($SENDER,$OP_ROLES)]" "$(as_array "${pcalls[@]}")")")"
   fi
   if has_code "$PREG"; then note "subname UserRegistry already deployed"; else
-    step "deploy the UserRegistry for subnames of $NAME (salt UserRegistry/namehash/v$REG_V)" "$FACTORY" \
+    step "deploy the UserRegistry for subnames of $NAME (salt UserRegistry/namehash/v$REG_V)" "$REG_FACTORY" \
       "$(cast calldata 'deployProxy(address,uint256,bytes)' "$REG_IMPL" "$(registry_salt "$PNODE" "$REG_V")" \
         "$(cast calldata 'initialize((address,uint256)[])' "[($SENDER,$OP_ROLES)]")")"
   fi

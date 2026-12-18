@@ -12,7 +12,8 @@ import {iNFT_7857} from "../../src/iNFT_7857.sol";
 import {Agency} from "../../src/Agency.sol";
 import {THOT_v1} from "../../src/THOT_v1.sol";
 import {ITHOTCommitmentRegistry} from "../../src/interfaces/ITHOTCommitmentRegistry.sol";
-import {THOTCommitmentRegistry} from "../vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
+import {THOTCommitmentRegistry} from "../../src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
+import {AgencyLaunch} from "../AgencyLaunch.sol";
 
 /// A registry an attacker controls: says yes to every root, and "revoked" for any root it chooses.
 contract EvilRegistry is ITHOTCommitmentRegistry {
@@ -77,7 +78,7 @@ abstract contract C_Base is Test {
         oracle = vm.addr(oraclePk);
         nft = new iNFT_7857("mindX iNFT-7857", "MINFT", overlord, overlord, 500, oracle, overlord, 0.01 ether);
         thot = new THOT_v1("THOT", "THOT", overlord);
-        agency = new Agency(address(nft), overlord, overlord);
+        agency = new Agency(address(nft), overlord, overlord, AgencyLaunch.open());
         MINTER = nft.MINTER_ROLE();
         PAUSER = nft.PAUSER_ROLE();
         TREASURER = nft.TREASURER_ROLE();

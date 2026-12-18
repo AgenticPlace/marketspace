@@ -194,7 +194,7 @@ address, and the payee itself may call `redeem`.
 **Keep little in it.** Money already paid to ENS is safe from a bug and from a price rise. Money waiting in the fund is not. So it
 should renew early and hold only the next step.
 
-How it fits the minter: [How a contract can own another contract](https://github.com/AgenticPlace/marketspace/blob/c9d7c2e/docs/reference/CONTRACT_OWNERSHIP.md). Setting the fund as payee
+How it fits the minter: [How a contract can own another contract](../reference/CONTRACT_OWNERSHIP.md). Setting the fund as payee
 is one transaction, and can be undone by mindx.eth. That means the fund is a promise until it is also made permanent. The
 paid years are permanent at once.
 
@@ -342,6 +342,6 @@ Phase 5 does not have to wait for 3 and 4. It is the cheapest after phase 1 and 
 **Ours**
 
 - [The agenda](100yearplan/README.md), from Q1 2027 to Q4 2127, and [`build.py`](100yearplan/build.py), which writes it
-- [SovereignNames, the minter](https://github.com/AgenticPlace/marketspace/blob/c9d7c2e/ens/contracts/src/sovereign_names.md)
-- [The names registry](https://github.com/AgenticPlace/marketspace/blob/c9d7c2e/ens/vendor/registry/UserRegistry.md)
-- [How a contract can own another contract](https://github.com/AgenticPlace/marketspace/blob/c9d7c2e/docs/reference/CONTRACT_OWNERSHIP.md)
+- [SovereignNames, the minter](../../ens/contracts/src/sovereign_names.md)
+- [The names registry](../../ens/vendor/registry/UserRegistry.md)
+- [How a contract can own another contract](../reference/CONTRACT_OWNERSHIP.md)

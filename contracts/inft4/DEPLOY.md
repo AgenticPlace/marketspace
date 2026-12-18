@@ -8,12 +8,20 @@ broadcast → verify → bring the oracle online → record.**
 The UI for all of it is the OVERLORD handoff page (step 2). The ceremony's design is in
 [`OVERLORD_HANDOFF.md`](OVERLORD_HANDOFF.md); this file is how to run it.
 
+> **2026-12-09: this runbook is the single-chain form (0G Aristotle, three contracts, v4.3).** The armed mainnet
+> deployment is four chains and ten contracts, signed from the deployer page:
+> [`deploy/OVERLORD_HANDOFF.md`, section 3](../../deploy/OVERLORD_HANDOFF.md). Where the two differ, that section
+> holds. Sections 1a (custody), 3 and 9 (the oracle) and the one-way doors here still apply as written. The pre-flight
+> is now `python3 preflight/preflight.py` (all four chains), and the Agency's `MINTER_ROLE` is granted last, after the
+> canonical mints, not in the run.
+
 ## 0 · What goes live
 
 | contract | address (create3d, bankon.eth, one per chain) | salt label | record |
 |---|---|---|---|
 | iNFT_7857 v4.3.0 | `0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88` | `deltaverse.inft7857.pisfuu8j` | `deploy/inft7857-salt.json` |
-| THOT_v1 | `0x88877Da0d977536504375DC79c9b36b3465ab888` | `deltaverse.thot.pisd1vol` | `deploy/thot-salt.json` |
+| THlNK | `0x0c69c928b09d9E38c781Ea93f4825876aC35dA69` | `deltaverse.thlnk.v3` (provisional) | |
+| THOT_v3 | `0x88877Da0d977536504375DC79c9b36b3465ab888` | `deltaverse.thot.pisd1vol` | `deploy/thot-salt.json` |
 | Agency | `0x77AE89c2042777Ad87917922Fb820d79f0619777` | `deltaverse.agency.inft4.nm63` | `deploy/agency-salt.json` |
 | create3d factory (prerequisite) | `0xa5A2581d564248801cc5e06DbB764c99c170320A` | `deltaverse.create3d.v1` via Nick's CREATE2 | `scripts/deploy-create3d.mjs` |
 

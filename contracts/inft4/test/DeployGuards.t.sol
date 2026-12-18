@@ -173,6 +173,28 @@ contract DeployGuardsTest is Test {
         vm.expectRevert(bytes("DeployOps: code at the create3d address is not the canonical Create3d runtime (codehash mismatch)"));
         script.run();
         _placeRealFactory();
+        // v4.4.0 (2026-12-09): off a local chain the Agency's five launch values have no defaults. Each group is
+        // refused in turn, before any label is predicted. A value from another chain would be permanent.
+        vm.setEnv("SEAT_GAS_UNITS", "0");
+        vm.setEnv("CREATION_GAS_UNITS", "0");
+        vm.setEnv("GAS_PRICE_FLOOR_WEI", "0");
+        vm.setEnv("AGENCIES_PER_DAY", "0");
+        vm.setEnv("SEAT_CAP", "0");
+        vm.expectRevert(bytes("DeployINFT4: SEAT_GAS_UNITS and CREATION_GAS_UNITS are unset on a non-local chain - measure createAgency on this chain and set them"));
+        script.run();
+        vm.setEnv("SEAT_GAS_UNITS", "310000");
+        vm.expectRevert(bytes("DeployINFT4: SEAT_GAS_UNITS and CREATION_GAS_UNITS are unset on a non-local chain - measure createAgency on this chain and set them"));
+        script.run();
+        vm.setEnv("CREATION_GAS_UNITS", "222400");
+        vm.expectRevert(bytes("DeployINFT4: GAS_PRICE_FLOOR_WEI is unset on a non-local chain - without it a quote can be zero (audit N-6)"));
+        script.run();
+        vm.setEnv("GAS_PRICE_FLOOR_WEI", "5000000");
+        vm.expectRevert(bytes("DeployINFT4: AGENCIES_PER_DAY and SEAT_CAP are unset on a non-local chain - a live launch starts capped"));
+        script.run();
+        vm.setEnv("AGENCIES_PER_DAY", "25");
+        vm.expectRevert(bytes("DeployINFT4: AGENCIES_PER_DAY and SEAT_CAP are unset on a non-local chain - a live launch starts capped"));
+        script.run();
+        vm.setEnv("SEAT_CAP", "10");
         vm.expectRevert(bytes(VANITY));
         script.run();
         vm.setEnv("ALLOW_PUBLIC_TEST_KEYS", "0");

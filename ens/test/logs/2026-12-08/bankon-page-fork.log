@@ -1,0 +1,62 @@
+# fork of chain 1 at block 26583276 on http://127.0.0.1:8574
+
+## 1. the page opens and reads Ethereum without a wallet
+ok   it says how bankon.eth is held
+ok   it shows the copy-of-Ethereum tag on a fork
+ok   with no wallet the Mint button is off
+ok   an invalid name is said to be invalid
+
+## 2. a wallet that does not hold the name
+ok   it is told the Name Wrapper takes no orders from it
+ok   the Mint button itself says which wallet to switch to
+ok   bankon.eth's own address is told that pointing is not holding
+ok   it is not offered the approval button itself
+ok   its Mint button stays off
+ok   its move button stays off
+
+## 3. the wallet where bankon.eth sits mints a name the ENSv1 way
+ok   it is recognised
+ok   it is offered the approval for bankon.eth's address
+ok   after one approval bankon.eth's own address can mint
+ok   typing turns the Mint button off at once, until the new name is checked
+ok   three wallet steps are listed for a name given to someone else
+ok   oldway01.bankon.eth is held by the owner that was typed
+ok   and points to it
+ok   four transactions so far: the approval and the three of the mint
+
+## 4. the same wallet moves bankon.eth to ENSv2
+ok   the move panel is shown
+ok   four steps are listed
+ok   the records to be written again are named
+ok   the button is off until the box is ticked
+ok   ticking the box turns it on
+ok   the move took four transactions
+ok   the page now says ENSv2
+ok   bankon.eth is owned on ENSv2 by the wallet that moved it
+ok   it still resolves to its address
+ok   it has a registry
+ok   that wallet can mint
+ok   nothing is left to finish
+ok   the avatar record was written again
+ok   the name minted the old way no longer resolves
+
+## 5. names minted the ENSv2 way
+ok   the term field is shown
+ok   two wallet steps are listed
+ok   alice01.bankon.eth belongs to the wallet
+ok   and resolves to it through the Universal Resolver
+ok   gift01.bankon.eth belongs to the owner that was typed
+ok   and resolves to it
+ok   it is registered for the one year that was chosen
+ok   twelve transactions in all
+ok   a taken name says who holds it
+ok   and cannot be minted again
+
+## 6. after the move, bankon.eth's own address and an outsider
+ok   bankon.eth's address is told it holds no registrar role
+ok   its Mint button stays off
+ok   an outsider's Mint button stays off
+ok   no further transaction was sent
+ok   the page raised no script error
+
+bankon-page-fork: 47 passed, 0 failed (a local fork and a stand-in wallet; nothing was sent to a real network)

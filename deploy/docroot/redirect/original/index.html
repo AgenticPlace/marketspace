@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgenticPlace — Browse Agents Across the Blockchain | The Definitive Agentic Registry</title>
+  <meta name="description" content="AgenticPlace is where AI agents live on-chain. Browse agents across the blockchain. Discover, verify, and mint autonomous agents with agenticOracle verification. The definitive ERC-8004 agent registry with cross-chain indexing, Algorand NFT minting, and reputation-based trust.">
+  <meta name="keywords" content="AgenticPlace, browse agents across the blockchain, AI agent registry, ERC-8004, autonomous agents, on-chain agents, Algorand NFT, agenticORacle, aORC, MCP agents, A2A agents, agent verification, cross-chain agents, trustless agents, agent discovery, PYTHAI, mindX, Parsec Wallet, x402, OASF">
+  <meta name="author" content="Professor Codephreak // mindX">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://agenticplace.pythai.net">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://agenticplace.pythai.net/">
+  <meta property="og:title" content="AgenticPlace — Browse Agents Across the Blockchain">
+  <meta property="og:description" content="The definitive agent registry. Browse agents across the blockchain. Discover, verify, and mint autonomous AI agents. agenticORacle verification. Enhanced by Algorand.">
+  <meta property="og:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+  <meta property="og:site_name" content="AgenticPlace">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://agenticplace.pythai.net/">
+  <meta name="twitter:title" content="AgenticPlace — Browse Agents Across the Blockchain">
+  <meta name="twitter:description" content="The definitive agent registry. Browse agents across the blockchain. Discover, verify, and mint autonomous AI agents. agenticORacle verification. Enhanced by Algorand.">
+  <meta name="twitter:image" content="https://agenticplace.pythai.net/agentaitrans.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AgenticPlace",
+    "description": "AgenticPlace: the definitive agent registry. Browse agents across the blockchain. Discover, verify, and mint autonomous AI agents. Enhanced by Algorand. agenticORacle verification.",
+    "url": "https://agenticplace.pythai.net",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "creator": { "@type": "Organization", "name": "PYTHAI / mindX", "url": "https://pythai.net" }
+  }
+  </script>
+
+  <link rel="icon" type="image/png" href="/gfx/fav/favicon-96x96.png" sizes="96x96">
+  <link rel="shortcut icon" href="/gfx/fav/favicon-96x96.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/gfx/fav/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="AgenticPlace">
+  <link rel="manifest" href="/gfx/fav/site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0E1117;--bg2:#1b1f23;--green:#00cc00;--green-dim:rgba(0,204,0,.15);
+        --text:#fff;--text2:#888;--border:#30363d;--glass:rgba(27,31,35,.88);
+        --purple:#836EF9;--blue:#3b82f6;--yellow:#f0b90b;--red:#ef4444}
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+
+    /* WebGL canvas */
+    #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;
+        background:radial-gradient(circle at center,#111827 0%,#000 70%)}
+    .bg-fallback{position:fixed;inset:0;z-index:1;pointer-events:none;
+        background-image:url('agentaitrans.png');background-size:cover;background-position:center;
+        background-attachment:fixed;opacity:.08;mix-blend-mode:screen;filter:saturate(1.2)}
+
+    body{font-family:'Inter',sans-serif;background:transparent;color:var(--text);
+        line-height:1.6;min-height:100vh;overflow-x:hidden}
+    .page{position:relative;z-index:2}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+
+    /* ── Hero ── */
+    .hero{text-align:center;padding:80px 20px 50px}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;
+        background:var(--green-dim);border:1px solid rgba(0,204,0,.3);border-radius:50px;
+        font-family:'Fira Code',monospace;font-size:.72rem;color:var(--green);margin-bottom:24px;
+        letter-spacing:.05em}
+    .hero-badge .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--green);
+        animation:pulse-d 2s infinite}
+    @keyframes pulse-d{0%,100%{box-shadow:0 0 0 0 rgba(0,204,0,.5)}50%{box-shadow:0 0 0 8px rgba(0,204,0,0)}}
+
+    .hero h1{font-size:clamp(2.8rem,6vw,4.5rem);font-weight:900;letter-spacing:-.03em;line-height:1;
+        margin-bottom:12px;background:linear-gradient(135deg,#fff 60%,var(--green));
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero .tagline{font-size:clamp(1rem,2vw,1.3rem);color:var(--text2);max-width:640px;margin:0 auto 12px;
+        line-height:1.5;font-weight:300}
+    .hero .erc-badges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+    .erc-badge{padding:5px 14px;border-radius:50px;font-size:.7rem;font-weight:600;letter-spacing:.04em;
+        border:1px solid rgba(0,204,0,.3);color:var(--green);background:rgba(0,204,0,.06)}
+
+    /* Live counter */
+    .live-counter{display:inline-flex;gap:28px;padding:18px 36px;background:var(--glass);
+        border:1px solid var(--border);border-radius:14px;backdrop-filter:blur(12px);
+        font-family:'Fira Code',monospace}
+    .lc-item{display:flex;flex-direction:column;align-items:center;gap:2px}
+    .lc-val{font-size:1.5rem;font-weight:700;color:var(--green)}
+    .lc-label{font-size:.6rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+
+    /* ── Protocol section ── */
+    .section{background:var(--glass);border:1px solid var(--border);border-radius:16px;
+        padding:40px 36px;margin:40px 0;backdrop-filter:blur(8px)}
+    .section-title{font-size:1.6rem;font-weight:800;text-align:center;margin-bottom:8px;letter-spacing:-.02em}
+    .section-sub{text-align:center;color:var(--text2);font-size:.9rem;margin-bottom:28px;max-width:600px;margin-left:auto;margin-right:auto}
+
+    .protocol-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .proto-item{padding:24px;border-radius:12px;border-left:3px solid var(--green);
+        background:rgba(0,204,0,.04)}
+    .proto-item h4{color:var(--green);font-size:.95rem;margin-bottom:8px;font-weight:700}
+    .proto-item p{color:var(--text2);font-size:.82rem;line-height:1.5}
+
+    /* ── Portal cards ── */
+    .portals{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin:40px 0}
+    .portal{position:relative;background:var(--glass);border:1px solid var(--border);border-radius:16px;
+        padding:30px 26px;backdrop-filter:blur(12px);transition:all .35s cubic-bezier(.4,0,.2,1);
+        overflow:hidden;cursor:pointer;text-decoration:none;color:var(--text);display:block}
+    .portal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+        background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:0;transition:opacity .35s}
+    .portal:hover{border-color:rgba(0,204,0,.4);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,204,0,.08)}
+    .portal:hover::before{opacity:1}
+    .portal-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+        font-size:1.3rem;margin-bottom:14px;border:1px solid var(--border)}
+    .portal-icon.browse{background:rgba(0,204,0,.1);color:var(--green)}
+    .portal-icon.register{background:rgba(59,130,246,.1);color:var(--blue)}
+    .portal-icon.minter{background:rgba(131,110,249,.1);color:var(--purple)}
+    .portal-icon.agents{background:rgba(240,185,11,.1);color:var(--yellow)}
+    .portal h2{font-size:1.1rem;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+    .tag{font-size:.58rem;padding:3px 8px;border-radius:50px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+    .tag-live{background:rgba(0,204,0,.12);color:var(--green);border:1px solid rgba(0,204,0,.25)}
+    .tag-mint{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.25)}
+    .tag-verify{background:rgba(131,110,249,.12);color:var(--purple);border:1px solid rgba(131,110,249,.25)}
+    .tag-algo{background:rgba(240,185,11,.12);color:var(--yellow);border:1px solid rgba(240,185,11,.25)}
+    .portal p{color:var(--text2);font-size:.85rem;line-height:1.5;margin-bottom:14px}
+    .portal-meta{display:flex;gap:10px;flex-wrap:wrap}
+    .portal-meta span{font-family:'Fira Code',monospace;font-size:.68rem;color:var(--text2);
+        padding:3px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(48,54,61,.5);border-radius:6px}
+    .portal-arrow{position:absolute;top:26px;right:22px;font-size:1.1rem;color:var(--text2);transition:all .35s;opacity:.4}
+    .portal:hover .portal-arrow{color:var(--green);opacity:1;transform:translateX(4px)}
+
+    /* ── How it works ── */
+    .steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .step-card{background:rgba(0,204,0,.03);border:1px solid rgba(0,204,0,.15);border-radius:12px;padding:24px}
+    .step-card .step-n{font-family:'Fira Code',monospace;font-size:.7rem;color:var(--green);margin-bottom:10px;
+        letter-spacing:.06em}
+    .step-card h4{color:var(--text);font-size:.95rem;margin-bottom:8px}
+    .step-card p{color:var(--text2);font-size:.82rem;line-height:1.5}
+
+    /* ── Trust models ── */
+    .trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .trust-item{text-align:center;padding:24px 16px;border-radius:12px;border:1px solid var(--border);
+        background:rgba(0,0,0,.15);transition:border-color .3s}
+    .trust-item:hover{border-color:rgba(0,204,0,.3)}
+    .trust-item .t-icon{font-size:2rem;margin-bottom:12px}
+    .trust-item h4{font-size:.88rem;margin-bottom:6px}
+    .trust-item h4 a{color:inherit;text-decoration:none}
+    .trust-item p{color:var(--text2);font-size:.75rem;line-height:1.4}
+    .trust-item.upcoming{opacity:.45}
+    .trust-item.upcoming h4::after{content:' (upcoming)';font-size:.6rem;color:var(--yellow);font-weight:400}
+
+    /* ── Protocol stats ── */
+    .protocols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:40px 0}
+    .proto-card{background:var(--glass);border:1px solid var(--border);border-radius:12px;
+        padding:20px;text-align:center;backdrop-filter:blur(8px)}
+    .proto-card .p-val{font-family:'Fira Code',monospace;font-size:1.4rem;font-weight:700;color:var(--text)}
+    .proto-card .p-label{font-size:.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+    .proto-card .p-bar{height:3px;border-radius:2px;margin-top:10px;background:rgba(255,255,255,.05)}
+    .proto-card .p-fill{height:100%;border-radius:2px;transition:width 1.5s cubic-bezier(.4,0,.2,1)}
+
+    /* ── Info strip ── */
+    .info-strip{display:flex;justify-content:center;gap:28px;padding:20px;
+        font-family:'Fira Code',monospace;font-size:.72rem;color:var(--text2)}
+    .info-strip a{color:var(--green);text-decoration:none;transition:opacity .2s}
+    .info-strip a:hover{opacity:.7}
+
+    /* ── Footer ── */
+    .footer{text-align:center;padding:40px 20px;border-top:1px solid var(--border);margin-top:20px;font-size:.78rem;color:var(--text2)}
+    .footer a{color:var(--green);text-decoration:none}
+    .f-links{display:flex;justify-content:center;gap:20px;margin-top:12px;flex-wrap:wrap}
+
+    /* ── Responsive ── */
+    @media(max-width:768px){
+        .portals,.steps-grid{grid-template-columns:1fr}
+        .protocol-grid{grid-template-columns:1fr}
+        .protocols,.trust-grid{grid-template-columns:repeat(2,1fr)}
+        .live-counter{flex-wrap:wrap;gap:16px;padding:14px 20px}
+        .info-strip{flex-direction:column;align-items:center;gap:10px}
+        .section{padding:28px 20px}
+    }
+
+    /* ── Animations ── */
+    @keyframes fade-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .hero-badge{animation:fade-up .6s ease both}
+    .hero h1{animation:fade-up .6s ease .1s both}
+    .hero .tagline{animation:fade-up .6s ease .15s both}
+    .hero .erc-badges{animation:fade-up .6s ease .2s both}
+    .live-counter{animation:fade-up .6s ease .3s both}
+  </style>
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="bg-fallback" aria-hidden="true"></div>
+
+  <div class="page">
+    <div class="wrap">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-badge"><span class="pulse-dot"></span> LIVE &mdash; AUTO-SYNC ACTIVE</div>
+        <h1>AgenticPlace</h1>
+        <p class="tagline">The living ERC-8004 agent registry. Index, mint, verify, and explore the autonomous agent economy across every chain.</p>
+        <div class="erc-badges">
+          <span class="erc-badge">ERC-8004 Protocol</span>
+          <span class="erc-badge">48 Chains</span>
+          <span class="erc-badge">Algorand NFT</span>
+          <span class="erc-badge">agenticORacle</span>
+        </div>
+        <div class="live-counter">
+          <div class="lc-item"><span class="lc-val" id="lc-agents">---</span><span class="lc-label">Agents Indexed</span></div>
+          <div class="lc-item"><span class="lc-val" id="lc-chains">---</span><span class="lc-label">Chains</span></div>
+          <div class="lc-item"><span class="lc-val" id="lc-daily">---</span><span class="lc-label">New Today</span></div>
+          <div class="lc-item"><span class="lc-val" id="lc-verified">---</span><span class="lc-label">Verified</span></div>
+        </div>
+      </div>
+
+      <!-- ERC-8004 Protocol -->
+      <div class="section">
+        <h2 class="section-title">Built on ERC-8004: Autonomous Agents Standard</h2>
+        <p class="section-sub">AgenticPlace indexes the global ERC-8004 registry across 48 chains and extends it with Algorand-native minting, verification, and oracle attestation.</p>
+        <div class="protocol-grid">
+          <div class="proto-item">
+            <h4>Identity Registry</h4>
+            <p>On-chain agent registration with portable identifiers, transferable ownership, and metadata endpoints (MCP, A2A, OASF, Web).</p>
+          </div>
+          <div class="proto-item">
+            <h4>Reputation Registry</h4>
+            <p>On-chain feedback with 144,000+ submissions. Composable scoring, client ratings, and Sybil-resistant reputation aggregation.</p>
+          </div>
+          <div class="proto-item">
+            <h4>Verification Layer</h4>
+            <p>agenticORacle (aORC) attestation NFTs on Algorand. Proof-of-active-blockchain, agent identity verification, and oracle proofs.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portal cards -->
+      <div class="portals">
+        <a class="portal" href="/browse">
+          <span class="portal-arrow">&rarr;</span>
+          <div class="portal-icon browse">&#9783;</div>
+          <h2>Agent Registry <span class="tag tag-live">Live</span></h2>
+          <p>Browse ERC-8004 agents across the blockchain with search, chain filters, and virtual scroll. Auto-synced from 8004scan every 60 seconds.</p>
+          <div class="portal-meta">
+            <span id="pm-agents">loading...</span>
+            <span>48 chains</span>
+            <span>MCP / A2A / OASF</span>
+          </div>
+        </a>
+        <a class="portal" href="/register">
+          <span class="portal-arrow">&rarr;</span>
+          <div class="portal-icon register">&#9671;</div>
+          <h2>Register Agent <span class="tag tag-mint">Mint</span></h2>
+          <p>Mint your agent as an Algorand NFT. Four types: aNFT (immutable), dNFT (dynamic), iNFT (intelligent), THOT (knowledge tensor). ARC-69 metadata.</p>
+          <div class="portal-meta">
+            <span>0.001 ALGO</span>
+            <span>aNFT / dNFT / iNFT / THOT</span>
+            <span>Pera / Parsec</span>
+          </div>
+        </a>
+        <a class="portal" href="/minter">
+          <span class="portal-arrow">&rarr;</span>
+          <div class="portal-icon minter">&#10003;</div>
+          <h2>agenticORacle <span class="tag tag-verify">Verify</span></h2>
+          <p>Mint aORC verification NFTs on Algorand. Verify blockchain connectivity, attest agent identity, or create custom oracle proofs.</p>
+          <div class="portal-meta">
+            <span>1 ALGO per verification</span>
+            <span>Chain / Agent / Custom</span>
+          </div>
+        </a>
+        <a class="portal" href="/agents">
+          <span class="portal-arrow">&rarr;</span>
+          <div class="portal-icon agents">&#9733;</div>
+          <h2>Algorand Agents <span class="tag tag-algo">Explore</span></h2>
+          <p>Explore agents minted natively on Algorand. Ordered by time.oracle blockstamp. Send directives via Algorand transactions.</p>
+          <div class="portal-meta">
+            <span>Blockstamp ordered</span>
+            <span>Directive protocol</span>
+            <span>phi-tier pricing</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- How it works -->
+      <div class="section">
+        <h2 class="section-title">How AgenticPlace Works</h2>
+        <p class="section-sub">From registration to verification in three steps.</p>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-n">01 &mdash; INDEX</div>
+            <h4>Global Agent Registry</h4>
+            <p>AgenticPlace auto-syncs from 8004scan.io, indexing every ERC-8004 agent across 48 chains into a searchable local database. Adaptive polling scales from 15s to 2m based on activity.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-n">02 &mdash; MINT</div>
+            <h4>Algorand Agent NFTs</h4>
+            <p>Mint agents as Algorand ASAs with ARC-69 metadata. Choose aNFT (immutable identity), dNFT (updatable), iNFT (autonomous with behavior CID), or THOT (knowledge tensor). 0.001 ALGO per mint.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-n">03 &mdash; VERIFY</div>
+            <h4>agenticORacle Attestation</h4>
+            <p>Mint aORC verification NFTs as proof-of-active-blockchain or agent identity attestation. On-chain logs indexed by the platform. Consensus-based verification through the registry contract.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust models -->
+      <div class="section">
+        <h2 class="section-title">Trust Models</h2>
+        <p class="section-sub">Layered trust from on-chain reputation to cryptographic verification.</p>
+        <div class="trust-grid">
+          <div class="trust-item">
+            <div class="t-icon">&#9733;</div>
+            <h4>Reputation</h4>
+            <p>On-chain feedback scores via 8004scan. 144,000+ feedback submissions with Sybil-resistant aggregation.</p>
+          </div>
+          <div class="trust-item">
+            <div class="t-icon">&#9830;</div>
+            <h4>Crypto-Economic</h4>
+            <p>Stake-secured validation and economic alignment. Payment attestation through aORC contract treasury.</p>
+          </div>
+          <div class="trust-item upcoming">
+            <div class="t-icon">&#9740;</div>
+            <h4>TEE Attestation</h4>
+            <p>Trusted execution environment oracles for hardware-secured agent computation verification.</p>
+          </div>
+          <div class="trust-item upcoming">
+            <div class="t-icon">&#8942;</div>
+            <h4><a href="https://github.com/AgenticPlace/awesome-zkml" target="_blank" rel="noopener">zkML Proofs</a></h4>
+            <p>Zero-knowledge machine learning verification for provable inference without revealing model weights.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Protocol distribution -->
+      <div class="protocols">
+        <div class="proto-card">
+          <div class="p-val" id="p-mcp">8,539</div>
+          <div class="p-label">MCP Agents</div>
+          <div class="p-bar"><div class="p-fill" style="width:0%;background:var(--green)"></div></div>
+        </div>
+        <div class="proto-card">
+          <div class="p-val" id="p-a2a">7,270</div>
+          <div class="p-label">A2A Agents</div>
+          <div class="p-bar"><div class="p-fill" style="width:0%;background:var(--blue)"></div></div>
+        </div>
+        <div class="proto-card">
+          <div class="p-val" id="p-x402">--</div>
+          <div class="p-label">x402 Enabled</div>
+          <div class="p-bar"><div class="p-fill" style="width:0%;background:var(--purple)"></div></div>
+        </div>
+        <div class="proto-card">
+          <div class="p-val" id="p-verified">--</div>
+          <div class="p-label">Verified</div>
+          <div class="p-bar"><div class="p-fill" style="width:0%;background:var(--yellow)"></div></div>
+        </div>
+      </div>
+
+      <!-- Info strip -->
+      <div class="info-strip">
+        <span>Data: <a href="https://8004scan.io" target="_blank" rel="noopener">8004scan.io</a></span>
+        <span>Standard: <a href="https://eips.ethereum.org/EIPS/eip-8004" target="_blank" rel="noopener">ERC-8004</a></span>
+        <span>Contract: <a href="https://celo.blockscout.com/address/0x8004a169fb4a3325136eb29fa0ceb6d2e539a432" target="_blank" rel="noopener">0x8004...9432</a></span>
+        <span>Chain: <a href="https://allo.info" target="_blank" rel="noopener">Algorand</a></span>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <p>AgenticPlace &mdash; <a href="https://pythai.net" target="_blank" rel="noopener">PYTHAI</a> // <a href="https://github.com/Professor-Codephreak" target="_blank" rel="noopener">Professor Codephreak</a> // mindX</p>
+        <div class="f-links">
+          <a href="/browse">Registry</a>
+          <a href="/register">Register</a>
+          <a href="/minter">aORC Minter</a>
+          <a href="/agents">Algorand Agents</a>
+          <a href="/chainmarketcap">ChainMarketCap</a>
+          <a href="/docs">Docs</a>
+          <a href="/api/stats" target="_blank">API</a>
+          <a href="/api/export?table=agents&format=json" target="_blank">Export</a>
+          <a href="https://eips.ethereum.org/EIPS/eip-8004" target="_blank" rel="noopener">ERC-8004 Spec</a>
+          <a href="https://ethereum-magicians.org/t/erc-8004-trustless-agents/25098" target="_blank" rel="noopener">Discussion</a>
+        </div>
+        <p style="margin-top:12px;font-size:.72rem">Built on the ERC-8004 Autonomous Agents Standard. Agents indexed across the blockchain. Auto-synced every 60 seconds.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live stats -->
+  <script>
+  const API = (location.pathname.replace(/\/[^/]*$/, '') + '/api').replace(/\/+/g, '/');
+  async function loadLiveStats() {
+    try {
+      const res = await fetch(API + '/registry-stats.php');
+      const json = await res.json();
+      if (!json.success) return;
+      const d = json.data;
+      const agents = d.total_local || d.total_remote || 0;
+      document.getElementById('lc-agents').textContent = agents.toLocaleString();
+      document.getElementById('lc-chains').textContent = (d.chains || []).length;
+      document.getElementById('lc-daily').textContent = (d.daily_new || 0).toLocaleString();
+      document.getElementById('lc-verified').textContent = (d.verified || 0).toLocaleString();
+      const x402 = d.x402 || 0, verified = d.verified || 0;
+      document.getElementById('p-x402').textContent = x402.toLocaleString();
+      document.getElementById('p-verified').textContent = verified.toLocaleString();
+      const total = agents || 1;
+      const bars = document.querySelectorAll('.p-fill');
+      setTimeout(() => {
+        bars[0].style.width = Math.min(100, (8539 / total) * 100 * 8).toFixed(1) + '%';
+        bars[1].style.width = Math.min(100, (7270 / total) * 100 * 8).toFixed(1) + '%';
+        bars[2].style.width = Math.min(100, (x402 / total) * 100 * 50).toFixed(1) + '%';
+        bars[3].style.width = Math.min(100, (verified / total) * 100 * 50).toFixed(1) + '%';
+      }, 800);
+      const pm = document.getElementById('pm-agents');
+      if (pm) pm.textContent = agents.toLocaleString() + ' agents';
+    } catch (e) {}
+  }
+  loadLiveStats();
+  setInterval(loadLiveStats, 60000);
+
+  // Intersection observer animations
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.section, .portal, .proto-card, .trust-item').forEach(el => {
+    el.style.opacity = '0'; el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease'; obs.observe(el);
+  });
+  </script>
+
+  <!-- WebGL DeltaVerse Shimmer + Particles -->
+  <script>
+  (() => {
+    const canvas = document.getElementById("gl");
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false });
+    if (!gl) return;
+    function resize() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.floor(innerWidth * dpr), h = Math.floor(innerHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    }
+    const vs_bg = `attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=(a_pos*0.5)+0.5;gl_Position=vec4(a_pos,0.0,1.0);}`;
+    const fs_bg = `precision highp float;varying vec2 v_uv;uniform vec2 u_res;uniform float u_time;
+      float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);float a=hash(i);float b=hash(i+vec2(1.0,0.0));float c=hash(i+vec2(0.0,1.0));float d=hash(i+vec2(1.0,1.0));vec2 u=f*f*(3.0-2.0*f);return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;}
+      void main(){vec2 uv=v_uv;vec2 p=(uv*u_res-0.5*u_res)/min(u_res.x,u_res.y);float t=u_time*0.12;
+        vec3 col=mix(vec3(0.02,0.03,0.08),vec3(0.0),smoothstep(0.0,1.25,length(p)));
+        vec2 q=p*2.4;float n=(noise(q+vec2(t,-t*1.3))*0.65+noise(q*1.7+vec2(-t*0.7,t*1.1))*0.35);
+        float ridges=pow(1.0-abs(sin((p.x*2.2+p.y*1.4+n*2.0)*3.14159)),6.0);
+        float ring=smoothstep(0.28,0.26,abs(length(p)-0.62))*(0.55+0.45*sin(u_time*0.4+p.x*6.0));
+        vec3 neon=mix(vec3(0.10,0.85,0.95),vec3(0.60,0.20,0.95),smoothstep(0.15,0.95,n));
+        col+=neon*(ridges*0.16)+neon*(ring*0.14);
+        col+=vec3(0.10,0.85,0.95)*(0.5+0.5*sin(uv.y*900.0+u_time*2.0))*0.006;
+        col*=1.0-smoothstep(0.65,1.15,length(p))*0.55;
+        gl_FragColor=vec4(col,1.0);}`;
+    const vs_pt = `precision highp float;attribute vec2 a_xy;attribute float a_sz;attribute float a_sp;attribute float a_ph;uniform float u_time;varying float v_a;
+      void main(){float t=u_time*a_sp+a_ph;vec2 pos=a_xy;pos.x+=sin(t*0.9)*0.07;pos.y+=cos(t*0.7)*0.05;
+        gl_Position=vec4(pos,0.0,1.0);gl_PointSize=a_sz;v_a=0.25+0.75*(0.5+0.5*sin(t*1.8));}`;
+    const fs_pt = `precision highp float;varying float v_a;
+      void main(){vec2 p=gl_PointCoord*2.0-1.0;float r2=dot(p,p);if(r2>1.0)discard;
+        float core=exp(-r2*2.2);float halo=exp(-r2*0.9)-exp(-r2*2.2);
+        vec3 col=mix(vec3(0.12,0.92,0.98),vec3(0.70,0.22,0.98),0.5+0.5*p.x);
+        gl_FragColor=vec4(col,(core*0.85+halo*0.35)*v_a);}`;
+    function compile(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);return null;}return sh;}
+    function prog(v,f){const vs=compile(gl.VERTEX_SHADER,v),fs=compile(gl.FRAGMENT_SHADER,f);if(!vs||!fs)return null;const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.deleteProgram(pr);return null;}return pr;}
+    const prBg=prog(vs_bg,fs_bg),prPt=prog(vs_pt,fs_pt);if(!prBg||!prPt)return;
+    const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+    const PT=Math.min(240,Math.max(120,Math.floor((innerWidth*innerHeight)/9000)));
+    const pts=new Float32Array(PT*5);for(let i=0;i<PT;i++){const x=i*5;pts[x]=(Math.random()*2-1)*0.9;pts[x+1]=(Math.random()*2-1)*0.9;pts[x+2]=2+Math.random()*4.5;pts[x+3]=0.25+Math.random()*0.65;pts[x+4]=Math.random()*10;}
+    const bufPt=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufPt);gl.bufferData(gl.ARRAY_BUFFER,pts,gl.STATIC_DRAW);
+    const lBg={pos:gl.getAttribLocation(prBg,"a_pos"),res:gl.getUniformLocation(prBg,"u_res"),time:gl.getUniformLocation(prBg,"u_time")};
+    const lPt={xy:gl.getAttribLocation(prPt,"a_xy"),sz:gl.getAttribLocation(prPt,"a_sz"),sp:gl.getAttribLocation(prPt,"a_sp"),ph:gl.getAttribLocation(prPt,"a_ph"),time:gl.getUniformLocation(prPt,"u_time")};
+    let start=performance.now();resize();
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    function draw(now){const t=(now-start)/1000;resize();gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(prBg);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(lBg.pos);gl.vertexAttribPointer(lBg.pos,2,gl.FLOAT,false,0,0);gl.uniform2f(lBg.res,canvas.width,canvas.height);gl.uniform1f(lBg.time,t);gl.drawArrays(gl.TRIANGLES,0,6);
+      gl.useProgram(prPt);gl.bindBuffer(gl.ARRAY_BUFFER,bufPt);const s=20;gl.enableVertexAttribArray(lPt.xy);gl.vertexAttribPointer(lPt.xy,2,gl.FLOAT,false,s,0);gl.enableVertexAttribArray(lPt.sz);gl.vertexAttribPointer(lPt.sz,1,gl.FLOAT,false,s,8);gl.enableVertexAttribArray(lPt.sp);gl.vertexAttribPointer(lPt.sp,1,gl.FLOAT,false,s,12);gl.enableVertexAttribArray(lPt.ph);gl.vertexAttribPointer(lPt.ph,1,gl.FLOAT,false,s,16);gl.uniform1f(lPt.time,t);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,PT);gl.disable(gl.BLEND);requestAnimationFrame(draw);}
+    requestAnimationFrame(draw);window.addEventListener("resize",resize,{passive:true});
+  })();
+  </script>
+</body>
+</html>

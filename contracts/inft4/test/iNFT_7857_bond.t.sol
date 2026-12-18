@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {iNFT_7857} from "../src/iNFT_7857.sol";
 import {Agency} from "../src/Agency.sol";
 import {IERC4906} from "@openzeppelin/contracts/interfaces/IERC4906.sol";
+import {AgencyLaunch} from "./AgencyLaunch.sol";
 
 /// @notice iNFT4.1: the bond (ERC-5192 soulbound, per token) and the dNFT path (ERC-4906).
 ///
@@ -202,7 +203,7 @@ contract AgencyBondTest is Test {
 
     function setUp() public {
         nft = new iNFT_7857("mindX iNFT-7857", "MINFT", admin, admin, 500, address(0), admin, 0);
-        agency = new Agency(address(nft), admin, address(0xBA0C0));
+        agency = new Agency(address(nft), admin, address(0xBA0C0), AgencyLaunch.open());
         bytes32 m = nft.MINTER_ROLE();
         vm.prank(admin);
         nft.grantRole(m, address(agency));

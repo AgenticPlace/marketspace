@@ -5,7 +5,7 @@ ceremony that ends in the OVERLORD's hands.
 
 ```bash
 forge build
-forge test -vv          # 343 passed, 0 failed, 24 suites  (2026-11-28, v4.3.0)
+forge test -vv          # v4.4.0: 522 passed, 0 failed (2026-12-09). v4.5.0 adds 44, all passing. On a machine with under 8 GB, run by --match-path groups
 forge test --gas-report # where SEAT_GAS_UNITS and MAX_AGENCY_SIZE come from
 ```
 
@@ -27,7 +27,9 @@ folder is how that promise stays readable.
 
 ```
 src/iNFT_7857.sol   · .md    the intelligent NFT + the open (unsealed) mint path
-src/THOT_v1.sol     · .md    memory anchoring: one reasoning step, one token, a parent DAG
+src/THOT_v3.sol     · .md    a fixed reference to data, locked until its royalty is paid; THlNK.sol collects and links them
+src/THOT_v1.sol     · .md    the earlier memory anchor, on Hedera testnet only
+src/THOTSeal.sol             the encrypted private field of a THOT, sold with its key; not on the mainnet list
 src/Fee.sol         · .md    the BANKON φ/10 fee — every fee formula, nothing else
 src/Agency.sol      · .md    bulk agent creation: one parent token that OWNS N agents
 src/interfaces/
@@ -36,7 +38,7 @@ src/interfaces/
   IRoyaltyPolicy.sol          · .md   the slot a royalty implementation drops into
 script/DeployOps.sol     · .md    the eight deploy stages, reusable
 script/DeployINFT4.s.sol · .md    the suite deploy + OVERLORD handoff
-test/*.t.sol             · test/README.md   239 core tests
+test/*.t.sol             · test/README.md   418 core tests
 test/hostile/            · A/B/C_REPORT.md  104 red-team tests (anvil scripts + logs in anvil/)
 foundry.toml   AUDIT.md   RED_TEAM.md   CARRIED_FORWARD.md   audit.json   OVERLORD_HANDOFF.md   DEPLOY.md   CHANGELOG.md
 ```
@@ -76,8 +78,9 @@ Anything charged in two layers is a defect.
 
 | | |
 |---|---|
-| version | **v4.3.0** (2026-11-28): the red-team fixes. See `CHANGELOG.md` |
-| tests | **343 passed, 0 failed** (239 core + 104 hostile red-team), 2026-11-28 |
+| version | **v4.4.0** (2026-12-09): fee floor, per-chain gas figures, launch caps, the companions and the THOT commitment registry in the run. See `CHANGELOG.md` |
+| tests | **522 passed, 0 failed** (418 core + 104 hostile red-team), 2026-12-09, run in groups by `--match-path` |
+| mainnet | armed, not deployed: Base, Ethereum, 0G Aristotle, Hedera. [`deploy/OVERLORD_HANDOFF.md` section 3](../../deploy/OVERLORD_HANDOFF.md) |
 | red team | three parallel attackers, 39 findings, every code-fixable one fixed. `RED_TEAM.md` |
 | deployer of record | **bankon.eth** `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`. The recorded vanity salts hold for it only; off 31337/1337 any other deployer with those labels is refused unless `ALLOW_NONVANITY=1` |
 | custody (`OVERLORD`) | **OVERLORD-direct: bankon.eth deploys and holds every role** (operator decision 2026-10-02; DICTATOR until devolution to a DAIO, docs/GOVERNANCE.md). Run with `OVERLORD` = the deployer; receipt `custody: "overlord-direct"` |

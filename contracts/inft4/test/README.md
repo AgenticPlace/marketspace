@@ -1,4 +1,17 @@
-# `test/` — 349 tests
+# `test/` — the suite's tests
+
+**Added in v4.5.0 (2026-12-15), all passing:**
+
+| suite | tests | what it holds down |
+|---|---:|---|
+| `THOT_v3.t.sol` | 23 | anchoring, royalty, one move per payment, the φ fee to the wei, refunds, the price named by the buyer |
+| `THlNK.t.sol` | 9 | collecting, linking, THOTs inside, every author paid, contents fixed under a buyer |
+| `THOTSeal.t.sol` | 8 | key, payment, royalty and token in one transaction |
+| `THOT_v3_suite.t.sol` | 1 | with the agent contracts: hold, evolve from, show as an attribute, rent out |
+| `hostile/D_ThotV3.t.sol` | 3 | random attack sequences, 600 runs of 300 steps |
+
+`hostile/anvil/D_storm.py` is the load and race test. The results are in AgenticPlace/THOT, `docs/TESTS.md`. What follows
+describes the tests up to v4.3.0.
 
 ```bash
 forge test -vv

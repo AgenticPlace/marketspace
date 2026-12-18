@@ -8,7 +8,7 @@
  * Every step shows what the chain holds now, is dry-run from the connected address before the wallet opens, and is
  * read back afterwards. What is deployed comes from deploy/name-registry.json (written by deploy/publish.py).
  * Library: viem 2.58.8 on esm.sh, as overlord/names.js. For a fork test set localStorage.overlordDeploy = {"rpc":{"1":"http://127.0.0.1:8545"}}. */
-import { createPublicClient, http, encodeFunctionData, encodeAbiParameters, keccak256, parseEther, formatEther, formatUnits, getAddress, isAddress, getContractAddress } from 'https://esm.sh/viem@2.58.8';
+import { createPublicClient, http, encodeFunctionData, encodeAbiParameters, keccak256, parseEther, formatEther, formatUnits, getAddress, isAddress, getContractAddress } from 'https://agenticplace.pythai.net/overlord/viem-2.58.8-85a64c8e.js';
 
 const OVER = (() => { try { return JSON.parse(localStorage.getItem('overlordDeploy') || '{}'); } catch (e) { return {}; } })();
 const ZERO = '0x0000000000000000000000000000000000000000';

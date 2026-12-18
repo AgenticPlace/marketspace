@@ -60,7 +60,7 @@ WorkingDirectory=$A
 EnvironmentFile=$E
 Environment=NO_SALES=1 PORT=$PORT ADMIN_PORT=$((PORT+1)) PUBLIC_URL=https://$HOST_NAME
 Environment=SIGNERD_SOCKET=/run/marketspace/h.sock SIGND_SOCKET=/run/marketspace/none.sock
-Environment=AGENT_MARKET=$A/market.vps.json NAME_ORDERS=/home/marketspace/state/name-orders.jsonl FREE_NAMES_BOOK=/home/marketspace/state/free-names.json
+Environment=AGENT_MARKET=$A/market.vps.json NAME_ORDERS=/home/marketspace/state/name-orders.jsonl FREE_NAMES_BOOK=/home/marketspace/state/free-names.json MINDX_REQUESTS=/home/marketspace/state/mindx-requests.json
 Environment=LOGIN333_ORIGINS=https://agenticplace.pythai.net
 ExecStart=/usr/bin/node --import tsx src/server.ts
 Restart=always

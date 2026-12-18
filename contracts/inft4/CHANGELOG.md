@@ -3,6 +3,44 @@
 One row per behavioural change. A row here means a deployed ABI, a storage layout, or a security
 invariant moved; anything smaller belongs in the diff.
 
+## v4.5.0 — 2026-12-15 — THOT_v3 replaces THOT_v1; THlNK joins the run
+
+On Base Sepolia (`testnet/base-sepolia.json`: 62 transactions, 43 checks). On no mainnet. Not audited. `iNFT_7857` and
+`Agency` are not touched. The definition of THOT is kept in the AgenticPlace/THOT repository.
+
+| Change | Where |
+|---|---|
+| **THOT_v3 takes THOT_v1's place**, label and address. New ABI. Anyone may anchor; a THOT moves only when its royalty is paid; `rootOf` lets an evolution cite a THOT (closes K-1) | `src/THOT_v3.sol` |
+| **THlNK**: collects and links THOTs, and pays each author when it moves. Optional `THLNK_SALT`, only with the companions | `src/THlNK.sol` |
+| **THOTSeal**: the encrypted field, sold with its key. Not in the mainnet run | `src/THOTSeal.sol` |
+| **The platform's fee is the φ fee on the gas** of each paid move, on top of the price and priced at no less than the Agency's floor. It takes nothing from the price. The buyer names the price, and anything sent beyond price and fee comes back | `src/THOT_v3.sol`, `src/THlNK.sol` |
+
+**Breaks:** anything that calls `commit` or reads a THOT_v1 record. Hedera testnet (296) keeps THOT_v1.
+
+## v4.4.0 — 2026-12-09 — the capped launch: Agency launch values, the deferred minter, the companions and the THOT registry in the run
+
+Prepared for the OVERLORD handoff (`deploy/OVERLORD_HANDOFF.md`, section 3). Not deployed. `iNFT_7857` and `THOT_v1`
+are **not touched**: their bytes are the ones on Hedera testnet and the iNFT has 500 bytes of room. The two
+"Unreleased" entries below (the companions) are part of this version.
+
+| Change | Closes | Where |
+|---|---|---|
+| **Agency: launch values are constructor arguments.** `SEAT_GAS_UNITS` and `CREATION_GAS_UNITS` were constants measured on anvil; they are now immutables given per chain. New ABI: `constructor(address inft, address admin, address feeRecipient, Launch launch)` | B-4 | `src/Agency.sol` |
+| **Agency: a gas-price floor.** `quote` prices the fee at `max(tx.gasprice, GAS_PRICE_FLOOR)`. At a gas price of nothing the fee is no longer nothing | N-6, B7 | `src/Agency.sol` |
+| **Agency: launch caps.** `agenciesPerDay` (counted per UTC day) and `seatCap` (at most 50). `raiseLaunchCaps` lets the admin raise either, never lower: pausing is the brake. New errors `DailyCapReached`, `CapsOnlyRise`, `BadLaunch`; `AgencyTooLarge` now reports the cap | launch posture | `src/Agency.sol` |
+| **Deploy: the Agency is placed unable to mint.** Off a local chain `DEFER_AGENCY_MINTER` defaults to 1: stage 5 no longer grants the Agency `MINTER_ROLE`. The canonical roots are minted first, then the admin grants it. No contract change | N-3, B6 | `script/DeployINFT4.s.sol` |
+| **Deploy: the five launch values are required off a local chain.** A default taken from another chain would be permanent | B-4 | `script/DeployINFT4.s.sol` |
+| **Deploy: the companions.** `EVOLUTION_SALT`, `DNFT_EVOLUTION_SALT`, `ATTRIBUTES_SALT` place `iNFTEvolution`, `dNFTEvolution` and `iNFTAttributes` through create3d and read back what each was told. All three or none, and only with the ERC-6551 pair | | `script/DeployINFT4.s.sol` |
+| **Deploy: the THOT commitment registry.** `COMMITMENT_REGISTRY_SALT` places mindX's `THOTCommitmentRegistry` (unedited, moved from `test/vendor/` to `src/vendor/` so it is a deployable source), points the iNFT at it, and puts its admin and CENSURA roles in the same custody as the suite | B-2 | `script/DeployINFT4.s.sol`, `src/vendor/mindX/` |
+| **Deploy: no two labels of a run may give one address** | | `script/DeployINFT4.s.sol` |
+| Pragma of `Agency.sol` pinned to `0.8.24` | | |
+
+New tests: `test/Agency_launch.t.sol`, `test/DeployCompanions.t.sol`, and the registry's own
+`test/THOTCommitmentRegistry.t.sol` and `test/THOTLib.t.sol`. Counts are in `audit.json`.
+
+**Breaks:** anything that constructs an `Agency` with three arguments. The testnet Agency on Hedera (296) is the
+earlier build and stays as it is.
+
 ## Unreleased — 2026-12-06 — dNFTEvolution: an iNFT's evolution as a dynamic NFT (new contract, nothing else changes)
 
 `src/dNFTEvolution.sol`: one token per iNFT, with the same token id, minted to the iNFT's own account and locked there

@@ -1,14 +1,14 @@
 {
   "$schema": "https://deltaverse.pythai.net/schema/contract-audit.v1.json",
   "subject": "iNFT4",
-  "title": "iNFT_7857 · THOT_v1 · Agency · Fee — the deployable suite",
-  "repo": "/home/hacker/DeltaVerse/deploy/iNFT4",
-  "reviewed": "2026-11-27",
+  "title": "iNFT_7857 · THOT_v1 · Agency · Fee · the agent companions · THOTCommitmentRegistry: the deployable suite",
+  "repo": "agenticplace/contracts/inft4 (v4.4.0)",
+  "reviewed": "2026-12-09",
   "reviewer": "mindX (machine review) — NOT an independent audit",
   "standard": "cypherpunk2048 — audited by compiling and executing, never by reading alone",
   "suite": {
-    "tests": 343,
-    "passing": 343,
+    "tests": 522,
+    "passing": 522,
     "fuzz_runs": 256,
     "profile": "default",
     "high_fuzz": [
@@ -20,6 +20,12 @@
         "fuzz_runs": 20000,
         "invariant_runs": 1024,
         "passing": 238
+      },
+      {
+        "fuzz_runs": 20000,
+        "passing": 511,
+        "version": "4.4.0",
+        "note": "all files except B_Invariants"
       }
     ],
     "before_final_pass": {
@@ -39,6 +45,19 @@
       "strict_grants": true,
       "held": true,
       "pre_fix_campaign": "1024 x 256 (262,144 calls each); the 5000 x 512 campaign did not complete"
+    },
+    "before_v4_4_0": {
+      "version": "4.3.0",
+      "tests": 343,
+      "passing": 343
+    },
+    "v4_4_0": {
+      "date": "2026-12-09",
+      "core": 418,
+      "hostile": 104,
+      "note": "Run in groups by --match-path: this machine cannot hold the whole tree in one compile. New files: Agency_launch (15), THOTCommitmentRegistry (25), THOTLib (21), DeployCompanions (7), CompanionsReview (6); DeployGuards gained the launch-value refusals. Two hostile tests were adjusted, not weakened in what they show: C_DeployCeremony builds the Agency with its launch argument; B6 measures 19.7x where it measured just over 20x, because the attacker now also writes the day counter.",
+      "invariants": "11 properties, 256 runs, held on the v4.4.0 Agency (1,020 s)",
+      "high_fuzz_20000": "2026-12-09, FOUNDRY_FUZZ_RUNS=20000, in groups: 511 of 511 passed (every file but the invariant campaign, which ran at its own 256 runs: 11 of 11)"
     }
   },
   "disclaimer": "A machine reading its own house's code is not an independent audit and this record does not claim to be one. Every finding below was written as a failing test before it was called fixed; that is the only claim being made.",
@@ -47,19 +66,19 @@
       "name": "iNFT_7857 (iNFT4 lineage, uint256 dimensions)",
       "runtime_bytes": 24076,
       "status": "not deployed",
-      "note": "Forked from the frozen mindX inft/ template via iNFT2. Adds mintOpenAgent, openMint, TokenIsOpen and _mintCore. The template's own 58-test suite passes against it unmodified, which is the regression proof. 2026-11-27: N-1 (clone honours the THOT revoke gate) and N-2 (usage grants bound to the owner that made them) fixed; 1,448 B under EIP-170. 2026-11-28 (v4.3.0): red-team fixes A2/B1, A3, A5, A6, A7, B3/C5, C1, C2/C6, C11b; 500 B under EIP-170."
+      "note": "Forked from the frozen mindX inft/ template via iNFT2. Adds mintOpenAgent, openMint, TokenIsOpen and _mintCore. The template's own 58-test suite passes against it unmodified, which is the regression proof. 2026-11-27: N-1 (clone honours the THOT revoke gate) and N-2 (usage grants bound to the owner that made them) fixed; 1,448 B under EIP-170. 2026-11-28 (v4.3.0): red-team fixes A2/B1, A3, A5, A6, A7, B3/C5, C1, C2/C6, C11b; 500 B under EIP-170. 2026-12-09 (v4.4.0): unchanged, byte for byte."
     },
     "THOT_v1": {
       "name": "THOT_v1 — memory anchoring",
       "runtime_bytes": 5255,
       "status": "not deployed",
-      "note": "Ported unchanged from mindX daio/contracts/THOT/v1/THOT.sol. Dedicated suite since 2026-11-27: test/THOT_v1.t.sol, 26 tests (one fuzz)."
+      "note": "Ported unchanged from mindX daio/contracts/THOT/v1/THOT.sol. Dedicated suite since 2026-11-27: test/THOT_v1.t.sol, 26 tests (one fuzz). 2026-12-09 (v4.4.0): unchanged, byte for byte."
     },
     "Agency": {
       "name": "Agency — bulk agent creation",
-      "runtime_bytes": 15059,
+      "runtime_bytes": 15859,
       "status": "not deployed",
-      "note": "Holds MINTER_ROLE on the iNFT; takes exactly one fee and forwards 100% of it to feeRecipient. 15 dedicated tests plus Agency cases in the royalty and final-pass suites. 2026-11-28 (v4.3.0): A1 (ParentListed, accurate records, contentsHash), B4/B5 (64-byte label cap)."
+      "note": "Holds MINTER_ROLE on the iNFT; takes exactly one fee and forwards 100% of it to feeRecipient. 15 dedicated tests plus Agency cases in the royalty and final-pass suites. 2026-11-28 (v4.3.0): A1 (ParentListed, accurate records, contentsHash), B4/B5 (64-byte label cap). 2026-12-09 (v4.4.0): Launch constructor argument: per-chain SEAT_GAS_UNITS, CREATION_GAS_UNITS and GAS_PRICE_FLOOR as immutables (B4, N-6); agenciesPerDay and seatCap, raise-only (raiseLaunchCaps); deployable without MINTER_ROLE (N-3)."
     },
     "Fee": {
       "name": "Fee — the BANKON phi/10 library",
@@ -71,6 +90,42 @@
       "name": "OVERLORD (handoff target)",
       "address": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
       "note": "bankon.eth. The rehearsal used anvil account[1] as a stand-in; no live handoff has occurred."
+    },
+    "ERC6551Registry": {
+      "name": "ERC6551Registry",
+      "runtime_bytes": 806,
+      "status": "not deployed",
+      "note": "The canonical ERC-6551 registry, clean-roomed. No owner. In the deploy run since v4.4.0; read back after deployment."
+    },
+    "iNFTAccount": {
+      "name": "iNFTAccount",
+      "runtime_bytes": 10237,
+      "status": "not deployed",
+      "note": "ERC-6551 account implementation bound to the iNFT. No owner. K-4, K-5. In the deploy run since v4.4.0; read back after deployment."
+    },
+    "iNFTEvolution": {
+      "name": "iNFTEvolution",
+      "runtime_bytes": 8229,
+      "status": "not deployed",
+      "note": "Evolution record. No owner; tied to this iNFT and this THOT for good. K-1, K-2. In the deploy run since v4.4.0; read back after deployment."
+    },
+    "dNFTEvolution": {
+      "name": "dNFTEvolution",
+      "runtime_bytes": 6823,
+      "status": "not deployed",
+      "note": "dNFT evolution record, bound to the token account. No owner. K-6. In the deploy run since v4.4.0; read back after deployment."
+    },
+    "iNFTAttributes": {
+      "name": "iNFTAttributes",
+      "runtime_bytes": 7183,
+      "status": "not deployed",
+      "note": "Attributes carried by a token account. No owner. K-3. In the deploy run since v4.4.0; read back after deployment."
+    },
+    "THOTCommitmentRegistry": {
+      "name": "THOTCommitmentRegistry",
+      "runtime_bytes": 7695,
+      "status": "not deployed",
+      "note": "mindX's registry, unedited (src/vendor/mindX). Admin and gate: bankon.eth. 25 tests here. In the deploy run since v4.4.0; read back after deployment."
     }
   },
   "blockers": [
@@ -81,34 +136,38 @@
       "state": "open",
       "detail": "The suite is machine-reviewed by its own house. That is not an audit and cannot be made into one by the authors.",
       "check": "An external reviewer publishes findings against this commit.",
-      "note_2026_11_27": "Unchanged. The final pre-production pass is a machine review by the house, not an independent audit."
+      "note_2026_11_27": "Unchanged. The final pre-production pass is a machine review by the house, not an independent audit.",
+      "note_2026_12_09": "2026-12-09: unchanged, and the one reason cleared stays false. The mainnet preparation is an armed, capped launch: the OVERLORD's signature is the written acceptance of going without an outside audit. Bounds: launch caps, pause, a fee that only flows to bankon.eth, MINTER_ROLE revocable."
     },
     {
       "id": "B2",
       "severity": "blocker",
       "title": "THOTCommitmentRegistry is deployed nowhere",
-      "state": "open",
+      "state": "closed-in-rehearsal",
       "detail": "attachThotRoot requires a registry in which the root has been issued and not revoked. No such registry exists on any public chain, so genesis lineage attachment is unavailable and a bundle's on-chain binding stops at the token's contentRoot. DeployINFT4 leaves COMMITMENT_REGISTRY unwired rather than pointing at a plausible address.",
       "check": "Deploy THOTCommitmentRegistry (needs BANKON_GATE, THOT_ADMIN_MULTISIG, the iNFT address), then attach a root that has actually been issued.",
-      "note_2026_11_27": "Unchanged; DeployINFT4 still leaves COMMITMENT_REGISTRY unwired. N-1 hardens the revoke gate for when a registry exists."
+      "note_2026_11_27": "Unchanged; DeployINFT4 still leaves COMMITMENT_REGISTRY unwired. N-1 hardens the revoke gate for when a registry exists.",
+      "note_2026_12_09": "2026-12-09: the run places THOTCommitmentRegistry and wires it (setCommitmentRegistry). On forks of 8453, 1, 16661 and 295 a root was issued and attached to token 1 and an unissued root was refused. Closes on each chain when deployed there."
     },
     {
       "id": "B3",
       "severity": "blocker",
       "title": "Transferable vs soulbound is undecided",
-      "state": "open",
+      "state": "awaiting-operator-signoff",
       "detail": "An open token is plainly transferable by ordinary transferFrom. Whether the seat should move at all is an operator decision that open mint makes more urgent, not less.",
       "check": "The operator states the decision in writing before any live mint.",
-      "note_2026_11_27": "Left open for humans. CHANGELOG v4.1.0 records an operator decision of 2026-10-02 ('both', per token, via the ERC-5192 bond); closing B3 against that record is the operator's act."
+      "note_2026_11_27": "Left open for humans. CHANGELOG v4.1.0 records an operator decision of 2026-10-02 ('both', per token, via the ERC-5192 bond); closing B3 against that record is the operator's act.",
+      "note_2026_12_09": "2026-12-09: the contract does both per token since v4.1 (operator decision 2026-10-02). The three canonical tokens are prepared transferable. Closing remains the operator's act."
     },
     {
       "id": "B4",
       "severity": "high",
       "title": "SEAT_GAS_UNITS and CREATION_GAS_UNITS measured on anvil only",
-      "state": "open",
+      "state": "fixed-v4.4.0",
       "detail": "310_000 and 222_400, from real createAgency transactions on anvil (2026-11-03; src/Agency.md). A stale or wrong constant misprices every agency on the chain, because the fee is computed from it.",
       "check": "Measure real createAgency transactions on the target chain; update the constants and re-run the Agency suite.",
-      "note_2026_11_27": "Unchanged: 310_000 / 222_400, anvil only. See also N6 (zero quote at zero gas price, no floor)."
+      "note_2026_11_27": "Unchanged: 310_000 / 222_400, anvil only. See also N6 (zero quote at zero gas price, no floor).",
+      "note_2026_12_09": "2026-12-09: the figures are constructor immutables per chain, read back by the run. Measured on each mainnet fork: an agency of two uses 784,897 to 794,013 gas against 842,400 by the figures (310,000 a seat, 222,400 creation). Hedera's own gas schedule is not something a fork shows."
     },
     {
       "id": "B5",
@@ -215,7 +274,8 @@
       "file": "src/Agency.sol, src/iNFT_7857.sol",
       "detail": "contentRoot is one-shot per deployment and Agency holds MINTER_ROLE for any fee payer, so a published canonical root (e.g. savante's identity.contentRoot) or a mempool mint can be pre-minted into a stranger's agency; the canonical mint then reverts ContentRootAlreadyMinted forever.",
       "fix": "Not fixed - operator decision. Operational: mint canonical roots before stage 5 grants Agency MINTER_ROLE or before publishing the manifest; private relay. Code: namespace Agency-minted roots or a reserved-root list.",
-      "tests": "test_N3_AgencyLetsAnyoneSquatACanonicalContentRoot (asserts the squat succeeds)"
+      "tests": "test_N3_AgencyLetsAnyoneSquatACanonicalContentRoot (asserts the squat succeeds)",
+      "note_2026_12_09": "v4.4.0: closed by ordering, not by code in the iNFT. The Agency is deployed without MINTER_ROLE (DEFER_AGENCY_MINTER); the canonical roots are minted by bankon.eth; the grant is the last signature. Holds only for roots minted before the grant."
     },
     {
       "id": "N4",
@@ -245,7 +305,8 @@
       "file": "src/Agency.sol",
       "detail": "Fee = phi/10 x reference gas x tx.gasprice. An eth_call at gasPrice 0 quotes 0 (then the real tx reverts Underpaid), and at an effective gas price of 0 an agency is free; Fee.atLeast exists for this and is unused.",
       "fix": "Not fixed - a minimum fee is a pricing decision (sits with B4).",
-      "tests": "test_P_Agency_QuoteAtZeroGasPriceIsZero"
+      "tests": "test_P_Agency_QuoteAtZeroGasPriceIsZero",
+      "note_2026_12_09": "v4.4.0: fixed. GAS_PRICE_FLOOR, per chain, immutable. On each fork the quote at a gas price of zero was the floor price. On Hedera the unit is tinybar per gas (floor 100)."
     },
     {
       "id": "N7",
@@ -259,7 +320,7 @@
     }
   ],
   "cleared": false,
-  "horizon": "Not mainnet-cleared. B1 (independent audit) and B3 (operator act) gate any live mint; B2 gates THOT attachment; B4/N-6 gate real pricing; N-3 needs a mint-ordering rule before the Agency is granted MINTER_ROLE on a live chain. The 2026-11-28 red-team pass leaves custody as the largest risk: every power sits on bankon.eth (RED_TEAM.md). The deploy ceremony is rehearsed on anvil only, which proves the ceremony works and proves nothing about a public chain.",
+  "horizon": "Not mainnet-cleared, for one reason: B1, no independent audit. v4.4.0 (2026-12-09) closes in code or in the deploy order what the house could close: N-3, N-6, B-4, and B-2 on the forks. B3 awaits the operator's line. The deployment is armed for a capped launch on Base, Ethereum, 0G Aristotle and Hedera; signing it is the OVERLORD's acceptance of B1. Custody remains the largest risk: every power sits on bankon.eth, which carries EIP-7702 delegated code on Ethereum.",
   "final_pass_2026_11_27": {
     "branch": "audit/inft4-final",
     "base": "ac99a3a (v4.2.1)",
@@ -572,5 +633,70 @@
       }
     ],
     "verdict": "No house-fixable code finding remains open. Remaining: B-1, B-3, B-2, B-4/N-6, N-3, and custody of the single bankon.eth key (multisig + timelock, cold create3d key, verify after finality)."
+  },
+  "companions_2026_12_09": {
+    "method": "Read, then pinned by test/CompanionsReview.t.sol against THOT_v1 (6 tests). A house review, not an audit.",
+    "findings": [
+      {
+        "id": "K-1",
+        "severity": "medium",
+        "state": "open: decision",
+        "title": "iNFTEvolution.evolve calls thot.rootOf, which THOT_v1 does not have",
+        "detail": "With THOT_v1 an evolution that cites a THOT token reverts; only thotTokenId 0 works. The companion is immutable, so this holds for the life of this deployment."
+      },
+      {
+        "id": "K-2",
+        "severity": "low",
+        "state": "recorded",
+        "title": "The evolution companion keeps its own used-root set, separate from the iNFT's"
+      },
+      {
+        "id": "K-3",
+        "severity": "low",
+        "state": "recorded",
+        "title": "A former holder's Value attribute survives a sale; hasFromHolder tells them apart"
+      },
+      {
+        "id": "K-4",
+        "severity": "low",
+        "state": "recorded",
+        "title": "A plain transferFrom of a token into its own account loses it"
+      },
+      {
+        "id": "K-5",
+        "severity": "low",
+        "state": "recorded",
+        "title": "A holder can empty the account before a sale; the state counter is the buyer's check"
+      },
+      {
+        "id": "K-6",
+        "severity": "info",
+        "state": "recorded",
+        "title": "A dNFT evolution is bound to the token account, not to the holder"
+      }
+    ]
+  },
+  "mainnet_preparation_2026_12_09": {
+    "posture": "armed, capped launch; not deployed",
+    "chains": [
+      8453,
+      1,
+      16661,
+      295
+    ],
+    "record": "deploy/OVERLORD_HANDOFF.md section 3",
+    "rehearsal": "script/rehearse-suite.sh on forks of all four chains as bankon.eth: 96 checks pass; deploy/test_inft_page.mjs signs the list from the page on forks of 1 and 16661",
+    "preflight_2026_12_10": {
+      "8453": "GO",
+      "1": "GO (EIP-7702 delegation on bankon.eth to accept or clear, C21)",
+      "16661": "GO",
+      "295": "NO-GO: bankon.eth holds 10 HBAR of about 45"
+    },
+    "not_done": [
+      "independent audit",
+      "v4.4.0 on a public testnet",
+      "explorer verification",
+      "sealed mint and clone on the forks (need the oracle key)"
+    ]
   }
 }

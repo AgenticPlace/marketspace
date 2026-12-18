@@ -1,0 +1,129 @@
+{
+ "date": "2026-12-15",
+ "chains": {
+  "8453": {
+   "create3dGas": 0,
+   "deployGas": 26194856,
+   "transactions": 12,
+   "gasPriceThen": 1001133592,
+   "steps": {
+    "deploy-iNFT_7857": 5635438,
+    "deploy-THOT_v3": 3846976,
+    "deploy-Agency": 3735553,
+    "deploy-ERC6551Registry": 268752,
+    "deploy-iNFTAccount": 2332910,
+    "deploy-iNFTEvolution": 1918828,
+    "deploy-dNFTEvolution": 1630226,
+    "deploy-iNFTAttributes": 1653525,
+    "deploy-THlNK": 3228952,
+    "deploy-THOTCommitmentRegistry": 1844248,
+    "set-commitment-registry": 48231,
+    "grant-pillar_role-thot_v3-bankon.eth": 51217,
+    "mint-savante": 333913,
+    "mint-jaimla": 299713,
+    "mint-luvai": 299713,
+    "open-agency": 51415
+   },
+   "listGas": 27179610,
+   "createAgency2Gas": 791108,
+   "agencyOfTwoWei": 48541019662494,
+   "gasPriceAtAgency": 1000670228
+  },
+  "1": {
+   "create3dGas": 0,
+   "deployGas": 26194880,
+   "transactions": 12,
+   "gasPriceThen": 1486249038,
+   "steps": {
+    "deploy-iNFT_7857": 5635438,
+    "deploy-THOT_v3": 3846988,
+    "deploy-Agency": 3735565,
+    "deploy-ERC6551Registry": 268752,
+    "deploy-iNFTAccount": 2332910,
+    "deploy-iNFTEvolution": 1918828,
+    "deploy-dNFTEvolution": 1630226,
+    "deploy-iNFTAttributes": 1653525,
+    "deploy-THlNK": 3228952,
+    "deploy-THOTCommitmentRegistry": 1844248,
+    "set-commitment-registry": 48231,
+    "grant-pillar_role-thot_v3-bankon.eth": 51217,
+    "mint-savante": 338337,
+    "mint-jaimla": 304137,
+    "mint-luvai": 304137,
+    "open-agency": 51415
+   },
+   "listGas": 27192906,
+   "createAgency2Gas": 794029,
+   "agencyOfTwoWei": 48541019662494,
+   "gasPriceAtAgency": 1284015022
+  },
+  "16661": {
+   "create3dGas": 305124,
+   "deployGas": 26194856,
+   "transactions": 12,
+   "gasPriceThen": 4000000007,
+   "steps": {
+    "create3d": 305124,
+    "deploy-iNFT_7857": 5635438,
+    "deploy-THOT_v3": 3846976,
+    "deploy-Agency": 3735553,
+    "deploy-ERC6551Registry": 268752,
+    "deploy-iNFTAccount": 2332910,
+    "deploy-iNFTEvolution": 1918828,
+    "deploy-dNFTEvolution": 1630226,
+    "deploy-iNFTAttributes": 1653525,
+    "deploy-THlNK": 3228952,
+    "deploy-THOTCommitmentRegistry": 1844248,
+    "set-commitment-registry": 48231,
+    "grant-pillar_role-thot_v3-bankon.eth": 51217,
+    "mint-savante": 333913,
+    "mint-jaimla": 299713,
+    "mint-luvai": 299713,
+    "open-agency": 51415
+   },
+   "listGas": 27484734,
+   "createAgency2Gas": 784897,
+   "agencyOfTwoWei": 339787137637476,
+   "gasPriceAtAgency": 4000000007
+  },
+  "295": {
+   "create3dGas": 305124,
+   "deployGas": 26194808,
+   "transactions": 12,
+   "gasPriceThen": 297766943697,
+   "steps": {
+    "create3d": 305124,
+    "deploy-iNFT_7857": 5635438,
+    "deploy-THOT_v3": 3846952,
+    "deploy-Agency": 3735529,
+    "deploy-ERC6551Registry": 268752,
+    "deploy-iNFTAccount": 2332910,
+    "deploy-iNFTEvolution": 1918828,
+    "deploy-dNFTEvolution": 1630226,
+    "deploy-iNFTAttributes": 1653525,
+    "deploy-THlNK": 3228952,
+    "deploy-THOTCommitmentRegistry": 1844248,
+    "set-commitment-registry": 48231,
+    "grant-pillar_role-thot_v3-bankon.eth": 51217,
+    "mint-savante": 333913,
+    "mint-jaimla": 299713,
+    "mint-luvai": 299713,
+    "open-agency": 51415
+   },
+   "listGas": 27484686,
+   "createAgency2Gas": 785278,
+   "agencyOfTwoWei": 4854101966249682,
+   "gasPriceAtAgency": 192811000599
+  }
+ },
+ "token": {
+  "1": {
+   "deploy-token": 2243305
+  }
+ },
+ "mind": {
+  "1": {
+   "deploy-mind": 2336972
+  }
+ }
+}

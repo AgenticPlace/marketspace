@@ -22,6 +22,8 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [README](../README.md): the submission. What the agent is, how it earns and spends, where each partner's technology is used, and the status of every part.
 - [Pre-existing work](../PREEXISTING.md): what existed before the event, with origin repositories and commits.
 - [AI attribution](../AI_ATTRIBUTION.md): which files and parts were AI-assisted, as the rules require.
+- [The agency build](project/agency.md): what goes onto Base, each transaction in order, and what it means for the protocol.
+- [The 100 year plan](project/100yearplan.md): a roadmap, not built: how names under mindx.eth can last 100 years, what it costs, paying for it from the fees, and the record on Arweave.
 - [Architecture](project/ARCHITECTURE.md): the components, the trust boundaries, and where the keys live.
 - [The 100 year plan](project/100yearplan.md): a roadmap, not built: how names under mindx.eth can last 100 years, what it costs, paying for it from the fees, and the record on Arweave.
 
@@ -30,6 +32,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [The agent runtime](../agent/README.md): the keyless server, the signer that holds the key and enforces every limit, the x402 rails, the HCS ledger, the treasury swap, and how to run it.
 - [Agent accounts on Hedera](project/AGENT_ACCOUNTS.md): Hedera's Agent Accounts compared with ours, and the owner's allowance.
 - [x402 on Base](reference/X402.md): the payment protocol in full, and what this project implements.
+- [TTY in the RAGEbar](reference/tty.md): a real shell on your own computer from the RAGEbar's terminal (T, then tty), through the aptty.py helper: simple, mastery, beyond.
 - [The agent vault](../vault/AGENTICPLACE.md): how an agent's key is sealed and used to sign without leaving the vault.
 - [keycreator](../keycreator/README.md): making an agent key in a keystore.
 - [The markets page](../markets/README.md): the live page of an agent's books, and its upload checklist.
@@ -57,7 +60,8 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [ERC-8004, the earlier contracts](../contracts/erc8004-legacy/README.md): kept for reference.
 - [Pinned build artifacts](../contracts/artifacts/README.md): what each file is and where it came from.
 - [iNFT_7857](../contracts/inft4/src/iNFT_7857.md): the intelligent NFT.
-- [THOT_v1](../contracts/inft4/src/THOT_v1.md): memory commitments.
+- [THOT_v3 and THlNK](../contracts/inft4/src/THOT_v3.md): references to data, locked until their royalty is paid, and collections of them.
+- [THOT_v1](../contracts/inft4/src/THOT_v1.md): the earlier memory anchor, on Hedera testnet only.
 - [Agency](../contracts/inft4/src/Agency.md): creating agents in bulk.
 - [Fee](../contracts/inft4/src/Fee.md): the fee contract.
 - [IIdentityAdapter](../contracts/inft4/src/interfaces/IIdentityAdapter.md): the identity interface.
@@ -109,7 +113,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [Proof of testnet, the short page](TESTNET_PROOF.md): the path the project description names; it gives the last result and points to the full page.
 - [Tests and logs](../test/README.md): every suite and log from this week, and how to run them again.
 - [iNFT4 tests](../contracts/inft4/test/README.md): the contract suite's tests.
-- [The vendored THOT registry](../contracts/inft4/test/vendor/mindX/README.md): the real registry the tests run against.
+- [The vendored THOT registry](../contracts/inft4/src/vendor/mindX/README.md): mindX's registry, unedited; deployed with the suite since v4.4.0.
 - [iNFT4 audit package](../contracts/inft4/AUDIT.md): what ships, the tests, the findings, the open items.
 - [iNFT4 red-team pass](../contracts/inft4/RED_TEAM.md): the hostile review's results.
 - [Hostile report A](../contracts/inft4/test/hostile/A_REPORT.md): the attacker as an ordinary user.
@@ -126,6 +130,8 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [NameRegistry: our own registry for bankon.eth names](../ens/NAME_REGISTRY.md): each name a token only its owner controls, resolved by ENS through wildcard resolution, at one address on every EVM chain through Create3d. Rehearsed on forks, not deployed.
 - [The OVERLORD handoff: production contracts awaiting a signature](../deploy/OVERLORD_HANDOFF.md): what goes to live chains and in what order, who signs each step, and what cannot be undone. Starts with ENS.
 - [The deploy folder](../deploy/README.md): the handoff, its machine twin and the artifact that is placed.
+- [The ar.io SDK bundle for the overlord names page](../deploy/arns-bundle/README.md): how the one browser file that reads and writes ar.io names is built, and how the list of a name's records is written at deploy time.
+- [How a contract can own another contract](reference/CONTRACT_OWNERSHIP.md): what ownership is, how the mindx.eth minter owns and uses other contracts, how to add functions that way, and what to watch for.
 - [ENS contracts: the map](reference/ENS_CONTRACTS.md): every official ENS contract on Ethereum and Sepolia, checked on chain, with the files here that use it, and our own (generated).
 - [References](reference/REFERENCES.md): the primary sources, as a map of the local mirror.
 - [x402 URL map](reference/X402_MAP.md): the x402 documentation mapped to the mirror.
@@ -147,7 +153,12 @@ These came in with the pre-existing code. They describe the origin projects, and
 - [iNFT4 deploy runbook for 0G](../contracts/inft4/DEPLOY.md): the mainnet ceremony on 0G, as imported.
 - [DeployINFT4 script](../contracts/inft4/script/DeployINFT4.md): notes on the deploy script.
 - [DeployOps](../contracts/inft4/script/DeployOps.md): the staged deploy template.
-- [Preflight for chain 16661](../contracts/inft4/preflight/PREFLIGHT-16661.md): a preflight report from before the event.
+- [The OVERLORD handoff, document of record](../deploy/OVERLORD_HANDOFF.md): what bankon.eth signs onto live chains: names, the bridge, the iNFT suite (section 3) the BANKON PYTHAI token (section 4) the MASTERMIND token (section 5) and SCIEN·TIFIC on five more chains (section 6).
+- [After the signature](../contracts/inft4/AFTER_SIGNATURE.md): explorer verification, the receipt, the live proof and the site wiring for the iNFT suite.
+- Pre-flight reports, 2026-12-10: [Base](../contracts/inft4/preflight/PREFLIGHT-8453.md), [Ethereum](../contracts/inft4/preflight/PREFLIGHT-1.md), [0G Aristotle](../contracts/inft4/preflight/PREFLIGHT-16661.md), [Hedera](../contracts/inft4/preflight/PREFLIGHT-295.md).
+- [BANKON PYTHAI review](../contracts/bankon-pythai/AUDIT.md): the token's findings and tests.
+- [SCIEN·TIFIC on further chains](../contracts/scientific/README.md): the live call, unchanged, for five more chains.
+- [MASTERMIND review](../contracts/mastermind-token/AUDIT.md): the MIND token's two audits, their fixes and tests.
 - [BROBOT example](../contracts/inft4/examples/brobot/README.md): the first mint candidate.
 
 ## 10. Appendix

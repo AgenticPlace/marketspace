@@ -1,6 +1,6 @@
 # operator_todo.md: what the OVERLORD (bankon.eth, the operator) must do
 
-Updated 2026-12-04. **Deadline: Sun Dec 6 2026, 12:00 EST = 17:00 UTC** (the ROADMAP plans to submit by 16:00 UTC to keep a margin).
+Updated 2026-12-04; section H2 added 2026-12-09. **Deadline: Sun Dec 6 2026, 12:00 EST = 17:00 UTC** (the ROADMAP plans to submit by 16:00 UTC to keep a margin).
 Steps are listed in critical-path order. Each one says **who** acts, the **exact command** or link, what it **costs**, and what it **unlocks**.
 Claude records each result afterwards: `testnet/proof.json`, then `python3 docs/review/testnet_proof.py`, then the docs.
 
@@ -217,6 +217,20 @@ A first deposit of 1 USDC is still worth doing, as a test that the live deployme
   6. **Mint `agent-8004.bankon.eth`** (`registerAgentSubname`). Then `setAgentURI` on agentId 222 to add it.
   7. **The service:** `BankonDomainHosting.enroll(...)` for each external owner's Locked name. The owner gets `ownerShareBps` of each sale.
 - **ENSv2:** the prize is judged on ENSv2, and bankon.eth on mainnet is a NameWrapper (v1) name. The ENSv2 existing-name path isn't written yet (ens/PLAN.md §6). The Sepolia name stays the ENSv2 demo.
+
+## H2. The iNFT suite and BANKON PYTHAI on mainnet (armed 2026-12-09; every step is your signature)
+
+The whole of it, with costs and the one-way doors: [deploy/OVERLORD_HANDOFF.md](deploy/OVERLORD_HANDOFF.md), sections 3 and 4.
+
+- **Decide first** (section 3, "Open decisions"):
+  1. Go without an outside audit, or wait. Signing is your written acceptance.
+  2. bankon.eth carries EIP-7702 delegated code on Ethereum: accept it or clear it before signing there.
+  3. `iNFTEvolution` cannot cite a THOT_v1 memory: ship the companions as prepared, or hold three of them for THOT_v2.
+  4. Confirm or change what is provisional: six salt labels and the token's, the Agency's fee floors and caps (the floor is for good), the three canonical tokens.
+- **Fund:** Hedera needs about 45 HBAR on bankon.eth (it holds 10). Ethereum's 0.0059 ETH covers today's price with little room.
+- **Sign, one chain at a time, Base first:** `python3 deploy/local.py`, open `http://127.0.0.1:8790/overlord/inft.html`, connect bankon.eth, Verify, then arm and launch each step. Stop before step 16 to keep the Agency closed. The token: the same page with `?list=token`, Ethereum.
+- **The same day:** explorer verification and the receipt, [contracts/inft4/AFTER_SIGNATURE.md](contracts/inft4/AFTER_SIGNATURE.md). Claude can run those on your OK; they sign nothing.
+- **Uploads, OK each:** the gated deployer (`deploy/docroot/overlord/`, built, not uploaded) and, after a deployment, the site wiring.
 
 ## H3. Bloxchain governed account (ParticleCS), [bloxchain/DESIGN.md](bloxchain/DESIGN.md)
 - ✅ **Done 2026-12-03:**

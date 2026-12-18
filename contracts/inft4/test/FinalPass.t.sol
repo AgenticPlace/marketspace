@@ -5,9 +5,10 @@ import {Test} from "forge-std/Test.sol";
 import {iNFT_7857} from "../src/iNFT_7857.sol";
 import {Agency} from "../src/Agency.sol";
 import {ITHOTCommitmentRegistry} from "../src/interfaces/ITHOTCommitmentRegistry.sol";
-import {THOTCommitmentRegistry} from "./vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
+import {THOTCommitmentRegistry} from "../src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {AgencyLaunch} from "./AgencyLaunch.sol";
 
 /// A fee recipient that tries to re-enter the Agency while being paid.
 contract ReenteringRecipient {
@@ -90,7 +91,7 @@ contract FinalPassTest is Test {
         oracle = vm.addr(oraclePk);
         nft = new iNFT_7857("mindX iNFT-7857", "MINFT", admin, royaltyTo, 500, oracle, treasury, 0);
         MINTER = nft.MINTER_ROLE();
-        agency = new Agency(address(nft), admin, bankon);
+        agency = new Agency(address(nft), admin, bankon, AgencyLaunch.open());
         vm.startPrank(admin);
         nft.grantRole(MINTER, minter);
         nft.grantRole(MINTER, address(agency));

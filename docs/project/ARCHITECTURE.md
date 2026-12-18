@@ -13,7 +13,7 @@ Every claim here cites a file in this repo or in the RTFM mirror ([REFERENCES.md
  iNFT_7857 tokenId ──bindAgentId──► ERC-8004 agentId (IdentityRegistry, Hedera testnet 0x8004A818…)
         │  (inft4/src/iNFT_7857.sol:901)        (erc-8004 IdentityRegistryUpgradeable.sol:69 register(agentURI))
         │
-        ├── THOT memories (THOT_v1/v2) — commitments attached with attachThotRoot (iNFT_7857.sol:365)
+        ├── THOT memories (THOT_v1 on Hedera testnet; THOT_v3 since 2026-12-15) — commitments attached with attachThotRoot (iNFT_7857.sol:365)
         │      sold / shared / rented on THOTRails (inft4/src/THOTRails.sol) → the agent's research product
         │
         └── ERC-6551 account (iNFTAccount, inft4/src/iNFTAccount.sol) = the agent's treasury on Hedera
