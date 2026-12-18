@@ -1,0 +1,215 @@
+=== test/hostile/A_7702.t.sol
+No files changed, compilation skipped
+
+Ran 2 tests for test/hostile/A_7702.t.sol:A_7702Test
+[PASS] test_A_probe_7702DelegatedOracleStillVerifiesByKeyOnly() (gas: 773833)
+[PASS] test_A_probe_7702DelegatedRecipientCannotMoveACloneInItsCallback() (gas: 1017699)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 7.56ms (6.22ms CPU time)
+
+Ran 1 test suite in 9.91ms (7.56ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+peak 311700 KB, 1.92 s
+=== test/hostile/A_Base.t.sol
+No tests match the provided pattern:
+	match-path: `test/hostile/A_Base.t.sol`
+Error: No tests to run
+Command exited with non-zero status 1
+peak 311792 KB, 1.73 s
+=== test/hostile/C_Base.t.sol
+No tests match the provided pattern:
+	match-path: `test/hostile/C_Base.t.sol`
+Error: No tests to run
+Command exited with non-zero status 1
+peak 311908 KB, 1.78 s
+=== test/hostile/D_ThotV3.t.sol
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 57.85s
+Compiler run successful!
+
+Ran 3 tests for test/hostile/D_ThotV3.t.sol:D_ThotV3InvariantTest
+[PASS] invariant_holds_exactly_what_it_owes() (runs: 256, calls: 128000, reverts: 1418)
+[PASS] invariant_rules_hold_for_every_thot() (runs: 256, calls: 128000, reverts: 1515)
+[PASS] test_the_handler_reaches_every_move() (gas: 1865268)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 341.94s (462.13s CPU time)
+
+Ran 1 test suite in 341.95s (341.94s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
+peak 900288 KB, 401.68 s
+=== test/hostile/B_FeeFuzz.t.sol
+No files changed, compilation skipped
+
+Ran 10 tests for test/hostile/B_FeeFuzz.t.sol:B_FeeFuzzTest
+[PASS] testFuzz_B_AtLeast(uint256,uint256) (runs: 256, μ: 507, ~: 512)
+[PASS] testFuzz_B_FibLadderBounds(uint256,uint8) (runs: 256, μ: 19487, ~: 12261)
+[PASS] testFuzz_B_FloorAndRemainderReconstruct(uint256) (runs: 256, μ: 13984, ~: 6594)
+[PASS] testFuzz_B_GoldenFeeMonotone(uint256,uint256) (runs: 256, μ: 13156, ~: 13485)
+[PASS] testFuzz_B_GoldenFeeOverflowBoundaryIsExact(uint256) (runs: 256, μ: 10128, ~: 8259)
+[PASS] testFuzz_B_PerSeatGapBoundFullDomain(uint256,uint256) (runs: 256, μ: 12992, ~: 9716)
+[PASS] testFuzz_B_QuoteMonotoneAndZeroOnlyAtZero(uint256,uint256,uint8,uint8) (runs: 256, μ: 42409, ~: 36895)
+[PASS] testFuzz_B_QuoteRevertsOnlyAboveTheOverflowThreshold(uint256) (runs: 256, μ: 15711, ~: 13479)
+[PASS] testFuzz_B_RoyaltyDueAndInfo(uint96,uint16,uint256) (runs: 256, μ: 5575593, ~: 5576654)
+[PASS] test_B_GoldenFeeOverflowBoundaryPoints() (gas: 25433)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 178.79ms (487.31ms CPU time)
+
+Ran 1 test suite in 180.63ms (178.79ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+peak 100608 KB, 0.53 s
+=== test/hostile/B_Gas.t.sol
+No files changed, compilation skipped
+
+Ran 4 tests for test/hostile/B_Gas.t.sol:B_GasTest
+[PASS] test_B_Gas_AgencyArraysAndUncappedLabel() (gas: 13506020)
+[PASS] test_B_Gas_ManyGrantsDoNotGrowAnyPath() (gas: 38312706)
+[PASS] test_B_Gas_MaxUriSealedPathsAndDeepCloneFanout() (gas: 515000658)
+[PASS] test_B_Gas_ThotDeepChainIsConstant() (gas: 33401141)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 274.96ms (325.70ms CPU time)
+
+Ran 1 test suite in 276.87ms (274.96ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+peak 106496 KB, 0.61 s
+=== test/hostile/C_DeployCeremony.t.sol
+No files changed, compilation skipped
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  revertTo(uint256): replaced by `revertToState`
+  snapshot(): replaced by `snapshotState`
+Ran 10 tests for test/hostile/C_DeployCeremony.t.sol:C_DeployCeremonyTest
+[PASS] test_C12_HandoffToAnAddressThatCannotSign_PassesStage7AndLocksTheSuite() (gas: 15715838)
+[PASS] test_C13_DeployerKeepsOracleTreasuryAndFee_ButStage7SaysItHoldsNothing() (gas: 8704368)
+[PASS] test_C14_StandInGuard_MissesPublishedKeys() (gas: 171979)
+[PASS] test_C15_StolenDeployerKey_SquatsVanityAddressesWithAnyCodeOnEveryUndeployedChain() (gas: 1939914)
+[PASS] test_C16_PreflightAcceptsAnyChainByDefault() (gas: 16085)
+[PASS] test_C17_HalfFinishedRun_IsRefusedOnRerun_AndDeployerKeepsEverything() (gas: 5722116)
+[PASS] test_C_probe_FrontRunningTheSaltLandsElsewhere() (gas: 438624)
+[PASS] test_C_probe_HostileFactoryBootstrapIsHarmless() (gas: 601708)
+[PASS] test_C_probe_LeftoverProxyCannotOverwriteTheTarget() (gas: 527569)
+[PASS] test_C_probe_NoUninitialisedSlotForAFirstCaller() (gas: 10550273)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 75.89ms (95.33ms CPU time)
+
+Ran 1 test suite in 77.73ms (75.89ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+peak 102620 KB, 0.38 s
+=== test/hostile/B_Findings.t.sol
+No files changed, compilation skipped
+
+Ran 11 tests for test/hostile/B_Findings.t.sol:B_FindingsTest
+[PASS] test_B1_EscrowListAndCancelRevivesEveryGrant() (gas: 497136)
+[PASS] test_B1_OperatorGrantRevivesAfterItsApprovalWasCleared() (gas: 434085)
+[PASS] test_B1_SealedRoundTripRevivesAcrossTwoKeyRotations() (gas: 522499)
+[PASS] test_B1_UsageGrantRevivesAfterOwnerRoundTrip() (gas: 428322)
+[PASS] test_B2_ForceFedEthIsStrandedInAgency_AndChangesNoSettlement() (gas: 1129495)
+[PASS] test_B3_CloneOverpaymentGoesToTreasury() (gas: 351189)
+[PASS] test_B3_FeeCutBetweenQuoteAndInclusionIsPocketed() (gas: 634057)
+[PASS] test_B4_FatSeatPaysTheThinSeatsFee() (gas: 4398501)
+[PASS] test_B5_FiftyFatSeatsExceedAnL1Block() (gas: 232120781)
+[PASS] test_B6_OneSeatSquatRevertsAFiftySeatBatch() (gas: 11971865)
+[PASS] test_B7_ZeroGasPriceMintsFiftyAgentsForNothing() (gas: 12560799)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 316.92ms (341.39ms CPU time)
+
+Ran 1 test suite in 318.71ms (316.92ms CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+peak 102940 KB, 0.71 s
+=== test/hostile/A_Findings.t.sol
+No files changed, compilation skipped
+
+Ran 10 tests for test/hostile/A_Findings.t.sol:A_FindingsTest
+[PASS] test_A1_AgencyParentSoldEmpty_SellerFrontRunsTheFill() (gas: 1652610)
+[PASS] test_A2_OperatorGrant_RevivesOnSealedRoundTrip() (gas: 480171)
+[PASS] test_A2_UsageGrant_RevivesAfterTransferAwayAndBack() (gas: 434740)
+[PASS] test_A3_PreRevocationClone_EscapesTheRevokeGateForever() (gas: 741741)
+[PASS] test_A4_AgentId_SellerPoisonsTheBuyerPermanently() (gas: 364670)
+[PASS] test_A4_AgentId_SquattedByAnOutsiderThroughTheAgency() (gas: 890280)
+[PASS] test_A5_SoulboundIntelligenceSoldByCloneThenBurn() (gas: 314627)
+[PASS] test_A6_OwnerSpendsTheClearanceAMarketplacePaidFor() (gas: 439604)
+[PASS] test_A7_VaultAndListingPointersSurviveTheSale() (gas: 377596)
+[PASS] test_A8_CreatorChosenPolicyNamesItselfAsThePlatform() (gas: 760334)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 8.78ms (15.12ms CPU time)
+
+Ran 1 test suite in 10.59ms (8.78ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+peak 100572 KB, 0.33 s
+=== test/hostile/B_Invariants.t.sol
+No files changed, compilation skipped
+
+Ran 11 tests for test/hostile/B_Invariants.t.sol:B_InvariantsTest
+[PASS] invariant_B_agencyFeeConservation() (runs: 256, calls: 128000, reverts: 92)
+[PASS] invariant_B_agencyHoldsItsAgents() (runs: 256, calls: 128000, reverts: 73)
+[PASS] invariant_B_grantOnlyUnderItsOwner() (runs: 256, calls: 128000, reverts: 95)
+[PASS] invariant_B_nftEthAccounting() (runs: 256, calls: 128000, reverts: 87)
+[PASS] invariant_B_noOrphanNoReuse() (runs: 256, calls: 128000, reverts: 84)
+[PASS] invariant_B_royaltyInfoBounded() (runs: 256, calls: 128000, reverts: 97)
+[PASS] invariant_B_sealedOpenExclusive() (runs: 256, calls: 128000, reverts: 81)
+[PASS] invariant_B_strict_noGrantAcrossOwnerChange() (runs: 256, calls: 128000, reverts: 81)
+[PASS] invariant_B_supplyEqualsSumOfBalances() (runs: 256, calls: 128000, reverts: 90)
+[PASS] invariant_B_thotAnchorsImmutable() (runs: 256, calls: 128000, reverts: 93)
+[PASS] test_B_handlerReachesEveryPath() (gas: 243018105)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 894.14s (2794.25s CPU time)
+
+Ran 1 test suite in 894.15s (894.14s CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+peak 194168 KB, 894.49 s
+=== test/hostile/C_DepsAndChain.t.sol
+No files changed, compilation skipped
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshot(): replaced by `snapshotState`
+  revertTo(uint256): replaced by `revertToState`
+Ran 9 tests for test/hostile/C_DepsAndChain.t.sol:C_DepsAndChainTest
+[PASS] test_C18_StolenRegistryCensura_FreezesEveryAttachedSealedToken() (gas: 700386)
+[PASS] test_C19_RoyaltyReceiverThatCannotPull_LocksRoyaltiesForever() (gas: 520421)
+[PASS] test_C20_RoyaltyPolicyChangesBeneathExistingAgencies() (gas: 889407)
+[PASS] test_C21_7702DelegatedOverlord_AnyoneExercisesItsRoles() (gas: 450276)
+[PASS] test_C22_GasConstants_FeeIgnoresCallerControlledGas_AndTracksCallerChosenPrice() (gas: 4247130)
+[PASS] test_C_probe_CrossChainAndForkReplayOfOracleProofsRefused() (gas: 11908551)
+[PASS] test_C_probe_HostileIdentityAdapterOnlyHurtsItsOwnCaller() (gas: 1155078)
+[PASS] test_C_probe_RegistryAbsent_AttachRefused_GateInert() (gas: 5474834)
+[PASS] test_C_probe_TimestampSkewMovesOnlyAdvisoryState() (gas: 488773)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 15.06ms (27.30ms CPU time)
+
+Ran 1 test suite in 16.21ms (15.06ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)
+peak 100568 KB, 0.37 s
+=== test/hostile/A_Probes.t.sol
+No files changed, compilation skipped
+
+Ran 15 tests for test/hostile/A_Probes.t.sol:A_ProbesTest
+[PASS] test_A_probe_AgencyCapHolds() (gas: 99742)
+[PASS] test_A_probe_AgencyCrossOwnerAndGiftedTokens() (gas: 1502371)
+[PASS] test_A_probe_BpsOnlyTermsAreOptionalAtDeclaredZero() (gas: 378443)
+[PASS] test_A_probe_BurnedRootCannotBeRemintedViaAgency() (gas: 316847)
+[PASS] test_A_probe_CloneCallbackCannotMoveTheChild() (gas: 1131936)
+[PASS] test_A_probe_CloneSignatureDiesWithASale() (gas: 395158)
+[PASS] test_A_probe_ForcedEthCannotBreakRoyaltyAccounting() (gas: 483706)
+[PASS] test_A_probe_HandoffSignatureCannotBeRedirectedOrReused() (gas: 693900)
+[PASS] test_A_probe_HostileIdentityAdapterCannotBreakTheAgency() (gas: 2666393)
+[PASS] test_A_probe_HostileRoyaltyReceiverCannotBlockOrDoubleWithdraw() (gas: 593570)
+[PASS] test_A_probe_MalformedProofsAreRefused() (gas: 417941)
+[PASS] test_A_probe_OpenMintCallbackSeesFlagUnsetButCannotMove() (gas: 741251)
+[PASS] test_A_probe_ReturnedRoyaltyAgentCannotDoubleDecrement() (gas: 986600)
+[PASS] test_A_probe_StrangerCannotTouchAnyTokenScopedFunction() (gas: 725834)
+[PASS] test_A_probe_THOTCommitIsPillarOnly() (gas: 1374975)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 10.49ms (18.79ms CPU time)
+
+Ran 1 test suite in 12.17ms (10.49ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+peak 100096 KB, 0.33 s
+=== test/hostile/C_BlastRadius.t.sol
+No files changed, compilation skipped
+
+Ran 22 tests for test/hostile/C_BlastRadius.t.sol:C_BlastRadiusTest
+[PASS] test_C10_OracleRoleGatesNothing_RoleEventsMisleadWatchers() (gas: 449818)
+[PASS] test_C11b_Admin_RewritesErc2981RoyaltyOfAnyTokenSilently() (gas: 307621)
+[PASS] test_C1_StolenAdmin_PauseThenRenounce_FreezesEveryTokenForever() (gas: 915062)
+[PASS] test_C2_StolenAdmin_EvilRegistry_CensorsChosenSealedTokensForever() (gas: 549546)
+[PASS] test_C2b_StolenAdmin_RegistrySwapFreezesHonestlyAttachedTokens() (gas: 591356)
+[PASS] test_C3_StolenAdmin_ReplacesOracle_FreezesOrUnverifiesEverySealedHandoff() (gas: 448346)
+[PASS] test_C4_StolenOraclePlusApprovedOperator_TakesAndClonesSealedTokens() (gas: 674303)
+[PASS] test_C5_StolenTreasurer_RedirectsCloneFeesAndKeepsAnyOverpayment() (gas: 582281)
+[PASS] test_C5b_StolenTreasurer_CensorsEveryClone() (gas: 613052)
+[PASS] test_C6_StolenMinter_AttachesThotRootToAnyTokenWithoutConsent() (gas: 335182)
+[PASS] test_C6b_StolenMinter_ForgesProvenanceAndSquatsCanonicalRoots() (gas: 292525)
+[PASS] test_C7_StolenAgencyAdmin_TakesFeesOrBricksCreation() (gas: 1013507)
+[PASS] test_C8_StolenPillar_ForgesMemoriesAndPoisonsRootIndexFirst() (gas: 357201)
+[PASS] test_C9_LostAdminThenLostOracle_SealedTokensFrozenForever() (gas: 295907)
+[PASS] test_C9b_LostAgencyAdmin_RevertingFeeRecipientBricksAgencyForever() (gas: 1097628)
+[PASS] test_C_probe_AdminRotationIsOneStepAndUnconfirmed() (gas: 49752)
+[PASS] test_C_probe_MinterSpamWithRoyaltyLockIsBurnableByVictim() (gas: 270685)
+[PASS] test_C_probe_NoRoleEscalatesWithoutAdmin() (gas: 158615)
+[PASS] test_C_probe_OverlordCannotTakeBurnOrRewriteAHolderToken() (gas: 726129)
+[PASS] test_C_probe_StolenAgencyAdminCannotTouchHeldAgentsOrEscalate() (gas: 584752)
+[PASS] test_C_probe_StolenOracleAloneCannotMoveAnyToken() (gas: 320759)
+[PASS] test_C_probe_StolenTreasurerCannotSweepRoyaltiesOrUserTokens() (gas: 428251)
+Suite result: ok. 22 passed; 0 failed; 0 skipped; finished in 12.96ms (23.25ms CPU time)
+
+Ran 1 test suite in 14.57ms (12.96ms CPU time): 22 tests passed, 0 failed, 0 skipped (22 total tests)
+peak 101632 KB, 0.33 s
