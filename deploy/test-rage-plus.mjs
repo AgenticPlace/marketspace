@@ -138,6 +138,18 @@ try {
   await ev(`APCommand.run('help')`); await wait(200);
   ok(/agent <name>/.test(await ev(`(()=>{const f=document.querySelector('ultimate-input'); return f&&f.shadowRoot?f.shadowRoot.textContent:''})()`)), 'the Command field still runs help from the shared commands');
 
+  // a short window, the panel undocked and Scope on: the field's input must still be in view and take a click
+  // (the floating panel is no taller than the window and hides what overflows; 2026-12-18 the deck pushed the input off)
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1366, height: 597, deviceScaleFactor: 1, mobile: false });
+  await ev(`localStorage.setItem('ap.rage.scope','1'); localStorage.setItem('ragebar.window:'+location.pathname.replace(/[^/]*$/,''), JSON.stringify({x:875,y:74,w:430,h:0,up:true}))`);
+  await cdp('Page.reload'); await wait(2500);
+  await ev(`document.querySelector('.rage-open').click()`);
+  for (let i = 0; i < 40 && !(await ev(`!!(window.APRagePlus&&APRagePlus.ready&&document.querySelector('.ap-deck')&&!document.querySelector('.ap-deck').hidden)`)); i++) await wait(150);
+  const reach = await ev(`(()=>{const q=document.querySelector('.ri-q'), r=q.getBoundingClientRect(), e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return {float:document.querySelector('.ri-stage').classList.contains('rbw-float'), deck:!document.querySelector('.ap-deck').hidden, inView:r.bottom<=innerHeight, top:e===q}})()`);
+  ok(reach.float && reach.deck && reach.inView && reach.top, 'undocked, Scope on, a 597 px window: the input is in view and nothing covers it', JSON.stringify(reach));
+  await shot('short-window-scope.png');
+  await cdp('Emulation.clearDeviceMetricsOverride');
+
   ok(errors.length === 0, 'no errors on the page', errors.join(' | '));
 } catch (e) { ok(false, 'the test ran to the end', e && e.stack); }
 finally { stop(br); if (srv.pid) stop(srv); try { rmSync(prof, { recursive: true, force: true }); } catch {} }
