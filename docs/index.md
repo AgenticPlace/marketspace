@@ -31,6 +31,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [The agent runtime](../agent/README.md): the keyless server, the signer that holds the key and enforces every limit, the x402 rails, the HCS ledger, the treasury swap, and how to run it.
 - [Agent accounts on Hedera](project/AGENT_ACCOUNTS.md): Hedera's Agent Accounts compared with ours, and the owner's allowance.
 - [x402 on Base](reference/X402.md): the payment protocol in full, and what this project implements.
+- [TTY in the RAGEbar](reference/tty.md): a real shell on your own computer from the RAGEbar's terminal (T, then tty), through the aptty.py helper: simple, mastery, beyond.
 - [The agent vault](../vault/AGENTICPLACE.md): how an agent's key is sealed and used to sign without leaving the vault.
 - [keycreator](../keycreator/README.md): making an agent key in a keystore.
 - [The markets page](../markets/README.md): the live page of an agent's books, and its upload checklist.
