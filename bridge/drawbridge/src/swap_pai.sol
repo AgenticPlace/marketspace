@@ -2,6 +2,7 @@
 pragma solidity 0.8.26;
 
 import {Coin, IERC20} from "./base/coin.sol";
+import {Phi} from "./base/phi.sol";
 
 interface IWellSwap {
     function usdc() external view returns (address);
@@ -33,7 +34,9 @@ interface IWETH9 {
 ///         - payWith() is: a coin -> Uniswap v3 -> USDC -> CreditWell.deposit (1:1) -> PAI.
 ///         The pool sets the price; there is no oracle. The caller names the least they accept. Below it the
 ///         whole transaction reverts and nothing moves.
-///         The phi fee is 16.18% of this call's gas fee, in the chain's coin, paid to the Treasury (treasury.sol).
+///         The phi fee is the golden ratio's digits one decimal position to the right of the first digit of this
+///         call's gas fee (a gas fee of 0.002 pays 0.0001618033988749…; base/phi.sol), in the chain's coin, paid to
+///         the Treasury (treasury.sol).
 ///         The caller sends at least that much; what the fee does not use returns in the same transaction.
 ///         No owner, no setter, no pause, no upgrade. It holds nothing between transactions.
 /// @author Professor Codephreak
@@ -42,8 +45,8 @@ interface IWETH9 {
 contract swapPAI {
     /// @notice PAI units (18 decimals) per USDC unit (6 decimals).
     uint256 public constant SCALE = 1e12;
-    /// @notice The phi fee as a share of the gas fee: phi/10, 18 decimals.
-    uint256 public constant PHI_FEE_WAD = 161803398874989485;
+    /// @notice The golden ratio to 18 decimals. The phi fee is these digits, placed by the gas fee's first digit.
+    uint256 public constant PHI_WAD = 1_618033988749894848;
     /// @notice Gas added to the measured gas for the part of the transaction the call cannot measure itself.
     uint256 public constant FEE_OVERHEAD_GAS = 42_000;
     IWellSwap public immutable well;
@@ -88,7 +91,7 @@ contract swapPAI {
     ///      The fee goes to the Treasury and the rest back to the caller. Reverts SWAP/fee if the budget is short.
     function _phiFee(uint256 g0, uint256 budget) private {
         uint256 gasFee = (g0 - gasleft() + FEE_OVERHEAD_GAS) * tx.gasprice;
-        uint256 fee = gasFee * PHI_FEE_WAD / 1e18;
+        uint256 fee = Phi.fee(gasFee);
         require(budget >= fee, "SWAP/fee");
         if (fee > 0) Coin.send(treasury, fee);
         if (budget > fee) Coin.send(msg.sender, budget - fee);
@@ -97,7 +100,7 @@ contract swapPAI {
 
     /// @notice The phi fee for a call that uses `gasUsed` gas at `gasPrice`. Send at least this; the rest returns.
     function phiFee(uint256 gasUsed, uint256 gasPrice) external pure returns (uint256) {
-        return (gasUsed + FEE_OVERHEAD_GAS) * gasPrice * PHI_FEE_WAD / 1e18;
+        return Phi.fee((gasUsed + FEE_OVERHEAD_GAS) * gasPrice);
     }
 
     receive() external payable {

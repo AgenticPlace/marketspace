@@ -2,11 +2,14 @@
 pragma solidity 0.8.26;
 
 import {Coin} from "./base/coin.sol";
+import {Phi} from "./base/phi.sol";
 
 /// @title Troll: the bridge's tollkeeper. It takes the toll, keeps the moat, and pays the Treasury its share.
 /// @notice One Troll per Drawbridge. Only that Drawbridge can call it.
-///         - The toll is callFee x 1.161803398874989485, in the chain's coin. callFee is the crossing's gas fee.
-///         - The Tfee is the 16.18% above the gas fee. 61.8% of it goes to the moat and 38.2% to the Treasury.
+///         - The toll is callFee + Tfee, in the chain's coin. callFee is the crossing's gas fee.
+///         - The Tfee is the golden ratio's digits one decimal position to the right of callFee's first digit
+///           (a callFee of 0.002 has a Tfee of 0.0001618033988749…; base/phi.sol). It is not a share of callFee.
+///           61.8% of the Tfee goes to the moat and 38.2% to the Treasury.
 ///         - The moat is the coin held to pay return messages. It receives the gas-fee part of every toll.
 ///         - collect() takes the toll and returns anything above it to the Drawbridge, which returns it to the payer.
 ///         - fundAck() is the moat's only way out: it pays the LayerZero fee of one return message.
@@ -15,8 +18,8 @@ import {Coin} from "./base/coin.sol";
 /// @custom:technical https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/TECHNICAL.md (§4 fees, the toll and the moat)
 /// @custom:deployments https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/deployments/testnet.json
 contract Troll {
-    /// @notice Toll per unit of gas fee: 1 + phi/10, 18 decimals.
-    uint256 public constant GOLDEN_TOLL_WAD = 1_161803398874989485;
+    /// @notice The golden ratio to 18 decimals. The Tfee is these digits, placed by the gas fee's first digit.
+    uint256 public constant PHI_WAD = 1_618033988749894848;
     /// @notice The moat's share of the Tfee: 1/phi, 18 decimals. The Treasury gets the rest.
     uint256 public constant PHI_INV_WAD = 618033988749894848;
     uint256 public constant WAD = 1e18;
@@ -51,9 +54,9 @@ contract Troll {
     /// @param callFee The crossing's gas fee as the Drawbridge measured it.
     /// @return refund What was paid above the toll, already sent back to the Drawbridge.
     function collect(address payer, uint256 callFee) external payable onlyBridge returns (uint256 refund) {
-        uint256 toll = callFee * GOLDEN_TOLL_WAD / WAD;
+        uint256 tfee = Phi.fee(callFee);
+        uint256 toll = callFee + tfee;
         if (msg.value < toll) revert TollUnpaid();
-        uint256 tfee = toll - callFee;
         uint256 toMoat = tfee * PHI_INV_WAD / WAD;
         uint256 toTreasury = tfee - toMoat; // the remainder, so no unit is lost to rounding
         moat += callFee + toMoat;
@@ -61,6 +64,16 @@ contract Troll {
         refund = msg.value - toll;
         if (refund > 0) Coin.send(msg.sender, refund);
         emit TollTaken(payer, callFee, toll, callFee + toMoat, toTreasury);
+    }
+
+    /// @notice The Tfee on a gas fee of `callFee`: the golden ratio's digits one position right of its first digit.
+    function tfeeOf(uint256 callFee) external pure returns (uint256) {
+        return Phi.fee(callFee);
+    }
+
+    /// @notice The whole toll for a gas fee of `callFee`: the gas fee and its Tfee.
+    function tollOf(uint256 callFee) external pure returns (uint256) {
+        return callFee + Phi.fee(callFee);
     }
 
     /// @notice Send `fee` from the moat to the Drawbridge to pay one return message. Reverts if the moat holds less.

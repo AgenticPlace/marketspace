@@ -210,7 +210,9 @@ contract swapPAIForkTest is Test {
             if (logs[i].topics[0] == keccak256("PhiFee(address,uint256,uint256)")) (gasFee, fee) = abi.decode(logs[i].data, (uint256, uint256));
         }
         assertGt(fee, 0, "a fee was charged");
-        assertEq(fee, gasFee * 161803398874989485 / 1e18, "phi/10 of the gas fee");
+        uint256 place = 1;
+        while (gasFee / place >= 10) place *= 10;
+        assertEq(fee, 1_618033988749894848 * place / 1e19, "phi's digits one position right of the gas fee's first digit");
         assertEq(address(treasury).balance - held, fee, "all of it is in the treasury contract");
         assertEq(treasury.received(), fee, "and the treasury counted it");
         vm.prank(me);

@@ -5,10 +5,9 @@ import {Test} from "forge-std/Test.sol";
 import {Troll} from "../src/troll.sol";
 import {Treasury} from "../src/treasury.sol";
 
-/// @notice Golden-toll falsification: the fee is phi one decimal right, to 18dp, and the
-///         surcharge splits phi-on-phi with zero wei lost.
+/// @notice Golden-toll falsification: the Tfee is phi's digits one decimal position right of the gas fee's first
+///         digit, to the last unit, and it splits phi-on-phi with zero wei lost.
 contract TrollTest is Test {
-    uint256 constant GOLDEN_TOLL_WAD = 1_161803398874989485;
     uint256 constant PHI_INV_WAD = 618033988749894848;
 
     Troll troll;
@@ -22,17 +21,26 @@ contract TrollTest is Test {
     }
 
     /// The user's exact example, verified to the 18th decimal.
-    function test_GoldenTollExample() public pure {
-        uint256 callFee = 0.001 ether; // 0.001000000000000000
-        uint256 toll = callFee * GOLDEN_TOLL_WAD / 1e18;
-        assertEq(toll, 0.001161803398874989 ether); // golden to 18 dp
+    function test_GoldenTollExample() public view {
+        assertEq(troll.tollOf(0.001 ether), 0.001161803398874989 ether); // 0.001 + 0.000161803398874989
+        // the operator's example, 2026-12-20: a gas fee of .002 has a fee of .0001618…, together .0021618…
+        assertEq(troll.tfeeOf(0.002 ether), 0.000161803398874989 ether);
+        assertEq(troll.tollOf(0.002 ether), 0.002161803398874989 ether);
+        // not a share: every gas fee with the same first position pays the same
+        assertEq(troll.tfeeOf(0.0013 ether), troll.tfeeOf(0.0099 ether));
+        assertEq(troll.tfeeOf(0.01 ether), 0.001618033988749894 ether); // one position up, ten times
+        // in tinybars too (Hedera): 2,000,000 tinybar (0.02 HBAR) -> 161,803 tinybar
+        assertEq(troll.tfeeOf(2_000_000), 161_803);
+        assertEq(troll.tfeeOf(7), 0); // below the last unit there is nothing
+        assertEq(troll.tfeeOf(0), 0);
+        assertEq(troll.tfeeOf(type(uint256).max) / 1e58, 1_618033988749894848); // no overflow at the top
     }
 
     /// phi self-similarity: surcharge splits at exactly 1/phi, remainder 1 - 1/phi, no dust.
-    function testFuzz_GoldenSplit(uint128 callFee) public pure {
+    function testFuzz_GoldenSplit(uint128 callFee) public view {
         vm.assume(callFee > 0);
-        uint256 toll = uint256(callFee) * GOLDEN_TOLL_WAD / 1e18;
-        uint256 s = toll - callFee;
+        uint256 s = troll.tfeeOf(callFee);
+        assertLe(s * 10000, uint256(callFee) * 1619); // never above 16.19% of the gas fee; as little as 1.62% of it
         uint256 m = s * PHI_INV_WAD / 1e18;
         uint256 r = s - m;
         assertEq(m + r, s); // conservation
@@ -41,7 +49,7 @@ contract TrollTest is Test {
     /// collect() routes moat + troll fee correctly and refunds the exact excess.
     function test_CollectSplitsAndRefunds() public {
         uint256 callFee = 0.001 ether;
-        uint256 toll = callFee * GOLDEN_TOLL_WAD / 1e18;
+        uint256 toll = troll.tollOf(callFee);
         uint256 sent = toll + 0.0005 ether; // overpay; expect refund of 0.0005
 
         uint256 refund = troll.collect{value: sent}(address(0xBEEF), callFee);
@@ -72,7 +80,7 @@ contract TrollTest is Test {
     function test_tfee_counts_what_the_troll_pays() public {
         uint256 callFee = 1e15;
         troll.collect{value: 1 ether}(address(this), callFee);
-        uint256 toll = callFee * troll.GOLDEN_TOLL_WAD() / 1e18;
+        uint256 toll = troll.tollOf(callFee);
         uint256 surcharge = toll - callFee;
         assertEq(treasury.received(), surcharge - surcharge * troll.PHI_INV_WAD() / 1e18);
         assertEq(treasury.received(), address(treasury).balance);
@@ -94,7 +102,7 @@ contract TrollTest is Test {
     /// the Troll holds exactly its moat; the Treasury's counter equals what it holds; and the Treasury's share is
     /// 38.2% of the Tfee to within one unit. Units as small as Hedera's tinybars are covered by the range.
     function testFuzz_collect_accounts_for_every_unit(uint64 callFee, uint64 extra) public {
-        uint256 toll = uint256(callFee) * troll.GOLDEN_TOLL_WAD() / 1e18;
+        uint256 toll = troll.tollOf(callFee);
         uint256 sent = toll + extra;
         vm.deal(address(this), sent);
         uint256 mine = address(this).balance - sent;
@@ -112,7 +120,7 @@ contract TrollTest is Test {
 
     /// Paying less than the toll moves nothing.
     function testFuzz_collect_refuses_a_short_payment(uint64 callFee, uint64 shortBy) public {
-        uint256 toll = uint256(callFee) * troll.GOLDEN_TOLL_WAD() / 1e18;
+        uint256 toll = troll.tollOf(callFee);
         vm.assume(toll > 0);
         uint256 sent = toll - 1 - (uint256(shortBy) % toll);
         vm.deal(address(this), sent);
