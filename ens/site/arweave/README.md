@@ -6,7 +6,7 @@ files, and press Publish. The library is cut into `sdk-0.txt` … and joined aga
 
 | Published | Id | For |
 |---|---|---|
-| The minter | `sck7ajbNCLM-7tGL8DaMN0F_bUVIXGz5wycUMa91_ic` | `overlord_overlord.ar.io` (the owner changes where the name points) |
+| The minter, with the owner's editing | `MQX940nKeEwIWl7hJokblUb_P7kY0wBYQtcbyLlpTGE` (before it: `sck7ajbNCLM-7tGL8DaMN0F_bUVIXGz5wycUMa91_ic`) | `overlord_overlord.ar.io` (the owner changes where the name points) |
 | The overlord page, its OVERLORD gate leading to the minter | `5tTcD87y_alqRMRHfq3LxcNAVu-5tP2GFoxt39stB0k` | `overlord.ar.io` (the root record) |
 
 `live-records.mjs` reads the name's records from Solana in Node, where the public endpoint allows the listing a browser

@@ -137,6 +137,21 @@ function lookup() {
   }, 350);
 }
 function used() { return Object.keys(records).filter((k) => k !== '@').length; }
+/** A name is yours when the connected wallet owns the name token, is one of its controllers, or owns that record. */
+function mineOf(k) { return !!account && (may() || String((records[k] || {}).owner || '') === account.address); }
+let autoFor = '';
+/** The line over the list: who is signed in and what of this is theirs, with the way to a new name. */
+function drawYou(keys) {
+  const p = $('on-you'); p.textContent = '';
+  const n = keys.filter((k) => k !== '@' && mineOf(k)).length, all = keys.filter((k) => k !== '@').length;
+  p.appendChild(document.createTextNode(!account ? 'Connect your wallet and the names it owns are marked "yours". '
+    : may() ? 'Signed in as ' + short(account.address) + ', ' + (account.address === owner ? 'the owner' : 'a controller') + ' of ' + name + ': all ' + all + ' names are yours to edit, and ' + name + ' itself. '
+      : n ? 'Signed in as ' + short(account.address) + ': ' + n + ' of these names ' + (n === 1 ? 'is' : 'are') + ' yours to edit. '
+        : 'Signed in as ' + short(account.address) + ': none of these names is yours. '));
+  const b = el('button', 'Mint a new name', { type: 'button', class: 'on-act' });
+  b.addEventListener('click', () => { const i = $('on-label'); i.value = ''; $('on-update').checked = false; autoFor = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.scrollIntoView({ block: 'center' }); i.focus(); });
+  p.appendChild(b);
+}
 function draw() {
   const n = used(), max = Number(rec.undernameLimit);
   tag($('on-state'), Math.max(0, max - n) + ' of ' + max + ' slots left', n >= max ? 'warn' : 'ok');
@@ -149,8 +164,10 @@ function draw() {
     const td = el('td'); td.appendChild(a); tr.appendChild(td);
     const id = el('td'); id.appendChild(el('a', r.transactionId, { class: 'mono', href: 'https://' + (cfg.probe || [cfg.gateway])[0] + '/' + r.transactionId + '/', rel: 'noopener', title: 'Open what it points at' })); tr.appendChild(id);
     tr.appendChild(el('td', r.owner ? short(String(r.owner)) : ''));
-    const act = el('td', null, { style: 'white-space:nowrap;text-align:right' });
-    if (k !== '@') {
+    const act = el('td', null, { style: 'white-space:nowrap;text-align:right' }), can = !account || mineOf(k);
+    if (mineOf(k)) { td.appendChild(document.createTextNode(' ')); td.appendChild(el('span', 'yours', { class: 'tag ok' })); }
+    if (k === '@' && can) { const c = el('button', 'Change', { type: 'button', class: 'on-act', 'aria-label': 'Change what ' + name + ' itself opens' }); c.addEventListener('click', askRoot); act.appendChild(c); }
+    if (k !== '@' && can) {
       const c = el('button', 'Change', { type: 'button', class: 'on-act', 'aria-label': 'Change where ' + k + '_' + name + ' points' });
       c.addEventListener('click', () => { $('on-label').value = k; known[k] = true; $('on-update').checked = true; $('on-pubmsg').textContent = ''; take([]); $('on-page').scrollIntoView({ block: 'center' }); });
       const x = el('button', 'Remove', { type: 'button', class: 'on-act', 'aria-label': 'Remove ' + k + '_' + name });
@@ -160,6 +177,7 @@ function draw() {
     tr.appendChild(act); body.appendChild(tr);
   });
   $('on-asof').textContent = listAt === 'never' ? 'This endpoint does not list the names. The name you type is read live.' : listAt ? 'List read ' + listAt.slice(0, 16).replace('T', ' ') + ' UTC. The name you type is read live.' : '';
+  drawYou(keys);
   $('on-names').hidden = false; slots(); role(); check();
 }
 function may() { return !!account && (account.address === owner || controllers.indexOf(account.address) >= 0); }
@@ -186,8 +204,9 @@ function drawFound(f) {
 }
 function check() {
   const f = form(), need = $('on-need'), go = $('on-go'); let why = '', todo = [];
+  if (records[f.label] && mineOf(f.label)) { if (autoFor !== f.label) { autoFor = f.label; $('on-update').checked = true; } } else { if (autoFor) $('on-update').checked = false; autoFor = ''; }   // a name of yours opens ready to edit
   const full = $('on-full'); full.textContent = '';
-  if (f.label && LABEL.test(f.label)) { full.appendChild(el('span', 'https://' + f.label + '_' + name + '.' + cfg.gateway + '/', { class: 'mono' })); full.appendChild(records[f.label] ? el('span', ' exists: it cannot be minted', { class: 'no' }) : known[f.label] || !listAt ? el('span', ' is free: it can be minted', { class: 'yes' }) : document.createTextNode(' …checking')); }
+  if (f.label && LABEL.test(f.label)) { full.appendChild(el('span', 'https://' + f.label + '_' + name + '.' + cfg.gateway + '/', { class: 'mono' })); full.appendChild(records[f.label] && mineOf(f.label) ? el('span', ' exists and is yours: give it a new page below', { class: 'yes' }) : records[f.label] ? el('span', ' exists: it cannot be minted', { class: 'no' }) : known[f.label] || !listAt ? el('span', ' is free: it can be minted', { class: 'yes' }) : document.createTextNode(' …checking')); }
   drawFound(f);
   if (!rec) why = 'Reading the name…';
   else if (!f.label) why = 'Type a name.';
@@ -269,10 +288,10 @@ async function connect(quiet) {
     if (ev && !wallet._onHeard) { wallet._onHeard = true; ev.on('change', () => {
       account = (wallet.accounts || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null;
       if (account) tag($('on-wallet'), wallet.name + ' ' + short(account.address), 'ok'); else { tag($('on-wallet'), 'not connected'); $('on-connect').textContent = 'Connect wallet'; }
-      drawWho(); role(); check(); say(account ? 'The wallet changed account.' : 'The wallet disconnected.');
+      drawWho(); if (rec) draw(); else { role(); check(); } say(account ? 'The wallet changed account.' : 'The wallet disconnected.');
     }); }
     if (pl && pl.paid.length) price();
-    drawWho(); role(); check(); if (!quiet) say(may() ? '' : 'Only the owner or a controller of ' + name + ' can mint. This wallet is neither' + (deskEntry() ? '; it can buy a name below.' : '.'));
+    drawWho(); if (rec) draw(); else { role(); check(); } if (!quiet) say(may() ? '' : 'Only the owner or a controller of ' + name + ' can mint. This wallet is neither' + (deskEntry() ? '; it can buy a name below.' : '.'));
   } catch (e) { if (quiet) lastWallet(''); else say(e.message || 'The wallet did not connect.', true); }
 }
 
@@ -526,6 +545,47 @@ async function remove(label) {
     const res = await sendRemove(walletSigner(), label), sig = res && (res.id || res.signature || res.txSignature) || '';
     LEDGER.add({ kind: 'remove', name: label + '_' + name, chain: cfg.chain, tx: String(sig), url: sig ? 'https://solscan.io/tx/' + sig : '', from: account.address, amount: rentSol ? -rentSol : null, asset: rentSol ? 'SOL' : null, note: 'record deposit returned' });
     gone[label] = true; delete added[label]; delete records[label]; rmSay(label + '_' + name + ' is removed. Gateways stop opening it within its time to live.');
+    await read().catch(() => { draw(); });
+  } catch (e) { rmSay(/reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing was sent.' : (e.message || String(e)), true); }
+  busy = false; check();
+}
+
+/* ---------- the owner changes what the name itself opens (its root record); it takes no slot ---------- */
+async function sendRoot(signer, target) {
+  const ant = await ANT.init({ rpc, rpcSubscriptions: subs, processId: rec.processId, signer });
+  return ant.setBaseNameRecord({ transactionId: target, ttlSeconds: Number((records['@'] || {}).ttlSeconds) || cfg.ttlSeconds });
+}
+function askRoot() {
+  if (busy) return; rmLabel = '@';
+  const box = $('on-rm'); box.hidden = false; box.className = 'tool-msg'; box.textContent = 'What ' + name + '.' + cfg.gateway + ' itself opens. Paste the id of the new page, 43 characters, or a link that holds it: ';
+  const i = el('input', null, { id: 'on-rootid', maxlength: '160', size: '46', spellcheck: 'false', autocomplete: 'off', class: 'mono', 'aria-label': 'The Arweave id ' + name + ' will open' });
+  const go = el('button', 'Check it', { type: 'button', class: 'on-act' }), no = el('button', 'Leave it', { type: 'button', class: 'on-act' });
+  go.addEventListener('click', () => checkRoot(idOf(i.value))); no.addEventListener('click', () => rmSay(''));
+  i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkRoot(idOf(i.value)); } });
+  box.appendChild(i); box.appendChild(document.createTextNode(' ')); box.appendChild(go); box.appendChild(document.createTextNode(' ')); box.appendChild(no);
+  box.scrollIntoView({ block: 'nearest' }); i.focus();
+}
+async function checkRoot(target) {
+  if (busy) return;
+  if (!TX.test(target)) { rmSay('That is not an Arweave id: an id is 43 characters.', true, [['Try again', askRoot]]); return; }
+  if (records['@'] && records['@'].transactionId === target) { rmSay(name + ' already opens that.', false, [['Another id', askRoot]]); return; }
+  busy = true; check(); rmSay('Running the change of ' + name + ' as a dry run. Nothing is signed.');
+  try { await sendRoot(drySigner(account ? account.address : owner), target); rmSay('The dry run returned nothing.', true); }
+  catch (e) {
+    if (!(e instanceof Dry)) rmSay(e.message || String(e), true);
+    else if (e.v.err) rmSay(refusal(e.v), true);
+    else if (!account) rmSay('The dry run passed as the owner. Connect the owner\'s or a controller\'s wallet, then press Change again.', false, [['Change', () => checkRoot(target)]]);
+    else rmSay('Point ' + name + '.' + cfg.gateway + ' at ' + target + '? What it opened before stays on Arweave.', false, [['Change now', () => changeRoot(target)], ['Leave it', () => rmSay('')]]);
+  }
+  busy = false; check();
+}
+async function changeRoot(target) {
+  if (busy || rmLabel !== '@' || !account) return; busy = true; check(); rmSay('Confirm in your wallet…');
+  try {
+    const res = await sendRoot(walletSigner(), target), sig = res && (res.id || res.signature || res.txSignature) || '';
+    LEDGER.add({ kind: 'change', name, chain: cfg.chain, tx: String(sig), url: sig ? 'https://solscan.io/tx/' + sig : '', from: account.address, target, note: 'root record' });
+    added['@'] = { transactionId: target, ttlSeconds: Number((records['@'] || {}).ttlSeconds) || cfg.ttlSeconds }; records['@'] = added['@'];
+    rmSay(name + '.' + cfg.gateway + ' now points at ' + target + '. Gateways follow within its time to live.');
     await read().catch(() => { draw(); });
   } catch (e) { rmSay(/reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing was sent.' : (e.message || String(e)), true); }
   busy = false; check();
