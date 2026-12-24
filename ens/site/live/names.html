@@ -37,11 +37,12 @@
 <!-- /seo -->
 </head>
 <body>
-<script src="ap-shell.js?v=69da6f5bfa" data-root="" data-page="names"></script>
+<script src="ap-shell.js?v=ab7dc5ffae" data-root="" data-page="names"></script>
 <main class="wrap">
 <div class="tool">
   <header class="tool-head"><h1>Mint <span class="on-a">an</span> <span class="on-name">overlord</span> name <button type="button" class="q" popovertarget="o-what" aria-label="About overlord names">?</button></h1></header>
   <p class="tool-links"><span>ar.io, on Solana mainnet</span> <span id="on-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="o-slots" aria-label="About slots">?</button></p>
+  <p class="tool-msg on-active"><b>Active:</b> the OVERLORD minter. Names on ar.io, minted from a Solana wallet, opening pages kept on Arweave. <b>On the backburner:</b> <a href="ens/index.html">bankon.eth names</a> on Ethereum (ENS); no new requests are taken there. <b>For agents:</b> <a href="mindx.html">mindX names</a>, <span class="mono">yourname.mindx.eth</span>.</p>
   <div id="on-slots" class="on-slots" hidden>
     <p class="on-slotbig"><b id="on-free">…</b> <span>slots available under <span class="on-name">overlord</span>, of <span class="on-limit">111</span></span> <select id="on-pick" aria-label="Which name to mint under" hidden></select></p>
     <div role="img" id="on-meter" class="on-meter" aria-label="Slots used"><div id="on-fill"></div></div>
@@ -60,6 +61,14 @@
       <span id="on-wallet" class="tag">not connected</span>
       <span id="on-role" class="tag" hidden></span> <button type="button" class="q" popovertarget="o-who" aria-label="About who can mint">?</button>
     </div>
+    <details class="on-why on-guide"><summary>Which wallet does what</summary>
+      <table><thead><tr><th>Wallet</th><th>What it is for</th><th>Chain</th><th>Now</th></tr></thead><tbody>
+        <tr><th>Solana wallet</th><td>Mints, changes and removes names, and owns them. Needs a little SOL for the deposit and the fee.</td><td>Solana mainnet</td><td><span id="on-w-sol" class="tag">not connected</span></td></tr>
+        <tr><th>Ethereum wallet</th><td>Only to pay in USDC: for large files, or to buy a name. It signs the exact amount and needs no ETH.</td><td>Base. The page asks the wallet to switch when you pay</td><td><span id="on-w-evm" class="tag">not connected</span></td></tr>
+        <tr><th>Marketspace sign-in</th><td>Who you are on this site, from a free signature. It is kept as you move between pages. Minting does not need it.</td><td>Any; nothing is sent</td><td><span id="on-w-login" class="tag">not signed in</span></td></tr>
+      </tbody></table>
+      <p>Arweave needs no wallet: small pages are published free from this browser. Any Solana wallet that supports the Wallet Standard works, such as Phantom, Solflare or Backpack. The iNFT step, if you use it, needs the holder's Ethereum wallet on the iNFT's own chain, and the page asks it to switch.</p>
+    </details>
     <p id="on-nowallet" class="tool-msg" hidden>No Solana wallet was found in this browser. You can still check a name and make its page.</p>
     <div class="tool-f">
       <label for="on-label">Name <button type="button" class="q" popovertarget="o-name" aria-label="About the name">?</button></label>
@@ -285,6 +294,7 @@
 .on-slotbig b{font:800 2.3rem/1 var(--sans,inherit);color:var(--acc,currentColor);font-variant-numeric:tabular-nums}
 .on-slotbig span{color:var(--mute,inherit)}
 .on-slotbig select{margin-left:auto}
+.on-active{margin:.5rem .3rem 0}.on-guide{margin:.2rem 0 .8rem}.on-guide table{font-size:.88rem;margin:.5rem 0}.on-guide tbody th{font-weight:600}@media (max-width:620px){.on-guide thead{display:none}.on-guide tr{display:block;padding:.5rem 0;border-top:1px solid var(--b)}.on-guide td,.on-guide tbody th{display:block;padding:.1rem 0!important}}
 .on-why{margin:.55rem 0 0;font-size:.9rem}.on-why summary{cursor:pointer;color:var(--mute,inherit)}.on-why p{margin:.45rem 0}
 .on-subbox{display:grid;gap:.5rem;margin-top:1.1rem;padding:.9rem 1rem;border:1px dashed var(--e);border-radius:.8rem;background:var(--w)}
 .on-subbox[hidden]{display:none}.on-subhead{margin:0}
@@ -365,6 +375,7 @@
 <p>A new name pays a small deposit in SOL for the account that holds its record, and the network's fee. The slot itself is already paid for. The page reads the deposit.</p><p>Changing where a name points pays only the network's fee.</p>
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
-<script type="module" src="names.js?v=4e5eed3961"></script>
+<script src="ap-login.js?v=251502bfe3"></script>
+<script type="module" src="names.js?v=e2837fdd19"></script>
 </body>
 </html>

@@ -25,13 +25,13 @@ const gated = typeof window.overlordGet === 'function';
 const GATED = { 'arns-mint.json': 'mint.json', 'arns-records.json': 'mint-records.json', 'overlord-publish.js': 'mint-publish.js', 'overlord-x402.js': 'mint-x402.js', 'overlord-landing.js': 'mint-landing.js', 'pai-oracle.js': 'mint-oracle.js', 'names-ledger.js': 'mint-ledger.js', 'names-submit.js': 'mint-submit.js', 'names-bind.js': 'mint-bind.js' };
 const file = (n, opt) => (gated ? window.overlordGet(GATED[n]) : fetch(n, opt));
 const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=66c4164bbb');
-const X402 = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-x402.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-x402.js?v=a1cff9a90e');
+const X402 = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-x402.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-x402.js?v=636f937e50');
 const LAND = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-landing.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-landing.js?v=4720288a45');
 const blob = async (n) => import(URL.createObjectURL(new Blob([await (await file(n)).text()], { type: 'text/javascript' })));
 const PAI = gated ? await blob('pai-oracle.js') : await import('./pai-oracle.js?v=e91bbdf0d0');        // PAI.oracle: 1 PAI = 1 USDC
 const LEDGER = gated ? await blob('names-ledger.js') : await import('./names-ledger.js?v=a52cbb7aae');  // every transaction, for the records
 const SUB = gated ? await blob('names-submit.js') : await import('./names-submit.js?v=87b6968e65');     // submissions to the OVERLORD
-const BIND = gated ? await blob('names-bind.js') : await import('./names-bind.js?v=3a2b538d7c');        // a name bound to an iNFT and its THOT
+const BIND = gated ? await blob('names-bind.js') : await import('./names-bind.js?v=691f4fc918');        // a name bound to an iNFT and its THOT
 LEDGER.use(PAI);
 
 const $ = (id) => document.getElementById(id);
@@ -199,6 +199,7 @@ function found(w) {
   wallets.push(w);
   const sel = $('on-wallets'); sel.appendChild(el('option', w.name, { value: String(wallets.length - 1) })); sel.hidden = wallets.length < 2;
   $('on-connect').disabled = false; $('on-nowallet').hidden = true;
+  if (!account && w.name === lastWallet()) { sel.value = String(wallets.length - 1); connect(true); }
 }
 function discover() {
   const api = Object.freeze({ register: (...ws) => { ws.forEach(found); return () => {}; } });
@@ -206,22 +207,46 @@ function discover() {
   window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: api }));
   setTimeout(() => { if (!wallets.length) $('on-nowallet').hidden = false; }, 1500);
 }
-async function connect() {
+/* The wallet connected here last time is asked again quietly: it answers without a prompt, or not at all. */
+const LAST = 'names.solana';
+function lastWallet(v) { try { if (v === undefined) return localStorage.getItem(LAST) || ''; if (v) localStorage.setItem(LAST, v); else localStorage.removeItem(LAST); } catch (e) {} return ''; }
+document.addEventListener('aplogout', () => lastWallet(''));   // the header's Sign out ends this too
+/* Which wallet is where, in the guide at the top of the form. */
+function drawWho() {
+  const put = (id, t, ok) => { const e = $(id); if (e) tag(e, t, ok ? 'ok' : ''); };
+  const s = window.APLogin && window.APLogin.state && window.APLogin.state();
+  put('on-w-login', s ? (s.unverified ? 'connected, not signed in' : 'signed in') + ' ' + short(s.address) + (s.rung ? ' · ' + s.rung.label : '') : 'not signed in', s && !s.unverified);
+  put('on-w-sol', account ? short(account.address) + ' · Solana mainnet' : 'not connected', account);
+  put('on-w-evm', evm ? short(evm.address) + (evmAt === turbo.x402.chainId ? ' · ' + turbo.x402.chainName : ' · on another chain; it is asked to switch when you pay') : 'not connected', evm && evmAt === turbo.x402.chainId);
+}
+let evmAt = 0;
+document.addEventListener('aplogin', drawWho);
+function evmHeard(p) {   // the paying wallet changed chain or account: say so, and never pay from an account it left
+  if (!p.on || p.__names) return; p.__names = true;
+  p.on('chainChanged', (h) => { evmAt = Number(h); drawWho(); });
+  p.on('accountsChanged', (a) => {
+    if (!evm || (a[0] || '').toLowerCase() === evm.address.toLowerCase()) return;
+    evm = null; evmBal = null; $('on-evm-connect').textContent = 'Connect Ethereum wallet'; $('on-evm-state').textContent = 'The wallet changed account. Connect it again to pay from it.'; drawWho(); drawPlan(); check();
+  });
+}
+async function connect(quiet) {
+  quiet = quiet === true;
   wallet = wallets[Number($('on-wallets').value) || 0]; if (!wallet) return;
   try {
-    const out = await wallet.features['standard:connect'].connect();
+    const out = await wallet.features['standard:connect'].connect(quiet ? { silent: true } : undefined);
     account = (out.accounts || wallet.accounts || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null;
-    if (!account) throw new Error('That wallet shared no Solana mainnet account.');
+    if (!account) throw new Error('That wallet shared no Solana mainnet account. A page cannot move a Solana wallet: choose mainnet in the wallet\'s own settings (turn off testnet or developer mode), then connect again.');
+    lastWallet(wallet.name);
     tag($('on-wallet'), wallet.name + ' ' + short(account.address), 'ok'); $('on-connect').textContent = 'Connected';
     const ev = wallet.features['standard:events'];
     if (ev && !wallet._onHeard) { wallet._onHeard = true; ev.on('change', () => {
       account = (wallet.accounts || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null;
       if (account) tag($('on-wallet'), wallet.name + ' ' + short(account.address), 'ok'); else { tag($('on-wallet'), 'not connected'); $('on-connect').textContent = 'Connect wallet'; }
-      role(); check(); say(account ? 'The wallet changed account.' : 'The wallet disconnected.');
+      drawWho(); role(); check(); say(account ? 'The wallet changed account.' : 'The wallet disconnected.');
     }); }
     if (pl && pl.paid.length) price();
-    role(); check(); say(may() ? '' : 'Only the owner or a controller of ' + name + ' can mint. This wallet is neither' + (deskEntry() ? '; it can buy a name below.' : '.'));
-  } catch (e) { say(e.message || 'The wallet did not connect.', true); }
+    drawWho(); role(); check(); if (!quiet) say(may() ? '' : 'Only the owner or a controller of ' + name + ' can mint. This wallet is neither' + (deskEntry() ? '; it can buy a name below.' : '.'));
+  } catch (e) { if (quiet) lastWallet(''); else say(e.message || 'The wallet did not connect.', true); }
 }
 
 /* ---------- dry run and mint: one code path, two signers ---------- */
@@ -707,8 +732,8 @@ function wirePublish() {
   setTimeout(() => { if (!evmWallets.length) $('on-evm-state').textContent = 'No Ethereum wallet was found in this browser.'; }, 1500);
   $('on-evm-connect').addEventListener('click', async () => {
     const w = evmWallets[Number($('on-evm-wallets').value) || 0], st = $('on-evm-state'); if (!w) return;
-    try { st.textContent = 'Connect in your wallet…'; evm = await X402.connect(w.provider, turbo.x402); evmBal = await evm.balance().catch(() => null);
-      st.textContent = w.name + ' ' + short(evm.address) + (evmBal != null ? ', ' + X402.usdc(evmBal) + ' USDC on ' + turbo.x402.chainName : ''); $('on-evm-connect').textContent = 'Connected'; drawPlan(); check(); }
+    try { st.textContent = 'Connect in your wallet…'; evm = await X402.connect(w.provider, turbo.x402); evmAt = turbo.x402.chainId; evmHeard(w.provider); evmBal = await evm.balance().catch(() => null);
+      st.textContent = w.name + ' ' + short(evm.address) + (evmBal != null ? ', ' + X402.usdc(evmBal) + ' USDC on ' + turbo.x402.chainName : ''); $('on-evm-connect').textContent = 'Connected'; drawWho(); drawPlan(); check(); }
     catch (e) { evm = null; st.textContent = /reject|denied/i.test(e.message || '') ? 'You closed the wallet.' : (e.message || 'The wallet did not connect.'); drawPlan(); }
   });
   history();
@@ -891,7 +916,7 @@ function wireLedger() {
     ['on-to', 'on-ttl', 'on-update'].forEach((id) => $(id).addEventListener('input', check));
     $('on-label').addEventListener('input', () => { const i = $('on-label'), v = i.value.toLowerCase().replace(/[\s._]+/g, '-'); if (v !== i.value) i.value = v; check(); lookup(); });
     $('on-target').addEventListener('input', () => { const i = $('on-target'), id = idOf(i.value); if (id !== i.value && TX.test(id)) i.value = id; check(); probe(); });
-    $('on-connect').addEventListener('click', connect); $('on-go').addEventListener('click', mint); $('on-label').addEventListener('input', drawCost); readCost();
+    $('on-connect').addEventListener('click', () => connect()); drawWho(); $('on-go').addEventListener('click', mint); $('on-label').addEventListener('input', drawCost); readCost();
     desk = cfg.desk || null;
     if (cfg.deskLocal && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).get('desk') === 'local') desk = cfg.deskLocal;   // a desk on this computer, for testing
     const pre = (new URLSearchParams(location.search).get('label') || '').toLowerCase().replace(/(_[a-z0-9-]+)?(\.ar\.io)?$/, '').replace(/[\s._]+/g, '-');   // ?label=: a name chosen elsewhere on the site
