@@ -51,6 +51,23 @@ function tag(el, text, cls) { el.textContent = text; el.className = 'tag' + (cls
 function el(t, text, attrs) { const e = document.createElement(t); if (text != null) e.textContent = text; for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; }
 
 /* ---------- reading ---------- */
+/** The list of the name's records where the endpoint will not give it: the copy a server keeps reading (cfg.recordsLive),
+ *  if it answers and is the newer; else the one beside this page. Each carries the time it was read. */
+async function snapshot() {
+  const get = async (u, opt) => { try { const r = await (/^https:/.test(u) ? fetch(u, opt) : file(u, opt)); return r.ok ? await r.json() : null; } catch (x) { return null; } };
+  const at = (j) => { const m = j && ((j.names && j.names[name]) || (j.name === name ? j : null)); return m && m.records ? String(m.readAt || '') : ''; };
+  const [far, near] = await Promise.all([cfg.recordsLive && !gated ? get(cfg.recordsLive, { cache: 'no-store' }) : null, get('arns-records.json', { cache: 'no-cache' })]);
+  return at(far) > at(near) ? far : near || {};
+}
+/** While the page is open the list is read again each minute, so the slots left and the names that exist keep up. */
+async function reread() {
+  if (!rec || !listAt || busy || publishing) return;
+  const snap = await snapshot(), mine = (snap.names && snap.names[name]) || (snap.name === name ? snap : null);
+  if (!mine || !mine.records || (mine.readAt || '') <= listAt) return;
+  records = Object.assign({}, mine.records, added); Object.keys(gone).forEach((k) => { delete records[k]; }); listAt = mine.readAt;
+  if (mine.undernameLimit) rec.undernameLimit = mine.undernameLimit;
+  draw(); slots(); check();
+}
 async function read() {
   let last;
   for (let n = 0; n < 3; n++) {   // public endpoints refuse a call now and then
@@ -63,11 +80,12 @@ async function read() {
   [owner, controllers] = await Promise.all([ant.getOwner(), ant.getControllers().catch(() => [])]);
   try { records = await ant.getRecords(); listAt = ''; }
   catch (e) {   // the endpoint refuses the scan: use the list read at deploy time, and read each typed name live
-    let snap = {}; try { snap = await (await file('arns-records.json', { cache: 'no-cache' })).json(); } catch (x) {}
+    let snap = await snapshot();
     const mine = (snap.names && snap.names[name]) || (snap.name === name ? snap : { records: {}, readAt: '' });
     records = Object.assign({}, mine.records, added); Object.keys(gone).forEach((k) => { delete records[k]; }); listAt = mine.readAt || 'never';
   }
   draw(); drawCtl();
+  if (!read.t) read.t = setInterval(reread, 60000);
   // what one more slot costs today; the page works without it
   ARIO.init({ rpc }).getTokenCost({ intent: 'Increase-Undername-Limit', name, quantity: 1 }).then((c) => { slotCost = Number(c) / 1e6; slots(); }).catch(() => {});
 }
@@ -121,7 +139,7 @@ function lookup() {
 function used() { return Object.keys(records).filter((k) => k !== '@').length; }
 function draw() {
   const n = used(), max = Number(rec.undernameLimit);
-  tag($('on-state'), n + ' of ' + max + ' used', n >= max ? 'warn' : 'ok');
+  tag($('on-state'), Math.max(0, max - n) + ' of ' + max + ' slots left', n >= max ? 'warn' : 'ok');
   $('on-token').textContent = rec.processId; $('on-owner').textContent = owner;
   const body = $('on-list').tBodies[0]; body.textContent = '';
   const keys = Object.keys(records).sort((a, b) => (a === '@' ? -1 : b === '@' ? 1 : a.localeCompare(b)));
@@ -159,15 +177,23 @@ function form() {
   const ttl = Math.min(86400, Math.max(60, Number($('on-ttl').value) || cfg.ttlSeconds));
   return { label, target, to, ttl, key: [label, target, to, ttl, account && account.address].join('|') };
 }
+/** The search under the name field: the names that exist and hold what was typed, each a link to what it opens. */
+function drawFound(f) {
+  const box = $('on-like'); box.textContent = '';
+  const hits = f.label ? Object.keys(records).filter((k) => k !== '@' && k !== f.label && k.includes(f.label)).sort((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, 6) : [];
+  hits.forEach((k) => { const li = el('li'); li.appendChild(el('a', k + '_' + name, { class: 'mono', href: 'https://' + k + '_' + name + '.' + cfg.gateway + '/', rel: 'noopener', target: '_blank' })); box.appendChild(li); });
+  box.hidden = !hits.length;
+}
 function check() {
   const f = form(), need = $('on-need'), go = $('on-go'); let why = '', todo = [];
   const full = $('on-full'); full.textContent = '';
-  if (f.label && LABEL.test(f.label)) { full.appendChild(el('span', 'https://' + f.label + '_' + name + '.' + cfg.gateway + '/', { class: 'mono' })); full.appendChild(document.createTextNode(records[f.label] ? ' is taken' : known[f.label] || !listAt ? ' is free' : '')); }
+  if (f.label && LABEL.test(f.label)) { full.appendChild(el('span', 'https://' + f.label + '_' + name + '.' + cfg.gateway + '/', { class: 'mono' })); full.appendChild(records[f.label] ? el('span', ' exists: it cannot be minted', { class: 'no' }) : known[f.label] || !listAt ? el('span', ' is free: it can be minted', { class: 'yes' }) : document.createTextNode(' …checking')); }
+  drawFound(f);
   if (!rec) why = 'Reading the name…';
   else if (!f.label) why = 'Type a name.';
   else if (!LABEL.test(f.label) || f.label.length > maxLen()) why = 'A name is 1 to ' + maxLen() + ' characters: a to z, 0 to 9 and hyphens, with no hyphen first or last.';
   else if (listAt && !known[f.label]) why = 'Checking the name…';
-  else if (records[f.label] && !$('on-update').checked) why = f.label + '_' + name + ' is taken. Tick "Change an existing name" to point it somewhere else.';
+  else if (records[f.label] && !$('on-update').checked) why = f.label + '_' + name + ' exists, so it cannot be minted. Search for another name. Its owner can tick "It is mine" to change where it points.';
   else if (!records[f.label] && used() >= Number(rec.undernameLimit)) why = 'All ' + rec.undernameLimit + ' slots are used.';
   else if (!TX.test(f.target)) {   // no page yet: MINT makes and publishes it first, when there is something to publish
     if (!$('on-idpane').hidden) why = 'Paste the id of the page: 43 characters.';

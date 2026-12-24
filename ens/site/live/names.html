@@ -72,10 +72,11 @@
     </details>
     <p id="on-nowallet" class="tool-msg" hidden>No Solana wallet was found in this browser. You can still check a name and make its page.</p>
     <div class="tool-f">
-      <label for="on-label">Name <button type="button" class="q" popovertarget="o-name" aria-label="About the name">?</button></label>
-      <div class="tool-pair"><input id="on-label" autocomplete="off" spellcheck="false" maxlength="61" placeholder="yourname" autofocus><span class="suffix">_<span class="on-name">overlord</span></span></div>
+      <label for="on-label">Search for a name <button type="button" class="q" popovertarget="o-name" aria-label="About the name">?</button></label>
+      <div class="tool-pair"><input id="on-label" type="search" autocomplete="off" spellcheck="false" maxlength="61" placeholder="yourname" aria-describedby="on-full on-like" autofocus><span class="suffix">_<span class="on-name">overlord</span></span></div>
       <span class="tool-msg" id="on-full"></span>
-      <label id="on-taken" hidden><input type="checkbox" id="on-update"> Change an existing name</label>
+      <ul class="on-found" id="on-like" hidden aria-label="Names that exist and hold what you typed"></ul>
+      <label id="on-taken" hidden><input type="checkbox" id="on-update"> It is mine: change where it points</label>
     </div>
     <div class="tool-f" id="on-page">
       <label id="on-page-l">Page it shows <button type="button" class="q" popovertarget="o-target" aria-label="About the page">?</button></label>
@@ -237,6 +238,7 @@
 .on-files li span:first-child{overflow-wrap:anywhere}
 .on-files li span:last-child{white-space:nowrap;color:var(--mute,inherit)}
 .on-pay{display:grid;gap:.3rem;margin:.6rem 0;padding:.7rem .9rem;background:var(--w);border:1px solid var(--b);border-left:3px solid var(--acc,currentColor);border-radius:.6rem;box-shadow:var(--in)}
+.on-found{list-style:none;margin:.3rem 0 0;padding:0;font-size:.88rem;display:grid;gap:.15rem}.on-found li::after{content:" exists: it cannot be minted";color:var(--mute)}#on-full .no{color:var(--bad,#c0392b);font-weight:600}#on-full .yes{font-weight:600}
 .on-pay label,.on-check{display:flex;gap:.5rem;align-items:center;font-weight:400}
 .on-pay p{margin:.2rem 0 0}
 #on-evm select{width:auto;display:inline-block;padding:.2rem .4rem;font-size:.85rem}
@@ -378,6 +380,6 @@
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
 <script src="ap-login.js?v=251502bfe3"></script>
-<script type="module" src="names.js?v=df13a724ee"></script>
+<script type="module" src="names.js?v=7facd982dc"></script>
 </body>
 </html>
