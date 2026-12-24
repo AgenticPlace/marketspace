@@ -48,9 +48,10 @@
     <div role="img" id="on-meter" class="on-meter" aria-label="Slots used"><div id="on-fill"></div></div>
     <p class="tool-msg" id="on-slotline" style="margin:.35rem 0 0"></p>
     <details class="on-why"><summary>What a slot is</summary>
-      <p>A slot is room for one name under <b class="on-name">overlord</b>. The owner bought <span class="on-limit">111</span> of them once, with the name, and keeps them for good. Each name minted here takes one; pointing a name somewhere new takes none; removing a name frees its slot and returns its deposit.</p>
-      <p>Only the owner of <span class="on-name">overlord</span>, or a controller the owner added, can fill a slot. Anyone else <b>submits</b> a name to the OVERLORD: publish the page, type the name, press SUBMIT. The request goes on Arweave, signed by your wallet, and the owner mints it from their own page.</p>
-      <p><span id="on-slotcost">More can be bought by the owner with ARIO.</span> Prices on this page are also shown in PAI: 1 PAI = 1 USDC.</p>
+      <p>A slot holds one name under <b class="on-name">overlord</b>. There are <span class="on-limit">111</span>.</p>
+      <p>Minting a name takes one slot. Pointing a name somewhere new takes none. Removing a name frees its slot and returns its deposit.</p>
+      <p><b>Who can mint:</b> the owner of <span class="on-name">overlord</span>, or a controller the owner added. Anyone else <b>submits</b>: publish the page, type the name, press SUBMIT, and the owner mints it.</p>
+      <p><span id="on-slotcost">The owner can buy more slots with ARIO.</span></p>
       <p><a href="docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions, in full</a></p>
     </details>
   </div>
@@ -85,10 +86,11 @@
       </div>
       <div id="on-pub">
         <div id="on-drop" class="on-drop">
-          <p id="on-drop-say">Drop your page here: one file, or a whole folder with <span class="mono">index.html</span> in it.</p>
+          <p id="on-drop-say">Drop your files here: one file, or a whole folder. The default files below fill what yours leave out.</p>
           <p><button type="button" class="on-act" id="on-pick-files">Choose files</button> <button type="button" class="on-act" id="on-pick-dir">Choose a folder</button> <button type="button" class="on-act" id="on-clear" hidden>Start over</button></p>
           <input type="file" id="on-files" multiple hidden><input type="file" id="on-dir" webkitdirectory hidden>
         </div>
+        <label class="on-check"><input type="checkbox" id="on-std" checked> Keep the default files where mine leave a gap <span class="opt">index.html, avatar.jpg and agent.json, made from the name; change them under Make a simple page</span></label>
         <ul id="on-filelist" class="on-files" hidden></ul>
         <p class="tool-msg" id="on-plan" role="status"></p>
         <div id="on-pay" class="on-pay" hidden>
@@ -340,7 +342,7 @@
 <p class="more"><button type="button" popovertarget="o-name" popovertargetaction="hide">Close</button></p></div>
 <div id="o-target" popover class="note"><h2>The page this name shows</h2>
 <p>A name is an address. Here you give it the page it shows.</p>
-<p><b>Publish a page from this computer.</b> Drop a file or a folder, or choose one. A folder needs <span class="mono">index.html</span> at its top; that is the page that opens, and the other files keep their paths beside it. Press Publish and the page goes onto Arweave from this browser. Then mint the name and it shows your page.</p>
+<p><b>Publish a page from this computer.</b> Drop a file or a folder, or choose one. A folder needs <span class="mono">index.html</span> at its top; that is the page that opens, and the other files keep their paths beside it. The default files (the made page, its avatar and its record) are in the list from the start: a file of yours with the same name takes the default one's place, and the rest stay beside yours. Untick the box to publish your files alone. Press Publish and the page goes onto Arweave from this browser. Then mint the name and it shows your page.</p>
 <p>Files up to 105 KB each are free, and no wallet is asked for them. A larger file is paid for in USDC on Base from an Ethereum wallet, or from the Turbo credits of the Solana wallet; the page shows the price first.</p>
 <p>What is published stays for good and anyone can read it. It cannot be changed or removed. To show something new later, publish again and press Change beside the name.</p>
 <p><b>It is already on Arweave.</b> If the page was uploaded some other way, paste its id, the 43 characters it was given, or a link that holds it.</p>
@@ -376,6 +378,6 @@
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
 <script src="ap-login.js?v=251502bfe3"></script>
-<script type="module" src="names.js?v=e2837fdd19"></script>
+<script type="module" src="names.js?v=df13a724ee"></script>
 </body>
 </html>
