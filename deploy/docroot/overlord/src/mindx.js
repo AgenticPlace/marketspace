@@ -10,9 +10,9 @@ const OVER = (() => { try { return JSON.parse(localStorage.getItem('overlordMind
 const RPC = OVER.rpc || 'https://ethereum-rpc.publicnode.com', EX = 'https://etherscan.io/';
 const REG = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function roles(uint256 resource, address account) view returns (uint256)', 'function roleCount(uint256 resource) view returns (uint256)', 'function getParent() view returns (address parent, string label)']);
 const AN = parseAbi(['function redeem() returns (uint256)', 'function locked() view returns (bool)', 'function REGISTRY() view returns (address)', 'function controller() view returns (address)', 'function payee() view returns (address)', 'function open() view returns (bool)', 'function prices(uint256) view returns (uint256)', 'function reserved(bytes32) view returns (bool)', 'function minted() view returns (uint256)', 'function setPrices(uint256[9] p)', 'function setPayee(address p)', 'function setOpen(bool o)']);
-const TIERS = ['1 to 3', '4', '5', '6', '7', '8', '9', '10', '11 or more'];
-// the names pages' own ledger, in this browser: same site, same list as both minters
-const LEDGER = await import('https://agenticplace.pythai.net/marketspace/names-ledger.js?v=a52cbb7aae').catch(() => null);
+const TIERS = ['1 to 3', '4', '5', '6', '7', '8', '9', '10', '11 or 12'];   // the contract's last slot is 11 or more; it frees 13 or more itself (freeFrom)
+// mindX's own ledger, in this browser: the same list as the mindX names page, apart from every other page's
+const LEDGER = await import('https://agenticplace.pythai.net/marketspace/mindx-ledger.js?v=1b5e9ff5c7').catch(() => null);
 const PAI = await import('https://agenticplace.pythai.net/marketspace/pai-oracle.js?v=e91bbdf0d0').catch(() => null);
 if (LEDGER) { if (PAI) LEDGER.use(PAI); LEDGER.KINDS.setup = 'mindx.eth setup'; }
 const $ = (id) => document.getElementById(id), same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase(), short = (a) => a.slice(0, 6) + '…' + a.slice(-4);

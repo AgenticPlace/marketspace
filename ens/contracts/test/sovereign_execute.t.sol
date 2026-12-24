@@ -180,6 +180,7 @@ contract SovereignExecuteTest {
     uint256 floor;
     uint256 tokenA;
     uint256 tokenB;
+    address payee0;
 
     function setUp() public {
         vm.createSelectFork(vm.envOr("MAINNET_RPC", "https://ethereum-rpc.publicnode.com"));
@@ -187,6 +188,17 @@ contract SovereignExecuteTest {
         M = SovereignNames(payable(vm.parseJsonAddress(plan, ".registrar")));
         holder = vm.parseJsonAddress(plan, ".holder");
         vm.deal(holder, 100 ether);
+        {
+            // until mindx.eth is moved to the plan's holder on Ethereum the fork moves it the same way
+            IRegistry eth = IRegistry(vm.parseJsonAddress(plan, ".ethRegistry"));
+            address was = eth.findOwner("mindx");
+            if (was != holder) {
+                uint256 parentId = eth.getTokenId(uint256(keccak256("mindx")));
+                vm.prank(was);
+                (bool moved,) = address(eth).call(abi.encodeWithSignature("safeTransferFrom(address,address,uint256,uint256,bytes)", was, holder, parentId, uint256(1), ""));
+                require(moved && eth.findOwner("mindx") == holder, "mindx.eth did not move");
+            }
+        }
         for (uint256 i; i < 9; ++i) {
             string memory at = string.concat(".steps[", vm.toString(i), "]");
             address to = vm.parseJsonAddress(plan, string.concat(at, ".to"));
@@ -197,6 +209,8 @@ contract SovereignExecuteTest {
         }
         R = M.REGISTRY();
         require(M.locked() && M.open() && M.controller() == holder, "launched");
+        payee0 = vm.parseJsonAddress(plan, ".payee");
+        require(M.payee() == payee0, "the payee of the plan");
         vm.deal(address(this), 10 ether);
         (tokenA,) = M.mint{value: M.priceOf("alice77")}("alice77", ALICE);
         (tokenB,) = M.mintSovereign{value: M.priceOf("bobby77") + M.sovereignFee()}("bobby77", BOB);
@@ -244,7 +258,7 @@ contract SovereignExecuteTest {
         require(R.findOwner("bobby77") == BOB && R.getTokenId(uint256(keccak256("bobby77"))) == tokenB, "bobby77 moved");
         require(M.isSovereign("bobby77") && !M.isSovereign("alice77") && M.removable("alice77"), "standing changed");
         require(R.findOwner("free777") == address(0) && R.findOwner("thief01") == address(0), "a name was taken without paying");
-        require(M.locked() && M.controller() == holder && M.payee() == holder && M.open(), "a setting changed");
+        require(M.locked() && M.controller() == holder && M.payee() == payee0 && M.open(), "a setting changed");
         require(R.roles(0, address(M)) == 1 && R.roles(0, STRANGER) == 0, "a right over the registry changed");
         require(!IReg1155(address(R)).isApprovedForAll(address(M), STRANGER), "an approval on the registry");
     }

@@ -6,6 +6,7 @@ import {SovereignNames, IRegistry} from "../src/sovereign_names.sol";
 /// @notice SovereignNames as a whole against the real ENS contracts after the exact launch transactions
 /// @dev    MAINNET_RPC=<rpc> forge test --match-path test/sovereign_names.t.sol    nothing is sent to a real network
 interface Vm {
+    function fee(uint256 baseFee) external;
     function createSelectFork(string calldata rpc) external returns (uint256);
     function envOr(string calldata name, string calldata fallback_) external returns (string memory);
     function readFile(string calldata path) external returns (string memory);
@@ -87,6 +88,7 @@ abstract contract Launched {
         M = SovereignNames(payable(vm.parseJsonAddress(plan, ".registrar")));
         holder = vm.parseJsonAddress(plan, ".holder");
         vm.deal(holder, 100 ether);
+        _moveParent(plan);
         for (uint256 i; i < 9; ++i) {
             string memory at = string.concat(".steps[", vm.toString(i), "]");
             address to = vm.parseJsonAddress(plan, string.concat(at, ".to"));
@@ -101,6 +103,17 @@ abstract contract Launched {
 
     function _id(string memory label) internal pure returns (uint256) {
         return uint256(keccak256(bytes(label)));
+    }
+
+    /// @dev Until mindx.eth is moved to the plan's holder on Ethereum the fork moves it the same way
+    function _moveParent(string memory plan) internal {
+        IRegistry eth = IRegistry(vm.parseJsonAddress(plan, ".ethRegistry"));
+        address now_ = eth.findOwner("mindx");
+        if (now_ == holder) return;
+        uint256 id = eth.getTokenId(_id("mindx"));
+        vm.prank(now_);
+        (bool ok,) = address(eth).call(abi.encodeWithSignature("safeTransferFrom(address,address,uint256,uint256,bytes)", now_, holder, id, uint256(1), ""));
+        require(ok && eth.findOwner("mindx") == holder, "mindx.eth did not move");
     }
 }
 
@@ -207,11 +220,12 @@ contract Market is Launched {
 
     function redeem(uint256 p) external {
         address who = p % 4 == 3 ? holder : people[p % 4];
-        uint256 before = holder.balance;
+        address to = M.payee();
+        uint256 before = to.balance;
         bool ok = _call(who, address(M), 0, abi.encodeCall(M.redeem, ()));
         require(ok == (who == holder), "redeemed wrongly");
         if (ok) {
-            require(holder.balance - before == earned, "redeemed another amount than was earned");
+            require(to.balance - before == earned, "redeemed another amount than was earned");
             earned = 0;
             ++done[7];
         }
@@ -315,12 +329,15 @@ contract SovereignNamesTest is Launched {
         string memory label = _label(seed, 1 + n % 63);
         (bool can, uint256 price,,,,) = M.quote(label);
         uint256 tier = bytes(label).length <= 3 ? 0 : bytes(label).length >= 11 ? 8 : bytes(label).length - 3;
-        if (M.valid(label)) require(price == M.prices(tier));
-        uint256 value = exact ? price : uint256(pay) % 1 ether;
+        bool gratis = bytes(label).length >= M.freeFrom();
+        if (M.valid(label)) require(price == (gratis ? 0 : M.prices(tier)) && M.isGratis(label) == gratis);
+        uint256 due = price + (gratis ? M.serviceFee() : 0);
+        uint256 value = exact ? due : uint256(pay) % 1 ether;
         uint256 had = address(M).balance;
         (bool ok,) = _as(ALICE, address(M), value, abi.encodeCall(M.mint, (label, BOB)));
-        require(ok == (can && value == price), "quote and mint disagree");
-        require(address(M).balance == had + (ok ? value : 0));
+        // a free name is minted for exactly its service fee and the minter keeps none of it
+        require(ok == (can && value == due), "quote and mint disagree");
+        require(address(M).balance == had + (ok ? price : 0));
         if (ok) require(R.findOwner(label) == BOB && !M.isSovereign(label) && M.removable(label));
     }
 
@@ -334,9 +351,94 @@ contract SovereignNamesTest is Launched {
         string memory label = _label(7, 1 + n % 63);
         uint256 price = M.priceOf(label);
         vm.deal(ALICE, 50 ether);
-        (bool ok,) = _as(ALICE, address(M), price + M.sovereignFee(), abi.encodeCall(M.mintSovereign, (label, ALICE)));
-        require(ok == (M.valid(label) && !M.reserved(keccak256(bytes(label))) && price != 0 && M.sovereignFee() != 0));
+        (bool ok,) = _as(ALICE, address(M), price + M.sovereignFee() + (M.isGratis(label) ? M.serviceFee() : 0), abi.encodeCall(M.mintSovereign, (label, ALICE)));
+        require(ok == (M.valid(label) && !M.reserved(keccak256(bytes(label))) && (price != 0 || M.isGratis(label)) && M.sovereignFee() != 0));
         if (ok) require(M.isSovereign(label) && address(M).balance == price + M.sovereignFee());
+    }
+
+    // free names and the golden ratio fee
+
+    function test_thePhiFeeIsDigitsNotAShare() public {
+        require(M.phiFee(0) == 0 && M.phiFee(1) == 0);
+        require(M.phiFee(0.002 ether) == 161803398874989 && M.phiFee(0.0013 ether) == 161803398874989, "0.002 and 0.0013 pay 0.0001618...");
+        require(M.phiFee(0.01 ether) == 1618033988749894 && M.phiFee(0.0099 ether) == 161803398874989, "0.01 pays 0.001618...");
+        require(M.phiFee(10 ether) == 1618033988749894848 && M.phiFee(1000 ether) == 161803398874989484800);
+        vm.fee(1 gwei);
+        require(M.SERVICE_GAS() == 600_000 && M.serviceFee() == M.phiFee(0.0006 ether) && M.serviceFee() == 16180339887498, "600,000 gas at 1 gwei");
+        vm.fee(2 gwei);
+        require(M.serviceFee() == 161803398874989, "0.0012 ETH of gas pays 0.0001618...");
+    }
+
+    function test_thirteenOrMoreIsFreeAndPaysBankonExactlyThePhiFee() public {
+        address bankon = M.servicePayee();
+        require(M.freeFrom() == 13 && bankon == 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169, "the defaults");
+        vm.fee(1 gwei);
+        uint256 fee = M.serviceFee();
+        (bool can, uint256 price,,,,) = M.quote("abcdefghijklm");
+        require(can && price == 0 && fee != 0 && M.isGratis("abcdefghijklm") && !M.isGratis("abcdefghijkl"), "13 is free and 12 is not");
+        _exactlyTheFee(fee);
+        uint256 heldM = address(M).balance;
+        uint256 heldA = ALICE.balance;
+        uint256 heldB = bankon.balance;
+        (bool ok,) = _as(ALICE, address(M), fee, abi.encodeCall(M.mint, ("abcdefghijklm", BOB)));
+        require(ok && R.findOwner("abcdefghijklm") == BOB && M.removable("abcdefghijklm"), "minted");
+        require(bankon.balance - heldB == fee && heldA - ALICE.balance == fee && address(M).balance == heldM, "bankon.eth has the fee, nothing came back, the minter kept nothing");
+    }
+
+    function _exactlyTheFee(uint256 fee) private {
+        (bool none, bytes4 why) = _as(ALICE, address(M), 0, abi.encodeCall(M.mint, ("abcdefghijklm", BOB)));
+        (bool less,) = _as(ALICE, address(M), fee - 1, abi.encodeCall(M.mint, ("abcdefghijklm", BOB)));
+        (bool more,) = _as(ALICE, address(M), fee + 1, abi.encodeCall(M.mint, ("abcdefghijklm", BOB)));
+        require(!none && why == SovereignNames.WrongPayment.selector && !less && !more, "exactly the fee, or it does not go through");
+    }
+
+    function test_aFreeNameMadeSovereignKeepsOnlyTheSovereignFee() public {
+        address bankon = M.servicePayee();
+        vm.fee(3 gwei);
+        (uint256 heldM, uint256 heldB, uint256 sov, uint256 fee) = (address(M).balance, bankon.balance, M.sovereignFee(), M.serviceFee());
+        (bool low,) = _as(ALICE, address(M), sov, abi.encodeCall(M.mintSovereign, ("sovereign-and-free", ALICE)));
+        (bool ok,) = _as(ALICE, address(M), sov + fee, abi.encodeCall(M.mintSovereign, ("sovereign-and-free", ALICE)));
+        require(!low && ok && fee != 0 && M.isSovereign("sovereign-and-free"), "sovereign for the fee and the service fee");
+        require(address(M).balance == heldM + sov && bankon.balance == heldB + fee, "the minter keeps the sovereign fee and bankon.eth the service fee");
+    }
+
+    function test_twelveStillCostsItsPrice() public {
+        vm.fee(1 gwei);
+        uint256 price = M.priceOf("abcdefghijkl");
+        require(price == M.prices(8) && price != 0);
+        (bool over,) = _as(ALICE, address(M), price + M.serviceFee(), abi.encodeCall(M.mint, ("abcdefghijkl", BOB)));
+        uint256 held = M.servicePayee().balance;
+        (bool ok,) = _as(ALICE, address(M), price, abi.encodeCall(M.mint, ("abcdefghijkl", BOB)));
+        require(!over && ok && M.servicePayee().balance == held, "the exact price and no service fee");
+    }
+
+    function test_mindxSetsWhatIsFreeAndWhoIsPaid() public {
+        (bool a,) = _as(ALICE, address(M), 0, abi.encodeCall(M.setFreeFrom, (1)));
+        (bool b,) = _as(ALICE, address(M), 0, abi.encodeCall(M.setServicePayee, (ALICE)));
+        require(!a && !b, "only mindx.eth");
+        vm.fee(1 gwei);
+        vm.prank(holder);
+        M.setServicePayee(address(0));
+        (bool free,) = _as(ALICE, address(M), 0, abi.encodeCall(M.mint, ("no-fee-at-all-1", BOB)));
+        require(M.serviceFee() == 0 && free && R.findOwner("no-fee-at-all-1") == BOB, "no payee, no fee");
+        vm.prank(holder);
+        M.setFreeFrom(0);
+        uint256 price = M.prices(8);
+        (bool unpaid,) = _as(ALICE, address(M), 0, abi.encodeCall(M.mint, ("priced-again-13", BOB)));
+        (bool paid,) = _as(ALICE, address(M), price, abi.encodeCall(M.mint, ("priced-again-13", BOB)));
+        require(!unpaid && paid && !M.isGratis("priced-again-13"), "with no free length 13 costs the last price");
+    }
+
+    function test_aPayeeThatRefusesStopsFreeNamesOnly() public {
+        vm.fee(1 gwei);
+        address no = address(new FalseToken());
+        vm.prank(holder);
+        M.setServicePayee(no);
+        uint256 fee = M.serviceFee();
+        (bool free, bytes4 why) = _as(ALICE, address(M), fee, abi.encodeCall(M.mint, ("refused-thirteen", BOB)));
+        uint256 price = M.priceOf("paid777");
+        (bool paid,) = _as(ALICE, address(M), price, abi.encodeCall(M.mint, ("paid777", BOB)));
+        require(!free && why == SovereignNames.TransferFailed.selector && R.findOwner("refused-thirteen") == address(0) && paid, "the fee is paid or the name is not minted");
     }
 
     function test_noOverflowedBargain() public {
@@ -502,10 +604,11 @@ contract SovereignNamesTest is Launched {
     function test_rescueOddTokens() public {
         vm.prank(0xF977814e90dA44bFA03b6295A0616a897441aceC);
         IToken(USDT).transfer(address(M), 1e6);
-        uint256 had = IToken(USDT).balanceOf(holder);
+        address to = M.payee();
+        uint256 had = IToken(USDT).balanceOf(to);
         vm.prank(holder);
         M.rescue(USDT, 1e6);
-        require(IToken(USDT).balanceOf(holder) == had + 1e6, "a token that returns nothing");
+        require(IToken(USDT).balanceOf(to) == had + 1e6, "a token that returns nothing");
         address no = address(new FalseToken());
         (bool ok, bytes4 why) = _as(holder, address(M), 0, abi.encodeCall(M.rescue, (no, 1)));
         require(!ok && why == SovereignNames.TransferFailed.selector, "a token that answers false");

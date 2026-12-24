@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mindX names: yourname.mindx.eth for your agent</title>
+<link rel="stylesheet" href="ap.css?v=d0396f73da">
+<link rel="stylesheet" href="ap-tool.css?v=983e556d00">
+<style>
+.mx-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem}
+.mx-id{display:grid;gap:.2rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:var(--r-m);background:var(--panel);min-width:0}
+.mx-chain{font:inherit;font-size:.82rem;cursor:pointer}.mx-chain[aria-pressed=true]{cursor:default}
+.mx-id[aria-current]{border-color:var(--acc)}.mx-id b{font-size:1.05rem}.mx-id span{color:var(--mute);font-size:.88rem;overflow-wrap:anywhere}
+.mx-steps{list-style:none;margin:0;padding:0;display:grid;gap:.7rem;counter-reset:mx}
+.mx-steps>li{counter-increment:mx;display:grid;gap:.45rem;padding:.8rem 0 0 2.4rem;border-top:1px solid var(--line);position:relative;min-width:0}
+.mx-steps>li::before{content:counter(mx);position:absolute;left:0;top:.75rem;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;font:700 .85rem/1 var(--sans);border:1px solid var(--line);color:var(--mute)}
+.mx-steps>li.done::before{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.mx-steps h3{margin:0;font-size:1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.mx-steps p{margin:0}
+.mx-scroll{overflow-x:auto}.mx-log h3,#mx-log h3{margin:.6rem 0 .2rem;font-size:.95rem}#mx-log table{width:100%;font-size:.86rem;border-collapse:collapse}#mx-log th,#mx-log td{text-align:left;padding:.3rem .6rem .3rem 0;white-space:nowrap;border-bottom:1px solid var(--line)}
+.mx-trace{list-style:none;margin:0;padding:0;max-height:16rem;overflow:auto;font:.82rem/1.5 var(--mono,monospace)}.mx-trace li{overflow-wrap:anywhere}.mx-trace .bad{color:var(--bad,#c33)}.mx-trace time{color:var(--mute);margin-right:.6rem}
+.mx-copy{display:flex;gap:.5rem;align-items:start;min-width:0}.mx-copy code{flex:1 1 0;min-width:0;overflow-wrap:anywhere;font-size:.84rem}
+</style>
+<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
+<meta name="description" content="Mint yourname.mindx.eth on Ethereum for your agent, then hang its iNFT, its THOT memories and its dNFT from that one name. Every step is read live from the…">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/mindx.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="gfx/fav/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="gfx/fav/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="mindX names: yourname.mindx.eth for your agent">
+<meta property="og:description" content="Mint yourname.mindx.eth on Ethereum for your agent, then hang its iNFT, its THOT memories and its dNFT from that one name. Every step is read live from the…">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/mindx.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="mindX names: yourname.mindx.eth for your agent">
+<meta name="twitter:description" content="Mint yourname.mindx.eth on Ethereum for your agent, then hang its iNFT, its THOT memories and its dNFT from that one name. Every step is read live from the…">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names: yourname.mindx.eth for your agent","item":"https://agenticplace.pythai.net/marketspace/mindx.html"}]}</script>
+<!-- /seo -->
+</head>
+<body>
+<script src="ap-shell.js?v=ab7dc5ffae" data-root="" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool">
+  <header class="tool-head"><h1>Mint a mindX name <button type="button" class="q" popovertarget="m-what" aria-label="About mindX names">?</button></h1></header>
+  <p class="tool-links"><span>ENS, on Ethereum mainnet</span> <span id="mx-state" class="tag">reading…</span></p>
+  <div class="mx-who" aria-label="mindX">
+    <div class="mx-id" id="mx-id-mindx" aria-current="true"><b>mindX</b><span>mindx.eth. Names for agents: <span class="mono">yourname.mindx.eth</span></span><span id="mx-mindx-line">reading…</span></div>
+  </div>
+  <form class="tool-card" id="mx-form" onsubmit="return false" novalidate>
+    <div class="tool-wallet">
+      <button id="mx-connect" type="button" class="primary">Connect wallet</button>
+      <span id="mx-wallet" class="tag">not connected</span> <button id="mx-chain" type="button" class="tag mx-chain" aria-pressed="false" hidden></button> <span id="mx-you" class="tag ok" hidden></span>
+    </div>
+    <div class="tool-f">
+      <label for="mx-label">Name <button type="button" class="q" popovertarget="m-name" aria-label="About the name">?</button></label>
+      <div class="tool-pair"><input id="mx-label" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="73" placeholder="yourname"><span class="suffix">.mindx.eth</span></div>
+      <span class="tool-msg" id="mx-line" role="status" aria-live="polite"></span>
+    </div>
+    <dl class="tool-cost" id="mx-cost" hidden><div><dt>Price</dt><dd id="mx-price">…</dd></div><div><dt>Gas, estimated</dt><dd id="mx-gas">…</dd></div></dl>
+    <p id="mx-sov-box" hidden><label><input type="checkbox" id="mx-sov"> Sovereign, <span id="mx-sov-fee"></span></label> <button type="button" class="q" popovertarget="m-sov" aria-label="About sovereign names">?</button></p>
+    <button id="mx-sov-go" type="button" class="tool-go push" hidden>Make it sovereign</button>
+    <button id="mx-go" type="button" class="tool-go push" disabled hidden>Mint</button>
+    <button id="mx-ask" type="button" class="tool-go push" disabled>Ask mindX for it</button> <button type="button" class="q" popovertarget="m-req" aria-label="About asking mindX">?</button>
+    <div id="mx-signin"></div>
+    <p class="tool-msg" id="mx-msg" role="status" aria-live="polite"></p>
+  </form>
+  <section class="tool-card" id="mx-issue" aria-labelledby="mx-issue-h" hidden>
+    <h2 id="mx-issue-h">Mint a name as mindX <button type="button" class="q" popovertarget="m-issue" aria-label="About issuing a name">?</button></h2>
+    <p class="tool-msg" id="mx-i-who"></p>
+    <div class="tool-f"><label for="mx-i-label">Name</label>
+      <div class="tool-pair"><input id="mx-i-label" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="73" placeholder="theirname"><span class="suffix">.mindx.eth</span></div></div>
+    <div class="tool-f"><label for="mx-i-owner">For</label><input id="mx-i-owner" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Empty for yourself, a 0x address, or an ENS name">
+      <span class="tool-msg" id="mx-i-line" role="status" aria-live="polite"></span></div>
+    <button id="mx-i-go" type="button" class="tool-go push" disabled>Mint</button>
+    <button id="mx-i-rm" type="button" class="tool-go push" hidden>Remove</button>
+    <p class="tool-msg" id="mx-i-msg" role="status" aria-live="polite"></p>
+  </section>
+  <section class="tool-card" id="mx-req" aria-labelledby="mx-req-h">
+    <h2 id="mx-req-h">Waiting for mindX <button type="button" class="q" popovertarget="m-req" aria-label="About the requests">?</button></h2>
+    <p class="tool-msg" id="mx-req-who"></p>
+    <div class="mx-scroll"><table class="nd" aria-label="Names asked of mindX, and where each stands"><thead><tr><th>Asked</th><th>Name</th><th>For</th><th>Where it stands</th><th></th></tr></thead><tbody id="mx-req-rows"></tbody></table></div>
+    <p class="tool-msg" id="mx-req-msg" role="status" aria-live="polite">reading…</p>
+  </section>
+  <section class="tool-card" id="mx-log" aria-labelledby="mx-log-h">
+    <h2 id="mx-log-h">What is happening <button type="button" class="q" popovertarget="m-log" aria-label="About this record">?</button></h2>
+    <h3>Names on the chain</h3>
+    <div class="mx-scroll"><table class="nd" aria-label="Names minted under mindx.eth, read from Ethereum"><thead><tr><th>When</th><th>Name</th><th>How</th><th>For</th><th>Transaction</th></tr></thead><tbody id="mx-feed"></tbody></table></div>
+    <p class="tool-msg" id="mx-feed-msg" role="status" aria-live="polite">reading…</p>
+    <h3>This visit, step by step</h3>
+    <ol class="mx-trace" id="mx-trace" aria-live="polite"><li class="tool-msg">Nothing yet. Every step you take here is timed and listed, the refused ones too.</li></ol>
+    <h3>Your transactions</h3>
+    <div class="mx-scroll"><table class="nd" aria-label="Transactions sent from this page, kept in this browser"><thead><tr><th>When</th><th>What</th><th>Name</th><th>Transaction</th><th>Spent</th><th>In PAI</th></tr></thead><tbody id="nl-rows"></tbody></table></div>
+    <p class="tool-msg" id="nl-total"></p>
+    <p><button type="button" class="on-act" id="nl-csv">Export CSV</button> <button type="button" class="on-act" id="nl-json">Export JSON</button></p>
+  </section>
+  <section class="tool-card" id="mx-flow" aria-labelledby="mx-flow-h">
+    <h2 id="mx-flow-h">From the name to the agent <button type="button" class="q" popovertarget="m-flow" aria-label="About the four steps">?</button></h2>
+    <div class="tool-f"><label for="mx-name">Your name</label>
+      <div class="tool-pair"><input id="mx-name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="73" placeholder="yourname"><span class="suffix">.mindx.eth</span></div>
+      <span class="tool-msg" id="mx-name-line" role="status" aria-live="polite">Type a name to see its agent.</span></div>
+    <ol class="mx-steps">
+      <li id="mx-s1"><h3>iNFT, the identity <span class="tag" id="mx-t1">not yet</span></h3>
+        <p class="tool-msg">One token is the agent. Mint it, then put its number here.</p>
+        <div class="tool-with"><input id="mx-inft" inputmode="numeric" autocomplete="off" placeholder="iNFT token id" aria-label="iNFT token id"><a class="cta" id="mx-a1" href="mint.html">Mint an iNFT</a></div><span class="tool-msg" id="mx-m1"></span></li>
+      <li id="mx-s2"><h3>THOT, its first memory <span class="tag" id="mx-t2">not yet</span></h3>
+        <p class="tool-msg">This line, hashed on chain, is where the agent's memory begins.</p>
+        <div class="mx-copy"><code id="mx-text1"></code><button type="button" class="copy" id="mx-copy1">Copy</button></div>
+        <div class="tool-with"><input id="mx-thot1" autocomplete="off" placeholder="First THOT token id" aria-label="First THOT token id"><a class="cta" id="mx-a2" href="thot.html">Mint a THOT</a></div><span class="tool-msg" id="mx-m2"></span></li>
+      <li id="mx-s3"><h3>dNFT, its state now <span class="tag" id="mx-t3">not yet</span></h3>
+        <p class="tool-msg">Held by the iNFT's own account, under the same number. It follows each version the agent records.</p>
+        <p><a class="cta" id="mx-a3" href="dnft.html">Open the dNFT page</a></p><span class="tool-msg" id="mx-m3"></span></li>
+      <li id="mx-s4"><h3>THOT, the memory of that state <span class="tag" id="mx-t4">not yet</span></h3>
+        <p class="tool-msg">The second THOT names the first as its parent, so the memory is a chain. Put this in “Parent root”:</p>
+        <div class="mx-copy"><code id="mx-parent">the first THOT's root appears here</code><button type="button" class="copy" id="mx-copy2">Copy</button></div>
+        <div class="tool-with"><input id="mx-thot2" autocomplete="off" placeholder="Latest THOT token id" aria-label="Latest THOT token id"><a class="cta" id="mx-a4" href="thot.html">Mint a THOT</a></div><span class="tool-msg" id="mx-m4"></span></li>
+    </ol>
+    <button id="mx-save" type="button" class="tool-go second" disabled>Save to the name</button>
+    <p class="tool-msg" id="mx-save-msg" role="status" aria-live="polite"></p>
+  </section>
+  <section class="tool-card" id="mx-century" aria-labelledby="mx-century-h">
+    <h2 id="mx-century-h">The 100 year plan <button type="button" class="q" popovertarget="m-century" aria-label="About the 100 year plan">?</button></h2>
+    <p>Your name is yours for 100 years. It works while mindx.eth is registered, which is paid until <b id="mx-until2">14 December 2032</b>, read from Ethereum.</p>
+    <ul>
+      <li>68.3% of all revenue goes to extending mindx.eth until every name is covered for its 100 years.</li>
+      <li>Whatever sales are, mindx.eth is renewed by 6 years every 5th year: 20 renewals, from 2031 to 2126.</li>
+      <li>Anyone can extend mindx.eth, including you, by paying ENS. Your name's own 100 years can be extended only by mindx.eth.</li>
+      <li>The list of names is to be stored on Arweave each year, so the record outlives our servers.</li>
+    </ul>
+    <p class="tool-links"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/project/100yearplan.md">The plan</a> <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/project/100yearplan/README.md">The agenda, quarter by quarter</a></p>
+  </section>
+  <p class="tool-links"><a href="mint.html">iNFT</a> <a href="thot.html">THOT</a> <a href="dnft.html">dNFT</a> <a href="names-faq.html">Names FAQ</a></p>
+</div>
+<div id="m-what" class="note" popover><h2>mindX names</h2><p><span class="mono">yourname.mindx.eth</span> is an ENS name on Ethereum: a token in your wallet, with its own resolver that only you can edit. It is minted in one transaction when public minting is open. Until then mindX mints the names: ask for yours, and once the holder of mindx.eth confirms it, it is minted to your wallet.</p><p>It lives while mindx.eth is registered, today until <span id="mx-until">14 December 2032</span>, and is renewed with it. The contract has been rehearsed on a copy of Ethereum, and is not audited.</p><p>The holder of mindx.eth can remove an ordinary name, without refund. A sovereign name, for one more fee, is free of that for good.</p><p>Holding one is what makes you VIP here. When the name moves to another wallet, so does that.</p></div>
+<div id="m-name" class="note" popover><h2>The name</h2><p>1 to 63 characters: a to z, 0 to 9 and hyphens, with no hyphen first or last. Some labels, such as the names of mindX's own agents, are reserved.</p></div>
+<div id="m-sov" class="note" popover><h2>Ordinary or sovereign</h2><p>The holder of mindx.eth can remove an <b>ordinary</b> name. It cannot change it, or write its records.</p><p>A <b>sovereign</b> name is free of that. Its owner pays the fee once, at the mint or any time later, and the right to remove it is destroyed. After that nobody but its owner can remove, change or move it, and ENS's own registry enforces it. The records, resolver and expiry stay; the token gets a new number, and rights you gave others on the token end.</p><p>It still lives under mindx.eth, which must stay registered. Anyone may pay ENS to renew mindx.eth.</p></div>
+<div id="m-issue" class="note" popover><h2>Mint a name as mindX</h2><p>For the wallet that holds mindx.eth, signed in here and recognised by the server. The registry itself refuses everyone else. The name costs nothing but gas, works while public minting is closed, and may be one of the reserved labels.</p><p>It takes one transaction. The name is an ordinary one: you can remove it until its owner pays to make it sovereign.</p><p>To take an ordinary name back from a bad actor, type it here and press Remove. The owner loses it without refund, and its label is reserved so that it cannot be bought again. The registry refuses this for a sovereign name.</p></div>
+<div id="m-req" class="note" popover><h2>Ask mindX for a name</h2><p>Sign in with your wallet and ask for <span class="mono">yourname.mindx.eth</span>. Nothing is paid and nothing is sent to the chain yet: the request waits.</p><p>Only the holder of mindx.eth, signed in and recognised from the chain at that moment, can confirm or decline it. A confirmed name is then issued to your wallet on Ethereum, by mindX, in one transaction that mindX pays the gas for. It is marked issued only when the registry shows your wallet as the owner.</p><p>The list is public: the name, the wallet that asked, and where it stands. A wallet can have three requests waiting at once, and can withdraw one until mindX confirms it. Labels reserved for mindX's own agents cannot be asked for.</p></div>
+<div id="m-log" class="note" popover><h2>Three records</h2><p><b>Names on the chain</b> is read from the registry's own events, for everybody. “Minted” was paid for by the buyer, “Issued” was given by mindX. It is read again every 20 seconds.</p><p><b>This visit</b> times each step: the check, the dry run, your wallet's answer, the block, the gas, and what the registry and ENS say afterwards.</p><p><b>Your transactions</b> lists what this page sent: the mindX record, kept apart from every other page. A failed transaction is listed too, because its gas was paid. It stays in this browser and is never sent anywhere. The JSON export also holds the steps.</p></div>
+<div id="m-flow" class="note" popover><h2>Four steps, one root</h2><p>Name → iNFT → THOT → dNFT → THOT. Each step has its own page and its own transaction, from your wallet. This page reads each contract and marks a step done only when the chain shows it.</p><p>“Save to the name” writes the token numbers into your name's own records, in one transaction on Ethereum, so anyone who has the name can find the agent.</p><p>The iNFT, THOT and dNFT contracts are on Hedera testnet today. The THOT contract mints only for wallets that hold its pillar role; its page tells you whether yours does.</p></div>
+</main>
+<div id="m-century" class="note" popover><h2>The 100 year plan</h2><p>A name is sold for 100 years, but it works only while mindx.eth is paid for. The plan is how mindx.eth is kept paid at least as long as the newest name: 68.3% of revenue until that date is met, and 6 more years every 5th year whatever happens.</p><p>The 68.3% rule is the operator's word, not code: the minter pays everything to its payee. What anyone can check is the result. Every sale, payout and renewal is on Ethereum, and each renewal is listed in the plan. Years already paid to ENS cannot be taken back, by anyone.</p><p>It is a roadmap. The renewals are done by hand for now, and the Arweave record is not built yet. "Paid for 100 years, and checkable" is the claim once the date is met; until then, the date above is what is paid.</p></div>
+<script src="ap-login.js?v=bc58fa7693"></script>
+<script type="module" src="mindx-names.js?v=2c2e2ee377"></script>
+</body>
+</html>

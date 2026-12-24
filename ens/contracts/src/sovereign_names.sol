@@ -73,6 +73,14 @@ contract SovereignNames {
     address public controller;
     /// @dev Wei by label length where index 0 is 1 to 3 and index 8 is 11 or more
     uint256[9] public prices;
+    /// @dev Label length from which a name is free where 0 means no length is free
+    uint8 public freeFrom = 13;
+    /// @dev Receives the golden ratio fee of each free name and starts as the address of bankon.eth where 0 means no fee
+    address public servicePayee = 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169;
+    /// @dev Golden ratio to 18 decimals
+    uint256 public constant PHI_WAD = 1_618033988749894848;
+    /// @dev Gas a mint is taken to use when the service fee of a free name is worked out
+    uint256 public constant SERVICE_GAS = 600_000;
     /// @dev Flat wei on top of the price where 0 stops the sale
     uint256 public sovereignFee;
     address public payee;
@@ -83,6 +91,9 @@ contract SovereignNames {
 
     event ControllerSet(address indexed controller);
     event PricesSet(uint256[9] prices);
+    event FreeFromSet(uint8 length);
+    event ServicePayeeSet(address indexed payee);
+    event ServiceFee(address indexed payee, address indexed payer, uint256 fee);
     event SovereignFeeSet(uint256 fee);
     event PayeeSet(address indexed payee);
     event OpenSet(bool open);
@@ -148,6 +159,16 @@ contract SovereignNames {
         emit PricesSet(p);
     }
 
+    function setFreeFrom(uint8 length) external onlyController {
+        freeFrom = length;
+        emit FreeFromSet(length);
+    }
+
+    function setServicePayee(address p) external onlyController {
+        servicePayee = p;
+        emit ServicePayeeSet(p);
+    }
+
     function setSovereignFee(uint256 fee) external onlyController {
         sovereignFee = fee;
         emit SovereignFeeSet(fee);
@@ -187,9 +208,16 @@ contract SovereignNames {
         return true;
     }
 
+    /// @dev A free length returns 0 like a length with no price so ask isGratis to tell them apart
     function priceOf(string calldata label) public view returns (uint256) {
         uint256 n = bytes(label).length;
+        if (_gratis(n)) return 0;
         return prices[n <= 3 ? 0 : n >= 11 ? 8 : n - 3];
+    }
+
+    /// @notice True when a label of this length is minted for no price
+    function isGratis(string calldata label) public view returns (bool) {
+        return _gratis(bytes(label).length);
     }
 
     /// @notice Mint state of one label in one call
@@ -199,7 +227,7 @@ contract SovereignNames {
         isReserved = reserved[keccak256(bytes(label))];
         isOpen = _selling();
         price = isValid ? priceOf(label) : 0;
-        canMint = isValid && isFree && !isReserved && isOpen && price != 0;
+        canMint = isValid && isFree && !isReserved && isOpen && (price != 0 || isGratis(label));
     }
 
     /// @notice Full name in DNS wire form
@@ -232,19 +260,25 @@ contract SovereignNames {
     }
 
     /// @notice Mint an ordinary name with its own resolver for the exact price
+    /// @dev A free name is minted for exactly serviceFee instead and nothing is ever returned
     function mint(string calldata label, address owner) external payable once returns (uint256 tokenId, address resolver) {
         uint256 price = _sale(label);
-        if (msg.value != price) revert WrongPayment();
+        uint256 service = price == 0 ? serviceFee() : 0;
+        if (msg.value != price + service) revert WrongPayment();
         (tokenId, resolver) = _make(label, owner, price, false);
+        _service(service);
     }
 
     /// @notice Mint a sovereign name for the exact price plus fee
+    /// @dev A free name is minted sovereign for exactly the fee plus serviceFee
     function mintSovereign(string calldata label, address owner) external payable once returns (uint256 tokenId, address resolver) {
         uint256 price = _sale(label);
         uint256 fee = _fee();
-        if (msg.value != price + fee) revert WrongPayment();
+        uint256 service = price == 0 ? serviceFee() : 0;
+        if (msg.value != price + fee + service) revert WrongPayment();
         (tokenId, resolver) = _make(label, owner, price, true);
         emit Sovereign(label, owner, tokenId, fee);
+        _service(service);
     }
 
     /// @notice Owner pays the fee to make an ordinary name sovereign for good
@@ -374,7 +408,36 @@ contract SovereignNames {
         if (reserved[keccak256(bytes(label))]) revert IsReserved();
         if (!available(label)) revert Taken();
         price = priceOf(label);
-        if (price == 0) revert NoPrice();
+        if (price == 0 && !isGratis(label)) revert NoPrice();
+    }
+
+    /// @notice Golden ratio fee on a gas fee which is never a share of it
+    /// @dev The digits of the golden ratio one decimal place right of the first digit of the gas fee
+    function phiFee(uint256 gasFee) public pure returns (uint256) {
+        if (gasFee == 0) return 0;
+        uint256 place = 1;
+        while (gasFee / place >= 10) place *= 10;
+        return place >= 1e19 ? PHI_WAD * (place / 1e19) : PHI_WAD * place / 1e19;
+    }
+
+    /// @notice Service fee a free name is minted for in this block which is the golden ratio fee on its gas fee
+    /// @dev The gas fee is taken as SERVICE_GAS at the base fee of the block so the buyer can read the exact amount
+    function serviceFee() public view returns (uint256) {
+        return servicePayee == address(0) ? 0 : phiFee(SERVICE_GAS * block.basefee);
+    }
+
+    /// @dev Sends the service fee of a free mint to the service payee
+    function _service(uint256 fee) private {
+        if (fee == 0) return;
+        address to = servicePayee;
+        (bool paid,) = to.call{value: fee}("");
+        if (!paid) revert TransferFailed();
+        emit ServiceFee(to, msg.sender, fee);
+    }
+
+    function _gratis(uint256 n) private view returns (bool) {
+        uint256 from = freeFrom;
+        return from != 0 && n >= from;
     }
 
     function _fee() private view returns (uint256 fee) {

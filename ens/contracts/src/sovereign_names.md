@@ -20,6 +20,20 @@ this ([`UserRegistry.md`](../../vendor/registry/UserRegistry.md)).
 
 The fee is the φ fee, `0.001618033988749894` ETH: the golden ratio's digits from 0.001618, to 18 decimals. It is the same for every name.
 
+## Free names and the PHIfee
+
+A name of `freeFrom` characters or more (13) has no price. `priceOf` answers 0 for it, as it does for a length that is
+not for sale; `isGratis` tells the two apart, and `quote` says it can be minted. Its buyer pays the gas and a service fee:
+the PHIfee on the mint's gas fee, sent to `servicePayee` (bankon.eth) in the same transaction. The PHIfee is never a
+share. It is the golden ratio's digits, 1.618033988749894848, placed one decimal position to the right of the gas fee's
+first digit: a gas fee of 0.002 ETH or of 0.0013 ETH pays 0.0001618033988749 ETH, and one of 0.01 ETH pays
+0.0016180339887498. The gas fee is taken as `SERVICE_GAS`, 600,000, at the base fee of the block, so anyone can read
+the exact amount beforehand with `serviceFee`. A free mint is paid exactly that, as a priced mint is paid exactly its
+price: nothing is returned, and any other amount is refused with `WrongPayment`. The fee changes only when the base fee
+moves the gas fee across a power of ten; a mint sent just before such a move does not go through. A free name minted
+sovereign pays the sovereign fee, which stays in the contract, and the service fee. If the service payee refuses the
+payment, the name is not minted.
+
 ## Funds
 
 Prices and fees stay in the contract until they are redeemed. `redeem` sends all held ETH to `payee`, and nowhere else.
@@ -87,6 +101,9 @@ All but the last two can never change. `payee` starts empty and is set in transa
 | `quote` | anyone, free | can it be minted, its price, and why not |
 | `available`, `valid`, `priceOf`, `dnsName` | anyone, free | one answer each |
 | `setPrices` | controller | nine prices: 1 to 3 characters, 4, 5, 6, 7, 8, 9, 10, 11 or more. Zero means not for sale |
+| `setFreeFrom` | controller | the label length from which a name has no price. It starts at 13; 0 means no length is free |
+| `setServicePayee` | controller | who receives the service fee of a free name. It starts as the address of bankon.eth; the zero address means no fee |
+| `isGratis`, `phiFee`, `serviceFee` | anyone, free | is a label of this length free; the golden ratio fee on a gas fee; the service fee a free name is minted for in this block |
 | `setSovereignFee` | controller | the fee. Zero stops the sale; names already sovereign stay so |
 | `redeem` | controller or payee | sends all held ETH to the payee |
 | `rescue`, `rescueNFT` | controller or payee | sends held ERC-20 or ERC-721 tokens to the payee |
