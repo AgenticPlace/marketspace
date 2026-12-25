@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage your name: where it resolves, its profile and its permanent page</title>
+<link rel="stylesheet" href="../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="main.css">
+<meta name="description" content="Manage yourname.mindx.eth or any .eth name on Ethereum: the address it resolves to, its profile, the permanent page it points at, your wallet's display name, and transfer.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
+</head>
+<body>
+<script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool wide">
+  <header class="tool-head"><h1>Manage your name <span id="mg-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="g-what" aria-label="About managing a name">?</button></h1></header>
+  <p class="tool-links"><span>Chain: Ethereum</span> <span>Reading is free. A change costs gas only</span></p>
+  <form class="tool-card" id="mg-find" autocomplete="off">
+    <div class="tool-f">
+      <label for="mg-name">Name</label>
+      <div class="tool-with"><input id="mg-name" spellcheck="false" autocapitalize="off" placeholder="yourname.mindx.eth"><button type="submit">Open</button></div>
+    </div>
+    <p id="mg-msg" class="tool-msg" role="status" aria-live="polite"></p>
+  </form>
+  <div class="tool-card" id="mg-card" hidden>
+    <h2 id="mg-title"></h2>
+    <table><tbody id="mg-rows"></tbody></table>
+    <p id="mg-verdict" class="tool-msg" role="status" aria-live="polite"></p>
+    <p><span id="mg-wallet" class="tool-msg">Your wallet: not connected</span> <button type="button" id="mg-connect" class="cta alt">Connect wallet</button></p>
+
+    <h3>Where it resolves, and its profile <button type="button" class="q" popovertarget="g-records" aria-label="About the records">?</button></h3>
+    <div class="tool-f"><label for="mg-eth">Ethereum address</label>
+      <div class="tool-with"><input id="mg-eth" spellcheck="false" autocomplete="off" placeholder="0x…"><button type="button" id="mg-mine">Use my wallet</button></div></div>
+    <div class="tool-f"><label for="mg-hash">Permanent page <button type="button" class="q" popovertarget="g-page" aria-label="About the permanent page">?</button></label>
+      <input id="mg-hash" spellcheck="false" autocomplete="off" placeholder="ar://… or ipfs://…"></div>
+    <div id="mg-texts"></div>
+    <details><summary>Addresses on other chains</summary>
+      <div class="tool-f"><label for="mg-evm">Every EVM chain <span class="opt">the default</span></label><input id="mg-evm" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
+      <div class="tool-f"><label for="mg-base">Base <span class="opt">only if it differs</span></label><input id="mg-base" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
+    </details>
+    <button type="button" id="mg-save" class="tool-go push">Save changes</button>
+    <p id="mg-save-say" class="tool-msg" role="status" aria-live="polite"></p>
+
+    <h3>Show my wallet as this name <button type="button" class="q" popovertarget="g-primary" aria-label="About the display name">?</button></h3>
+    <p id="mg-primary-now" class="tool-msg"></p>
+    <button type="button" id="mg-primary" class="cta alt">Set as my display name</button>
+    <p id="mg-primary-say" class="tool-msg" role="status" aria-live="polite"></p>
+
+    <details><summary>A resolver of its own</summary>
+      <p class="tool-msg">For a name whose records this wallet cannot change, though it holds the name. Two transactions: a resolver held by this wallet, with the name already resolving to it, then the name is pointed at that resolver. Records in the old resolver do not come along: write them again above afterwards.</p>
+      <button type="button" id="mg-own" class="cta alt">Give it a resolver I hold</button>
+      <p id="mg-own-say" class="tool-msg" role="status" aria-live="polite"></p>
+    </details>
+    <details><summary>Transfer</summary>
+      <div class="tool-f"><label for="mg-to">The wallet that will hold it</label><input id="mg-to" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
+      <div class="tool-f"><label for="mg-confirm">Type the name to confirm</label><input id="mg-confirm" spellcheck="false" autocomplete="off"></div>
+      <button type="button" id="mg-move" class="cta alt">Transfer the name</button>
+      <p id="mg-move-say" class="tool-msg" role="status" aria-live="polite"></p>
+    </details>
+    <p id="mg-next"><a class="cta" href="mint.html">Mint its iNFT →</a> <a class="cta alt" href="thot.html">A THOT</a> <a class="cta alt" href="names.html">A permanent page</a></p>
+  </div>
+  <p class="tool-links"><a href="index.html">Name, iNFT, THOT, dNFT</a> <a href="names.html">Names</a></p>
+</div>
+</main>
+<div id="g-what" popover class="note"><h2>Managing a name</h2>
+<p>Open yourname.mindx.eth, or any .eth name on Ethereum. The page reads who holds it and what it says, for free.</p><p>The wallet that holds the name can change its records here. Each change is tried for free first, then your wallet sends one transaction. The page holds no key.</p>
+<p class="more"><button type="button" popovertarget="g-what" popovertargetaction="hide">Close</button></p></div>
+<div id="g-records" popover class="note"><h2>The records</h2>
+<p>The Ethereum address is where payments to the name arrive. The profile is what wallets and explorers show beside it. All changes are saved together in one transaction.</p>
+<p class="more"><button type="button" popovertarget="g-records" popovertargetaction="hide">Close</button></p></div>
+<div id="g-page" popover class="note"><h2>The permanent page</h2>
+<p>The page the name opens: an Arweave address (ar://…) stays readable for as long as Arweave does. Make one on the Names page, then paste its address here.</p>
+<p class="more"><button type="button" popovertarget="g-page" popovertargetaction="hide">Close</button></p></div>
+<div id="g-primary" popover class="note"><h2>The display name</h2>
+<p>Wallets and explorers show a wallet as a name when two things agree: the name resolves to the wallet, and the wallet names itself. This button does the second. One wallet shows one name.</p>
+<p class="more"><button type="button" popovertarget="g-primary" popovertargetaction="hide">Close</button></p></div>
+
+<script src="../ap-login.js?v=522d2e12de"></script>
+<script type="module" src="manage.js"></script>
+<script type="module" src="flow.js"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads Ethereum and talks to your wallet in the browser.</p></noscript>
+</body>
+</html>

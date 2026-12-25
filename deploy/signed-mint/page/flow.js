@@ -21,12 +21,13 @@ const thotText = () => (F.root ? F.name + ', its state now.' : F.name + ' begins
 /** give every link to a next step what that step needs, unless the link already says it */
 function carry() {
   for (const a of document.querySelectorAll('a[href]')) {
-    const raw = a.getAttribute('href'); if (!/^(mint|thot|dnft)\.html(\?|#|$)/.test(raw)) continue;
+    const raw = a.getAttribute('href'); if (!/^(mint|thot|dnft|manage)\.html(\?|#|$)/.test(raw)) continue;
     const u = new URL(raw, location.href), p = u.searchParams, before = u.search;
     if (raw.startsWith('mint.html') && F.name && !p.get('name')) { p.set('name', F.name); if (!p.get('desc')) p.set('desc', 'The agent at ' + F.name); if (!p.get('content')) p.set('content', F.name); }
     if (raw.startsWith('thot.html') && F.name && !p.get('text') && !p.get('id')) { p.set('text', thotText()); if (F.root && !p.get('parent')) p.set('parent', F.root); }
     if (raw.startsWith('dnft.html') && F.inft && !p.get('id')) p.set('id', F.inft);
     if (raw.startsWith('dnft.html') && F.name && !p.get('name')) p.set('name', F.name);
+    if (raw.startsWith('manage.html') && F.name && !p.get('name')) p.set('name', F.name);
     if (u.search !== before) a.setAttribute('href', u.pathname.split('/').pop() + u.search + u.hash);
   }
 }
@@ -45,6 +46,7 @@ function tell() {
   p.append('Working on ', Object.assign(document.createElement('b'), { textContent: F.name }), F.inft ? ', iNFT #' + F.inft : '', '. Fields are filled in from it where they were empty: check them and change what you like. ');
   const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'Start over with another name';
   b.addEventListener('click', () => { sessionStorage.removeItem(KEY); location.href = 'index.html'; }); p.append(b);
+  if (page !== 'manage.html') { const m = document.createElement('a'); m.href = 'manage.html?name=' + encodeURIComponent(F.name); m.textContent = 'Its records'; p.append(' · ', m); }
   const head = main.querySelector('.tool-head, h1'); (head ? head : main.firstElementChild).after(p);
 }
 function fields() {
