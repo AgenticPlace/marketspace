@@ -86,13 +86,25 @@
         <button type="button" id="on-tab-id" class="on-tab" aria-pressed="false">Already on Arweave</button>
       </div>
       <div id="on-pub">
+        <div id="on-ed-live" class="on-live" hidden>
+          <p><b id="on-ed-name" class="mono"></b> is live. <a id="on-ed-open" href="#" target="_blank" rel="noopener">Open it</a> · <a id="on-ed-link" href="#">Link to this editor</a></p>
+          <p><button type="button" class="primary" id="on-ed-load">Edit what is live</button> <button type="button" class="on-act" id="on-ed-see">Show it here</button></p>
+          <p class="tool-msg" id="on-ed-say" role="status" aria-live="polite"></p>
+          <p class="tool-msg">An edit is a new version: the page on Arweave stays as it was, and the name is pointed at the new one. Publishing is free for each file under 105 KB, and files you leave alone are not sent again. Your wallet signs once, to point the name; that costs the Solana network fee.</p>
+        </div>
         <div id="on-drop" class="on-drop">
           <p id="on-drop-say">Drop your files here: one file, or a whole folder. The default files below fill what yours leave out.</p>
           <p><button type="button" class="on-act" id="on-pick-files">Choose files</button> <button type="button" class="on-act" id="on-pick-dir">Choose a folder</button> <button type="button" class="on-act" id="on-clear" hidden>Start over</button></p>
           <input type="file" id="on-files" multiple hidden><input type="file" id="on-dir" webkitdirectory hidden>
         </div>
-        <label class="on-check"><input type="checkbox" id="on-std" checked> Keep the default files where mine leave a gap <span class="opt">index.html, avatar.jpg and agent.json, made from the name; change them under Make a simple page</span></label>
+        <label class="on-check"><input type="checkbox" id="on-std" checked> Keep the default files where mine leave a gap <span class="opt">index.html, the picture (tv.jpg for tv_overlord), share.jpg and agent.json, made from the name; change them under Make a simple page</span></label>
         <ul id="on-filelist" class="on-files" hidden></ul>
+        <div id="on-ed" class="on-ed" hidden>
+          <div class="on-ed-top"><label for="on-ed-file">Edit a file</label><select id="on-ed-file"></select></div>
+          <textarea id="on-ed-text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The text of the file"></textarea>
+          <p><button type="button" class="on-act" id="on-ed-prev">Preview my edit</button> <button type="button" class="on-act" id="on-ed-undo" hidden>Undo my changes to this file</button> <span class="tool-msg" id="on-ed-note" role="status"></span></p>
+        </div>
+        <div class="on-frame" id="on-ed-frame" hidden><div class="on-frame-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="on-ed-addr"></span><button type="button" class="on-act" id="on-ed-hide">Close</button></div><iframe id="on-ed-view" class="on-mk-view" title="The page, shown here" sandbox="allow-scripts"></iframe></div>
         <p class="tool-msg" id="on-plan" role="status"></p>
         <div id="on-pay" class="on-pay" hidden>
           <span class="tool-msg">Pay for the large files with</span>
@@ -119,8 +131,23 @@
           <div><label class="on-check"><input type="checkbox" id="on-mk-pic" checked> Give it an avatar <span class="opt">a small JPEG, drawn from the name; also the page's favicon</span></label>
           <p><button type="button" class="on-act" id="on-mk-picown">Use my image</button> <button type="button" class="on-act" id="on-mk-picback" hidden>Back to the drawn one</button> <span class="tool-msg" id="on-mk-picmsg"></span><input type="file" id="on-mk-picfile" accept="image/*" hidden></p></div>
         </div>
+        <div class="on-mk-pic on-mk-fav">
+          <img id="on-mk-favthumb" alt="The favicon" width="32" height="32" hidden>
+          <div><span class="tool-msg" id="on-mk-favsay" role="status"></span>
+            <p><button type="button" class="on-act" id="on-mk-favown">Use my own favicon</button> <button type="button" class="on-act" id="on-mk-favback" hidden>Back to the picture</button><input type="file" id="on-mk-favfile" accept="image/*" hidden></p></div>
+        </div>
         <span class="tool-msg" id="on-mk-follownote"></span>
         <div class="on-frame"><div class="on-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span id="on-mk-addr"></span></div><iframe id="on-mk-view" class="on-mk-view" title="Preview of the page" sandbox="" loading="lazy"></iframe></div>
+        <details class="on-share" open>
+          <summary>What a shared link and a search result show</summary>
+          <p class="tool-msg">Filled in from the name, the title and the words. Change any of them; an emptied field goes back to following the page.</p>
+          <div class="tool-f"><label for="on-mk-st">Share title</label><input id="on-mk-st" autocomplete="off" maxlength="90"></div>
+          <div class="tool-f"><label for="on-mk-sd">Share description <span class="opt">search results and link previews</span></label><textarea id="on-mk-sd" rows="2" maxlength="300"></textarea></div>
+          <div class="tool-f"><label for="on-mk-sa">What the card shows, in words <span class="opt">read out where the picture cannot be seen</span></label><input id="on-mk-sa" autocomplete="off" maxlength="200"></div>
+          <div class="tool-f"><label for="on-mk-ss">Site name</label><input id="on-mk-ss" autocomplete="off" maxlength="80"></div>
+          <p class="tool-msg">The picture ships as <span class="mono" id="on-mk-avname"></span>, named for the name, and the card as <span class="mono">share.jpg</span>.</p>
+        </details>
+        <figure id="on-mk-cardbox" class="on-cardbox" hidden><img id="on-mk-card" alt="The card a shared link to the page shows" width="1200" height="630"><figcaption class="tool-msg">The card a shared link shows on social media and in messages: <span class="mono">share.jpg</span>, made from the title, the words, the picture and the colour.</figcaption></figure>
         <p id="on-mk-note" class="tool-msg" role="status"></p>
         <p><button type="button" class="primary" id="on-mk-use">Use this page →</button> <button type="button" class="on-act" id="on-mk-save">Save index.html</button></p>
       </div>
@@ -224,6 +251,13 @@
 <style>main{--b:var(--line,rgba(128,128,128,.35));--e:var(--edge,rgba(128,128,128,.55));--w:var(--well,rgba(0,0,0,.22));--k:var(--card,transparent);--in:inset 0 1px 3px rgba(0,0,0,.35);--up:0 1px 0 rgba(255,255,255,.06) inset,0 1px 2px rgba(0,0,0,.35)}
 @media (prefers-color-scheme:light){main{--in:inset 0 1px 2px rgba(28,37,48,.14);--up:0 1px 0 #fff inset,0 1px 2px rgba(28,37,48,.14)}}
 .on-make[hidden],.on-next[hidden],.on-frame[hidden]{display:none}
+.on-live{margin:0 0 .7rem;padding:.8rem .95rem;background:var(--k);border:1px solid var(--b);border-left:3px solid var(--acc,currentColor);border-radius:.6rem;box-shadow:var(--up)}.on-live[hidden],.on-ed[hidden]{display:none}.on-live p{margin:.3rem 0}
+.on-ed{display:grid;gap:.5rem;margin:.7rem 0}.on-ed p{margin:0}.on-ed-top{display:flex;gap:.6rem;align-items:center}.on-ed-top select{width:auto;min-width:0;flex:1}
+.on-ed textarea{width:100%;box-sizing:border-box;min-height:19rem;resize:vertical;font:.8rem/1.45 var(--mono,ui-monospace,monospace);padding:.7rem .8rem;border-radius:.6rem;border:1px solid var(--b);background:var(--w);color:inherit;box-shadow:var(--in);white-space:pre;overflow:auto;tab-size:2}
+.on-ed textarea:focus{outline:2px solid var(--acc,currentColor);outline-offset:1px}#on-ed-frame{margin:.6rem 0}
+.on-share{padding:.7rem .9rem;background:var(--w);border:1px solid var(--b);border-radius:.6rem;box-shadow:var(--in)}.on-share summary{cursor:pointer;font-weight:600}.on-share .tool-f{margin:.6rem 0 0}.on-share>p{margin:.5rem 0 0}
+.on-mk-fav img{width:2rem;height:2rem;border-radius:.35rem}
+.on-cardbox{margin:0}.on-cardbox[hidden]{display:none}.on-cardbox img{display:block;width:100%;height:auto;border:1px solid var(--e);border-radius:.6rem;box-shadow:var(--up)}.on-cardbox figcaption{margin-top:.4rem}
 .on-meter{height:.6rem;border-radius:999px;background:var(--w);border:1px solid var(--b);box-shadow:var(--in);overflow:hidden}
 .on-meter>div{height:100%;width:0;min-width:.3rem;border-radius:999px;background:var(--acc,currentColor);transition:width .4s}
 .on-tabs{display:inline-flex;flex-wrap:wrap;gap:.2rem;padding:.22rem;margin:.1rem 0 .7rem;background:var(--w);border:1px solid var(--b);border-radius:.75rem;box-shadow:var(--in)}
@@ -382,6 +416,6 @@
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
 <script src="ap-login.js?v=251502bfe3"></script>
-<script type="module" src="names.js?v=a6b73b19e3"></script>
+<script type="module" src="names.js?v=3035c31474"></script>
 </body>
 </html>

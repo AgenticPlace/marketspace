@@ -24,9 +24,9 @@ import { ARIO, ANT, ANT_RECORD_BYTES, createSolanaRpc, createSolanaRpcSubscripti
 const gated = typeof window.overlordGet === 'function';
 const GATED = { 'arns-mint.json': 'mint.json', 'arns-records.json': 'mint-records.json', 'overlord-publish.js': 'mint-publish.js', 'overlord-x402.js': 'mint-x402.js', 'overlord-landing.js': 'mint-landing.js', 'pai-oracle.js': 'mint-oracle.js', 'names-ledger.js': 'mint-ledger.js', 'names-submit.js': 'mint-submit.js', 'names-bind.js': 'mint-bind.js' };
 const file = (n, opt) => (gated ? window.overlordGet(GATED[n]) : fetch(n, opt));
-const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=66c4164bbb');
+const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=f4ad3df516');
 const X402 = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-x402.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-x402.js?v=636f937e50');
-const LAND = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-landing.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-landing.js?v=4720288a45');
+const LAND = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-landing.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-landing.js?v=8c7bf1d5c1');
 const blob = async (n) => import(URL.createObjectURL(new Blob([await (await file(n)).text()], { type: 'text/javascript' })));
 const PAI = gated ? await blob('pai-oracle.js') : await import('./pai-oracle.js?v=e91bbdf0d0');        // PAI.oracle: 1 PAI = 1 USDC
 const LEDGER = gated ? await blob('names-ledger.js') : await import('./names-ledger.js?v=a52cbb7aae');  // every transaction, for the records
@@ -41,6 +41,7 @@ const idOf = (v) => { v = v.trim(); if (TX.test(v)) return v; const m = /(?:^|[/
 const short = (a) => a ? a.slice(0, 4) + '…' + a.slice(-4) : '';
 let cfg, rpc, subs, name, rec, owner = '', controllers = [], records = {}, wallets = [], wallet = null, account = null, busy = false, reader = null, listAt = '', added = {}, known = {}, seekT = 0, probeT = 0, probed = '', slotCost = 0, gone = {}, watchT = 0, rmLabel = '';
 let turbo = null, testMode = false, limit = 107520, picked = [], pl = null, quote = null, publishing = false, publishedId = '';
+let liveOf = '', liveId = '', edPath = '', edT = 0, edOrig = {}, wantEdit = '';   // the name whose live page is loaded to edit, that page's id, the file in the editor, each file's text as loaded
 let mine = [], stdWins = false, stdT = 0;   // the visitor's own files; whether the made page beats them where both have a file; the wait before the default files are made again
 let evmWallets = [], evm = null, evmBal = null;   // the Ethereum wallet that pays in USDC, and what it holds
 let desk = null, deskCat = null, buying = false;   // the name desk (mindX): where a wallet that cannot mint buys a name
@@ -169,7 +170,7 @@ function draw() {
     if (k === '@' && can) { const c = el('button', 'Change', { type: 'button', class: 'on-act', 'aria-label': 'Change what ' + name + ' itself opens' }); c.addEventListener('click', askRoot); act.appendChild(c); }
     if (k !== '@' && can) {
       const c = el('button', 'Change', { type: 'button', class: 'on-act', 'aria-label': 'Change where ' + k + '_' + name + ' points' });
-      c.addEventListener('click', () => { $('on-label').value = k; known[k] = true; $('on-update').checked = true; $('on-pubmsg').textContent = ''; take([]); $('on-page').scrollIntoView({ block: 'center' }); });
+      c.addEventListener('click', () => editName(k));
       const x = el('button', 'Remove', { type: 'button', class: 'on-act', 'aria-label': 'Remove ' + k + '_' + name });
       x.addEventListener('click', () => askRemove(k));
       act.appendChild(c); act.appendChild(document.createTextNode(' ')); act.appendChild(x);
@@ -205,6 +206,8 @@ function drawFound(f) {
 function check() {
   const f = form(), need = $('on-need'), go = $('on-go'); let why = '', todo = [];
   if (records[f.label] && mineOf(f.label)) { if (autoFor !== f.label) { autoFor = f.label; $('on-update').checked = true; } } else { if (autoFor) $('on-update').checked = false; autoFor = ''; }   // a name of yours opens ready to edit
+  if (liveOf && f.label !== liveOf) { liveOf = ''; liveId = ''; edOrig = {}; $('on-std').checked = true; $('on-ed-frame').hidden = true; take([]); }   // another name: the loaded page is put down
+  drawLive(f);
   const full = $('on-full'); full.textContent = '';
   if (f.label && LABEL.test(f.label)) { full.appendChild(el('span', 'https://' + f.label + '_' + name + '.' + cfg.gateway + '/', { class: 'mono' })); full.appendChild(records[f.label] && mineOf(f.label) ? el('span', ' exists and is yours: give it a new page below', { class: 'yes' }) : records[f.label] ? el('span', ' exists: it cannot be minted', { class: 'no' }) : known[f.label] || !listAt ? el('span', ' is free: it can be minted', { class: 'yes' }) : document.createTextNode(' …checking')); }
   drawFound(f);
@@ -218,6 +221,7 @@ function check() {
     if (!$('on-idpane').hidden) why = 'Paste the id of the page: 43 characters.';
     else if (!$('on-make').hidden) todo.push('make the page', 'publish it');
     else if (pl && pl.problem) why = pl.problem;
+    else if (pl && liveOf && !pl.items.some((i) => !i.keep)) why = 'Nothing is changed yet: edit a file below, or drop a new one in.';
     else if (pl) todo.push('publish the page');
     else why = 'Give the name its page: drop a file or a folder above, or make a simple one.';
   }
@@ -227,7 +231,7 @@ function check() {
   if (!why && !busy) {
     if (!account && !testMode) todo.push('connect your wallet');
     todo.push(testMode ? 'check the ' + verb + ' (test service: nothing is signed)' : 'sign the ' + verb);
-    need.textContent = 'MINT will ' + todo.join(', then ') + '.';
+    need.textContent = (verb === 'change' ? 'CHANGE' : 'MINT') + ' will ' + todo.join(', then ') + '.';
   } else if (why) need.textContent = why;
   go.disabled = !!why || busy || publishing;
   drawSteps(f, why);
@@ -242,11 +246,15 @@ function check() {
 function found(w) {
   if (!w || !w.features || !w.features['standard:connect'] || !w.features['solana:signTransaction']) return;
   if ((w.chains || []).indexOf(cfg.chain) < 0 || wallets.some((x) => x.name === w.name)) return;
-  wallets.push(w);
-  const sel = $('on-wallets'); sel.appendChild(el('option', w.name, { value: String(wallets.length - 1) })); sel.hidden = wallets.length < 2;
+  wallets.push(w); wallets.sort((a, b) => walletRank(a.name) - walletRank(b.name));   // Solflare, Phantom, MetaMask, MetaMask Flask, then the rest as found
+  const sel = $('on-wallets'); sel.textContent = '';
+  wallets.forEach((x, i) => sel.appendChild(el('option', x.name, { value: String(i) }))); sel.hidden = wallets.length < 2;
+  sel.value = String(Math.max(0, wallets.indexOf(wallet)));
   $('on-connect').disabled = false; $('on-nowallet').hidden = true;
-  if (!account && w.name === lastWallet()) { sel.value = String(wallets.length - 1); connect(true); }
+  if (!account && w.name === lastWallet()) { sel.value = String(wallets.indexOf(w)); connect(true); }
 }
+const WALLET_ORDER = ['solflare', 'phantom', 'metamask', 'metamask flask'];
+function walletRank(n) { const i = WALLET_ORDER.indexOf(String(n).trim().toLowerCase()); return i < 0 ? WALLET_ORDER.length : i; }
 function discover() {
   const api = Object.freeze({ register: (...ws) => { ws.forEach(found); return () => {}; } });
   window.addEventListener('wallet-standard:register-wallet', (e) => { try { e.detail(api); } catch (x) {} });
@@ -389,9 +397,11 @@ async function mint() {
       if (link) td.appendChild(el('a', r[1], { href: link, rel: 'noopener' })); else { td.textContent = r[1]; td.className = 'mono'; }
       tr.appendChild(td); facts.appendChild(tr);
     });
+    { const tr = el('tr'), td = el('td'), u = editLink(f.label); tr.appendChild(el('th', 'Edit it')); td.appendChild(el('a', u, { href: u })); tr.appendChild(td); facts.appendChild(tr); }
     $('on-result').hidden = false; $('on-next').textContent = was ? 'A gateway shows the change within the time to live the name had before.' : 'A gateway shows a new name within a few minutes.';
     watch(f.label, f.target); followUp(f.label); delivered(f.label, f.target);
     added[f.label] = { transactionId: f.target, ttlSeconds: f.ttl }; known[f.label] = true;
+    if (liveOf === f.label) { liveOf = ''; liveId = ''; edOrig = {}; mine = []; $('on-ed').hidden = true; }   // the edit is live: the next edit starts from the new page
     $('on-result').scrollIntoView({ block: 'center', behavior: 'smooth' });
     await read().catch(() => {});
   } catch (e) {
@@ -402,18 +412,19 @@ async function mint() {
 /* ---------- controllers: the owner lets another key mint (the name desk's key, to sell names) ----------
  * A controller can make, change and remove records. It cannot transfer the name. The owner can remove it again. */
 /* Delivery: the new name is handed over with its avatar, the picture that is also its page's favicon. The picture
-   made here is shown at once; for any other page the gateway is asked for avatar.jpg, and nothing shows if it has none. */
+   made here is shown at once; for any other page the gateway is asked for the picture (tv.jpg for tv_overlord), and nothing shows if it has none. */
 function delivered(label, target) {
-  const img = $('on-avatar'), full = label + '_' + name + '.' + cfg.gateway, src = 'https://' + full + '/avatar.jpg', own = picked.some((f) => f.path === 'avatar.jpg' && f.std);
+  const img = $('on-avatar'), full = label + '_' + name + '.' + cfg.gateway, av = LAND.avatarName(full), src = 'https://' + full + '/' + av, own = picked.some((f) => f.path === av && f.std);
   $('on-yourname').textContent = full;
   img.hidden = true; img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; $('on-avline').hidden = true; };
-  img.src = own ? picture().url : 'https://' + turbo.gateway + '/' + target + '/avatar.jpg';
+  img.src = own ? picture().url : 'https://' + turbo.gateway + '/' + target + '/' + av;
+  if (!own) img.onerror = () => { img.onerror = () => { img.hidden = true; $('on-avline').hidden = true; }; img.src = 'https://' + turbo.gateway + '/' + target + '/avatar.jpg'; };   // a page made before the picture took the name's prefix
   const line = $('on-avline'); line.textContent = 'Avatar and favicon: '; line.appendChild(el('a', src, { href: src, rel: 'noopener', target: '_blank' })); line.hidden = false;
 }
 function followUp(label) {   // the name is minted: the same two next steps the made page carries, as cards
   const box = $('on-follow'); if (!box || !cfg.follow) return; box.textContent = '';
   const o = Object.assign(madePage(), { address: label + '_' + name + '.' + cfg.gateway });
-  const withPic = picked.some((f) => f.path === 'avatar.jpg'); o.avatar = withPic;
+  const withPic = picked.some((f) => f.path === LAND.avatarName(o.address)); o.avatar = withPic;
   const record = picked.some((f) => f.path === 'agent.json' && f.std) ? LAND.agentRecord(o) : '';   // only when the made page, with its record, is what was published
   LAND.followLinks(cfg.follow, o.address, $('on-mk-title').value.trim() || label, $('on-mk-text').value, record, withPic).forEach((l) => {
     const a = el('a', null, { href: l.href, rel: 'noopener', target: '_blank', 'aria-label': l.label }); a.appendChild(el('b', l.head)); a.appendChild(el('span', l.note)); box.appendChild(a);
@@ -617,16 +628,45 @@ function pane(id) {   // false: publish files; true: paste an id; 'make': make a
 /* The avatar: a small JPEG made here, 256 by 256. By default a pattern drawn from the name in the page's colour
    (the same name always gives the same picture); or the visitor's own image, cropped square and made small. */
 let ownPic = '', picKey = '', pic = null, titleTyped = false;
-const linkTyped = {};   // a link row the visitor has changed is theirs and is no longer filled in
+const linkTyped = {}, seoTyped = {};   // a share field the visitor has changed is theirs; the others follow the page   // a link row the visitor has changed is theirs and is no longer filled in
+function pattern(g, label, hex, x0, y0, side) {   // five by five, mirrored left to right; the same name always gives the same picture
+  let h = 2166136261; for (const ch of label || name) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const k = side / 256, cell = 36 * k, off = 38 * k;
+  g.fillStyle = '#0d1014'; g.fillRect(x0, y0, side, side); g.fillStyle = hex;
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) {
+    h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0;
+    if (h & 1 || (x === 2 && y === 2)) { g.fillRect(x0 + off + x * cell, y0 + off + y * cell, cell + .5, cell + .5); g.fillRect(x0 + off + (4 - x) * cell, y0 + off + y * cell, cell + .5, cell + .5); }
+  }
+}
 function drawnPic(label, hex) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 256;
-  let h = 2166136261; for (const ch of label || name) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
-  g.fillStyle = '#0d1014'; g.fillRect(0, 0, 256, 256); g.fillStyle = hex;
-  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) {   // five by five, mirrored left to right
-    h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0;
-    if (h & 1 || (x === 2 && y === 2)) { g.fillRect(38 + x * 36, 38 + y * 36, 36, 36); g.fillRect(38 + (4 - x) * 36, 38 + y * 36, 36, 36); }
-  }
+  pattern(g, label, hex, 0, 0, 256);
   return c.toDataURL('image/jpeg', 0.82);
+}
+/* The share card: the picture a link to the page shows when it is posted or sent. 1200 by 630, a JPEG made here from
+   the name's picture, the title, the first words and the address. */
+let card = null, cardKey = '', ownCanvas = null;
+function shareCard() {
+  const label = $('on-label').value.trim().toLowerCase(), o = madePage(), hex = LAND.accentHex(o.accent), text = o.seo.desc.trim() || o.text.trim().split(/\n\s*\n/)[0] || '';
+  o.title = o.seo.title.trim() || o.title;
+  const key = [label, o.title, text, o.accent, $('on-mk-pic').checked, ownPic.length].join('|');
+  if (card && cardKey === key) return card;
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1200; c.height = 630;
+  g.fillStyle = '#0a0c0f'; g.fillRect(0, 0, 1200, 630);
+  const glow = g.createRadialGradient(240, 315, 40, 240, 315, 760); glow.addColorStop(0, hex + '55'); glow.addColorStop(1, hex + '00'); g.fillStyle = glow; g.fillRect(0, 0, 1200, 630);
+  g.fillStyle = hex; g.fillRect(0, 0, 1200, 10); g.fillRect(0, 620, 1200, 10);
+  const withPic = $('on-mk-pic').checked, left = withPic ? 470 : 90, wide = 1200 - left - 80;
+  if (withPic) { if (ownPic && ownCanvas) g.drawImage(ownCanvas, 90, 165, 300, 300); else pattern(g, label, hex, 90, 165, 300); g.strokeStyle = hex; g.lineWidth = 4; g.strokeRect(90, 165, 300, 300); }
+  const wrap = (t, font, max) => { g.font = font; const out = []; let line = ''; t.replace(/\s+/g, ' ').split(' ').forEach((w) => { const next = line ? line + ' ' + w : w; if (g.measureText(next).width > wide && line) { out.push(line); line = w; } else line = next; }); if (line) out.push(line); if (out.length > max) { out.length = max; out[max - 1] = out[max - 1].replace(/.{0,2}$/, '…'); } return out; };
+  const sans = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', size = o.title.length > 28 ? 60 : 78;
+  const head = wrap(o.title, '800 ' + size + 'px ' + sans, 2), body = wrap(text, '400 30px ' + sans, head.length > 1 ? 2 : 3);
+  let y = 315 - (head.length * size * 1.1 + body.length * 42 + 70) / 2 + size;
+  g.textBaseline = 'alphabetic'; g.fillStyle = '#eceef1'; g.font = '800 ' + size + 'px ' + sans; head.forEach((l) => { g.fillText(l, left, y, wide); y += size * 1.1; });
+  g.fillStyle = '#9aa1ab'; g.font = '400 30px ' + sans; y += 4; body.forEach((l) => { g.fillText(l, left, y, wide); y += 42; });
+  g.fillStyle = hex; g.font = '600 32px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace'; g.fillText(o.address || name + '.' + cfg.gateway, left, y + 30, wide);
+  g.fillStyle = '#6b727c'; g.font = '400 24px ' + sans; g.fillText('A permanent name on ar.io · the page is kept on Arweave', 90, 580, 1020);
+  const url = c.toDataURL('image/jpeg', 0.86), bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  cardKey = key; card = { url, blob: new Blob([bytes], { type: 'image/jpeg' }) }; return card;
 }
 function picture() {   // { url: data address, blob: the JPEG }
   const label = $('on-label').value.trim().toLowerCase(), key = ownPic ? 'own' : label + '|' + $('on-mk-accent').value;
@@ -639,15 +679,23 @@ async function ownPicture(file) {   // any image the browser reads, cropped to a
   const bmp = await createImageBitmap(file), side = Math.min(bmp.width, bmp.height), c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = c.height = 256; g.fillStyle = '#0d1014'; g.fillRect(0, 0, 256, 256);
   g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 256, 256);
-  ownPic = c.toDataURL('image/jpeg', 0.82);
+  ownCanvas = c; ownPic = c.toDataURL('image/jpeg', 0.82);
 }
 function madePage() {
   const label = $('on-label').value.trim().toLowerCase(), links = [];
   [1, 2, 3].forEach((n) => { const href = $('on-mk-l' + n).value.trim(); if (href) links.push({ href, label: $('on-mk-t' + n).value }); });
   return { title: $('on-mk-title').value.trim() || label || name, text: $('on-mk-text').value, links, accent: $('on-mk-accent').value,
-    address: label && LABEL.test(label) ? label + '_' + name + '.' + cfg.gateway : '', follow: cfg.follow || '', steps: false };
+    address: label && LABEL.test(label) ? label + '_' + name + '.' + cfg.gateway : '', follow: cfg.follow || '', steps: false,
+    seo: { title: seoTyped.st ? $('on-mk-st').value : '', desc: seoTyped.sd ? $('on-mk-sd').value : '', alt: seoTyped.sa ? $('on-mk-sa').value : '', site: seoTyped.ss ? $('on-mk-ss').value : '' } };
 }
-function madeFiles() { return LAND.landingFiles(madePage(), $('on-mk-pic').checked ? picture().blob : null); }
+let ownFav = '';   // the visitor's own favicon: a PNG, 128 by 128, as a data address; empty when the picture is the favicon
+const dataBlob = (url) => { const bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new Blob([bytes], { type: url.slice(5, url.indexOf(';')) }); };
+async function ownFavicon(file) {   // any image the browser reads, cropped square; PNG, so a clear background stays clear
+  const bmp = await createImageBitmap(file), side = Math.min(bmp.width, bmp.height), c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = c.height = 128; g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 128, 128);
+  ownFav = c.toDataURL('image/png');
+}
+function madeFiles() { return LAND.landingFiles(madePage(), $('on-mk-pic').checked ? picture().blob : null, madePage().address ? shareCard().blob : null, ownFav ? dataBlob(ownFav) : null); }
 function drawMake() {
   if ($('on-make').hidden) return;
   if (!titleTyped) $('on-mk-title').value = $('on-label').value.trim().toLowerCase();   // the chosen name, until a title is typed
@@ -656,12 +704,19 @@ function drawMake() {
     const next = LAND.followLinks(o0.follow, o0.address, o0.title, o0.text, o0.follow ? LAND.agentRecord(Object.assign({}, o0, { avatar: withPic0 })) : '', withPic0);
     const fill = [next[0] ? [next[0].href, next[0].head] : ['', ''], next[1] ? [next[1].href, next[1].head] : ['', ''], url ? [url, o0.address] : ['', '']];
     fill.forEach((f, n) => { if (!linkTyped[n + 1]) { $('on-mk-l' + (n + 1)).value = f[0]; $('on-mk-t' + (n + 1)).value = f[1]; } }); }
+  { const o1 = madePage(), first = (o1.text.trim().split(/\n\s*\n/)[0] || o1.title).replace(/\s+/g, ' ').slice(0, 200);   // the share fields, filled in from the page until they are typed in
+    const d = { st: o1.title, sd: first, sa: o1.title + (o1.address ? ', at ' + o1.address : ''), ss: o1.address };
+    Object.keys(d).forEach((k) => { if (!seoTyped[k]) $('on-mk-' + k).value = d[k]; });
+    $('on-mk-avname').textContent = o1.address ? LAND.avatarName(o1.address) : 'the name, then .jpg'; }
   const o = madePage(), withPic = $('on-mk-pic').checked, p = withPic ? picture() : null, files = madeFiles(), bad = o.links.filter((l) => !LAND.cleanLink(l.href));
   $('on-mk-follownote').textContent = o.address ? '' : 'Type the name above: the three links are filled in from it.';
   $('on-mk-addr').textContent = o.address ? 'https://' + o.address + '/' : 'the name you type above';
-  $('on-mk-view').srcdoc = LAND.landing(Object.assign({}, o, { avatar: p ? p.url : '' }));   // sandboxed: the preview runs nothing and opens nothing
+  $('on-mk-view').srcdoc = LAND.landing(Object.assign({}, o, { avatar: p ? p.url : '', share: !!o.address, favicon: ownFav }));   // sandboxed: the preview runs nothing and opens nothing
   $('on-mk-thumb').hidden = !p; if (p) $('on-mk-thumb').src = p.url;
+  $('on-mk-cardbox').hidden = !o.address; if (o.address) $('on-mk-card').src = shareCard().url;
   $('on-mk-picback').hidden = !ownPic;
+  $('on-mk-favthumb').hidden = !(ownFav || p); if (ownFav || p) $('on-mk-favthumb').src = ownFav || p.url; $('on-mk-favback').hidden = !ownFav;
+  $('on-mk-favsay').textContent = ownFav ? 'Your own favicon, shipped as favicon.png.' : p ? 'The favicon is the picture.' : 'No favicon: tick the picture, or choose your own.';
   const names = files.map((f) => f.name), total = files.reduce((n, f) => n + f.size, 0);
   $('on-mk-note').textContent = bad.length ? 'Not a link, and left out: ' + bad.map((l) => l.href).join(', ') + '. A link starts with https:// or is an address like example.com.'
     : (names.length > 1 ? names.length + ' files (' + names.join(', ') + '), ' : 'One file, ') + kb(total) + ', nothing outside ' + (names.length > 1 ? 'themselves' : 'itself') + '. Free to publish.';
@@ -670,9 +725,10 @@ function drawMake() {
 }
 function wireMake() {
   LAND.accents.forEach((a) => $('on-mk-accent').appendChild(el('option', a, { value: a })));
+  $('on-mk-title').addEventListener('input', () => { titleTyped = $('on-mk-title').value.trim() !== ''; });   // before the redraw, so the first letter typed is kept
   ['on-mk-title', 'on-mk-text', 'on-mk-accent', 'on-mk-pic', 'on-mk-l1', 'on-mk-t1', 'on-mk-l2', 'on-mk-t2', 'on-mk-l3', 'on-mk-t3'].forEach((id) => $(id).addEventListener('input', drawMake));
-  $('on-mk-title').addEventListener('input', () => { titleTyped = $('on-mk-title').value.trim() !== ''; });
   [1, 2, 3].forEach((n) => ['on-mk-l' + n, 'on-mk-t' + n].forEach((id) => $(id).addEventListener('input', () => { linkTyped[n] = true; })));
+  ['st', 'sd', 'sa', 'ss'].forEach((k) => $('on-mk-' + k).addEventListener('input', () => { seoTyped[k] = $('on-mk-' + k).value.trim() !== ''; drawMake(); restd(); }));
   $('on-label').addEventListener('input', drawMake);
   $('on-tab-make').addEventListener('click', () => pane('make'));
   $('on-mk-picown').addEventListener('click', () => $('on-mk-picfile').click());
@@ -682,9 +738,16 @@ function wireMake() {
     drawMake();
   });
   $('on-mk-picback').addEventListener('click', () => { ownPic = ''; drawMake(); });
+  $('on-mk-favown').addEventListener('click', () => $('on-mk-favfile').click());
+  $('on-mk-favfile').addEventListener('change', async () => {
+    const f = $('on-mk-favfile').files[0]; $('on-mk-favfile').value = ''; if (!f) return;
+    try { await ownFavicon(f); } catch (e) { $('on-mk-favsay').textContent = 'That file is not an image this browser can read.'; return; }
+    drawMake(); restd();
+  });
+  $('on-mk-favback').addEventListener('click', () => { ownFav = ''; drawMake(); restd(); });
   $('on-mk-use').addEventListener('click', async () => { await useMade(); pane(false); $('on-pubmsg').className = 'tool-msg'; $('on-pubmsg').textContent = 'The page is ready. Publish puts it on Arweave, then MINT gives it the name.'; lead('on-publish'); });
   $('on-mk-save').addEventListener('click', () => {   // one file, the picture inside it
-    const f = LAND.landingFile(Object.assign({}, madePage(), { avatar: $('on-mk-pic').checked ? picture().url : '' }));
+    const f = LAND.landingFile(Object.assign({}, madePage(), { avatar: $('on-mk-pic').checked ? picture().url : '', favicon: ownFav }));
     const u = URL.createObjectURL(f), a = el('a', null, { href: u, download: 'index.html' }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
   });
 }
@@ -706,7 +769,7 @@ async function lint(mine) {
     const text = await it.file.text(), dir = it.path.indexOf('/') >= 0 ? it.path.slice(0, it.path.lastIndexOf('/') + 1) : '', seen = {};
     const re = /(?:src|href)\s*=\s*["']([^"'#?]+)[^"']*["']/gi; let m;
     while ((m = re.exec(text)) && out.length < 12) {
-      const ref = m[1].trim(); if (!ref || seen[ref] || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref)) continue; seen[ref] = true;
+      const ref = m[1].trim(); if (!ref || seen[ref] || /[${}()\s<>+]/.test(ref) || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref)) continue; seen[ref] = true;
       if (ref[0] === '/') { out.push(it.path + ' links to ' + ref + '. A link that starts with / breaks when the page is opened by its id; write it without the first /.'); continue; }
       const parts = (dir + ref).split('/'), st = []; parts.forEach((q) => { if (q === '..') st.pop(); else if (q && q !== '.') st.push(q); });
       const path = st.join('/'); if (!have[path] && !have[path + '/index.html'] && path) out.push(it.path + ' asks for ' + ref + ', which is not among the files.');
@@ -731,7 +794,7 @@ function history(add) {
     li.appendChild(left); if (!x.test || testMode) li.appendChild(use); ul.appendChild(li);
   });
 }
-/* The default files and the visitor's own, as one page. The default files are the made page: index.html, avatar.jpg and
+/* The default files and the visitor's own, as one page. The default files are the made page: index.html, the picture (named for the name), share.jpg and
    agent.json, from the name and the "Make a simple page" form. They fill what the visitor's files leave out, so there is
    always a page to publish; a file the visitor brings takes the place of the default one of the same name. */
 function rooted(files) {   // paths as the plan will read them: a chosen folder's own name taken off the front
@@ -749,7 +812,9 @@ function withStd(own) {
 }
 async function take(files) {   // the visitor chose files (or none): theirs come first
   if (publishing) return;
-  mine = files.slice(0, 2000); stdWins = false; await compose(true);
+  if (liveOf && files.length) { let add; try { add = rooted(files); } catch (e) { add = files; } const has = {}; add.forEach((f) => { has[f.path] = true; }); mine = mine.filter((f) => !has[f.path]).concat(add).slice(0, 2000); }   // a live page is loaded: new files join it, and take the place of a file of the same name
+  else { mine = files.slice(0, 2000); if (!files.length && liveOf) { liveOf = ''; liveId = ''; edOrig = {}; $('on-std').checked = true; $('on-ed-frame').hidden = true; } }
+  stdWins = false; await compose(true);
 }
 async function useMade() {   // the made page is the page: it replaces a file of the same name, and the visitor's other files stay
   if (publishing) return;
@@ -763,6 +828,7 @@ async function compose(fresh) {   // fresh: the files changed by the visitor's h
   drawPlan(); drawWarn([]);
   if (pl && !pl.problem) { const mine2 = pl; lint(mine2).then((w) => { if (pl === mine2) drawWarn(w); }).catch(() => {}); }
   if (pl && pl.paid.length) price();
+  drawEd();
 }
 function restd() {   // the name or the made page changed: the default files are made again, unless a page is already published
   clearTimeout(stdT); stdT = setTimeout(() => { if (!publishing && !publishedId && $('on-std').checked) compose(false); }, 250);
@@ -783,13 +849,14 @@ function drawPlan() {
   $('on-pay').hidden = !(pl && pl.paid && pl.paid.length) || !!publishedId; $('on-evm').hidden = payBy() !== 'x402';
   $('on-clear').hidden = !mine.length; $('on-perm').hidden = !(pl && !pl.problem) || !!publishedId;
   if (!pl) { list.hidden = true; say2.textContent = ''; btn.disabled = true; $('on-pubmsg').textContent = ''; check(); return; }
-  pl.items.forEach((i) => { const li = el('li'); li.appendChild(el('span', i.path + (i.path === pl.index ? '  (opens first)' : '') + (i.std ? '  · default' : mine.length && $('on-std').checked ? '  · yours' : ''))); li.appendChild(el('span', kb(i.size) + (i.free ? '' : ' · paid'))); list.appendChild(li); });
+  pl.items.forEach((i) => { const li = el('li'); li.appendChild(el('span', i.path + (i.path === pl.index ? '  (opens first)' : '') + (i.std ? '  · default' : mine.length && $('on-std').checked ? '  · yours' : ''))); li.appendChild(el('span', i.keep ? 'live, not sent again' : kb(i.size) + (i.free ? '' : ' · paid'))); list.appendChild(li); });
   list.hidden = !pl.items.length;
   let text = '', bad = false, can = !pl.problem;
   if (pl.problem) { text = pl.problem; bad = true; }
   else {
     const nStd = pl.items.filter((i) => i.std).length;
-    text = pl.items.length + (pl.items.length === 1 ? ' file, ' : ' files, ') + kb(pl.bytes) + '. ';
+    const nKeep = pl.items.filter((i) => i.keep).length;
+    text = pl.items.length + (pl.items.length === 1 ? ' file' : ' files') + (nKeep ? ': ' + (pl.items.length - nKeep) + ' to send (' + kb(pl.bytes) + '), ' + nKeep + ' kept from the live page. ' : ', ' + kb(pl.bytes) + '. ');
     if (nStd) text += !mine.length ? 'These are the default files, made from the name. Add your own and they take their place where the names match. ' : nStd + (nStd === 1 ? ' is a default file' : ' are default files') + ', filling what yours leave out. ';
     if (!pl.paid.length) text += 'Free: every file is under ' + kb(limit) + '. No wallet is asked.';
     else {
@@ -859,6 +926,93 @@ function wirePublish() {
   $('on-mk-picback').addEventListener('click', restd); $('on-mk-picfile').addEventListener('change', () => setTimeout(restd, 300));
   compose(false);   // the default files are in the list from the start
   PUB.turboInfo(turbo).then((i) => { limit = i.limit; if (pl) compose(false); });
+}
+
+
+/* ---------- edit what is live: a name's page is read back from Arweave, changed here, and published as a new version ----------
+ * A page on Arweave is never altered. An edit is a new list of files (a manifest): the files that were changed are sent,
+ * the files left alone are listed again under the ids they already have, and the name is pointed at the new list. */
+const TEXT = /\.(html?|css|m?js|json|txt|md|svg|xml|webmanifest)$/i;
+const gw = () => 'https://' + cfg.turbo.gateway + '/';   // names are on mainnet, so the live page is read from the mainnet gateway, in test mode too
+function editLink(label) { return location.origin + location.pathname + '?edit=' + label + (name !== cfg.name ? '&name=' + name : ''); }
+function drawLive(f) {
+  const r = f.label && records[f.label], box = $('on-ed-live'); box.hidden = !r; if (!r) return;
+  $('on-ed-name').textContent = f.label + '_' + name + '.' + cfg.gateway;
+  $('on-ed-open').href = 'https://' + f.label + '_' + name + '.' + cfg.gateway + '/';
+  const stranger = !!account && !mineOf(f.label);
+  $('on-ed-load').hidden = stranger || liveOf === f.label; $('on-ed-link').hidden = stranger; $('on-ed-link').href = editLink(f.label);
+  if (stranger) $('on-ed-say').textContent = 'This name belongs to another wallet: you can look at it, and its owner can edit it.';
+  else if (/another wallet/.test($('on-ed-say').textContent)) $('on-ed-say').textContent = '';
+}
+/** Change in the list, or ?edit=name: the name is put in the form, and its live page is loaded into the editor. */
+async function editName(k) {
+  $('on-label').value = k; known[k] = true; $('on-update').checked = true; $('on-pubmsg').textContent = ''; pane(false);
+  $('on-page').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  await loadLive(k);
+}
+async function loadLive(label) {
+  const r = records[label], out = $('on-ed-say'); if (!r || publishing) return;
+  out.className = 'tool-msg'; out.textContent = 'Reading the live page from Arweave…';
+  try {
+    const id = r.transactionId, res = await fetch(gw() + 'raw/' + id, { cache: 'no-store' });
+    if (!res.ok) throw new Error('The gateway answered ' + res.status + ' for the live page.');
+    let files;
+    if (/manifest/.test(res.headers.get('content-type') || '')) {
+      const m = await res.json(), paths = m.paths || {};
+      files = Object.keys(paths).filter((p) => paths[p] && TX.test(paths[p].id)).map((p) => ({ path: p, size: 0, keep: paths[p].id }));
+      if (m.index && m.index.path && m.index.path !== 'index.html' && !paths['index.html'] && paths[m.index.path]) files.push({ path: 'index.html', size: 0, keep: paths[m.index.path].id });
+    } else files = [{ path: 'index.html', size: 0, keep: id }];   // one file, not a folder: it is the page
+    if (testMode) files = await Promise.all(files.map(async (f) => { const b = await (await fetch(gw() + f.keep)).blob(); return { path: f.path, size: b.size, file: new File([b], f.path.split('/').pop()) }; }));   // the test service does not hold the live files, so all of them are sent to it
+    if (!files.length) throw new Error('The live page lists no files.');
+    if ($('on-label').value.trim().toLowerCase() !== label) return;
+    liveOf = label; liveId = id; edOrig = {}; edPath = ''; $('on-std').checked = false; mine = files; stdWins = false;
+    await compose(true);
+    out.textContent = 'Loaded ' + files.length + (files.length === 1 ? ' file' : ' files') + ' from the live page. Edit below, or drop a file in to add or replace one. Nothing changes for visitors until you press CHANGE.';
+  } catch (e) { out.className = 'tool-msg bad'; out.textContent = (e.message || String(e)) + ' Try again in a moment.'; }
+}
+function drawEd() {
+  const box = $('on-ed'), sel = $('on-ed-file'), list = mine.filter((f) => TEXT.test(f.path) && (f.keep || f.size <= 600000)).map((f) => f.path).sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
+  box.hidden = !list.length || !!publishedId; if (box.hidden) return;
+  if (Array.from(sel.options).map((o) => o.value).join('|') !== list.join('|')) { sel.textContent = ''; list.forEach((p) => sel.appendChild(el('option', p, { value: p }))); }
+  if (list.indexOf(edPath) < 0) { edPath = list[0]; sel.value = edPath; edOpen(); } else sel.value = edPath;
+}
+async function edText(f) { return f.file ? await f.file.text() : await (await fetch(gw() + f.keep, { cache: 'force-cache' })).text(); }
+async function edOpen() {
+  const path = edPath, f = mine.filter((x) => x.path === path)[0], ta = $('on-ed-text'); if (!f) return;
+  ta.disabled = true; ta.value = 'Reading ' + path + '…';
+  try { const t = await edText(f); if (edPath !== path) return; if (!(path in edOrig)) edOrig[path] = { text: t, keep: f.keep || '', file: f.file || null, size: f.size }; ta.value = t; ta.disabled = false; edNote(); }
+  catch (e) { if (edPath === path) ta.value = path + ' could not be read: ' + (e.message || e); }
+}
+function edNote() {
+  const o = edOrig[edPath], changed = !!o && $('on-ed-text').value !== o.text;
+  $('on-ed-undo').hidden = !changed;
+  $('on-ed-note').textContent = !o ? '' : changed ? edPath + ' is changed: ' + kb(new Blob([$('on-ed-text').value]).size) + (new Blob([$('on-ed-text').value]).size + 300 > limit ? ', over the free size of ' + kb(limit) : ', free to publish') + '.' : edPath + ' is as it was.';
+}
+function edPut() {   // what is typed becomes the file
+  const path = edPath, o = edOrig[path], text = $('on-ed-text').value; if (!o || publishing) return;
+  const same = text === o.text, blob = new Blob([text]);
+  const next = same ? Object.assign({ path, size: o.size }, o.keep ? { keep: o.keep } : { file: o.file }) : { path, size: blob.size, file: new File([blob], path.split('/').pop()) };
+  mine = mine.map((f) => (f.path === path ? next : f)); stdWins = false; compose(true); edNote();
+}
+async function edShow(live) {
+  const fr = $('on-ed-view'), bar = $('on-ed-addr'); $('on-ed-frame').hidden = false;
+  if (live) { const f = form(), r = records[f.label]; if (!r) return; fr.removeAttribute('srcdoc'); fr.src = gw() + r.transactionId + '/'; bar.textContent = 'live now: ' + f.label + '_' + name + '.' + cfg.gateway; }
+  else {
+    const f = mine.filter((x) => x.path === (/\.html?$/i.test(edPath) ? edPath : 'index.html'))[0] || mine.filter((x) => /\.html?$/i.test(x.path))[0]; if (!f) return;
+    let t = f.path === edPath ? $('on-ed-text').value : await edText(f);
+    if (liveId && !/<base\b/i.test(t)) t = /<head[^>]*>/i.test(t) ? t.replace(/<head[^>]*>/i, (h) => h + '<base href="' + gw() + liveId + '/">') : '<base href="' + gw() + liveId + '/">' + t;   // the files left alone are read from the live page
+    fr.removeAttribute('src'); fr.srcdoc = t; bar.textContent = 'your edit, not published: ' + f.path;
+  }
+  $('on-ed-frame').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function wireEd() {
+  $('on-ed-load').addEventListener('click', () => editName(form().label));
+  $('on-ed-see').addEventListener('click', () => edShow(true));
+  $('on-ed-prev').addEventListener('click', () => edShow(false));
+  $('on-ed-hide').addEventListener('click', () => { $('on-ed-frame').hidden = true; $('on-ed-view').removeAttribute('srcdoc'); $('on-ed-view').removeAttribute('src'); });
+  $('on-ed-file').addEventListener('change', () => { clearTimeout(edT); edPath = $('on-ed-file').value; edOpen(); });
+  $('on-ed-text').addEventListener('input', () => { edNote(); clearTimeout(edT); edT = setTimeout(edPut, 500); });
+  $('on-ed-undo').addEventListener('click', () => { const o = edOrig[edPath]; if (!o) return; $('on-ed-text').value = o.text; clearTimeout(edT); edPut(); });
 }
 
 /* ---------- submit to the OVERLORD: a wallet that cannot mint asks the owner, on Arweave, signed ---------- */
@@ -1040,10 +1194,14 @@ function wireLedger() {
     $('on-connect').addEventListener('click', () => connect()); drawWho(); $('on-go').addEventListener('click', mint); $('on-label').addEventListener('input', drawCost); readCost();
     desk = cfg.desk || null;
     if (cfg.deskLocal && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).get('desk') === 'local') desk = cfg.deskLocal;   // a desk on this computer, for testing
-    const pre = (new URLSearchParams(location.search).get('label') || '').toLowerCase().replace(/(_[a-z0-9-]+)?(\.ar\.io)?$/, '').replace(/[\s._]+/g, '-');   // ?label=: a name chosen elsewhere on the site
+    wantEdit = (new URLSearchParams(location.search).get('edit') || '').toLowerCase().replace(/(_[a-z0-9-]+)?(\.ar\.io)?$/, '');   // ?edit=: a name's own editing link
+    const pre = (wantEdit || new URLSearchParams(location.search).get('label') || '').toLowerCase().replace(/(_[a-z0-9-]+)?(\.ar\.io)?$/, '').replace(/[\s._]+/g, '-');   // ?label=: a name chosen elsewhere on the site
     if (pre && LABEL.test(pre)) $('on-label').value = pre.slice(0, maxLen());
-    wirePublish(); wireCtl(); discover(); wireSubmit(); wireBind(); wireLedger(); check(); wireBuy();
+    wirePublish(); wireEd(); wireCtl(); discover(); wireSubmit(); wireBind(); wireLedger(); check(); wireBuy();
     await read();
     if (pre) { check(); lookup(); }
+    if (wantEdit && records[wantEdit]) editName(wantEdit);
+    else if (wantEdit) say(wantEdit + '_' + name + ' is not minted yet, so there is nothing to edit. It can be minted here.');
+    if (location.hash === '#on-names') $('on-names').scrollIntoView({ block: 'start' });
   } catch (e) { tag($('on-state'), 'not read', 'bad'); say('The name could not be read: ' + (e.message || e) + ' Reload to try again.', true); }
 })();

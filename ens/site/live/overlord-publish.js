@@ -132,6 +132,7 @@ export function plan(files, limit, appName) {
   if (!index) { const pages = list.filter((f) => /\.html?$/i.test(f.path) && f.path.indexOf('/') < 0); if (pages.length === 1) index = pages[0].path; else if (list.length === 1) index = list[0].path; }
   const items = list.sort((a, b) => a.path.localeCompare(b.path)).map((f) => {
     const tags = [{ name: 'Content-Type', value: typeOf(f.path) }, { name: 'App-Name', value: appName }];
+    if (f.keep) return { ...f, tags, itemBytes: 0, free: true };   // already on Arweave under this id: listed again, not sent again
     const size = itemSize(f.size, tags);
     return { ...f, tags, itemBytes: size, free: size <= limit };
   });
@@ -151,6 +152,7 @@ export async function publish(pl, opts) {
   const free = await browserSigner(), done = [], total = pl.items.length + 1; let spent = 0;
   for (const it of pl.items) {
     opts.progress && opts.progress(done.length, total, it.path);
+    if (it.keep) { done.push({ path: it.path, id: it.keep }); continue; }
     const data = it.bytes || new Uint8Array(await it.file.arrayBuffer());
     const byX402 = !it.free && !!opts.x402;   // paid in USDC: the item is signed here, the payment by the Ethereum wallet
     const item = await dataItem(data, it.tags, it.free || byX402 ? free : opts.paidSigner);

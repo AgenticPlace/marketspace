@@ -4,7 +4,7 @@
  * server. So it opens the same from every gateway and by its bare id, and it is a few kilobytes, far
  * inside the size ar.io's upload service takes free. It follows the reader's light or dark setting,
  * fits a phone, and carries the title and description a link preview reads.
- * With an avatar, a small avatar.jpg goes with it: the picture at the top of the page, the page's favicon (the icon
+ * With an avatar, a small picture named for the name (tv.jpg for tv_overlord) goes with it: the picture at the top of the page, the page's favicon (the icon
  * in the browser tab and on a phone's home screen), the picture a link preview shows, and the image of the name's iNFT.
  * With follow set, a second small file goes with it, agent.json (name, description, external_url), and the page
  * ends with two follow-up cards that carry its name to the Marketspace minters:
@@ -32,24 +32,28 @@ const firstLine = (title, text) => (String(text || '').trim().split(/\n\s*\n/)[0
 
 /** The record that goes with the page as agent.json: what an iNFT for the name points at. One line, no newline,
  *  so the bytes on Arweave and the text handed to the iNFT minter are the same and hash the same. */
+/** The picture's file name: the name's own prefix, so tv_overlord.ar.io ships tv.jpg. The card a shared link shows is
+ *  share.jpg, or share-card.jpg for the one name whose picture is itself share.jpg. */
+export function avatarName(address) { const l = String(address || '').split('.')[0].split('_')[0].toLowerCase(); return (/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(l) ? l : 'avatar') + '.jpg'; }
+export function shareName(address) { return avatarName(address) === 'share.jpg' ? 'share-card.jpg' : 'share.jpg'; }
 export function agentRecord(o) {
   if (!o || !o.address) return '';
   const rec = { name: o.address.split('.')[0] }, d = firstLine((o.title || '').trim(), o.text);
   if (d) rec.description = d;
-  if (o.avatar) rec.image = 'https://' + o.address + '/avatar.jpg';
+  if (o.avatar) rec.image = 'https://' + o.address + '/' + avatarName(o.address);
   rec.external_url = 'https://' + o.address + '/';
   return JSON.stringify(rec);
 }
 
 /** The follow-up steps for a name: its iNFT, its THOT, and where the identity changes hands. base is the Marketspace address; address is label_name.gateway;
  *  record is the text of agent.json when the page ships one, else '' (the iNFT then points at the page itself);
- *  image is true when avatar.jpg ships with the page. */
+ *  image is true when the picture ships with the page. */
 export function followLinks(base, address, title, text, record, image) {
   if (!base || !address) return [];
   const url = 'https://' + address + '/', nm = address.split('.')[0], line = firstLine(title, text);
   const q = (o) => Object.keys(o).filter((k) => o[k]).map((k) => k + '=' + encodeURIComponent(o[k])).join('&');
   return [
-    { href: base + 'mint.html?' + q({ name: nm.slice(0, 48), uri: record ? url + 'agent.json' : url, desc: line, image: image ? url + 'avatar.jpg' : '', content: record || '', from: address }),
+    { href: base + 'mint.html?' + q({ name: nm.slice(0, 48), uri: record ? url + 'agent.json' : url, desc: line, image: image ? url + avatarName(address) : '', content: record || '', from: address }),
       label: 'Mint an iNFT for ' + nm, head: 'Mint its iNFT', note: record ? 'An agent token whose record is this name\u2019s agent.json.' : 'An agent token that points at this name.' },
     { href: base + 'thot.html?' + q({ text: (title ? title + '. ' : '') + (line && line !== title ? line + ' ' : '') + url, from: address }),
       label: 'Anchor a THOT for ' + nm, head: 'Anchor its THOT', note: 'One line about this name, kept on chain as a memory.' },
@@ -59,7 +63,7 @@ export function followLinks(base, address, title, text, record, image) {
 
 /** The page. o = { title, text, links: [{ label, href }], accent, address, follow, avatar }.
  *  steps: false leaves the next-step cards out (the maker puts the two minters in the page's own links instead).
- *  avatar is the picture's address as the page uses it: 'avatar.jpg' beside the page, or a data: address for a
+ *  avatar is the picture's address as the page uses it: its file name beside the page, or a data: address for a
  *  preview or a page saved as one file; empty for no picture.
  *  follow is the Marketspace address (https://…/marketspace/), or empty for no follow-up cards and no agent.json.
  *  address is the name it will open under, shown as a chip at the top (for example shop_overlord.ar.io). */
@@ -69,21 +73,31 @@ export function landing(o) {
   const paras = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const base = cleanLink(o.follow), record = base ? agentRecord(o) : '';
   const next = followLinks(base, o.address, title, text, record, !!o.avatar);
-  const av = /^(avatar\.jpg|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(o.avatar || '') ? o.avatar : '';
+  const av = /^([a-z0-9][a-z0-9-]*\.jpg|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(o.avatar || '') ? o.avatar : '';
+  const fav = /^(favicon\.png|data:image\/png;base64,[A-Za-z0-9+/=]+)$/.test(o.favicon || '') ? o.favicon : '';   // the visitor's own favicon; without one the picture is the favicon
   const desc = (paras[0] || title).replace(/\s+/g, ' ').slice(0, 200);
+  // what a shared link reads: the page's own address under its name, and share.jpg (1200 by 600 or so, a card) when it ships beside the page.
+  // The addresses are whole ones, under the name, so a link shared from any gateway or by its Arweave id shows the same card.
+  const home = o.address ? 'https://' + esc(o.address) + '/' : '', card = home && o.share ? home + shareName(o.address) : '';
+  // seo: what the maker's share fields hold; each falls back to what the page itself says
+  const seo = o.seo || {}, sTitle = (seo.title || '').trim() || title, sDesc = (seo.desc || '').replace(/\s+/g, ' ').trim().slice(0, 300) || desc, sAlt = (seo.alt || '').trim() || title + (o.address ? ', at ' + o.address : ''), sSite = (seo.site || '').trim() || o.address || '';
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:type" content="website">
-${av && o.address ? '<meta property="og:image" content="https://' + esc(o.address) + '/avatar.jpg">\n' : ''}<meta name="twitter:card" content="summary">
-<meta name="color-scheme" content="dark light">
-${av ? '<link rel="icon" type="image/jpeg" href="' + av + '">\n<link rel="apple-touch-icon" href="' + av + '">' : ''}
+<meta name="description" content="${esc(sDesc)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+${home ? '<link rel="canonical" href="' + home + '">\n<meta property="og:url" content="' + home + '">\n<meta property="og:site_name" content="' + esc(sSite) + '">\n' : ''}<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(sTitle)}">
+<meta property="og:description" content="${esc(sDesc)}">
+${card ? '<meta property="og:image" content="' + card + '">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="' + esc(sAlt) + '">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="' + card + '">\n<meta name="twitter:image:alt" content="' + esc(sAlt) + '">'
+    : (av && home ? '<meta property="og:image" content="' + home + avatarName(o.address) + '">\n' : '') + '<meta name="twitter:card" content="summary">'}
+<meta name="twitter:title" content="${esc(sTitle)}">
+<meta name="twitter:description" content="${esc(sDesc)}">
+${home ? '<script type="application/ld+json">' + JSON.stringify(Object.assign({ '@context': 'https://schema.org', '@type': 'WebPage', name: sTitle, description: sDesc, url: home }, card ? { image: card } : {})).replace(/</g, '\\u003c') + '</script>\n' : ''}<meta name="color-scheme" content="dark light">
+${fav ? '<link rel="icon" type="image/png" href="' + fav + '">\n<link rel="apple-touch-icon" href="' + fav + '">' : av ? '<link rel="icon" type="image/jpeg" href="' + av + '">\n<link rel="apple-touch-icon" href="' + av + '">' : ''}
 ${record ? '<link rel="alternate" type="application/json" href="agent.json" title="Agent record">' : ''}
 <style>
 :root{--bg:#0a0c0f;--card:#13161b;--well:#0d1014;--fg:#eceef1;--dim:#9aa1ab;--line:#272c35;--hi:rgba(255,255,255,.07);--sh:rgba(0,0,0,.6);--a:${c}}
@@ -138,12 +152,14 @@ ${next.length && o.steps !== false ? '<section>\n<h2>Next for this name</h2>\n<p
 `;
 }
 
-/** What the publisher takes: index.html, avatar.jpg when a picture is given (a JPEG Blob), and agent.json beside
+/** What the publisher takes: index.html, avatar.jpg when a picture is given (a JPEG Blob), share.jpg when a card is given, and agent.json beside
  *  them when the page carries the follow-up cards. */
-export function landingFiles(o, picture) {
-  o = Object.assign({}, o, { avatar: picture ? 'avatar.jpg' : '' });
+export function landingFiles(o, picture, share, favicon) {
+  o = Object.assign({}, o, { avatar: picture ? avatarName(o.address) : '', share: !!share, favicon: favicon ? 'favicon.png' : '' });
   const out = [new File([landing(o)], 'index.html', { type: 'text/html' })], record = cleanLink(o.follow) ? agentRecord(o) : '';
-  if (picture) out.push(new File([picture], 'avatar.jpg', { type: 'image/jpeg' }));
+  if (picture) out.push(new File([picture], avatarName(o.address), { type: 'image/jpeg' }));
+  if (favicon) out.push(new File([favicon], 'favicon.png', { type: 'image/png' }));
+  if (share) out.push(new File([share], shareName(o.address), { type: 'image/jpeg' }));   // the card a shared link shows
   if (record) out.push(new File([record], 'agent.json', { type: 'application/json' }));
   return out;
 }

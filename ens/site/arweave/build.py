@@ -45,6 +45,10 @@ def main():
         f"const {{{m.group(1)}}} = await import(URL.createObjectURL(new Blob(await Promise.all(Array.from({{ length: {len(parts)} }}, (_, i) => "
         "fetch('sdk-' + i + '.txt').then((r) => { if (!r.ok) throw new Error('Part ' + i + ' of the library did not load.'); return r.arrayBuffer(); }))), "
         "{ type: 'text/javascript' })));"), 1)
+    # names.js is close to the free size: the copy on Arweave leaves out the comments that stand on lines of their own
+    # (the source, with them, is in the repository). A comment after code on the same line is kept.
+    js = re.sub(r"(?m)^[ \t]*/\*.*?\*/[ \t]*\n", "", js, flags=re.S)
+    js = re.sub(r"(?m)^[ \t]*//.*\n", "", js)
     (out / "names.js").write_text(js)
     for f in MODULES:
         (out / f).write_text(stamp.sub("", (src / f).read_text()))
