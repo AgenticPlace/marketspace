@@ -1,0 +1,152 @@
+{
+  "name": "Your name here",
+  "line": "One sentence that says what this place is.",
+  "about": "Two or three sentences for a visitor who has never heard of you. Edit this file, site.json, and nothing else needs to change.",
+  "links": [
+    {
+      "label": "Mint a space of your own",
+      "href": "https://overlord_overlord.ar.io/"
+    }
+  ],
+  "login": {
+    "statement": "Sign in. This proves you hold this wallet. It costs nothing and moves nothing.",
+    "server": ""
+  },
+  "slot": {
+    "label": "",
+    "parent": "overlord",
+    "minter": "overlord_overlord",
+    "records": "https://overlord.pythai.net/arns-records.json",
+    "afterSignIn": "ask"
+  },
+  "recognition": {
+    "owners": [],
+    "holder": [
+      {
+        "chain": "eip155:1",
+        "token": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+        "min": "1"
+      },
+      {
+        "chain": "eip155:8453",
+        "token": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+        "min": "1"
+      },
+      {
+        "chain": "eip155:1",
+        "token": "0x2711111111683B8708cb9a48cBf36a51315F8254",
+        "min": "1000000"
+      }
+    ]
+  },
+  "rooms": [
+    {
+      "rung": "public",
+      "title": "For everyone",
+      "text": "What anyone may read. Replace this with your own words."
+    },
+    {
+      "rung": "recognized",
+      "title": "For those who signed in",
+      "text": "Shown once a visitor has signed in with a wallet. Replace with your own words."
+    },
+    {
+      "rung": "holder",
+      "title": "For holders",
+      "text": "Shown to a signed-in wallet that holds what the recognition list asks for."
+    },
+    {
+      "rung": "owner",
+      "title": "For the overlord of this slot",
+      "text": "Shown to the wallet this slot belongs to, and to the wallets listed as owners. To change this page: edit the folder, publish it again from the minter, and point the name at the new folder."
+    }
+  ],
+  "chains": [
+    {
+      "id": "eip155:1",
+      "family": "evm",
+      "name": "Ethereum",
+      "symbol": "ETH",
+      "rpc": [
+        "https://ethereum-rpc.publicnode.com",
+        "https://eth.llamarpc.com"
+      ],
+      "explorer": "https://etherscan.io/address/",
+      "tokens": [
+        {
+          "symbol": "TIFIC",
+          "name": "SCIEN·TIFIC",
+          "address": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+          "decimals": 18
+        },
+        {
+          "symbol": "LUV",
+          "name": "SHAMBA LUV",
+          "address": "0x2711111111683B8708cb9a48cBf36a51315F8254",
+          "decimals": 18
+        }
+      ]
+    },
+    {
+      "id": "eip155:8453",
+      "family": "evm",
+      "name": "Base",
+      "symbol": "ETH",
+      "rpc": [
+        "https://base-rpc.publicnode.com",
+        "https://mainnet.base.org"
+      ],
+      "explorer": "https://basescan.org/address/",
+      "tokens": [
+        {
+          "symbol": "TIFIC",
+          "name": "SCIEN·TIFIC",
+          "address": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+          "decimals": 18
+        },
+        {
+          "symbol": "USDC",
+          "name": "USD Coin",
+          "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "decimals": 6
+        }
+      ]
+    },
+    {
+      "id": "eip155:137",
+      "family": "evm",
+      "name": "Polygon",
+      "symbol": "POL",
+      "rpc": [
+        "https://polygon-bor-rpc.publicnode.com"
+      ],
+      "explorer": "https://polygonscan.com/address/",
+      "tokens": []
+    },
+    {
+      "id": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "family": "solana",
+      "name": "Solana",
+      "symbol": "SOL",
+      "rpc": [
+        "https://solana-rpc.publicnode.com",
+        "https://api.mainnet-beta.solana.com"
+      ],
+      "explorer": "https://solscan.io/account/",
+      "tokens": [
+        {
+          "symbol": "ARIO",
+          "name": "ar.io",
+          "address": "DcNnMuFxwhgV4WY1HVSaSEgr92bv2b1vUvEKiNxWqHdF",
+          "decimals": 6
+        },
+        {
+          "symbol": "USDC",
+          "name": "USD Coin",
+          "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "decimals": 6
+        }
+      ]
+    }
+  ]
+}

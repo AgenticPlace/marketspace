@@ -1,0 +1,160 @@
+{
+  "name": "Recognized",
+  "line": "Sign in with a wallet. This page shows what it holds, and opens the minter to the wallets that own it.",
+  "about": "This is the \"recognized\" template as served: a page that knows its visitors by a wallet signature and nothing else. The wallets listed as owners get \"Edit your names\", which opens the overlord minter, where each name they hold has its editor. Any other wallet is a guest and is offered a slot of its own.",
+  "links": [
+    {
+      "label": "The overlord minter: mint a slot, edit the ones you own",
+      "href": "https://agenticplace.pythai.net/marketspace/names.html"
+    },
+    {
+      "label": "OVERLORD television",
+      "href": "https://overlord.pythai.net/"
+    }
+  ],
+  "login": {
+    "statement": "Sign in. This proves you hold this wallet. It costs nothing and moves nothing.",
+    "server": ""
+  },
+  "slot": {
+    "label": "",
+    "parent": "overlord",
+    "minter": "overlord_overlord",
+    "records": "https://overlord.pythai.net/arns-records.json",
+    "afterSignIn": "ask",
+    "minterUrl": "https://agenticplace.pythai.net/marketspace/names.html"
+  },
+  "recognition": {
+    "owners": [
+      "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+      "Dhma3UDUUJGZDKeGAXKi3MjjSQgnQiUbmB47sufymvMg"
+    ],
+    "holder": [
+      {
+        "chain": "eip155:1",
+        "token": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+        "min": "1"
+      },
+      {
+        "chain": "eip155:8453",
+        "token": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+        "min": "1"
+      },
+      {
+        "chain": "eip155:1",
+        "token": "0x2711111111683B8708cb9a48cBf36a51315F8254",
+        "min": "1000000"
+      }
+    ]
+  },
+  "rooms": [
+    {
+      "rung": "public",
+      "title": "For everyone",
+      "text": "Anyone may read this page and the chains it reads. Nothing here is hidden: a published page is public."
+    },
+    {
+      "rung": "recognized",
+      "title": "For those who signed in",
+      "text": "You signed in, so this page knows which wallet you hold. Your holdings on Ethereum, Base, Polygon or Solana are listed below."
+    },
+    {
+      "rung": "holder",
+      "title": "For holders",
+      "text": "Your wallet holds 1 SCIEN·TIFIC or 1,000,000 LUV."
+    },
+    {
+      "rung": "owner",
+      "title": "For the overlord of this slot",
+      "text": "You own this page. \"Edit your names\" opens the minter: connect the wallet that holds the names, and each one is listed with its editor, its history and its publish button."
+    }
+  ],
+  "chains": [
+    {
+      "id": "eip155:1",
+      "family": "evm",
+      "name": "Ethereum",
+      "symbol": "ETH",
+      "rpc": [
+        "https://ethereum-rpc.publicnode.com",
+        "https://eth.llamarpc.com"
+      ],
+      "explorer": "https://etherscan.io/address/",
+      "tokens": [
+        {
+          "symbol": "TIFIC",
+          "name": "SCIEN·TIFIC",
+          "address": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+          "decimals": 18
+        },
+        {
+          "symbol": "LUV",
+          "name": "SHAMBA LUV",
+          "address": "0x2711111111683B8708cb9a48cBf36a51315F8254",
+          "decimals": 18
+        }
+      ]
+    },
+    {
+      "id": "eip155:8453",
+      "family": "evm",
+      "name": "Base",
+      "symbol": "ETH",
+      "rpc": [
+        "https://base-rpc.publicnode.com",
+        "https://mainnet.base.org"
+      ],
+      "explorer": "https://basescan.org/address/",
+      "tokens": [
+        {
+          "symbol": "TIFIC",
+          "name": "SCIEN·TIFIC",
+          "address": "0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79",
+          "decimals": 18
+        },
+        {
+          "symbol": "USDC",
+          "name": "USD Coin",
+          "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "decimals": 6
+        }
+      ]
+    },
+    {
+      "id": "eip155:137",
+      "family": "evm",
+      "name": "Polygon",
+      "symbol": "POL",
+      "rpc": [
+        "https://polygon-bor-rpc.publicnode.com"
+      ],
+      "explorer": "https://polygonscan.com/address/",
+      "tokens": []
+    },
+    {
+      "id": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "family": "solana",
+      "name": "Solana",
+      "symbol": "SOL",
+      "rpc": [
+        "https://solana-rpc.publicnode.com",
+        "https://api.mainnet-beta.solana.com"
+      ],
+      "explorer": "https://solscan.io/account/",
+      "tokens": [
+        {
+          "symbol": "ARIO",
+          "name": "ar.io",
+          "address": "DcNnMuFxwhgV4WY1HVSaSEgr92bv2b1vUvEKiNxWqHdF",
+          "decimals": 6
+        },
+        {
+          "symbol": "USDC",
+          "name": "USD Coin",
+          "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "decimals": 6
+        }
+      ]
+    }
+  ]
+}

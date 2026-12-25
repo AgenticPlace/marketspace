@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Recognized</title>
+<meta name="description" content="A page on the permaweb that recognizes its visitors by wallet signature.">
+<meta property="og:type" content="website"><meta property="og:title" content="Recognized"><meta property="og:image" content="share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%231f4e5f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23b4532a'/%3E%3C/svg%3E">
+<style>
+/* A passport: paper, ink, one stamp colour. The seal is drawn from the visitor's own address. */
+:root { --paper: #f3efe4; --card: #fbf8f0; --ink: #1c2a30; --soft: #5a676c; --line: #cfc7b3; --teal: #1f4e5f; --stamp: #b4532a; --ok: #2c6e49; --wait: #8a6a1c;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --paper: #10181b; --card: #162226; --ink: #e6e1d3; --soft: #9aa7a8; --line: #2c3d42; --teal: #7fc2cf; --stamp: #e58a5c; --ok: #7fcf9e; --wait: #d9b65c; color-scheme: dark; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--serif); }
+a { color: var(--teal); } a:focus-visible, button:focus-visible { outline: 2px solid var(--stamp); outline-offset: 3px; }
+.page { max-width: 987px; margin: 0 auto; padding: 21px 16px 89px; }
+header.top { display: flex; justify-content: space-between; align-items: baseline; gap: 13px; flex-wrap: wrap; border-bottom: 3px double var(--line); padding-bottom: 13px; }
+header.top h1 { margin: 0; font-size: clamp(26px, 5vw, 42px); font-weight: 600; letter-spacing: .02em; text-wrap: balance; }
+header.top .where { font: 13px var(--mono); color: var(--soft); overflow-wrap: anywhere; }
+.line { font-size: 21px; font-style: italic; margin: 13px 0 5px; text-wrap: balance; } .about { color: var(--soft); margin: 0 0 21px; max-width: 68ch; }
+.pass { display: grid; grid-template-columns: 1fr 1.618fr; gap: 21px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 21px; box-shadow: 0 13px 21px -13px rgba(0,0,0,.35); }
+.seal { position: relative; aspect-ratio: 1; max-width: 300px; width: 100%; margin: 0 auto; }
+.seal svg { width: 100%; height: 100%; display: block; }
+.stamp { position: absolute; left: 50%; translate: -50% 0; bottom: 3%; transform: rotate(-8deg); border: 3px solid var(--stamp); color: var(--stamp); font: 700 15px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 13px; border-radius: 5px; white-space: nowrap; font-size: clamp(11px, 3vw, 15px); background: color-mix(in srgb, var(--card) 80%, transparent); }
+.who h2 { margin: 0 0 3px; font-size: 13px; font-family: var(--mono); font-weight: 400; letter-spacing: .13em; text-transform: uppercase; color: var(--soft); }
+.who .addr { font: 15px var(--mono); overflow-wrap: anywhere; margin: 0 0 8px; } .who .why { margin: 0 0 13px; }
+.ladder { list-style: none; display: flex; gap: 5px; padding: 0; margin: 0 0 21px; flex-wrap: wrap; }
+.ladder li { font: 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 5px 8px; border: 1px solid var(--line); border-radius: 3px; color: var(--soft); }
+.ladder li.on { border-color: var(--teal); color: var(--teal); } .ladder li.now { background: var(--teal); color: var(--card); border-color: var(--teal); }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+button, .btn { font: 600 15px var(--serif); min-height: 44px; padding: 8px 21px; border-radius: 5px; border: 1px solid var(--teal); background: var(--teal); color: var(--card); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+button.quiet, .btn.quiet { background: transparent; color: var(--teal); } button[disabled] { opacity: .55; cursor: default; }
+button img { width: 21px; height: 21px; border-radius: 4px; }
+.say { min-height: 1.55em; margin: 13px 0 0; color: var(--soft); } .say.bad { color: var(--stamp); }
+.chooser { margin-top: 13px; display: grid; gap: 8px; } .chooser[hidden] { display: none; } .chooser p { margin: 0; color: var(--soft); font-size: 15px; }
+h3 { font-size: 21px; margin: 34px 0 8px; font-weight: 600; } h3 small { font: 13px var(--mono); color: var(--soft); font-weight: 400; margin-left: 8px; }
+.tbl { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: block; overflow-x: auto; }
+.tbl table { width: 100%; border-collapse: collapse; min-width: 420px; } th, td { text-align: left; padding: 8px 13px; border-bottom: 1px solid var(--line); font-size: 15px; } th { font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); font-weight: 400; }
+tr:last-child td { border-bottom: 0; } td.n { font-family: var(--mono); text-align: right; white-space: nowrap; } th.n { text-align: right; }
+.st { font: 12px var(--mono); } .st.held { color: var(--ok); } .st.unreachable, .st.unavailable { color: var(--wait); } .st.none { color: var(--soft); }
+.rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(233px, 1fr)); gap: 13px; }
+.room { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 5px; padding: 13px; } .room h4 { margin: 0 0 5px; font-size: 17px; } .room p { margin: 0; color: var(--soft); font-size: 15px; }
+.room.shut { border-left-color: var(--line); opacity: .7; } .room.shut p::before { content: "Closed to you for now. "; font-style: italic; }
+.slot { background: var(--card); border: 1px dashed var(--line); border-radius: 5px; padding: 13px; } .slot p { margin: 0 0 8px; } .slot p:last-child { margin: 0; }
+footer { margin-top: 34px; border-top: 3px double var(--line); padding-top: 13px; color: var(--soft); font-size: 14px; } footer p { margin: 0 0 5px; max-width: 76ch; }
+.links { display: flex; gap: 13px; flex-wrap: wrap; margin: 0 0 21px; padding: 0; list-style: none; }
+@media (max-width: 640px) { .pass { grid-template-columns: 1fr; padding: 13px; } .seal { max-width: 210px; } }
+@media (prefers-reduced-motion: no-preference) { .seal svg { transition: opacity .34s; } .stamp { transition: transform .34s cubic-bezier(.2,.7,.2,1); } .stamp.hit { transform: rotate(-8deg) scale(1.21); } }
+@media print { .acts, .chooser { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top"><h1 id="name">Recognized</h1><span class="where" id="where"></span></header>
+  <p class="line" id="line"></p>
+  <p class="about" id="about"></p>
+  <ul class="links" id="links"></ul>
+
+  <section class="pass" aria-labelledby="who-h">
+    <div class="seal"><div id="seal" role="img" aria-label="A seal drawn from this page's name"></div><span class="stamp" id="stamp">public</span></div>
+    <div class="who">
+      <h2 id="who-h">Who you are here</h2>
+      <p class="addr" id="addr">No wallet connected.</p>
+      <p class="why" id="why">Anyone may read this page. Sign in with a wallet to be recognized: it costs nothing and moves nothing.</p>
+      <ol class="ladder" id="ladder" aria-label="The ladder of recognition"></ol>
+      <div class="acts">
+        <button type="button" id="in">Sign in with a wallet</button>
+        <button type="button" id="out" class="quiet" hidden>Log out</button>
+        <a class="btn quiet" id="edit" hidden>Edit this slot</a>
+      </div>
+      <div class="chooser" id="chooser" hidden></div>
+      <p class="say" id="say" role="status" aria-live="polite"></p>
+      <noscript><p class="say bad">Signing in needs JavaScript. The page reads the same without it.</p></noscript>
+    </div>
+  </section>
+
+  <h3>This slot <small id="slot-at"></small></h3>
+  <div class="slot" id="slot"><p>Reading…</p></div>
+
+  <h3>What this wallet holds <small id="held-at"></small></h3>
+  <div class="tbl"><table><thead><tr><th>Chain</th><th>Asset</th><th class="n">Amount</th><th>Read</th></tr></thead><tbody id="rows"><tr><td colspan="4">Sign in, and what your wallet holds on the chains this page reads is shown here. It is read from public nodes; nothing is sent anywhere else.</td></tr></tbody></table></div>
+
+  <h3>Rooms</h3>
+  <div class="rooms" id="rooms"></div>
+
+  <footer>
+    <p><b>What recognition is, and is not.</b> This page is a folder of plain files, kept for good on Arweave. Everything in it can be read by anyone who looks at the files. Recognition decides what the page offers you; it is not a lock. Never put a secret in a room.</p>
+    <p>Signing in is a signed message, checked in your browser. No transaction is asked for, and no key or seed is ever typed here. Make and keep seeds offline.</p>
+    <p id="made"></p>
+  </footer>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
