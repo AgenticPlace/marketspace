@@ -46,9 +46,23 @@ async function draw() {
     row(rows, 'Fee in the quote', feeText() + (isEth ? '' : ' (the name price is paid out of it by the contract)'));
     row(rows, 'Network gas, about', eth(g.cost) + ' (' + g.gas + ' gas at ' + SM.formatUnits(g.price, 9) + ' gwei; your wallet sets the final figure)');
     row(rows, 'Total, about', isEth ? eth(BigInt(q.amount) + g.cost) : feeText() + ' and ' + eth(g.cost) + ' for gas');
+    const pai = await SM.paiRate(C);
+    if (pai) row(rows, 'Total in paiUSD, about', (isEth ? pai.of(BigInt(q.amount) + g.cost) : feeText() + ' and ' + pai.of(g.cost) + ' for gas') + ' (1 paiUSD = 1 USDC; 1 ETH is ' + pai.perEth + ' paiUSD now. You pay in ' + (isEth ? 'ETH' : 'the token above') + ')');
     S.good = true; say(verdict, 'Checked on Ethereum: ' + (S.P.delegation ? 'the holder\u2019s delegation and the key\u2019s signature are good' : 'the signature is the holder\u2019s') + ', the quote is unused and the name is not taken.', 'ok');
   } catch (e) { say(verdict, SM.reason(e), 'bad'); }
   button();
+}
+
+/** the transaction is in a block: the estimates give way to what was paid, from the receipt (gas used at the price paid) */
+async function paid(rc) {
+  const C = S.C, q = S.P.quote, rows = $('sm-rows'), isEth = q.token === SM.ZERO, eth = (v) => SM.formatUnits(v, 18) + ' ETH';
+  if (!rc || !rc.gasUsed || !rc.effectiveGasPrice) return;   // a node that leaves the price out: the estimates stay, said as estimates
+  const gas = BigInt(rc.gasUsed) * BigInt(rc.effectiveGasPrice);
+  for (const tr of [...rows.querySelectorAll('tr')]) if (/^(Network gas, about|Total, about|Total in paiUSD, about)$/.test(tr.firstChild.textContent)) tr.remove();
+  row(rows, 'Network gas, paid', eth(gas) + ' (' + BigInt(rc.gasUsed) + ' gas at ' + SM.formatUnits(BigInt(rc.effectiveGasPrice), 9) + ' gwei)');
+  row(rows, 'Paid', isEth ? eth(BigInt(q.amount) + gas) : feeText() + ' and ' + eth(gas) + ' for gas');
+  const pai = await SM.paiRate(C);
+  if (pai) row(rows, 'Paid in paiUSD', (isEth ? pai.of(BigInt(q.amount) + gas) : feeText() + ' and ' + pai.of(gas) + ' for gas') + ' (1 paiUSD = 1 USDC; at 1 ETH = ' + pai.perEth + ' paiUSD, the rate when it was confirmed)');
 }
 
 /** the name is minted: the next steps open with it filled in (flow.js carries it from here) */
@@ -97,7 +111,7 @@ async function mint() {
     say(sayit, 'Sent. Waiting for Ethereum…'); const rc = await SM.receipt(C, hash);
     if (rc.status !== '0x1') throw new Error('The transaction was reverted and the fee was not taken. Look it up: ' + C.explorer + '/tx/' + hash);
     const owner = '0x' + (await SM.call(C.rpc, C.registry, SM.withString(SM.SEL.findOwner, q.label))).slice(-40);
-    S.done = true; row($('sm-rows'), 'Transaction', hash, C.explorer + '/tx/' + hash);
+    S.done = true; await paid(rc); row($('sm-rows'), 'Transaction', hash, C.explorer + '/tx/' + hash);
     next();
     say($('sm-verdict'), q.label + '.' + C.parent + ' is minted and held by ' + SM.short(owner) + '.', 'ok'); say(sayit, '');
   } catch (e) { say(sayit, SM.reason(e), 'bad'); }

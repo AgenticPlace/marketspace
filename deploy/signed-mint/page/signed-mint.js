@@ -209,6 +209,20 @@ export async function receipt(C, hash) {
 }
 /** what the network will take for this transaction, about: gas (estimated from the owner's address with a made-up balance,
  *  or the measured figure when the node will not estimate) at the base fee plus the node's tip. An estimate, said as one. */
+/** ETH into paiUSD (1 paiUSD = 1 USDC), from the ETH / USD feed named in the config: a function of wei to text, or null when
+ *  there is no fresh reading. It reads latestRoundData() once; nothing is paid. */
+export async function paiRate(C) {
+  try {
+    const f = C.pai; if (!f || !f.feed) return null;
+    const h = (await call(C.rpc, f.feed, '0xfeaf968c')).slice(2); if (h.length < 320) return null;
+    const answer = BigInt('0x' + h.slice(64, 128)), at = Number(BigInt('0x' + h.slice(192, 256)));
+    if (answer <= 0n || Date.now() / 1000 - at > (f.staleSeconds || 7200)) return null;
+    const dec = BigInt(f.feedDecimals || 8);
+    const of = (wei) => formatUnits(BigInt(wei) * answer * 100n / 10n ** dec / 10n ** 16n, 4) + ' paiUSD';   // to 4 places
+    return { of, perEth: formatUnits(answer * 100n / 10n ** dec, 2), at };
+  } catch (e) { return null; }
+}
+
 export async function gasCost(C, tx) {
   let gas = 620000n;
   try { gas = BigInt(await rpc(C.rpc, 'eth_estimateGas', [tx, 'latest', { [tx.from]: { balance: '0x' + (10n ** 21n).toString(16) } }])) * 11n / 10n; } catch (e) { /* the measured figure stands */ }
