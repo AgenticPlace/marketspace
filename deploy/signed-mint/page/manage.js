@@ -106,9 +106,13 @@ async function show(name) {
   say($('mg-verdict'), off ? N.name + ' resolves to a wallet that does not hold it. The holder can change that below.' : N.eth ? N.name + ' resolves to the wallet that holds it.' : N.name + ' resolves to no address yet.', off || !N.eth ? 'bad' : 'ok');
   $('mg-eth').value = N.eth; $('mg-evm').value = N.evm; $('mg-base').value = N.base; $('mg-hash').value = page;
   for (const [k] of TEXTS) $('mg-t-' + k).value = N.texts[k];
+  for (const x of document.querySelectorAll('a[href^="names.html"]')) x.setAttribute('href', 'names.html?label=' + encodeURIComponent(N.label));   // a permanent page for this name
   $('mg-to').value = ''; $('mg-confirm').value = ''; for (const i of ['mg-save-say', 'mg-primary-say', 'mg-own-say', 'mg-move-say']) say($(i), '');
+  // a page handed over by the names page (?page=ar://…): put in the field, for the holder to save
+  const want = new URLSearchParams(location.search).get('page') || '';
+  if (want && !S.handed) { S.handed = true; try { if (hashFromText(want) !== (N.hash || '0x').toLowerCase()) { $('mg-hash').value = want; say($('mg-save-say'), 'The page you published is in the Permanent page field. Press Save changes to point ' + N.name + ' at it.'); } } catch (e) { /* not an address this page reads: left out */ } }
   $('mg-card').hidden = false; who(); primary();
-  history.replaceState(null, '', '?name=' + encodeURIComponent(N.name));
+  if (!want) history.replaceState(null, '', '?name=' + encodeURIComponent(N.name));
 }
 async function primary() {
   const p = $('mg-primary-now'); if (!S.account) { p.textContent = 'Connect the wallet to see the name it shows as.'; return; }
