@@ -12,10 +12,10 @@
   <div class="table"><table class="jd-kv"><tbody id="mn-facts"></tbody></table></div>
 </section>
 <section class="card wide"><h2>2. Prices and payee</h2>
-  <p class="muted">In ETH, paid once, by the label's length. mindx.eth can change them later. A name also makes its holder VIP, so the lowest price here is the price of VIP.</p>
+  <p class="muted">PHIprice, in ETH, paid once for the life of mindx.eth, by the label's length: premium for 1 to 3 characters, standard for 4 to 6, common for 7 to 9, one dollar for 10 to 12. A name with a price is sovereign from its mint. mindx.eth can change the prices later. A name of 13 characters or more has no price: its buyer pays the gas and the PHIfee on that gas, a service fee. Every price and fee is held by the minter for the payee below, bankon.eth, and redeemed in one transaction; sending each payment in its mint would cost every buyer about 12,000 gas more. A name also makes its holder VIP.</p>
   <div id="mn-prices" class="mn-prices"></div>
   <div class="jd-row" style="margin-top:.5rem"><input id="mn-payee" autocomplete="off" spellcheck="false" aria-label="The address payments are redeemed to"></div>
-  <p class="muted">Payments stay in the minter until they are redeemed to this address, and can go nowhere else. To change it at any time, edit it here and sign the payee step again.</p>
+  <p class="muted">The payee is bankon.eth, which collects the PHIprice and the PHIfee. Payments stay in the minter until they are redeemed to this address, and can go nowhere else. Step 4 names it once. After that this wallet cannot change it, so a theft of the mindx.eth key cannot reach the payments: only the payee itself can hand them to another address. This wallet or the payee can ask for the redeem; either way it goes to the payee.</p>
   <p class="muted">Not for sale: <span id="mn-reserved"></span>. The holder of mindx.eth can still give these out by hand.</p>
 </section>
 <section class="card wide"><h2>3. The steps <span id="mn-state" class="tag">reading</span></h2>
@@ -26,10 +26,10 @@
 </section>
 <section class="card wide muted"><h2>What can and cannot be undone</h2>
   <ul>
-    <li>mindx.eth can close minting and change prices, the sovereign fee, the payee and the reserved labels at any time. It can also stop the minter at any time, by taking its right away or, until step 9, detaching the registry. Names already minted stay with their owners, and resolve only while the registry is attached.</li>
+    <li>mindx.eth can close minting and change prices, the sovereign fee and the reserved labels at any time. It cannot change the payee after step 4; only bankon.eth, the payee, can. If the payee's key is lost, what the minter holds can never be redeemed. It can also stop the minter at any time, by taking its right away or, until step 9, detaching the registry. Names already minted stay with their owners, and resolve only while the registry is attached.</li>
     <li>Creating the registry and placing the registrar each happen once: their addresses are fixed by the mindx.eth wallet's account.</li>
     <li>mindx.eth itself does not move, and its own records are not touched.</li>
-    <li>The holder of mindx.eth can remove an ordinary name, and nothing more: it cannot change one or write its records. The owner of a name can pay a fee to end that for good, and the name is then sovereign: nobody but its owner can remove, change or move it.</li>
+    <li>A name with a price, 1 to 12 characters, is sovereign from its mint, for the price alone: nobody but its owner can remove, change or move it, so it is sold only after step 9. A name of 13 characters or more has no price and is ordinary: the holder of mindx.eth can remove it, and nothing more. Its owner can pay the sovereign fee, one dollar in ETH, with the PHIfee to bankon.eth, to end that for good.</li>
     <li>Step 9 is permanent. While mindx.eth stays registered, it can never be given another names registry, not by a later owner either. Until it is signed, no sovereign name is sold.</li>
     <li>The registrar is our own contract. It is rehearsed on a copy of Ethereum, and has had no outside audit.</li>
   </ul>

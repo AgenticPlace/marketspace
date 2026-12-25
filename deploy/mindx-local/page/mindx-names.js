@@ -332,11 +332,11 @@ function drawMint() {
   const ask = $('mx-ask'), mine = l && S.reqs && S.reqs.find((r) => r.label === l && OPEN.includes(r.status));
   ask.textContent = l && validLabel(l) ? 'Ask mindX for ' + l + '.mindx.eth' : 'Ask mindX for it';
   ask.disabled = S.busy || !(l && validLabel(l)) || !!mine || !!(S.live && S.live.attached && !(q && q.free && !q.reserved));
-  const fee = q && q.fee, extra = !!(q && q.can && fee);
+  const fee = q && q.fee, extra = !!(q && q.can && fee && q.price === 0n);   /* a priced name is sovereign from its mint: the option is a free name's */
   $('mx-sov-box').hidden = !extra; if (extra) $('mx-sov-fee').textContent = formatEther(fee) + ' ETH more';
-  const up = $('mx-sov-go'); up.hidden = !(q && q.mine && fee); up.disabled = S.busy; if (!up.hidden) up.textContent = 'Make ' + l + '.mindx.eth sovereign for ' + formatEther(fee) + ' ETH';
+  const up = $('mx-sov-go'); up.hidden = !(q && q.mine && fee); up.disabled = S.busy; if (!up.hidden) up.textContent = 'Make ' + l + '.mindx.eth sovereign for ' + formatEther(fee) + ' ETH and the service fee';
   const sovNow = extra && $('mx-sov').checked ? fee : 0n;
-  $('mx-price').textContent = q && q.price ? formatEther(q.price + sovNow) + ' ETH' : q && q.can ? (sovNow ? formatEther(sovNow) + ' ETH, and ' : 'No price. ') + 'Service fee to bankon.eth: ' + (q.service != null ? formatEther(q.service) + ' ETH' : '…') : '…'; $('mx-gas').textContent = q && q.gas ? q.gas : '…';
+  $('mx-price').textContent = q && q.price ? formatEther(q.price) + ' ETH, sovereign' : q && q.can ? (sovNow ? formatEther(sovNow) + ' ETH, and ' : 'No price. ') + 'Service fee to bankon.eth: ' + (q.service != null ? formatEther(q.service) + ' ETH' : '…') : '…'; $('mx-gas').textContent = q && q.gas ? q.gas : '…';
 }
 async function quote() {
   const l = labelOf($('mx-label').value), mine = ++S.n; S.q = null; drawMint();
@@ -357,12 +357,12 @@ async function quote() {
       if (mine !== S.n) return; mineNow = !sovereign && same(owner, S.account);
     }
     S.q = { label: l, can, price, free, reserved, fee, mine: mineNow };
-    say('mx-line', can ? l + '.mindx.eth is free: mint it now, or ask mindX for it.' + (price === 0n ? ' A name of this length has no price: you pay the gas and the service fee.' : '') : reserved ? 'That label is reserved by the holder of mindx.eth.' : !free ? (mineNow ? l + '.mindx.eth is yours, an ordinary name.' : l + '.mindx.eth is taken' + (sovereign ? ', and sovereign.' : '.')) : !open ? 'Paid minting is closed for now. You can ask mindX for it.' : 'No price is set for names of this length. You can ask mindX for it.', !can && !(free && !reserved) && !mineNow);
+    say('mx-line', can ? l + '.mindx.eth is free: mint it now, or ask mindX for it.' + (price === 0n ? ' A name of this length has no price: you pay the gas and the service fee. It is an ordinary name, and sovereign is an option.' : ' It is sovereign from its mint: nobody but you can remove it.') : reserved ? 'That label is reserved by the holder of mindx.eth.' : !free ? (mineNow ? l + '.mindx.eth is yours, an ordinary name.' : l + '.mindx.eth is taken' + (sovereign ? ', and sovereign.' : '.')) : !open ? 'Paid minting is closed for now. You can ask mindX for it.' : price !== 0n && !S.live.locked ? 'A name of this length is sovereign from its mint, so it is sold once mindx.eth is locked to its registry. You can ask mindX for it.' : 'No price is set for names of this length. You can ask mindX for it.', !can && !(free && !reserved) && !mineNow);
     drawMint();
     if (can) { const g = await S.pub.getGasPrice(); if (mine !== S.n) return; S.q.gas = 'about ' + Number(formatEther(g * 560000n)).toFixed(6) + ' ETH'; if (price === 0n) { S.q.service = await service(); if (mine !== S.n) return; } drawMint(); }
   } catch (e) { if (mine === S.n) say('mx-line', 'Ethereum could not be read (' + why(e) + '). Try again in a moment.', true); }
 }
-/* A name with no price is minted for exactly the service fee, sent on to bankon.eth: the golden ratio's digits, 1618…, one
+/* A name with no price is minted for exactly the service fee, which the minter holds with the prices for bankon.eth, its payee: the golden ratio's digits, 1618…, one
  * decimal place right of the first digit of the mint's gas fee (600,000 gas at the block's base fee). The contract takes
  * that amount exactly and returns nothing: if the base fee moves the fee a decimal place before the transaction is in a
  * block, the mint does not go through, and it is asked for again here. */
@@ -372,26 +372,26 @@ async function mint() {
   S.busy = true; drawMint(); let done = false;
   try {
     await ready();
-    const gratis = S.q.price === 0n, fee1 = gratis ? await service() : 0n, sov = !!S.q.fee && $('mx-sov').checked;
+    const gratis = S.q.price === 0n, fee1 = gratis ? await service() : 0n, sov = gratis && !!S.q.fee && $('mx-sov').checked, whole = sov || !gratis;   /* whole: sovereign once minted */
     const price = S.q.price + (sov ? S.q.fee : 0n) + fee1, bal = await S.pub.getBalance({ address: S.account });
     if (bal < price) throw new Error('This wallet holds ' + Number(formatUnits(bal, 18)).toFixed(6) + ' ETH on Ethereum. The name costs ' + formatEther(price) + ' ETH, plus gas.');
-    await send({ to: S.C.registrar, data: encodeFunctionData({ abi: MINT, functionName: sov ? 'mintSovereign' : 'mint', args: [l, S.account] }), value: price }, 'mx-msg', 'mint ' + l + '.mindx.eth' + (sov ? ', sovereign,' : '') + (gratis ? ' with no price, for ' + formatEther(price) + ' ETH: ' + formatEther(fee1) + ' ETH is the service fee to bankon.eth' : ' for ' + formatEther(price) + ' ETH'), { kind: 'mint', name: l + '.mindx.eth', target: S.account, note: gratis ? 'no price; service fee ' + formatEther(fee1) + ' ETH to bankon.eth through the minter ' + S.C.registrar : 'paid to the minter ' + S.C.registrar });
+    await send({ to: S.C.registrar, data: encodeFunctionData({ abi: MINT, functionName: sov ? 'mintSovereign' : 'mint', args: [l, S.account] }), value: price }, 'mx-msg', 'mint ' + l + '.mindx.eth' + (whole ? ', sovereign,' : '') + (gratis ? ' with no price, for ' + formatEther(price) + ' ETH: ' + formatEther(fee1) + ' ETH is the service fee to bankon.eth' : ' for ' + formatEther(price) + ' ETH'), { kind: 'mint', name: l + '.mindx.eth', target: S.account, note: gratis ? 'no price; service fee ' + formatEther(fee1) + ' ETH held for bankon.eth by the minter ' + S.C.registrar : 'paid to the minter ' + S.C.registrar });
     if (!(await confirmName(l, S.account))) throw new Error('The transaction went through, but the registry does not show your wallet as the owner yet. Look the name up in a moment.');
-    done = true; say('mx-msg', l + '.mindx.eth is yours' + (sov ? ', and sovereign' : '') + '. Its agent starts below.');
+    done = true; say('mx-msg', l + '.mindx.eth is yours' + (whole ? ', and sovereign' : '') + '. Its agent starts below.');
     $('mx-name').value = l;
   } catch (e) { failed(e); say('mx-msg', why(e), true); }
   S.busy = false; drawIssue(); await quote(); refeed(); if (done) { await flow(); $('mx-flow').scrollIntoView && $('mx-flow').scrollIntoView({ behavior: 'smooth' }); }
 }
 
-/** the owner of an ordinary name pays, and mindx.eth's right to remove it is gone for good */
+/** the owner of an ordinary name pays the fee and the service fee, exactly, and mindx.eth's right to remove it is gone for good */
 async function makeSovereign() {
   const l = labelOf($('mx-label').value), q = S.q; if (S.busy || !q || q.label !== l || !q.mine || !q.fee) return;
   S.busy = true; drawMint();
   try {
     await ready();
-    const bal = await S.pub.getBalance({ address: S.account });
-    if (bal < q.fee) throw new Error('This wallet holds ' + Number(formatUnits(bal, 18)).toFixed(6) + ' ETH on Ethereum. The fee is ' + formatEther(q.fee) + ' ETH, plus gas.');
-    await send({ to: S.C.registrar, data: encodeFunctionData({ abi: MINT, functionName: 'makeSovereign', args: [l] }), value: q.fee }, 'mx-msg', 'make ' + l + '.mindx.eth sovereign for ' + formatEther(q.fee) + ' ETH', { kind: 'sovereign', name: l + '.mindx.eth', target: S.account, note: 'paid to the minter ' + S.C.registrar });
+    const fee1 = await service(), due = q.fee + fee1, bal = await S.pub.getBalance({ address: S.account });
+    if (bal < due) throw new Error('This wallet holds ' + Number(formatUnits(bal, 18)).toFixed(6) + ' ETH on Ethereum. The fee is ' + formatEther(due) + ' ETH, plus gas.');
+    await send({ to: S.C.registrar, data: encodeFunctionData({ abi: MINT, functionName: 'makeSovereign', args: [l] }), value: due }, 'mx-msg', 'make ' + l + '.mindx.eth sovereign for ' + formatEther(due) + ' ETH: ' + formatEther(fee1) + ' ETH is the service fee to bankon.eth', { kind: 'sovereign', name: l + '.mindx.eth', target: S.account, note: 'fee ' + formatEther(q.fee) + ' ETH paid to the minter ' + S.C.registrar + '; service fee ' + formatEther(fee1) + ' ETH held for bankon.eth' });
     if (!(await S.pub.readContract({ address: S.C.registrar, abi: MINT, functionName: 'isSovereign', args: [l] }))) throw new Error('The transaction went through, but the chain does not show the name as sovereign yet. Look it up in a moment.');
     say('mx-msg', l + '.mindx.eth is sovereign. Only you can remove, change or move it.');
   } catch (e) { failed(e); say('mx-msg', why(e), true); }
@@ -511,5 +511,5 @@ async function start() {
   await reqs(); await Promise.all([quote(), flow(), refeed()]);
   setInterval(() => { if (!document.hidden && !S.busy) readLive().then(refeed).then(reqs).catch(() => {}); }, 20000);
 }
-const CONFIG = '9ead01f9b3';
+const CONFIG = '55ac1c7a04';
 if (typeof document !== 'undefined' && $('mx-form')) start();

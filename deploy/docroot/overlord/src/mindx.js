@@ -47,7 +47,7 @@ async function read() {
   D.attach = same(sub, M.registry); S.done = D;
   const rows = [['mindx.eth is held by', holder, same(holder, M.holder) ? 'as planned' : 'NOT the planned holder: the addresses below no longer apply'], ['Registry', M.registry, D.registry ? 'there' : 'free'], ['Registrar', M.registrar, D.registrar ? 'there, for this registry' : 'free'], ['Gas price now', Number(gas) / 1e9 + ' gwei', 'left to pay, about: ' + [...new Set([M.deployer, M.holder])].map((a) => Number(formatEther(gas * BigInt(M.steps.filter((s) => !D[s.id] && same(s.from, a)).reduce((n, s) => n + s.gas, 0)))).toFixed(5) + ' ETH by ' + named(a)).join(', ')]];
   S.held = D.registrar ? await pub.getBalance({ address: M.registrar }) : 0n;
-  if (minted !== null) rows.push(['Names minted', String(minted), ''], ['Held by the minter', formatEther(S.held) + ' ETH', 'redeemed to ' + S.now.payee]);
+  if (minted !== null) rows.push(['Names minted', String(minted), ''], ['Held by the minter', formatEther(S.held) + ' ETH', 'every price and fee, redeemed to ' + S.now.payee]);
   if (D.registry && !S.allowed) rows.push(['Permission', 'withdrawn', 'mindx.eth\'s holder has taken the registrar\'s right away: nothing mints']);
   if (S.account) rows.push(['Connected', S.account, formatEther(await pub.getBalance({ address: S.account })).slice(0, 9) + ' ETH']);
   $('mn-facts').textContent = ''; for (const [k, v, n] of rows) { const tr = el('tr'), td = el('td'); if (isAddress(v)) { const a = el('a', v, 'mono'); a.href = EX + 'address/' + v; a.target = '_blank'; a.rel = 'noopener'; td.append(a); } else td.append(v); if (n) td.append(' ', el('span', n, 'muted')); tr.append(el('td', k), td); $('mn-facts').append(tr); }

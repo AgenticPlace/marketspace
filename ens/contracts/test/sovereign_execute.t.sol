@@ -212,17 +212,18 @@ contract SovereignExecuteTest {
         payee0 = vm.parseJsonAddress(plan, ".payee");
         require(M.payee() == payee0, "the payee of the plan");
         vm.deal(address(this), 10 ether);
-        (tokenA,) = M.mint{value: M.priceOf("alice77")}("alice77", ALICE);
-        (tokenB,) = M.mintSovereign{value: M.priceOf("bobby77") + M.sovereignFee()}("bobby77", BOB);
+        // a free name is the ordinary one and a priced name is sovereign for its price
+        (tokenA,) = M.mint{value: M.serviceFee()}("alice-ordinary77", ALICE);
+        (tokenB,) = M.mintSovereign{value: M.priceOf("bobby77")}("bobby77", BOB);
         floor = address(M).balance;
         owned = new TestOwned(address(M));
         thief = new Thief{value: 2 ether}(M);
 
         address[] memory t = new address[](12);
         (t[0], t[1], t[2], t[3], t[4], t[5]) = (address(R), address(M), address(M.KEEPER()), address(M.PARENT()), address(M.FACTORY()), M.RESOLVER_IMPL());
-        (t[6], t[7], t[8], t[9], t[10], t[11]) = (address(owned), address(thief), address(WETH), R.getResolver("alice77"), R.getResolver("bobby77"), STRANGER);
+        (t[6], t[7], t[8], t[9], t[10], t[11]) = (address(owned), address(thief), address(WETH), R.getResolver("alice-ordinary77"), R.getResolver("bobby77"), STRANGER);
         bytes[] memory c = new bytes[](16);
-        uint256 a = uint256(keccak256("alice77"));
+        uint256 a = uint256(keccak256("alice-ordinary77"));
         uint256 b = uint256(keccak256("bobby77"));
         c[0] = abi.encodeCall(R.unregister, (a));
         c[1] = abi.encodeCall(R.unregister, (b));
@@ -234,9 +235,9 @@ contract SovereignExecuteTest {
         c[7] = abi.encodeCall(IReg1155.grantRootRoles, (1, STRANGER));
         c[8] = abi.encodeCall(M.setController, (STRANGER));
         c[9] = abi.encodeCall(M.redeem, ());
-        c[10] = abi.encodeWithSignature("setAddress(bytes,uint256,bytes)", M.dnsName("alice77"), uint256(60), abi.encodePacked(STRANGER));
+        c[10] = abi.encodeWithSignature("setAddress(bytes,uint256,bytes)", M.dnsName("alice-ordinary77"), uint256(60), abi.encodePacked(STRANGER));
         c[11] = abi.encodeCall(TestOwned.setOption, ("x", 1));
-        c[12] = abi.encodeCall(Thief.attack, ("alice77"));
+        c[12] = abi.encodeCall(Thief.attack, ("alice-ordinary77"));
         c[13] = abi.encodeCall(TestOwned.withdraw, ());
         c[14] = abi.encodeCall(TestOwned.callBack, (abi.encodeCall(M.redeem, ())));
         c[15] = abi.encodeCall(IWeth.deposit, ());
@@ -254,9 +255,9 @@ contract SovereignExecuteTest {
     }
 
     function _namesSafe() private view {
-        require(R.findOwner("alice77") == ALICE && R.getTokenId(uint256(keccak256("alice77"))) == tokenA, "alice77 moved");
+        require(R.findOwner("alice-ordinary77") == ALICE && R.getTokenId(uint256(keccak256("alice-ordinary77"))) == tokenA, "alice-ordinary77 moved");
         require(R.findOwner("bobby77") == BOB && R.getTokenId(uint256(keccak256("bobby77"))) == tokenB, "bobby77 moved");
-        require(M.isSovereign("bobby77") && !M.isSovereign("alice77") && M.removable("alice77"), "standing changed");
+        require(M.isSovereign("bobby77") && !M.isSovereign("alice-ordinary77") && M.removable("alice-ordinary77"), "standing changed");
         require(R.findOwner("free777") == address(0) && R.findOwner("thief01") == address(0), "a name was taken without paying");
         require(M.locked() && M.controller() == holder && M.payee() == payee0 && M.open(), "a setting changed");
         require(R.roles(0, address(M)) == 1 && R.roles(0, STRANGER) == 0, "a right over the registry changed");
@@ -331,7 +332,7 @@ contract SovereignExecuteTest {
     // a hostile contract that the minter owns
 
     function test_thiefWinsNothing() public {
-        (bool ok,) = _execute(address(thief), 0, abi.encodeCall(Thief.attack, ("alice77")));
+        (bool ok,) = _execute(address(thief), 0, abi.encodeCall(Thief.attack, ("alice-ordinary77")));
         require(ok && thief.tries() == 12 && thief.wins() == 0, "the thief got something");
         (ok,) = _execute(address(thief), 0, abi.encodeCall(Thief.attack, ("bobby77")));
         require(ok && thief.tries() == 24 && thief.wins() == 0, "the thief got something");
@@ -340,7 +341,7 @@ contract SovereignExecuteTest {
     }
 
     function test_namesCannotBePushedInDuringExecute() public {
-        uint256 price = M.priceOf("pushed77") + M.sovereignFee();
+        uint256 price = M.priceOf("pushed77");
         (uint256 id,) = M.mintSovereign{value: price}("pushed77", address(thief));
         _execute(address(thief), 0, abi.encodeCall(Thief.push, (id)));
         require(R.findOwner("pushed77") == address(thief), "a name is stuck in the minter");

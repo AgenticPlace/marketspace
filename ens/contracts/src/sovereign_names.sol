@@ -75,13 +75,11 @@ contract SovereignNames {
     uint256[9] public prices;
     /// @dev Label length from which a name is free where 0 means no length is free
     uint8 public freeFrom = 13;
-    /// @dev Receives the golden ratio fee of each free name and starts as the address of bankon.eth where 0 means no fee
-    address public servicePayee = 0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169;
     /// @dev Golden ratio to 18 decimals
     uint256 public constant PHI_WAD = 1_618033988749894848;
     /// @dev Gas a mint is taken to use when the service fee of a free name is worked out
     uint256 public constant SERVICE_GAS = 600_000;
-    /// @dev Flat wei on top of the price where 0 stops the sale
+    /// @dev Flat wei an ordinary name pays to become sovereign where 0 stops it and a priced name never pays it
     uint256 public sovereignFee;
     address public payee;
     bool public open;
@@ -92,7 +90,6 @@ contract SovereignNames {
     event ControllerSet(address indexed controller);
     event PricesSet(uint256[9] prices);
     event FreeFromSet(uint8 length);
-    event ServicePayeeSet(address indexed payee);
     event ServiceFee(address indexed payee, address indexed payer, uint256 fee);
     event SovereignFeeSet(uint256 fee);
     event PayeeSet(address indexed payee);
@@ -106,6 +103,8 @@ contract SovereignNames {
     event Removed(string label, address indexed owner, address indexed by);
 
     error NotController();
+    error NotPayee();
+    error BadPayee();
     error NotHolder();
     error NotOwner();
     error Closed();
@@ -164,17 +163,17 @@ contract SovereignNames {
         emit FreeFromSet(length);
     }
 
-    function setServicePayee(address p) external onlyController {
-        servicePayee = p;
-        emit ServicePayeeSet(p);
-    }
-
     function setSovereignFee(uint256 fee) external onlyController {
         sovereignFee = fee;
         emit SovereignFeeSet(fee);
     }
 
-    function setPayee(address p) external onlyController {
+    /// @notice Names who is paid which the controller does once and after that only the payee itself can
+    /// @dev A stolen controller key cannot turn the payments or what is held to another address
+    function setPayee(address p) external {
+        address now_ = payee;
+        if (msg.sender != (now_ == address(0) ? controller : now_)) revert NotPayee();
+        if (p == address(0)) revert BadPayee();
         payee = p;
         emit PayeeSet(p);
     }
@@ -227,7 +226,8 @@ contract SovereignNames {
         isReserved = reserved[keccak256(bytes(label))];
         isOpen = _selling();
         price = isValid ? priceOf(label) : 0;
-        canMint = isValid && isFree && !isReserved && isOpen && (price != 0 || isGratis(label));
+        // a priced name is sovereign so it is sold only while locked
+        canMint = isValid && isFree && !isReserved && isOpen && (price != 0 ? locked() : isGratis(label));
     }
 
     /// @notice Full name in DNS wire form
@@ -259,36 +259,38 @@ contract SovereignNames {
         return !available(label) && (REGISTRY.roles(_id(label), address(KEEPER)) & REMOVE) != 0;
     }
 
-    /// @notice Mint an ordinary name with its own resolver for the exact price
-    /// @dev A free name is minted for exactly serviceFee instead and nothing is ever returned
+    /// @notice Mint a name with its own resolver where a priced name is sovereign for the exact price and a free name is ordinary
+    /// @dev A free name is minted for exactly serviceFee and nothing is ever returned
     function mint(string calldata label, address owner) external payable once returns (uint256 tokenId, address resolver) {
         uint256 price = _sale(label);
-        uint256 service = price == 0 ? serviceFee() : 0;
-        if (msg.value != price + service) revert WrongPayment();
-        (tokenId, resolver) = _make(label, owner, price, false);
+        if (price != 0) return _paid(label, owner, price);
+        uint256 service = serviceFee();
+        if (msg.value != service) revert WrongPayment();
+        (tokenId, resolver) = _make(label, owner, 0, false);
         _service(service);
     }
 
-    /// @notice Mint a sovereign name for the exact price plus fee
-    /// @dev A free name is minted sovereign for exactly the fee plus serviceFee
+    /// @notice Mint a sovereign name where a priced name costs its exact price and a free name the fee plus serviceFee
     function mintSovereign(string calldata label, address owner) external payable once returns (uint256 tokenId, address resolver) {
         uint256 price = _sale(label);
+        if (price != 0) return _paid(label, owner, price);
         uint256 fee = _fee();
-        uint256 service = price == 0 ? serviceFee() : 0;
-        if (msg.value != price + fee + service) revert WrongPayment();
-        (tokenId, resolver) = _make(label, owner, price, true);
+        uint256 service = serviceFee();
+        if (msg.value != fee + service) revert WrongPayment();
+        (tokenId, resolver) = _make(label, owner, 0, true);
         emit Sovereign(label, owner, tokenId, fee);
         _service(service);
     }
 
-    /// @notice Owner pays the fee to make an ordinary name sovereign for good
+    /// @notice Owner pays the fee plus serviceFee to make an ordinary name sovereign for good
     /// @dev Keeps resolver and child registry and expiry while the token id changes and delegated roles end
     function makeSovereign(string calldata label) external payable once returns (uint256 tokenId) {
         if (REGISTRY.findOwner(label) != msg.sender) revert NotOwner();
         uint256 id = _id(label);
         if (_nobody(REGISTRY, id, REMOVE | REMOVE_ADMIN)) revert AlreadySovereign();
         uint256 fee = _fee();
-        if (msg.value != fee) revert WrongPayment();
+        uint256 service = serviceFee();
+        if (msg.value != fee + service) revert WrongPayment();
         // roles the owner gave up stay gone
         uint256 keep = REGISTRY.roles(id, msg.sender) & TOKEN_ROLES;
         address resolver = REGISTRY.getResolver(label);
@@ -297,6 +299,7 @@ contract SovereignNames {
         KEEPER.remove(id);
         tokenId = REGISTRY.register(label, msg.sender, child, resolver, keep, expiry);
         emit Sovereign(label, msg.sender, tokenId, fee);
+        _service(service);
     }
 
     /// @notice Parent holder mints an ordinary name for free even when closed or reserved
@@ -318,7 +321,7 @@ contract SovereignNames {
         emit Removed(label, owner, msg.sender);
     }
 
-    /// @notice Sends all held ETH to the payee
+    /// @notice Sends all held ETH which is every price and fee to the payee
     function redeem() external once returns (uint256 amount) {
         address to = _sweep();
         amount = address(this).balance;
@@ -369,7 +372,7 @@ contract SovereignNames {
         return this.onERC1155Received.selector;
     }
 
-    /// @dev Funds leave only to the payee and only when the controller or payee asks
+    /// @dev Funds leave only to the payee when the controller or payee asks and the controller cannot change who that is
     function _sweep() private view returns (address to) {
         to = payee;
         if (msg.sender != controller && msg.sender != to) revert NotController();
@@ -423,16 +426,21 @@ contract SovereignNames {
     /// @notice Service fee a free name is minted for in this block which is the golden ratio fee on its gas fee
     /// @dev The gas fee is taken as SERVICE_GAS at the base fee of the block so the buyer can read the exact amount
     function serviceFee() public view returns (uint256) {
-        return servicePayee == address(0) ? 0 : phiFee(SERVICE_GAS * block.basefee);
+        return phiFee(SERVICE_GAS * block.basefee);
     }
 
-    /// @dev Sends the service fee of a free mint to the service payee
+    /// @dev The service fee stays here with the prices for the payee and the event keeps its count since sending it in the mint would cost the buyer more gas
     function _service(uint256 fee) private {
         if (fee == 0) return;
-        address to = servicePayee;
-        (bool paid,) = to.call{value: fee}("");
-        if (!paid) revert TransferFailed();
-        emit ServiceFee(to, msg.sender, fee);
+        emit ServiceFee(payee, msg.sender, fee);
+    }
+
+    /// @dev A priced name is sovereign from its mint with no fee on top of the price
+    function _paid(string calldata label, address owner, uint256 price) private returns (uint256 tokenId, address resolver) {
+        if (!locked()) revert NotLocked();
+        if (msg.value != price) revert WrongPayment();
+        (tokenId, resolver) = _make(label, owner, price, true);
+        emit Sovereign(label, owner, tokenId, 0);
     }
 
     function _gratis(uint256 n) private view returns (bool) {
