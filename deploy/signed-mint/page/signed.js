@@ -46,6 +46,8 @@ async function draw() {
     row(rows, 'Fee in the quote', feeText() + (isEth ? '' : ' (the name price is paid out of it by the contract)'));
     row(rows, 'Network gas, about', eth(g.cost) + ' (' + g.gas + ' gas at ' + SM.formatUnits(g.price, 9) + ' gwei; your wallet sets the final figure)');
     row(rows, 'Total, about', isEth ? eth(BigInt(q.amount) + g.cost) : feeText() + ' and ' + eth(g.cost) + ' for gas');
+    const pai = await SM.paiRate(C);
+    if (pai) row(rows, 'Total in PAI, about', (isEth ? pai.of(BigInt(q.amount) + g.cost) : feeText() + ' and ' + pai.of(g.cost) + ' for gas') + ' (1 PAI = 1 USDC; 1 ETH is ' + pai.perEth + ' PAI now. You pay in ' + (isEth ? 'ETH' : 'the token above') + ')');
     S.good = true; say(verdict, 'Checked on Ethereum: ' + (S.P.delegation ? 'the holder\u2019s delegation and the key\u2019s signature are good' : 'the signature is the holder\u2019s') + ', the quote is unused and the name is not taken.', 'ok');
   } catch (e) { say(verdict, SM.reason(e), 'bad'); }
   button();
