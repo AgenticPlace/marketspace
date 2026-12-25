@@ -11,9 +11,9 @@ const OVER = (() => { try { return JSON.parse(localStorage.getItem('overlordMind
 const RPC = OVER.rpc || 'https://ethereum-rpc.publicnode.com', EX = 'https://etherscan.io/';
 const REG = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function roles(uint256 resource, address account) view returns (uint256)', 'function roleCount(uint256 resource) view returns (uint256)', 'function getParent() view returns (address parent, string label)']);
 const AN = parseAbi(['function redeem() returns (uint256)', 'function locked() view returns (bool)', 'function REGISTRY() view returns (address)', 'function controller() view returns (address)', 'function payee() view returns (address)', 'function open() view returns (bool)', 'function prices(uint256) view returns (uint256)', 'function reserved(bytes32) view returns (bool)', 'function minted() view returns (uint256)', 'function setPrices(uint256[9] p)', 'function setPayee(address p)', 'function setOpen(bool o)']);
-const TIERS = ['1 to 3', '4', '5', '6', '7', '8', '9', '10', '11 or more'];
-// the names pages' own ledger, in this browser: same site, same list as both minters
-const LEDGER = await import('https://agenticplace.pythai.net/marketspace/names-ledger.js?v=a52cbb7aae').catch(() => null);
+const TIERS = ['1 to 3', '4', '5', '6', '7', '8', '9', '10', '11 or 12'];   // the contract's last slot is 11 or more; it frees 13 or more itself (freeFrom)
+// mindX's own ledger, in this browser: the same list as the mindX names page, apart from every other page's
+const LEDGER = await import('https://agenticplace.pythai.net/marketspace/mindx-ledger.js?v=1b5e9ff5c7').catch(() => null);
 const PAI = await import('https://agenticplace.pythai.net/marketspace/pai-oracle.js?v=e91bbdf0d0').catch(() => null);
 if (LEDGER) { if (PAI) LEDGER.use(PAI); LEDGER.KINDS.setup = 'mindx.eth setup'; }
 const $ = (id) => document.getElementById(id), same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase(), short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
@@ -48,7 +48,7 @@ async function read() {
   D.attach = same(sub, M.registry); S.done = D;
   const rows = [['mindx.eth is held by', holder, same(holder, M.holder) ? 'as planned' : 'NOT the planned holder: the addresses below no longer apply'], ['Registry', M.registry, D.registry ? 'there' : 'free'], ['Registrar', M.registrar, D.registrar ? 'there, for this registry' : 'free'], ['Gas price now', Number(gas) / 1e9 + ' gwei', 'left to pay, about: ' + [...new Set([M.deployer, M.holder])].map((a) => Number(formatEther(gas * BigInt(M.steps.filter((s) => !D[s.id] && same(s.from, a)).reduce((n, s) => n + s.gas, 0)))).toFixed(5) + ' ETH by ' + named(a)).join(', ')]];
   S.held = D.registrar ? await pub.getBalance({ address: M.registrar }) : 0n;
-  if (minted !== null) rows.push(['Names minted', String(minted), ''], ['Held by the minter', formatEther(S.held) + ' ETH', 'redeemed to ' + S.now.payee]);
+  if (minted !== null) rows.push(['Names minted', String(minted), ''], ['Held by the minter', formatEther(S.held) + ' ETH', 'every price and fee, redeemed to ' + S.now.payee]);
   if (D.registry && !S.allowed) rows.push(['Permission', 'withdrawn', 'mindx.eth\'s holder has taken the registrar\'s right away: nothing mints']);
   if (S.account) rows.push(['Connected', S.account, formatEther(await pub.getBalance({ address: S.account })).slice(0, 9) + ' ETH']);
   $('mn-facts').textContent = ''; for (const [k, v, n] of rows) { const tr = el('tr'), td = el('td'); if (isAddress(v)) { const a = el('a', v, 'mono'); a.href = EX + 'address/' + v; a.target = '_blank'; a.rel = 'noopener'; td.append(a); } else td.append(v); if (n) td.append(' ', el('span', n, 'muted')); tr.append(el('td', k), td); $('mn-facts').append(tr); }

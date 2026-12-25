@@ -129,7 +129,7 @@ function drawOrder() {
   const tb = $('ln-order'); tb.textContent = '';
   S.targets.forEach((t, i) => { const tr = el('tr', undefined, t === S.t ? 'on' : ''), st = el('td'), go = el('td'), b = el('button', t === S.t ? 'Chosen' : 'Choose', 'cta alt');
     b.type = 'button'; b.disabled = S.busy || t === S.t; b.addEventListener('click', () => choose(t.id));
-    st.append(el('span', t.now ? t.now[0] : '…', 'tag ' + (t.now ? t.now[1] : ''))); go.append(b);
+    st.append(el('span', t.now ? t.now[0] : '…', 'tag ' + (t.now ? t.now[1] : ''))); if (t.handoff) st.append(' ', el('span', '✓ handoff', 'tag ok')); go.append(b);
     tr.append(el('td', String(i + 1)), el('td', t.title), el('td', t.c.name), el('td', t.who), st, go); tb.append(tr); });
 }
 function needed(a) { const t = S.t, left = t.c.steps.filter((s) => S.done[s.n - 1] !== true && same(by(t, s), a)); return S.facts.price === null || S.facts.price === undefined ? null : left.reduce((a, s) => a + BigInt(s.gas), 0n) * S.facts.price * 12n / 10n; }
@@ -322,7 +322,7 @@ function drawRecord() {
   K.textContent = ''; H.textContent = ''; let live = 0, src = 0, need = 0, good = 0, paid = 0n;
   for (const [name, a] of places(t)) { const k = R.contracts[name] || {}, s = c.steps.find((x) => x.at && same(x.at, a)), v = verified(t, a); if (v) need++; if (k.code) live++; if (k.source === true) src++;
     const so = !v ? el('span', 'not ours to publish', 'muted') : k.source === true ? el('span') : badge(!k.code ? 'after deployment' : k.source === false ? 'not published yet' : 'not read', k.code ? 'warn' : '');
-    if (v && k.source === true) so.append(badge('published', 'ok'), ' ', link('view the source', srcUrl(c, a)));
+    if (v && k.source === true) { const g = link('✓ verified', srcUrl(c, a)); g.className = 'tag ok ln-ver'; g.title = 'The source is published and matches the code on the chain. Open it on Sourcify'; so.append(g, ' ', link('on the explorer', atUrl(c, a) + '#code')); }
     const tr = el('tr'); tr.append(td('Contract', el('b', name), s ? el('div', 'Transaction ' + s.n, 'muted') : ''), td('Address', full(a, atUrl(c, a)), k.code ? el('div', num(k.code.bytes) + ' bytes, code hash ' + k.code.hash, 'mono muted ln-hash') : ''),
       td('On chain', badge(k.code ? 'yes' : k.code === false ? 'not yet' : 'not read', k.code ? 'ok' : '')), td('Source', so)); K.append(tr); }
   for (const x of [...b.txs].sort((p, q) => p.n - q.n)) { const s = c.steps.find((y) => y.id === x.id), r = R.txs[x.id]; if (!s) continue; if (r && !r.bad.length) { good++; paid += BigInt(r.paid); }
@@ -330,7 +330,13 @@ function drawRecord() {
       td('Confirmed', badge(!r ? 'not read' : r.bad.length ? 'no: ' + r.bad.join(', ') : 'yes', !r ? 'warn' : r.bad.length ? 'bad' : 'ok'))); H.append(tr); }
   if (!H.children.length) { const tr = el('tr'), x = el('td', 'Nothing sent yet. Each transaction appears here as soon as the chain confirms it.', 'muted'); x.colSpan = 7; tr.append(x); H.append(tr); }
   const lost = missing(t), total = b.txs.length;
-  $('ln-sum').textContent = live + ' of ' + places(t).length + ' contracts on ' + c.name + ' · ' + src + ' of ' + need + ' sources published · ' + good + ' of ' + total + ' transactions confirmed' + (good ? ' · ' + coin(paid, c, 9) + ' paid' : '');
+  $('ln-sum').textContent = live + ' of ' + places(t).length + ' contracts on ' + c.name + ' · ' + src + ' of ' + need + ' sources verified · ' + good + ' of ' + total + ' transactions confirmed' + (good ? ' · ' + coin(paid, c, 9) + ' paid' : '');
+  const o = opener(t), isOpen = !!o && S.done[o.n - 1] === true, all = places(t).length, done = live === all && src === need && total > 0 && good === total && !lost.length, hb = $('ln-handoff');
+  const lack = [live < all ? (all - live) + ' of ' + all + ' contracts not on ' + c.name : '', src < need ? (need - src) + ' of ' + need + ' sources not verified' : '', !total ? 'this browser holds no transaction of this launch' : good < total ? (total - good) + ' of ' + total + ' transactions not confirmed' : '', lost.length ? 'a transaction hash is missing' : ''].filter(Boolean);
+  hb.textContent = ''; hb.className = 'ln-handoff' + (done ? ' ok' : ''); hb.hidden = !total && !live;
+  hb.append(badge(done ? '✓ OVERLORD handoff: success' : 'OVERLORD handoff: in progress', done ? 'ok' : 'warn'), ' ', done ? 'Every contract is on ' + c.name + ', every source is verified and every transaction is confirmed.' + (o && !isOpen ? ' Public minting is still closed: button 3 opens it.' : isOpen ? ' Public minting is open.' : '') : cap(lack.join(', ')) + '.');
+  if (t.handoff !== done) { t.handoff = done; drawOrder(); }
+  $('ln-verify').disabled = !live;
   $('ln-lost').hidden = !lost.length; $('ln-lost-what').textContent = lost.length ? 'The chain shows ' + (lost.length === 1 ? 'transaction ' : 'transactions ') + lost.map((s) => s.n).join(', ') + ' done, but this browser does not have ' + (lost.length === 1 ? 'its hash.' : 'their hashes.') : '';
   $('ln-save').disabled = $('ln-text').disabled = !total;
 }
@@ -359,21 +365,21 @@ async function addFile() {
 }
 function whole() { // the whole record, as saved
   const t = S.t, b = book(), R = recOf(t);
-  return { kind: 'overlord-launch-receipt', test: !!OVER.rpc, launch: t.id, title: t.title, chainId: t.c.chainId, network: t.c.name, signer: t.L.deployer, signers: signers(t), savedAt: new Date().toISOString(), accepted: b.accepted,
+  return { kind: 'overlord-launch-receipt', test: !!OVER.rpc, launch: t.id, title: t.title, chainId: t.c.chainId, network: t.c.name, signer: t.L.deployer, signers: signers(t), savedAt: new Date().toISOString(), handoff: t.handoff ? 'success' : 'in progress', accepted: b.accepted,
     contracts: places(t).map(([name, a]) => { const k = R.contracts[name] || {}, s = t.c.steps.find((x) => x.at && same(x.at, a)); return { name, address: a, explorer: atUrl(t.c, a), transaction: s ? s.id : null, artifact: s && s.source ? s.source.artifact : null, constructorArgs: s && s.source ? s.source.args : null, runtimeHash: k.code ? k.code.hash : null, runtimeBytes: k.code ? k.code.bytes : null, sourcePublished: verified(t, a) ? k.source : 'not ours to publish' }; }),
     transactions: [...b.txs].sort((x, y) => x.n - y.n).map((x) => { const r = R.txs[x.id], s = t.c.steps.find((y) => y.id === x.id); return { ...x, what: s ? s.what : '', explorer: txUrl(t.c, x.hash), confirmed: !!r && !r.bad.length, ...(r ? { from: r.from, to: r.to, blockHash: r.blockHash, timeUTC: r.time, paidWei: r.paid } : {}) }; }) };
 }
 function asText(d, c) { // the same record, to read or to keep in a repository
   const at = d.savedAt.slice(0, 16).replace('T', ' ') + ' UTC', cell = (x) => String(x).replace(/\|/g, '\\|');
-  return ['# ' + d.title + ' on ' + d.network, '', (d.test ? '**A test on a local copy. Not a live deployment.** ' : '') + 'Read from the chain ' + at + '. Chain ' + d.chainId + ', signed by ' + d.signers.map((a) => '`' + a + '`').join(' and ') + '.', '', '## Contracts', '', '| Contract | Address | Code hash | Source |', '|---|---|---|---|',
-    ...d.contracts.map((k) => '| ' + k.name + ' | [`' + k.address + '`](' + k.explorer + ') | ' + (k.runtimeHash ? '`' + k.runtimeHash + '`' : 'not on chain') + ' | ' + (k.sourcePublished === true ? '[published](' + srcUrl(c, k.address) + ')' : k.sourcePublished === false ? 'not published' : k.sourcePublished || 'not read') + ' |'),
+  return ['# ' + d.title + ' on ' + d.network, '', (d.test ? '**A test on a local copy. Not a live deployment.** ' : '') + 'Read from the chain ' + at + '. Chain ' + d.chainId + ', signed by ' + d.signers.map((a) => '`' + a + '`').join(' and ') + '.', '', 'OVERLORD handoff: ' + (d.handoff || 'not read') + '.', '', '## Contracts', '', '| Contract | Address | Code hash | Source |', '|---|---|---|---|',
+    ...d.contracts.map((k) => '| ' + k.name + ' | [`' + k.address + '`](' + k.explorer + ') | ' + (k.runtimeHash ? '`' + k.runtimeHash + '`' : 'not on chain') + ' | ' + (k.sourcePublished === true ? '[verified](' + srcUrl(c, k.address) + ')' : k.sourcePublished === false ? 'not published' : k.sourcePublished || 'not read') + ' |'),
     '', '## Transactions', '', '| # | What | Transaction | Block | Time, UTC | Gas used | Paid, ' + c.coin + ' | Confirmed |', '|---|---|---|---|---|---|---|---|',
     ...d.transactions.map((x) => '| ' + [x.n, cell(cap(x.what)), '[`' + x.hash + '`](' + x.explorer + ')', x.block, x.timeUTC || 'not read', x.gasUsed, x.paidWei ? formatUnits(BigInt(x.paidWei), 18) : 'not read', x.confirmed ? 'yes' : 'not read'].join(' | ') + ' |'),
     '', '## Accepted before deploying', '', ...Object.values(d.accepted).map((v) => '- ' + v.text + ' (' + String(v.at).slice(0, 16).replace('T', ' ') + ' UTC)'), ''].join('\n');
 }
 async function save(text) {
   await history(S.t); const d = whole(), a = el('a'); // everything read before it is written
-  a.href = URL.createObjectURL(new Blob([text ? asText(d, S.t.c) : JSON.stringify(d, null, 1) + '\n'], { type: text ? 'text/markdown' : 'application/json' })); a.download = 'launch-' + S.t.id.replace(':', '-') + (text ? '.md' : '.json'); document.body.append(a); a.click(); a.remove();
+  a.href = URL.createObjectURL(new Blob([text ? asText(d, S.t.c) : JSON.stringify(d, null, 1) + '\n'], { type: text ? 'text/plain;charset=utf-8' : 'application/json' })); a.download = 'launch-' + S.t.id.replace(':', '-') + (text ? '.txt' : '.json'); document.body.append(a); a.click(); a.remove();
   const unread = d.transactions.filter((x) => !x.confirmed).length; return 'Saved.' + (unread ? ' ' + unread + ' could not be confirmed on the chain just now: save it again later.' : '');
 }
 
@@ -386,6 +392,11 @@ try {
   S.targets = targets(await load('inft.json'), await load('mindx.json')); $('ln-test').hidden = !OVER.rpc;
   $('ln-1').addEventListener('click', act(checkAll)); $('ln-2').addEventListener('click', act(deploy)); $('ln-3').addEventListener('click', act(open));
   $('ln-again').addEventListener('click', act(async () => '')); $('ln-save').addEventListener('click', act(() => save(false))); $('ln-text').addEventListener('click', act(() => save(true)));
+  $('ln-verify').addEventListener('click', async () => { const t = S.t, b = $('ln-verify'), R = recOf(t); b.disabled = true; b.textContent = 'Reading Sourcify…';
+    for (const k of Object.values(R.contracts)) if (k) k.source = null;
+    await history(t).catch(() => {}); if (S.t !== t) return; b.textContent = 'Verify the sources'; drawRecord();
+    const n = Object.values(R.contracts).filter((k) => k && k.source === true).length; $('ln-verified-at').textContent = n + ' verified, read from Sourcify at ' + new Date().toISOString().slice(11, 16) + ' UTC.';
+    if (!$('ln-ready-box').hidden && !S.busy) $('ln-again').click(); });
   $('ln-add').addEventListener('click', act(addTyped)); $('ln-file').addEventListener('change', act(addFile));
   if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => { S.account = a && a[0] ? getAddress(a[0]) : null; if (!S.busy && S.done.length) draw(); });
   const q = new URLSearchParams(location.search), list = q.get('list'); // the handoff's own links say ?list=…&chain=…

@@ -26,6 +26,27 @@ main>section.card{margin-top:1rem}
 .ln-copy{margin:0;padding:.05rem .5rem;font-size:.78rem}
 .ln-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .ln-row input[type=text]{flex:1 1 20rem;min-width:0}
+/* depth: stronger borders on what is pressed, wells for what is read or typed */
+main>section.card{border-width:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 26px rgba(0,0,0,.34)}
+main button.cta,main a.cta,.ln-copy{border:2px solid color-mix(in srgb,var(--acc) 70%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.26),0 3px 8px rgba(0,0,0,.38);transition:transform .08s,box-shadow .08s}
+main button.cta.alt,main a.cta.alt,.ln-copy{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 6px rgba(0,0,0,.32)}
+main button.cta:not(:disabled):hover,main a.cta:hover,.ln-copy:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -2px 0 rgba(0,0,0,.26),0 6px 14px rgba(0,0,0,.45)}
+main button.cta:not(:disabled):active,main a.cta:active,.ln-copy:active{transform:translateY(1px);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+main button.cta:focus-visible,main a.cta:focus-visible,.ln-copy:focus-visible,.ln-ver:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+main button.cta:disabled{border-style:dashed;box-shadow:none}
+.ln-acts>div{border-width:2px;background:rgba(0,0,0,.2);box-shadow:inset 0 2px 9px rgba(0,0,0,.42)}
+.ln-acts>div.on{box-shadow:inset 0 2px 9px rgba(0,0,0,.42),0 0 0 1px var(--acc),0 0 18px color-mix(in srgb,var(--acc) 22%,transparent)}
+main .table{border:2px solid var(--line);border-radius:var(--r-m);background:rgba(0,0,0,.18);box-shadow:inset 0 2px 8px rgba(0,0,0,.38)}
+.ln-row input[type=text],.ln-row input[type=file]{border:2px solid var(--line);border-radius:var(--r-s);background:rgba(0,0,0,.3);box-shadow:inset 0 2px 6px rgba(0,0,0,.5);padding:.45rem .6rem;color:inherit}
+.ln-row input[type=text]:focus{border-color:var(--acc);outline:0}
+#ln-accept input{accent-color:var(--acc);outline:2px solid var(--line);outline-offset:1px}
+main .tag{border-width:2px}
+.ln-ver{font-weight:700;text-decoration:none;font-family:inherit;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ln-ver:hover{background:color-mix(in srgb,var(--ok) 16%,transparent);text-decoration:none}
+.ln-handoff{margin:.2rem 0 .8rem;padding:.7rem .9rem;border:2px solid var(--warn);border-radius:var(--r-m);background:rgba(0,0,0,.22);box-shadow:inset 0 2px 8px rgba(0,0,0,.38)}
+.ln-handoff.ok{border-color:var(--ok);box-shadow:inset 0 2px 8px rgba(0,0,0,.38),0 0 16px color-mix(in srgb,var(--ok) 20%,transparent)}
+.ln-handoff .tag{font-size:.9rem;font-weight:700;padding:.12rem .7rem}
+@media (prefers-reduced-motion:reduce){main button.cta,main a.cta,.ln-copy{transition:none}main button.cta:not(:disabled):hover,main a.cta:hover,.ln-copy:hover,main button.cta:not(:disabled):active{transform:none}}
 @media (max-width:800px){
   .ln-rec thead{display:none}
   .ln-rec tr,.ln-rec td{display:block;width:auto}
@@ -62,7 +83,9 @@ main>section.card{margin-top:1rem}
 
 <section class="card wide" id="ln-record"><h2>Deployment record</h2>
   <p class="muted">Read back from the chain. Save it when the launch is done: this browser keeps only the hashes.</p>
+  <p id="ln-handoff" class="ln-handoff" role="status" hidden></p>
   <p id="ln-sum" role="status"></p>
+  <p class="ln-row"><button id="ln-verify" class="cta alt" type="button" disabled>Verify the sources</button> <span id="ln-verified-at" class="muted" role="status"></span></p>
   <h3>Contracts</h3>
   <div class="table"><table class="data ln-rec"><thead><tr><th>Contract</th><th>Address</th><th>On chain</th><th>Source</th></tr></thead><tbody id="ln-contracts"></tbody></table></div>
   <h3>Transaction history</h3>

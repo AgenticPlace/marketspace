@@ -6,7 +6,7 @@ for t in anvil cast jq; do command -v $t >/dev/null || { echo "error: $t not fou
 (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null && { echo "error: port $PORT is in use; set PORT" >&2; exit 1; }
 
 TMP=$(mktemp -d)
-anvil --fork-url "$UPSTREAM" --port "$PORT" --silent &
+anvil --fork-url "$UPSTREAM" --port "$PORT" --prune-history --silent &   # without it each run leaves up to 1.3 GB of history on disk
 ANVIL=$!
 trap 'kill $ANVIL 2>/dev/null || true; rm -rf "$TMP"' EXIT
 for _ in $(seq 1 60); do cast chain-id --rpc-url "$FORK" >/dev/null 2>&1 && break; sleep 0.5; done

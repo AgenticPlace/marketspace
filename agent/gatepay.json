@@ -1,0 +1,43 @@
+{
+ "$what": "The mindx.eth desk (src/gatepay.ts). paygate: a client pays the price of <label>.mindx.eth in USDC on Base and proves it with a signed claim. gatepay: on that receipt the desk's float wallet pays the registrar on Ethereum and the name is minted to the client's owner address. 1 PAI = 1 USDC, so the price quoted is the price in PAI. Addresses are public; the float wallet's key is a file on the host named by GATEPAY_KEY_FILE and is in no repository.",
+ "parent": "mindx.eth",
+ "names": {
+  "chainId": 1,
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "explorer": "https://etherscan.io",
+  "registrar": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+  "registry": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+  "mintGas": 650000,
+  "maxMintGas": 1200000,
+  "$gas": "mintGas is what a quote charges for (a mint used about 600,000 in rehearsal); the mint itself is sent with the gas it is estimated to need plus a third, never over maxMintGas."
+ },
+ "pay": {
+  "chainId": 8453,
+  "network": "Base",
+  "rpc": "https://mainnet.base.org",
+  "explorer": "https://basescan.org",
+  "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "symbol": "USDC",
+  "decimals": 6,
+  "payTo": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+  "confirmations": 3
+ },
+ "feed": {
+  "$what": "Chainlink ETH / USD on Ethereum, 8 decimals (description() and decimals() read 2026-12-25). A price older than maxAgeSeconds stops quotes.",
+  "address": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+  "decimals": 8,
+  "maxAgeSeconds": 7200
+ },
+ "quote": {
+  "ttlSeconds": 900,
+  "graceSeconds": 300,
+  "marginBps": 0,
+  "$marginBps": "Added to the price and the gas, in hundredths of a percent. 0: the client pays what the desk pays."
+ },
+ "caps": {
+  "$what": "What the float wallet may spend. A name over maxPriceEth is not sold here. While Ethereum's fee is over maxFeeGwei a paid order waits. perDayEth is the most sent in any 24 hours.",
+  "maxPriceEth": "0.02",
+  "maxFeeGwei": "5",
+  "perDayEth": "0.1"
+ }
+}
