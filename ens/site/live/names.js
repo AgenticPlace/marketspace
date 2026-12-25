@@ -24,7 +24,7 @@ import { ARIO, ANT, ANT_RECORD_BYTES, createSolanaRpc, createSolanaRpcSubscripti
 const gated = typeof window.overlordGet === 'function';
 const GATED = { 'arns-mint.json': 'mint.json', 'arns-records.json': 'mint-records.json', 'overlord-publish.js': 'mint-publish.js', 'overlord-x402.js': 'mint-x402.js', 'overlord-landing.js': 'mint-landing.js', 'pai-oracle.js': 'mint-oracle.js', 'names-ledger.js': 'mint-ledger.js', 'names-submit.js': 'mint-submit.js', 'names-bind.js': 'mint-bind.js' };
 const file = (n, opt) => (gated ? window.overlordGet(GATED[n]) : fetch(n, opt));
-const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=f4ad3df516');
+const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=07c5b763c5');
 const X402 = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-x402.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-x402.js?v=636f937e50');
 const LAND = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-landing.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-landing.js?v=8c7bf1d5c1');
 const blob = async (n) => import(URL.createObjectURL(new Blob([await (await file(n)).text()], { type: 'text/javascript' })));
@@ -45,6 +45,7 @@ let liveOf = '', liveId = '', edPath = '', edT = 0, edOrig = {}, wantEdit = ''; 
 let mine = [], stdWins = false, stdT = 0;   // the visitor's own files; whether the made page beats them where both have a file; the wait before the default files are made again
 let evmWallets = [], evm = null, evmBal = null;   // the Ethereum wallet that pays in USDC, and what it holds
 let desk = null, deskCat = null, buying = false;   // the name desk (mindX): where a wallet that cannot mint buys a name
+let payOffer = new URLSearchParams(location.search).has('pay');   // the pay switch is shown once Turbo has refused a free publish, or with ?pay
 const payBy = () => (document.querySelector('input[name=on-payby]:checked') || {}).value || 'x402';
 
 function say(text, bad) { const m = $('on-msg'); m.textContent = text || ''; m.className = 'tool-msg' + (bad ? ' bad' : ''); }
@@ -871,7 +872,7 @@ async function compose(fresh) {   // fresh: the files changed by the visitor's h
   if (publishing) return;
   picked = withStd(mine); quote = null;
   if (fresh) { publishedId = ''; $('on-target').value = ''; probe(); }
-  try { pl = picked.length ? PUB.plan(picked, limit, cfg.appName || 'OVERLORD-Names') : null; } catch (e) { pl = { items: [], paid: [], problem: e.message, bytes: 0 }; }
+  try { pl = picked.length ? PUB.plan(picked, limit, cfg.appName || 'OVERLORD-Names', $('on-payall').checked) : null; } catch (e) { pl = { items: [], paid: [], problem: e.message, bytes: 0 }; }
   drawPlan(); drawWarn([]);
   if (pl && !pl.problem) { const mine2 = pl; lint(mine2).then((w) => { if (pl === mine2) drawWarn(w); }).catch(() => {}); }
   if (pl && pl.paid.length) price();
@@ -884,7 +885,7 @@ function restd() {   // the name or the made page changed: the default files are
 async function price() {
   const mine = pl; if (!mine || !mine.paid.length) return;
   const [credits, have, offers] = await Promise.all([PUB.priceCredits(turbo, mine.paidBytes), account ? PUB.creditsOf(turbo, account.address) : null,
-    Promise.all(mine.paid.map((i) => X402.quote(turbo, i.itemBytes, (account && account.address) || owner).then((o) => X402.check(o, turbo.x402)))).catch(() => null)]);
+    Promise.all(mine.paid.concat(mine.extra || []).map((i) => X402.quote(turbo, i.itemBytes, (account && account.address) || owner).then((o) => X402.check(o, turbo.x402)))).catch(() => null)]);
   if (pl !== mine) return;
   const total = offers ? offers.reduce((n, a) => n + a, 0n) : null;
   quote = { price: credits, have, usdc: total, cap: total == null ? null : total + total / 10n + 1n };
@@ -894,9 +895,12 @@ async function price() {
 function drawPlan() {
   const list = $('on-filelist'), say2 = $('on-plan'), btn = $('on-publish'); list.textContent = '';
   $('on-pay').hidden = !(pl && pl.paid && pl.paid.length) || !!publishedId; $('on-evm').hidden = payBy() !== 'x402';
+  $('on-payall-row').hidden = !(pl && !pl.problem) || !!publishedId || (!$('on-payall').checked && !payOffer);
+  $('on-pay-lead').textContent = pl && pl.payAll ? 'Pay for the files with' : 'Pay for the large files with';
   $('on-clear').hidden = !mine.length; $('on-perm').hidden = !(pl && !pl.problem) || !!publishedId;
   if (!pl) { list.hidden = true; say2.textContent = ''; btn.disabled = true; $('on-pubmsg').textContent = ''; check(); return; }
   pl.items.forEach((i) => { const li = el('li'); li.appendChild(el('span', i.path + (i.path === pl.index ? '  (opens first)' : '') + (i.std ? '  · default' : mine.length && $('on-std').checked ? '  · yours' : ''))); li.appendChild(el('span', i.keep ? 'live, not sent again' : kb(i.size) + (i.free ? '' : ' · paid'))); list.appendChild(li); });
+  const signs = pl.paid.length + (pl.extra || []).length;
   list.hidden = !pl.items.length;
   let text = '', bad = false, can = !pl.problem;
   if (pl.problem) { text = pl.problem; bad = true; }
@@ -907,18 +911,19 @@ function drawPlan() {
     if (nStd) text += !mine.length ? 'These are the default files, made from the name. Add your own and they take their place where the names match. ' : nStd + (nStd === 1 ? ' is a default file' : ' are default files') + ', filling what yours leave out. ';
     if (!pl.paid.length) text += 'Free: every file is under ' + kb(limit) + '. No wallet is asked.';
     else {
-      text += pl.paid.length + (pl.paid.length === 1 ? ' file is' : ' files are') + ' over the free size of ' + kb(limit) + ' and paid for. ';
+      text += pl.payAll ? 'Every file sent is paid for, as you chose: ' + pl.paid.length + (pl.paid.length === 1 ? ' file' : ' files') + ' and the list of them, ' + kb(pl.paidBytes) + ' in all. '
+        : pl.paid.length + (pl.paid.length === 1 ? ' file is' : ' files are') + ' over the free size of ' + kb(limit) + ' and paid for. ';
       if (payBy() === 'x402') {
         text += quote && quote.usdc != null ? 'In USDC on ' + turbo.x402.chainName + ': ' + X402.usdc(quote.usdc) + ' USDC. ' : 'Reading the price in USDC… ';
         if (!evm) { text += 'Connect the Ethereum wallet that pays.'; can = false; }
         else if (quote && quote.usdc != null && evmBal != null && evmBal < quote.usdc) { text += 'This wallet holds ' + X402.usdc(evmBal) + ' USDC on ' + turbo.x402.chainName + ', which is not enough.'; can = false; bad = true; }
         else if (!quote || quote.usdc == null) can = false;
-        else text += (evmBal != null ? 'The wallet holds ' + X402.usdc(evmBal) + '. ' : '') + 'It asks you to sign one payment for each paid file, and shows the amount. Nothing above ' + X402.usdc(quote.cap) + ' USDC in all is signed. No ETH is needed.';
+        else text += (evmBal != null ? 'The wallet holds ' + X402.usdc(evmBal) + '. ' : '') + 'It asks you to sign ' + signs + (signs === 1 ? ' payment' : ' payments, one for each paid item') + ', and shows the amount. Nothing above ' + X402.usdc(quote.cap) + ' USDC in all is signed. No ETH is needed.';
       } else {
         text += quote && quote.price != null ? 'In Turbo credits: about ' + quote.price.toFixed(6) + '. ' : '';
         if (!account) { text += 'Connect the Solana wallet that holds the credits.'; can = false; }
         else if (quote && quote.have != null && quote.price != null && quote.have < quote.price) { text += 'This wallet holds ' + quote.have.toFixed(6) + ', which is not enough. Credits are bought on console.ar.io.'; can = false; bad = true; }
-        else text += (quote && quote.have != null ? 'This wallet holds ' + quote.have.toFixed(6) + '. ' : '') + 'The wallet asks you to approve one message for each paid file.';
+        else text += (quote && quote.have != null ? 'This wallet holds ' + quote.have.toFixed(6) + '. ' : '') + 'The wallet asks you to approve ' + signs + (signs === 1 ? ' message.' : ' messages, one for each paid item.');
       }
     }
     if (testMode) text += ' Test service: the page is deleted after a few days and a name cannot be pointed at it.';
@@ -945,6 +950,8 @@ async function publishNow() {
     fetch('https://' + turbo.gateway + '/' + out.id + '/', { cache: 'no-store' }).then((r) => { if (publishedId === out.id) msg.appendChild(document.createTextNode(r.ok ? ' Checked: it opens.' : ' The gateway is not showing it yet; give it a minute.')); }).catch(() => {});
   } catch (e) {
     publishing = false; drawPlan(); msg.className = 'tool-msg bad';
+    if (e.unpaid && !pl.payAll) {   // the free allowance of this connection is used up: offer to pay, and wait for the client to say yes
+      payOffer = true; drawPlan(); msg.textContent = 'Turbo did not take this as free: the free allowance of this connection is used up. Nothing points at what was sent. To publish anyway, tick "Pay for this publish" below, choose how to pay, and press Publish again.'; $('on-payall-row').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     msg.textContent = /reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Files already sent stay on Arweave, unused; nothing points at them.' : (e.message || String(e)) + ' Nothing points at what was sent. You can press Publish again.';
   }
 }
@@ -960,6 +967,7 @@ function wirePublish() {
   drop.addEventListener('drop', async (e) => { take(await fromDrop(e.dataTransfer)); });
   $('on-publish').addEventListener('click', publishNow);
   document.querySelectorAll('input[name=on-payby]').forEach((r) => r.addEventListener('change', drawPlan));
+  $('on-payall').addEventListener('change', () => { if (publishing || publishedId) return; $('on-pubmsg').textContent = ''; compose(false); });
   X402.evmWallets((w) => { evmWallets.push(w); const sel = $('on-evm-wallets'); sel.appendChild(el('option', w.name, { value: String(evmWallets.length - 1) })); sel.hidden = evmWallets.length < 2; $('on-evm-connect').disabled = false; $('on-evm-state').textContent = ''; });
   setTimeout(() => { if (!evmWallets.length) $('on-evm-state').textContent = 'No Ethereum wallet was found in this browser.'; }, 1500);
   $('on-evm-connect').addEventListener('click', async () => {

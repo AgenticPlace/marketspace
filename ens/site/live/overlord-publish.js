@@ -102,7 +102,7 @@ async function post(cfg, raw) {
     catch (e) { if (n === 2) throw new Error('The upload service could not be reached.'); await new Promise((r) => setTimeout(r, 1500 * (n + 1))); }
   }
   text = await res.text();
-  if (res.status === 402) throw new Error('Turbo refused the item as unpaid: it is over the free allowance and the signer holds no credits.');
+  if (res.status === 402) { const e = new Error('Turbo refused the item as unpaid: it is over the free allowance and the signer holds no credits.'); e.unpaid = true; throw e; }
   if (!res.ok) throw new Error('Turbo answered ' + res.status + (text ? ': ' + text.slice(0, 160) : ''));
   let j; try { j = JSON.parse(text); } catch (e) { throw new Error('Turbo\'s answer could not be read.'); }
   if (typeof j.id !== 'string') throw new Error('Turbo\'s answer had no id.');
@@ -123,7 +123,8 @@ export function cleanPath(p) {
   return parts.join('/');
 }
 /** files: [{ path, size, bytes?: Uint8Array, file?: File }]. Returns the items in order, the index, and totals. */
-export function plan(files, limit, appName) {
+/** payAll: every file sent is paid for, and the list of files too. It is for when the free allowance is used up. */
+export function plan(files, limit, appName, payAll) {
   let list = files.map((f) => ({ ...f, path: cleanPath(f.path) })).filter((f) => !/(^|\/)(\.DS_Store|Thumbs\.db|\.git\/.*|\.gitignore)$/.test(f.path));
   const top = list.length && list[0].path.split('/')[0];   // a chosen folder arrives with its own name in front of every path
   if (list.length > 1 && list.every((f) => f.path.indexOf('/') > 0 && f.path.split('/')[0] === top)) list = list.map((f) => ({ ...f, path: f.path.slice(top.length + 1) }));
@@ -134,10 +135,15 @@ export function plan(files, limit, appName) {
     const tags = [{ name: 'Content-Type', value: typeOf(f.path) }, { name: 'App-Name', value: appName }];
     if (f.keep) return { ...f, tags, itemBytes: 0, free: true };   // already on Arweave under this id: listed again, not sent again
     const size = itemSize(f.size, tags);
-    return { ...f, tags, itemBytes: size, free: size <= limit };
+    return { ...f, tags, itemBytes: size, free: !payAll && size <= limit };
   });
   const paid = items.filter((i) => !i.free);
-  return { items, index, fallback: seen['404.html'] ? '404.html' : index, paid, paidBytes: paid.reduce((n, i) => n + i.itemBytes, 0),
+  // the list of files (the manifest) is an item too. Its size is known before any id is: every id is 43 characters.
+  const fb = seen['404.html'] ? '404.html' : index, blank = 'A'.repeat(43), paths = {}; items.forEach((i) => { paths[i.path] = { id: blank }; });
+  const mf = { manifest: 'arweave/paths', version: '0.2.0', index: { path: index }, paths }; if (fb) mf.fallback = { id: blank };
+  const listItem = { path: 'the list of files', itemBytes: itemSize(enc.encode(JSON.stringify(mf)).length, [{ name: 'Content-Type', value: MANIFEST_TYPE }, { name: 'App-Name', value: appName }]) };
+  const extra = payAll && paid.length ? [listItem] : [];
+  return { items, index, fallback: fb, paid, payAll: !!payAll && paid.length > 0, extra, paidBytes: paid.concat(extra).reduce((n, i) => n + i.itemBytes, 0),
     bytes: items.reduce((n, i) => n + i.size, 0), freeBytes: items.filter((i) => i.free).reduce((n, i) => n + i.itemBytes, 0),
     problem: !items.length ? 'Choose a file or a folder.' : !index ? 'A folder needs a file named index.html at its top: it is the page that opens.' : '' };
 }
@@ -164,8 +170,10 @@ export async function publish(pl, opts) {
   const paths = {}; done.forEach((d) => { paths[d.path] = { id: d.id }; });
   const manifest = { manifest: 'arweave/paths', version: '0.2.0', index: { path: pl.index }, paths };
   if (pl.fallback) manifest.fallback = { id: paths[pl.fallback].id };
-  const m = await dataItem(enc.encode(JSON.stringify(manifest)), [{ name: 'Content-Type', value: MANIFEST_TYPE }, { name: 'App-Name', value: opts.appName }], free);
-  const receipt = await post(opts.cfg, m.raw);
+  const mX = pl.payAll && !!opts.x402;
+  const m = await dataItem(enc.encode(JSON.stringify(manifest)), [{ name: 'Content-Type', value: MANIFEST_TYPE }, { name: 'App-Name', value: opts.appName }], pl.payAll && !mX ? opts.paidSigner : free);
+  const receipt = mX ? await opts.x402(m.raw, { path: 'the list of files' }) : await post(opts.cfg, m.raw);
+  spent += Number(receipt.winc || 0) / 1e12;
   if (receipt.id !== m.id) throw new Error('Turbo stored the list of files under an id that is not the one signed here.');
   opts.progress && opts.progress(total, total, '');
   return { id: m.id, files: done, index: pl.index, paidCredits: spent };

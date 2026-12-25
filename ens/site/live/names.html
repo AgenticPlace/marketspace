@@ -112,8 +112,9 @@
         </div>
         <div class="on-frame" id="on-ed-frame" hidden><div class="on-frame-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="on-ed-addr"></span><button type="button" class="on-act" id="on-ed-hide">Close</button></div><iframe id="on-ed-view" class="on-mk-view" title="The page, shown here" sandbox="allow-scripts"></iframe></div>
         <p class="tool-msg" id="on-plan" role="status"></p>
+        <label class="on-check" id="on-payall-row" hidden><input type="checkbox" id="on-payall"> Pay for this publish: every file, not only the large ones. For when the free allowance is used up.</label>
         <div id="on-pay" class="on-pay" hidden>
-          <span class="tool-msg">Pay for the large files with</span>
+          <span class="tool-msg" id="on-pay-lead">Pay for the large files with</span>
           <label><input type="radio" name="on-payby" value="x402" checked> USDC on Base, from an Ethereum wallet <button type="button" class="q" popovertarget="o-pay" aria-label="About paying">?</button></label>
           <label><input type="radio" name="on-payby" value="credits"> Turbo credits of the connected Solana wallet</label>
           <p id="on-evm"><button type="button" class="on-act" id="on-evm-connect" disabled>Connect Ethereum wallet</button> <select id="on-evm-wallets" aria-label="Which Ethereum wallet" hidden></select> <span class="tool-msg" id="on-evm-state"></span></p>
@@ -402,6 +403,7 @@
 <p>Files up to 105 KB each are free. A larger file is paid for once, when it is published, and then stays for good.</p>
 <p><b>USDC on Base.</b> The upload service names its price for each file, at least 0.01 USDC. Your Ethereum wallet shows that amount and you sign it. It is a signed permission for that exact amount to the upload service, not a transaction you send: you need no ETH, and nothing else can be taken. The page checks the network, the token and the receiver before it asks you, and never asks for more in all than the figure it showed. This is the x402 method that ar.io's upload service uses.</p>
 <p><b>Turbo credits.</b> If the connected Solana wallet holds Turbo credits, they can pay instead. Credits are bought on console.ar.io.</p>
+<p><b>When the free allowance is used up.</b> The upload service gives each connection a free allowance, 10 MB in all, for good. Past it, a file of any size is refused as unpaid. The page then offers <i>Pay for this publish</i>: every file sent, and the list of them, is paid for in one of the two ways above. In USDC that is at least 0.01 for each item; in credits it is the price of the bytes alone, and the wallet approves one message for each item.</p>
 <p>The name itself is minted from the Solana wallet either way.</p>
 <p class="more"><button type="button" popovertarget="o-pay" popovertargetaction="hide">Close</button></p></div>
 <div id="o-buy" popover class="note"><h2>Buying a name</h2>
@@ -423,6 +425,6 @@
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
 <script src="ap-login.js?v=2afedd0509"></script>
-<script type="module" src="names.js?v=002307d654"></script>
+<script type="module" src="names.js?v=b9fecca611"></script>
 </body>
 </html>
