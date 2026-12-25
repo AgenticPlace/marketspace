@@ -6,6 +6,7 @@
   "ws": "wss://solana-rpc.publicnode.com",
   "gateway": "ar.io",
   "recordsLive": "https://overlord.pythai.net/arns-records.json",
+  "historyLive": "https://overlord.pythai.net/arns-history.json",
   "console": "https://console.ar.io/domains/overlord",
   "ttlSeconds": 900,
   "probe": [

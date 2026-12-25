@@ -52,6 +52,24 @@ def main():
     # and the comments that follow code on its line, where the code plainly ends first: after ; { } , or ) and two
     # or more spaces. A // inside a string (an address) is never preceded by that, so it is left alone.
     js = re.sub(r"(?m)(?<=[;{},)])[ \t]{2,}// [^\n]*$", "", js)
+    # and the indentation, unless a text between backticks runs over lines (then its spaces are the text's own)
+    if not re.search(r"`[^`]*\n[^`]*`", js):
+        js = re.sub(r"(?m)^[ \t]+", "", js)
+    # names.js grows with the minter. Past the free size it is published in parts too (names-0.txt, ...), and
+    # names.js becomes the few lines that put them together. A module made from a blob has no address of its own,
+    # so the files it imports from beside it are given their full address first.
+    raw = js.encode()
+    if len(raw) > FREE - HEADROOM:
+        if "import.meta" in js:
+            raise SystemExit("names.js uses import.meta: it cannot be cut into parts")
+        cut = [raw[i:i + PART] for i in range(0, len(raw), PART)]
+        for i, part in enumerate(cut):
+            (out / f"names-{i}.txt").write_bytes(part)
+        js = ("/* On Arweave: the minter's own code is published in parts under the free size, and put together here. */\n"
+              "const base = new URL('.', import.meta.url).href;\n"
+              f"const parts = await Promise.all(Array.from({{ length: {len(cut)} }}, (_, i) => fetch(base + 'names-' + i + '.txt').then((r) => {{ if (!r.ok) throw new Error('Part ' + i + ' of the minter did not load.'); return r.arrayBuffer(); }})));\n"
+              "const text = new TextDecoder().decode(await new Blob(parts).arrayBuffer()).replace(/(\\bfrom\\s*|\\bimport\\()'\\.\\//g, (m, a) => a + \"'\" + base);\n"
+              "await import(URL.createObjectURL(new Blob([text], { type: 'text/javascript' })));\n")
     (out / "names.js").write_text(js)
     for f in MODULES:
         (out / f).write_text(stamp.sub("", (src / f).read_text()))

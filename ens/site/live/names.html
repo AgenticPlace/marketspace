@@ -94,7 +94,7 @@
       <div id="on-pub">
         <div id="on-ed-live" class="on-live" hidden>
           <p><b id="on-ed-name" class="mono"></b> is live. <a id="on-ed-open" href="#" target="_blank" rel="noopener">Open it</a> · <a id="on-ed-link" href="#">Link to this editor</a></p>
-          <p><button type="button" class="primary" id="on-ed-load">Edit what is live</button> <button type="button" class="on-act" id="on-ed-see">Show it here</button></p>
+          <p><button type="button" class="primary" id="on-ed-load">Edit what is live</button> <button type="button" class="on-act" id="on-ed-see">Show it here</button> <button type="button" class="on-act" id="on-ed-hist">History</button></p>
           <p class="tool-msg" id="on-ed-say" role="status" aria-live="polite"></p>
           <p class="tool-msg">An edit is a new version: the page on Arweave stays as it was, and the name is pointed at the new one. Publishing is free for each file under 105 KB, and files you leave alone are not sent again. Your wallet signs once, to point the name; that costs the Solana network fee.</p>
         </div>
@@ -221,10 +221,11 @@
   </div>
   <div class="tool-card" id="on-names" hidden>
     <h2>Names minted</h2>
-    <p class="tool-msg">The owner edits them here. Change points a name at another page; Remove frees its slot. Each is run as a dry run first, and the wallet signs only after it passes.</p>
+    <p class="tool-msg">The owner edits them here. Change points a name at another page; Remove frees its slot; History lists every page a name has pointed at, to open or to point back at. Each is run as a dry run first, and the wallet signs only after it passes.</p>
     <p class="tool-msg" id="on-you" role="status"></p>
     <table class="nd" id="on-list" aria-label="The records of the name, read from its token"><thead><tr><th>Name</th><th>Opens</th><th>Owner</th><th><span style="position:absolute;left:-999em">Actions</span></th></tr></thead><tbody></tbody></table>
     <p class="tool-msg" id="on-rm" role="status" aria-live="polite" hidden></p>
+    <div class="on-live" id="on-past" role="region" aria-label="History of a name" hidden></div>
     <p class="tool-msg" id="on-asof"></p>
     <p class="tool-msg">Name token <span id="on-token" class="mono"></span><br>Owner <span id="on-owner" class="mono"></span></p>
   </div>
@@ -403,7 +404,8 @@
 <p>Files up to 105 KB each are free. A larger file is paid for once, when it is published, and then stays for good.</p>
 <p><b>USDC on Base.</b> The upload service names its price for each file, at least 0.01 USDC. Your Ethereum wallet shows that amount and you sign it. It is a signed permission for that exact amount to the upload service, not a transaction you send: you need no ETH, and nothing else can be taken. The page checks the network, the token and the receiver before it asks you, and never asks for more in all than the figure it showed. This is the x402 method that ar.io's upload service uses.</p>
 <p><b>Turbo credits.</b> If the connected Solana wallet holds Turbo credits, they can pay instead. Credits are bought on console.ar.io.</p>
-<p><b>When the free allowance is used up.</b> The upload service gives each connection a free allowance, 10 MB in all, for good. Past it, a file of any size is refused as unpaid. The page then offers <i>Pay for this publish</i>: every file sent, and the list of them, is paid for in one of the two ways above. In USDC that is at least 0.01 for each item; in credits it is the price of the bytes alone, and the wallet approves one message for each item.</p>
+<p><b>When the free allowance is used up.</b> The upload service gives each connection a free allowance, 10 MB in all, for good. Past it, a file of any size is refused as unpaid. The page then offers <i>Pay for this publish</i>: every file sent, and the list of them, is paid for in one of the two ways above. In USDC that is at least 0.01 for each item; in credits it is the price of the bytes alone.</p>
+<p><b>One approval for many files.</b> When credits pay for more than one item, the wallet approves a single message. It lets a key made in this page spend up to the amount shown, for 15 minutes, and that key pays for each file. The key is never stored and is gone when the page closes; the permission ends on its own and cannot pass its amount. Credits not used stay in the wallet.</p>
 <p>The name itself is minted from the Solana wallet either way.</p>
 <p class="more"><button type="button" popovertarget="o-pay" popovertargetaction="hide">Close</button></p></div>
 <div id="o-buy" popover class="note"><h2>Buying a name</h2>
@@ -425,6 +427,6 @@
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
 <script src="ap-login.js?v=2afedd0509"></script>
-<script type="module" src="names.js?v=b9fecca611"></script>
+<script type="module" src="names.js?v=ec3907a452"></script>
 </body>
 </html>

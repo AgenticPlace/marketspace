@@ -24,7 +24,7 @@ import { ARIO, ANT, ANT_RECORD_BYTES, createSolanaRpc, createSolanaRpcSubscripti
 const gated = typeof window.overlordGet === 'function';
 const GATED = { 'arns-mint.json': 'mint.json', 'arns-records.json': 'mint-records.json', 'overlord-publish.js': 'mint-publish.js', 'overlord-x402.js': 'mint-x402.js', 'overlord-landing.js': 'mint-landing.js', 'pai-oracle.js': 'mint-oracle.js', 'names-ledger.js': 'mint-ledger.js', 'names-submit.js': 'mint-submit.js', 'names-bind.js': 'mint-bind.js' };
 const file = (n, opt) => (gated ? window.overlordGet(GATED[n]) : fetch(n, opt));
-const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=07c5b763c5');
+const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=fa4173d8e8');
 const X402 = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-x402.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-x402.js?v=636f937e50');
 const LAND = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-landing.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-landing.js?v=8c7bf1d5c1');
 const blob = async (n) => import(URL.createObjectURL(new Blob([await (await file(n)).text()], { type: 'text/javascript' })));
@@ -176,6 +176,7 @@ function draw() {
       x.addEventListener('click', () => askRemove(k));
       act.appendChild(c); act.appendChild(document.createTextNode(' ')); act.appendChild(x);
     }
+    { const h = el('button', 'History', { type: 'button', class: 'on-act', 'aria-label': 'The pages ' + (k === '@' ? name : k + '_' + name) + ' has pointed at' }); h.addEventListener('click', () => showHistory(k)); if (act.childNodes.length) act.appendChild(document.createTextNode(' ')); act.appendChild(h); }
     tr.appendChild(act); body.appendChild(tr);
   });
   $('on-asof').textContent = listAt === 'never' ? 'This endpoint does not list the names. The name you type is read live.' : listAt ? 'List read ' + listAt.slice(0, 16).replace('T', ' ') + ' UTC. The name you type is read live.' : '';
@@ -923,21 +924,26 @@ function drawPlan() {
         text += quote && quote.price != null ? 'In Turbo credits: about ' + quote.price.toFixed(6) + '. ' : '';
         if (!account) { text += 'Connect the Solana wallet that holds the credits.'; can = false; }
         else if (quote && quote.have != null && quote.price != null && quote.have < quote.price) { text += 'This wallet holds ' + quote.have.toFixed(6) + ', which is not enough. Credits are bought on console.ar.io.'; can = false; bad = true; }
-        else text += (quote && quote.have != null ? 'This wallet holds ' + quote.have.toFixed(6) + '. ' : '') + 'The wallet asks you to approve ' + signs + (signs === 1 ? ' message.' : ' messages, one for each paid item.');
+        else text += (quote && quote.have != null ? 'This wallet holds ' + quote.have.toFixed(6) + '. ' : '') + (signs === 1 ? 'The wallet asks you to approve one message.' : quote && quote.price != null ? 'The wallet asks you to approve one message: it lets this page spend up to ' + (Number(shareCap(signs)) / 1e12).toFixed(6) + ' of its credits for ' + PUB.SHARE_SECONDS / 60 + ' minutes, and this page then pays for all ' + signs + ' items. What is not used stays in the wallet.' : 'The wallet asks you to approve ' + signs + ' messages, one for each paid item.');
       }
     }
     if (testMode) text += ' Test service: the page is deleted after a few days and a name cannot be pointed at it.';
   }
   say2.textContent = text; say2.className = 'tool-msg' + (bad ? ' bad' : ''); btn.disabled = !can || publishing || !!publishedId; check();
 }
+/** The most one approval lets the page spend, in winc: the price read, a tenth more for a price that moves, and Turbo's small fee for each item. */
+function shareCap(items) { return BigInt(Math.ceil(quote.price * 1.1 * 1e12)) + BigInt(items) * 20000000n; }
 async function publishNow() {
   if (!pl || pl.problem || publishing || publishedId) return;
   const msg = $('on-pubmsg'); publishing = true; drawPlan(); msg.className = 'tool-msg';
   try {
+    const nPaid = pl.paid.length + (pl.extra || []).length;
+    const shareOn = pl.paid.length && payBy() !== 'x402' && nPaid > 1 && quote && quote.price != null;
     const byX = pl.paid.length && payBy() === 'x402', budget = { left: byX ? quote.cap : 0n }; let paidUsdc = 0n; const settled = [];
     const out = await PUB.publish(pl, { cfg: turbo, appName: cfg.appName || 'OVERLORD-Names', paidSigner: pl.paid.length && !byX ? PUB.walletSigner(wallet, account) : null,
+      share: pl.paid.length && !byX && nPaid > 1 && quote && quote.price != null ? { capWinc: shareCap(nPaid), payer: account.address } : null,
       x402: byX ? async (raw, it) => { const r = await X402.post(turbo, raw, evm, budget, (a) => { msg.textContent = 'Sign the payment of ' + X402.usdc(a) + ' USDC for ' + it.path + ' in your Ethereum wallet.'; }); paidUsdc += r.paidMicro; if (r.settlement) settled.push(r.settlement); return r; } : null,
-      progress: (d, t, path) => { msg.textContent = d < t ? 'Sending ' + (d + 1) + ' of ' + t + ': ' + path + (pl.paid.length ? '. Approve in your wallet when it asks.' : '') : 'Sent.'; } });
+      progress: (d, t, path) => { msg.textContent = d < t ? 'Sending ' + (d + 1) + ' of ' + t + ': ' + path + (pl.paid.length && (d === 0 || !shareOn) ? '. Approve in your wallet when it asks.' : '') : 'Sent.'; } });
     publishedId = out.id; $('on-target').value = out.id; probed = '';
     msg.textContent = 'Published' + (paidUsdc ? ' for ' + X402.usdc(paidUsdc) + ' USDC' : out.paidCredits ? ' for ' + out.paidCredits.toFixed(6) + ' credits' : ', free') + '. ';
     if (settled.length) { msg.appendChild(el('a', 'Payment', { href: turbo.x402.explorer + '/tx/' + settled[settled.length - 1], rel: 'noopener', target: '_blank' })); msg.appendChild(document.createTextNode(' · ')); } msg.appendChild(el('a', 'Open it', { href: 'https://' + turbo.gateway + '/' + out.id + '/', rel: 'noopener', target: '_blank' }));
@@ -999,6 +1005,45 @@ function fillIn(k, id) {   // the link was opened: the name and the address go i
   $('on-target').value = id; probed = ''; check(); probe(); lookup();
   $('on-page').scrollIntoView({ block: 'center', behavior: 'smooth' });
   say('Filled in from the link: ' + k + '_' + name + ' and the address of its page. Check both, then press ' + (records[k] ? 'CHANGE' : 'MINT') + '. Nothing has been sent.');
+}
+/* ---------- history: every page a name has pointed at, for review and for pointing back ----------
+   The server that reads the records keeps the list (cfg.historyLive): an entry is added each time a name is seen
+   pointing somewhere new. It is what was SEEN, read about every five minutes: a page that was pointed at and replaced
+   within that time is not in it, and an entry marked first is older than its date. To it are added the pages
+   published from this browser for the name, which may never have been pointed at. A page on Arweave is never
+   deleted, so every one of them can be opened, and the owner can point the name back at it. */
+let histFor = '';
+async function showHistory(k) {
+  const box = $('on-past'); if (histFor === k && !box.hidden) { box.hidden = true; histFor = ''; return; }
+  histFor = k; box.hidden = false; box.textContent = 'Reading the history of ' + (k === '@' ? name : k + '_' + name) + '…'; box.scrollIntoView({ block: 'nearest' });
+  let seen = null; try { const r = cfg.historyLive ? await fetch(cfg.historyLive, { cache: 'no-store' }) : null; if (r && r.ok) seen = (((await r.json()).names || {})[name] || {})[k] || []; } catch (e) {}
+  if (histFor !== k) return;
+  const now = records[k] && records[k].transactionId, rows = (seen || []).slice().reverse().map((x) => ({ id: x.id, at: x.from, first: !!x.first, kind: 'seen' }));
+  if (now && !(rows[0] && rows[0].id === now)) rows.unshift({ id: now, at: '', kind: 'now' });
+  let here = []; try { here = JSON.parse(localStorage.getItem('overlordPublished') || '[]'); } catch (e) {}
+  here.forEach((x) => { if (x.name === k && !x.test && TX.test(x.id) && !rows.some((r) => r.id === x.id)) rows.push({ id: x.id, at: x.at, kind: 'here' }); });
+  box.textContent = ''; const full = k === '@' ? name : k + '_' + name, can = !account || mineOf(k);
+  const head = el('p'); head.appendChild(el('b', 'History of ' + full)); head.appendChild(document.createTextNode(' ')); const shut = el('button', 'Close', { type: 'button', class: 'on-act' }); shut.addEventListener('click', () => { box.hidden = true; histFor = ''; }); head.appendChild(shut); box.appendChild(head);
+  if (!rows.length) { box.appendChild(el('p', 'No page is recorded for this name yet.')); return; }
+  const ul = el('ul', null, { class: 'on-files' });
+  rows.forEach((x, i) => {
+    const li = el('li'), left = el('span'), right = el('span');
+    if (!x.id) { left.appendChild(document.createTextNode('Removed: the name pointed nowhere from ' + when(x.at))); li.appendChild(left); ul.appendChild(li); return; }
+    left.appendChild(el('a', x.id, { class: 'mono', href: gw() + x.id + '/', target: '_blank', rel: 'noopener', title: 'Open this version' }));
+    left.appendChild(el('br'));
+    left.appendChild(document.createTextNode(x.kind === 'here' ? 'Published from this browser ' + when(x.at) + '; not seen pointed at' : x.kind === 'now' ? 'What the name opens now' : (x.first ? 'Pointed at since before ' : 'Pointed at from ') + when(x.at)));
+    if (x.id === now) { right.appendChild(el('span', 'now', { class: 'tag ok' })); }
+    else if (can) { const b = el('button', x.kind === 'here' ? 'Point at it' : 'Point back', { type: 'button', class: 'on-act', 'aria-label': 'Point ' + full + ' at ' + x.id }); b.addEventListener('click', () => pointAt(k, x.id)); right.appendChild(b); }
+    li.appendChild(left); li.appendChild(right); ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  box.appendChild(el('p', (seen == null ? 'The kept history could not be read just now; this is what this browser knows. ' : '') + 'The list is what a reader saw, about every five minutes, since it began keeping it. Every page stays on Arweave. Point back is checked as a dry run and signed by the owner\'s wallet, like any change.', { class: 'tool-msg' }));
+}
+const when = (iso) => (iso ? String(iso).slice(0, 16).replace('T', ' ') + ' UTC' : 'an unknown time');
+function pointAt(k, id) {
+  if (busy) return;
+  if (k === '@') { askRoot(); const i = $('on-rootid'); if (i) { i.value = id; i.focus(); } return; }
+  fillIn(k, id);
 }
 function drawLive(f) {
   const r = f.label && records[f.label], box = $('on-ed-live'); box.hidden = !r; if (!r) return;
@@ -1072,6 +1117,7 @@ async function edShow(live) {
 }
 function wireEd() {
   $('on-ed-load').addEventListener('click', () => editName(form().label));
+  $('on-ed-hist').addEventListener('click', () => { const k = form().label; if (records[k]) { if (histFor === k && !$('on-past').hidden) histFor = ''; showHistory(k); } });
   $('on-ed-see').addEventListener('click', () => edShow(true));
   $('on-ed-prev').addEventListener('click', () => edShow(false));
   $('on-ed-hide').addEventListener('click', () => { $('on-ed-frame').hidden = true; $('on-ed-view').removeAttribute('srcdoc'); $('on-ed-view').removeAttribute('src'); });
@@ -1235,7 +1281,7 @@ function wireLedger() {
 /* ---------- start ---------- */
 (async function () {
   try {
-    cfg = await (await file('arns-mint.json')).json();
+    cfg = await (await file('arns-mint.json', { cache: 'no-cache' })).json();   // asked of the server each time: a kept copy would hide a new setting
     const asked = new URLSearchParams(location.search).get('name');   // ?name=spintrade: another of our names, if listed in arns-mint.json
     name = asked && (cfg.names || []).indexOf(asked) >= 0 ? asked : cfg.name;
     testMode = new URLSearchParams(location.search).get('turbo') === 'test' && !!cfg.turboTest; turbo = testMode ? cfg.turboTest : cfg.turbo;

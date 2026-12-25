@@ -71,6 +71,27 @@ export async function dataItem(data, tags, signer) {
 
 /* ---------- signers ---------- */
 /** A key made here, used for one publish and not kept. */
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+/** A Solana address is the public key in base58. */
+export function base58(bytes) {
+  let n = 0n; for (const b of bytes) n = n * 256n + BigInt(b);
+  let s = ''; while (n > 0n) { s = B58[Number(n % 58n)] + s; n /= 58n; }
+  for (const b of bytes) { if (b === 0) s = '1' + s; else break; }
+  return s;
+}
+/* One approval for a whole paid publish (Turbo's credit sharing). The wallet signs ONE small item that lets the key
+   made in this page spend up to a stated amount of the wallet's credits, for a stated time. Every file is then
+   signed by the page's key and sent with the wallet named as the payer. The page's key is never stored and is gone
+   when the page closes; the permission ends on its own at the time given, and cannot pass the amount given. */
+export const SHARE_SECONDS = 900;
+export async function share(cfg, paidSigner, toAddress, capWinc, appName) {
+  const tags = [{ name: 'x-approve-payment', value: toAddress }, { name: 'x-amount', value: String(capWinc) }, { name: 'x-expires-seconds', value: String(SHARE_SECONDS) }, { name: 'App-Name', value: appName }];
+  const item = await dataItem(enc.encode(toAddress + String(capWinc) + Date.now()), tags, paidSigner);
+  const receipt = await post(cfg, item.raw);
+  if (receipt.id !== item.id) throw new Error('Turbo stored the permission under an id that is not the one signed here.');
+  if (!receipt.createdApproval) throw new Error('Turbo took the item but made no permission from it. Nothing was spent.');
+  return receipt.createdApproval;
+}
 export async function browserSigner() {
   const pair = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const owner = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
@@ -95,10 +116,10 @@ export async function priceCredits(cfg, bytes) {
 export async function creditsOf(cfg, address) {
   try { const r = await fetch(cfg.payment + '/v1/account/balance/solana?address=' + encodeURIComponent(address)); if (!r.ok) return 0; const j = await r.json(); return Number(j.winc || 0) / 1e12; } catch (e) { return null; }
 }
-async function post(cfg, raw) {
+async function post(cfg, raw, paidBy) {
   let res, text = '';
   for (let n = 0; n < 3; n++) {   // a dropped connection is tried again; an answer from Turbo is not
-    try { res = await fetch(cfg.upload + '/v1/tx/solana', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: raw }); break; }
+    try { res = await fetch(cfg.upload + '/v1/tx/solana', { method: 'POST', headers: paidBy ? { 'content-type': 'application/octet-stream', 'x-paid-by': paidBy } : { 'content-type': 'application/octet-stream' }, body: raw }); break; }
     catch (e) { if (n === 2) throw new Error('The upload service could not be reached.'); await new Promise((r) => setTimeout(r, 1500 * (n + 1))); }
   }
   text = await res.text();
@@ -156,13 +177,16 @@ export async function publish(pl, opts) {
   if (pl.problem) throw new Error(pl.problem);
   if (pl.paid.length && !opts.paidSigner && !opts.x402) throw new Error('A file over the free size needs a way to pay: USDC on Base, or a wallet with Turbo credits.');
   const free = await browserSigner(), done = [], total = pl.items.length + 1; let spent = 0;
+  // opts.share { capWinc, payer }: the wallet approves once, and the page's key signs every paid item with the wallet as payer
+  const sh = opts.share && opts.paidSigner && !opts.x402 && pl.paid.length ? opts.share : null;
+  if (sh) { opts.progress && opts.progress(0, total, 'the permission to pay'); await share(opts.cfg, opts.paidSigner, base58(free.owner), sh.capWinc, opts.appName); }
   for (const it of pl.items) {
     opts.progress && opts.progress(done.length, total, it.path);
     if (it.keep) { done.push({ path: it.path, id: it.keep }); continue; }
     const data = it.bytes || new Uint8Array(await it.file.arrayBuffer());
     const byX402 = !it.free && !!opts.x402;   // paid in USDC: the item is signed here, the payment by the Ethereum wallet
-    const item = await dataItem(data, it.tags, it.free || byX402 ? free : opts.paidSigner);
-    const receipt = byX402 ? await opts.x402(item.raw, it) : await post(opts.cfg, item.raw);
+    const item = await dataItem(data, it.tags, it.free || byX402 || sh ? free : opts.paidSigner);
+    const receipt = byX402 ? await opts.x402(item.raw, it) : await post(opts.cfg, item.raw, !it.free && sh ? sh.payer : '');
     if (receipt.id !== item.id) throw new Error('Turbo stored ' + it.path + ' under an id that is not the one signed here.');
     spent += Number(receipt.winc || 0) / 1e12; done.push({ path: it.path, id: item.id });
   }
@@ -171,10 +195,10 @@ export async function publish(pl, opts) {
   const manifest = { manifest: 'arweave/paths', version: '0.2.0', index: { path: pl.index }, paths };
   if (pl.fallback) manifest.fallback = { id: paths[pl.fallback].id };
   const mX = pl.payAll && !!opts.x402;
-  const m = await dataItem(enc.encode(JSON.stringify(manifest)), [{ name: 'Content-Type', value: MANIFEST_TYPE }, { name: 'App-Name', value: opts.appName }], pl.payAll && !mX ? opts.paidSigner : free);
-  const receipt = mX ? await opts.x402(m.raw, { path: 'the list of files' }) : await post(opts.cfg, m.raw);
+  const m = await dataItem(enc.encode(JSON.stringify(manifest)), [{ name: 'Content-Type', value: MANIFEST_TYPE }, { name: 'App-Name', value: opts.appName }], pl.payAll && !mX && !sh ? opts.paidSigner : free);
+  const receipt = mX ? await opts.x402(m.raw, { path: 'the list of files' }) : await post(opts.cfg, m.raw, pl.payAll && sh ? sh.payer : '');
   spent += Number(receipt.winc || 0) / 1e12;
   if (receipt.id !== m.id) throw new Error('Turbo stored the list of files under an id that is not the one signed here.');
   opts.progress && opts.progress(total, total, '');
-  return { id: m.id, files: done, index: pl.index, paidCredits: spent };
+  return { id: m.id, files: done, index: pl.index, paidCredits: spent, shared: !!sh };
 }
