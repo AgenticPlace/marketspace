@@ -24,19 +24,13 @@ export const KINDS = {
 };
 const COLS = ['at', 'kind', 'name', 'chain', 'tx', 'url', 'from', 'target', 'amount', 'asset', 'pai', 'paiRate', 'paiSource', 'note'];
 
-function load() { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
-function save(l) { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX))); return true; } catch (e) { return false; } }
+/* Kept for this tab only (sessionStorage): the list holds wallet addresses, so it goes when the tab or the browser is
+   closed. Export it first to keep it. What an earlier version kept for good is removed. */
+try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.migrated'); } catch (e) {}
+function load() { try { const l = JSON.parse(sessionStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function save(l) { try { sessionStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX))); return true; } catch (e) { return false; } }
 function changed() { try { window.dispatchEvent(new CustomEvent('names-ledger')); } catch (e) {} }
 
-/* The earlier list of publishes (overlordPublished) folds in once, so no record is lost. */
-(function migrate() {
-  try {
-    if (localStorage.getItem(KEY + '.migrated')) return;
-    const old = JSON.parse(localStorage.getItem('overlordPublished') || '[]'), l = load();
-    old.forEach((h) => { if (h && h.id && !l.some((r) => r.tx === h.id)) l.push({ at: h.at, kind: 'publish', chain: 'arweave', tx: h.id, url: 'https://' + (h.gateway || 'arweave.net') + '/' + h.id + '/', note: (h.files || 0) + ' files' + (h.test ? ', test service' : '') + ', from the earlier list' }); });
-    l.sort((a, b) => String(b.at).localeCompare(String(a.at))); save(l); localStorage.setItem(KEY + '.migrated', '1');
-  } catch (e) {}
-})();
 
 /** Every row, newest first. */
 export function all() { return load(); }

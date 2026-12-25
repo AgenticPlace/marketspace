@@ -16,7 +16,7 @@ import argparse, re, shutil
 from pathlib import Path
 
 SITE = "https://agenticplace.pythai.net/marketspace/"
-FREE, HEADROOM, PART = 107520, 4096, 96 * 1024
+FREE, HEADROOM, PART = 107520, 1024, 96 * 1024  # a signed item is the file plus 116 bytes and its two tags, about 200 in all
 MODULES = ["overlord-publish.js", "overlord-x402.js", "overlord-landing.js", "pai-oracle.js", "names-ledger.js", "names-submit.js", "names-bind.js"]
 PLAIN = ["ap.css", "ap-tool.css", "arns-mint.json", "arns-records.json"]
 

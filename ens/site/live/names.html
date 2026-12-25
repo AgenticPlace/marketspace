@@ -57,9 +57,9 @@
   </div>
   <form class="tool-card" onsubmit="return false" novalidate>
     <div class="tool-wallet">
-      <button id="on-connect" type="button" class="primary" disabled>Connect wallet</button>
-      <select id="on-wallets" aria-label="Which wallet" hidden></select>
+      <button id="on-connect" type="button" class="primary" disabled aria-expanded="false" aria-controls="on-choose">Connect wallet</button>
       <span id="on-wallet" class="tag">not connected</span>
+      <button id="on-logout" type="button" class="on-act" hidden title="Disconnect the wallet from this page and remove what this tab kept about it">Log out</button>
       <span id="on-role" class="tag" hidden></span> <button type="button" class="q" popovertarget="o-who" aria-label="About who can mint">?</button>
     </div>
     <details class="on-why on-guide"><summary>Which wallet does what</summary>
@@ -70,6 +70,12 @@
       </tbody></table>
       <p>Arweave needs no wallet: small pages are published free from this browser. Any Solana wallet that supports the Wallet Standard works, such as Phantom, Solflare or Backpack. The iNFT step, if you use it, needs the holder's Ethereum wallet on the iNFT's own chain, and the page asks it to switch.</p>
     </details>
+    <div id="on-choose" class="apl apl-in on-choose" hidden><div class="p" role="dialog" aria-label="Choose your Solana wallet">
+      <div class="h">Choose your wallet <button type="button" class="x" id="on-choose-x" aria-label="Close" title="Close">×</button></div>
+      <div class="m">The wallets found in this browser. Only the one you press is asked. Connecting shares its address; nothing is signed until you press MINT or CHANGE, and nothing is kept when you leave.</div>
+      <div class="ws" id="on-choose-list"></div>
+      <div class="apl-note" id="on-choose-none" hidden>No Solana wallet was found in this browser. Open or unlock your wallet extension, then reload the page.</div>
+    </div></div>
     <p id="on-nowallet" class="tool-msg" hidden>No Solana wallet was found in this browser. You can still check a name and make its page.</p>
     <div class="tool-f">
       <label for="on-label">Search for a name <button type="button" class="q" popovertarget="o-name" aria-label="About the name">?</button></label>
@@ -257,6 +263,7 @@
 .on-ed textarea:focus{outline:2px solid var(--acc,currentColor);outline-offset:1px}#on-ed-frame{margin:.6rem 0}
 .on-share{padding:.7rem .9rem;background:var(--w);border:1px solid var(--b);border-radius:.6rem;box-shadow:var(--in)}.on-share summary{cursor:pointer;font-weight:600}.on-share .tool-f{margin:.6rem 0 0}.on-share>p{margin:.5rem 0 0}
 .on-mk-fav img{width:2rem;height:2rem;border-radius:.35rem}
+.on-choose{margin:.6rem 0}.on-choose[hidden]{display:none}
 .on-cardbox{margin:0}.on-cardbox[hidden]{display:none}.on-cardbox img{display:block;width:100%;height:auto;border:1px solid var(--e);border-radius:.6rem;box-shadow:var(--up)}.on-cardbox figcaption{margin-top:.4rem}
 .on-meter{height:.6rem;border-radius:999px;background:var(--w);border:1px solid var(--b);box-shadow:var(--in);overflow:hidden}
 .on-meter>div{height:100%;width:0;min-width:.3rem;border-radius:999px;background:var(--acc,currentColor);transition:width .4s}
@@ -415,7 +422,7 @@
 <p>A new name pays a small deposit in SOL for the account that holds its record, and the network's fee. The slot itself is already paid for. The page reads the deposit.</p><p>Changing where a name points pays only the network's fee.</p>
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
-<script src="ap-login.js?v=251502bfe3"></script>
-<script type="module" src="names.js?v=3035c31474"></script>
+<script src="ap-login.js?v=2afedd0509"></script>
+<script type="module" src="names.js?v=28e1e592d6"></script>
 </body>
 </html>
