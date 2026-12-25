@@ -8,6 +8,8 @@
  * says at that moment that bankon.eth is its name (it owns it, or it is its primary name). A rank is not enough. MASTERMIND ranks above OVERLORD and
  * comes with an NFT anyone can buy, so it does not open this gate. The decision is made here on the server from the agent
  * server's answer; nothing the browser says about itself is believed.
+ * One exception, by the operator's word (2026-12-25): the wallet that holds mindx.eth, the OVERSEER, is sent the files of
+ * the mindx.eth names launch (OVERSEER_FILES below), and no other file.
  *
  * It is served from /api/, the one folder where this host runs PHP. private/ stays in /overlord/, where the host answers
  * every .php request with 403: a second lock on the files, besides their first line.
@@ -22,6 +24,13 @@ const OVERLORD = ['bankon-owner', 'bankon-primary']; // the two rules in agent/r
 // There is one OVERLORD, and this is the wallet (operator, 2026-12-13). bankon.eth's on-chain holder 0x5416…2A99 also matches
 // 'bankon-owner', so a rule alone is not enough: the signed-in address must be this one too.
 const OVERLORD_WALLET = '0x10f7ee226b16bea7f365dc1edef159fc1957d169';
+// The OVERSEER of mindx.eth (operator, 2026-12-25): whoever holds mindx.eth at that moment, by the rule 'mindx-owner' at the
+// rung 'overseer' on Ethereum. Holding is the rule, so no wallet is written here: move the name and the right moves with
+// it. It opens the launch of mindx.eth's own names and the mindx.eth names page, and nothing else behind this gate.
+// inft.json is in the list because the launch page reads both lists to draw itself; its transactions are bankon.eth's
+// and every chain refuses them from another signer.
+const OVERSEER = ['mindx-owner'];
+const OVERSEER_FILES = ['launch.html', 'launch.js', 'deploy-core.js', 'mindx.json', 'inft.json', 'mindx.html', 'mindx.js'];
 const FROM = __DIR__ . '/../overlord/private/';
 const FILES = [
     'deploy.html'        => 'text/html; charset=utf-8',
@@ -85,6 +94,16 @@ function is_overlord($j): bool {
     return false;
 }
 
+/** Is this answer of the agent server about the wallet that holds mindx.eth now? */
+function is_overseer($j): bool {
+    if (!is_array($j) || !is_string($j['address'] ?? null) || !preg_match('/^0x[0-9a-fA-F]{40}$/D', $j['address'])) return false;
+    if (!is_array($j['recognized'] ?? null)) return false;
+    foreach ($j['recognized'] as $hit) {
+        if (is_array($hit) && in_array($hit['id'] ?? null, OVERSEER, true) && ($hit['rung'] ?? null) === 'overseer' && ($hit['chain'] ?? null) === 1) return true;
+    }
+    return false;
+}
+
 function refuse(int $code, string $why): void {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
@@ -114,7 +133,8 @@ curl_close($ch);
 if ($body === false || $code === 0 || $code >= 500) refuse(502, 'recognition could not be read');
 if ($code === 401) refuse(401, 'sign in');
 if ($code !== 200) refuse(403, 'denied');
-if (!is_overlord(json_decode($body, true))) refuse(403, 'denied');
+$who = json_decode($body, true);
+if (!is_overlord($who) && !(in_array($f, OVERSEER_FILES, true) && is_overseer($who))) refuse(403, 'denied');
 
 // Sent from the disk as it is read, past the first line, so a large file (the television's video) never sits in memory.
 $path = FROM . $f . '.php';

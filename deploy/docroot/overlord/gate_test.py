@@ -18,6 +18,11 @@ CASES = {  # name: (agent server's answer, what the gate must say)
     "the OVERLORD wallet, bankon.eth no longer its name": (who("member", 2), 403), "the OVERLORD wallet in lower case": (who("overlord", 7, PRIM, address=ME.lower()), 200),
     "bankon.eth holding a MASTERMIND NFT": (who("mastermind", 8, NFT, OWN), 200),
     "MASTERMIND NFT holder": (who("mastermind", 8, NFT), 403), "MINDZ holder": (who("mastermind", 8, MINDZ), 403),
+    "OVERSEER: holds mindx.eth": (who("overseer", 6, ("mindx-owner", "overseer", 1), address="0x92d7795EF1e654543b15a3945ABe9a6B620b4871"), 403),
+    "OVERSEER: mindx.eth moved to the 666 wallet": (who("overseer", 6, ("mindx-owner", "overseer", 1), address="0x66604f48ef245f60C5E0cF8f94446cd6832f0666"), 403),
+    "OVERSEER rule on a test chain": (who("overseer", 6, ("mindx-owner", "overseer", 11155111), address="0x92d7795EF1e654543b15a3945ABe9a6B620b4871"), 403),
+    "OVERSEER: a name under mindx.eth": (who("owner", 5, ("mindx-subname", "owner", 1), address="0x92d7795EF1e654543b15a3945ABe9a6B620b4871"), 403),
+    "OVERSEER rule, no address": (who("overseer", 6, ("mindx-owner", "overseer", 1), address=None), 403),
     "overseer": (who("overseer", 6), 403), "any signed wallet": (who("member", 2), 403), "another ENS name": (who("recognized-participant", 1, ("ens-name", "recognized-participant", 1)), 403),
     "rank says overlord, nothing recognised": (who("overlord", 7), 403), "right id, wrong rung": (who("owner", 5, ("bankon-owner", "owner", 1)), 403),
     "right id, a test chain": (who("overlord", 7, ("bankon-owner", "overlord", 11155111)), 403), "rank as text 9": (who("overlord", "9"), 403),
@@ -50,6 +55,14 @@ def main():
         for i, (name, (_, want)) in enumerate(CASES.items()):
             code, body, h = ask(G + "inft.html", {"token": "token-for-case-%02d" % i}); check("%s: %d" % (name, want), code == want and (body == secret if want == 200 else secret[:60] not in body and len(body) < 200) and h["Cache-Control"] == "no-store")
         good = {"token": "token-for-case-00"}
+        # the OVERSEER: the holder of mindx.eth gets the names launch and nothing else
+        over = {n: {"token": "token-for-case-%02d" % list(CASES).index(n)} for n in CASES if n.startswith("OVERSEER")}
+        seer = over["OVERSEER: holds mindx.eth"]; mine = ("launch.html", "launch.js", "deploy-core.js", "mindx.json", "inft.json", "mindx.html", "mindx.js")
+        check("the OVERSEER is sent the names launch whole (%d files)" % len(mine), all(ask(G + f, seer)[:2] == (200, (root / "overlord/private" / (f + ".php")).read_bytes().split(b"?>\n", 1)[1]) for f in mine))
+        rest = [f.name[:-4] for f in sorted((root / "overlord/private").iterdir()) if f.name[:-4] not in mine]
+        check("the OVERSEER is refused every other file (%d)" % len(rest), all(ask(G + f, seer)[0] == 403 for f in rest))
+        check("a moved name moves the right: another wallet holding mindx.eth gets in", ask(G + "launch.html", over["OVERSEER: mindx.eth moved to the 666 wallet"])[0] == 200)
+        check("not the OVERSEER: the old rung, a test chain, a rank alone, a subname, no address", [ask(G + "launch.html", {"token": "token-for-case-%02d" % list(CASES).index(n)})[0] for n in ("the holder of mindx.eth", "OVERSEER rule on a test chain", "overseer", "OVERSEER: a name under mindx.eth", "OVERSEER rule, no address")] == [403] * 5)
         check("GET is refused, token in the address or not", ask(G + "inft.html&token=token-for-case-00", method="GET")[0] == 405)
         check("no token, a short one, a list, a line break", [ask(G + "inft.html", d)[0] for d in ({}, {"token": "x"}, {"token[]": "token-for-case-00"}, {"token": "token-for-case-00\r\nX: y"}, {"token": "token-for-case-00\n"})] == [401] * 5)
         check("names outside the list, and paths", [ask("api/overlord-gate.php" + q, good)[0] for q in ("", "?f=", "?f[]=inft.html", "?f=../private/inft.html", "?f=inft.html.php", "?f=inft.html%00", "?f=gate.php")] == [404] * 7)

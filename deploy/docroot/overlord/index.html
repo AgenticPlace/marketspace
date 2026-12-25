@@ -60,6 +60,13 @@
   var $ = function (id) { return document.getElementById(id); };
   var asked = '', done = false, token = '';
   var TOOL = /[?&]tool=launch(&|$)/.test(location.search) ? 'launch' : /[?&]tool=bridge(&|$)/.test(location.search) ? 'bridge' : /[?&]tool=inft(&|$)/.test(location.search) ? 'inft' : /[?&]tool=mint(&|$)/.test(location.search) ? 'mint' : /[?&]tool=mindx(&|$)/.test(location.search) ? 'mindx' : /[?&]tool=x402(&|$)/.test(location.search) ? 'x402' : /[?&]tool=source(&|$)/.test(location.search) ? 'source' : /[?&]tool=salt(&|$)/.test(location.search) ? 'salt' : /[?&]tool=tv(&|$)/.test(location.search) ? 'tv' : 'deploy'; // the mainnet launch, the names deployer (default), the mindx.eth names, the bridge, the iNFT suite, or the ar.io names minter
+  // The OVERSEER: the wallet that holds mindx.eth and is not the OVERLORD. The gate sends it the names launch and the
+  // mindx.eth names page only; this is for what the page offers, and the gate decides again on every file.
+  function seer(s) {
+    var r = (s && s.recognized) || [], lord = false, mind = false, i, h;
+    for (i = 0; i < r.length; i++) { h = r[i] || {}; if ((h.id === 'bankon-owner' || h.id === 'bankon-primary') && h.rung === 'overlord' && h.chain === 1) lord = true; if (h.id === 'mindx-owner' && h.rung === 'overseer' && h.chain === 1) mind = true; }
+    return mind && !lord;
+  }
   function say(text, cls, line) { $('ov-verdict').textContent = text; $('ov-verdict').className = 'ov-verdict' + (cls ? ' ' + cls : ''); $('ov-note').textContent = line || ''; }
   function get(name) { return fetch(GATE + encodeURIComponent(name), { method: 'POST', cache: 'no-store', body: new URLSearchParams({ token: token }) }); }
   // the wallet list opens under this button, not in the corner of the header
@@ -67,17 +74,18 @@
     var L = window.APLogin, b = $('ov-connect'); if (!L) return;
     var now = L.state(); if (now && now.token && !now.unverified && !now.waiting) return decide(now); // already signed in: ask the gate again
     if (b.getAttribute('aria-expanded') === 'true') return L.close();
-    L.open($('ov-wallets'), b, { title: 'Choose your wallet', note: 'Sign a free message with the OVERLORD wallet. Nothing is sent and nothing is spent.' });
+    L.open($('ov-wallets'), b, { title: 'Choose your wallet', note: 'Sign a free message with the OVERLORD wallet, or with the wallet that holds mindx.eth. Nothing is sent and nothing is spent.' });
     $('ov-wallets').scrollIntoView({ block: 'nearest' });
   });
   function enter(html) {
     done = true; say('ACCESS GRANTED', 'yes');
-    if (window.APLogin && window.APLogin.gate) window.APLogin.gate(['bankon-owner', 'bankon-primary']); // gate.php sent the page: it opens on these two rules only
+    var over = seer(window.APLogin && window.APLogin.state());
+    if (window.APLogin && window.APLogin.gate) window.APLogin.gate(over ? ['mindx-owner'] : ['bankon-owner', 'bankon-primary']); // gate.php sent the page: it opens on these rules only
     window.overlordGet = function (name) { return get(name).then(function (r) { if (!r.ok) throw new Error('the gate answered ' + r.status); return r; }); };
     setTimeout(function () {
       var stage = $('ov-stage'); stage.innerHTML = html; stage.hidden = false;
       // the tools every gated page leads to: the mainnet launch, the ENS subname minter (it runs on mindx.eth) and x402
-      stage.insertAdjacentHTML('afterbegin', '<div class="wrap" style="padding-top:1rem"><button type="button" class="cta alt" id="ov-holdings" aria-expanded="false" aria-controls="ov-hold">Wallet holdings</button> ' + [['launch', 'Launch on mainnet'], ['mindx', 'mindx.eth subname minter'], ['source', 'Contract sources'], ['salt', 'Salt grinder'], ['x402', 'x402 payments'], ['tv', 'OVERLORD TV']].filter(function (x) { return x[0] !== TOOL; }).map(function (x) { return '<a class="cta alt" href="/overlord/?tool=' + x[0] + '">' + x[1] + '</a>'; }).join(' ') + '<div id="ov-hold"></div></div>'); $('ov').hidden = true;
+      stage.insertAdjacentHTML('afterbegin', '<div class="wrap" style="padding-top:1rem"><button type="button" class="cta alt" id="ov-holdings" aria-expanded="false" aria-controls="ov-hold">Wallet holdings</button> ' + [['launch', 'Launch on mainnet'], ['mindx', 'mindx.eth subname minter'], ['source', 'Contract sources'], ['salt', 'Salt grinder'], ['x402', 'x402 payments'], ['tv', 'OVERLORD TV']].filter(function (x) { return x[0] !== TOOL && (!over || x[0] === 'launch' || x[0] === 'mindx'); }).map(function (x) { return '<a class="cta alt" href="/overlord/?tool=' + x[0] + '">' + x[1] + '</a>'; }).join(' ') + '<div id="ov-hold"></div></div>'); $('ov').hidden = true;
       $('ov-holdings').addEventListener('click', function () { // the sign-in card, with the holdings viewer, on the page itself
         var L = window.APLogin, b = $('ov-holdings'); if (!L) return;
         if (b.getAttribute('aria-expanded') === 'true') return L.close(); L.open($('ov-hold'), b);
@@ -99,6 +107,7 @@
     $('ov-connect').disabled = false;
     if (!s || !s.token || s.unverified) { asked = ''; return say('', '', 'Sign in with your wallet.'); }
     if (asked === s.token) return;
+    if (seer(s) && TOOL !== 'launch' && TOOL !== 'mindx') return location.replace('/overlord/?tool=launch'); // the OVERSEER's two pages
     asked = token = s.token; $('ov-connect').disabled = true; say('', '', 'Reading recognition…');
     // the server decides: it asks the agent server what this session is, and sends the page or refuses
     get(TOOL + '.html').then(function (r) {
