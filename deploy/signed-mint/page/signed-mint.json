@@ -23,7 +23,7 @@
    "decimals": 6
   }
  ],
- "$pai": "PAI is the unit: 1 PAI = 1 USDC. The pages translate ETH into PAI from Chainlink's ETH / USD feed on Ethereum, read on chain for free (address and its description() checked 2026-12-25). It is a figure to read, not a token to pay with: no PAI contract is on Ethereum yet. A reading older than staleSeconds is not shown.",
+ "$pai": "paiUSD is how the price is expressed: 1 paiUSD = 1 USDC, the PAI unit. The pages translate ETH into paiUSD from Chainlink's ETH / USD feed on Ethereum, read on chain for free (address and its description() checked 2026-12-25). It is a figure to read, not a token to pay with: no PAI contract is on Ethereum yet. A reading older than staleSeconds is not shown.",
  "pai": {
   "feed": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
   "feedDecimals": 8,
