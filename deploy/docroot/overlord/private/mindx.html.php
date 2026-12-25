@@ -1,7 +1,7 @@
 <?php http_response_code(404); __halt_compiler(); ?>
 <header class="top"><div class="wrap">
   <h1>Open the mindx.eth names</h1>
-  <p class="sub">Nine steps on Ethereum, all signed by the wallet that holds <code>mindx.eth</code>: it deploys the minter, runs it and is paid by it. After step 8 anyone can mint <code>yourname.mindx.eth</code> on the <a href="/marketspace/mindx.html">mindX names page</a>. Step 9 locks mindx.eth to this registry, so that names can be made sovereign. It cannot be undone. No file has to change.</p>
+  <p class="sub">Ten steps on Ethereum, all signed by the wallet that holds <code>mindx.eth</code>: it deploys the minter, runs it and is paid by it. After step 8 anyone can mint <code>yourname.mindx.eth</code> on the <a href="/marketspace/mindx.html">mindX names page</a>. Step 9 locks mindx.eth to this registry, so that names can be made sovereign. It cannot be undone. Step 10 places SignedMint, which sells a name on mindx.eth's signature: the client sends the transaction and pays the price, the PHIfee on the gas, the markup and the gas. No file has to change.</p>
   <p><a class="cta alt" href="/overlord/?tool=source#sovereign_names.sol">The minter's source</a> <a class="cta alt" href="/overlord/?tool=source#sovereign_names.md">What it does</a> <a class="cta alt" href="/overlord/?tool=salt#minter">Salt grinder</a> <a class="cta alt" href="/overlord/">bankon.eth names deployer</a> <a class="cta alt" href="/overlord/?tool=bridge">Bridge deployer</a> <a class="cta alt" href="/overlord/?tool=inft">iNFT deployer</a></p>
 </div></header>
 <main class="wrap">
@@ -22,6 +22,7 @@
   <p class="muted">Two contracts are placed. Step 1 is ENS's own registry (<a href="/overlord/?tool=source#UserRegistry.sol">source</a>, <a href="/overlord/?tool=source#UserRegistry.md">description</a>). Step 2 is the minter, SovereignNames, which is ours (<a href="/overlord/?tool=source#sovereign_names.sol">source</a>, <a href="/overlord/?tool=source#sovereign_names.md">description</a>).</p>
   <ol id="mn-steps" class="steps"></ol>
   <p id="mn-msg" class="muted" role="status" aria-live="polite"></p>
+  <p class="muted">After step 10, names are sold by signature. <a href="https://agenticplace.pythai.net/marketspace/main/delegate.html">Delegate a quote key</a> once, so this wallet can stay offline; then <a href="https://agenticplace.pythai.net/marketspace/main/sign.html">sign a quote</a> for each name, and the client mints on the <a href="https://agenticplace.pythai.net/marketspace/main/signed.html">client page</a>. SignedMint holds no right over any name.</p>
   <p><button id="mn-redeem" class="cta" type="button" hidden>Redeem</button> <button id="mn-close" class="cta alt" type="button" hidden>Close minting</button></p>
 </section>
 <section class="card wide muted"><h2>What can and cannot be undone</h2>

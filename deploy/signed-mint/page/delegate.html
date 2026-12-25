@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delegate a quote key for mindx.eth names</title>
+<link rel="stylesheet" href="../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="main.css">
+<meta name="description" content="For the holder of mindx.eth: sign once that another key may sign mint quotes until a date, so the holder's key stays offline.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
+</head>
+<body>
+<script src="../ap-shell.js?v=ab7dc5ffae" data-root="../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool wide">
+  <header class="tool-head"><h1>Delegate a quote key <span id="dg-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="d-what" aria-label="About delegating">?</button></h1></header>
+  <p class="tool-links"><span>Chain: Ethereum</span> <span>A signature only: no transaction, no gas</span> <span id="dg-holder">Holder: reading…</span></p>
+  <form class="tool-card" id="dg-form" autocomplete="off">
+    <div class="tool-f">
+      <label for="dg-key">The key that will sign quotes <button type="button" class="q" popovertarget="d-key" aria-label="About the quote key">?</button></label>
+      <input id="dg-key" spellcheck="false" placeholder="0x… the address of the quote key" required>
+    </div>
+    <div class="tool-f">
+      <label for="dg-days">Valid for <span class="opt">days</span> <button type="button" class="q" popovertarget="d-days" aria-label="About the term">?</button></label>
+      <input id="dg-days" inputmode="numeric" value="30" required>
+    </div>
+    <div class="tool-f">
+      <label for="dg-floor">Token fees <span class="opt">optional</span> <button type="button" class="q" popovertarget="d-floor" aria-label="About the floor">?</button></label>
+      <div class="tool-pair"><input id="dg-floor" inputmode="decimal" spellcheck="false" placeholder="Empty: ETH fees only"><span class="suffix" id="dg-unit"></span></div>
+      <span class="tool-msg" id="dg-floor-say"></span>
+    </div>
+    <div class="tool-f">
+      <label for="dg-markup">Least markup <span class="opt">percent of the registrar's price</span> <button type="button" class="q" popovertarget="d-markup" aria-label="About the markup">?</button></label>
+      <input id="dg-markup" inputmode="decimal" spellcheck="false" required>
+    </div>
+    <button id="dg-go" type="submit" class="tool-go push" disabled>Sign the delegation</button>
+    <p id="dg-msg" class="tool-msg" role="status" aria-live="polite"></p>
+  </form>
+  <div class="tool-card" id="dg-out" hidden>
+    <h2>Signed. Give this to whoever runs the quote key</h2>
+    <table><tbody id="dg-rows"></tbody></table>
+    <div class="tool-f"><label for="dg-json">The delegation</label><textarea id="dg-json" rows="9" readonly spellcheck="false"></textarea></div>
+    <p><button type="button" id="dg-copy" class="push">Copy the delegation</button> <a class="cta" href="sign.html">Sign quotes with it →</a></p>
+    <p id="dg-check" class="tool-msg" role="status" aria-live="polite"></p>
+  </div>
+  <div class="tool-card">
+    <h2>End every delegation <button type="button" class="q" popovertarget="d-revoke" aria-label="About revoking">?</button></h2>
+    <p class="tool-msg" id="dg-epoch">Reading…</p>
+    <button type="button" id="dg-revoke" class="tool-go push" disabled>Revoke all delegations</button>
+    <p id="dg-revoke-say" class="tool-msg" role="status" aria-live="polite"></p>
+  </div>
+  <p class="tool-links"><a href="sign.html">Sign a quote</a> <a href="signed.html">The client page</a> <a href="names.html">Names</a> <a id="dg-gate" hidden target="_blank" rel="noopener">The contract</a></p>
+</div>
+</main>
+<div id="d-what" popover class="note"><h2>A delegated quote key</h2>
+<p>The key that holds mindx.eth owns the name and its registry, so it should be used as little as possible. Here it signs one statement: this other key may sign mint quotes until this date. After that the holder's key can stay offline.</p><p>The delegated key signs the daily quotes. Every quote carries the delegation, and the contract checks the holder's signature on the delegation and the key's signature on the quote.</p><p>If the delegated key is lost or stolen it cannot move mindx.eth, change a price or withdraw anything. It can sign quotes at no less than the registrar's price, and token quotes at no less than the floor set here, until the delegation ends or the holder revokes it.</p>
+<p class="more"><button type="button" popovertarget="d-what" popovertargetaction="hide">Close</button></p></div>
+<div id="d-key" popover class="note"><h2>The quote key</h2>
+<p>The address of a separate key made for this and nothing else. It needs no ETH: it only signs. Keep it where quotes are signed, for example in a vault.</p>
+<p class="more"><button type="button" popovertarget="d-key" popovertargetaction="hide">Close</button></p></div>
+<div id="d-days" popover class="note"><h2>The term</h2>
+<p>After this many days the delegation ends by itself and a new one has to be signed. Shorter is safer; longer means the holder's key comes out less often.</p>
+<p class="more"><button type="button" popovertarget="d-days" popovertargetaction="hide">Close</button></p></div>
+<div id="d-floor" popover class="note"><h2>Token fees and the floor</h2>
+<p>A fee in ETH always has to cover what the registrar takes, so it needs no floor.</p><p>A fee in a token goes to the payee while the registrar is paid from ETH kept in the contract. The floor is the least of the token the delegated key may ask for each 1 ETH the registrar takes. Set it near the market price of ETH. Leave it empty and the key may quote ETH fees only.</p>
+<p class="more"><button type="button" popovertarget="d-floor" popovertargetaction="hide">Close</button></p></div>
+<div id="d-markup" popover class="note"><h2>The markup</h2>
+<p>Names are sold for profit. Every quote the delegated key signs must carry the registrar's price, the PHIfee on the gas of the mint, and at least this markup on the price. The contract refuses a quote below that, whoever signed it.</p><p>The client pays all of it, and their own gas. mindx.eth pays nothing: it gives a signature.</p>
+<p class="more"><button type="button" popovertarget="d-markup" popovertargetaction="hide">Close</button></p></div>
+<div id="d-revoke" popover class="note"><h2>Revoking</h2>
+<p>One transaction from the holder ends every delegation the holder has signed. It is the only step here that costs gas and needs the holder's key online, and it is for when a quote key is lost. Quotes the holder signed with its own key are not affected.</p>
+<p class="more"><button type="button" popovertarget="d-revoke" popovertargetaction="hide">Close</button></p></div>
+<script src="../ap-login.js?v=522d2e12de"></script>
+<script type="module" src="delegate.js"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads Ethereum and talks to your wallet in the browser.</p></noscript>
+</body>
+</html>

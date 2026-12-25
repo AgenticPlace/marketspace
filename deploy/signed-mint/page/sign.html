@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign a mint quote for a mindx.eth name</title>
+<link rel="stylesheet" href="../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="main.css">
+<meta name="description" content="For the holder of mindx.eth: sign a quote that lets a client mint one name and pay the fee. A signature only, no transaction.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
+</head>
+<body>
+<script src="../ap-shell.js?v=ab7dc5ffae" data-root="../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool wide">
+  <header class="tool-head"><h1>Sign a quote <span id="sg-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="s-what" aria-label="About signing a quote">?</button></h1></header>
+  <p class="tool-links"><span>Chain: Ethereum</span> <span>A signature only: no transaction, no gas</span> <span id="sg-holder">Holder: reading…</span></p>
+  <form class="tool-card" id="sg-form" autocomplete="off">
+    <div class="tool-f">
+      <label for="sg-name">Name <button type="button" class="q" popovertarget="s-name" aria-label="About the name">?</button></label>
+      <div class="tool-pair"><input id="sg-name" spellcheck="false" autocapitalize="none" placeholder="yourname" required><span class="suffix">.mindx.eth</span></div>
+      <span class="tool-msg" id="sg-quote" role="status" aria-live="polite"></span>
+    </div>
+    <div class="tool-f">
+      <label for="sg-owner">Owner of the name <button type="button" class="q" popovertarget="s-owner" aria-label="About the owner">?</button></label>
+      <input id="sg-owner" spellcheck="false" placeholder="0x… the client's address" required>
+    </div>
+    <div class="tool-f">
+      <label for="sg-amount">Fee the client pays <button type="button" class="q" popovertarget="s-fee" aria-label="About the fee">?</button></label>
+      <div class="tool-pair"><input id="sg-amount" inputmode="decimal" spellcheck="false" placeholder="0.0" required><select id="sg-token" aria-label="Paid in"></select></div>
+      <span class="tool-msg" id="sg-due"></span>
+    </div>
+    <div class="tool-f">
+      <label for="sg-mins">Valid for <span class="opt">minutes</span> <button type="button" class="q" popovertarget="s-valid" aria-label="About the deadline">?</button></label>
+      <input id="sg-mins" inputmode="numeric" value="60" required>
+    </div>
+    <div class="tool-f" id="sg-sov-f" hidden>
+      <label><input type="checkbox" id="sg-sov"> Sovereign <button type="button" class="q" popovertarget="s-sov" aria-label="About sovereign names">?</button></label>
+    </div>
+    <div class="tool-f">
+      <label for="sg-deleg">Delegation <span class="opt">optional</span> <button type="button" class="q" popovertarget="s-deleg" aria-label="About the delegation">?</button></label>
+      <textarea id="sg-deleg" rows="3" spellcheck="false" placeholder="Paste the delegation the holder signed, to sign quotes with the delegated key. Leave empty to sign as the holder."></textarea>
+      <span class="tool-msg" id="sg-deleg-say" role="status" aria-live="polite"></span>
+    </div>
+    <button id="sg-go" type="submit" class="tool-go push" disabled>Sign the quote</button>
+    <p id="sg-msg" class="tool-msg" role="status" aria-live="polite"></p>
+  </form>
+  <div class="tool-card" id="sg-out" hidden>
+    <h2>Signed. Send this to the client</h2>
+    <table><tbody id="sg-rows"></tbody></table>
+    <div class="tool-f"><label for="sg-link">Link for the client</label><textarea id="sg-link" rows="4" readonly spellcheck="false"></textarea></div>
+    <p><button type="button" id="sg-copy" class="push">Copy the link</button> <button type="button" id="sg-copyjson" class="push">Copy as JSON</button> <a id="sg-open" class="cta" target="_blank" rel="noopener">Open the client page →</a></p>
+    <p id="sg-check" class="tool-msg" role="status" aria-live="polite"></p>
+  </div>
+  <p class="tool-links"><a href="delegate.html">Delegate a quote key</a> <a href="signed.html">The client page</a> <a href="names.html">Names</a> <a href="index.html">Name, iNFT, THOT, dNFT</a> <a id="sg-gate" hidden target="_blank" rel="noopener">The contract</a></p>
+</div>
+</main>
+<div id="s-what" popover class="note"><h2>A signed quote</h2>
+<p>The holder of mindx.eth signs a short statement: this name, to this owner, for this fee, until this time. That is all mindx.eth gives. It sends no transaction and pays no gas.</p><p>The client takes the quote to the client page and sends one transaction with the fee. The SignedMint contract checks the signature against the present holder of mindx.eth, takes the fee, and mints the name to the owner in the quote.</p><p>A quote works once and only until its deadline. A signed quote cannot be taken back before then, so sign what you mean.</p>
+<p class="more"><button type="button" popovertarget="s-what" popovertargetaction="hide">Close</button></p></div>
+<div id="s-deleg" popover class="note"><h2>The delegation</h2>
+<p>The holder of mindx.eth can sign, once, that another key signs quotes until a date. With that delegation pasted here, the delegated key signs each quote and the holder's key stays offline.</p><p>The delegation is not secret and holds no key. It is sent along with every quote, and the contract checks both signatures. This browser keeps it so you paste it once.</p><p>A delegated key can only sign quotes. It cannot move mindx.eth, change a price or take the contract's ETH. A fee it quotes in a token is held to the floor the holder signed.</p>
+<p class="more"><button type="button" popovertarget="s-deleg" popovertargetaction="hide">Close</button></p></div>
+<div id="s-name" popover class="note"><h2>The name</h2>
+<p>Lowercase letters, digits and hyphens. The page asks the registrar whether it can be minted now and what the registrar takes for it.</p><p>Reserved names are not sold through a quote. The holder issues those directly.</p>
+<p class="more"><button type="button" popovertarget="s-name" popovertargetaction="hide">Close</button></p></div>
+<div id="s-owner" popover class="note"><h2>The owner</h2>
+<p>The address that will hold the name. Anyone may send the transaction and pay, but the name goes only to this address.</p>
+<p class="more"><button type="button" popovertarget="s-owner" popovertargetaction="hide">Close</button></p></div>
+<div id="s-fee" popover class="note"><h2>The fee</h2>
+<p>What the client pays in total, apart from their own gas. Names are sold for profit: the fee is the registrar's price (PHIprice), the PHIfee on the gas of the mint, and the markup. The page works out each part and suggests the sum; the contract refuses a fee below the price and the PHIfee, and below the markup too for a delegated key.</p><p>In ETH: the registrar is paid from the fee and the rest goes to the registrar's payee.</p><p>In USDC: the whole fee goes to the payee, and the registrar is paid from ETH kept in the contract, so the contract must hold enough ETH. The page shows what it holds.</p>
+<p class="more"><button type="button" popovertarget="s-fee" popovertargetaction="hide">Close</button></p></div>
+<div id="s-valid" popover class="note"><h2>The deadline</h2>
+<p>After this many minutes the quote is refused. A free-length name costs the registrar's service fee, which moves with the network's base fee, so keep quotes for those short or leave some room in the fee.</p>
+<p class="more"><button type="button" popovertarget="s-valid" popovertargetaction="hide">Close</button></p></div>
+<div id="s-sov" popover class="note"><h2>Sovereign</h2>
+<p>A name bought at a price is sovereign from its mint. A free-length name is ordinary unless this is ticked, and then the registrar's sovereign fee is added to what it takes.</p>
+<p class="more"><button type="button" popovertarget="s-sov" popovertargetaction="hide">Close</button></p></div>
+
+<script src="../ap-login.js?v=522d2e12de"></script>
+<script type="module" src="sign.js"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads Ethereum and talks to your wallet in the browser.</p></noscript>
+</body>
+</html>

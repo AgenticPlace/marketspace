@@ -11,6 +11,8 @@
   "create3d": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
   "create3dCodeHash": "0xf037271d4209e2a2207589c8f7029da6ef29a4c7f833190d4d936e91d3f663a7",
   "salt": "mindx.agent.names.w1gw5",
+  "$quoteSalt": "The salt of SignedMint at the Create3d factory, from the same deployer. It is not a ground address: the contract is found through signed-mint.json, not by its look.",
+  "quoteSalt": "mindx.signed.mint.v1",
   "registrySaltVersion": 10477399,
   "registryLogic": "0x573a82d5EB7C88d041056168678bF328fe3520c0",
   "$registryLogic": "proxyLogic() of ENS's UserRegistryFactory, read 2026-12-16. The salt grinder needs it; publish_mindx.py reads it from the chain again.",
@@ -21,6 +23,6 @@
   "sovereignFeeEth": "0.000632",
   "$sovereignFeeEth": "Set by the operator 2026-12-24: one dollar in ETH, fixed by hand (0.000632 ETH at 1581 USD), the same as the 10 to 12 price. Only a free name (13 characters or more) or a name mindx.eth issued pays it, once, to become sovereign, with the PHIfee to bankon.eth on top. A priced name is sovereign from its mint for its price alone. mindx.eth can change it later; 0 stops it. Until 2026-12-24 it was 0.001618033988749894 on top of any price.",
   "$gas": "Gas each step used in ens/test/rehearse-mindx-mainnet.sh on a copy of Ethereum, 2026-12-16.",
-  "gas": {"registry": 230004, "registrar": 3476483, "prices": 228236, "payee": 47363, "reserve": 1091479, "parent": 80880, "attach": 57680, "open": 29998, "lock": 79898},
+  "gas": {"registry": 230004, "registrar": 3476483, "prices": 228236, "payee": 47363, "reserve": 1091479, "parent": 80880, "attach": 57680, "open": 29998, "lock": 79898, "quotes": 2100000},
   "reserved": ["admin", "root", "overlord", "overseer", "bankon", "mindx", "mastermind", "deltaverse", "agenticplace", "parsec", "rage", "pythai", "treasury", "dao", "daio", "boardroom", "dojo", "ceo", "coordinator", "guardian", "authoragent", "automindx", "savante", "jaimla", "luvai", "codephreak", "livesub", "vip", "www", "mail", "api", "app", "registry", "resolver", "vault", "wallet", "ens", "eth", "support", "help", "security", "official"]
 }

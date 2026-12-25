@@ -1,0 +1,26 @@
+{
+ "$what": "What the signing tool (sign.html) and the client page (signed.html) read. gate is the SignedMint contract (ens/contracts/src/signed_mint.sol): null until it is deployed, and both pages say so and stay shut. Addresses are public.",
+ "parent": "mindx.eth",
+ "chainId": 1,
+ "network": "Ethereum",
+ "rpc": "https://ethereum-rpc.publicnode.com",
+ "explorer": "https://etherscan.io",
+ "registrar": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+ "registry": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+ "gate": "0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF",
+ "validMinutes": 60,
+ "$markupBps": "Markup on the registrar's price that the signing tool adds to every suggested fee, in hundredths of a percent. 1618 is 16.18%, confirmed by the operator on 2026-12-25; the same share BankonBatchWrapper uses.",
+ "markupBps": 1618,
+ "tokens": [
+  {
+   "symbol": "ETH",
+   "address": "0x0000000000000000000000000000000000000000",
+   "decimals": 18
+  },
+  {
+   "symbol": "USDC",
+   "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "decimals": 6
+  }
+ ]
+}
