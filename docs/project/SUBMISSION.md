@@ -1,5 +1,7 @@
 # Submission package
 
+> **Submitted 2026-12-06; the hackathon is complete.** Showcase, with the first OVERLORD video: <https://ethglobal.com/showcase/agenticplace-gpcf5>. This page is kept as the record of what was submitted.
+
 Drafted 2026-12-05 (UTC) from what is in this repository. **Deadline: Sun 2026-12-06 17:00 UTC. Submit by 16:00 UTC.**
 The operator submits; nothing here is sent by itself. Re-read the live prize page before submitting
 ([PRIZES.md](PRIZES.md) is our paraphrase of it).

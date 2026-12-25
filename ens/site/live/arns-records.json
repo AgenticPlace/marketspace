@@ -1,0 +1,58 @@
+{
+ "name": "overlord",
+ "readAt": "2026-12-24T15:14:48.628Z",
+ "token": "EKFxyvPKV1a6LTXS1q6ydYWWzCj6Et9QSGxc3VEuqta4",
+ "undernameLimit": 111,
+ "records": {
+  "@": {
+   "transactionId": "rAzi9nETzErvQbJEY4gVwl00z6WK68h8c63X0kyTCYk",
+   "ttlSeconds": 900
+  },
+  "iam": {
+   "transactionId": "PS4Ssd_n470x7YNnZyXZxGGp6F9H832xM8zp_WqJBkY",
+   "ttlSeconds": 900
+  },
+  "overlord": {
+   "transactionId": "o806cNqv8WCC0HOw3pCVRDL6K_oZtUuQKP2e2yb0NNE",
+   "ttlSeconds": 900
+  },
+  "saltshaker": {
+   "transactionId": "1rnyvEEXhuHj2f0aQLDGFC1pl-S4hbbGF1YTAgcV4aI",
+   "ttlSeconds": 900
+  },
+  "tv": {
+   "transactionId": "4DeKBASJgGNtOfiKUMYoafziLW5_W6fHgTpz2DC7Ze8",
+   "ttlSeconds": 900
+  }
+ },
+ "names": {
+  "overlord": {
+   "name": "overlord",
+   "readAt": "2026-12-24T15:14:48.628Z",
+   "token": "EKFxyvPKV1a6LTXS1q6ydYWWzCj6Et9QSGxc3VEuqta4",
+   "undernameLimit": 111,
+   "records": {
+    "@": {
+     "transactionId": "rAzi9nETzErvQbJEY4gVwl00z6WK68h8c63X0kyTCYk",
+     "ttlSeconds": 900
+    },
+    "iam": {
+     "transactionId": "PS4Ssd_n470x7YNnZyXZxGGp6F9H832xM8zp_WqJBkY",
+     "ttlSeconds": 900
+    },
+    "overlord": {
+     "transactionId": "o806cNqv8WCC0HOw3pCVRDL6K_oZtUuQKP2e2yb0NNE",
+     "ttlSeconds": 900
+    },
+    "saltshaker": {
+     "transactionId": "1rnyvEEXhuHj2f0aQLDGFC1pl-S4hbbGF1YTAgcV4aI",
+     "ttlSeconds": 900
+    },
+    "tv": {
+     "transactionId": "4DeKBASJgGNtOfiKUMYoafziLW5_W6fHgTpz2DC7Ze8",
+     "ttlSeconds": 900
+    }
+   }
+  }
+ }
+}
