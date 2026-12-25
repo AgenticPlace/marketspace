@@ -52,8 +52,12 @@ async function read() {
     // before mindx.eth is attached, its holder must have exactly the planned rights and the registrar one; nobody else any
     if (!same(sub, M.registry) && (mine !== BigInt(M.holderRoles) || its !== 1n || count !== BigInt(M.holderRoles) + 1n)) throw new Error('The rights on the registry at ' + M.registry + ' are not the planned ones. Do not attach mindx.eth to it. Stop here.');
     S.allowed = (its & 1n) === 1n; D.parent = same(par[0], M.ethRegistry) && par[1] === M.label; }
-  D.attach = same(sub, M.registry); S.done = D; prove(M).then(draw, () => {});
-  const rows = [['mindx.eth is held by', holder, same(holder, M.holder) ? 'as planned' : 'NOT the planned holder: the addresses below no longer apply'], ['Registry', M.registry, D.registry ? 'there' : 'free'], ['Registrar', M.registrar, D.registrar ? 'there, for this registry' : 'free'], ['Gas price now', Number(gas) / 1e9 + ' gwei', 'left to pay, about: ' + [...new Set([M.deployer, M.holder])].map((a) => Number(formatEther(gas * BigInt(M.steps.filter((s) => !D[s.id] && same(s.from, a)).reduce((n, s) => n + s.gas, 0)))).toFixed(5) + ' ETH by ' + named(a)).join(', ')]];
+  D.attach = same(sub, M.registry);
+  // SignedMint: there, and built for this registrar. Anything else at that address is not it
+  if (M.signedMint) { const qc = await pub.getCode({ address: M.signedMint }); if (has(qc)) { const n = await pub.readContract({ address: M.signedMint, abi: parseAbi(['function NAMES() view returns (address)']), functionName: 'NAMES' }).catch(() => null);
+    if (!same(n, M.registrar)) throw new Error('The contract at ' + M.signedMint + ' is not the planned SignedMint. Stop here.'); D.quotes = true; } }
+  S.done = D; prove(M).then(draw, () => {});
+  const rows = [['mindx.eth is held by', holder, same(holder, M.holder) ? 'as planned' : 'NOT the planned holder: the addresses below no longer apply'], ['Registry', M.registry, D.registry ? 'there' : 'free'], ['Registrar', M.registrar, D.registrar ? 'there, for this registry' : 'free'], ...(M.signedMint ? [['SignedMint', M.signedMint, D.quotes ? 'there, for this registrar: names can be sold by signature' : 'free: step 10 places it']] : []), ['Gas price now', Number(gas) / 1e9 + ' gwei', 'left to pay, about: ' + [...new Set([M.deployer, M.holder])].map((a) => Number(formatEther(gas * BigInt(M.steps.filter((s) => !D[s.id] && same(s.from, a)).reduce((n, s) => n + s.gas, 0)))).toFixed(5) + ' ETH by ' + named(a)).join(', ')]];
   S.held = D.registrar ? await pub.getBalance({ address: M.registrar }) : 0n;
   if (minted !== null) rows.push(['Names minted', String(minted), ''], ['Held by the minter', formatEther(S.held) + ' ETH', 'every price and fee, redeemed to ' + S.now.payee]);
   if (D.registry && !S.allowed) rows.push(['Permission', 'withdrawn', 'mindx.eth\'s holder has taken the registrar\'s right away: nothing mints']);
@@ -66,7 +70,7 @@ const signs = (a) => same(S.account, a) && (!same(a, S.M.holder) || same(S.holde
 function draw() {
   const M = S.M, D = S.done, next = M.steps.findIndex((s) => !D[s.id]), turn = next < 0 ? M.deployer : M.steps[next].from, ol = $('mn-steps'); ol.textContent = '';
   tag('mn-wallet-state', !S.account ? 'not connected' : signs(turn) ? named(turn) : 'not ' + named(turn), signs(turn) ? 'ok' : S.account ? 'bad' : '');
-  tag('mn-state', next < 0 ? 'open and locked' : D.open ? 'open, not locked' : next + ' of ' + M.steps.length + ' done', next < 0 ? 'ok' : '');
+  tag('mn-state', next < 0 ? 'open and locked' : D.open && D.lock ? 'open and locked, ' + next + ' of ' + M.steps.length + ' done' : D.open ? 'open, not locked' : next + ' of ' + M.steps.length + ' done', next < 0 || (D.open && D.lock) ? 'ok' : '');
   M.steps.forEach((s, i) => { const li = el('li', s.what.charAt(0).toUpperCase() + s.what.slice(1) + ' '); const mark = el(D[s.id] && proven[s.id] ? 'a' : 'span', D[s.id] ? '\u2713 done' : i === next ? 'next' : 'later', 'tag ' + (D[s.id] ? 'ok' : ''));
     if (D[s.id] && proven[s.id]) { mark.href = EX + 'tx/' + proven[s.id]; mark.target = '_blank'; mark.rel = 'noopener'; mark.title = 'The transaction, on Etherscan: ' + proven[s.id]; mark.style.textDecoration = 'none'; }
     li.append(el('span', '(' + named(s.from) + ') ', 'muted'), mark);

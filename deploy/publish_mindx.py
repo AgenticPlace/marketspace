@@ -22,6 +22,7 @@ RPC = os.environ.get("MAINNET_RPC", "https://ethereum-rpc.publicnode.com")
 P = json.loads((ROOT / "deploy/mindx-names.config.json").read_text())
 E = json.loads((ROOT / "ens/config/mainnet.json").read_text())
 ART = json.loads((ROOT / "ens/contracts/out/sovereign_names.sol/SovereignNames.json").read_text())
+QART = json.loads((ROOT / "ens/contracts/out/signed_mint.sol/SignedMint.json").read_text())
 ALL = "0x" + "1" * 64
 # Rights over the whole registry that could harm a name somebody owns: transfer, remove, set child registry, set resolver
 # (ENS's UNEMANCIPATED_ROLE_BITMAP, ens/vendor/registry/RegistryRolesLib.sol) and upgrade. Nobody gets them, ever.
@@ -58,6 +59,11 @@ def build() -> dict:
     dns = "0x" + "".join(f"{len(x):02x}{x.encode().hex()}" for x in parent.split(".")) + "00"
     args = cast("abi-encode", "c(address,address,address,address,string,bytes,uint64,address,uint256)", registry, P["ethRegistry"], E["verifiableFactory"], E["permissionedResolverImpl"], label, dns, str(P["termSeconds"]), deployer, cast("to-wei", P["sovereignFeeEth"]))
     code = ART["bytecode"]["object"] + args[2:]
+    # SignedMint: mints through the registrar's public mint on a quote signed by the holder or by a key the holder delegated
+    qsalt = cast("keccak", P["quoteSalt"])
+    quotes = call(P["create3d"], "addressOf(address,bytes32)(address)", deployer, qsalt)
+    qargs = cast("abi-encode", "c(address)", registrar)
+    qcode = QART["bytecode"]["object"] + qargs[2:]
     wei = [cast("to-wei", x) for x in P["pricesEth"]]
     d = lambda sig, *a: cast("calldata", sig, *a)
     steps = [
@@ -71,6 +77,7 @@ def build() -> dict:
         ("attach", "attach the registry to mindx.eth", P["ethRegistry"], d("setSubregistry(uint256,address)", str(int(cast("keccak", label), 16)), registry)),
         ("open", "open minting", registrar, d("setOpen(bool)", "true")),
         ("lock", "lock mindx.eth to this registry, for good, so that names can be made sovereign", P["ethRegistry"], d("revokeRoles(uint256,uint256,address)", str(int(cast("keccak", label), 16)), str(LINK), holder)),
+        ("quotes", "place SignedMint through the Create3d factory: it mints a name on mindx.eth's signature, and the client pays the price, the PHIfee on the gas, the markup and the gas", P["create3d"], d("deploy(bytes32,bytes)", qsalt, qcode)),
     ]
     # what the chain answers when a step is done: the same form as deploy/docroot/overlord/src/inft.json, read by deploy-core.js
     h32 = lambda x: "0x" + x.lower().replace("0x", "").rjust(64, "0")
@@ -88,6 +95,7 @@ def build() -> dict:
         "attach": eq(P["ethRegistry"], "getSubregistry(string)", h32(registry), label),
         "open": yes(registrar, "open()"),
         "lock": yes(registrar, "locked()"),
+        "quotes": {"all": [{"kind": "code", "at": quotes}, eq(quotes, "NAMES()", h32(registrar))]},
     }
     more = {"registry": {"at": registry, "returns": h32(registry), "undo": "No. The salt is spent; unattached, it changes nothing"},
             "registrar": {"at": registrar, "undo": "No. The salt is spent; until mindx.eth is attached, its names resolve nowhere",
@@ -95,10 +103,13 @@ def build() -> dict:
                                      "args": args, "initHash": cast("keccak", code), "salt": P["salt"]}},
             "parent": {"undo": "Yes, with the same call, by the mindx.eth holder"},
             "attach": {"undo": "Yes, until the last step: setSubregistry to another registry, by the mindx.eth holder"}, "open": {"undo": "Yes: setOpen(false). Names already minted stay"},
-            "lock": {"undo": "No. While mindx.eth stays registered, it can never be given another names registry"}}
+            "lock": {"undo": "No. While mindx.eth stays registered, it can never be given another names registry"},
+            "quotes": {"at": quotes, "undo": "No need: it holds no right over any name and mints nothing without a signature of the mindx.eth holder. Unused, it changes nothing",
+                       "source": {"artifact": "src/signed_mint.sol:SignedMint", "creationHash": cast("keccak", QART["bytecode"]["object"]), "bytes": len(QART["bytecode"]["object"]) // 2 - 1,
+                                  "args": qargs, "initHash": cast("keccak", qcode), "salt": P["quoteSalt"]}}}
     return {"$what": "Written by deploy/publish_mindx.py from deploy/mindx-names.config.json. Do not edit by hand.",
             "parent": parent, "label": label, "node": node, "chainId": 1, "holder": holder, "deployer": deployer, "payee": P["payee"], "ethRegistry": P["ethRegistry"],
-            "create3d": P["create3d"], "create3dCodeHash": P["create3dCodeHash"], "registry": registry, "registrar": registrar,
+            "create3d": P["create3d"], "create3dCodeHash": P["create3dCodeHash"], "registry": registry, "registrar": registrar, "signedMint": quotes,
             "termSeconds": P["termSeconds"], "pricesEth": P["pricesEth"], "reserved": P["reserved"], "contract": "SovereignNames (ens/contracts/src/sovereign_names.sol)", "holderRoles": HOLDER_ROLES, "sovereignFeeEth": P["sovereignFeeEth"],
             "name": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "explorer": "https://etherscan.io", "coin": "ETH",
             "steps": [{"id": i, "n": n + 1, "what": w, "to": t, "data": x, "value": "0x0", "signer": "owner", "from": holder if i in ("parent", "attach", "lock") else deployer, "gas": P["gas"][i], "check": checks[i],
@@ -139,8 +150,12 @@ def main() -> int:
         choose(sys.argv)
     out, text = ROOT / "deploy/mindx-names.json", json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
-        return 0 if out.exists() and out.read_text() == text else 1
+        return 0 if out.exists() and {k: v for k, v in json.loads(out.read_text()).items() if k != "receipts"} == json.loads(text) else 1
     j = json.loads(text)
+    # the transactions already signed are a record kept in the file itself: a rebuild carries them over
+    if out.exists() and "receipts" in (old := json.loads(out.read_text())):
+        j["receipts"] = old["receipts"]
+        text = json.dumps(j, indent=1, ensure_ascii=False) + "\n"
     out.write_text(text)
     (ROOT / "deploy/docroot/overlord/src/mindx.json").write_text(text)
     www = ROOT / "www/mindx-names.json"
@@ -150,6 +165,9 @@ def main() -> int:
                "ensApp": "https://app.ens.domains/", "universalResolver": E["universalResolver"], "ethRegistry": j["ethRegistry"], "registry": j["registry"], "registrar": j["registrar"],
                "agent": agent_side()}
         www.write_text(json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
+    sm = ROOT / "www/main/signed-mint.json"   # the signing tool and the client page: they stay shut until there is code at this address
+    if sm.exists():
+        sm.write_text(re.sub(r'("gate": )(null|"0x[0-9a-fA-F]{40}")', lambda m: m[1] + json.dumps(j["signedMint"]), sm.read_text()))
     if moved:
         req = ROOT / "agent/mindx-requests.json"
         req.write_text(re.sub(r'("registry": ")0x[0-9a-fA-F]{40}', lambda m: m[1] + j["registry"], req.read_text()))

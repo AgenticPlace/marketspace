@@ -31,7 +31,7 @@ ORACLE = "0x76F29609A363a8A1a2a6abe2e859C0F8916Af469"     # its price contract
 USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
 MINTER = "0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b"     # SovereignNames, planned address
 NAMES = "0xD5821d21e2cF4d1B1819aCED75114d195eFb8335"      # mindx.eth's names registry
-HOLDER = "0x92d7795EF1e654543b15a3945ABe9a6B620b4871"     # mindx.eth holder today
+HOLDER = "0x66604f48ef245f60C5E0cF8f94446cd6832f0666"     # mindx.eth holder: the 666 wallet, read from ETHRegistry.findOwner("mindx") on 2026-12-25; it signed the nine steps
 
 
 def renewal_number(year):

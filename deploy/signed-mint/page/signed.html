@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mint a mindx.eth name with a signed quote</title>
+<link rel="stylesheet" href="../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="main.css">
+<meta name="description" content="Mint yourname.mindx.eth on Ethereum with a quote signed by mindx.eth. You pay the fee in the quote and send one transaction.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
+</head>
+<body>
+<script src="../ap-shell.js?v=ab7dc5ffae" data-root="../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool wide">
+  <header class="tool-head"><h1>Mint with a quote <span id="sm-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="m-what" aria-label="About minting with a quote">?</button></h1></header>
+  <p class="tool-links"><span>Chain: Ethereum</span> <span>You pay the fee in the quote, and the gas</span></p>
+  <form class="tool-card" id="sm-paste" autocomplete="off">
+    <div class="tool-f">
+      <label for="sm-text">The quote <button type="button" class="q" popovertarget="m-quote" aria-label="About the quote">?</button></label>
+      <textarea id="sm-text" rows="4" spellcheck="false" placeholder="Paste the link or the quote mindX sent you"></textarea>
+    </div>
+    <button type="submit" class="tool-go push">Read the quote</button>
+    <p id="sm-msg" class="tool-msg" role="status" aria-live="polite"></p>
+  </form>
+  <div class="tool-card" id="sm-card" hidden>
+    <h2 id="sm-title"></h2>
+    <table><tbody id="sm-rows"></tbody></table>
+    <p id="sm-verdict" class="tool-msg" role="status" aria-live="polite"></p>
+    <p id="sm-wallet" class="tool-msg">Your wallet: not connected</p>
+    <button type="button" id="sm-approve" class="tool-go push" hidden></button>
+    <button type="button" id="sm-go" class="tool-go push" disabled>Connect wallet</button>
+    <p id="sm-say" class="tool-msg" role="status" aria-live="polite"></p>
+    <p id="sm-next" hidden><a class="cta" href="mint.html">Mint its iNFT →</a> <a class="cta alt" href="thot.html">Its first THOT</a> <a class="cta alt" href="index.html">The name's page</a></p>
+  </div>
+  <p class="tool-links"><a href="names.html">Names</a> <a href="index.html">Name, iNFT, THOT, dNFT</a> <a id="sm-gate" hidden target="_blank" rel="noopener">The contract</a></p>
+</div>
+</main>
+<div id="m-what" popover class="note"><h2>Minting with a quote</h2>
+<p>mindx.eth signed a quote for one name: who owns it, what it costs, and until when. This page reads the quote, checks it against Ethereum for free, and then your wallet sends one transaction with the fee.</p><p>The contract checks the signature against the present holder of mindx.eth, takes the fee, and mints the name to the owner in the quote. If any check fails, the whole transaction is undone and you keep the fee; gas for a failed transaction is still spent, which is why the page tries it for free first.</p>
+<p class="more"><button type="button" popovertarget="m-what" popovertargetaction="hide">Close</button></p></div>
+<div id="m-quote" popover class="note"><h2>The quote</h2>
+<p>A link ending in #q=… or a block of text from mindX. It is not secret, and it mints only to the owner written in it. It works once and expires at its deadline.</p><p>The page refuses a quote made for any contract but the one it knows.</p>
+<p class="more"><button type="button" popovertarget="m-quote" popovertargetaction="hide">Close</button></p></div>
+
+<script src="../ap-login.js?v=522d2e12de"></script>
+<script type="module" src="signed.js"></script>
+<script type="module" src="flow.js"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads Ethereum and talks to your wallet in the browser.</p></noscript>
+</body>
+</html>
