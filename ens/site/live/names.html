@@ -120,6 +120,13 @@
           <p id="on-evm"><button type="button" class="on-act" id="on-evm-connect" disabled>Connect Ethereum wallet</button> <select id="on-evm-wallets" aria-label="Which Ethereum wallet" hidden></select> <span class="tool-msg" id="on-evm-state"></span></p>
         </div>
         <ul class="on-warn tool-msg bad" id="on-warn" hidden></ul>
+        <div id="on-qsig-row" hidden>
+          <label class="on-check"><input type="checkbox" id="on-qsig"> Sign this publish with qsig <button type="button" class="q" popovertarget="o-qsig" aria-label="About qsig">?</button></label>
+          <div id="on-qsig-pane" class="on-pay" hidden>
+            <p><button type="button" class="on-act" id="on-qsig-new">Make a key</button> <button type="button" class="on-act" id="on-qsig-load">Load my key file</button> <input type="file" id="on-qsig-file" accept=".json,application/json" hidden> <a id="on-qsig-save" href="#" hidden></a></p>
+            <p class="tool-msg" id="on-qsig-say" role="status" aria-live="polite"></p>
+          </div>
+        </div>
         <p class="tool-msg" id="on-perm" hidden>Publishing puts these files on Arweave for good. Anyone can read them, and they cannot be changed or taken down.</p>
         <p><button type="button" id="on-publish" class="primary" disabled>Publish →</button> <span class="tool-msg" id="on-pubmsg" role="status" aria-live="polite"></span></p>
       </div>
@@ -400,6 +407,13 @@
 <div id="o-ttl" popover class="note"><h2>Time to live</h2>
 <p>How long a gateway may keep its answer before reading the name again, from 60 to 86,400 seconds. A change to the name shows within this time.</p>
 <p class="more"><button type="button" popovertarget="o-ttl" popovertargetaction="hide">Close</button></p></div>
+<div id="o-qsig" popover class="note"><h2>qsig: an optional second signature</h2>
+<p>The signatures every network checks today can be forged by a large enough quantum computer. qsig is a second signature, by a key of your own, that a quantum computer does not break: it rests on a hash alone. It signs the list of what you publish, every file and its Arweave address, and is kept as one more file of the page, <code>qsig.json</code>. This page checks it from History; anyone can check it with their own tools. The network ignores it.</p>
+<p><b>It is optional.</b> Leave the box unticked and nothing changes.</p>
+<p><b>The key is a file you keep.</b> This page does not store it. Whoever has the file can sign as you; without it the key is gone. A key signs 256 publishes.</p>
+<p><b>One rule.</b> Each signature uses up a place in the key, and a place used twice gives the key away. So a new key file is handed to you at every signature: keep the newest, and do not use an older one again. As a guard, a key is moved past the place the live page of the name shows it used.</p>
+<p><b>What it says.</b> That the holder of that key signed these files. It does not say who owns the name: the name's owner is the wallet. A page that keeps the same key from version to version shows one hand behind them. It is new and has not been audited.</p>
+<p class="more"><button type="button" popovertarget="o-qsig" popovertargetaction="hide">Close</button></p></div>
 <div id="o-pay" popover class="note"><h2>Paying for large files</h2>
 <p>Files up to 105 KB each are free. A larger file is paid for once, when it is published, and then stays for good.</p>
 <p><b>USDC on Base.</b> The upload service names its price for each file, at least 0.01 USDC. Your Ethereum wallet shows that amount and you sign it. It is a signed permission for that exact amount to the upload service, not a transaction you send: you need no ETH, and nothing else can be taken. The page checks the network, the token and the receiver before it asks you, and never asks for more in all than the figure it showed. This is the x402 method that ar.io's upload service uses.</p>
@@ -427,6 +441,6 @@
 <p class="more"><button type="button" popovertarget="o-cost" popovertargetaction="hide">Close</button></p></div>
 
 <script src="ap-login.js?v=2afedd0509"></script>
-<script type="module" src="names.js?v=ec3907a452"></script>
+<script type="module" src="names.js?v=d13467345e"></script>
 </body>
 </html>

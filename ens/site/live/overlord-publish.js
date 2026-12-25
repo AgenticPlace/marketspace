@@ -144,11 +144,15 @@ export function cleanPath(p) {
   return parts.join('/');
 }
 /** files: [{ path, size, bytes?: Uint8Array, file?: File }]. Returns the items in order, the index, and totals. */
-/** payAll: every file sent is paid for, and the list of files too. It is for when the free allowance is used up. */
-export function plan(files, limit, appName, payAll) {
+/** payAll: every file sent is paid for, and the list of files too. It is for when the free allowance is used up.
+ *  withQsig: a qsig.json will be added at publish (see publish). A qsig.json among the files is always left out:
+ *  it signed another set of files, and would be false beside these. */
+export const QSIG_FILE = 'qsig.json';
+export function plan(files, limit, appName, payAll, withQsig) {
   let list = files.map((f) => ({ ...f, path: cleanPath(f.path) })).filter((f) => !/(^|\/)(\.DS_Store|Thumbs\.db|\.git\/.*|\.gitignore)$/.test(f.path));
   const top = list.length && list[0].path.split('/')[0];   // a chosen folder arrives with its own name in front of every path
   if (list.length > 1 && list.every((f) => f.path.indexOf('/') > 0 && f.path.split('/')[0] === top)) list = list.map((f) => ({ ...f, path: f.path.slice(top.length + 1) }));
+  list = list.filter((f) => f.path !== QSIG_FILE);
   const seen = {}; list.forEach((f) => { if (seen[f.path]) throw new Error('Two files are both ' + f.path + '.'); seen[f.path] = true; });
   let index = seen['index.html'] ? 'index.html' : '';
   if (!index) { const pages = list.filter((f) => /\.html?$/i.test(f.path) && f.path.indexOf('/') < 0); if (pages.length === 1) index = pages[0].path; else if (list.length === 1) index = list[0].path; }
@@ -161,10 +165,13 @@ export function plan(files, limit, appName, payAll) {
   const paid = items.filter((i) => !i.free);
   // the list of files (the manifest) is an item too. Its size is known before any id is: every id is 43 characters.
   const fb = seen['404.html'] ? '404.html' : index, blank = 'A'.repeat(43), paths = {}; items.forEach((i) => { paths[i.path] = { id: blank }; });
+  if (withQsig) paths[QSIG_FILE] = { id: blank };
   const mf = { manifest: 'arweave/paths', version: '0.2.0', index: { path: index }, paths }; if (fb) mf.fallback = { id: blank };
   const listItem = { path: 'the list of files', itemBytes: itemSize(enc.encode(JSON.stringify(mf)).length, [{ name: 'Content-Type', value: MANIFEST_TYPE }, { name: 'App-Name', value: appName }]) };
-  const extra = payAll && paid.length ? [listItem] : [];
-  return { items, index, fallback: fb, paid, payAll: !!payAll && paid.length > 0, extra, paidBytes: paid.concat(extra).reduce((n, i) => n + i.itemBytes, 0),
+  // the qsig file is about 5 KB for a hybrid key, more with many files: the statement lists every path and id
+  const qItem = { path: QSIG_FILE, itemBytes: itemSize(5200 + items.reduce((n, i) => n + i.path.length + 70, 0), [{ name: 'Content-Type', value: 'application/json' }, { name: 'App-Name', value: appName }]) };
+  const extra = payAll && paid.length ? (withQsig ? [qItem, listItem] : [listItem]) : [];
+  return { items, index, fallback: fb, paid, payAll: !!payAll && paid.length > 0, extra, qsig: !!withQsig, paidBytes: paid.concat(extra).reduce((n, i) => n + i.itemBytes, 0),
     bytes: items.reduce((n, i) => n + i.size, 0), freeBytes: items.filter((i) => i.free).reduce((n, i) => n + i.itemBytes, 0),
     problem: !items.length ? 'Choose a file or a folder.' : !index ? 'A folder needs a file named index.html at its top: it is the page that opens.' : '' };
 }
@@ -176,7 +183,7 @@ export function plan(files, limit, appName, payAll) {
 export async function publish(pl, opts) {
   if (pl.problem) throw new Error(pl.problem);
   if (pl.paid.length && !opts.paidSigner && !opts.x402) throw new Error('A file over the free size needs a way to pay: USDC on Base, or a wallet with Turbo credits.');
-  const free = await browserSigner(), done = [], total = pl.items.length + 1; let spent = 0;
+  const free = await browserSigner(), done = [], total = pl.items.length + 1 + (opts.qsig ? 1 : 0); let spent = 0;
   // opts.share { capWinc, payer }: the wallet approves once, and the page's key signs every paid item with the wallet as payer
   const sh = opts.share && opts.paidSigner && !opts.x402 && pl.paid.length ? opts.share : null;
   if (sh) { opts.progress && opts.progress(0, total, 'the permission to pay'); await share(opts.cfg, opts.paidSigner, base58(free.owner), sh.capWinc, opts.appName); }
@@ -189,6 +196,15 @@ export async function publish(pl, opts) {
     const receipt = byX402 ? await opts.x402(item.raw, it) : await post(opts.cfg, item.raw, !it.free && sh ? sh.payer : '');
     if (receipt.id !== item.id) throw new Error('Turbo stored ' + it.path + ' under an id that is not the one signed here.');
     spent += Number(receipt.winc || 0) / 1e12; done.push({ path: it.path, id: item.id });
+  }
+  if (opts.qsig) {   // optional: a signature over what was just published, as one more file beside it
+    opts.progress && opts.progress(done.length, total, QSIG_FILE);
+    const bytes = await opts.qsig({ index: pl.index, files: done.map((d) => ({ path: d.path, id: d.id })) });
+    const tags = [{ name: 'Content-Type', value: 'application/json' }, { name: 'App-Name', value: opts.appName }];
+    const qX = pl.payAll && !!opts.x402, q = await dataItem(bytes, tags, pl.payAll && !qX && !sh ? opts.paidSigner : free);
+    const r = qX ? await opts.x402(q.raw, { path: QSIG_FILE }) : await post(opts.cfg, q.raw, pl.payAll && sh ? sh.payer : '');
+    if (r.id !== q.id) throw new Error('Turbo stored ' + QSIG_FILE + ' under an id that is not the one signed here.');
+    spent += Number(r.winc || 0) / 1e12; done.push({ path: QSIG_FILE, id: q.id });
   }
   opts.progress && opts.progress(done.length, total, 'the list of files');
   const paths = {}; done.forEach((d) => { paths[d.path] = { id: d.id }; });

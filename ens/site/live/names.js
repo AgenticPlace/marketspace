@@ -22,9 +22,9 @@ import { ARIO, ANT, ANT_RECORD_BYTES, createSolanaRpc, createSolanaRpcSubscripti
 
 // Behind the OVERLORD gate the page's own files come through gate.php under other names, and a module is loaded from its text.
 const gated = typeof window.overlordGet === 'function';
-const GATED = { 'arns-mint.json': 'mint.json', 'arns-records.json': 'mint-records.json', 'overlord-publish.js': 'mint-publish.js', 'overlord-x402.js': 'mint-x402.js', 'overlord-landing.js': 'mint-landing.js', 'pai-oracle.js': 'mint-oracle.js', 'names-ledger.js': 'mint-ledger.js', 'names-submit.js': 'mint-submit.js', 'names-bind.js': 'mint-bind.js' };
+const GATED = { 'arns-mint.json': 'mint.json', 'arns-records.json': 'mint-records.json', 'overlord-publish.js': 'mint-publish.js', 'overlord-x402.js': 'mint-x402.js', 'overlord-landing.js': 'mint-landing.js', 'pai-oracle.js': 'mint-oracle.js', 'names-ledger.js': 'mint-ledger.js', 'names-submit.js': 'mint-submit.js', 'names-bind.js': 'mint-bind.js', 'qsig.js': 'mint-qsig.js' };
 const file = (n, opt) => (gated ? window.overlordGet(GATED[n]) : fetch(n, opt));
-const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=fa4173d8e8');
+const PUB = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-publish.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-publish.js?v=77c342e96a');
 const X402 = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-x402.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-x402.js?v=636f937e50');
 const LAND = gated ? await import(URL.createObjectURL(new Blob([await (await file('overlord-landing.js')).text()], { type: 'text/javascript' }))) : await import('./overlord-landing.js?v=8c7bf1d5c1');
 const blob = async (n) => import(URL.createObjectURL(new Blob([await (await file(n)).text()], { type: 'text/javascript' })));
@@ -829,6 +829,70 @@ function drawWarn(list) {
   const w = $('on-warn'); w.textContent = ''; w.hidden = !list.length;
   list.forEach((t) => w.appendChild(el('li', t)));
 }
+/* ---------- qsig: an optional post-quantum signature beside a publish ----------
+   The network's own signatures (Ed25519 here) fall to a large quantum computer. qsig is a second signature, by a
+   key of the publisher's own (Ed25519 and the hash-based QS-HASH-1, both), over the list of what was published:
+   every path and its Arweave id. It is one more file of the page, qsig.json, checked by this page and by anyone's
+   own tools; the network ignores it. It is OPTIONAL and OFF unless ticked.
+   The key is kept in a FILE by its holder, never by this page. It is stateful: each signature uses a place in the
+   key that must never be used twice, so the file is saved again at every signature, and an older copy of the file
+   is moved past what the live page shows was already used. See github.com/cypherpunk4096/quantumsig. */
+let QS = null, qkey = null;
+const QCTX = 'overlord-publish';
+const b64u = (b) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function qsigLib() { if (!QS) QS = gated ? await blob('qsig.js') : await import('./qsig.js?v=6d7ac7828f'); return QS; }
+function qSay(text, bad) { const m = $('on-qsig-say'); m.textContent = text || ''; m.className = 'tool-msg' + (bad ? ' bad' : ''); }
+async function qSave() {   // the key file as it is now, counter and all, handed to the holder
+  const text = await QS.exportSecret(qkey), a = $('on-qsig-save');
+  if (a.href && /^blob:/.test(a.href)) URL.revokeObjectURL(a.href);
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'overlord-qsig-' + QS.fingerprint(qkey.publicKey).slice(0, 8) + '-next' + (256 - QS.left(qkey)) + '.json'; a.hidden = false;
+  a.textContent = 'Save the key file (' + QS.left(qkey) + ' signatures left)'; a.click();
+}
+function qDraw() {
+  const on = $('on-qsig').checked; $('on-qsig-pane').hidden = !on;
+  if (on && qkey) qSay('Key ' + QS.fingerprint(qkey.publicKey) + ': ' + QS.left(qkey) + ' signatures left. This publish will carry qsig.json.');
+  else if (on) qSay('Make a key, or load the key file you saved. Without a key the publish is not signed.');
+}
+async function qNew() {
+  try { qSay('Making a key… about two seconds.'); await new Promise((r) => setTimeout(r, 30)); await qsigLib(); qkey = (await QS.keygen(['Ed25519', 'QS-HASH-1'])).secret; await qSave(); qDraw(); compose(false);
+    qSay('Key ' + QS.fingerprint(qkey.publicKey) + ' made: 256 signatures. Its file was handed to you to save: without the file the key is gone, and whoever holds the file can sign as you.'); }
+  catch (e) { qSay('The key could not be made: ' + (e.message || e), true); }
+}
+async function qLoad(f) {
+  try { qSay('Reading the key file… about two seconds.'); await qsigLib(); qkey = await QS.importSecret(await f.text()); qDraw(); compose(false); }
+  catch (e) { qkey = null; qSay('That is not a qsig key file: ' + (e.message || e), true); }
+}
+/** What a publish carries as qsig.json, if any: { statement, publicKey, signature, ... } or null. */
+async function qFetch(id) {
+  try { const r = await fetch(gw() + id + '/' + PUB.QSIG_FILE, { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return j && j.qsig === 1 && typeof j.statement === 'string' ? j : null; } catch (e) { return null; }
+}
+/** Sign what was published. Before signing, a key is moved past the place the live page of this name shows it used. */
+async function qSign(got) {
+  const label = $('on-label').value.trim().toLowerCase(), live = LABEL.test(label) && records[label] ? await qFetch(records[label].transactionId) : null;
+  if (live && live.fingerprint === QS.fingerprint(qkey.publicKey)) {   // counters are read only from a signature that checks under THIS key
+    try { QS.advance(qkey, await QS.counters(qkey.publicKey, new TextEncoder().encode(live.statement), unb64u(live.signature), live.context || QCTX)); } catch (e) {}
+  }
+  if (QS.left(qkey) < 1) throw new Error('This qsig key has signed all it can. Make a new key.');
+  const statement = JSON.stringify({ qsig: 1, app: cfg.appName || 'OVERLORD-Names', name: LABEL.test(label) ? label + '_' + name : '', index: got.index, files: got.files.slice().sort((a, b) => a.path.localeCompare(b.path)), at: new Date().toISOString() });
+  const signature = await QS.sign(qkey, new TextEncoder().encode(statement), QCTX);
+  await qSave();   // the key's new state is handed over before the signature leaves this page
+  return new TextEncoder().encode(JSON.stringify({ qsig: 1, context: QCTX, fingerprint: QS.fingerprint(qkey.publicKey), schemes: QS.describe(qkey.publicKey).map((p) => p.name), statement, publicKey: b64u(qkey.publicKey), signature: b64u(signature) }));
+}
+/** Check a publish's qsig against what it really holds. Returns { state: 'none' | 'good' | 'bad', text }. */
+async function qCheck(id) {
+  const j = await qFetch(id); if (!j) return { state: 'none', text: 'No qsig: this publish carries no qsig.json.' };
+  try {
+    await qsigLib();
+    const man = await (await fetch(gw() + 'raw/' + id, { cache: 'no-store' })).json(), st = JSON.parse(j.statement);
+    const held = Object.keys(man.paths || {}).filter((p) => p !== PUB.QSIG_FILE).sort().map((p) => p + ' ' + man.paths[p].id).join('\n');
+    const said = (st.files || []).map((f) => f.path + ' ' + f.id).sort().join('\n');
+    if (held !== said || ((man.index || {}).path || '') !== (st.index || '')) return { state: 'bad', text: 'qsig does not match: it signs a different set of files than this publish holds.' };
+    const pub = unb64u(j.publicKey), ok = await QS.verify(pub, new TextEncoder().encode(j.statement), unb64u(j.signature), j.context || QCTX, { need: ['QS-HASH-1'] });
+    if (!ok) return { state: 'bad', text: 'qsig is not good: the signature does not hold for this key.' };
+    return { state: 'good', fingerprint: QS.fingerprint(pub), text: 'qsig holds: every file here was signed by key ' + QS.fingerprint(pub) + (st.name ? ' for ' + st.name : '') + ', ' + String(st.at || '').slice(0, 16).replace('T', ' ') + ' UTC. It says who held that key, not who owns the name.' };
+  } catch (e) { return { state: 'bad', text: 'qsig could not be checked: ' + (e.message || e) }; }
+}
 /* what this browser has published, kept here so an id is not lost before its name is minted */
 function history(add) {
   let h = []; try { h = JSON.parse(localStorage.getItem('overlordPublished') || '[]'); } catch (e) {}
@@ -873,7 +937,7 @@ async function compose(fresh) {   // fresh: the files changed by the visitor's h
   if (publishing) return;
   picked = withStd(mine); quote = null;
   if (fresh) { publishedId = ''; $('on-target').value = ''; probe(); }
-  try { pl = picked.length ? PUB.plan(picked, limit, cfg.appName || 'OVERLORD-Names', $('on-payall').checked) : null; } catch (e) { pl = { items: [], paid: [], problem: e.message, bytes: 0 }; }
+  try { pl = picked.length ? PUB.plan(picked, limit, cfg.appName || 'OVERLORD-Names', $('on-payall').checked, $('on-qsig').checked && !!qkey) : null; } catch (e) { pl = { items: [], paid: [], problem: e.message, bytes: 0 }; }
   drawPlan(); drawWarn([]);
   if (pl && !pl.problem) { const mine2 = pl; lint(mine2).then((w) => { if (pl === mine2) drawWarn(w); }).catch(() => {}); }
   if (pl && pl.paid.length) price();
@@ -898,6 +962,7 @@ function drawPlan() {
   $('on-pay').hidden = !(pl && pl.paid && pl.paid.length) || !!publishedId; $('on-evm').hidden = payBy() !== 'x402';
   $('on-payall-row').hidden = !(pl && !pl.problem) || !!publishedId || (!$('on-payall').checked && !payOffer);
   $('on-pay-lead').textContent = pl && pl.payAll ? 'Pay for the files with' : 'Pay for the large files with';
+  $('on-qsig-row').hidden = !(pl && !pl.problem) || !!publishedId;
   $('on-clear').hidden = !mine.length; $('on-perm').hidden = !(pl && !pl.problem) || !!publishedId;
   if (!pl) { list.hidden = true; say2.textContent = ''; btn.disabled = true; $('on-pubmsg').textContent = ''; check(); return; }
   pl.items.forEach((i) => { const li = el('li'); li.appendChild(el('span', i.path + (i.path === pl.index ? '  (opens first)' : '') + (i.std ? '  · default' : mine.length && $('on-std').checked ? '  · yours' : ''))); li.appendChild(el('span', i.keep ? 'live, not sent again' : kb(i.size) + (i.free ? '' : ' · paid'))); list.appendChild(li); });
@@ -941,6 +1006,7 @@ async function publishNow() {
     const shareOn = pl.paid.length && payBy() !== 'x402' && nPaid > 1 && quote && quote.price != null;
     const byX = pl.paid.length && payBy() === 'x402', budget = { left: byX ? quote.cap : 0n }; let paidUsdc = 0n; const settled = [];
     const out = await PUB.publish(pl, { cfg: turbo, appName: cfg.appName || 'OVERLORD-Names', paidSigner: pl.paid.length && !byX ? PUB.walletSigner(wallet, account) : null,
+      qsig: pl.qsig && qkey ? qSign : null,
       share: pl.paid.length && !byX && nPaid > 1 && quote && quote.price != null ? { capWinc: shareCap(nPaid), payer: account.address } : null,
       x402: byX ? async (raw, it) => { const r = await X402.post(turbo, raw, evm, budget, (a) => { msg.textContent = 'Sign the payment of ' + X402.usdc(a) + ' USDC for ' + it.path + ' in your Ethereum wallet.'; }); paidUsdc += r.paidMicro; if (r.settlement) settled.push(r.settlement); return r; } : null,
       progress: (d, t, path) => { msg.textContent = d < t ? 'Sending ' + (d + 1) + ' of ' + t + ': ' + path + (pl.paid.length && (d === 0 || !shareOn) ? '. Approve in your wallet when it asks.' : '') : 'Sent.'; } });
@@ -948,6 +1014,7 @@ async function publishNow() {
     msg.textContent = 'Published' + (paidUsdc ? ' for ' + X402.usdc(paidUsdc) + ' USDC' : out.paidCredits ? ' for ' + out.paidCredits.toFixed(6) + ' credits' : ', free') + '. ';
     if (settled.length) { msg.appendChild(el('a', 'Payment', { href: turbo.x402.explorer + '/tx/' + settled[settled.length - 1], rel: 'noopener', target: '_blank' })); msg.appendChild(document.createTextNode(' · ')); } msg.appendChild(el('a', 'Open it', { href: 'https://' + turbo.gateway + '/' + out.id + '/', rel: 'noopener', target: '_blank' }));
     msg.appendChild(document.createTextNode(' Its id is ')); msg.appendChild(el('span', out.id, { class: 'mono' })); msg.appendChild(document.createTextNode('.'));
+    if (out.files.some((f) => f.path === PUB.QSIG_FILE)) { msg.appendChild(document.createTextNode(' Signed with qsig, key ' + QS.fingerprint(qkey.publicKey) + ': save the new key file now, and do not use the older one again.')); qDraw(); }
     { const lb = $('on-label').value.trim().toLowerCase(); if (!testMode && LABEL.test(lb)) { msg.appendChild(document.createTextNode(' ')); msg.appendChild(el('a', 'Link with the name and this address filled in', { href: fillLink(lb, out.id), title: 'Open it where your wallet is, to sign' })); msg.appendChild(document.createTextNode('.')); } }
     history({ id: out.id, at: new Date().toISOString(), files: out.files.length, index: out.index, gateway: turbo.gateway, test: testMode, name: LABEL.test($('on-label').value.trim().toLowerCase()) ? $('on-label').value.trim().toLowerCase() : '' });
     LEDGER.add({ kind: 'publish', name: $('on-label').value.trim() ? $('on-label').value.trim() + '_' + name : '', chain: 'arweave', tx: out.id, url: 'https://' + turbo.gateway + '/' + out.id + '/', from: paidUsdc ? evm.address : account ? account.address : '', amount: paidUsdc ? Number(paidUsdc) / 1e6 : out.paidCredits || null, asset: paidUsdc ? 'USDC' : out.paidCredits ? 'CREDIT' : null, note: out.files.length + ' file' + (out.files.length === 1 ? '' : 's') + (paidUsdc || out.paidCredits ? '' : ', free') + (testMode ? ', test service' : '') });
@@ -973,6 +1040,10 @@ function wirePublish() {
   drop.addEventListener('drop', async (e) => { take(await fromDrop(e.dataTransfer)); });
   $('on-publish').addEventListener('click', publishNow);
   document.querySelectorAll('input[name=on-payby]').forEach((r) => r.addEventListener('change', drawPlan));
+  $('on-qsig').addEventListener('change', () => { if (publishing || publishedId) return; qDraw(); compose(false); });
+  $('on-qsig-new').addEventListener('click', qNew);
+  $('on-qsig-load').addEventListener('click', () => $('on-qsig-file').click());
+  $('on-qsig-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) qLoad(f); });
   $('on-payall').addEventListener('change', () => { if (publishing || publishedId) return; $('on-pubmsg').textContent = ''; compose(false); });
   X402.evmWallets((w) => { evmWallets.push(w); const sel = $('on-evm-wallets'); sel.appendChild(el('option', w.name, { value: String(evmWallets.length - 1) })); sel.hidden = evmWallets.length < 2; $('on-evm-connect').disabled = false; $('on-evm-state').textContent = ''; });
   setTimeout(() => { if (!evmWallets.length) $('on-evm-state').textContent = 'No Ethereum wallet was found in this browser.'; }, 1500);
@@ -1034,6 +1105,9 @@ async function showHistory(k) {
     left.appendChild(document.createTextNode(x.kind === 'here' ? 'Published from this browser ' + when(x.at) + '; not seen pointed at' : x.kind === 'now' ? 'What the name opens now' : (x.first ? 'Pointed at since before ' : 'Pointed at from ') + when(x.at)));
     if (x.id === now) { right.appendChild(el('span', 'now', { class: 'tag ok' })); }
     else if (can) { const b = el('button', x.kind === 'here' ? 'Point at it' : 'Point back', { type: 'button', class: 'on-act', 'aria-label': 'Point ' + full + ' at ' + x.id }); b.addEventListener('click', () => pointAt(k, x.id)); right.appendChild(b); }
+    { const q = el('button', 'qsig', { type: 'button', class: 'on-act', 'aria-label': 'Check the qsig of ' + x.id }), note = el('div', null, { class: 'tool-msg' });
+      q.addEventListener('click', async () => { q.disabled = true; note.textContent = 'Checking…'; const r = await qCheck(x.id); note.textContent = r.text; note.className = 'tool-msg' + (r.state === 'bad' ? ' bad' : ''); q.disabled = false; });
+      right.appendChild(document.createTextNode(' ')); right.appendChild(q); left.appendChild(note); }
     li.appendChild(left); li.appendChild(right); ul.appendChild(li);
   });
   box.appendChild(ul);
