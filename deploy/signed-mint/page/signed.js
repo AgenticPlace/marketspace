@@ -39,7 +39,7 @@ async function draw() {
     try { await SM.rpc(C.rpc, 'eth_call', [{ from: q.owner, to: C.gate, data: SM.mintCall(S.P), value: value() }, 'latest', { [q.owner]: { balance: '0x' + (10n ** 21n).toString(16) } }]); }
     catch (e) { const why = SM.reason(e); if (!/token transfer was refused/.test(why)) throw new Error(why); }
     // the whole price to the client: the fee in the quote, part by part, and the network's gas
-    const paid = st.gratis ? BigInt(await SM.call(C.rpc, C.registrar, SM.SEL.serviceFee)) + (q.sovereign ? BigInt(await SM.call(C.rpc, C.registrar, SM.SEL.sovereignFee)) : 0n) : st.price;
+    const paid = st.gratis ? (await SM.gasFeeNow(C)) + (q.sovereign ? BigInt(await SM.call(C.rpc, C.registrar, SM.SEL.sovereignFee)) : 0n) : st.price;
     const g = await SM.gasCost(C, { from: q.owner, to: C.gate, data: SM.mintCall(S.P), value: value() }), eth = (v) => SM.formatUnits(v, 18) + ' ETH', isEth = q.token === SM.ZERO;
     row(rows, 'Name price', eth(paid) + (st.gratis ? ' (the registrar\u2019s service fee for a free-length name)' : ' (to the registrar)'));
     if (isEth) row(rows, 'PHIfee on gas and markup', eth(BigInt(q.amount) - paid) + ' (to ' + C.parent + '\u2019s payee)');

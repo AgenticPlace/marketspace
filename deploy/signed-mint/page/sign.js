@@ -29,11 +29,12 @@ async function readDue() {
   const st = S.state, C = S.C; if (!st) return;
   const sov = $('sg-sov').checked && st.gratis, d = S.D && S.D.delegation;
   let due = st.price;
-  if (st.gratis) { due = BigInt(await SM.call(C.rpc, C.registrar, SM.SEL.serviceFee)); if (sov) due += BigInt(await SM.call(C.rpc, C.registrar, SM.SEL.sovereignFee)); }
-  const least = C.gate ? BigInt(await SM.call(C.rpc, C.gate, SM.leastData(S.label, sov))) : due, phi = least - due;
+  const gasFee = await SM.gasFeeNow(C);   // the registrar's service fee and SignedMint's PHIfee, both from the block's base fee
+  if (st.gratis) { due = gasFee; if (sov) due += BigInt(await SM.call(C.rpc, C.registrar, SM.SEL.sovereignFee)); }
+  const phi = st.gratis ? 0n : gasFee, least = due + phi;   // a free-length name pays that fee to the registrar already, so it is not asked twice
   const bps = BigInt(Math.max(C.markupBps || 0, d ? Number(d.markupBps) : 0)), markup = due * bps / 10000n;
   // the PHIfee steps up tenfold when the gas fee gains a digit, so the suggestion carries one step of room
-  const total = due + phi * 10n + markup;
+  const total = (st.gratis ? due + gasFee * 9n : due + phi * 10n) + markup;   // one tenfold step of room, whichever fee follows the gas
   S.due = due; S.least = least; S.floor = d ? SM.floorEth(d, least, due) : least; S.total = total;
   const t = tokenNow(), eth = (v) => SM.formatUnits(v, 18) + ' ETH';
   let line = (st.gratis ? 'Registrar (service fee, the PHIfee on a free name): ' : 'PHIprice (registrar): ') + eth(due) + (st.gratis ? '' : '. PHIfee on the gas: ' + eth(phi) + ' now, ' + eth(phi * 10n) + ' quoted for room') + '. Markup ' + (Number(bps) / 100) + '%: ' + eth(markup) + '. Suggested fee: ' + eth(total) + '. The client also pays the gas.';
