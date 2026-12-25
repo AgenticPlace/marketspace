@@ -49,6 +49,9 @@ def main():
     # (the source, with them, is in the repository). A comment after code on the same line is kept.
     js = re.sub(r"(?m)^[ \t]*/\*.*?\*/[ \t]*\n", "", js, flags=re.S)
     js = re.sub(r"(?m)^[ \t]*//.*\n", "", js)
+    # and the comments that follow code on its line, where the code plainly ends first: after ; { } , or ) and two
+    # or more spaces. A // inside a string (an address) is never preceded by that, so it is left alone.
+    js = re.sub(r"(?m)(?<=[;{},)])[ \t]{2,}// [^\n]*$", "", js)
     (out / "names.js").write_text(js)
     for f in MODULES:
         (out / f).write_text(stamp.sub("", (src / f).read_text()))

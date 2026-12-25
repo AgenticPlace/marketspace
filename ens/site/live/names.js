@@ -433,7 +433,8 @@ async function mint() {
       if (link) td.appendChild(el('a', r[1], { href: link, rel: 'noopener' })); else { td.textContent = r[1]; td.className = 'mono'; }
       tr.appendChild(td); facts.appendChild(tr);
     });
-    { const tr = el('tr'), td = el('td'), u = editLink(f.label); tr.appendChild(el('th', 'Edit it')); td.appendChild(el('a', u, { href: u })); tr.appendChild(td); facts.appendChild(tr); }
+    { const tr = el('tr'), td = el('td'), u = editLink(f.label); tr.appendChild(el('th', 'Edit it')); td.appendChild(el('a', u, { href: u })); tr.appendChild(td); facts.appendChild(tr);
+      const tr2 = el('tr'), td2 = el('td'), u2 = fillLink(f.label, f.target); tr2.appendChild(el('th', 'This version')); td2.appendChild(el('a', u2, { href: u2, title: 'Opens this page with the name and this address filled in, to point the name back at this version' })); tr2.appendChild(td2); facts.appendChild(tr2); }
     $('on-result').hidden = false; $('on-next').textContent = was ? 'A gateway shows the change within the time to live the name had before.' : 'A gateway shows a new name within a few minutes.';
     watch(f.label, f.target); followUp(f.label); delivered(f.label, f.target);
     added[f.label] = { transactionId: f.target, ttlSeconds: f.ttl }; known[f.label] = true;
@@ -827,7 +828,8 @@ function history(add) {
     left.appendChild(document.createTextNode(' · ' + String(x.at).slice(0, 16).replace('T', ' ') + ' UTC' + (x.test ? ' · test service' : '')));
     const use = el('button', 'Use', { type: 'button', class: 'on-act', 'aria-label': 'Use the page published ' + x.at });
     use.addEventListener('click', () => { pane(true); $('on-target').value = x.id; probed = ''; check(); probe(); });
-    li.appendChild(left); if (!x.test || testMode) li.appendChild(use); ul.appendChild(li);
+    li.appendChild(left); const right = el('span'); if (x.name && !x.test) { right.appendChild(el('a', 'Link for ' + x.name + '_' + name, { href: fillLink(x.name, x.id) })); right.appendChild(document.createTextNode(' ')); }
+    if (!x.test || testMode) right.appendChild(use); li.appendChild(right); ul.appendChild(li);
   });
 }
 /* The default files and the visitor's own, as one page. The default files are the made page: index.html, the picture (named for the name), share.jpg and
@@ -926,7 +928,8 @@ async function publishNow() {
     msg.textContent = 'Published' + (paidUsdc ? ' for ' + X402.usdc(paidUsdc) + ' USDC' : out.paidCredits ? ' for ' + out.paidCredits.toFixed(6) + ' credits' : ', free') + '. ';
     if (settled.length) { msg.appendChild(el('a', 'Payment', { href: turbo.x402.explorer + '/tx/' + settled[settled.length - 1], rel: 'noopener', target: '_blank' })); msg.appendChild(document.createTextNode(' · ')); } msg.appendChild(el('a', 'Open it', { href: 'https://' + turbo.gateway + '/' + out.id + '/', rel: 'noopener', target: '_blank' }));
     msg.appendChild(document.createTextNode(' Its id is ')); msg.appendChild(el('span', out.id, { class: 'mono' })); msg.appendChild(document.createTextNode('.'));
-    history({ id: out.id, at: new Date().toISOString(), files: out.files.length, index: out.index, gateway: turbo.gateway, test: testMode });
+    { const lb = $('on-label').value.trim().toLowerCase(); if (!testMode && LABEL.test(lb)) { msg.appendChild(document.createTextNode(' ')); msg.appendChild(el('a', 'Link with the name and this address filled in', { href: fillLink(lb, out.id), title: 'Open it where your wallet is, to sign' })); msg.appendChild(document.createTextNode('.')); } }
+    history({ id: out.id, at: new Date().toISOString(), files: out.files.length, index: out.index, gateway: turbo.gateway, test: testMode, name: LABEL.test($('on-label').value.trim().toLowerCase()) ? $('on-label').value.trim().toLowerCase() : '' });
     LEDGER.add({ kind: 'publish', name: $('on-label').value.trim() ? $('on-label').value.trim() + '_' + name : '', chain: 'arweave', tx: out.id, url: 'https://' + turbo.gateway + '/' + out.id + '/', from: paidUsdc ? evm.address : account ? account.address : '', amount: paidUsdc ? Number(paidUsdc) / 1e6 : out.paidCredits || null, asset: paidUsdc ? 'USDC' : out.paidCredits ? 'CREDIT' : null, note: out.files.length + ' file' + (out.files.length === 1 ? '' : 's') + (paidUsdc || out.paidCredits ? '' : ', free') + (testMode ? ', test service' : '') });
     publishing = false; drawPlan(); probe();
     if (!busy) { check(); if (!$('on-go').disabled) { say('Published. MINT gives the page its name.'); lead('on-go'); } }   // hand over to the mint
@@ -971,6 +974,15 @@ function wirePublish() {
 const TEXT = /\.(html?|css|m?js|json|txt|md|svg|xml|webmanifest)$/i;
 const gw = () => 'https://' + cfg.turbo.gateway + '/';   // names are on mainnet, so the live page is read from the mainnet gateway, in test mode too
 function editLink(label) { return location.origin + location.pathname + '?edit=' + label + (name !== cfg.name ? '&name=' + name : ''); }
+/** A link that opens this page with a name and the Arweave address of its page already filled in: publish in one
+ *  place, sign in another. label '@' is the name itself (overlord.ar.io). Nothing is sent by opening it. */
+function fillLink(label, id) { return location.origin + location.pathname + (label === '@' ? '?root=' + id : '?edit=' + label + '&target=' + id) + (name !== cfg.name ? '&name=' + name : ''); }
+function fillIn(k, id) {   // the link was opened: the name and the address go into the form, and nothing else happens
+  $('on-label').value = k; known[k] = true; $('on-update').checked = !!records[k]; $('on-pubmsg').textContent = ''; pane(true);
+  $('on-target').value = id; probed = ''; check(); probe(); lookup();
+  $('on-page').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  say('Filled in from the link: ' + k + '_' + name + ' and the address of its page. Check both, then press ' + (records[k] ? 'CHANGE' : 'MINT') + '. Nothing has been sent.');
+}
 function drawLive(f) {
   const r = f.label && records[f.label], box = $('on-ed-live'); box.hidden = !r; if (!r) return;
   $('on-ed-name').textContent = f.label + '_' + name + '.' + cfg.gateway;
@@ -1237,7 +1249,10 @@ function wireLedger() {
     wirePublish(); wireEd(); wireCtl(); discover(); wireSubmit(); wireBind(); wireLedger(); check(); wireBuy();
     await read();
     if (pre) { check(); lookup(); }
-    if (wantEdit && records[wantEdit]) editName(wantEdit);
+    const wantTarget = idOf(new URLSearchParams(location.search).get('target') || ''), wantRoot = idOf(new URLSearchParams(location.search).get('root') || '');
+    if (wantEdit && TX.test(wantTarget)) fillIn(wantEdit, wantTarget);
+    else if (TX.test(wantRoot)) { askRoot(); const i = $('on-rootid'); if (i) { i.value = wantRoot; $('on-rm').scrollIntoView({ block: 'center' }); } }
+    else if (wantEdit && records[wantEdit]) editName(wantEdit);
     else if (wantEdit) say(wantEdit + '_' + name + ' is not minted yet, so there is nothing to edit. It can be minted here.');
     if (location.hash === '#on-names') $('on-names').scrollIntoView({ block: 'start' });
   } catch (e) { tag($('on-state'), 'not read', 'bad'); say('The name could not be read: ' + (e.message || e) + ' Reload to try again.', true); }
