@@ -22,7 +22,15 @@ const say = (t, bad) => { $('mn-msg').textContent = t || ''; $('mn-msg').classNa
 const tag = (id, t, c) => { $(id).textContent = t; $(id).className = 'tag ' + (c || ''); };
 const S = { M: null, account: null, done: {}, busy: false, holder: null };
 const pub = createPublicClient({ transport: http(RPC, { timeout: 20000, batch: true }) });
-const wallet = (method, params) => { if (!window.ethereum) throw new Error('No Ethereum wallet was found in this browser.'); return window.ethereum.request({ method, params: params || [] }); };
+const QUIET = { eth_accounts: 1, eth_chainId: 1 };   // answered without a prompt, so no answer means the wallet is asleep or locked
+const wallet = (method, params) => { if (!window.ethereum) throw new Error('No Ethereum wallet was found in this browser.'); const r = window.ethereum.request({ method, params: params || [] });
+  return QUIET[method] ? Promise.race([r, new Promise((_, no) => setTimeout(() => no(new Error('The wallet did not answer. Open and unlock it, then reload this page. Nothing was sent.')), 8000))]) : r; };
+const TXS = (() => { try { return JSON.parse(localStorage.getItem('mindxStepTx') || '{}'); } catch (e) { return {}; } })();   // step id -> transaction signed on this page
+const proven = {};   // step id -> hash, once the chain shows that transaction from the planned signer to the step's target, succeeded
+async function prove(M) {
+  const all = { ...(M.receipts || {}), ...TXS };
+  await Promise.all(M.steps.filter((s) => all[s.id] && !proven[s.id]).map(async (s) => { try { const h = all[s.id], [x, rc] = await Promise.all([pub.getTransaction({ hash: h }), pub.getTransactionReceipt({ hash: h })]); if (same(x.from, s.from) && same(x.to, s.to) && rc.status === 'success') proven[s.id] = h; } catch (e) { /* no link rather than an unchecked one */ } }));
+}
 
 function prices() { return TIERS.map((t, i) => { const v = $('mn-p' + i).value.trim(); if (!/^\d+(\.\d{1,18})?$/.test(v) || parseEther(v) === 0n) throw new Error('The price for ' + t + ' characters must be a number above 0.'); return parseEther(v); }); }
 function payee() { const v = $('mn-payee').value.trim(); if (!isAddress(v) || /^0x0+$/.test(v)) throw new Error('The payee must be an address.'); return getAddress(v); }
@@ -44,7 +52,7 @@ async function read() {
     // before mindx.eth is attached, its holder must have exactly the planned rights and the registrar one; nobody else any
     if (!same(sub, M.registry) && (mine !== BigInt(M.holderRoles) || its !== 1n || count !== BigInt(M.holderRoles) + 1n)) throw new Error('The rights on the registry at ' + M.registry + ' are not the planned ones. Do not attach mindx.eth to it. Stop here.');
     S.allowed = (its & 1n) === 1n; D.parent = same(par[0], M.ethRegistry) && par[1] === M.label; }
-  D.attach = same(sub, M.registry); S.done = D;
+  D.attach = same(sub, M.registry); S.done = D; prove(M).then(draw, () => {});
   const rows = [['mindx.eth is held by', holder, same(holder, M.holder) ? 'as planned' : 'NOT the planned holder: the addresses below no longer apply'], ['Registry', M.registry, D.registry ? 'there' : 'free'], ['Registrar', M.registrar, D.registrar ? 'there, for this registry' : 'free'], ['Gas price now', Number(gas) / 1e9 + ' gwei', 'left to pay, about: ' + [...new Set([M.deployer, M.holder])].map((a) => Number(formatEther(gas * BigInt(M.steps.filter((s) => !D[s.id] && same(s.from, a)).reduce((n, s) => n + s.gas, 0)))).toFixed(5) + ' ETH by ' + named(a)).join(', ')]];
   S.held = D.registrar ? await pub.getBalance({ address: M.registrar }) : 0n;
   if (minted !== null) rows.push(['Names minted', String(minted), ''], ['Held by the minter', formatEther(S.held) + ' ETH', 'every price and fee, redeemed to ' + S.now.payee]);
@@ -59,7 +67,9 @@ function draw() {
   const M = S.M, D = S.done, next = M.steps.findIndex((s) => !D[s.id]), turn = next < 0 ? M.deployer : M.steps[next].from, ol = $('mn-steps'); ol.textContent = '';
   tag('mn-wallet-state', !S.account ? 'not connected' : signs(turn) ? named(turn) : 'not ' + named(turn), signs(turn) ? 'ok' : S.account ? 'bad' : '');
   tag('mn-state', next < 0 ? 'open and locked' : D.open ? 'open, not locked' : next + ' of ' + M.steps.length + ' done', next < 0 ? 'ok' : '');
-  M.steps.forEach((s, i) => { const li = el('li', s.what.charAt(0).toUpperCase() + s.what.slice(1) + ' '); li.append(el('span', '(' + named(s.from) + ') ', 'muted'), el('span', D[s.id] ? 'done' : i === next ? 'next' : 'later', 'tag ' + (D[s.id] ? 'ok' : '')));
+  M.steps.forEach((s, i) => { const li = el('li', s.what.charAt(0).toUpperCase() + s.what.slice(1) + ' '); const mark = el(D[s.id] && proven[s.id] ? 'a' : 'span', D[s.id] ? '\u2713 done' : i === next ? 'next' : 'later', 'tag ' + (D[s.id] ? 'ok' : ''));
+    if (D[s.id] && proven[s.id]) { mark.href = EX + 'tx/' + proven[s.id]; mark.target = '_blank'; mark.rel = 'noopener'; mark.title = 'The transaction, on Etherscan: ' + proven[s.id]; mark.style.textDecoration = 'none'; }
+    li.append(el('span', '(' + named(s.from) + ') ', 'muted'), mark);
     if (i === next) { const b = el('button', 'Sign step ' + (i + 1), 'cta'); b.type = 'button'; b.id = 'mn-go'; b.disabled = S.busy || !signs(s.from); b.addEventListener('click', () => act(s)); li.append(' ', b); } ol.append(li); });
   const rd = $('mn-redeem'); rd.hidden = !D.registrar || !S.held; rd.disabled = S.busy || !(signs(M.deployer) || (S.now && same(S.account, S.now.payee))); if (S.held) rd.textContent = 'Redeem ' + formatEther(S.held) + ' ETH to ' + short(S.now.payee);
   $('mn-close').hidden = !D.open; $('mn-close').disabled = S.busy || !signs(M.deployer);
@@ -81,7 +91,7 @@ async function act(s, override) {
     const data = override || tx(s); await same_wallet(s.from); say('Dry run…');
     try { await pub.call({ account: S.account, to: s.to, data }); } catch (e) { throw new Error('The dry run failed, so nothing was sent: ' + why(e)); }
     await same_wallet(s.from); say('Confirm in your wallet: ' + s.what + '.');
-    const hash = await wallet('eth_sendTransaction', [{ from: S.account, to: s.to, data }]); say('Sent ' + short(hash) + '. Waiting for Ethereum…');
+    const hash = await wallet('eth_sendTransaction', [{ from: S.account, to: s.to, data }]); if (!override) { TXS[s.id] = hash; try { localStorage.setItem('mindxStepTx', JSON.stringify(TXS)); } catch (e) { /* the link is a convenience */ } } say('Sent ' + short(hash) + '. Waiting for Ethereum…');
     const book = (amount, note) => LEDGER && LEDGER.add({ kind: 'setup', name: 'mindx.eth', chain: 'eip155:1', tx: hash, url: EX + 'tx/' + hash, from: S.account, target: s.to, amount, asset: 'ETH', note }).catch(() => {});
     const rc = await pub.waitForTransactionReceipt({ hash, timeout: 600000, pollingInterval: 2000 }).catch(async (e) => { await book(null, s.what + '; sent, no receipt seen: look it up before trying again'); throw e; });
     await book(Number(formatEther(rc.gasUsed * rc.effectiveGasPrice)), (rc.status === 'success' ? '' : 'FAILED: reverted; gas only; ') + s.what + '; block ' + rc.blockNumber + ', gas used ' + rc.gasUsed);
@@ -96,10 +106,11 @@ async function start() {
   $('mn-payee').value = S.M.payee; $('mn-reserved').textContent = S.M.reserved.join(', ');
   const again = () => { say(''); read().catch((e) => say('Ethereum could not be read: ' + why(e), true)); };
   for (const id of [...TIERS.map((_, i) => 'mn-p' + i), 'mn-payee']) $(id).addEventListener('change', again);
-  $('mn-connect').addEventListener('click', async () => { try { await wallet('wallet_requestPermissions', [{ eth_accounts: {} }]).catch((e) => { if (e && e.code === 4001) throw e; }); const a = await wallet('eth_requestAccounts'); S.account = a[0] ? getAddress(a[0]) : null; again(); } catch (e) { say(why(e), true); } });
+  $('mn-connect').addEventListener('click', async () => { try { say('Waiting for the wallet. If nothing opens, look for a prompt in the wallet itself.'); if (S.account) await wallet('wallet_requestPermissions', [{ eth_accounts: {} }]).catch((e) => { if (e && e.code === 4001) throw e; }); /* a second press asks the wallet to choose again */ const a = await wallet('eth_requestAccounts'); S.account = a[0] ? getAddress(a[0]) : null; again(); } catch (e) { say(why(e), true); } });
   $('mn-redeem').addEventListener('click', () => act({ id: 'redeem', to: S.M.registrar, from: signs(S.M.deployer) ? S.M.deployer : S.now.payee, what: 'redeem the payments held by the minter' }, encodeFunctionData({ abi: AN, functionName: 'redeem', args: [] })));
   $('mn-close').addEventListener('click', () => act({ id: 'open', to: S.M.registrar, from: S.M.deployer, what: 'close minting' }, encodeFunctionData({ abi: AN, functionName: 'setOpen', args: [false] })));
   if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => { S.account = a && a[0] ? getAddress(a[0]) : null; again(); });
+  if (window.ethereum) await wallet('eth_accounts').then((a) => { if (a && a[0]) S.account = getAddress(a[0]); }).catch(() => {});   // an account the wallet already shows this page: no prompt
   await read(); if (S.now) { S.now.prices.some((x) => x > 0n) && S.now.prices.forEach((x, i) => { $('mn-p' + i).value = formatEther(x); }); if (!/^0x0+$/.test(S.now.payee)) $('mn-payee').value = S.now.payee; await read(); }
 }
 start().catch((e) => { tag('mn-state', 'could not read', 'warn'); say('Ethereum could not be read: ' + why(e), true); });

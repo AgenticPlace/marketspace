@@ -635,5 +635,16 @@
    },
    "undo": "No. While mindx.eth stays registered, it can never be given another names registry"
   }
- ]
+ ],
+ "receipts": {
+  "registry": "0x5075bdf96923b9062c7908cce3af629612fb01313fecbdbfbad14e2d6baaa60b",
+  "registrar": "0x48778d80ee1d9832d41a34166940dfc85e16d85d9a0841454ba559cf2d294196",
+  "prices": "0xb8889e5042381f635224fd5c3fe0fc3e4623c757e49c43edf646a00336ed51c7",
+  "payee": "0x7d96eaee597674231cf821a75c684b4e7f1f3f949a36db9ad7b851bd9a57a4d8",
+  "reserve": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+  "parent": "0x09dd52139e42700ecde288bea610585e6991b9a21ee266aaff44b2f48369a893",
+  "attach": "0x30c1b7c9e524e0cc2649a7a151ce330f73d077318d1521cba1cc8387c53453ba",
+  "open": "0xe7a252d8366957bbd546c3bb115a1cad54f80cf51d67a97ea5246944b6b36739",
+  "lock": "0xb7aad1a3a4582e3a2ed890eea2840973ac9080b9ef0ef5e4fc8645697ac7c259"
+ }
 }

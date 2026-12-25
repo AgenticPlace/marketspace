@@ -39,7 +39,7 @@ Written 2026-12-15 UTC. One page walks every launch below in three buttons:
 | Order | Launch | Chain | Signer | Deploy + open | Cost, about (live gas price, 2026-12-15 23:47 UTC for the suite) | Signer holds |
 |---|---|---|---|---|---|---|
 | 1 | iNFT, dNFT, THOT, Agency (section 3) | Base | bankon.eth | 15 + 1 | 0.00017 ETH | 0.0213 ETH |
-| 2 | `yourname.mindx.eth` | Ethereum | the mindx.eth wallet alone, `0x92d7795EF1e654543b15a3945ABe9a6B620b4871` | 7 + 1, then the lock | 0.0004 ETH (0.071 gwei, 2026-12-16) | 0.0500 ETH |
+| 2 | `yourname.mindx.eth` | Ethereum | the mindx.eth wallet alone: the 666 wallet, `0x66604f48ef245f60C5E0cF8f94446cd6832f0666`. mindx.eth was transferred to it from `0x92d7795EF1e654543b15a3945ABe9a6B620b4871` on 2026-12-25 (block 26707041) | **Done 2026-12-25**: all nine steps, blocks 26707290 to 26707383; open and locked. The nine transactions are in `deploy/mindx-names.json` under `receipts` | 0.0117 ETH paid (gas near 2 gwei; the estimate was 0.0004 ETH at 0.075 gwei) | 0.0093 ETH on 2026-12-25, after the nine steps and one redeem call |
 | 3 | BANKON PYTHAI (section 4) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
 | 4 | MASTERMIND, MIND (section 5) | Ethereum | bankon.eth | 1 | 0.0002 ETH | 0.0360 ETH |
 | 5 | iNFT, dNFT, THOT, Agency | Ethereum | bankon.eth | 15 + 1 | 0.0040 ETH | 0.0360 ETH |
