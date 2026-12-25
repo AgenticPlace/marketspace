@@ -666,6 +666,12 @@ function pane(id) {   // false: publish files; true: paste an id; 'make': make a
    (the same name always gives the same picture); or the visitor's own image, cropped square and made small. */
 let ownPic = '', picKey = '', pic = null, titleTyped = false;
 const linkTyped = {}, seoTyped = {};   // a share field the visitor has changed is theirs; the others follow the page   // a link row the visitor has changed is theirs and is no longer filled in
+/* The default page is made to fit Turbo's free size with room to spare, whatever picture is given: each picture is
+   saved under its own budget (the quality, or for the favicon the size, comes down until it fits), so a new name's
+   whole page is about 60 KB and never more than 80 KB, and no file of it comes near the free size of one item. */
+const BUDGET = { avatar: 16 * 1024, share: 40 * 1024, favicon: 16 * 1024 };
+const dataSize = (url) => Math.floor((url.length - url.indexOf(',') - 1) * 3 / 4);
+function jpegUnder(c, max, q0) { let url = ''; for (const q of [q0, 0.78, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2]) { url = c.toDataURL('image/jpeg', q); if (dataSize(url) <= max) break; } return url; }
 function pattern(g, label, hex, x0, y0, side) {   // five by five, mirrored left to right; the same name always gives the same picture
   let h = 2166136261; for (const ch of label || name) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   const k = side / 256, cell = 36 * k, off = 38 * k;
@@ -678,7 +684,7 @@ function pattern(g, label, hex, x0, y0, side) {   // five by five, mirrored left
 function drawnPic(label, hex) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 256;
   pattern(g, label, hex, 0, 0, 256);
-  return c.toDataURL('image/jpeg', 0.82);
+  return jpegUnder(c, BUDGET.avatar, 0.82);
 }
 /* The share card: the picture a link to the page shows when it is posted or sent. 1200 by 630, a JPEG made here from
    the name's picture, the title, the first words and the address. */
@@ -702,7 +708,7 @@ function shareCard() {
   g.fillStyle = '#9aa1ab'; g.font = '400 30px ' + sans; y += 4; body.forEach((l) => { g.fillText(l, left, y, wide); y += 42; });
   g.fillStyle = hex; g.font = '600 32px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace'; g.fillText(o.address || name + '.' + cfg.gateway, left, y + 30, wide);
   g.fillStyle = '#6b727c'; g.font = '400 24px ' + sans; g.fillText('A permanent name on ar.io · the page is kept on Arweave', 90, 580, 1020);
-  const url = c.toDataURL('image/jpeg', 0.86), bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = jpegUnder(c, BUDGET.share, 0.86), bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   cardKey = key; card = { url, blob: new Blob([bytes], { type: 'image/jpeg' }) }; return card;
 }
 function picture() {   // { url: data address, blob: the JPEG }
@@ -716,7 +722,7 @@ async function ownPicture(file) {   // any image the browser reads, cropped to a
   const bmp = await createImageBitmap(file), side = Math.min(bmp.width, bmp.height), c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = c.height = 256; g.fillStyle = '#0d1014'; g.fillRect(0, 0, 256, 256);
   g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 256, 256);
-  ownCanvas = c; ownPic = c.toDataURL('image/jpeg', 0.82);
+  ownCanvas = c; ownPic = jpegUnder(c, BUDGET.avatar, 0.82);
 }
 function madePage() {
   const label = $('on-label').value.trim().toLowerCase(), links = [];
@@ -725,12 +731,14 @@ function madePage() {
     address: label && LABEL.test(label) ? label + '_' + name + '.' + cfg.gateway : '', follow: cfg.follow || '', steps: false,
     seo: { title: seoTyped.st ? $('on-mk-st').value : '', desc: seoTyped.sd ? $('on-mk-sd').value : '', alt: seoTyped.sa ? $('on-mk-sa').value : '', site: seoTyped.ss ? $('on-mk-ss').value : '' } };
 }
-let ownFav = '';   // the visitor's own favicon: a PNG, 128 by 128, as a data address; empty when the picture is the favicon
+let ownFav = '';   // the visitor's own favicon: a PNG, 128 by 128 or smaller, as a data address; empty when the picture is the favicon
 const dataBlob = (url) => { const bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new Blob([bytes], { type: url.slice(5, url.indexOf(';')) }); };
 async function ownFavicon(file) {   // any image the browser reads, cropped square; PNG, so a clear background stays clear
   const bmp = await createImageBitmap(file), side = Math.min(bmp.width, bmp.height), c = document.createElement('canvas'), g = c.getContext('2d');
-  c.width = c.height = 128; g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 128, 128);
-  ownFav = c.toDataURL('image/png');
+  for (const px of [128, 96, 64, 48, 32]) {   // the largest that fits the favicon's budget
+    c.width = c.height = px; g.clearRect(0, 0, px, px); g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, px, px);
+    ownFav = c.toDataURL('image/png'); if (dataSize(ownFav) <= BUDGET.favicon) break;
+  }
 }
 function madeFiles() { return LAND.landingFiles(madePage(), $('on-mk-pic').checked ? picture().blob : null, madePage().address ? shareCard().blob : null, ownFav ? dataBlob(ownFav) : null); }
 function drawMake() {
@@ -756,7 +764,8 @@ function drawMake() {
   $('on-mk-favsay').textContent = ownFav ? 'Your own favicon, shipped as favicon.png.' : p ? 'The favicon is the picture.' : 'No favicon: tick the picture, or choose your own.';
   const names = files.map((f) => f.name), total = files.reduce((n, f) => n + f.size, 0);
   $('on-mk-note').textContent = bad.length ? 'Not a link, and left out: ' + bad.map((l) => l.href).join(', ') + '. A link starts with https:// or is an address like example.com.'
-    : (names.length > 1 ? names.length + ' files (' + names.join(', ') + '), ' : 'One file, ') + kb(total) + ', nothing outside ' + (names.length > 1 ? 'themselves' : 'itself') + '. Free to publish.';
+    : (names.length > 1 ? names.length + ' files (' + names.join(', ') + '), ' : 'One file, ') + kb(total) + ', nothing outside ' + (names.length > 1 ? 'themselves' : 'itself') + '. '
+      + (files.some((f) => f.size + 400 > limit) ? 'Not free: ' + files.filter((f) => f.size + 400 > limit).map((f) => f.name).join(', ') + ' is over the free size of ' + kb(limit) + '. Shorten the words.' : 'Free to publish: every file is far under the free size of ' + kb(limit) + '.');
   $('on-mk-note').className = 'tool-msg' + (bad.length ? ' bad' : '');
   $('on-mk-title').placeholder = $('on-label').value.trim() || name;
 }
