@@ -1,18 +1,34 @@
 # The OVERLORD handoff
 
-A deploy is not finished when the contracts exist. It is finished when **the deployer holds
-nothing** and that can be checked by someone who was not there.
+A deploy is not finished when the contracts exist. It ends in a **renounce**: the deployer gives up
+its roles. It does not start there. It runs in three phases:
+
+1. **Dictator, 1:1.** The deployer starts as dictator: one wallet holds every role. This is by
+   necessity, not a flaw. An administrator must set the correct parameters before anything can be
+   handed over.
+2. **Handoff to the DAIO.** The dictator phase lasts until handoff to the DAIO is acceptable. The
+   handoff grants every role to the DAIO first.
+3. **Renounce.** The deployer then gives up its roles. Afterwards it holds no role, and anyone can
+   check that, including someone who was not there.
+
+Future clones and copies of the protocol can go straight to the DAIO. They start from a working
+prototype whose parameters are already known. Only the first deployment needs the dictator phase.
+
+In this file the dictator phase is called OVERLORD-direct, and the handoff is called devolution to a
+DAIO (docs/GOVERNANCE.md: DICTATOR until it devolves to a DAIO).
 
 ## The problem this solves
 
-In this constellation the handoff machinery has been built and rehearsed before — and never
+In this constellation the handoff machinery has been built and rehearsed before, and never
 executed. Every SHAMBA LUV contract still shows the deployer as owner; `deploy/overseers.json` is an
-empty array. Nothing failed. Nothing complained. The step was simply never taken, and no artifact
-recorded its absence.
+empty array. Nothing failed. Nothing complained. The step was never taken, and no artifact recorded
+its absence.
 
-So iNFT4 makes the absence loud: **stage 7 fails the run** if any privileged role is still held by
-the deployer, even though the contracts deployed successfully, and the receipt carries
-`deployer_holds_none` as a field a reader checks rather than a fact they assume.
+So iNFT4 makes every run say which phase it is in. In the handed-off form, **stage 7 fails the run**
+if any privileged role is still held by the deployer, even though the contracts deployed successfully.
+In the dictator phase (OVERLORD-direct, below) the receipt says `deployer_holds_none: false` in plain
+sight. Either way the receipt carries `deployer_holds_none` as a field a reader checks, not a fact
+they assume. A deployer that still holds its roles is a recorded phase, not a forgotten step.
 
 ## The ceremony
 
@@ -35,6 +51,9 @@ FEE_RECIPIENT=0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169 \
 
 ## Who deploys, and who receives (operator decision, 2026-09-14 — superseded 2026-10-02, see the next section)
 
+This section records the earlier decision. Its second paragraph, on a separate handoff target, is
+superseded by the next section. It now describes the handed-off form only.
+
 **bankon.eth `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169` is the deployer of record for the vanity
 addresses.** `deploy/inft7857-salt.json` (`0x7857…5d88`) and `deploy/thot-salt.json` (`0x8887…b888`)
 were ground for that deployer. create3d namespaces the salt by the deployer, so the same labels signed
@@ -42,17 +61,19 @@ by any other key land at ordinary addresses that no salt file records. Off 31337
 **refuses** that combination unless `ALLOW_NONVANITY=1` is set, and the receipt records the override
 (`allow_nonvanity: true`). On a local chain it only warns.
 
-Because bankon.eth deploys, it cannot also be the OVERLORD. Stage 6 refuses `OVERLORD == deployer`
-(`OVERLORD is the deployer - that is not a handoff`). A live run therefore needs `OVERLORD` set to a
-**separate, named handoff target**, an OVERSEER or a multisig. **That target has not been named**; it is
-an operator decision still to make, and no live run can happen without it. There is no "deployer is
-OVERLORD" mode, and none should be added in its place.
+The decision at the time was that bankon.eth, because it deploys, could not also be the OVERLORD. In the
+handed-off form stage 6 refuses `OVERLORD == deployer` (`OVERLORD is the deployer - that is not a handoff`),
+so a run of that form needs `OVERLORD` set to a **separate, named handoff target**, an OVERSEER or a multisig.
+On 2026-09-14 that target had not been named, and the section said there was no "deployer is OVERLORD" mode
+and that none should be added. The decision of 2026-10-02 replaced this: bankon.eth deploys and holds, as
+the next section describes.
 
 ## OVERLORD-direct — bankon.eth deploys and holds (operator decision, 2026-10-02)
 
 The operator settled the open question above: **bankon.eth is the OVERLORD**. The hierarchy says the
 same thing (docs/HIERARCHY.md: the OVERLORD deploys; docs/GOVERNANCE.md: DICTATOR until it devolves to a
-DAIO). So the live run sets `OVERLORD` to the deployer itself:
+DAIO). This is the dictator phase: one wallet holds every role while the parameters are set. So the
+live run sets `OVERLORD` to the deployer itself:
 
 ```bash
 EXPECTED_CHAIN_ID=16661 \
@@ -79,6 +100,8 @@ on 0G, and chronos stamps each signature. Rehearsed end to end on anvil 2026-10-
   OVERLORD = DEP.
 
 **Devolution** to a DAIO later is the grant-then-renounce below, signed by bankon.eth. It is also one-way.
+It happens when handoff to the DAIO is acceptable, not before. Until then bankon.eth holding every role
+is the intended state.
 
 ## Hedera testnet (296): handed off, and agent-8004's registration (AgenticPlace, 2026-12-03)
 
@@ -148,7 +171,10 @@ ceremony. What is new against the sections above and below:
 - The signing surface is the gated deployer page (`deploy/docroot/overlord/src/inft.html`): load, verify, arm, launch.
   `preflight/preflight.py` gives GO or NO-GO per chain; `script/rehearse-suite.sh` is the rehearsal;
   [`AFTER_SIGNATURE.md`](AFTER_SIGNATURE.md) is what follows a signature.
-- Nothing is deployed. The Hedera testnet suite below is the earlier Agency (v4.3).
+- Base 8453 was launched on 2026-12-25. The suite is deployed there, bankon.eth holds the roles (OVERLORD-direct, the
+  dictator phase), and the Agency has `MINTER_ROLE`, so minting is open. Read from Base on that date.
+- Ethereum is not deployed (read the same day). 0G Aristotle and Hedera 295 were not part of that launch.
+- The Hedera testnet suite below is the earlier Agency (v4.3).
 
 ## What moves, and in what order
 
@@ -184,8 +210,10 @@ for ROLE in $ADMIN $(cast keccak "MINTER_ROLE") $(cast keccak "PAUSER_ROLE") $(c
 done
 ```
 
-Every line must read `deployer: false  overlord: true`. Anything else means the handoff did not
-complete, whatever the receipt says.
+After a handoff, every line must read `deployer: false  overlord: true`. Anything else means the
+handoff did not complete, whatever the receipt says. In the dictator phase (OVERLORD-direct) there has
+been no handoff: OVERLORD = DEP, and every line reads `overlord: true`, as the OVERLORD-direct section
+says.
 
 ## What "rehearsed" means here, exactly
 
