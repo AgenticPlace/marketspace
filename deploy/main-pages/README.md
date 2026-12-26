@@ -11,6 +11,9 @@ holder edits it, takes over its records, sends it on, and adds its agent. `profi
 addresses (rebuild commands and licences in `ens-kit.txt`). `builder.js`, `builder-core.js`, `builder.css` and `builder.json`
 are its Builds part: the contracts a wallet deployed and called, signed by the holder of a name as a document anyone can check.
 
+Licence of `registrar/`: the scripts, which ask a wallet to sign, are GPL-3.0-or-later; the page, styles and settings are
+Apache-2.0; `ens-kit.js` keeps the licences of its authors. See [`LICENSE`](../../LICENSE).
+
 Three things about a name can belong to three wallets: who holds it, who controls its records, and whom it pays. Sending the
 token moves only the first. "Send this name" moves all three. An ordinary name under mindx.eth cannot be sent by wallets or
 marketplaces: ENS's registry refuses `safeTransferFrom` for it, and only `unsafeTransfer` moves it. A sovereign name has no such limit.

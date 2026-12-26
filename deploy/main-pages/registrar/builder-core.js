@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (c) 2026 BANKON. All rights preserved. Client-facing software that asks a wallet to sign: its derivatives stay open. */
 /* builder-core.js: what a wallet built, read from the chains, and a record of it that its holder signs. No page code.
  *
  * Where each thing comes from:

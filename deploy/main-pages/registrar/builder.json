@@ -1,4 +1,5 @@
 {
+ "$license": "Apache-2.0. Copyright (c) 2026 BANKON. All rights preserved.",
  "$what": "What the Builds part of profile.html reads. office: who issues names under mindx.eth, and where its mint list is read, without naming the visitor. The ENS addresses are the ones manage.json uses, plus the three contracts of ENS's first version (ENS documentation). known: a wallet this site recognises by a name it does not hold itself, as agent/recognition.json does (rule bankon-primary). factories: Create3d, and ENS's proxy factory, both versions. create2: the CREATE2 proxy.",
  "chains": {
   "1": { "name": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "older": "https://eth.drpc.org", "explorer": "https://etherscan.io", "history": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api" },

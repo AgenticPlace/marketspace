@@ -1,7 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (c) 2026 BANKON. All rights preserved. Client-facing software that asks a wallet to sign: its derivatives stay open. */
 /* profile.js: profile.html, in the office of the registrar. The profile of an ENS name as anyone sees it, and the desk where
  * whoever Ethereum allows changes it. builder.js signs the visitor in and says who they are ('ap-identity').
  * Every change is tried for free first and then sent by the visitor's wallet. The page holds no key. */
-import { profiler, TEXTS, COINS, addrIn, addrOut, pageIn, pageOut, themeOf, wrong, same, ZERO } from './profile-core.js?v=83c68ce1ba';
+import { profiler, TEXTS, COINS, addrIn, addrOut, pageIn, pageOut, themeOf, wrong, same, ZERO } from './profile-core.js?v=6fc8201acd';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, attrs) => { const e = document.createElement(tag); if (text != null) e.textContent = text; for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; };

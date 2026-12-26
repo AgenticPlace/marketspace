@@ -9,6 +9,8 @@ authoritative for that file; where a file has none, the list below applies.
    software a person or an agent trusts with a secret:
      - vault/        (the agent vault, the signing service and its client)
      - keycreator/   (grinding, sealing and unsealing a signer)
+     - deploy/main-pages/registrar/ (the scripts of Profile and its Builds
+       part, which ask a person's own wallet to sign)
      - any other code here that generates, encrypts, stores or signs with a key
    Like GnuPG, the GPL implementation of OpenPGP, software that holds keys is
    kept copyleft so that every derivative stays free and open to inspection.
@@ -16,7 +18,8 @@ authoritative for that file; where a file has none, the list below applies.
 
 2. APACHE-2.0 WHERE APPLICABLE  →  Apache License 2.0  (LICENSE.Apache-2.0)
    Files whose SPDX header says Apache-2.0, which includes smart contracts in
-   bridge/, ens/ and contracts/. Apache-2.0 carries an explicit patent grant
+   bridge/, ens/ and contracts/, and the page, styles and settings of Profile
+   in deploy/main-pages/registrar/. Apache-2.0 carries an explicit patent grant
    and is compatible with GPLv3 in the direction Apache → GPL.
 
 3. THE SERVER SIDE AND EVERYTHING ELSE  →  MIT  (LICENSE.MIT) and the OpenBSD
@@ -34,6 +37,8 @@ WORKS OF OTHERS
 Nothing above changes the licence of a work that is not BANKON's.
   - Third-party code under lib/, node_modules/ and vendored folders keeps its
     own licence.
+  - deploy/main-pages/registrar/ens-kit.js is ENS's own open source and that
+    of its authors, bundled unchanged; their licences are in ens-kit.txt.
   - Voices, voice models and recordings used in audio keep theirs. Some are
     published under Creative Commons licences and their variants (for example
     CC0, CC BY, CC BY-SA, CC BY-NC); each is used within its own terms, with

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (c) 2026 BANKON. All rights preserved. Client-facing software that asks a wallet to sign: its derivatives stay open. */
 /* profile-core.js: the profile of an ENS name: read whole in one call, compared, and written. No page code.
  *
  * Reading    ENS's Universal Resolver answers every record at once (its multicall), for names of both ENS versions

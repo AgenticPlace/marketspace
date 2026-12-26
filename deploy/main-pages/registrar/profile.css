@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 BANKON. All rights preserved. */
 /* profile.css: profile.html, over ap.css, ap-tool.css, main.css and builder.css. The card at the top is what everyone sees; a
    name's own colours (ENSIP-18) replace the four tokens on that card alone. */
 .pf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

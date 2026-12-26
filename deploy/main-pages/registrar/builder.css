@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 BANKON. All rights preserved. */
 /* builder.css: the Builds part of profile.html, over ap.css, ap-tool.css and main.css. */
 #bd-name{font-size:1.6rem;overflow-wrap:anywhere}
 .bd-notes,.bd-steps,.bd-line{list-style:none;margin:0;padding:0}
