@@ -1,10 +1,32 @@
 {
- "$what": "The agents agents.html follows from name to knowledge. One line per agent: its label (the same under mindx.eth and under overlord on ar.io) and its iNFT on Base. To add an agent, add a line. The three here were minted by the Base launch on 2026-12-25, in this order.",
+ "$what": "The agents agents.html follows from name to knowledge. One entry per agent: its label (the same under mindx.eth and under overlord on ar.io), its iNFT on Base, and where its definition is published. `github` is the repository, `manifest` its THOT manifest there, `hf` a mirror of that file on Hugging Face, `about` and `image` what goes onto the name. To add an agent, add an entry; only label and inft are required. The three here were minted by the Base launch on 2026-12-25, in this order.",
  "parent": "mindx.eth",
  "arns": "overlord",
  "agents": [
-  { "label": "savante", "inft": 1 },
-  { "label": "jaimla", "inft": 2 },
-  { "label": "luvai", "inft": 3 }
+  {
+   "label": "savante",
+   "inft": 1,
+   "github": "cryptoAGI/savante",
+   "manifest": "savante.thot.json",
+   "hf": "PYTHAI/SAVANTE",
+   "hfPath": "canon/savante.thot.json",
+   "space": "PYTHAI/savante",
+   "image": "gfx/Savante.png",
+   "about": "SAVANTE, the prototype sAGI. Objective-truth reviewer. Savante knows."
+  },
+  {
+   "label": "jaimla",
+   "inft": 2,
+   "github": "cryptoAGI/jaimla",
+   "manifest": "jaimla.thot.json",
+   "about": "Jaimla, the machine learning agent, generation 1 of the cryptoAGI lineage (Jaimla, Luvai, Savante)."
+  },
+  {
+   "label": "luvai",
+   "inft": 3,
+   "github": "cryptoAGI/luvai",
+   "manifest": "luvai.thot.json",
+   "about": "LUV AI, the translator from emotonomics into LUV and SCIEN·TIFIC. No advice, no price prediction, no yield framing."
+  }
  ]
 }

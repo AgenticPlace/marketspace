@@ -14,13 +14,14 @@ const rec=async(name,fn,args)=>{ const [out]=await eth.readContract({address:UR,
 ok(!(await tx(E,X,actions.issue(REGISTRAR,'savante',BK))),'a stranger cannot issue savante');
 let g=await tx(E,H,actions.issue(REGISTRAR,'savante',BK)); ok(g>0 && (await eth.readContract({address:REG,abi:RG,functionName:'findOwner',args:['savante']}))===BK,'holder issues savante.mindx.eth to bankon.eth ('+g+' gas)');
 const resolver=await eth.readContract({address:REG,abi:RG,functionName:'getResolver',args:['savante']}), name='savante.mindx.eth', node=namehash(name);
-const w={inft:'eip155:8453/erc721:'+D.iNFT_7857+'/1', base:ACC, page:'ar://rAzi9nETzErvQbJEY4gVwl00z6WK68h8c63X0kyTCYk'}, j=actions.join(resolver,name,w);
-ok(j.count===3,'join carries three records');
+const w={texts:{description:'SAVANTE, the prototype sAGI. Objective-truth reviewer. Savante knows.',url:'https://github.com/cryptoAGI/savante',avatar:'https://raw.githubusercontent.com/cryptoAGI/savante/HEAD/gfx/Savante.png'},inft:'eip155:8453/erc721:'+D.iNFT_7857+'/1', base:ACC, page:'ar://rAzi9nETzErvQbJEY4gVwl00z6WK68h8c63X0kyTCYk'}, j=actions.join(resolver,name,w);
+ok(j.count===6,'join carries six records: three of the profile, the iNFT, the Base address and the page');
 ok(!(await tx(E,X,j)),'a stranger cannot join the name');
 g=await tx(E,BK,j); ok(g>0,'the name\'s holder joins it in one transaction ('+g+' gas)');
 ok((await rec(name,'text',[node,'agenticplace.inft']))===w.inft,'ENS answers the iNFT record');
 ok((await rec(name,'addr',[node,2147492101n])).toLowerCase()===ACC.toLowerCase(),'ENS answers the account as the Base address');
 ok((await rec(name,'contenthash',[node])).startsWith('0x90b2ca05'),'ENS answers the permanent page');
+ok((await rec(name,'text',[node,'description']))===w.texts.description && (await rec(name,'text',[node,'url']))===w.texts.url && (await rec(name,'text',[node,'avatar']))===w.texts.avatar,'ENS answers the profile');
 const j1=actions.join(resolver,name,{inft:'',base:'',page:w.page}); ok(j1.count===1,'join sends only what is missing');
 g=await tx(B,X,actions.open(D,1n)); ok(g>0 && (await base.getCode({address:ACC}))?.length>10,'anyone opens the account of iNFT #1 at its address ('+g+' gas)');
 console.log(pass+' passed, '+fail+' failed'); process.exit(0);
