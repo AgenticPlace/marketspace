@@ -6,6 +6,7 @@ import { createPublicClient, http, parseAbi, encodeFunctionData, decodeFunctionR
 import * as SM from './signed-mint.js';
 const { $, el, row, say } = SM;
 
+const BASE_RPC = 'https://mainnet.base.org';
 const REG = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function getResolver(string label) view returns (address)', 'function getTokenId(uint256 anyId) view returns (uint256)', 'function getExpiry(uint256 anyId) view returns (uint64)',
   'function setResolver(uint256 anyId, address resolver)', 'function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes data)']);
 const RES = parseAbi(['function addr(bytes32 node) view returns (address)', 'function addr(bytes32 node, uint256 coinType) view returns (bytes)', 'function text(bytes32 node, string key) view returns (string)', 'function contenthash(bytes32 node) view returns (bytes)',
@@ -111,8 +112,11 @@ async function show(name) {
   // a page handed over by the names page (?page=ar://…): put in the field, for the holder to save
   const want = new URLSearchParams(location.search).get('page') || '';
   if (want && !S.handed) { S.handed = true; try { if (hashFromText(want) !== (N.hash || '0x').toLowerCase()) { $('mg-hash').value = want; say($('mg-save-say'), 'The page you published is in the Permanent page field. Press Save changes to point ' + N.name + ' at it.'); } } catch (e) { /* not an address this page reads: left out */ } }
+  // the agent's own account on Base, handed over by the agents page (?base=0x…)
+  const wb = new URLSearchParams(location.search).get('base') || '';
+  if (wb && isAddress(wb) && !S.handedBase) { S.handedBase = true; if (!SM.same(wb, N.base || ZERO)) { $('mg-base').value = getAddress(wb); say($('mg-save-say'), 'The agent\u2019s account is in the Base address field. Press Save changes so ' + N.name + ' leads to it on Base.'); } }
   $('mg-card').hidden = false; who(); primary();
-  if (!want) history.replaceState(null, '', '?name=' + encodeURIComponent(N.name));
+  if (!want && !wb) history.replaceState(null, '', '?name=' + encodeURIComponent(N.name));
 }
 async function primary() {
   const p = $('mg-primary-now'); if (!S.account) { p.textContent = 'Connect the wallet to see the name it shows as.'; return; }
@@ -159,6 +163,10 @@ async function move() {
   const N = S.N, at = $('mg-move-say'), to = $('mg-to').value.trim();
   if (!isAddress(to) || SM.same(to, ZERO)) { say(at, 'Write the wallet that will hold ' + N.name + '.', 'bad'); return; }
   if ($('mg-confirm').value.trim().toLowerCase() !== N.name) { say(at, 'Type ' + N.name + ' to confirm: a transfer cannot be undone by this page.', 'bad'); return; }
+  try {
+    const here = await S.client.getCode({ address: getAddress(to) }), r = await fetch(BASE_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getCode', params: [getAddress(to), 'latest'] }) }), there = (await r.json()).result;
+    if ((!here || here === '0x') && there && there !== '0x') { say(at, 'Stopped: ' + SM.short(to) + ' is a contract on Base, such as an iNFT\u2019s own account, and nothing on Ethereum. A name sent there could never be moved again. Keep the name in a wallet, and put that account in the Base address field above.', 'bad'); return; }
+  } catch (e) { /* Base could not be asked: the holder decides */ }
   try { S.account = getAddress(await SM.connect(S.C)); who(); } catch (e) { say(at, SM.reason(e), 'bad'); return; }
   if (await send(N.registry, encodeFunctionData({ abi: REG, functionName: 'safeTransferFrom', args: [S.account, getAddress(to), N.tokenId, 1n, '0x'] }), at, 'transfer ' + N.name + ' to ' + SM.short(to))) { const keep = at.cloneNode(true); await show(N.name); $('mg-move-say').replaceWith(keep); }
 }

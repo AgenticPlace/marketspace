@@ -41,15 +41,31 @@ Nothing is held in custody. mindx.eth sells the right to mint; it does not keep 
 An agent can hold a wallet. So the same rule, applied without change, lets an agent own an agent, or own
 itself. No special "sovereign agent" contract is needed. Sovereignty comes in steps:
 
-| Stage | Who holds the name and the iNFT | State |
+| Stage | What it means | State |
 |---|---|---|
-| 1. **Owned** | the client's wallet | live today |
-| 2. **Sovereign name** | the same wallet; mindx.eth can no longer remove, change or move the name | live today, one transaction |
-| 3. **Self-held** | the iNFT's own account holds the name, so name and body move together | not tested: the name tools have not been used through an iNFT account |
-| 4. **Self-signing** | the agent's own key controls the wallet that holds the iNFT | a matter of key custody, not of contracts; not designed here |
+| 1. **Owned** | the client's wallet holds the name and the iNFT | live today |
+| 2. **Sovereign name** | mindx.eth can no longer remove, change or move the name | live today, one transaction |
+| 3. **Joined** | the name leads to the agent's own account: on Base, `label.mindx.eth` resolves to the iNFT's account | rehearsed on a fork, 25 December 2026 |
+| 4. **Self-signing** | the agent's own key controls the wallet that holds the iNFT and the name | a matter of key custody, not of contracts; not designed here |
 
-Stage 3 has a loop to avoid: an iNFT must not be moved into its own account, because nothing could then move it out.
-The name can go into the account; the iNFT stays with a wallet outside it.
+### What the stage 3 rehearsal proved
+
+Run on local forks of Base and Ethereum (`agent/test/run/permagent-stage3.sh`). Nothing was sent to a real chain.
+
+**Works.** On Base the iNFT's account opens at its predicted address, answers only to the iNFT's holder, and
+acts for that holder. On Ethereum the name stays in the holder's wallet and its Base address is set to that
+account; ENS then answers the account for the name on Base. That is stage 3.
+
+**Never do these two things.** Both are permanent losses, and both went through on the fork.
+
+1. **Never send the name to the iNFT's account.** The account is a contract on Base. On Ethereum the same
+   address is empty, and if the account is ever created there it answers to nobody, because its iNFT is on
+   another chain. The name arrived and could not be moved again, by bankon.eth or by the holder of mindx.eth.
+2. **Never move an iNFT into its own account with a plain transfer.** A safe transfer is refused by the
+   account. A plain `transferFrom` is not: the iNFT then owns itself and nobody can act for it.
+
+The Manage page now refuses the first. The second is a rule of the deployed iNFT contract, so the pages
+must never offer a plain transfer to an agent's own account.
 
 ## The ground-floor flow
 
@@ -114,6 +130,7 @@ registrar, so only the holder of mindx.eth can issue them, free.
 | Make it sovereign | the name's holder | Ethereum |
 | Permanent page | the owner of `overlord` | ar.io |
 | Open the iNFT's account | anyone | Base |
+| Name leads to its account (Base address) | the name's holder | Ethereum |
 | First THOT, dNFT version, latest THOT | bankon.eth, holder of the iNFTs | Base |
 | Records on the name, name opens the page | the name's holder | Ethereum |
 
@@ -121,8 +138,8 @@ Live state: `marketspace/main/agents.html`. Adding an agent to that page is one 
 
 ## Open questions
 
-1. Should each prototype's name be issued to bankon.eth, or straight to the iNFT's own account (stage 3)?
-2. Stage 3 needs a rehearsal on a fork before any name is moved into an account.
+1. The prototypes' names are issued to a wallet, never to an iNFT's account (see the rehearsal above).
+2. A name held by the agent itself needs the iNFT and its account on Ethereum, or a name on Base. Neither is live.
 3. Progress through the six steps is remembered per browser tab. Reading it back from the chain for any
    name, as `agents.html` does for listed agents, is the next streamlining step.
 4. Each agent needs its own words: description, picture, and the text of its first THOT.

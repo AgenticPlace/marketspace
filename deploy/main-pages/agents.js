@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id), el = (t, x, a) => { const e = doc
 const ZERO = '0x0000000000000000000000000000000000000000', short = (a) => a.slice(0, 6) + '\u2026' + a.slice(-4);
 const REG = parseAbi(['function findOwner(string label) view returns (address)']);
 const NAMES = parseAbi(['function isSovereign(string label) view returns (bool)']);
-const RES = parseAbi(['function text(bytes32 node, string key) view returns (string)', 'function contenthash(bytes32 node) view returns (bytes)', 'function addr(bytes32 node) view returns (address)']);
+const RES = parseAbi(['function text(bytes32 node, string key) view returns (string)', 'function contenthash(bytes32 node) view returns (bytes)', 'function addr(bytes32 node) view returns (address)', 'function addr(bytes32 node, uint256 coinType) view returns (bytes)']);
 const UR = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
 const NFT = parseAbi(['function ownerOf(uint256 tokenId) view returns (address)', 'function balanceOf(address owner) view returns (uint256)']);
 const ACC = parseAbi(['function account(address implementation, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId) view returns (address)']);
@@ -21,7 +21,7 @@ async function main() {
   const [A, M, N, CH, AR] = await Promise.all(['agents.json', 'manage.json', 'mindx-names.json', 'chains.json', '../arns-records.json'].map((f) => fetch(f).then((r) => r.json())));
   const D = CH.inft['8453'], eth = createPublicClient({ transport: http(M.rpc, { batch: true }) }), base = createPublicClient({ transport: http(D.rpc, { batch: true }) });
   const soft = (p) => p.then((v) => v, () => null);
-  const rec = async (name, fn, args) => { try { const [out] = await eth.readContract({ address: M.universalResolver, abi: UR, functionName: 'resolve', args: [dns(name), encodeFunctionData({ abi: RES, functionName: fn, args })] }); return decodeFunctionResult({ abi: RES, functionName: fn, data: out }); } catch (e) { return null; } };
+  const rec = async (name, fn, args) => { try { const [out] = await eth.readContract({ address: M.universalResolver, abi: UR, functionName: 'resolve', args: [dns(name), encodeFunctionData({ abi: RES, functionName: fn, args })] }); return decodeFunctionResult({ abi: RES, functionName: fn, args, data: out }); } catch (e) { return null; } };
   const under = ((AR.names && AR.names[A.arns]) || AR).records || {}, asOf = (AR.readAt || '').slice(0, 10);
   const box = $('ag-list'); box.textContent = '';
   for (const a of A.agents) {
@@ -34,6 +34,7 @@ async function main() {
     const [code, versions, thots, rInft, rFirst, rLast, hash] = await Promise.all([account ? soft(base.getCode({ address: account })) : null, soft(base.readContract({ address: D.iNFTEvolution, abi: EVO, functionName: 'versionCount', args: [id] })),
       holder ? soft(base.readContract({ address: D.THOT_v3, abi: NFT, functionName: 'balanceOf', args: [holder] })) : null,
       named ? rec(name, 'text', [node, 'agenticplace.inft']) : '', named ? rec(name, 'text', [node, 'agenticplace.thot.genesis']) : '', named ? rec(name, 'text', [node, 'agenticplace.thot.latest']) : '', named ? rec(name, 'contenthash', [node]) : null]);
+    const onBase = named ? await rec(name, 'addr', [node, 2147492101n]) : null, led = !!account && !!onBase && onBase.toLowerCase() === account.toLowerCase();
     const page = hashToText(hash || '0x'), opened = !!code && code !== '0x', u = under[a.label], text1 = name + ' begins. iNFT #' + a.inft + ' on Base.';
     // [step, done, what the chain says, the tool that does it, the link's words, who signs]
     const steps = [
@@ -42,6 +43,7 @@ async function main() {
       ['Permanent page', !!u, u ? a.label + '_' + A.arns + '.ar.io (list of ' + asOf + ')' : 'no ' + a.label + '_' + A.arns + '.ar.io in the list of ' + asOf, 'names.html' + q({ label: a.label }), 'Make its page', 'the owner of ' + A.arns + ', on ar.io'],
       ['iNFT', !!holder, holder ? '#' + a.inft + ' on Base, held by ' + short(holder) : 'not found', 'inft.html' + q({ id: a.inft }), 'Its token page', ''],
       ['Its own account', opened, account ? short(account) + (opened ? ', open' : ', not opened yet') : 'unknown', 'mint-recent.html', 'Open the account', 'anyone, on Base'],
+      ['Name leads to its account', led, led ? 'on Base, ' + name + ' is ' + short(account) : named ? 'the name has another Base address, or none' : 'needs the name first', 'manage.html' + q({ name, base: account || '' }), 'Set its Base address', 'the name\u2019s holder, on Ethereum'],
       ['First THOT', !!rFirst, rFirst ? 'on the name: ' + rFirst.slice(0, 44) : thots ? 'the holder has ' + thots + ' THOT; none is on the name' : 'none yet', 'thot.html' + q({ text: text1 }), 'Anchor it', 'the iNFT\u2019s holder, on Base'],
       ['dNFT version', !!versions && versions > 0n, versions == null ? 'unknown' : versions > 0n ? versions + ' recorded' : 'genesis only', 'dnft.html' + q({ id: a.inft, name }), 'Record a version', 'the iNFT\u2019s holder, on Base'],
       ['Latest THOT', !!rLast, rLast ? 'on the name: ' + rLast.slice(0, 44) : 'none yet', 'thot.html' + q({ text: name + ', its state now.' }), 'Anchor it', 'the iNFT\u2019s holder, on Base'],
