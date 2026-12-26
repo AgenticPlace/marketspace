@@ -37,6 +37,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"iNFT MINTER: give your agent a token it owns, on Hedera testnet","item":"https://agenticplace.pythai.net/marketspace/mint.html"}]}</script>
 <!-- /seo -->
 <style>
+/* a suggestion in the Description field, set like the one in the agent's text */
+#mt-desc::placeholder{font:.92rem/1.45 var(--mono)}
 /* the chain chooser's short list: two cards, one button each */
 #m-chain{max-width:26rem}
 #m-chain .mt-chains.mt-two{padding:0;margin:1rem 0 .4rem}
@@ -110,7 +112,7 @@
   </div>
   <div class="mt-f">
     <label for="mt-desc">Description <span class="opt">optional</span></label>
-    <input id="mt-desc" type="text" maxlength="400" autocomplete="off" aria-describedby="mt-desc-v">
+    <input id="mt-desc" type="text" maxlength="400" placeholder="One line shown with the token: what the agent does" autocomplete="off" aria-describedby="mt-desc-v">
     <span class="mt-v" id="mt-desc-v" role="status"></span>
   </div>
   <div class="mt-f">
