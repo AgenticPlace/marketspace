@@ -67,6 +67,9 @@ account; ENS then answers the account for the name on Base. That is stage 3.
 The Manage page now refuses the first. The second is a rule of the deployed iNFT contract, so the pages
 must never offer a plain transfer to an agent's own account.
 
+What the account can hold, including other iNFTs, and a third way to lose one (a ring of two):
+[What an iNFT can hold](HOLDINGS.md).
+
 ## The ground-floor flow
 
 Six steps, in the order the pages lead a client through them. One strip at the top of every tool page

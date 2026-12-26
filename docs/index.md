@@ -70,6 +70,7 @@ If you only have ten minutes: read part 1, then [the roadmap](status/ROADMAP.md)
 - [THOT and the knowledge economy](../contracts/inft4/THOT_ECONOMY.md): the design behind THOT, and its gaps.
 - [Cryptonomics](cryptonomics/README.md): what the protocol sells, what it costs, and who is paid.
 - [The permagent](cryptonomics/PERMAGENT.md): the permanent agent (name, iNFT, THOT, page), who owns it, what it costs, and the three prototypes.
+- [What an iNFT can hold](cryptonomics/HOLDINGS.md): ETH, tokens, THOTs and other iNFTs in the iNFT's own account, and the three ways to lose one.
 - [The OVERLORD handoff](../contracts/inft4/OVERLORD_HANDOFF.md): the roles bankon.eth holds and how they were handed over, with the Hedera testnet section.
 - [ENS](../ens/README.md): what the agent's ENS name carries.
 - [ENS plan](../ens/PLAN.md): the records and the flow on ENSv2 Sepolia.
