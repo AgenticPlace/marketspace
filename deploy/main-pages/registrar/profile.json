@@ -1,0 +1,47 @@
+{
+ "$what": "What profile.html reads. ENS contracts on Ethereum: the ones manage.json and builder.json use, plus the resolver ENS puts in front of names of its first version (ENS documentation, and ens-avatar-worker). services: ENS's own free ones, with no key. mark: ENS's logo, shown only with a trademark licence from ENS Labs (ens.domains/brand); empty until there is one. registrar: who issues names under mindx.eth (registrar.json). agents: the ERC-8004 list, at one address on every chain, shared by everyone.",
+ "chainId": 1,
+ "network": "Ethereum",
+ "rpc": "https://ethereum-rpc.publicnode.com",
+ "explorer": "https://etherscan.io",
+ "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+ "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+ "reverseRegistrar": "0xa58E81fe9b61B5c3fE2AFD33CF304c454AbFc7Cb",
+ "verifiableFactory": "0x77510ba162dfea3d8989e3f0928a691b345730d2",
+ "resolverImpl": "0x565b0f456a04ac9b48758190e90030623cff57c5",
+ "v1": {
+  "registry": "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e",
+  "registrar": "0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147eA85",
+  "wrapper": "0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401",
+  "forwarder": "0x394D8EB4a4fDF599384DeAb25F31d111d755c398"
+ },
+ "services": {
+  "image": "https://metadata.ens.domains/mainnet/",
+  "upload": "https://euc.li/",
+  "app": "https://app.ens.domains/",
+  "explorer": "https://explorer.ens.domains/",
+  "web": ".limo"
+ },
+ "defaultParent": "mindx.eth",
+ "mark": "",
+ "registrar": {
+  "parent": "mindx.eth",
+  "registry": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+  "address": "0x6665a32C4E10131dB66f693CDF00fa01191b6666"
+ },
+ "agents": {
+  "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "chains": {
+   "8453": {
+    "name": "Base",
+    "rpc": "https://mainnet.base.org",
+    "explorer": "https://basescan.org"
+   },
+   "1": {
+    "name": "Ethereum",
+    "rpc": "https://ethereum-rpc.publicnode.com",
+    "explorer": "https://etherscan.io"
+   }
+  }
+ }
+}

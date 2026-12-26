@@ -396,7 +396,7 @@ async function mint() {
     if (bal < price) throw new Error('This wallet holds ' + Number(formatUnits(bal, 18)).toFixed(6) + ' ETH on Ethereum. The name costs ' + formatEther(price) + ' ETH, plus gas.');
     await send({ to: S.C.registrar, data: encodeFunctionData({ abi: MINT, functionName: sov ? 'mintSovereign' : 'mint', args: [l, S.account] }), value: price }, 'mx-msg', 'mint ' + l + '.mindx.eth' + (whole ? ', sovereign,' : '') + (gratis ? ' with no price, for ' + formatEther(price) + ' ETH: ' + formatEther(fee1) + ' ETH is the service fee to bankon.eth' : ' for ' + formatEther(price) + ' ETH'), { kind: 'mint', name: l + '.mindx.eth', target: S.account, note: gratis ? 'no price; service fee ' + formatEther(fee1) + ' ETH held for bankon.eth by the minter ' + S.C.registrar : 'paid to the minter ' + S.C.registrar });
     if (!(await confirmName(l, S.account))) throw new Error('The transaction went through, but the registry does not show your wallet as the owner yet. Look the name up in a moment.');
-    done = true; say('mx-msg', l + '.mindx.eth is yours' + (whole ? ', and sovereign' : '') + '. Its agent starts below.');
+    done = true; say('mx-msg', l + '.mindx.eth is yours' + (whole ? ', and sovereign' : '') + '. Its agent starts below. '); $('mx-msg').append(Object.assign(document.createElement('a'), { href: 'registrar/profile.html?name=' + encodeURIComponent(l + '.mindx.eth') + '#edit', textContent: 'Set up its profile' }));
     $('mx-name').value = l;
   } catch (e) { failed(e); say('mx-msg', why(e), true); }
   S.busy = false; drawIssue(); await quote(); refeed(); if (done) { await flow(); $('mx-flow').scrollIntoView && $('mx-flow').scrollIntoView({ behavior: 'smooth' }); }

@@ -5,9 +5,17 @@
 `ap-shell.js`, the site shell, which keeps the iNFT and THOT menus inside `/main` there. The server reads `www/`, not
 this folder.
 
-`builder.html` (with `builder.js`, `builder-core.js`, `builder.css`, `builder.json`) is "Your builds": the holder of a
-.eth name signs in, sees the contracts the wallet deployed and called on Ethereum and Base, adds notes, and signs a
-record that anyone can check. `ap-holdings.js` offers it in the sign-in card, and says "The name this wallet shows" for an
-ENS primary name, which a wallet may keep after it has given the name away. Tests, read only, against the real chains:
-`node test/builder/builder.test.mjs <path to viem-2.58.8.js>` (needs `cast`). After an edit, renew the `?v=` marks: the first
-ten characters of the sha256 of the file they name, `builder-core.js` first.
+`registrar/profile.html` is "Profile", in the office of the registrar: the public page of any ENS name, and the desk where its
+holder edits it, takes over its records, sends it on, and adds its agent. `profile-core.js` reads and writes ENS,
+`profile.js` is the page, `profile.json` the addresses, and `ens-kit.js` is ENS's own open source for names, pages and
+addresses (rebuild commands and licences in `ens-kit.txt`). `builder.js`, `builder-core.js`, `builder.css` and `builder.json`
+are its Builds part: the contracts a wallet deployed and called, signed by the holder of a name as a document anyone can check.
+
+Three things about a name can belong to three wallets: who holds it, who controls its records, and whom it pays. Sending the
+token moves only the first. "Send this name" moves all three. An ordinary name under mindx.eth cannot be sent by wallets or
+marketplaces: ENS's registry refuses `safeTransferFrom` for it, and only `unsafeTransfer` moves it. A sovereign name has no such limit.
+
+Tests, each with `<path to viem-2.58.8.js>`: `node test/builder/builder.test.mjs` (needs `cast`), `node test/profile/names.test.mjs`
+(who can do what to the issued names on Ethereum now, free reads) and `node test/profile/handover.test.mjs` (the same with real
+transactions on a private copy of Ethereum, needs `anvil`). After an edit, renew the `?v=` marks: the first ten characters of the
+sha256 of the file they name, `ens-kit.js`, `profile-core.js` and `builder-core.js` first.

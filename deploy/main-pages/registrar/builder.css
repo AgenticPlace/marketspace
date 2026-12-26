@@ -1,13 +1,8 @@
-/* builder.css: builder.html, over ap.css, ap-tool.css and main.css. */
+/* builder.css: the Builds part of profile.html, over ap.css, ap-tool.css and main.css. */
 #bd-name{font-size:1.6rem;overflow-wrap:anywhere}
 .bd-notes,.bd-steps,.bd-line{list-style:none;margin:0;padding:0}
 .bd-notes li{margin:.4rem 0;padding:.7rem .9rem;border-left:3px solid var(--warn,#e0b050);background:var(--sunk);border-radius:var(--r-s)}
 .bd-notes:empty,.bd-steps:empty{display:none}
-.bd-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.6rem}
-.bd-tools[hidden]{display:none}
-.bd-tools a{display:grid;gap:.15rem;padding:.8rem .9rem;border:2px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink);text-decoration:none}
-.bd-tools a:hover,.bd-tools a:focus-visible{border-color:var(--acc)}
-.bd-tools span{font-size:.85rem;color:var(--mute)}
 .bd-bar{display:flex;flex-wrap:wrap;gap:.6rem 1rem;justify-content:space-between;align-items:center}
 .bd-seg{display:flex;flex-wrap:wrap;gap:.35rem}
 .bd-seg button{min-height:2.4rem;padding:.3rem .8rem}

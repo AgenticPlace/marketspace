@@ -9,7 +9,7 @@
  *              verified is looked up by its four bytes, which can name the wrong one, so it is marked as a guess
  * What cannot be read: a signature that never became a transaction leaves no trace on a chain. Only records signed here
  * can carry one. Plain transfers of coins are counted and left out: they build nothing. */
-import { parseAbi, encodeFunctionData, decodeFunctionResult, getContractAddress, keccak256, concat, stringToHex, toHex, getAddress, isAddress } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
+import { parseAbi, encodeFunctionData, decodeFunctionResult, getContractAddress, keccak256, concat, stringToHex, toHex, getAddress, isAddress } from '../../vendor/viem-2.58.8.js?v=85a64c8e0e';
 
 export const ZERO = '0x0000000000000000000000000000000000000000';
 export const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
@@ -74,6 +74,13 @@ export function reader(C, fetcher = (...a) => fetch(...a)) {
   }
   /** may this wallet speak as this name? It holds it, or it is the one wallet this site knows by that name (builder.json) */
   async function standing(name, wallet) { const holder = await holderOf(name); return { ok: same(holder, wallet) || Object.entries(C.known).some(([a, n]) => same(a, wallet) && n === name), holds: same(holder, wallet), holder }; }
+  /** the names this office issued that the wallet holds now, and the office's own name. The whole mint list is read and sorted here, so no list keeper learns who asked */
+  async function issued(wallet) {
+    const O = C.office, topic = keccak256(stringToHex('Minted(string,address,address,address,uint256,uint256,uint64)')), labels = new Set(), word = (d, i) => d.slice(2 + i * 64, 66 + i * 64);
+    const [h] = await ask(1, [['eth_blockNumber', []]]), head = Number(h), from = Math.max(O.since, head - 9000), lists = await Promise.allSettled([ask(1, [['eth_getLogs', [{ address: O.registrar, topics: [topic], fromBlock: '0x' + from.toString(16), toBlock: 'latest' }]]]).then(([x]) => x), from > O.since ? fetch(O.older + '&fromBlock=' + O.since + '&toBlock=' + from + '&address=' + O.registrar + '&topic0=' + topic, { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).then((j) => j.result || []) : []]);
+    for (const l of lists.flatMap((x) => (x.status === 'fulfilled' && Array.isArray(x.value) ? x.value : []))) { const o = parseInt(word(l.data, 0), 16) / 32, n = parseInt(word(l.data, o), 16), hex = l.data.slice(2 + (o + 1) * 64, 2 + (o + 1) * 64 + n * 2), label = (hex.match(/../g) || []).map((b) => String.fromCharCode(parseInt(b, 16))).join(''); if (/^[a-z0-9-]{1,63}$/.test(label)) labels.add(label); }
+    const few = [...labels].slice(-300), who = (l, to) => view(to, 'findOwner', [l]).catch(() => ''), held = await Promise.all([who(O.parent.split('.')[0], C.ethRegistry), ...few.map((l) => who(l, O.registry))]); return [O.parent, ...few.map((l) => l + '.' + O.parent)].filter((n, i) => same(held[i], wallet));
+  }
   /** the name a wallet shows as (ENS checks that it resolves to the wallet). That is a display, not a holding */
   const shownAs = async (wallet) => { try { return (await view(C.universalResolver, 'reverse', [wallet, 60n]))[0] || ''; } catch (e) { if (unlisted(e)) return ''; throw e; } };
 
@@ -180,7 +187,7 @@ export function reader(C, fetcher = (...a) => fetch(...a)) {
     const n = record.entries.length; out.push([bad.length ? false : unread.length ? null : true, 'Every build in it is on the chain, sent by this wallet', bad.length ? bad.length + ' of ' + n + ' do not match: ' + bad.slice(0, 5).map((e) => e.hash).join(', ') : unread.length ? unread.length + ' of ' + n + ' could not be read from a public node, so they are not checked. The others match.' : n + (n === 1 ? ' transaction' : ' transactions') + ' read again, with the time, the contract and the outcome']);
     return { record, steps: out, ok: out[0][0] && out[1][0] ? out[3][0] : false };
   }
-  return { holderOf, standing, shownAs, leadsTo, ethereum, base, label, signedBy, check, ask };
+  return { issued, holderOf, standing, shownAs, leadsTo, ethereum, base, label, signedBy, check, ask };
 }
 
 // ---- the record itself ----

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile: your name on Ethereum, and everything it built</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="../main.css">
+<link rel="stylesheet" href="builder.css?v=12c97c8eb2">
+<link rel="stylesheet" href="profile.css?v=03adb7d8ab">
+<meta name="description" content="The profile of any ENS name: who holds it, where it pays, its links, its agent and the contracts it built. Holders of a name under mindx.eth, or any .eth name, edit it here from their own wallet.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Profile: your name on Ethereum, and everything it built">
+<meta property="og:description" content="Open any ENS name. Hold it, and make it yours: picture, links, addresses, agent and a signed history of what you built.">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../gfx/fav/favicon-32.png">
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool wide">
+  <header class="tool-head"><h1>Profile <button type="button" class="q" popovertarget="p-what" aria-label="About profiles">?</button></h1></header>
+  <p class="tool-links"><a href="../registrar.html">Office of the registrar</a> <a href="../index.html">Mint a name</a> <a href="../agents.html">The agents</a></p>
+  <form id="pf-find" class="pf-find" autocomplete="off"><label for="pf-name" class="pf-sr">Name</label><div class="tool-with"><input id="pf-name" spellcheck="false" autocapitalize="off" placeholder="yourname.mindx.eth, or any .eth name"><button type="submit" class="tool-go pf-open">Open</button></div>
+    <p class="tool-msg" id="pf-msg" role="status" aria-live="polite"></p></form>
+
+  <article class="pf-hero" id="pf-hero" hidden>
+    <div class="pf-banner"><img id="pf-header" alt="" hidden referrerpolicy="no-referrer"></div>
+    <div class="pf-top"><div class="pf-face"><span id="pf-letter" aria-hidden="true"></span><img id="pf-avatar" alt="" hidden referrerpolicy="no-referrer"></div>
+      <div class="pf-id"><h2 id="pf-title"></h2><p id="pf-alias"></p><span class="tag warn" id="pf-draft" hidden>not saved yet</span></div></div>
+    <p id="pf-notice"></p><p id="pf-bio"></p><div id="pf-links"></div>
+    <dl id="pf-facts"></dl>
+    <ul class="bd-notes" id="pf-warn"></ul>
+    <div class="pf-acts"><button type="button" class="cta alt" id="pf-copy">Copy link</button><a class="cta alt" id="pf-web" target="_blank" rel="noopener nofollow" hidden>Its page</a><a class="cta alt" id="pf-app" target="_blank" rel="noopener">On ENS</a><a class="cta alt" id="pf-explorer" target="_blank" rel="noopener">Its history on ENS</a></div>
+  </article>
+
+  <section class="tool-card" id="bd-door"><h2>Is this you?</h2>
+    <p>Sign in with the wallet that holds the name. It is free. You edit as yourself, and your wallet confirms every change.</p>
+    <button type="button" id="bd-in" class="tool-go push" aria-expanded="false">Sign in with your wallet</button><div id="bd-slot"></div></section>
+  <section class="tool-card" id="bd-me" hidden><h2 id="bd-name"></h2><p class="tool-msg" id="bd-who" role="status" aria-live="polite"></p><p id="bd-mine" aria-label="Names you hold"></p><ul class="bd-notes" id="bd-notes"></ul>
+    <details><summary>Use another name you hold</summary><div><form id="bd-pick" autocomplete="off"><label for="bd-other" class="pf-sr">Another name you hold</label><div class="tool-with"><input id="bd-other" spellcheck="false" autocapitalize="off" placeholder="yourname.eth"><button type="submit">Use it</button></div></form></div></details></section>
+
+  <nav class="pf-tabs" id="pf-tabs" aria-label="Parts of the profile"><a href="#profile">Addresses</a><a href="#edit">Edit</a><a href="#agent">Agent</a><a href="#builds">Builds</a><a href="#check">Check a record</a></nav>
+
+  <section class="tool-card" id="p-profile" hidden><h2>Addresses</h2><ul class="pf-list" id="pf-addrs"></ul></section>
+
+  <div id="p-edit" class="pf-part" hidden>
+    <section class="tool-card"><p class="tool-msg" id="pf-may" role="status" aria-live="polite"></p>
+      <div id="pf-own" hidden><p>Two transactions: a place for the records that only you control, then the name is pointed at it. The records shown here come along, and the name will pay your wallet.</p><button type="button" class="tool-go push" id="pf-take">Take over the records</button></div><p class="tool-msg" id="pf-own-say" role="status" aria-live="polite"></p></section>
+    <form class="tool-card" id="pf-form" autocomplete="off" hidden>
+      <h2>About</h2><div class="pf-grid" id="pf-f-about"></div>
+      <h2>Picture and banner</h2><div class="pf-grid" id="pf-f-pics"></div>
+      <h2>Links</h2><div class="pf-grid" id="pf-f-links"></div>
+      <h2>Payments</h2><div id="pf-f-eth"></div><p><button type="button" class="link" id="pf-mine">Use the wallet I signed in with</button></p>
+      <details><summary>Addresses on other chains</summary><div class="pf-grid" id="pf-f-addrs"></div></details>
+      <details><summary>The page it opens</summary><div><div class="tool-f"><label for="pf-page">Page address</label><input id="pf-page" spellcheck="false" aria-describedby="pf-page-w" placeholder="ar://… or ipfs://…"><p class="pf-wrong" id="pf-page-w"></p></div></div></details>
+      <details><summary>For other agents</summary><div class="pf-grid" id="pf-f-agent"></div></details>
+      <details><summary>Colours</summary><div><div class="pf-hues" id="pf-f-hues"></div><div class="tool-f"><label for="pf-t-theme">As text <span class="opt">empty for this site’s own</span></label><input id="pf-t-theme" data-text="theme" spellcheck="false" aria-describedby="pf-t-theme-w"><p class="pf-wrong" id="pf-t-theme-w"></p></div></div></details>
+      <details><summary>Time zone, language and more</summary><div class="pf-grid" id="pf-f-more"></div></details>
+      <details id="pf-other"><summary>Any other record</summary><div><div class="pf-grid" id="pf-f-other"></div><div class="tool-f"><label for="pf-key">Key</label><div class="tool-with"><input id="pf-key" spellcheck="false" autocapitalize="off" placeholder="com.example"><button type="button" id="pf-add">Open</button></div><p class="tool-msg" id="pf-key-say" role="status"></p></div></div></details>
+      <p class="tool-msg" id="pf-save-say" role="status" aria-live="polite"></p>
+      <div class="tool-bar" id="pf-bar" hidden><p class="tool-msg" id="pf-n" aria-live="polite"></p><div class="tool-acts"><button type="submit" class="tool-go" id="pf-save">Save</button><button type="button" class="tool-go second" id="pf-undo">Undo all</button></div></div>
+    </form>
+    <section class="tool-card" id="pf-primary" hidden><h2>The name your wallet shows</h2><p class="tool-msg" id="pf-show-say" role="status" aria-live="polite"></p><button type="button" class="tool-go second push" id="pf-show" hidden>Show my wallet as this name</button></section>
+    <section class="tool-card" id="pf-send" hidden><h2>Send this name</h2><p>The name, its records and its payments go to the new wallet together, in three transactions. Sending the token alone, from a wallet or a marketplace, leaves the records with you.</p><p class="tool-msg" id="pf-send-kind"></p>
+      <div class="tool-f"><label for="pf-to">New holder</label><input id="pf-to" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="0x… or a name"><p class="tool-msg" id="pf-to-is" role="status"></p></div>
+      <p><label><input type="checkbox" id="pf-keep"> It is my own wallet too: carry my profile and my other addresses over</label></p>
+      <div class="tool-f"><label for="pf-sure">Type the name to confirm</label><input id="pf-sure" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
+      <p class="tool-msg" id="pf-send-say" role="status" aria-live="polite"></p><button type="button" class="tool-go second push" id="pf-give">Send it</button></section>
+  </div>
+
+  <div id="p-agent" class="pf-part" hidden>
+    <section class="tool-card"><h2>What your name can carry</h2><ol class="pf-steps" id="pf-steps"><li><div><b>Open a name first</b><span>Then each step is read from the chains.</span></div></li></ol></section>
+    <section class="tool-card"><h2>Already have an agent? <button type="button" class="q" popovertarget="p-8004" aria-label="About the public list">?</button></h2>
+      <p>If it is in ERC-8004, the public list of agents, keep its number and its history. Find it here, and give it a name, a page and a memory.</p>
+      <form id="pf-look" autocomplete="off"><div class="tool-with"><label for="pf-chain" class="pf-sr">Chain</label><select id="pf-chain"></select><label for="pf-agent" class="pf-sr">agentId</label><input id="pf-agent" inputmode="numeric" placeholder="agentId"><button type="submit">Find it</button></div></form>
+      <p class="tool-msg" id="pf-agent-say" role="status" aria-live="polite"></p><div class="pf-found" id="pf-found" hidden></div></section>
+  </div>
+
+  <div id="p-builds" class="pf-part" hidden>
+    <section class="tool-card"><h2>What this wallet built <button type="button" class="q" popovertarget="b-what" aria-label="About your builds">?</button></h2><p>Sign in, and the contracts you deployed and called are read from Ethereum and Base. Tell their story, sign it as yourself, and keep a document anyone can check.</p></section>
+  <section class="tool-card" id="bd-log" hidden>
+    <h2>History <span id="bd-state" class="tag" role="status" aria-live="polite"></span></h2>
+    <div class="bd-bar"><div class="bd-seg" role="group" aria-label="Show"><button type="button" data-show="all" aria-pressed="true">All</button><button type="button" data-show="deployed" aria-pressed="false">Deployed</button><button type="button" data-show="called" aria-pressed="false">Called</button><button type="button" data-show="moment" aria-pressed="false">Moments</button></div>
+      <span><button type="button" class="link" id="bd-all">Include all shown</button> <button type="button" class="link" id="bd-none">Leave out all shown</button></span></div>
+    <ol class="bd-line" id="bd-list"></ol>
+    <p class="tool-msg" id="bd-left"></p>
+    <div class="tool-acts" id="bd-more"></div>
+  </section>
+  <section class="tool-card" id="bd-doc" hidden>
+    <h2>Your record <span class="tag" id="bd-count"></span></h2>
+    <div class="tool-f"><label for="bd-title">Title</label><input id="bd-title" maxlength="120" autocomplete="off"></div>
+    <div class="tool-f"><label for="bd-words">In your own words <span class="opt">optional</span></label><textarea id="bd-words" rows="5" maxlength="4000"></textarea></div>
+    <button type="button" id="bd-sign" class="tool-go push">Sign the record</button>
+    <p class="tool-msg" id="bd-say" role="status" aria-live="polite"></p>
+    <div id="bd-out" hidden><div class="tool-acts"><a id="bd-save" class="cta">Save the document</a><a id="bd-open" class="cta alt" target="_blank" rel="noopener">Open it</a></div>
+    <p class="pf-mark"><button type="button" class="link" id="bd-mark">Put its fingerprint in my name</button></p></div>
+  </section>
+  </div>
+  <div id="p-check" class="pf-part" hidden>
+  <form class="tool-card" id="bd-check" autocomplete="off">
+    <h2>Check a record <button type="button" class="q" popovertarget="b-check" aria-label="About checking">?</button></h2>
+    <div class="tool-f"><label for="bd-file">The document</label><input type="file" id="bd-file" accept=".html,.json,text/html,application/json"></div>
+    <button type="submit" class="tool-go">Check it</button>
+    <p class="tool-msg" id="bd-check-say" role="status" aria-live="polite"></p>
+    <ul class="bd-steps" id="bd-steps"></ul>
+  </form>
+  </div>
+  <p class="tool-links pf-foot"><span>Built with ENS’s open source: <a href="https://github.com/adraffy/ens-normalize.js" target="_blank" rel="noopener">names</a>, <a href="https://github.com/ensdomains/content-hash" target="_blank" rel="noopener">pages</a>, <a href="https://github.com/ensdomains/address-encoder" target="_blank" rel="noopener">addresses</a>, <a href="https://github.com/ensdomains/ens-avatar-worker" target="_blank" rel="noopener">pictures</a> (<a href="ens-kit.txt">licences</a>). An independent site, not part of ENS.</span></p>
+</div>
+</main>
+<div id="p-what" popover class="note"><h2>Profiles</h2>
+<p>Three things about a name can belong to three wallets: who <b>holds</b> it, who <b>controls its records</b>, and whom it <b>pays</b>. Moving the token moves the first one only. This page reads all three from Ethereum and says when they differ.</p>
+<p>A name under mindx.eth starts with all three in the wallet it was minted to. <b>Sovereign</b> means nobody can remove it, change it or move it but its holder. <b>Ordinary</b> means the holder of mindx.eth can remove it, and nothing else. Both need mindx.eth itself to stay registered.</p>
+<p>Reading is free. Saving is one transaction from your wallet, tried for free first. The page holds no key.</p>
+<p>Pictures come from ENS’s own service, which sees that someone looked.</p>
+<p class="more"><button type="button" popovertarget="p-what" popovertargetaction="hide">Close</button></p></div>
+<div id="p-8004" popover class="note"><h2>The public list of agents</h2>
+<p>ERC-8004 is one contract at the same address on every chain. It is shared by everyone, it is not ours, and it takes no fee. Anyone can list anything, so a listing and a name are worth believing when each names the other. This page checks both ways.</p>
+<p class="more"><button type="button" popovertarget="p-8004" popovertargetaction="hide">Close</button></p></div>
+<div id="b-what" popover class="note"><h2>Your builds</h2>
+<p>A chain keeps every contract a wallet deployed and every call it made. This page reads them for the wallet you sign in with. Choose what belongs in the story, mark the moments that mattered, add notes, and sign. The signature is free and allows nothing.</p>
+<p>A signature that never became a transaction leaves no trace on a chain, so old ones cannot be found. The one you make here is kept in your document.</p>
+<p>Plain transfers are counted and left out. Your notes stay in this tab until you save the document. To read the history, your address is sent to public nodes and to Routescan, the index used for Ethereum.</p>
+<p class="more"><button type="button" popovertarget="b-what" popovertargetaction="hide">Close</button></p></div>
+<div id="b-check" popover class="note"><h2>Checking a record</h2>
+<p>The file is read in your browser. The page works out its hash again, checks the signature, and reads every transaction in it from the chain: who sent it, when, to which contract, and whether it went through. The titles, notes and names of contracts are the signer’s words.</p>
+<p class="more"><button type="button" popovertarget="b-check" popovertargetaction="hide">Close</button></p></div>
+
+<script src="../../ap-login.js?v=bc58fa7693"></script>
+<script type="module" src="profile.js?v=8b2379e4f9"></script>
+<script type="module" src="builder.js?v=b5309f24c7"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads the chains and talks to your wallet in the browser.</p></noscript>
+</body>
+</html>

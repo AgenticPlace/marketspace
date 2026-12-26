@@ -8,7 +8,7 @@ const { $, el, row, say } = SM;
 
 const BASE_RPC = 'https://mainnet.base.org';
 const REG = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function getResolver(string label) view returns (address)', 'function getTokenId(uint256 anyId) view returns (uint256)', 'function getExpiry(uint256 anyId) view returns (uint64)',
-  'function setResolver(uint256 anyId, address resolver)', 'function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes data)']);
+  'function setResolver(uint256 anyId, address resolver)', 'function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes data)', 'function unsafeTransfer(address to, uint256 tokenId, bytes data)']);
 const RES = parseAbi(['function addr(bytes32 node) view returns (address)', 'function addr(bytes32 node, uint256 coinType) view returns (bytes)', 'function text(bytes32 node, string key) view returns (string)', 'function contenthash(bytes32 node) view returns (bytes)',
   'function setAddress(bytes name, uint256 coinType, bytes value)', 'function setText(bytes name, string key, string value)', 'function setContenthash(bytes name, bytes hash)', 'function multicall(bytes[] data) returns (bytes[])',
   'function initialize((address account, uint256 roleBitmap)[] grants, bytes[] calls)']);
@@ -168,7 +168,10 @@ async function move() {
     if ((!here || here === '0x') && there && there !== '0x') { say(at, 'Stopped: ' + SM.short(to) + ' is a contract on Base, such as an iNFT\u2019s own account, and nothing on Ethereum. A name sent there could never be moved again. Keep the name in a wallet, and put that account in the Base address field above.', 'bad'); return; }
   } catch (e) { /* Base could not be asked: the holder decides */ }
   try { S.account = getAddress(await SM.connect(S.C)); who(); } catch (e) { say(at, SM.reason(e), 'bad'); return; }
-  if (await send(N.registry, encodeFunctionData({ abi: REG, functionName: 'safeTransferFrom', args: [S.account, getAddress(to), N.tokenId, 1n, '0x'] }), at, 'transfer ' + N.name + ' to ' + SM.short(to))) { const keep = at.cloneNode(true); await show(N.name); $('mg-move-say').replaceWith(keep); }
+  // ENS's registry refuses the standard send for an ordinary name, which the holder of its parent can still remove; its own unsafeTransfer moves it
+  let data = encodeFunctionData({ abi: REG, functionName: 'safeTransferFrom', args: [S.account, getAddress(to), N.tokenId, 1n, '0x'] });
+  try { await S.client.call({ account: S.account, to: N.registry, data }); } catch (e) { data = encodeFunctionData({ abi: REG, functionName: 'unsafeTransfer', args: [getAddress(to), N.tokenId, '0x'] }); }
+  if (await send(N.registry, data, at, 'transfer ' + N.name + ' to ' + SM.short(to))) { const keep = at.cloneNode(true); await show(N.name); $('mg-move-say').replaceWith(keep); }
 }
 
 async function main() {

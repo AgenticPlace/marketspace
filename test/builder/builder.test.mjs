@@ -1,9 +1,9 @@
 /* Runs builder-core.js against the real chains, read only:  node test/builder/builder.test.mjs <path to viem-2.58.8.js>
  * The signing key is made here for the run and thrown away. It holds nothing. */
 import assert from 'node:assert/strict'; import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { execFileSync } from 'node:child_process';
-const here = new URL('../../deploy/main-pages/', import.meta.url).pathname, dir = mkdtempSync(join(tmpdir(), 'builder-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
-mkdirSync(join(dir, 'vendor')); mkdirSync(join(dir, 'main')); writeFileSync(join(dir, 'package.json'), '{"type":"module"}'); copyFileSync(process.argv[2], join(dir, 'vendor/viem-2.58.8.js')); copyFileSync(here + 'builder-core.js', join(dir, 'main/builder-core.js'));
-const K = await import(join(dir, 'main/builder-core.js')), C = JSON.parse(readFileSync(here + 'builder.json')), R = K.reader(C);
+const here = new URL('../../deploy/main-pages/registrar/', import.meta.url).pathname, dir = mkdtempSync(join(tmpdir(), 'builder-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+mkdirSync(join(dir, 'vendor')); mkdirSync(join(dir, 'main/registrar'), { recursive: true }); writeFileSync(join(dir, 'package.json'), '{"type":"module"}'); copyFileSync(process.argv[2], join(dir, 'vendor/viem-2.58.8.js')); copyFileSync(here + 'builder-core.js', join(dir, 'main/registrar/builder-core.js'));
+const K = await import(join(dir, 'main/registrar/builder-core.js')), C = JSON.parse(readFileSync(here + 'builder.json')), R = K.reader(C);
 const W666 = '0x66604f48ef245f60C5E0cF8f94446cd6832f0666', CLIENT = '0x92d7795EF1e654543b15a3945ABe9a6B620b4871', BANKON = '0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169';
 const same = K.same; let n = 0, failed = 0; const test = async (name, f) => { const t = Date.now(); try { await f(); console.log('ok  ', name, ((Date.now() - t) / 1000).toFixed(1) + 's'); } catch (e) { failed++; console.log('FAIL', name, '\n    ', e.message.split('\n').slice(0, 8).join('\n     ')); } n++; };
 const eth = [], bas = [];

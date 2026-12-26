@@ -80,8 +80,8 @@
     var way = function (d, sign, name, hint) { return el('button', { type: 'button', title: hint, 'data-d': d, on: { click: function () { mem.dir = d; keep(mem); turn(); if (o.resized) o.resized(); } } }, el('span', { 'aria-hidden': 'true' }, sign), name); };
     var ways = el('div', { class: 'aph-s', role: 'group', 'aria-label': 'Direction' }, way('v', '↕', 'List', 'Vertical'), way('h', '↔', 'Row', 'Horizontal'));
     var again = el('button', { type: 'button', class: 'aph-r', 'aria-label': 'Read the holdings again', title: 'Read again', on: { click: function () { read(); if (o.refresh) o.refresh(); } } }, '↻');
-    // a wallet that goes by a .eth name is offered its builder's record; that page checks that it holds the name
-    var offer = el('a', { class: 'w', href: HERE + 'main/builder.html', hidden: '' }, el('span', { class: 'i', 'aria-hidden': 'true' }, '✎'), el('span', { class: 't' }, el('b', {}, 'Your builds'), el('small', {}, 'The contracts you deployed and called. Tell their story, and sign it')), el('span', { class: 'go' }));
+    // a wallet that goes by a .eth name is offered its profile and its builder's record; that page checks that it holds the name
+    var offer = el('a', { class: 'w', href: HERE + 'main/registrar/profile.html#edit', hidden: '' }, el('span', { class: 'i', 'aria-hidden': 'true' }, '✎'), el('span', { class: 't' }, el('b', {}, 'Your profile'), el('small', {}, 'Edit your name, and sign the history of what you built')), el('span', { class: 'go' }));
     var node = el('section', { class: 'aph', 'aria-label': 'Wallet holdings' }, el('div', { class: 'aph-h' }, el('b', {}, 'Holdings'), count, ways, again), list, foot, offer, live);
 
     function turn() {

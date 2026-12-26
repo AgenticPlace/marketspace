@@ -93,6 +93,7 @@ async function findName() {
       if (mine !== asked) return;
       row(dl, 'Its listing', [link(B.explorer + '/nft/' + a.contract + '/' + a.id, 'agentId ' + a.id), back]);
     }
+    nx.append(Object.assign(link('registrar/profile.html?name=' + encodeURIComponent(label + '.mindx.eth'), 'Open its profile'), { className: 'cta', target: '' }), ' ');
     nx.append(Object.assign(link('agents.html?label=' + encodeURIComponent(label), 'Everything about it'), { className: 'cta alt', target: '' }));
   } catch (e) { if (mine !== asked) return; dl.replaceChildren(); row(dl, 'Name', name + ' could not be read: ' + why(e)); }
 }

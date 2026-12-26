@@ -1,7 +1,7 @@
-/* builder.js: builder.html. The holder of a .eth name signs in, sees what the wallet built, edits its story and signs it.
+/* builder.js: the sign-in and the Builds part of profile.html. The holder of a .eth name signs in, sees what the wallet built, edits its story and signs it.
  * The chains are read by builder-core.js in this browser. Notes and choices are kept for this tab only (sessionStorage).
  * The page is an offer, not a lock: what it reads is public. The record is what needs the wallet, and its signature. */
-import { reader, makeRecord, digest, messageOf, hexText, documentOf, readDoc, same } from './builder-core.js?v=9d4e2181b2';
+import { reader, makeRecord, digest, messageOf, hexText, documentOf, readDoc, same } from './builder-core.js?v=653208a7bc';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, attrs) => { const e = document.createElement(tag); if (text != null) e.textContent = text; for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; };
@@ -22,24 +22,25 @@ const change = (e, what) => { S.kept.e = S.kept.e || {}; S.kept.e[e.chain + e.ha
 const session = () => { const s = window.APLogin && window.APLogin.state && window.APLogin.state(); return s && s.token && !s.unverified && /^0x[0-9a-fA-F]{40}$/.test(s.evm || '') ? s : null; };
 function signedIn() {
   const s = session(), w = s && s.evm;
-  if (!w) { if (S.wallet) { S.run++; S.wallet = null; S.name = ''; S.kept = {}; S.entries.clear(); $('bd-list').replaceChildren(); $('bd-title').value = $('bd-words').value = ''; stale(); } for (const i of ['bd-me', 'bd-log', 'bd-doc']) $(i).hidden = true; $('bd-door').hidden = false; return; }
+  if (!w) { if (S.wallet) { tell(null); S.run++; S.wallet = null; S.name = ''; S.kept = {}; S.entries.clear(); S.chains = []; $('bd-list').replaceChildren(); $('bd-title').value = $('bd-words').value = ''; stale(); } for (const i of ['bd-me', 'bd-log', 'bd-doc']) $(i).hidden = true; $('bd-door').hidden = false; return; }
   if (same(w, S.wallet)) return;
   if (window.APLogin.close) window.APLogin.close();
-  S.wallet = w; S.kept = load(); S.entries.clear(); S.transfers = 0; $('bd-list').replaceChildren(); stale();
+  S.wallet = w; S.kept = load(); S.entries.clear(); S.chains = []; S.transfers = 0; $('bd-list').replaceChildren(); stale();
   $('bd-door').hidden = true; $('bd-me').hidden = false; $('bd-log').hidden = $('bd-doc').hidden = true; who(s);
 }
 /** the first name, of those the wallet may go by, that it may really speak as */
 async function who(s) {
-  const run = ++S.run, w = S.wallet; $('bd-name').textContent = short(w); $('bd-notes').replaceChildren(); $('bd-tools').hidden = true; say('bd-who', 'Reading your names…');
+  const run = ++S.run, w = S.wallet; $('bd-name').textContent = short(w); $('bd-notes').replaceChildren(); $('bd-mine').replaceChildren(); say('bd-who', 'Reading your names…');
   const flow = (() => { try { return JSON.parse(sessionStorage.getItem('apFlow') || '{}').name || ''; } catch (e) { return ''; } })(), asked = (new URLSearchParams(location.search).get('name') || '').trim().toLowerCase();
   try {
-    const shown = await S.R.shownAs(w), known = Object.entries(S.C.known).filter(([a]) => same(a, w)).map(([, n]) => n);
+    const [shown, ours] = await Promise.all([S.R.shownAs(w), S.R.issued(w).catch(() => [])]), known = Object.entries(S.C.known).filter(([a]) => same(a, w)).map(([, n]) => n);
     const owns = (s.recognized || []).map((h) => /^owns (\S+\.eth)\b/.exec(h.detail || '')).filter(Boolean).map((m) => m[1]);
-    const names = [...new Set([asked, S.kept.name, ...known, shown, ...owns, flow].filter(Boolean))].slice(0, 8), at = await Promise.all(names.map((n) => S.R.standing(n, w)));
+    const names = [...new Set([asked, S.kept.name, ...known, shown, ...owns, flow, ...ours].filter(Boolean))].slice(0, 24), at = await Promise.all(names.map((n) => S.R.standing(n, w)));
     if (run !== S.run) return;
     const i = at.findIndex((x) => x.ok), j = names.indexOf(shown);
-    if (shown && !at[j].ok) note('This wallet still shows as ' + shown + ', but ' + (at[j].holder ? short(at[j].holder) + ' holds that name now.' : 'nobody holds that name now.'), i >= 0 ? 'Show it as ' + names[i] : '', i >= 0 ? 'manage.html?name=' + encodeURIComponent(names[i]) : '');
-    if (i < 0) { say('bd-who', 'No .eth name was found that this wallet holds. If it holds one, write it below.'); note('No name yet?', 'Mint one under mindx.eth', 'index.html'); return; }
+    if (shown && !at[j].ok) note('This wallet still shows as ' + shown + ', but ' + (at[j].holder ? short(at[j].holder) + ' holds that name now.' : 'nobody holds that name now.'), i >= 0 ? 'Show it as ' + names[i] : '', '#edit');
+    if (i < 0) { say('bd-who', 'No .eth name was found that this wallet holds. If it holds one, write it below.'); note('No name yet?', 'Mint one under mindx.eth', '../index.html'); tell({ wallet: w, name: '', holds: false }); return; }
+    const all = names.filter((n, k) => at[k].holds); $('bd-mine').replaceChildren(...(all.length > 1 ? all.map((n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = n; b.addEventListener('click', () => { $('bd-other').value = n; $('bd-pick').requestSubmit(); }); return b; }) : []));
     await be(names[i], at[i], run);
   } catch (e) { if (run === S.run) say('bd-who', plain(e) + ' Reload to try again.', 'bad'); }
 }
@@ -47,12 +48,14 @@ function note(text, link, href) { const li = el('li', text); if (link) li.append
 async function be(name, st, run) {
   S.name = name; S.kept.name = name; keep(); stale(); $('bd-name').textContent = name;
   say('bd-who', st.holds ? 'Held by your wallet ' + S.wallet + '.' : 'This site knows your wallet ' + S.wallet + ' as ' + name + '.', 'ok');
-  for (const a of $('bd-tools').children) { const to = a.dataset.to; a.href = to + (to === 'names.html' ? '?label=' + encodeURIComponent(name.split('.')[0]) : to === 'thot.html' ? '?text=' + encodeURIComponent(name + ', what it built.') : '?name=' + encodeURIComponent(name)); }
-  $('bd-tools').hidden = false; $('bd-log').hidden = $('bd-doc').hidden = false;
+  $('bd-log').hidden = $('bd-doc').hidden = false;
   $('bd-title').value = S.kept.title || 'What ' + name + ' built'; $('bd-words').value = S.kept.words || '';
-  if (st.holds) S.R.leadsTo(name).then((to) => { if (run === S.run && to && !same(to, S.wallet)) note('Payments to ' + name + ' still go to ' + short(to) + ', not to this wallet.', 'Correct its address', 'manage.html?name=' + encodeURIComponent(name)); }, () => {});
-  if (!S.entries.size) history(run);
+  if (st.holds) S.R.leadsTo(name).then((to) => { if (run === S.run && to && !same(to, S.wallet)) note('Payments to ' + name + ' still go to ' + short(to) + ', not to this wallet.', 'Correct its address', '#edit'); }, () => {});
+  tell({ wallet: S.wallet, name, holds: st.holds }); begin();
 }
+/** the history is read when it is first looked at, not before: reading it shows the wallet's address to the index of Ethereum */
+function begin() { if (S.looking && S.name && !S.entries.size && !S.chains.length) history(S.run); }
+const tell = (d) => document.dispatchEvent(new CustomEvent('ap-identity', { detail: d }));
 
 // ---- the history ----
 async function history(run) {
@@ -114,9 +117,9 @@ async function sign() {
     const sig = await w.request({ method: 'personal_sign', params: [hexText(messageOf(record, sha)), S.wallet] });
     if (!(await S.R.signedBy(record, sha, sig))) throw new Error('The signature is not from ' + short(S.wallet) + ', so no document was made.');
     if (edit !== S.edit) throw new Error('The record changed while you were signing. Sign it again.');
-    const page = documentOf(record, sha, sig, S.C, new URL('builder.html', location.href).href.split(/[?#]/)[0] + '#bd-check');
+    const page = documentOf(record, sha, sig, S.C, new URL('profile.html', location.href).href.split(/[?#]/)[0] + '#check');
     S.url = URL.createObjectURL(new Blob([page], { type: 'text/html' })); const a = $('bd-save'); a.href = $('bd-open').href = S.url; a.download = S.name.replace(/[^a-z0-9-]+/g, '-') + '-builds-' + record.made.slice(0, 10) + '.html';
-    $('bd-out').hidden = false; say('bd-say', 'Signed as ' + S.name + '. Save the document: this page does not keep it.', 'ok');
+    $('bd-mark').dataset.sha = sha; $('bd-out').hidden = false; say('bd-say', 'Signed as ' + S.name + '. Save the document: this page does not keep it.', 'ok');
   } catch (e) { say('bd-say', plain(e), 'bad'); } finally { b.disabled = false; }
 }
 
@@ -136,12 +139,14 @@ async function main() {
   S.C = await (await fetch('builder.json', { cache: 'no-cache' })).json();
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { try { const o = JSON.parse(localStorage.getItem('builderTest') || '{}'); for (const id in (o.rpc || {})) S.C.chains[id].rpc = o.rpc[id]; if (o.history) S.C.chains[1].history = o.history; } catch (e) { /* no rehearsal */ } }   // a rehearsal, on this machine only
   S.R = reader(S.C);
-  $('bd-in').addEventListener('click', (e) => { if (window.APLogin && window.APLogin.open) window.APLogin.open($('bd-slot'), e.currentTarget, { note: 'You sign a free message. It proves the wallet is yours, and allows nothing.' }); });
+  S.looking = location.hash === '#builds'; $('bd-in').addEventListener('click', (e) => { if (window.APLogin && window.APLogin.open) window.APLogin.open($('bd-slot'), e.currentTarget, { note: 'You sign a free message. It proves the wallet is yours, and allows nothing.' }); });
   $('bd-pick').addEventListener('submit', async (e) => { e.preventDefault(); const n = $('bd-other').value.trim().toLowerCase(), run = S.run; if (!n) return; say('bd-who', 'Reading ' + n + '…'); try { const st = await S.R.standing(n, S.wallet); if (run !== S.run) return; if (!st.ok) { say('bd-who', st.holder ? n + ' is held by ' + st.holder + ', not by this wallet.' : 'Nobody holds ' + n + '.', 'bad'); return; } $('bd-notes').replaceChildren(); S.kept.title = ''; await be(n, st, run); } catch (x) { say('bd-who', plain(x), 'bad'); } });
   document.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { S.show = b.dataset.show; document.querySelectorAll('[data-show]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); }));
   $('bd-all').addEventListener('click', () => all(true)); $('bd-none').addEventListener('click', () => all(false));
   $('bd-title').addEventListener('input', () => { S.kept.title = $('bd-title').value; keep(); stale(); }); $('bd-words').addEventListener('input', () => { S.kept.words = $('bd-words').value; keep(); stale(); });
   $('bd-sign').addEventListener('click', sign); $('bd-check').addEventListener('submit', check);
+  document.addEventListener('ap-builds', () => { S.looking = true; begin(); });
+  document.addEventListener('ap-moved', (e) => { const n = e.detail; for (const b of [...$('bd-mine').children]) if (b.textContent === n) b.remove(); if (S.name !== n) return; S.run++; S.name = S.kept.name = ''; stale(); $('bd-name').textContent = short(S.wallet); $('bd-notes').replaceChildren(); $('bd-log').hidden = $('bd-doc').hidden = true; say('bd-who', 'This wallet no longer holds ' + n + '. Use another name you hold, below.'); });
   document.addEventListener('aplogin', signedIn); document.addEventListener('aplogout', forget); signedIn();
 }
 main().catch((e) => { $('bd-in').disabled = true; $('bd-door').append(el('p', 'This page could not start: ' + plain(e) + ' Reload to try again.', { class: 'tool-msg bad' })); });
