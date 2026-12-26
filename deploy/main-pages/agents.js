@@ -7,6 +7,7 @@ import { hashToText } from './manage.js';
 const $ = (id) => document.getElementById(id), el = (t, x, a) => { const e = document.createElement(t); if (x != null) e.textContent = x; for (const k in (a || {})) e.setAttribute(k, a[k]); return e; };
 const ZERO = '0x0000000000000000000000000000000000000000', short = (a) => a.slice(0, 6) + '\u2026' + a.slice(-4);
 const REG = parseAbi(['function findOwner(string label) view returns (address)']);
+const NAMES = parseAbi(['function isSovereign(string label) view returns (bool)']);
 const RES = parseAbi(['function text(bytes32 node, string key) view returns (string)', 'function contenthash(bytes32 node) view returns (bytes)', 'function addr(bytes32 node) view returns (address)']);
 const UR = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
 const NFT = parseAbi(['function ownerOf(uint256 tokenId) view returns (address)', 'function balanceOf(address owner) view returns (uint256)']);
@@ -29,6 +30,7 @@ async function main() {
     const [owner, holder, account] = await Promise.all([soft(eth.readContract({ address: N.registry, abi: REG, functionName: 'findOwner', args: [a.label] })), soft(base.readContract({ address: D.iNFT_7857, abi: NFT, functionName: 'ownerOf', args: [id] })),
       soft(base.readContract({ address: D.ERC6551Registry, abi: ACC, functionName: 'account', args: [D.iNFTAccount, '0x' + '0'.repeat(64), 8453n, D.iNFT_7857, id] }))]);
     const named = !!owner && owner !== ZERO;
+    const sovereign = named ? await soft(eth.readContract({ address: N.registrar, abi: NAMES, functionName: 'isSovereign', args: [a.label] })) : false;
     const [code, versions, thots, rInft, rFirst, rLast, hash] = await Promise.all([account ? soft(base.getCode({ address: account })) : null, soft(base.readContract({ address: D.iNFTEvolution, abi: EVO, functionName: 'versionCount', args: [id] })),
       holder ? soft(base.readContract({ address: D.THOT_v3, abi: NFT, functionName: 'balanceOf', args: [holder] })) : null,
       named ? rec(name, 'text', [node, 'agenticplace.inft']) : '', named ? rec(name, 'text', [node, 'agenticplace.thot.genesis']) : '', named ? rec(name, 'text', [node, 'agenticplace.thot.latest']) : '', named ? rec(name, 'contenthash', [node]) : null]);
@@ -36,6 +38,7 @@ async function main() {
     // [step, done, what the chain says, the tool that does it, the link's words, who signs]
     const steps = [
       ['ENS name', named, named ? name + ', held by ' + short(owner) : 'not issued; the label is kept for it', 'index.html' + q({ issue: a.label, for: holder || '' }) + '#mx-issue', 'Issue ' + name, 'the holder of mindx.eth, on Ethereum'],
+      ['Sovereign name', !!sovereign, sovereign ? 'nobody but its holder can remove, change or move it' : named ? 'ordinary: mindx.eth could still remove it' : 'needs the name first', 'index.html' + q({ name: a.label }) + '#mx-form', 'Make it sovereign', 'the name\u2019s holder, on Ethereum (a fee to bankon.eth)'],
       ['Permanent page', !!u, u ? a.label + '_' + A.arns + '.ar.io (list of ' + asOf + ')' : 'no ' + a.label + '_' + A.arns + '.ar.io in the list of ' + asOf, 'names.html' + q({ label: a.label }), 'Make its page', 'the owner of ' + A.arns + ', on ar.io'],
       ['iNFT', !!holder, holder ? '#' + a.inft + ' on Base, held by ' + short(holder) : 'not found', 'inft.html' + q({ id: a.inft }), 'Its token page', ''],
       ['Its own account', opened, account ? short(account) + (opened ? ', open' : ', not opened yet') : 'unknown', 'mint-recent.html', 'Open the account', 'anyone, on Base'],
