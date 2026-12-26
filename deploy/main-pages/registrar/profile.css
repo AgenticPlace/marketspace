@@ -54,3 +54,4 @@
 #p-claim ol{margin:.4rem 0;padding-left:1.3rem;display:grid;gap:.55rem}
 .tool dl.pf-deed{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}.tool dl.pf-deed[hidden]{display:none}.pf-deed div{display:flex;flex-wrap:wrap;gap:.15rem 1rem;align-items:baseline;padding:.75rem 0;border-top:1px solid var(--line)}.pf-deed dt{flex:0 0 11.5rem;color:var(--mute)}.pf-deed dd{flex:1 1 15rem;min-width:0;margin:0;overflow-wrap:anywhere}
 .pf-deed b{font-size:1.25rem;letter-spacing:.03em}.pf-deed b.yes{color:var(--ok)}.pf-deed b.no{color:var(--warn)}.pf-deed code{background:none;padding:0;font-weight:600}.tool .pf-claim.deed h2{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pf-deed code{overflow-wrap:anywhere}.pf-deed #pf-claim-show{height:auto;line-height:1.45}.pf-deed #pf-claim-show code{color:inherit;font-size:.92em}

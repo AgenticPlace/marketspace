@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../ap-tool.css?v=983e556d00">
 <link rel="stylesheet" href="../main.css">
 <link rel="stylesheet" href="builder.css?v=4ab3891de4">
-<link rel="stylesheet" href="profile.css?v=4e9c6f30be">
+<link rel="stylesheet" href="profile.css?v=df8754827f">
 <meta name="description" content="The profile of any ENS name: who holds it, where it pays, its links, its agent and the contracts it built. Holders of a name under mindx.eth, or any .eth name, edit it here from their own wallet.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
@@ -46,9 +46,9 @@
 
   <section class="tool-card pf-claim" id="pf-claim" aria-labelledby="pf-claim-h" hidden><h2><span id="pf-claim-h"></span> <button type="button" class="q" popovertarget="p-claim" aria-label="The terms of claiming a name">?</button></h2>
     <p id="pf-claim-is"></p><dl class="pf-two" id="pf-claim-two"><div><dt>It pays now</dt><dd id="pf-claim-old"></dd></div><div><dt>Your account</dt><dd id="pf-claim-new"></dd></div></dl>
-    <dl class="pf-deed" id="pf-deed" hidden><div><dt>Control</dt><dd><b class="yes">GRANTED</b></dd></div><div><dt>Payments go straight to</dt><dd><code id="pf-deed-to"></code></dd></div><div><dt>SOVEREIGN</dt><dd><b id="pf-deed-sov">…</b> <span id="pf-deed-why"></span></dd></div><div><dt>On Ethereum</dt><dd><a id="pf-deed-tx" target="_blank" rel="noopener"></a></dd></div></dl>
+    <dl class="pf-deed" id="pf-deed" hidden><div><dt>Control</dt><dd><b class="yes">GRANTED</b></dd></div><div id="pf-next" hidden><dt id="pf-next-is"></dt><dd><button type="button" class="tool-go push" id="pf-claim-show" hidden></button><b class="yes" id="pf-next-name"></b></dd></div><div><dt>Payments go straight to</dt><dd><code id="pf-deed-to"></code></dd></div><div><dt>SOVEREIGN</dt><dd><b id="pf-deed-sov">…</b> <span id="pf-deed-why"></span></dd></div><div><dt>On Ethereum</dt><dd><a id="pf-deed-tx" target="_blank" rel="noopener"></a></dd></div></dl>
     <button type="button" class="tool-go push" id="pf-claim-go"></button><p class="tool-msg" id="pf-claim-how"></p><p class="tool-msg" id="pf-claim-say" role="status" aria-live="polite"></p>
-    <button type="button" class="tool-go second push" id="pf-claim-show" hidden></button><p id="pf-claim-no"><button type="button" class="link" id="pf-claim-keep">It is on purpose: leave it as it is</button></p></section>
+    <p id="pf-claim-no"><button type="button" class="link" id="pf-claim-keep">It is on purpose: leave it as it is</button></p></section>
 
   <nav class="pf-tabs" id="pf-tabs" aria-label="Parts of the profile"><a href="#profile">Addresses</a><a href="#edit">Edit</a><a href="#agent">Agent</a><a href="#builds">Builds</a><a href="#check">Check a record</a></nav>
 
@@ -151,7 +151,7 @@
 <p class="more"><button type="button" popovertarget="b-check" popovertargetaction="hide">Close</button></p></div>
 
 <script src="../../ap-login.js?v=bc58fa7693"></script>
-<script type="module" src="profile.js?v=50be5905d0"></script>
+<script type="module" src="profile.js?v=e309d54df9"></script>
 <script type="module" src="builder.js?v=c2b3bc470a"></script>
 <noscript><p class="wrap">This page needs JavaScript: it reads the chains and talks to your wallet in the browser.</p></noscript>
 </body>
