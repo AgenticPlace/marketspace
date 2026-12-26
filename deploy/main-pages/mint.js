@@ -56,7 +56,7 @@ const ABI = parseAbi([
   'error AccountCreationFailed()',
 ]);
 const WORDS = {
-  Underpaid: 'The fee rose since it was read. Press COMPILE again.',
+  Underpaid: 'The fee rose since it was read. Press compile again.',
   EnforcedPause: 'Minting is paused on this chain.',
   ContentRootAlreadyMinted: 'An iNFT already commits to exactly this text. Change the text: each agent must be its own.',
   InvalidDimension: 'The contract does not accept that vector size.',
@@ -304,6 +304,7 @@ function spec() {
 }
 
 function preview() {
+  { const n = $('mt-label').value.trim(), b = $('mt-go'); b.textContent = n ? 'MINT ' + (n.length > 24 ? n.slice(0, 23) + '\u2026' : n) : 'MINT'; b.title = n ? 'Mint the iNFT ' + n : ''; }   // the button names what it mints
   if (!dep || !FORM) return;
   const s = spec(), a = s.agents[0], t = $('mt-preview'); t.textContent = '';
   const where = s.hosted ? el('code', s.pointer) : 'a record written on chain as a data address, ' + bytes(s.pointer) + ' bytes (shown below)';
@@ -350,7 +351,7 @@ function hint(s) {
   const n = $('mt-need'); let text, cls = '';
   if (busy) return;
   if (s.need.length) text = 'Still needed: ' + s.need.join('; ') + '.';
-  else if (!account) text = 'Connect a wallet, then press COMPILE.';
+  else if (!account) text = 'Connect a wallet, then press compile.';
   else if (!quoted) text = '';
   else text = '';
   n.textContent = text; n.className = 'mt-need' + cls;
@@ -382,8 +383,8 @@ async function readFee() {
     fee = { gasPrice, total: q[3] * scale, creation: q[0] * scale, seat: q[1] * scale, raw: q[3] };
     $('mt-fee').textContent = amount(fee.total, 8);
     $('mt-send').textContent = amount(fee.total * 2n, 8);
-    if (!quoted) { $('mt-gas').textContent = 'after COMPILE'; $('mt-gas-l').textContent = 'Gas for the mint'; }
-    $('mt-fee-note').textContent = 'The fee is ' + amount(fee.creation, 8) + ' for the agency plus ' + amount(fee.seat, 8) + ' for the agent' + (dep.feeUnit ? ' (' + fee.raw + ' ' + dep.feeUnit + ' in all)' : '') + ', set by the Agency from the gas price of the moment, ' + amount(fee.gasPrice * 1000000n, 4) + ' per million gas. It can change between COMPILE and the send, so twice the fee is sent and the contract returns what it does not use in the same transaction.';
+    if (!quoted) { $('mt-gas').textContent = 'after compile'; $('mt-gas-l').textContent = 'Gas for the mint'; }
+    $('mt-fee-note').textContent = 'The fee is ' + amount(fee.creation, 8) + ' for the agency plus ' + amount(fee.seat, 8) + ' for the agent' + (dep.feeUnit ? ' (' + fee.raw + ' ' + dep.feeUnit + ' in all)' : '') + ', set by the Agency from the gas price of the moment, ' + amount(fee.gasPrice * 1000000n, 4) + ' per million gas. It can change between compile and the send, so twice the fee is sent and the contract returns what it does not use in the same transaction.';
     tag('mt-fee-state', 'live', 'ok');
     return fee;
   } catch (e) {
@@ -402,7 +403,7 @@ async function check() {
     if (!dep) throw new Error('Choose a chain marked iNFT live.');
     const s = preview();
     if (s.need.length) { const first = ['label', 'content', 'image', 'uri', 'desc'].find((f) => s.bad[f]); if (first) $('mt-' + first).focus(); for (const f of Object.keys(s.bad)) touched.add(f); out(''); busy = false; $('mt-check').disabled = false; preview(); $('mt-need').className = 'mt-need bad'; return; }
-    if (!account) throw new Error('Connect a wallet first. COMPILE is asked from your address.');
+    if (!account) throw new Error('Connect a wallet first. Compile is asked from your address.');
     out('Reading the fee and asking ' + dep.network + '. This can take a few seconds…');
     const [paused, used] = await Promise.all([read(dep.Agency, 'paused'), read(dep.iNFT_7857, 'isRootUsed', [s.root])]);
     if (paused) throw new Error(WORDS.EnforcedPause);
@@ -419,9 +420,9 @@ async function check() {
     const gasCost = gas === null ? null : gas * f.gasPrice;
     $('mt-gas').textContent = gasCost === null ? 'not estimated' : 'about ' + amount(gasCost, 3);
     $('mt-gas-l').textContent = gas === null ? 'Gas: the chain gave no estimate' : 'Gas for the mint, ' + gas + ' units';
-    if (gasCost !== null && balance < value + gasCost) throw new Error('COMPILE passes, but the wallet holds ' + amount(balance) + ' and the mint needs about ' + amount(value + gasCost, 3) + ' with gas. Add test ' + coin() + '.');
+    if (gasCost !== null && balance < value + gasCost) throw new Error('Compile passes, but the wallet holds ' + amount(balance) + ' and the mint needs about ' + amount(value + gasCost, 3) + ' with gas. Add test ' + coin() + '.');
     quoted = { s, value };
-    out('COMPILE passed. Sent now, this mints iNFT #' + tokenId + ' inside agency #' + agencyId + ' for ' + amount(f.total, 8) + (gasCost === null ? '' : ' plus about ' + amount(gasCost, 3) + ' of gas') + '. Mint opens your wallet three times: mint, release, open the account. The last two cost gas too.', 'ok');
+    out('Compile passed. Sent now, this mints iNFT #' + tokenId + ' inside agency #' + agencyId + ' for ' + amount(f.total, 8) + (gasCost === null ? '' : ' plus about ' + amount(gasCost, 3) + ' of gas') + '. Mint opens your wallet three times: mint, release, open the account. The last two cost gas too.', 'ok');
     $('mt-go').disabled = false; $('mt-go').classList.add('primary'); $('mt-check').classList.remove('primary');
   } catch (e) { out(reason(e), 'bad'); }
   busy = false; $('mt-check').disabled = false; preview();
@@ -433,7 +434,7 @@ async function signer() {
   const p = provider();
   if (!p) throw new Error('No browser wallet found. Install one, then reload this page.');
   const a = getAddress(await window.APChains.connect(chosen.chainId, p));
-  if (a !== account) { await setAccount(a); throw new Error('The wallet is now on ' + short(a) + ', not the address COMPILE used. Press COMPILE again.'); }
+  if (a !== account) { await setAccount(a); throw new Error('The wallet is now on ' + short(a) + ', not the address compile used. Press compile again.'); }
   return {
     wallet: createWalletClient({ account, transport: custom(p) }),
     chain: { id: chosen.chainId, name: chosen.name, nativeCurrency: chosen.nativeCurrency, rpcUrls: { default: { http: [dep.rpc] } } },
@@ -554,7 +555,7 @@ async function resume() {
     const b = el('button', 'Release to my wallet'); b.type = 'button';
     const note = el('span', '', 'muted small');
     b.onclick = async () => {
-      b.disabled = true; note.textContent = 'COMPILE, then confirm in your wallet…';
+      b.disabled = true; note.textContent = 'Compile, then confirm in your wallet…';
       try { const w = await signer(); const h = await release(w, agencyId, tokenId); note.textContent = ''; note.append('Released. ', link(tx(h), 'view the transaction', true)); showToken(tokenId, true).catch(() => {}); recent().catch(() => {}); }
       catch (e) { note.textContent = reason(e); b.disabled = false; }
     };
@@ -641,7 +642,7 @@ if (named) { $('mt-label').value = named.slice(0, 48); touched.add('label'); ope
   if (content.trim()) { $('mt-content').value = content.slice(0, 100000); touched.add('content'); sized(); }
   if (/^[a-z0-9_-]{1,63}(\.[a-z0-9-]{1,63}){1,3}$/.test(from)) {
     const p = el('p', 'For the name ', 'tool-msg'), a = el('a', from); a.href = 'https://' + from + '/'; a.rel = 'noopener'; a.target = '_blank';
-    p.appendChild(a); p.appendChild(document.createTextNode('. Its name, record and description are filled in: check them, then press COMPILE.'));
+    p.appendChild(a); p.appendChild(document.createTextNode('. Its name, record and description are filled in: check them, then press compile.'));
     const h = document.querySelector('.tool-head'); if (h) h.after(p);
   } }
 
