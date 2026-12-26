@@ -13,5 +13,18 @@
  "factories": ["0xa5a2581d564248801cc5e06dbb764c99c170320a", "0x6B9BCAAd92b05ED24D3e01950048B73E8633053F", "0x77510ba162dfea3d8989e3f0928a691b345730d2"],
  "create2": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
  "sourcify": "https://sourcify.dev/server/v2/contract/",
- "selectors": "https://api.4byte.sourcify.dev/signature-database/v1/lookup?filter=true&function="
+ "selectors": "https://api.4byte.sourcify.dev/signature-database/v1/lookup?filter=true&function=",
+  "plain": {
+    "ReverseRegistrar.setName": "Made this wallet show as its name",
+    "PermissionedRegistry.setResolver": "Pointed a name at its records",
+    "PermissionedRegistry.safeTransferFrom": "Handed a name over",
+    "PermissionedRegistry.unsafeTransfer": "Handed a name over",
+    "SovereignNames.mint": "Minted a name",
+    "SovereignNames.issue": "Issued a name",
+    "SovereignNames.redeem": "Collected what the minter earned",
+    "SovereignNames.makeSovereign": "Made a name sovereign",
+    "THOT_v3.anchor": "Anchored a THOT",
+    "ERC6551Registry.createAccount": "Gave a token its own wallet",
+    "Agency.releaseAgent": "Released an agent"
+  }
 }
