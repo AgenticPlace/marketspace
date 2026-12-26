@@ -1,0 +1,41 @@
+     the client wallet shows as nothing
+ok   a wallet can show a name it does not hold 0.3s
+ok   a wallet with no transactions 0.5s
+ok   Ethereum: the nine steps of the mindx.eth launch are there, the factory deployments with their addresses 1.5s
+ok   holders: ENS second version, a name under it, the first version (wrapped), nobody, not a name 2.5s
+ok   Base: found with no index, newest first 14.6s
+     2026-12-25T16:01:59Z 1 called  SovereignNames redeem 0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T15:21:11Z 1 called REFUSED SovereignNames mint 0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T14:42:59Z 1 deployed  SignedMint  0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF
+     2026-12-25T13:22:37Z 8453 called  iNFT_7857 grantRole 0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88
+     2026-12-25T12:45:35Z 1 called  SovereignNames issue 0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T12:30:23Z 1 called  SovereignNames redeem 0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T12:29:59Z 1 called  PermissionedRegistry revokeRoles 0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2
+     2026-12-25T12:29:11Z 1 called  SovereignNames setOpen 0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T12:17:23Z 1 called  PermissionedRegistry setSubregistry 0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2
+     2026-12-25T12:16:47Z 1 called  ? setParent (a guess) 0x66600D1e6a6893C03026A7E232c5a949eE291666
+     2026-12-25T12:16:23Z 1 called  SovereignNames reserve 0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T12:12:47Z 1 called  SovereignNames setPayee 0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T12:11:59Z 1 called  SovereignNames setPrices 0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T12:11:23Z 1 deployed  SovereignNames  0x6665a32C4E10131dB66f693CDF00fa01191b6666
+     2026-12-25T12:10:59Z 1 deployed  ?  0x66600D1e6a6893C03026A7E232c5a949eE291666
+     2026-12-25T08:21:15Z 8453 called  iNFT_7857 mintOpenAgent 0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88
+     2026-12-25T08:21:07Z 8453 called  iNFT_7857 mintOpenAgent 0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88
+     2026-12-25T08:21:01Z 8453 called  iNFT_7857 mintOpenAgent 0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88
+     2026-12-25T08:20:24Z 8453 called  THOT_v3 grantRole 0x88877Da0d977536504375DC79c9b36b3465ab888
+     2026-12-25T08:20:13Z 8453 called  iNFT_7857 setCommitmentRegistry 0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88
+     2026-12-25T08:20:04Z 8453 deployed  THOTCommitmentRegistry  0xC4096060960c3F44AD41ae2EAF04C9ded50D062F
+     2026-12-25T08:19:04Z 8453 deployed  THlNK  0x0c69c928b09d9E38c781Ea93f4825876aC35dA69
+     2026-12-25T08:18:52Z 8453 deployed  iNFTAttributes  0xa78572B180EBD53B0e3A7Fc69c031827C3050e43
+     2026-12-25T08:18:10Z 8453 deployed  dNFTEvolution  0xd7857C2F393FE0cD100879e115C52F9997b30EAC
+     2026-12-25T08:18:01Z 8453 deployed  iNFTEvolution  0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6
+ok   what is not a record is refused with a sentence 0.0s
+ok   the document carries its record unchanged, and no markup of the writer’s 0.2s
+ok   a key signs for its own wallet; another wallet’s name on it is refused 0.9s
+ok   check: a word changed after signing is found 1.3s
+ok   check: true builds pass, a forged signature does not 1.3s
+ok   Base builds check too 2.2s
+ok   an old build, whose receipt the first node no longer keeps, checks; unread is never called false 2.4s
+ok   check: a build moved to another contract, time or outcome is found 4.2s
+ok   Ethereum: contracts created directly are deployments, and a whole page of history checks 9.8s
+14 of 14 passed

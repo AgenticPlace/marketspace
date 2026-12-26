@@ -1,0 +1,26 @@
+ok   mindx.eth: put back as it was, its holder cannot edit it
+ok   mindx.eth: its new holder takes over the records
+ok   it pays its holder and the holder can edit it: 0x66604f48ef245f60C5E0cF8f94446cd6832f0666
+ok   the wallet that had it before cannot any more
+ok   its profile came along
+ok   its holder shows as mindx.eth when it asks to
+ok   bankon.mindx.eth: its holder edits it
+ok   bankon.mindx.eth: the change is there
+ok   bankon.mindx.eth is ordinary: the standard send is refused, so the registry’s own is used
+ok   bankon.mindx.eth: handed over
+ok   bankon.mindx.eth: the new holder holds it, is paid by it and can edit it
+ok   bankon.mindx.eth: the old holder can do nothing
+ok   bankon.mindx.eth: nothing of the old holder is left, no profile and no address
+ok   incredible.mindx.eth: its holder edits it
+ok   incredible.mindx.eth: the change is there
+ok   incredible.mindx.eth is sovereign: the standard send is allowed
+ok   incredible.mindx.eth: handed over
+ok   incredible.mindx.eth: the new holder holds it, is paid by it and can edit it
+ok   incredible.mindx.eth: the old holder can do nothing
+ok   incredible.mindx.eth: the profile went along
+ok   bankon.mindx.eth: its holder makes it sovereign: 0.000632161803398874 ETH
+ok   it is sovereign, with the same holder and records
+ok   the holder of mindx.eth cannot remove bankon with a real transaction
+ok   the holder of mindx.eth cannot remove incredible with a real transaction
+ok   and now any wallet can send it the standard way
+25 of 25 ok

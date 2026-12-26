@@ -1,0 +1,12 @@
+ok   1 mindx.eth arrives in the wallet of its holder: block 26707041, 2026-12-25T11:20:35.000Z
+ok   2 bankon.mindx.eth is issued by the holder of mindx.eth, without payment: block 26707459, 2026-12-25T12:45:35.000Z
+ok   3 incredible.mindx.eth is minted and paid for: block 26711037, 2026-12-26T00:46:35.000Z
+ok   4 bankon.mindx.eth is edited by its holder: description and web address: block 26714326, 2026-12-26T11:48:11.000Z
+ok   5 bankon.mindx.eth gets its banner: block 26714440, 2026-12-26T12:11:11.000Z
+ok   6 mindx.eth is claimed, 1 of 2: a place for its records that only its holder controls, with the profile copied in: block 26714559, 2026-12-26T12:35:23.000Z
+ok   7 mindx.eth is claimed, 2 of 2: the name is pointed at it: block 26714560, 2026-12-26T12:35:35.000Z
+ok   8 the holder shows as mindx.eth: block 26714627, 2026-12-26T12:48:59.000Z
+ok   mindx.eth: {"holder":"0x66604f48ef245f60C5E0cF8f94446cd6832f0666","pays":"0x66604f48ef245f60C5E0cF8f94446cd6832f0666","sovereign":true,"holderEdits":true,"holderShowsAs":"mindx.eth"}
+ok   bankon.mindx.eth: {"holder":"0x92d7795EF1e654543b15a3945ABe9a6B620b4871","pays":"0x92d7795EF1e654543b15a3945ABe9a6B620b4871","sovereign":false,"holderEdits":true,"holderShowsAs":""}
+ok   incredible.mindx.eth: {"holder":"0x92d7795EF1e654543b15a3945ABe9a6B620b4871","pays":"0x92d7795EF1e654543b15a3945ABe9a6B620b4871","sovereign":true,"holderEdits":true,"holderShowsAs":""}
+11 of 11 ok

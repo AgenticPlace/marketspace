@@ -1,0 +1,174 @@
+{
+ "$license": "Apache-2.0. Copyright (c) 2026 BANKON. All rights preserved.",
+ "$what": "The transactions of the submint editor on Ethereum, step by step. test/profile/proof.test.mjs reads each one back from the chain.",
+ "chainId": 1,
+ "explorer": "https://etherscan.io/tx/",
+ "read": "2026-12-26T12:54:56Z",
+ "steps": [
+  {
+   "n": 1,
+   "what": "mindx.eth arrives in the wallet of its holder",
+   "name": "mindx.eth",
+   "tx": "0xab4b94be14b3ee0cfbe1c30c1bb1e23be53d9b1603ac86fd9697dc56c2a5b12f",
+   "from": null,
+   "to": "0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2",
+   "call": "safeTransferFrom(address,address,uint256,uint256,bytes)",
+   "holds": [
+    "0x66604f48ef245f60C5E0cF8f94446cd6832f0666"
+   ],
+   "block": 26707041,
+   "time": "2026-12-25T11:20:35.000Z",
+   "gas": 80960,
+   "feeEth": "0.00016969470716352",
+   "paidEth": "0"
+  },
+  {
+   "n": 2,
+   "what": "bankon.mindx.eth is issued by the holder of mindx.eth, without payment",
+   "name": "bankon.mindx.eth",
+   "tx": "0x314ed2606f64a82ce0bbcebf16827524366906b1516bf167883969e37403b176",
+   "from": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+   "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+   "call": "issue(string,address)",
+   "holds": [
+    "bankon",
+    "0x92d7795EF1e654543b15a3945ABe9a6B620b4871"
+   ],
+   "block": 26707459,
+   "time": "2026-12-25T12:45:35.000Z",
+   "gas": 587722,
+   "feeEth": "0.001223207678543018",
+   "paidEth": "0"
+  },
+  {
+   "n": 3,
+   "what": "incredible.mindx.eth is minted and paid for",
+   "name": "incredible.mindx.eth",
+   "tx": "0xd50c94ecdf0a6f7805a1ee6b868c1ba818fa757009ccc83723d06e667b086e31",
+   "from": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+   "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+   "call": "mint(string,address)",
+   "holds": [
+    "incredible",
+    "0x92d7795EF1e654543b15a3945ABe9a6B620b4871"
+   ],
+   "block": 26711037,
+   "time": "2026-12-26T00:46:35.000Z",
+   "gas": 482118,
+   "feeEth": "0.00102837631098657",
+   "paidEth": "0.000632"
+  },
+  {
+   "n": 4,
+   "what": "bankon.mindx.eth is edited by its holder: description and web address",
+   "name": "bankon.mindx.eth",
+   "tx": "0xb7f86087d6b2215ff97771bfbc9d167214d5c2aeb52cdd32a0a52291edd16950",
+   "from": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+   "to": "0x0E2cd8a3B25F0E306e2e3c2276f8951Ea03377d7",
+   "call": "multicall(bytes[])",
+   "holds": [
+    "https://bankon.pythai.net"
+   ],
+   "block": 26714326,
+   "time": "2026-12-26T11:48:11.000Z",
+   "gas": 109544,
+   "feeEth": "0.000228422619647288",
+   "paidEth": "0"
+  },
+  {
+   "n": 5,
+   "what": "bankon.mindx.eth gets its banner",
+   "name": "bankon.mindx.eth",
+   "tx": "0x7afa1fcedc11f353b1606ec8b73bb86c9fed4d95a0b4a4ee1e49661f8292856f",
+   "from": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+   "to": "0x0E2cd8a3B25F0E306e2e3c2276f8951Ea03377d7",
+   "call": "setText(bytes,string,string)",
+   "holds": [
+    "https://euc.li/bankon.mindx.eth/h"
+   ],
+   "block": 26714440,
+   "time": "2026-12-26T12:11:11.000Z",
+   "gas": 114150,
+   "feeEth": "0.00023768875542615",
+   "paidEth": "0"
+  },
+  {
+   "n": 6,
+   "what": "mindx.eth is claimed, 1 of 2: a place for its records that only its holder controls, with the profile copied in",
+   "name": "mindx.eth",
+   "tx": "0x83cfb303ff84748a4468c7ab3f1f352c3b6dee38d5e710db697eee742ddd7538",
+   "from": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+   "to": "0x77510ba162dfea3d8989e3f0928a691b345730d2",
+   "call": "deployProxy(address,uint256,bytes)",
+   "holds": [
+    "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+    "https://mindx.pythai.net"
+   ],
+   "block": 26714559,
+   "time": "2026-12-26T12:35:23.000Z",
+   "gas": 456181,
+   "feeEth": "0.000949032028028601",
+   "paidEth": "0"
+  },
+  {
+   "n": 7,
+   "what": "mindx.eth is claimed, 2 of 2: the name is pointed at it",
+   "name": "mindx.eth",
+   "tx": "0x3f243ae42d939a74257fe34d85c410950ef68c33d5b34c6f9de0b7a76f28b44c",
+   "from": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+   "to": "0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2",
+   "call": "setResolver(uint256,address)",
+   "holds": [
+    "0xbE348567d780E5a0d3a8712E3a9DD7073E7A34b1"
+   ],
+   "block": 26714560,
+   "time": "2026-12-26T12:35:35.000Z",
+   "gas": 40432,
+   "feeEth": "0.000084171054212112",
+   "paidEth": "0"
+  },
+  {
+   "n": 8,
+   "what": "the holder shows as mindx.eth",
+   "name": "mindx.eth",
+   "tx": "0xcebbd6874e902867a046604bb682655537cd6b4887106efbda13d5c287fad2e9",
+   "from": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+   "to": "0xa58E81fe9b61B5c3fE2AFD33CF304c454AbFc7Cb",
+   "call": "setName(string)",
+   "holds": [
+    "mindx.eth"
+   ],
+   "block": 26714627,
+   "time": "2026-12-26T12:48:59.000Z",
+   "gas": 113994,
+   "feeEth": "0.000235618644479994",
+   "paidEth": "0"
+  }
+ ],
+ "now": [
+  {
+   "name": "mindx.eth",
+   "holder": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+   "pays": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+   "sovereign": true,
+   "holderEdits": true,
+   "holderShowsAs": "mindx.eth"
+  },
+  {
+   "name": "bankon.mindx.eth",
+   "holder": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+   "pays": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+   "sovereign": false,
+   "holderEdits": true,
+   "holderShowsAs": ""
+  },
+  {
+   "name": "incredible.mindx.eth",
+   "holder": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+   "pays": "0x92d7795EF1e654543b15a3945ABe9a6B620b4871",
+   "sovereign": true,
+   "holderEdits": true,
+   "holderShowsAs": ""
+  }
+ ]
+}

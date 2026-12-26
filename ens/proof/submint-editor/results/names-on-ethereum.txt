@@ -1,0 +1,26 @@
+-- bankon.mindx.eth, held by 0x92d7795EF1e654543b15a3945ABe9a6B620b4871, ordinary
+ok   bankon.mindx.eth pays the wallet that holds it: 0x92d7795ef1e654543b15a3945abe9a6b620b4871
+ok   ENS refuses the standard send, as it does for every ordinary name
+-- incredible.mindx.eth, held by 0x92d7795EF1e654543b15a3945ABe9a6B620b4871, sovereign
+ok   incredible.mindx.eth pays the wallet that holds it: 0x92d7795ef1e654543b15a3945abe9a6b620b4871
+ok   any wallet can send it the standard way
+ok   its holder can write it, move it and point it elsewhere: change its resolver, change the names below it, move it, move it the other way, write its address, write its profile
+ok   the holder of mindx.eth can do nothing to it
+ok   the payee can do nothing to it
+ok   the registrar can do nothing to it
+ok   the keeper can do nothing to it
+ok   the office refuses to remove it
+ok   its holder can write it, move it and point it elsewhere: change its resolver, change the names below it, move it the other way, write its address, write its profile, move it
+ok   the holder of mindx.eth can do nothing to it
+ok   the payee can do nothing to it
+ok   the registrar can do nothing to it
+ok   the keeper can only remove it, on the order of mindx.eth’s holder: unregister it
+ok   the holder of mindx.eth can have it removed
+-- mindx.eth
+ok   it is locked to its registry
+ok   its holder is the one in registrar.json
+ok   its holder cannot point it at another registry, drop it, take the right to remove names, or replace the registry: false,false,false,false
+ok   its holder can give it a resolver
+ok   mindx.eth pays 0x66604f48ef245f60c5e0cf8f94446cd6832f0666
+NOTE mindx.eth is registered until 2032-12-14. If it lapses, no name under it resolves, sovereign or not.
+20 of 20 ok
