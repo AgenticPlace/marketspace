@@ -1,0 +1,37 @@
+import { calls, fold, ethIn, ABI, readLog } from '/home/hacker/agenticplace/www/main/admin.js';
+import { createPublicClient, http, parseEther } from '/home/hacker/agenticplace/www/vendor/viem-2.58.8.js';
+const RPC='http://127.0.0.1:8551', R='0x6665a32C4E10131dB66f693CDF00fa01191b6666', H='0x66604f48ef245f60C5E0cF8f94446cd6832f0666', BK='0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169', X='0x000000000000000000000000000000000000bEEF';
+const rpc=async(m,p)=>{const r=await fetch(RPC,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:p})});const j=await r.json(); if(j.error) throw new Error(j.error.message); return j.result;};
+const pub=createPublicClient({transport:http(RPC)}), rd=(f,a=[])=>pub.readContract({address:R,abi:ABI,functionName:f,args:a});
+for (const a of [H,BK,X]) { await rpc('anvil_impersonateAccount',[a]); await rpc('anvil_setBalance',[a,'0x56BC75E2D63100000']); }
+const tx=async(from,c)=>{ try{ const h=await rpc('eth_sendTransaction',[{from,to:c.to,data:c.data,gas:'0x1e8480'}]); let rc=null; for(let i=0;i<40&&!rc;i++){rc=await rpc('eth_getTransactionReceipt',[h]); if(!rc) await new Promise(r=>setTimeout(r,150));} return rc.status==='0x1'; }catch(e){ return false; } };
+let pass=0, fail=0; const ok=(c,m)=>{ c?pass++:fail++; console.log((c?'  PASS  ':'  FAIL  ')+m); };
+const C=calls(R);
+ok(!(await tx(X,C.setOpen(false))),'a stranger cannot close minting');
+ok(await tx(H,C.setOpen(false)) && (await rd('open'))===false,'controller closes minting');
+ok(await tx(H,C.setOpen(true)) && (await rd('open'))===true,'controller opens minting');
+const p=[]; for(let i=0;i<9;i++) p.push(await rd('prices',[BigInt(i)])); const p2=[...p]; p2[4]=ethIn('0.002');
+ok(await tx(H,C.setPrices(p2)) && (await rd('prices',[4n]))===parseEther('0.002') && (await rd('prices',[3n]))===p[3],'controller changes one price, the others stay');
+ok(await tx(H,C.setFreeFrom(12)) && (await rd('freeFrom'))===12,'controller sets the free length');
+ok(await tx(H,C.setSovereignFee(ethIn('0.001'))) && (await rd('sovereignFee'))===parseEther('0.001'),'controller sets the sovereign fee');
+ok(await tx(H,C.reserve(['alpha-test','beta-test'],true)),'controller reserves two labels');
+const q=await rd('quote' in {}?'':'available',['alpha-test']); ok(q===true,'a reserved label is still unminted');
+ok(await tx(H,C.reserve(['alpha-test'],false)),'controller releases one');
+ok(await tx(H,C.issue('savante',BK)),'holder issues a reserved name');
+ok(!(await tx(X,C.issue('jaimla',X))),'a stranger cannot issue');
+ok((await rd('removable',['savante']))===true && (await rd('isSovereign',['savante']))===false,'the issued name is ordinary and removable');
+ok(!(await tx(X,C.remove('savante'))),'a stranger cannot remove');
+ok(await tx(H,C.remove('savante')) && (await rd('available',['savante']))===true,'holder removes it');
+ok(!(await tx(H,C.remove('incredible'))),'a sovereign name cannot be removed');
+const before=await pub.getBalance({address:BK}), held=await pub.getBalance({address:R});
+ok(!(await tx(X,C.redeem())),'a stranger cannot redeem');
+ok(await tx(H,C.redeem()) && (await pub.getBalance({address:BK}))-before===held && held>0n,'the controller redeems, and the payee receives '+held+' wei');
+ok(!(await tx(H,C.setPayee(X))),'the controller cannot change the payee');
+ok(await tx(BK,C.setPayee(X)) && (await rd('payee')).toLowerCase()===X.toLowerCase(),'the payee changes the payee');
+ok(await tx(H,C.setController(X)) && (await rd('controller')).toLowerCase()===X.toLowerCase(),'controller hands over the controller role');
+ok(!(await tx(H,C.setOpen(false))),'the old controller is then refused');
+const f=fold([{kind:'reserved',label:'a',on:true},{kind:'reserved',label:'b',on:true},{kind:'minted',label:'a',block:2,tx:'0x1'},{kind:'minted',label:'c',block:3,tx:'0x2'},{kind:'removed',label:'c'},{kind:'reserved',label:'b',on:false}]);
+ok([...f.names.keys()].join()==='a' && [...f.reserved].join()==='c','the event history folds to the right names and reserved labels');
+let threw=false; try{ ethIn('1,5'); }catch(e){ threw=true; } ok(threw && ethIn('0.5')===parseEther('0.5'),'amounts are read strictly');
+{ const hd=await pub.getBlockNumber(); const logs=await pub.getLogs({address:R,fromBlock:hd-60n,toBlock:hd}); const ev=logs.map(readLog).filter(Boolean); ok(ev.some(e=>e.kind==='minted'&&e.label==='savante')&&ev.some(e=>e.kind==='removed'&&e.label==='savante')&&ev.some(e=>e.kind==='reserved'&&e.label==='alpha-test'&&e.on===false),'events on the chain are read back: '+ev.length); }
+console.log(pass+' passed, '+fail+' failed'); process.exit(0);

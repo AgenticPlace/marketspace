@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name control room: mindx.eth, its minter and its names</title>
+<link rel="stylesheet" href="../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="main.css">
+<meta name="description" content="The control room for mindx.eth: who holds it, the minter's prices and switches, every name minted under it, the reserved labels, and what is held for the payee.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<style>
+.ad-grid{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+.ad-grid .tool-f input.changed,.tool-f input.changed{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.ad-chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.ad-chips span{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .55rem;border:1px solid var(--line);border-radius:999px;font-size:.88rem}
+.ad-chips button{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 .1rem;font-size:1rem;line-height:1}
+.ad-chips button:hover:not(:disabled){color:var(--bad,#e55)}
+.ad-roles b{display:inline-block;margin-right:.4rem;padding:.1rem .5rem;border:1px solid var(--ok);border-radius:999px;font-size:.82rem}
+#ad-names td:last-child{white-space:nowrap}
+#ad-names button,#ad-names a{margin-right:.4rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+<script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool wide">
+  <header class="tool-head"><h1>Name control room <span id="ad-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="g-what" aria-label="About the control room">?</button></h1></header>
+  <p class="tool-links"><span>Chain: Ethereum</span> <span>Reading is free. Every change is tried for free first, then signed in your wallet</span></p>
+
+  <div class="tool-card">
+    <h2 id="ad-title">mindx.eth</h2>
+    <table><tbody id="ad-rows"></tbody></table>
+    <p><span id="ad-wallet" class="tool-msg">Your wallet: not connected</span> <button type="button" id="ad-connect" class="cta alt">Connect wallet</button></p>
+    <p id="ad-roles" class="tool-msg ad-roles" role="status" aria-live="polite">Connect a wallet to see what it may change. Without one, everything here can still be read.</p>
+  </div>
+
+  <div class="tool-card">
+    <h2>Minting <span id="ad-open-tag" class="tag">…</span></h2>
+    <p class="tool-msg">While minting is closed nobody can mint a name; the holder can still issue one. <em>Changed by the controller.</em></p>
+    <p><button type="button" id="ad-open" class="cta alt" data-role="controller">…</button></p>
+    <p id="ad-open-say" class="tool-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="tool-card">
+    <h2>Prices <button type="button" class="q" popovertarget="g-prices" aria-label="About prices">?</button></h2>
+    <p class="tool-msg">In ETH, by the length of the label. A changed field is outlined; nothing is sent until you press its Save. <em>Changed by the controller.</em></p>
+    <div class="ad-grid" id="ad-prices"></div>
+    <p><button type="button" id="ad-prices-save" class="cta" data-role="controller" disabled>Save prices</button> <button type="button" id="ad-prices-reset" class="link">Put back what the chain says</button></p>
+    <p id="ad-prices-say" class="tool-msg" role="status" aria-live="polite"></p>
+    <div class="ad-grid">
+      <div class="tool-f"><label for="ad-free">Free from this length <span class="opt">0 means no length is free</span></label>
+        <div class="tool-with"><input id="ad-free" inputmode="numeric" autocomplete="off"><button type="button" id="ad-free-save" data-role="controller" disabled>Save</button></div></div>
+      <div class="tool-f"><label for="ad-sov">Sovereign fee, ETH <span class="opt">0 stops the upgrade</span></label>
+        <div class="tool-with"><input id="ad-sov" inputmode="decimal" autocomplete="off"><button type="button" id="ad-sov-save" data-role="controller" disabled>Save</button></div></div>
+    </div>
+    <p id="ad-fee-say" class="tool-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="tool-card">
+    <h2>Names <span id="ad-count" class="tag">…</span></h2>
+    <div class="tool-f"><label for="ad-filter">Find a name</label><input id="ad-filter" spellcheck="false" autocomplete="off" placeholder="type part of a label, or a whole label to look it up"></div>
+    <table><thead><tr><th>Name</th><th>Held by</th><th>Kind</th><th></th></tr></thead><tbody id="ad-names"></tbody></table>
+    <p id="ad-names-say" class="tool-msg" role="status" aria-live="polite"></p>
+    <details id="ad-issue-box"><summary>Issue a name</summary>
+      <p class="tool-msg">Free, and allowed for a reserved label. <em>Signed by the holder of mindx.eth.</em> Issue to a wallet: a name sent to a contract that cannot move it is lost.</p>
+      <div class="ad-grid">
+        <div class="tool-f"><label for="ad-i-label">Label</label><input id="ad-i-label" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="savante"></div>
+        <div class="tool-f"><label for="ad-i-owner">The wallet that will hold it</label>
+          <div class="tool-with"><input id="ad-i-owner" spellcheck="false" autocomplete="off" placeholder="0x…"><button type="button" id="ad-i-mine">Mine</button></div></div>
+      </div>
+      <p><button type="button" id="ad-issue" class="cta" data-role="holder">Issue the name</button></p>
+      <p id="ad-issue-say" class="tool-msg" role="status" aria-live="polite"></p>
+    </details>
+  </div>
+
+  <div class="tool-card">
+    <h2>Reserved labels <span id="ad-res-count" class="tag">…</span></h2>
+    <p class="tool-msg">Nobody can mint a reserved label; the holder can issue it. Press × to release one. <em>Changed by the controller.</em></p>
+    <div class="ad-chips" id="ad-res"></div>
+    <div class="tool-f"><label for="ad-res-add">Reserve more <span class="opt">several, separated by spaces or commas</span></label>
+      <div class="tool-with"><input id="ad-res-add" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="alpha beta gamma"><button type="button" id="ad-res-save" data-role="controller">Reserve</button></div></div>
+    <p id="ad-res-say" class="tool-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="tool-card">
+    <h2>Money</h2>
+    <table><tbody id="ad-money"></tbody></table>
+    <p class="tool-msg">The money can only ever go to the payee. <em>Asked for by the controller or the payee.</em></p>
+    <p><button type="button" id="ad-redeem" class="cta alt" data-role="controller payee">Send what is held to the payee</button></p>
+    <p id="ad-redeem-say" class="tool-msg" role="status" aria-live="polite"></p>
+    <p class="tool-links"><a href="sign.html">Sign a quote</a> <a href="delegate.html">Delegate a quote key</a></p>
+  </div>
+
+  <div class="tool-card">
+    <h2>Ownership</h2>
+    <p class="tool-msg">These hand control to another wallet. Each asks you to type a word first.</p>
+    <details><summary>Change the controller</summary>
+      <p class="tool-msg">The controller sets prices, opens and closes minting, and reserves labels. <em>Signed by the present controller.</em></p>
+      <div class="tool-f"><label for="ad-ctl">New controller</label><input id="ad-ctl" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
+      <div class="tool-f"><label for="ad-ctl-ok">Type controller to confirm</label><input id="ad-ctl-ok" spellcheck="false" autocomplete="off"></div>
+      <button type="button" id="ad-ctl-save" class="cta alt" data-role="controller">Change the controller</button>
+      <p id="ad-ctl-say" class="tool-msg" role="status" aria-live="polite"></p>
+    </details>
+    <details><summary>Change the payee</summary>
+      <p class="tool-msg">The payee receives every price and fee. <em>Signed by the present payee only.</em></p>
+      <div class="tool-f"><label for="ad-pay">New payee</label><input id="ad-pay" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
+      <div class="tool-f"><label for="ad-pay-ok">Type payee to confirm</label><input id="ad-pay-ok" spellcheck="false" autocomplete="off"></div>
+      <button type="button" id="ad-pay-save" class="cta alt" data-role="payee">Change the payee</button>
+      <p id="ad-pay-say" class="tool-msg" role="status" aria-live="polite"></p>
+    </details>
+    <p class="tool-links"><a id="ad-parent" href="manage.html?name=mindx.eth">mindx.eth itself: its records, resolver and transfer</a></p>
+  </div>
+  <p class="tool-links"><a href="index.html">Name, iNFT, THOT, dNFT</a> <a href="agents.html">The agents</a> <a href="manage.html">Manage a name</a></p>
+</div>
+</main>
+<div id="g-what" popover class="note"><h2>The control room</h2>
+<p>Everything the minter of mindx.eth lets its three roles change, in one place. The <b>holder</b> of mindx.eth issues and removes names. The <b>controller</b> sets prices, opens and closes minting, and reserves labels. The <b>payee</b> receives the money.</p>
+<p>The page reads the chain and shows what your wallet may change. Each change is tried for free first; if Ethereum would refuse it, nothing is sent.</p>
+<p class="more"><button type="button" popovertarget="g-what" popovertargetaction="hide">Close</button></p></div>
+<div id="g-prices" popover class="note"><h2>Prices</h2>
+<p>A name pays the price for its length. From the free length upward a name has no price and pays the service fee only. A name with a price is sovereign from its mint.</p>
+<p class="more"><button type="button" popovertarget="g-prices" popovertargetaction="hide">Close</button></p></div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

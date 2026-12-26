@@ -209,6 +209,14 @@ export async function receipt(C, hash) {
 }
 /** what the network will take for this transaction, about: gas (estimated from the owner's address with a made-up balance,
  *  or the measured figure when the node will not estimate) at the base fee plus the node's tip. An estimate, said as one. */
+/** the registrar's phiFee, worked out here: the golden ratio's digits one place right of the gas fee's first digit */
+export const PHI_WAD = 1618033988749894848n, FEE_GAS = 600000n;
+export function phiOf(gasFee) { gasFee = BigInt(gasFee); if (gasFee === 0n) return 0n; let place = 1n; while (gasFee / place >= 10n) place *= 10n; return place >= 10n ** 19n ? PHI_WAD * (place / 10n ** 19n) : PHI_WAD * place / 10n ** 19n; }
+/** the fee that follows the gas price (the registrar's serviceFee, and SignedMint's phiFee: both are phiFee of 600,000 gas at
+ *  the block's base fee), from the latest block. A free read of either answers 0 on most nodes, which run it with a base fee
+ *  of zero, so it is not asked of the contract. */
+export async function gasFeeNow(C) { const head = await rpc(C.rpc, 'eth_getBlockByNumber', ['latest', false]); return phiOf(FEE_GAS * BigInt(head.baseFeePerGas || '0x0')); }
+
 /** ETH into paiUSD (1 paiUSD = 1 USDC), from the ETH / USD feed named in the config: a function of wei to text, or null when
  *  there is no fresh reading. It reads latestRoundData() once; nothing is paid. */
 export async function paiRate(C) {

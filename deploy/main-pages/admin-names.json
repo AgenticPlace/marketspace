@@ -1,0 +1,320 @@
+{
+ "$what": "The registrar's events up to `block`, written by deploy/build_admin_names.py. The admin page adds newer ones from the chain.",
+ "registrar": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+ "from": 26690000,
+ "block": 26711332,
+ "events": [
+  {
+   "kind": "reserved",
+   "label": "admin",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "root",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "overlord",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "overseer",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "bankon",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "mindx",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "mastermind",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "deltaverse",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "agenticplace",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "parsec",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "rage",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "pythai",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "treasury",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "dao",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "daio",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "boardroom",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "dojo",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "ceo",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "coordinator",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "guardian",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "authoragent",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "automindx",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "savante",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "jaimla",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "luvai",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "codephreak",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "livesub",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "vip",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "www",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "mail",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "api",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "app",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "registry",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "resolver",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "vault",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "wallet",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "ens",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "eth",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "support",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "help",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "security",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "reserved",
+   "label": "official",
+   "block": 26707317,
+   "tx": "0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359",
+   "on": true
+  },
+  {
+   "kind": "minted",
+   "label": "bankon",
+   "block": 26707459,
+   "tx": "0x314ed2606f64a82ce0bbcebf16827524366906b1516bf167883969e37403b176"
+  },
+  {
+   "kind": "minted",
+   "label": "incredible",
+   "block": 26711037,
+   "tx": "0xd50c94ecdf0a6f7805a1ee6b868c1ba818fa757009ccc83723d06e667b086e31"
+  },
+  {
+   "kind": "sovereign",
+   "label": "incredible",
+   "block": 26711037,
+   "tx": "0xd50c94ecdf0a6f7805a1ee6b868c1ba818fa757009ccc83723d06e667b086e31"
+  }
+ ]
+}
