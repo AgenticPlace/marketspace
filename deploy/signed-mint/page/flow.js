@@ -58,6 +58,7 @@ function tell() {
   const head = main.querySelector('.tool-head, h1'); (head ? head : main.firstElementChild).after(p);
 }
 function fields() {
+  if ((page === 'index.html' || page === '') && q.get('issue')) { fill('mx-i-label', q.get('issue').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 63)); if (/^0x[0-9a-fA-F]{40}$/.test(q.get('for') || '')) fill('mx-i-owner', q.get('for')); }
   if (!F.name) return; let did = false;
   if (page === 'index.html' || page === '') did = fill('mx-name', F.name.split('.')[0]) || did;
   if (page === 'mint.html') { did = fill('mt-label', F.name.slice(0, 48)) || did; did = fill('mt-desc', 'The agent at ' + F.name) || did; did = fill('mt-content', F.name) || did; }

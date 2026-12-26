@@ -1,0 +1,10 @@
+{
+ "$what": "The agents agents.html follows from name to knowledge. One line per agent: its label (the same under mindx.eth and under overlord on ar.io) and its iNFT on Base. To add an agent, add a line. The three here were minted by the Base launch on 2026-12-25, in this order.",
+ "parent": "mindx.eth",
+ "arns": "overlord",
+ "agents": [
+  { "label": "savante", "inft": 1 },
+  { "label": "jaimla", "inft": 2 },
+  { "label": "luvai", "inft": 3 }
+ ]
+}

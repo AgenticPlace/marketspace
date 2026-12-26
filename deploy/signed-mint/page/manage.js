@@ -178,4 +178,4 @@ async function main() {
   $('mg-state').textContent = 'live on ' + S.C.network; $('mg-state').className = 'tag ok';
   if (q) { $('mg-name').value = q; show(q.toLowerCase()); }
 }
-if (typeof document !== 'undefined') main().catch((e) => { const t = $('mg-state'); if (t) { t.textContent = 'could not start'; t.className = 'tag bad'; } say($('mg-msg'), SM.reason(e), 'bad'); });
+if (typeof document !== 'undefined' && document.getElementById('mg-find')) main().catch((e) => { const t = $('mg-state'); if (t) { t.textContent = 'could not start'; t.className = 'tag bad'; } say($('mg-msg'), SM.reason(e), 'bad'); });

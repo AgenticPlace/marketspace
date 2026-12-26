@@ -347,7 +347,8 @@ async function quote() {
   if (!validLabel(l)) return say('mx-line', 'Use 1 to 63 characters: a to z, 0 to 9 and hyphens, with no hyphen first or last.', true);
   if (!S.live) return say('mx-line', 'Reading the chain…');
   const asked = S.reqs && S.reqs.find((r) => r.label === l && OPEN.includes(r.status));
-  if (asked) return say('mx-line', l + '.mindx.eth has been asked for already, by ' + short(asked.owner) + ': ' + WHERE[asked.status] + '.');
+  const askedNote = asked ? ' It was also asked for, by ' + short(asked.owner) + ' (' + WHERE[asked.status] + '): minting is open, so whoever mints it first has it.' : '';
+  if (asked && (!S.live.there || !S.live.attached)) return say('mx-line', l + '.mindx.eth has been asked for already, by ' + short(asked.owner) + ': ' + WHERE[asked.status] + '.');
   if (!S.live.there || !S.live.attached) return say('mx-line', 'Minting is not open yet, so nothing is paid here. You can ask mindX for ' + l + '.mindx.eth: the request waits until mindX confirms it.');
   say('mx-line', 'Reading…');
   try {
@@ -360,7 +361,7 @@ async function quote() {
       if (mine !== S.n) return; mineNow = !sovereign && same(owner, S.account);
     }
     S.q = { label: l, can, price, free, reserved, fee, mine: mineNow };
-    say('mx-line', can ? l + '.mindx.eth is free: mint it now, or ask mindX for it.' + (price === 0n ? ' A name of this length has no price: you pay the gas and the service fee. It is an ordinary name, and sovereign is an option.' : ' It is sovereign from its mint: nobody but you can remove it.') : reserved ? 'That label is reserved by the holder of mindx.eth.' : !free ? (mineNow ? l + '.mindx.eth is yours, an ordinary name.' : l + '.mindx.eth is taken' + (sovereign ? ', and sovereign.' : '.')) : !open ? 'Paid minting is closed for now. You can ask mindX for it.' : price !== 0n && !S.live.locked ? 'A name of this length is sovereign from its mint, so it is sold once mindx.eth is locked to its registry. You can ask mindX for it.' : 'No price is set for names of this length. You can ask mindX for it.', !can && !(free && !reserved) && !mineNow);
+    say('mx-line', can ? l + '.mindx.eth is free: mint it now' + (asked ? '.' : ', or ask mindX for it.') + askedNote + (price === 0n ? ' A name of this length has no price: you pay the gas and the service fee. It is an ordinary name, and sovereign is an option.' : ' It is sovereign from its mint: nobody but you can remove it.') : reserved ? 'That label is reserved by the holder of mindx.eth.' : !free ? (mineNow ? l + '.mindx.eth is yours, an ordinary name.' : l + '.mindx.eth is taken' + (sovereign ? ', and sovereign.' : '.')) : !open ? 'Paid minting is closed for now. You can ask mindX for it.' : price !== 0n && !S.live.locked ? 'A name of this length is sovereign from its mint, so it is sold once mindx.eth is locked to its registry. You can ask mindX for it.' : 'No price is set for names of this length. You can ask mindX for it.', !can && !(free && !reserved) && !mineNow);
     drawMint();
     if (can) { const g = await S.pub.getGasPrice(); if (mine !== S.n) return; S.q.gas = 'about ' + Number(formatEther(g * 560000n)).toFixed(6) + ' ETH'; if (price === 0n) { S.q.service = await service(); if (mine !== S.n) return; } drawMint(); }
   } catch (e) { if (mine === S.n) say('mx-line', 'Ethereum could not be read (' + why(e) + '). Try again in a moment.', true); }
