@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your builds: the history of what your wallet built, signed by your name</title>
+<link rel="stylesheet" href="../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="builder.css?v=19073f69e2">
+<meta name="description" content="For the holder of a .eth name: the contracts your wallet deployed and called on Ethereum and Base, read from the chain, edited in your own words, signed as yourself, and checkable by anyone.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
+</head>
+<body>
+<script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool wide">
+  <header class="tool-head"><h1>Your builds <button type="button" class="q" popovertarget="b-what" aria-label="About your builds">?</button></h1></header>
+
+  <section class="tool-card" id="bd-door">
+    <h2>What did you build?</h2>
+    <p>If your wallet holds a .eth name, sign in as yourself. The contracts you deployed and called are read from Ethereum and Base. Tell their story, sign it, and keep a document that anyone can check.</p>
+    <button type="button" id="bd-in" class="tool-go push" aria-expanded="false">Sign in with your wallet</button>
+    <div id="bd-slot"></div>
+  </section>
+
+  <section class="tool-card" id="bd-me" hidden>
+    <h2 id="bd-name"></h2>
+    <p class="tool-msg" id="bd-who" role="status" aria-live="polite"></p>
+    <ul class="bd-notes" id="bd-notes"></ul>
+    <form class="tool-f" id="bd-pick" autocomplete="off"><label for="bd-other">Use another name you hold</label>
+      <div class="tool-with"><input id="bd-other" spellcheck="false" autocapitalize="off" placeholder="yourname.eth"><button type="submit">Use it</button></div></form>
+    <nav class="bd-tools" id="bd-tools" aria-label="Edit as this name" hidden>
+      <a data-to="manage.html" href="manage.html"><b>Name and profile</b><span>Address, picture, links, display name</span></a>
+      <a data-to="names.html" href="names.html"><b>Permanent page</b><span>A page that stays, on Arweave</span></a>
+      <a data-to="mint.html" href="mint.html"><b>Agent</b><span>Mint its iNFT on Base</span></a>
+      <a data-to="thot.html" href="thot.html"><b>Memory</b><span>Anchor a THOT on Base</span></a>
+    </nav>
+  </section>
+
+  <section class="tool-card" id="bd-log" hidden>
+    <h2>History <span id="bd-state" class="tag" role="status" aria-live="polite"></span></h2>
+    <div class="bd-bar"><div class="bd-seg" role="group" aria-label="Show"><button type="button" data-show="all" aria-pressed="true">All</button><button type="button" data-show="deployed" aria-pressed="false">Deployed</button><button type="button" data-show="called" aria-pressed="false">Called</button><button type="button" data-show="moment" aria-pressed="false">Moments</button></div>
+      <span><button type="button" class="link" id="bd-all">Include all shown</button> <button type="button" class="link" id="bd-none">Leave out all shown</button></span></div>
+    <ol class="bd-line" id="bd-list"></ol>
+    <p class="tool-msg" id="bd-left"></p>
+    <div class="tool-acts" id="bd-more"></div>
+  </section>
+
+  <section class="tool-card" id="bd-doc" hidden>
+    <h2>Your record <span class="tag" id="bd-count"></span></h2>
+    <div class="tool-f"><label for="bd-title">Title</label><input id="bd-title" maxlength="120" autocomplete="off"></div>
+    <div class="tool-f"><label for="bd-words">In your own words <span class="opt">optional</span></label><textarea id="bd-words" rows="5" maxlength="4000"></textarea></div>
+    <button type="button" id="bd-sign" class="tool-go push">Sign the record</button>
+    <p class="tool-msg" id="bd-say" role="status" aria-live="polite"></p>
+    <div class="tool-acts" id="bd-out" hidden><a id="bd-save" class="cta">Save the document</a><a id="bd-open" class="cta alt" target="_blank" rel="noopener">Open it</a></div>
+  </section>
+
+  <form class="tool-card" id="bd-check" autocomplete="off">
+    <h2>Check a record <button type="button" class="q" popovertarget="b-check" aria-label="About checking">?</button></h2>
+    <div class="tool-f"><label for="bd-file">The document</label><input type="file" id="bd-file" accept=".html,.json,text/html,application/json"></div>
+    <button type="submit" class="tool-go">Check it</button>
+    <p class="tool-msg" id="bd-check-say" role="status" aria-live="polite"></p>
+    <ul class="bd-steps" id="bd-steps"></ul>
+  </form>
+</div>
+</main>
+
+<div id="b-what" popover class="note"><h2>Your builds</h2>
+<p>A chain keeps every contract a wallet deployed and every call it made. This page reads them for the wallet you sign in with. Choose what belongs in the story, mark the moments that mattered, add notes, and sign. The signature is free and allows nothing.</p>
+<p>A signature that never became a transaction leaves no trace on a chain, so old ones cannot be found. The one you make here is kept in your document.</p>
+<p>Plain transfers are counted and left out. Your notes stay in this tab until you save the document. To read the history, your address is sent to public nodes and to Routescan, the index used for Ethereum.</p>
+<p class="more"><button type="button" popovertarget="b-what" popovertargetaction="hide">Close</button></p></div>
+<div id="b-check" popover class="note"><h2>Checking a record</h2>
+<p>The file is read in your browser. The page works out its hash again, checks the signature, and reads every transaction in it from the chain: who sent it, when, to which contract, and whether it went through. The titles, notes and names of contracts are the signer’s words.</p>
+<p class="more"><button type="button" popovertarget="b-check" popovertargetaction="hide">Close</button></p></div>
+
+<script src="../ap-login.js?v=522d2e12de"></script>
+<script type="module" src="builder.js?v=c18b5f6965"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads the chains and talks to your wallet in the browser.</p></noscript>
+</body>
+</html>

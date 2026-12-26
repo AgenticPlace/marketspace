@@ -1,0 +1,15 @@
+{
+ "$what": "What builder.html reads. The ENS addresses are the ones manage.json uses, plus the three contracts of ENS's first version (ENS documentation). known: a wallet this site recognises by a name it does not hold itself, as agent/recognition.json does (rule bankon-primary). factories: Create3d, and ENS's proxy factory, both versions. create2: the CREATE2 proxy.",
+ "chains": {
+  "1": { "name": "Ethereum", "rpc": "https://ethereum-rpc.publicnode.com", "older": "https://eth.drpc.org", "explorer": "https://etherscan.io", "history": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api" },
+  "8453": { "name": "Base", "rpc": "https://mainnet.base.org", "explorer": "https://basescan.org", "perSecond": 22 }
+ },
+ "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+ "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+ "v1": { "registry": "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e", "registrar": "0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147eA85", "wrapper": "0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401" },
+ "known": { "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169": "bankon.eth" },
+ "factories": ["0xa5a2581d564248801cc5e06dbb764c99c170320a", "0x6B9BCAAd92b05ED24D3e01950048B73E8633053F", "0x77510ba162dfea3d8989e3f0928a691b345730d2"],
+ "create2": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+ "sourcify": "https://sourcify.dev/server/v2/contract/",
+ "selectors": "https://api.4byte.sourcify.dev/signature-database/v1/lookup?filter=true&function="
+}
