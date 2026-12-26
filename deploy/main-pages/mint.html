@@ -73,6 +73,11 @@
 #mt-all-n{margin:.5rem 0 0}
 #mt-count:empty,#mt-all-n:empty{display:none}
 @media (max-width:26rem){.mt-chains.mt-two li{grid-template-columns:1fr}.mt-chains.mt-two button{width:100%}}
+.mt-list{border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem;display:grid;gap:.5rem}.mt-list h3{margin:0;font-size:1.05rem}.mt-list p{margin:0}.mt-list-note{font-size:.88rem;color:var(--mute,#8b96a5)}
+.mt-list-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.mt-list-row input{flex:1 1 12rem;min-width:0;min-height:2.5rem;padding:.5rem .7rem;box-sizing:border-box;font-size:16px}
+.mx-work{list-style:none;margin:.2rem 0;padding:0;display:grid;gap:.25rem;font-size:.88rem}.mx-work li{display:block;padding-left:1.5rem;position:relative;overflow-wrap:anywhere;color:var(--mute,#8b96a5)}
+.mx-work li::before{content:'·';position:absolute;left:.3rem;width:1rem;text-align:center}.mx-work li[data-state=working]{color:inherit}.mx-work li[data-state=working]::before{content:'…'}
+.mx-work li[data-state=done]{color:inherit}.mx-work li[data-state=done]::before{content:'✓';color:var(--acc,#0c0)}.mx-work li[data-state=failed]::before{content:'×'}.mx-work li[data-state=failed]{color:var(--bad,#e5534b)}.mx-work b{font-weight:600}
 </style>
 </head>
 <body>
@@ -166,6 +171,17 @@
 <section class="card mt-result" id="mt-result" hidden>
   <h2 id="mt-result-h">Your iNFT</h2>
   <div class="table"><table class="jd-kv"><tbody id="mt-result-facts"></tbody></table></div>
+  <div id="mt-list" class="mt-list" hidden>
+    <h3>Last part: list it, so it can be found</h3>
+    <p>The token's own account puts the agent in the public list of agents (ERC-8004) on Base. The list is already there: nothing new is deployed, and this is one more signature. The entry then goes wherever the iNFT goes.</p>
+    <input id="mx-inft" type="hidden">
+    <label for="mx-name">Name it is listed under</label>
+    <div class="mt-list-row"><input id="mx-name" type="text" maxlength="63" autocomplete="off" spellcheck="false" placeholder="yourname"><span>.mindx.eth</span></div>
+    <p class="mt-list-note">A listing can say any name. It counts once the name says so back, which only the name's holder can do, on the front page.</p>
+    <div class="mt-list-row"><input id="mx-agent" type="text" readonly placeholder="agentId, once listed" aria-label="agentId"><button id="mx-list" type="button" class="cta">List the agent</button></div>
+    <ol class="mx-work" id="mx-list-work" hidden aria-live="polite"></ol>
+    <p id="mx-list-msg" class="jd-msg" role="status"></p>
+  </div>
   <p id="mt-next"></p>
 </section>
 
@@ -229,7 +245,8 @@
 
 <script src="../ap-login.js?v=522d2e12de"></script>
 <script src="../ap-chains.js?v=7f305f5def" data-root=""></script>
-<script type="module" src="mint.js?v=a92c597d7d"></script>
+<script type="module" src="mint.js?v=699c67c136"></script>
 <script type="module" src="flow.js"></script>
+<script src="main-8004.js?v=128555f151"></script>
 </body>
 </html>

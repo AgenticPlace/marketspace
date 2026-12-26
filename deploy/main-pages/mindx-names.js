@@ -28,10 +28,11 @@ const EV = parseAbi(['function registered() view returns (string label, address 
 const T_REG = keccak256(stringToHex('LabelRegistered(uint256,bytes32,string,address,uint64,address)')), T_MINT = keccak256(stringToHex('Minted(string,address,address,address,uint256,uint256,uint64)'));
 const UR = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
 const INFT = parseAbi(['function ownerOf(uint256 tokenId) view returns (address)']);
+const LIST = parseAbi(['function tokenURI(uint256 tokenId) view returns (string)']);   // the ERC-8004 entry's file
 const EVO = parseAbi(['function accountOf(uint256 tokenId) view returns (address)', 'function versionCount(uint256 tokenId) view returns (uint256)']);
 const THOT = parseAbi(['struct Reference { bytes32 hash; uint8 kind; uint8 policy; uint8 element; uint32[4] shape; bytes32 vectorRoot; bytes32 modelId; uint256 parentId; uint256 runId; bytes32 provenance; address node; address author; address guard; address pillar; uint40 timestamp; uint96 fixedWei; uint16 bps; }', 'function ownerOf(uint256 tokenId) view returns (address)', 'function referenceOf(uint256 id) view returns (Reference)']);   // THOT_v3
 const WORDS = { Closed: 'Minting is closed.', Taken: 'That name is taken.', BadLabel: 'That label is not allowed.', IsReserved: 'That label is reserved.', NoPrice: 'No price is set for that length.', WrongPayment: 'The price has just changed. Check the name again.', BadOwner: 'That owner cannot be used.', NotHolder: 'Only the holder of mindx.eth can do that.', NotOwner: 'Only the owner of the name can do that.', NotLocked: 'Sovereign names are not on sale yet.', AlreadySovereign: 'That name is sovereign already.' };
-const KEYS = { inft: 'agenticplace.inft', first: 'agenticplace.thot.genesis', last: 'agenticplace.thot.latest' };
+const KEYS = { inft: 'agenticplace.inft', agent: 'agenticplace.erc8004', first: 'agenticplace.thot.genesis', last: 'agenticplace.thot.latest' };   // agent: its entry in the ERC-8004 list
 const ZERO = '0x' + '0'.repeat(40), ZERO32 = '0x' + '0'.repeat(64);
 const $ = (id) => document.getElementById(id);
 const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
@@ -97,6 +98,9 @@ function failed(e) { if (e && e.traced) return; step(why(e), true); try { e.trac
 const gasEth = (rc) => Number(formatEther(rc.gasUsed * (rc.effectiveGasPrice || 0n)));
 /** One row in the shared names ledger. The record must never stop a transaction, so its own failure is only noted. */
 async function book(row) { if (!LEDGER) return step('The ledger could not be loaded: this transaction is not in the list below. The chain has it.', true); try { await LEDGER.add({ chain: 'eip155:' + S.C.chainId, asset: 'ETH', from: S.account, url: S.C.explorer + '/tx/' + row.tx, ...row }); } catch (e) { step('The ledger could not record ' + row.tx + '.', true); } }
+
+// The listing step (main-8004.js) writes to the same trace and the same ledger, so one record holds the whole build.
+window.MindxTrace = { step, book: (row) => book(row) };
 
 async function send(tx, msg, what, row) {
   const from = S.trace.length; step('Start: ' + what + '.');
@@ -422,7 +426,7 @@ function link(id, page, params) { const q = new URLSearchParams(params).toString
 function mark(n, ok, word) { tag('mx-t' + n, word || (ok ? 'done' : 'not yet'), ok ? 'ok' : ''); $('mx-s' + n).classList.toggle('done', !!ok); }
 
 async function flow() {
-  const l = labelOf($('mx-name').value), mine = ++S.m; S.flow = null; $('mx-inft').value = $('mx-thot1').value = $('mx-thot2').value = ''; you(); await steps(mine);
+  const l = labelOf($('mx-name').value), mine = ++S.m; S.flow = null; $('mx-inft').value = $('mx-agent').value = $('mx-thot1').value = $('mx-thot2').value = ''; you(); await steps(mine);
   if (!l) return say('mx-name-line', 'Type a name to see its agent.');
   if (!validLabel(l)) return say('mx-name-line', 'That is not a name under mindx.eth.', true);
   if (!S.live) return;
@@ -436,9 +440,9 @@ async function flow() {
     const was = {}; for (const [k, key] of Object.entries(KEYS)) was[k] = await record(name, key);
     if (mine !== S.m) return;
     S.flow = { label: l, name, owner, resolver, was }; you();
-    const A = S.C.agent, i = uncaip(was.inft, A.inft), a = uncaip(was.first, A.thot), b = uncaip(was.last, A.thot);
-    if (i) $('mx-inft').value = i; if (a) $('mx-thot1').value = a; if (b) $('mx-thot2').value = b;
-    const odd = ['inft', 'first', 'last'].filter((k) => was[k] && !{ inft: i, first: a, last: b }[k]);
+    const A = S.C.agent, i = uncaip(was.inft, A.inft), g = A.identity ? uncaip(was.agent, A.identity) : null, a = uncaip(was.first, A.thot), b = uncaip(was.last, A.thot);
+    if (i) $('mx-inft').value = i; if (g) $('mx-agent').value = g; if (a) $('mx-thot1').value = a; if (b) $('mx-thot2').value = b;
+    const odd = ['inft', 'agent', 'first', 'last'].filter((k) => was[k] && !{ inft: i, agent: g, first: a, last: b }[k]);
     say('mx-name-line', name + ' is held by ' + owner + '.' + (odd.length ? ' It also records something this page does not know: ' + odd.map((k) => was[k]).join(', ') + '.' : ''));
     await steps(mine);
   } catch (e) { if (mine === S.m) say('mx-name-line', 'The name could not be read (' + why(e) + '). Try again in a moment.', true); }
@@ -446,10 +450,10 @@ async function flow() {
 
 async function steps(mine = ++S.m) {
   const A = S.C.agent, l = labelOf($('mx-name').value), name = validLabel(l) ? l + '.mindx.eth' : 'yourname.mindx.eth', P = S.agent;
-  const ids = { inft: tokenId($('mx-inft').value), first: tokenId($('mx-thot1').value), last: tokenId($('mx-thot2').value) }, F = { ids, ok: {} }; S.found = null;
+  const ids = { inft: tokenId($('mx-inft').value), agent: tokenId($('mx-agent').value), first: tokenId($('mx-thot1').value), last: tokenId($('mx-thot2').value) }, F = { ids, ok: {} }; S.found = null;
   const text = name + ' begins.' + (ids.inft ? ' iNFT #' + ids.inft + ' on ' + A.network + '.' : '');
   $('mx-text1').textContent = text; $('mx-parent').textContent = "the first THOT's root appears here";
-  for (const n of [1, 2, 3, 4]) { mark(n, false); say('mx-m' + n, ''); }
+  for (const n of [1, 2, 3, 4, 5]) { mark(n, false); say('mx-m' + n, ''); } $('mx-proof').hidden = true;   // 5 is the listing, shown second
   link('mx-a1', 'mint.html', { name, desc: 'The agent at ' + name, content: name });
   link('mx-a2', 'thot.html', { text }); link('mx-a3', 'dnft.html', ids.inft ? { id: String(ids.inft) } : {}); link('mx-a4', 'thot.html', S.found && S.found.root ? { text: name + ', its state now.', parent: S.found.root } : { text: name + ', its state now.' });
   drawSave();
@@ -468,6 +472,23 @@ async function steps(mine = ++S.m) {
       else say('mx-m3', 'Not minted yet. Anyone may mint it for the iNFT, once.');
     }
   } catch (e) { if (mine !== S.m) return; down(1, e); }
+  // the listing (ERC-8004): it counts when the entry is held by the agent's own account, or by the agent's holder
+  if (ids.agent && A.identity) try {
+    const by = await read(A.identity, INFT, 'ownerOf', [ids.agent]); if (mine !== S.m) return;
+    if (!by) say('mx-m5', 'There is no agentId ' + ids.agent + ' in the list.', true);
+    else if (!owner) { mark(5, false, 'needs the iNFT'); say('mx-m5', 'agentId ' + ids.agent + ' is held by ' + by + '. Put the iNFT in step 1 to check it is this agent\'s.'); }
+    if (by && owner && (same(by, account) || same(by, owner))) {   // what the listed file says its name is: the agent's own claim
+      F.listedBy = same(by, account) ? 'account' : 'holder';
+      const uri = await read(A.identity, LIST, 'tokenURI', [ids.agent]); if (mine !== S.m) return;
+      const m = /^data:application\/json;base64,([A-Za-z0-9+/=]+)$/.exec(uri || '');
+      if (!m) F.file = uri ? 'elsewhere' : 'none';
+      else try { const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0)))); const e = (Array.isArray(j.services) ? j.services : []).find((x) => x && x.name === 'ENS'); F.file = 'read'; F.fileName = e && typeof e.endpoint === 'string' ? e.endpoint.toLowerCase() : ''; } catch (x) { F.file = 'broken'; }
+    }
+    if (!by || !owner) { /* said above */ }
+    else if (same(by, account)) { F.ok.agent = F.ok.inft; mark(5, F.ok.inft, F.ok.inft ? '' : 'another holder'); say('mx-m5', 'agentId ' + ids.agent + ' is held by the agent\'s own account, ' + account + '. It goes wherever the iNFT goes.'); }
+    else if (same(by, owner)) { F.ok.agent = F.ok.inft; mark(5, F.ok.inft, F.ok.inft ? '' : 'another holder'); say('mx-m5', 'agentId ' + ids.agent + ' is held by the holder\'s wallet, not by the agent\'s account: it stays behind if the iNFT is sold.'); }
+    else { mark(5, false, 'another holder'); say('mx-m5', 'agentId ' + ids.agent + ' is held by ' + by + ', which is neither this agent\'s account nor its holder.', true); }
+  } catch (e) { if (mine !== S.m) return; down(5, e); }
   const memory = async (n, id) => {
     const m = await read(A.thot, THOT, 'referenceOf', [id]); if (mine !== S.m) return null;
     if (!m) { say('mx-m' + n, 'There is no THOT with that id.', true); return null; }
@@ -477,13 +498,32 @@ async function steps(mine = ++S.m) {
   let root = null;
   if (ids.first) try { const m = await memory(2, ids.first); if (mine !== S.m) return; if (m) { root = m.hash; F.ok.first = !!owner; mark(2, !!owner, owner ? '' : 'needs the iNFT'); $('mx-parent').textContent = root; say('mx-m2', 'Written by ' + m.author + ' on ' + new Date(Number(m.timestamp) * 1000).toISOString().slice(0, 10) + '.'); } } catch (e) { if (mine !== S.m) return; down(2, e); }
   if (ids.last) try { const m = await memory(4, ids.last); if (mine !== S.m) return; if (m) { const child = !!root && m.parentId === ids.first; F.ok.last = child && !!owner; mark(4, F.ok.last, child ? '' : 'not linked'); say('mx-m4', child ? 'Its parent is the first THOT.' : root ? 'Its parent root is not the first THOT: the chain of memory is broken here.' : 'The first THOT is needed to check its parent.', !child); } } catch (e) { if (mine !== S.m) return; down(4, e); }
-  F.root = root; S.found = F; drawSave();
+  F.root = root; S.found = F; drawSave(); drawProof(name);
   if (root) link('mx-a4', 'thot.html', { text: name + ', its state now.', parent: root });   // the second THOT opens with its parent filled in
 }
-const typed = () => ({ inft: $('mx-inft').value.trim(), first: $('mx-thot1').value.trim(), last: $('mx-thot2').value.trim() });
+/* Confirmed both ways. Anyone can write any name into a file they list; only the holder of a name can write its
+ * records. So an agent is this name's agent only when the two point at each other: the name names the iNFT and the
+ * listing, the listing is held by the iNFT's own account, and the listed file names the name. Every line is a read
+ * from the chains; nothing here is taken on anybody's word. */
+function drawProof(name) {
+  const box = $('mx-proof'), F = S.found, W = S.flow, A = S.C.agent; if (!F || !F.ids.inft || !F.ids.agent || !A.identity) { box.hidden = true; return; }
+  const minted = !!W, rows = [
+    ['The name names the iNFT', minted && uncaip(W.was.inft, A.inft) === F.ids.inft, !minted ? name + ' is not minted yet' : 'not yet: “Save to the name” writes it'],
+    ['The iNFT\'s own account holds the listing', F.listedBy === 'account', F.listedBy === 'holder' ? 'the holder\'s wallet holds it, so it stays behind if the iNFT is sold' : 'the listing is not this agent\'s'],
+    ['The listed file names the name', F.file === 'read' && F.fileName === name, F.file === 'read' ? (F.fileName ? 'the file says ' + F.fileName : 'the file names no ENS name') : F.file === 'elsewhere' ? 'the file is kept off the chain and is not read here' : !F.listedBy ? 'not read, because the listing is not this agent\'s' : 'the file could not be read'],
+    ['The name names the listing', minted && uncaip(W.was.agent, A.identity) === F.ids.agent, !minted ? name + ' is not minted yet' : 'not yet: “Save to the name” writes it'],
+  ], yes = rows.filter((r) => r[1]).length, claim = rows[1][1] && rows[2][1];
+  const h = document.createElement('h3'), t = document.createElement('span'); t.className = 'tag' + (yes === 4 ? ' ok' : ''); t.textContent = yes === 4 ? 'confirmed both ways' : yes + ' of 4';
+  h.append('Is this the agent of ' + name + '? ', t);
+  const ul = document.createElement('ul'); for (const [what, ok, why] of rows) { const li = document.createElement('li'); li.dataset.ok = ok ? '1' : '0'; li.textContent = what + (ok ? '' : ': ' + why); ul.append(li); }
+  const p = document.createElement('p'); p.className = 'tool-msg';
+  p.textContent = yes === 4 ? 'Yes. The name and the agent point at each other, and the listing goes wherever the iNFT goes.' : claim ? 'The agent says it is ' + name + '. The name has not said so back, and only its holder can.' : 'Not confirmed. A name written in a listing proves nothing by itself.';
+  box.replaceChildren(h, ul, p); box.hidden = false;
+}
+const typed = () => ({ inft: $('mx-inft').value.trim(), agent: $('mx-agent').value.trim(), first: $('mx-thot1').value.trim(), last: $('mx-thot2').value.trim() });
 function changes() {   // only what the chain confirmed, and only what differs from the name's records
   const F = S.found, W = S.flow; if (!F || !W) return [];
-  const A = S.C.agent, at = { inft: A.inft, first: A.thot, last: A.thot };
+  const A = S.C.agent, at = { inft: A.inft, agent: A.identity, first: A.thot, last: A.thot };
   return Object.keys(KEYS).filter((k) => F.ok[k] && W.was[k] !== caip(at[k], F.ids[k])).map((k) => [KEYS[k], caip(at[k], F.ids[k])]);
 }
 function drawSave() {
@@ -506,13 +546,13 @@ async function save() {
 /* ---------- start ---------- */
 async function start() {
   const over = (() => { try { return JSON.parse(localStorage.getItem('mindxNames') || '{}'); } catch (e) { return {}; } })();
-  S.local = !!over.rpc; try { const [L, P] = await Promise.all([import('../mindx-ledger.js?v=1b5e9ff5c7'), import('../pai-oracle.js?v=e91bbdf0d0')]); LEDGER = L; L.use(P); const draw = () => L.render($('nl-rows'), $('nl-total')); window.addEventListener('mindx-ledger', draw); draw(); $('nl-csv').addEventListener('click', () => L.download('csv')); $('nl-json').addEventListener('click', () => L.download('json')); } catch (e) { $('nl-total').textContent = 'The ledger could not be loaded. Transactions made now are not listed here; the chain has them.'; }
+  S.local = !!over.rpc; try { const [L, P] = await Promise.all([import('../mindx-ledger.js?v=65f3d37563'), import('../pai-oracle.js?v=e91bbdf0d0')]); LEDGER = L; L.use(P); const draw = () => L.render($('nl-rows'), $('nl-total')); window.addEventListener('mindx-ledger', draw); draw(); $('nl-csv').addEventListener('click', () => L.download('csv')); $('nl-json').addEventListener('click', () => L.download('json')); } catch (e) { $('nl-total').textContent = 'The ledger could not be loaded. Transactions made now are not listed here; the chain has them.'; }
   S.C = await (await fetch('mindx-names.json?v=' + CONFIG)).json();
   S.pub = createPublicClient({ transport: http(over.rpc || S.C.rpc, { timeout: 20000 }) }); S.agent = createPublicClient({ transport: http(over.agentRpc || S.C.agent.rpc, { timeout: 25000 }) });
   const later = (f, ms = 450) => { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; };
   $('mx-label').addEventListener('input', () => { S.q = null; S.n++; drawMint(); }); $('mx-label').addEventListener('input', later(quote)); $('mx-go').addEventListener('click', mint); $('mx-sov').addEventListener('change', drawMint); $('mx-sov-go').addEventListener('click', makeSovereign); $('mx-ask').addEventListener('click', ask);
   $('mx-name').addEventListener('input', later(flow));
-  for (const id of ['mx-inft', 'mx-thot1', 'mx-thot2']) { $(id).addEventListener('input', () => { S.found = null; drawSave(); }); $(id).addEventListener('input', later(() => steps())); }
+  for (const id of ['mx-inft', 'mx-agent', 'mx-thot1', 'mx-thot2']) { $(id).addEventListener('input', () => { S.found = null; drawSave(); }); $(id).addEventListener('input', later(() => steps())); }
   $('mx-connect').addEventListener('click', () => connect().catch((e) => say('mx-msg', why(e), true))); $('mx-save').addEventListener('click', save);
   for (const id of ['mx-i-label', 'mx-i-owner']) { $(id).addEventListener('input', () => { S.issueTo = null; S.i++; drawIssue(); }); $(id).addEventListener('input', later(checkIssue)); } $('mx-i-go').addEventListener('click', () => mindxGo()); $('mx-i-rm').addEventListener('click', removeName);
   const copy = (b, c) => $(b).addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText($(c).textContent)); copy('mx-copy1', 'mx-text1'); copy('mx-copy2', 'mx-parent');

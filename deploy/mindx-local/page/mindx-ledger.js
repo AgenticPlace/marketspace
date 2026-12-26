@@ -20,6 +20,8 @@ export const KINDS = {
   mint: 'Mint', issue: 'Issued by mindX', sovereign: 'Made sovereign', remove: 'Removed by mindX', resolver: 'Resolver made',
   records: 'Records written', setup: 'mindx.eth setup',
 };
+/** A small amount as plain digits (0.000000427), never in exponent form. Display only: the row keeps the number. */
+const plain = (v) => (typeof v === 'number' && v !== 0 && Math.abs(v) < 1e-6 ? v.toFixed(18).replace(/0+$/, '').replace(/\.$/, '') : String(v));
 const COLS = ['at', 'kind', 'name', 'chain', 'tx', 'url', 'from', 'target', 'amount', 'asset', 'pai', 'paiRate', 'paiSource', 'note'];
 
 function load() { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
@@ -90,7 +92,7 @@ export function render(tbody, totalsEl) {
     let tx = r.tx ? String(r.tx) : '';
     if (tx && r.url) { const a = document.createElement('a'); a.href = r.url; a.rel = 'noopener'; a.target = '_blank'; a.textContent = tx.length > 14 ? tx.slice(0, 6) + '…' + tx.slice(-6) : tx; a.title = r.chain + ' ' + tx; tx = a; }
     tr.appendChild(td(tx, 'mono'));
-    tr.appendChild(td(r.amount != null ? r.amount + ' ' + (r.asset || '') : ''));
+    tr.appendChild(td(r.amount != null ? plain(r.amount) + ' ' + (r.asset || '') : ''));
     tr.appendChild(td(typeof r.pai === 'number' ? fmt(r.pai) : r.amount != null ? 'not priced' : ''));
     tbody.appendChild(tr);
   });

@@ -492,7 +492,7 @@ async function mint() {
     const o = await openAccount(w, tokenId);
     sent.account = o.hash;
     stage = 3; step('Its account is ' + o.tba + '.', o.hash ? tx(o.hash) : null);
-    say('Done. iNFT #' + tokenId + ' on ' + chosen.name + ' is yours.', 'ok');
+    say('Done. iNFT #' + tokenId + ' on ' + chosen.name + ' is yours. One part is left, below: list it so it can be found.', 'ok');
   } catch (e) {
     const left = stage === 1 ? ' iNFT #' + tokenId + ' is minted and still inside your agency #' + agencyId + ': release it under "Finish an earlier mint" below.'
       : stage === 2 ? ' iNFT #' + tokenId + ' is yours; its account is not open yet. Open it on the recently minted page.' : '';
@@ -533,7 +533,10 @@ async function showToken(tokenId, fresh) {
   const go = (href, text, alt) => { const a = link(href, text); a.className = 'cta' + (alt ? ' alt' : ''); n.append(a, ' '); };
   go('inft.html?id=' + id, 'Its token page');
   go('dnft.html?id=' + id, 'Its evolution', true);
-  go('register.html', 'Give it an ERC-8004 identity', true);
+  const ls = $('mt-list');   // the listing is the mint's last part; main-8004.js does the work and checks the holder itself
+  if (ls) { ls.hidden = same(owner, dep.Agency); const i = $('mx-inft'), nm = $('mx-name'), lb = ($('mt-label').value || '').trim().toLowerCase().replace(/\.mindx\.eth$/, '');
+    if (!nm.value && /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(lb)) nm.value = lb;
+    if (i.value !== id) { i.value = id; $('mx-agent').value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } }
   go('names.html', 'Give it a name', true);
   if (fresh) box.scrollIntoView({ block: 'nearest' });
 }

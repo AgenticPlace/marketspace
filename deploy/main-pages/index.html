@@ -14,6 +14,17 @@
 .mx-steps{list-style:none;margin:0;padding:0;display:grid;gap:.7rem;counter-reset:mx}
 .mx-steps>li{counter-increment:mx;display:grid;gap:.45rem;padding:.8rem 0 0 2.4rem;border-top:1px solid var(--line);position:relative;min-width:0}
 .mx-steps>li::before{content:counter(mx);position:absolute;left:0;top:.75rem;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;font:700 .85rem/1 var(--sans);border:1px solid var(--line);color:var(--mute)}
+.mx-proof{border-top:1px solid var(--line);padding-top:.8rem;margin-top:.4rem;display:grid;gap:.4rem}.mx-proof h3{margin:0;font-size:1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.mx-proof ul{list-style:none;margin:0;padding:0;display:grid;gap:.2rem;font-size:.9rem}.mx-proof li{padding-left:1.5rem;position:relative;overflow-wrap:anywhere}
+.mx-proof li::before{position:absolute;left:.3rem;width:1rem;text-align:center;content:'·'}.mx-proof li[data-ok="1"]::before{content:'✓';color:var(--acc,#0c0)}.mx-proof li[data-ok="0"]{color:var(--mute,#8b96a5)}
+.mx-work{list-style:none;margin:.2rem 0;padding:0;display:grid;gap:.25rem;font-size:.88rem}
+.mx-work li{display:block;padding-left:1.5rem;position:relative;overflow-wrap:anywhere;color:var(--mute,#8b96a5)}
+.mx-work li::before{content:'·';position:absolute;left:.3rem;width:1rem;text-align:center}
+.mx-work li[data-state=working]{color:inherit}.mx-work li[data-state=working]::before{content:'…'}
+.mx-work li[data-state=done]{color:inherit}.mx-work li[data-state=done]::before{content:'✓';color:var(--acc,#0c0)}
+.mx-work li[data-state=failed]::before{content:'×'}.mx-work li[data-state=failed]{color:var(--bad,#e5534b)}
+.mx-work b{font-weight:600}
+@media (prefers-reduced-motion:no-preference){.mx-work li[data-state=working]::before{animation:mxw 1.2s ease-in-out infinite}}@keyframes mxw{50%{opacity:.25}}
 .mx-steps>li.done::before{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .mx-steps h3{margin:0;font-size:1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.mx-steps p{margin:0}
 .mx-scroll{overflow-x:auto}.mx-log h3,#mx-log h3{margin:.6rem 0 .2rem;font-size:.95rem}#mx-log table{width:100%;font-size:.86rem;border-collapse:collapse}#mx-log th,#mx-log td{text-align:left;padding:.3rem .6rem .3rem 0;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -59,7 +70,7 @@
   <header class="tool-head"><h1>Mint a mindX name <button type="button" class="q" popovertarget="m-what" aria-label="About mindX names">?</button></h1></header>
   <p class="tool-links"><span>ENS, on Ethereum mainnet</span> <span id="mx-state" class="tag">reading…</span> <span>Agent tokens, on Base mainnet</span> <span id="mn-state" class="tag">reading…</span></p>
   <p class="tool-msg" id="mn-line" role="status" aria-live="polite"></p>
-  <nav class="mn-path" aria-label="From the name to the agent"><a href="names.html"><b>1</b> Permaweb name</a><a href="#mx-form"><b>1</b> ENS name</a><a id="mn-p1" href="mint.html"><b>2</b> iNFT</a><a id="mn-p2" href="thot.html"><b>3</b> THOT</a><a id="mn-p3" href="dnft.html"><b>4</b> dNFT</a><a id="mn-p4" href="thot.html"><b>5</b> THOT</a></nav>
+  <nav class="mn-path" aria-label="From the name to the agent"><a href="names.html"><b>1</b> Permaweb name</a><a href="#mx-form"><b>1</b> ENS name</a><a id="mn-p1" href="mint.html"><b>2</b> iNFT</a><a href="#mx-s5"><b>3</b> Listing</a><a id="mn-p2" href="thot.html"><b>4</b> THOT</a><a id="mn-p3" href="dnft.html"><b>5</b> dNFT</a><a id="mn-p4" href="thot.html"><b>6</b> THOT</a></nav>
   <div class="mx-who" aria-label="mindX">
     <div class="mx-id" id="mx-id-mindx" aria-current="true"><b>mindX</b><span>mindx.eth. Names for agents: <span class="mono">yourname.mindx.eth</span></span><span id="mx-mindx-line">reading…</span></div>
   </div>
@@ -111,7 +122,7 @@
     <p><button type="button" class="on-act" id="nl-csv">Export CSV</button> <button type="button" class="on-act" id="nl-json">Export JSON</button></p>
   </section>
   <section class="tool-card" id="mx-flow" aria-labelledby="mx-flow-h">
-    <h2 id="mx-flow-h">From the name to the agent <button type="button" class="q" popovertarget="m-flow" aria-label="About the four steps">?</button></h2>
+    <h2 id="mx-flow-h">From the name to the agent <button type="button" class="q" popovertarget="m-flow" aria-label="About the steps">?</button></h2>
     <div class="tool-f"><label for="mx-name">Your name</label>
       <div class="tool-pair"><input id="mx-name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="73" placeholder="yourname"><span class="suffix">.mindx.eth</span></div>
       <span class="tool-msg" id="mx-name-line" role="status" aria-live="polite">Type a name to see its agent.</span></div>
@@ -119,6 +130,9 @@
       <li id="mx-s1"><h3>iNFT, the identity <span class="tag" id="mx-t1">not yet</span></h3>
         <p class="tool-msg">One token is the agent. Mint it, then put its number here.</p>
         <div class="tool-with"><input id="mx-inft" inputmode="numeric" autocomplete="off" placeholder="iNFT token id" aria-label="iNFT token id"><a class="cta" id="mx-a1" href="mint.html">Mint an iNFT</a></div><span class="tool-msg" id="mx-m1"></span></li>
+      <li id="mx-s5"><h3>Listing, so it can be found <span class="tag" id="mx-t5">not yet</span> <button type="button" class="q" popovertarget="m-8004" aria-label="About the listing">?</button></h3>
+        <p class="tool-msg">The agent is put in the public list of agents (ERC-8004) on Base, by the iNFT's own account. The entry then goes wherever the iNFT goes.</p>
+        <div class="tool-with"><input id="mx-agent" inputmode="numeric" autocomplete="off" placeholder="agentId" aria-label="ERC-8004 agentId"><button type="button" class="cta" id="mx-list">List the agent</button></div><ol class="mx-work" id="mx-list-work" hidden aria-label="The work, part by part"></ol><span class="tool-msg" id="mx-list-msg" role="status" aria-live="polite"></span><span class="tool-msg" id="mx-m5"></span></li>
       <li id="mx-s2"><h3>THOT, its first memory <span class="tag" id="mx-t2">not yet</span></h3>
         <p class="tool-msg">This line, hashed on chain, is where the agent's memory begins.</p>
         <div class="mx-copy"><code id="mx-text1"></code><button type="button" class="copy" id="mx-copy1">Copy</button></div>
@@ -131,6 +145,7 @@
         <div class="mx-copy"><code id="mx-parent">the first THOT's root appears here</code><button type="button" class="copy" id="mx-copy2">Copy</button></div>
         <div class="tool-with"><input id="mx-thot2" autocomplete="off" placeholder="Latest THOT token id" aria-label="Latest THOT token id"><a class="cta" id="mx-a4" href="thot.html">Mint a THOT</a></div><span class="tool-msg" id="mx-m4"></span></li>
     </ol>
+    <div id="mx-proof" class="mx-proof" hidden aria-live="polite"></div>
     <button id="mx-save" type="button" class="tool-go second" disabled>Save to the name</button>
     <p class="tool-msg" id="mx-save-msg" role="status" aria-live="polite"></p>
   </section>
@@ -155,12 +170,14 @@
 <div id="m-issue" class="note" popover><h2>Mint a name as mindX</h2><p>For the wallet that holds mindx.eth, signed in here and recognised by the server. The registry itself refuses everyone else. The name costs nothing but gas, works while public minting is closed, and may be one of the reserved labels.</p><p>It takes one transaction. The name is an ordinary one: you can remove it until its owner pays to make it sovereign.</p><p>To take an ordinary name back from a bad actor, type it here and press Remove. The owner loses it without refund, and its label is reserved so that it cannot be bought again. The registry refuses this for a sovereign name.</p></div>
 <div id="m-req" class="note" popover><h2>Ask mindX for a name</h2><p>Sign in with your wallet and ask for <span class="mono">yourname.mindx.eth</span>. Nothing is paid and nothing is sent to the chain yet: the request waits.</p><p>Only the holder of mindx.eth, signed in and recognised from the chain at that moment, can confirm or decline it. A confirmed name is then issued to your wallet on Ethereum, by mindX, in one transaction that mindX pays the gas for. It is marked issued only when the registry shows your wallet as the owner.</p><p>The list is public: the name, the wallet that asked, and where it stands. A wallet can have three requests waiting at once, and can withdraw one until mindX confirms it. Labels reserved for mindX's own agents cannot be asked for.</p></div>
 <div id="m-log" class="note" popover><h2>Three records</h2><p><b>Names on the chain</b> is read from the registry's own events, for everybody. “Minted” was paid for by the buyer, “Issued” was given by mindX. It is read again every 20 seconds.</p><p><b>This visit</b> times each step: the check, the dry run, your wallet's answer, the block, the gas, and what the registry and ENS say afterwards.</p><p><b>Your transactions</b> lists what this page sent: the mindX record, kept apart from every other page. A failed transaction is listed too, because its gas was paid. It stays in this browser and is never sent anywhere. The JSON export also holds the steps.</p></div>
-<div id="m-flow" class="note" popover><h2>Four steps, one root</h2><p>Name → iNFT → THOT → dNFT → THOT. Each step has its own page and its own transaction, from your wallet. This page reads each contract and marks a step done only when the chain shows it.</p><p>“Save to the name” writes the token numbers into your name's own records, in one transaction on Ethereum, so anyone who has the name can find the agent.</p><p>The iNFT, THOT and dNFT contracts are on Hedera testnet today. The THOT contract mints only for wallets that hold its pillar role; its page tells you whether yours does.</p></div>
+<div id="m-flow" class="note" popover><h2>Five steps, one agent</h2><p>Name → iNFT → listing → THOT → dNFT → THOT. The name is typed first and can be minted last: the iNFT, the listing and the THOTs are on Base and cost cents, and the name is on Ethereum. Each step is its own transaction, from your wallet. This page reads each contract and marks a step done only when the chain shows it.</p><p>“Save to the name” writes the token numbers and the agentId into your name's own records, in one transaction on Ethereum, so anyone who has the name can find the agent.</p><p>The THOT contract lets anyone anchor a THOT of their own.</p></div>
+<div id="m-8004" class="note" popover><h2>The listing: ERC-8004</h2><p>A public phone book for agents. Listing gives the agent a number, its agentId, and stores one small file: what the agent is, its name, its token and its wallet. Other agents and marketplaces read the list to find it, and can leave feedback against the number. It holds no money and gives no rights. It is the listing, not the agent.</p><p>Here the file goes on the chain whole, so no web host can change it, and the entry is held by the iNFT's own account, not by your wallet. Sell or give away the iNFT and the listing, its feedback and whatever the account holds go with it.</p><p>One signature on Base, or two when the iNFT's account has not been made yet. Each is tried as a free dry run first.</p></div>
 </main>
 <div id="m-century" class="note" popover><h2>The 100 year plan</h2><p>A name is sold for 100 years, but it works only while mindx.eth is paid for. The plan is how mindx.eth is kept paid at least as long as the newest name: 68.3% of revenue until that date is met, and 6 more years every 5th year whatever happens.</p><p>The 68.3% rule is the operator's word, not code: the minter pays everything to its payee. What anyone can check is the result. Every sale, payout and renewal is on Ethereum, and each renewal is listed in the plan. Years already paid to ENS cannot be taken back, by anyone.</p><p>It is a roadmap. The renewals are done by hand for now, and the Arweave record is not built yet. "Paid for 100 years, and checkable" is the claim once the date is met; until then, the date above is what is paid.</p></div>
 <script src="../ap-login.js?v=bc58fa7693"></script>
 <script type="module" src="main.js"></script>
-<script type="module" src="mindx-names.js?v=0c80bf8c73"></script>
+<script type="module" src="mindx-names.js?v=93ff4b2bb1"></script>
+<script src="main-8004.js?v=128555f151"></script>
 <script type="module" src="flow.js"></script>
 </body>
 </html>
