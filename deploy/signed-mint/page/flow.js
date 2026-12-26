@@ -48,14 +48,40 @@ function offer() {
   const a = document.createElement('a'); a.className = 'cta'; a.href = 'manage.html?name=' + encodeURIComponent(F.name) + '&page=' + encodeURIComponent('ar://' + F.page); a.textContent = 'Point ' + F.name + ' at it \u2192'; p.append(a);
 }
 let told = false;
+/** the journey, in order: what is done, and the one thing to do next. Every step is a link to its tool. */
+function journey() {
+  const label = F.name.split('.')[0], id = F.inft;
+  return [
+    ['Name', true, 'manage.html?name=' + encodeURIComponent(F.name), F.name],
+    ['iNFT', !!id, id ? 'inft.html?id=' + id : 'mint.html', 'Mint its iNFT'],
+    ['Page', !!F.page, 'names.html?label=' + encodeURIComponent(label), 'Make its permanent page'],
+    ['THOT', !!F.root, 'thot.html', 'Anchor its first THOT'],
+    ['dNFT', !!F.ver, id ? 'dnft.html?id=' + id : 'dnft.html', 'Record a version'],
+    ['THOT', !!F.last, 'thot.html', 'Anchor its latest THOT']
+  ];
+}
+function style() {
+  if ($('flow-css')) return; const s = document.createElement('style'); s.id = 'flow-css';
+  s.textContent = '#flow-note{margin:.6rem 0 1rem}#flow-note .mn-path{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0 .4rem}#flow-note .mn-path a{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .8rem;border:2px solid var(--line,#333);border-radius:var(--r-s,8px);background:var(--panel,transparent);color:var(--ink,inherit);text-decoration:none}#flow-note .mn-path a.done{border-color:var(--ok,#0c0)}#flow-note .mn-path a[aria-current]{border-color:var(--acc,#0c0);font-weight:700}#flow-note .mn-path b{display:inline-grid;place-items:center;min-width:1.5rem;height:1.5rem;border-radius:50%;border:1px solid var(--line,#333);font-size:.8rem}';
+  document.head.append(s);
+}
 function tell() {
-  if (told || !F.name) return; const main = document.querySelector('main .tool, main'); if (!main) return; told = true;
-  const p = document.createElement('p'); p.className = 'tool-msg'; p.id = 'flow-note';
-  p.append('Working on ', Object.assign(document.createElement('b'), { textContent: F.name }), F.inft ? ', iNFT #' + F.inft : '', '. Fields are filled in from it where they were empty: check them and change what you like. ');
+  if (!F.name) return; const main = document.querySelector('main .tool, main'); if (!main) return;
+  const sig = JSON.stringify(F); let box = $('flow-note');
+  if (box && box.dataset.sig === sig) return;                     // nothing learned since it was drawn
+  if (!box) { box = document.createElement('div'); box.id = 'flow-note'; const head = main.querySelector('.tool-head, h1'); (head ? head : main.firstElementChild).after(box); }
+  style(); box.dataset.sig = sig; box.textContent = ''; told = true;
+  const steps = journey(), next = steps.find((s) => !s[1]), nav = document.createElement('nav'); nav.className = 'mn-path'; nav.setAttribute('aria-label', 'The steps for ' + F.name);
+  steps.forEach(([word, done, href], i) => { const a = document.createElement('a'); a.href = href; if (done) a.className = 'done'; else if (steps[i] === next) a.setAttribute('aria-current', 'step'); a.append(Object.assign(document.createElement('b'), { textContent: done ? '\u2713' : String(i + 1) }), ' ' + word); nav.append(a); });
+  const p = document.createElement('p'); p.className = 'tool-msg';
+  p.append(Object.assign(document.createElement('b'), { textContent: F.name }), F.inft ? ', iNFT #' + F.inft : '', '. ');
+  const here = next && new RegExp('^' + next[2].split(/[?#]/)[0].replace('.', '\\.') + '$').test(page);
+  if (!next) p.append('Every step is done. ');
+  else if (here) p.append('This step: ' + next[3].toLowerCase() + '. The form is filled in from the name: check it and send. ');
+  else { const a = document.createElement('a'); a.className = 'cta'; a.href = next[2]; a.textContent = 'Next: ' + next[3] + ' \u2192'; p.append(a, ' '); }
   const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'Start over with another name';
   b.addEventListener('click', () => { sessionStorage.removeItem(KEY); location.href = 'index.html'; }); p.append(b);
-  if (page !== 'manage.html') { const m = document.createElement('a'); m.href = 'manage.html?name=' + encodeURIComponent(F.name); m.textContent = 'Its records'; p.append(' · ', m); }
-  const head = main.querySelector('.tool-head, h1'); (head ? head : main.firstElementChild).after(p);
+  box.append(nav, p);
 }
 function fields() {
   if ((page === 'index.html' || page === '') && q.get('issue')) { fill('mx-i-label', q.get('issue').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 63)); if (/^0x[0-9a-fA-F]{40}$/.test(q.get('for') || '')) fill('mx-i-owner', q.get('for')); }
@@ -65,18 +91,18 @@ function fields() {
   if (page === 'thot.html') { did = fill('th-text', thotText()) || did; if (F.root && fill('th-parent', F.root)) { did = true; const m = $('th-more'); if (m) m.open = true; } }
   if (page === 'dnft.html') { did = fill('dn-text', F.name + ', its state now.') || did; if (fill('dn-key', 'name')) { did = true; fill('dn-val', F.name); } }
   if (page === 'names.html') did = fill('on-label', F.name.split('.')[0]) || did;
-  if (did || ['mint.html', 'thot.html', 'dnft.html', 'names.html'].includes(page)) tell();
+  if (page !== 'index.html' && page !== '' && page !== 'agents.html') tell();   // the front page has its own path, and the agents page its own lists
 }
 /** what a page learns goes back into the journey: the name typed on the first page, the iNFT just minted, the THOT's root */
 function learn() {
   if (page === 'index.html' || page === '') { const n = $('mx-name'), i = $('mx-inft'); if (n && fullName(n.value) && fullName(n.value) !== F.name) { F.name = fullName(n.value); delete F.inft; delete F.root; } if (i && isId(i.value.replace(/^#/, ''))) F.inft = i.value.replace(/^#/, ''); }
   if (page === 'mint.html') { const a = document.querySelector('#mt-next a[href*="dnft.html?id="]'); const id = a && new URL(a.href).searchParams.get('id'); if (isId(id)) F.inft = id; const l = $('mt-label'); if (l && !F.name && fullName(l.value) && l.value.includes('.')) F.name = fullName(l.value); }
-  if (page === 'thot.html') { const r = $('th-result'), root = $('th-root'); if (r && !r.hidden && root && isRoot(root.value.trim()) && !F.root) F.root = root.value.trim(); }
+  if (page === 'thot.html') { const r = $('th-result'), root = $('th-root'), v = root ? root.value.trim() : ''; if (r && !r.hidden && isRoot(v)) { if (!F.root) F.root = v; else if (v !== F.root) F.last = v; } }
   if (page === 'names.html') {   // a page published to Arweave here becomes the name's permanent page, one press away
     const id = (($('on-target') || {}).value || '').trim();
     if (F.name && /^[A-Za-z0-9_-]{43}$/.test(id) && id !== F.page) { F.page = id; offer(); }
   }
-  if (page === 'dnft.html') { const i = $('dn-id'); if (i && isId(i.value) && q.get('id') === i.value) F.inft = i.value; }
+  if (page === 'dnft.html') { const i = $('dn-id'); if (i && isId(i.value) && q.get('id') === i.value) { F.inft = i.value; const s = $('dn-line-state'); if (s && /genesis and \d+ version/.test(s.textContent)) F.ver = 1; } }
   save();
 }
 // the dNFT page opens the token its address names, so the address is given the journey's iNFT
