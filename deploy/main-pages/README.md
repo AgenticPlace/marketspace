@@ -11,6 +11,9 @@ holder edits it, takes over its records, sends it on, and adds its agent. `profi
 addresses (rebuild commands and licences in `ens-kit.txt`). `builder.js`, `builder-core.js`, `builder.css` and `builder.json`
 are its Builds part: the contracts a wallet deployed and called, signed by the holder of a name as a document anyone can check.
 
+**Claiming a name.** A holder whose name pays another account is told so at sign-in and taken to one button, *CLAIM name.eth as MINE*
+(`#claim`). After it, the page says who owns the name, where payments go, and whether it is SOVEREIGN. The terms are behind the *?*.
+
 **Keep mindX on ENS** (`registrar/extend.html`, `extend.js`, `extend-core.js`, `extend.css`, `extend.json`): anyone pays ENS
 for more years of mindx.eth, in USDC or DAI, through ENS's own registrar. The money goes to ENS.
 Checked by `test/profile/extend.test.mjs` with real transactions on a private copy of Ethereum.

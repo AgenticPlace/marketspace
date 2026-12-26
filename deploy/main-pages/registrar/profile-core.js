@@ -164,6 +164,16 @@ export function profiler(C) {
   const text = async (name, key) => { const r = await or(view(C.universalResolver, UR, 'resolve', [dns(name), encodeFunctionData({ abi: RES, functionName: 'text', args: [node(name), key] })]), null); return r && r[0] !== '0x' ? decodeFunctionResult({ abi: RES, functionName: 'text', data: r[0] }) : ''; };
   /** a name issued by this office: 'sovereign' (nobody can remove it) or 'ordinary' (the holder of mindx.eth can); '' for any other name */
   async function kind(P) { if (P.version !== 2 || !same(P.registry, C.registrar.registry)) return ''; return (await view(C.registrar.address, OURS, 'isSovereign', [P.name.split('.')[0]])) ? 'sovereign' : 'ordinary'; }
+  /** can anyone but the holder take the name away, while it stays registered? true: nobody. false: somebody. null: not known here.
+   *  A .eth name on ENS's own registry: read from it on 2026-12-26, nobody holds the power to remove, redirect or move one, and nobody can
+   *  be given it (ENS keeps the powers to sell names and to renew them). It is asked again here for ENS's own wallet, the only one with powers there. */
+  const NOBODY = parseAbi(['function hasRootRoles(uint256, address) view returns (bool)']);
+  async function sovereign(P) {
+    if (P.version !== 2) return null; const k = await kind(P); if (k) return k === 'sovereign'; if (!same(P.registry, C.ethRegistry)) return null;
+    const powers = [12n, 20n, 24n, 28n].flatMap((b) => [1n << b, 1n << (b + 128n)]), held = await Promise.all(powers.map((x) => view(C.ethRegistry, NOBODY, 'hasRootRoles', [x, C.ensDao]))); return held.some(Boolean) ? null : true;
+  }
+  /** a name long enough to be free (13 characters today), asked of the registrar */
+  const gratis = (P) => view(C.registrar.address, parseAbi(['function isGratis(string) view returns (bool)']), 'isGratis', [P.name.split('.')[0]]);
   const shownAs = async (wallet) => { const r = await or(view(C.universalResolver, UR, 'reverse', [wallet, 60n]), ['']); return r[0] || ''; };
   const showAs = (name) => ({ to: C.reverseRegistrar, data: encodeFunctionData({ abi: REV, functionName: 'setName', args: [name] }) });
 
@@ -203,5 +213,5 @@ export function profiler(C) {
     let r; try { r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) }); } catch (e) { throw new Error('The host of its file did not answer this page.'); }
     if (!r.ok) throw new Error('The host of its file answered ' + r.status + '.'); const t = await r.text(); if (t.length > 200000) throw new Error('Its file is too large.'); let f = null; try { f = fileOf(JSON.parse(t)); } catch (e) { /* said below */ } if (!f) throw new Error('Its file is not a list entry.'); return f;
   }
-  return { give, deadEnd, text, kind, listing, fetchFile, listingKey, listingRef, refOf, client, clean, read, changes, write, may, trial, fresh, shownAs, showAs, picture, upload, imageAt, dns, node };
+  return { give, deadEnd, text, kind, sovereign, gratis, listing, fetchFile, listingKey, listingRef, refOf, client, clean, read, changes, write, may, trial, fresh, shownAs, showAs, picture, upload, imageAt, dns, node };
 }

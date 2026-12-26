@@ -49,3 +49,8 @@
 .pf-mark{margin:.7rem 0 0}.pf-foot{font-size:.82rem}
 @media(max-width:520px){.pf-hero>*:not(.pf-banner){margin-left:1rem;margin-right:1rem}.pf-top{margin-top:-2.4rem;gap:.8rem}.pf-face{width:5.2rem;height:5.2rem;border-radius:1.1rem;font-size:2.1rem}.pf-tabs a{padding:.65rem .75rem}.pf-list b{flex-basis:100%}}
 #bd-mine{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:0}#bd-mine:empty{display:none}
+.pf-claim{border-color:var(--acc);border-width:2px}.pf-claim.deed{border-color:var(--ok)}.tool .pf-claim h2{font-size:1.4rem}.pf-claim [hidden]{display:none}.pf-claim p:empty{display:none}
+.tool dl.pf-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.6rem;margin:0}.pf-two div{padding:.7rem .9rem;border:1px solid var(--line);border-radius:var(--r-s);background:var(--sunk)}.pf-two dt{font-size:.85rem;color:var(--mute)}.pf-two dd{margin:0;font:600 .95rem/1.4 "Fira Code",ui-monospace,monospace;overflow-wrap:anywhere}
+#p-claim ol{margin:.4rem 0;padding-left:1.3rem;display:grid;gap:.55rem}
+.tool dl.pf-deed{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}.tool dl.pf-deed[hidden]{display:none}.pf-deed div{display:flex;flex-wrap:wrap;gap:.15rem 1rem;align-items:baseline;padding:.75rem 0;border-top:1px solid var(--line)}.pf-deed dt{flex:0 0 11.5rem;color:var(--mute)}.pf-deed dd{flex:1 1 15rem;min-width:0;margin:0;overflow-wrap:anywhere}
+.pf-deed b{font-size:1.25rem;letter-spacing:.03em}.pf-deed b.yes{color:var(--ok)}.pf-deed b.no{color:var(--warn)}.pf-deed code{background:none;padding:0;font-weight:600}.tool .pf-claim.deed h2{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}

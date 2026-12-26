@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../ap-tool.css?v=983e556d00">
 <link rel="stylesheet" href="../main.css">
 <link rel="stylesheet" href="builder.css?v=4ab3891de4">
-<link rel="stylesheet" href="profile.css?v=7ae80cae3e">
+<link rel="stylesheet" href="profile.css?v=4e9c6f30be">
 <meta name="description" content="The profile of any ENS name: who holds it, where it pays, its links, its agent and the contracts it built. Holders of a name under mindx.eth, or any .eth name, edit it here from their own wallet.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
@@ -43,6 +43,12 @@
     <button type="button" id="bd-in" class="tool-go push" aria-expanded="false">Sign in with your wallet</button><div id="bd-slot"></div></section>
   <section class="tool-card" id="bd-me" hidden><h2 id="bd-name"></h2><p class="tool-msg" id="bd-who" role="status" aria-live="polite"></p><p id="bd-mine" aria-label="Names you hold"></p><ul class="bd-notes" id="bd-notes"></ul>
     <details><summary>Use another name you hold</summary><div><form id="bd-pick" autocomplete="off"><label for="bd-other" class="pf-sr">Another name you hold</label><div class="tool-with"><input id="bd-other" spellcheck="false" autocapitalize="off" placeholder="yourname.eth"><button type="submit">Use it</button></div></form></div></details></section>
+
+  <section class="tool-card pf-claim" id="pf-claim" aria-labelledby="pf-claim-h" hidden><h2><span id="pf-claim-h"></span> <button type="button" class="q" popovertarget="p-claim" aria-label="The terms of claiming a name">?</button></h2>
+    <p id="pf-claim-is"></p><dl class="pf-two" id="pf-claim-two"><div><dt>It pays now</dt><dd id="pf-claim-old"></dd></div><div><dt>Your account</dt><dd id="pf-claim-new"></dd></div></dl>
+    <dl class="pf-deed" id="pf-deed" hidden><div><dt>Control</dt><dd><b class="yes">GRANTED</b></dd></div><div><dt>Payments go straight to</dt><dd><code id="pf-deed-to"></code></dd></div><div><dt>SOVEREIGN</dt><dd><b id="pf-deed-sov">…</b> <span id="pf-deed-why"></span></dd></div><div><dt>On Ethereum</dt><dd><a id="pf-deed-tx" target="_blank" rel="noopener"></a></dd></div></dl>
+    <button type="button" class="tool-go push" id="pf-claim-go"></button><p class="tool-msg" id="pf-claim-how"></p><p class="tool-msg" id="pf-claim-say" role="status" aria-live="polite"></p>
+    <button type="button" class="tool-go second push" id="pf-claim-show" hidden></button><p id="pf-claim-no"><button type="button" class="link" id="pf-claim-keep">It is on purpose: leave it as it is</button></p></section>
 
   <nav class="pf-tabs" id="pf-tabs" aria-label="Parts of the profile"><a href="#profile">Addresses</a><a href="#edit">Edit</a><a href="#agent">Agent</a><a href="#builds">Builds</a><a href="#check">Check a record</a></nav>
 
@@ -120,6 +126,18 @@
 <p>Reading is free. Saving is one transaction from your wallet, tried for free first. The page holds no key.</p>
 <p>Pictures come from ENS’s own service, which sees that someone looked.</p>
 <p class="more"><button type="button" popovertarget="p-what" popovertargetaction="hide">Close</button></p></div>
+<div id="p-claim" popover class="note"><h2>Claiming a name: the terms</h2>
+<ol>
+<li><b>Holding.</b> The account that holds the name’s token in ENS’s registry on Ethereum is its holder. Nobody else can claim it here.</li>
+<li><b>Receive address.</b> This is the account that is paid when someone sends to the name. It is a separate record. When a name changes hands by its token alone, that record stays as it was, so payments keep going to the earlier account.</li>
+<li><b>The claim.</b> By confirming it, you set the name’s Ethereum receive address to the account you signed in with. Addresses on other EVM chains that led to the same earlier account change with it. Every other address, such as Bitcoin, stays as it is: check those under Addresses.</li>
+<li><b>If another account controls the records.</b> The claim then takes two transactions. The first makes a new place for the records that only you control, with the profile copied into it. The second points the name there. After that, the earlier account can no longer change them.</li>
+<li><b>What it does not do.</b> It does not move the name, bring back anything already sent to the earlier address, or change who may remove an ordinary name under mindx.eth. It gives this site no rights over your name or your account.</li>
+<li><b>Sovereign.</b> Under mindx.eth, SOVEREIGN is granted by mindx.eth in return for payment, and for good. A name of up to 12 characters has a price, and paying it makes the name sovereign from the start. A name of 13 characters or more is free and is not sovereign by default. Neither is a name mindx.eth issued without payment. YES means nobody but you can remove the name, redirect it or move it, for as long as it stays registered. NO means the holder of mindx.eth can still remove it. A name under mindx.eth also needs mindx.eth itself to stay registered.</li>
+<li><b>Cost.</b> Ethereum’s network fee, which your wallet shows before you confirm. This site takes nothing.</li>
+<li><b>Your choice.</b> You may leave the address as it is, for example to be paid in a separate account. You can change it again at any time under Edit.</li>
+</ol>
+<p class="more"><button type="button" popovertarget="p-claim" popovertargetaction="hide">Close</button></p></div>
 <div id="p-8004" popover class="note"><h2>The public list of agents</h2>
 <p>ERC-8004 is one contract at the same address on every chain. It is shared by everyone, it is not ours, and it takes no fee. Anyone can list anything, so a listing and a name are worth believing when each names the other. This page checks both ways.</p>
 <p class="more"><button type="button" popovertarget="p-8004" popovertargetaction="hide">Close</button></p></div>
@@ -133,8 +151,8 @@
 <p class="more"><button type="button" popovertarget="b-check" popovertargetaction="hide">Close</button></p></div>
 
 <script src="../../ap-login.js?v=bc58fa7693"></script>
-<script type="module" src="profile.js?v=2d91f1f123"></script>
-<script type="module" src="builder.js?v=6afea2b080"></script>
+<script type="module" src="profile.js?v=50be5905d0"></script>
+<script type="module" src="builder.js?v=c2b3bc470a"></script>
 <noscript><p class="wrap">This page needs JavaScript: it reads the chains and talks to your wallet in the browser.</p></noscript>
 </body>
 </html>

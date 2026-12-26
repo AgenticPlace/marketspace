@@ -70,7 +70,7 @@
     '.aph-a{text-align:right;min-width:0;max-width:45%}.aph.aph-row .aph-a{text-align:left;max-width:100%;margin-top:auto}.aph-a b{display:block;font:600 .9rem/1.35 "Fira Code",ui-monospace,monospace;overflow-wrap:anywhere}' +
     '.aph-f{display:inline-block;font-size:.72rem;line-height:1.4;color:var(--apt2);white-space:nowrap}.aph-f.ok{color:var(--apg);font-weight:600}.aph-f.gate{padding:.05rem .45rem;border-radius:999px;background:var(--apg);color:var(--apgi);font-weight:700}' +
     '.apl .p button.aph-g{flex:none;display:grid;place-items:center;width:1.7rem;height:2.4rem;margin:0 -.3rem 0 0;padding:0;border:0;border-radius:7px;background:none;color:var(--apt2);cursor:grab;touch-action:none;font-size:1rem;line-height:1}.apl .p button.aph-g:hover{background:var(--apgl);color:var(--apt)}.aph.aph-row .aph-g{position:absolute;top:.5rem;right:.6rem}' +
-    '.apl .aph .w{margin:.7rem 0 0}.apl .aph .w[hidden]{display:none}.aph-m{margin:.5rem 0 0;color:var(--apt2);font-size:.78rem}.aph-o{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
+    '.apl .aph .w{margin:.7rem 0 0}.apl .aph-c .w{margin:0 0 .7rem;border-color:var(--apg)}.apl .aph .w[hidden]{display:none}.aph-m{margin:.5rem 0 0;color:var(--apt2);font-size:.78rem}.aph-o{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
     '.apl:not(.apl-in) .p.hold{width:min(29rem,calc(100vw - 1.5rem))}.apl:not(.apl-in) .p.hold:has(.aph.aph-row){width:min(43rem,calc(100vw - 1.5rem))}@media (max-width:520px){.apl:not(.apl-in) .p.hold,.apl:not(.apl-in) .p.hold:has(.aph.aph-row){width:auto}}';
 
   function view(o) {
@@ -82,7 +82,25 @@
     var again = el('button', { type: 'button', class: 'aph-r', 'aria-label': 'Read the holdings again', title: 'Read again', on: { click: function () { read(); if (o.refresh) o.refresh(); } } }, '↻');
     // a wallet that goes by a .eth name is offered its profile and its builder's record; that page checks that it holds the name
     var offer = el('a', { class: 'w', href: HERE + 'main/registrar/profile.html#edit', hidden: '' }, el('span', { class: 'i', 'aria-hidden': 'true' }, '✎'), el('span', { class: 't' }, el('b', {}, 'Your profile'), el('small', {}, 'Edit your name, and sign the history of what you built')), el('span', { class: 'go' }));
-    var node = el('section', { class: 'aph', 'aria-label': 'Wallet holdings' }, el('div', { class: 'aph-h' }, el('b', {}, 'Holdings'), count, ways, again), list, foot, offer, live);
+    // a name this wallet holds that pays someone else: said first, with the way straight to its claim
+    var claims = el('div', { class: 'aph-c', role: 'status' });
+    function unclaimed(session, asked) {
+      claims.replaceChildren(); if (!/^0x[0-9a-fA-F]{40}$/.test(session.evm || '')) return; var me = session.evm.toLowerCase(), at = HERE + 'main/registrar/';
+      var said = (session.recognized || []).map(function (h) { var m = /(?:^| )((?:[a-z0-9-]+\.)+eth)\b/.exec(h.detail || ''); return m && m[1]; }).filter(Boolean);
+      Promise.all([import(at + 'builder-core.js?v=8163441d6f'), fetch(at + 'builder.json').then(function (r) { return r.json(); })]).then(function (x) {
+        var R = x[0].reader(x[1]); return R.issued(session.evm).catch(function () { return []; }).then(function (ours) {
+          said.concat(ours).filter(function (n, i, a) { return a.indexOf(n) === i; }).slice(0, 8).forEach(function (n) {
+            Promise.all([R.standing(n, session.evm), R.leadsTo(n)]).then(function (y) {
+              var to = (y[1] || '').toLowerCase(), left = false; try { left = localStorage.getItem('apClaim:' + n + ':' + (to || 'none') + ':' + me) === '1'; } catch (e) { /* private mode */ }
+              if (asked !== who || !y[0].holds || to === me || left) return;
+              claims.append(el('a', { class: 'w', href: at + 'profile.html?name=' + encodeURIComponent(n) + '#claim' }, el('span', { class: 'i', 'aria-hidden': 'true' }, '!'), el('span', { class: 't' }, el('b', {}, 'You own ' + n), el('small', {}, (to ? 'Its receive address is not linked to your account.' : 'It has no receive address yet.') + ' CLAIM it as MINE')), el('span', { class: 'go' })));
+              if (o.resized) o.resized();
+            }, function () { /* not read: not said */ });
+          });
+        });
+      }).catch(function () { /* the profile page says it all the same */ });
+    }
+    var node = el('section', { class: 'aph', 'aria-label': 'Wallet holdings' }, claims, el('div', { class: 'aph-h' }, el('b', {}, 'Holdings'), count, ways, again), list, foot, offer, live);
 
     function turn() {
       node.classList.toggle('aph-row', mem.dir === 'h'); node.classList.toggle('aph-col', mem.dir !== 'h');
@@ -164,7 +182,7 @@
     return { node: node, update: function (session, gate) {
       var a = /^0x[0-9a-fA-F]{40}$/.test(session.evm || '') ? session.evm : session.address;
       server = confirmed(session, gate); gateSaid = gate || null; offer.hidden = !(session.recognized || []).some(function (h) { return /^(bankon-(owner|primary)|mindx-(owner|subname)|ens-name)$/.test(h.id); });
-      if (a !== who) { who = a; coins = []; missing = []; draw(); read(); } else draw();
+      if (a !== who) { who = a; coins = []; missing = []; draw(); read(); unclaimed(session, a); } else draw();
     } };
   }
   root.APHoldings = { view: view, amount: amount, forget: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };

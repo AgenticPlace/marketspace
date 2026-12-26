@@ -14,7 +14,8 @@ const rr = C.registrar.address, rd = (functionName, ...args) => R.client.readCon
 const holder = await rd('holder'), A = '0x1111111111111111111111111111111111111111', B = '0x2222222222222222222222222222222222222222'; for (const w of [A, B, holder]) await rpc('anvil_setBalance', w, '0x8ac7230489e80000');
 
 process.on('uncaughtException', (e) => { console.log('FAIL stopped: ' + String(e.shortMessage || e.message).slice(0, 300)); process.exit(1); });
-let P = await R.read('mindx.eth'); if (!(await R.may(P, P.owner))) {
+let P = await R.read('mindx.eth'); { // the way it was before its holder claimed it on 2026-12-26: the records still with the wallet that had the name before
+  await send(P.owner, { to: P.registry, data: V.encodeFunctionData({ abi: V.parseAbi(['function setResolver(uint256, address)']), functionName: 'setResolver', args: [P.tokenId, '0xc67f4DBB7E9630b999D6bd60fa05f44bc5e9efA0'] }) }); P = await R.read('mindx.eth'); ok('mindx.eth: put back as it was, its holder cannot edit it', !(await R.may(P, P.owner)) && !same(pays(P), P.owner));
   const old = pays(P), F = await R.fresh(P, P.owner), was = P; ok('mindx.eth: its new holder takes over the records', await send(P.owner, F.make) && await send(P.owner, F.point)); P = await R.read('mindx.eth');
   ok('it pays its holder and the holder can edit it', same(pays(P), P.owner) && (await R.may(P, P.owner)) > 0, pays(P)); ok('the wallet that had it before cannot any more', !(await R.may(P, old))); ok('its profile came along', Object.keys(was.texts).every((k) => (was.texts[k] || '') === (P.texts[k] || '')));
   ok('its holder shows as mindx.eth when it asks to', await send(P.owner, R.showAs('mindx.eth')) && (await R.shownAs(P.owner)) === 'mindx.eth');

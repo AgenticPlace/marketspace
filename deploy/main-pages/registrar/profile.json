@@ -7,6 +7,7 @@
  "explorer": "https://etherscan.io",
  "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
  "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+ "ensDao": "0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7",
  "reverseRegistrar": "0xa58E81fe9b61B5c3fE2AFD33CF304c454AbFc7Cb",
  "verifiableFactory": "0x77510ba162dfea3d8989e3f0928a691b345730d2",
  "resolverImpl": "0x565b0f456a04ac9b48758190e90030623cff57c5",

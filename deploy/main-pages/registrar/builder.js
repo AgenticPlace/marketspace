@@ -33,7 +33,7 @@ function signedIn() {
 /** the first name, of those the wallet may go by, that it may really speak as */
 async function who(s) {
   const run = ++S.run, w = S.wallet; $('bd-name').textContent = short(w); $('bd-notes').replaceChildren(); $('bd-mine').replaceChildren(); say('bd-who', 'Reading your names…');
-  const flow = (() => { try { return JSON.parse(sessionStorage.getItem('apFlow') || '{}').name || ''; } catch (e) { return ''; } })(), asked = (new URLSearchParams(location.search).get('name') || '').trim().toLowerCase();
+  const flow = (() => { try { return JSON.parse(sessionStorage.getItem('apFlow') || '{}').name || ''; } catch (e) { return ''; } })(), asked = ((n) => (n && !n.includes('.') ? n + '.mindx.eth' : n))((new URLSearchParams(location.search).get('name') || '').trim().toLowerCase());
   try {
     const [shown, ours] = await Promise.all([S.R.shownAs(w), S.R.issued(w).catch(() => [])]), known = Object.entries(S.C.known).filter(([a]) => same(a, w)).map(([, n]) => n);
     const owns = (s.recognized || []).map((h) => /^owns (\S+\.eth)\b/.exec(h.detail || '')).filter(Boolean).map((m) => m[1]);
@@ -44,15 +44,17 @@ async function who(s) {
     if (i < 0) { say('bd-who', 'No .eth name was found that this wallet holds. If it holds one, write it below.'); note('No name yet?', 'Mint one under mindx.eth', '../index.html'); tell({ wallet: w, name: '', holds: false }); return; }
     const all = names.filter((n, k) => at[k].holds); $('bd-mine').replaceChildren(...(all.length > 1 ? all.map((n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = n; b.addEventListener('click', () => { $('bd-other').value = n; $('bd-pick').requestSubmit(); }); return b; }) : []));
     await be(names[i], at[i], run);
+    unlinked(all, names[i], w, run);
   } catch (e) { if (run === S.run) say('bd-who', plain(e) + ' Reload to try again.', 'bad'); }
 }
+/** the other names this wallet holds that do not pay it, each with the way to its claim; the one that is open has its own card */
+function unlinked(all, open, w, run) { for (const n of all) if (n !== open) S.R.leadsTo(n).then((to) => { if (run === S.run && !same(to || '', w)) note('You own ' + n + ', but ' + (to ? 'its receive address is not linked to your account.' : 'it has no receive address yet.'), 'CLAIM it as MINE', '?name=' + encodeURIComponent(n) + '#claim'); }, () => {}); }
 function note(text, link, href) { const li = el('li', text); if (link) li.append(' ', el('a', link, { href })); $('bd-notes').append(li); }
 async function be(name, st, run) {
   S.name = name; S.kept.name = name; keep(); stale(); $('bd-name').textContent = name;
   say('bd-who', st.holds ? 'Held by your wallet ' + S.wallet + '.' : 'This site knows your wallet ' + S.wallet + ' as ' + name + '.', 'ok');
   $('bd-log').hidden = $('bd-doc').hidden = false;
   $('bd-title').value = S.kept.title || 'What ' + name + ' built'; $('bd-words').value = S.kept.words || '';
-  if (st.holds) S.R.leadsTo(name).then((to) => { if (run === S.run && to && !same(to, S.wallet)) note('Payments to ' + name + ' still go to ' + short(to) + ', not to this wallet.', 'Correct its address', '#edit'); }, () => {});
   tell({ wallet: S.wallet, name, holds: st.holds }); begin();
 }
 /** the history is read when it is first looked at, not before: reading it shows the wallet's address to the index of Ethereum */
