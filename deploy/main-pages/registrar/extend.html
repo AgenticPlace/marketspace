@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 - Copyright (c) 2026 BANKON. All rights preserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep mindX on ENS: add years to mindx.eth</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="../main.css">
+<link rel="stylesheet" href="extend.css?v=e059f59bdc">
+<meta name="description" content="Anyone can pay ENS to keep mindx.eth registered for longer. The money goes to ENS, and every name under mindx.eth lives as long as it does.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Keep mindX on ENS: add years to mindx.eth">
+<meta property="og:description" content="Anyone can pay ENS to keep mindx.eth registered for longer. The money goes to ENS, and every name under mindx.eth lives as long as it does.">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../gfx/fav/favicon-32.png">
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool">
+  <header class="tool-head"><h1>Keep mindX on ENS</h1><p>mindX is <b>mindx.eth</b> on Ethereum, and every name under it lives only as long as it stays registered. Anyone can add years.</p></header>
+  <p class="tool-links"><a href="../registrar.html">Office of the registrar</a> <a href="profile.html?name=mindx.eth">Profile of mindx.eth</a></p>
+  <section class="tool-card"><dl class="ex-dates"><div><dt>Registered until</dt><dd id="ex-until">reading…</dd></div><div><dt>With your years</dt><dd id="ex-to">…</dd></div></dl>
+    <div class="ex-years" id="ex-years" role="group" aria-label="Years to add"></div>
+    <div class="ex-tokens" role="group" aria-label="Pay with"><span>Pay with</span><button type="button" data-t="USDC" aria-pressed="true">USDC</button><button type="button" data-t="DAI" aria-pressed="false">DAI</button></div>
+    <button type="button" class="tool-go push" id="ex-pay" disabled>Reading the price…</button><div id="ex-wallets"></div>
+    <p class="tool-msg" id="ex-say" role="status" aria-live="polite"></p>
+    <p>Your wallet asks twice: once to let ENS take that amount, once to pay. No account is needed. You also pay Ethereum’s network fee, in ETH.</p></section>
+  <section class="tool-card" id="ex-done" hidden role="status"><h2>Thank you. mindX lives longer.</h2><p>mindx.eth is now registered until <b id="ex-new"></b>. <a id="ex-tx" target="_blank" rel="noopener">See it on Ethereum</a></p></section>
+  <section class="tool-card"><h2>What your money does</h2>
+    <p>It goes straight to ENS, at ENS’s own price. None of it comes to mindX or to this site. It buys time for the name and nothing else: you get no share, no control and no name, and ENS gives no refund.</p>
+    <p>The longer the term, the less a year costs. That is ENS’s discount, and it makes six years cheaper than five.</p>
+    <p class="tool-acts"><a class="cta alt" id="ex-app" target="_blank" rel="noopener">Do it on ENS’s own site</a><button type="button" class="cta alt" id="ex-share">Copy the link to this page</button></p></section>
+  <p class="tool-links pf-foot"><span>© 2026 BANKON. Client software: the part that asks your wallet to sign is <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPLv3 or later</a>, the rest <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a>. <a href="https://github.com/AgenticPlace/marketspace/tree/mindx/registrar-studio/deploy/main-pages/registrar" target="_blank" rel="noopener">Source</a>. It never sees your key.</span></p>
+</div>
+</main>
+<script src="../../ap-login.js?v=bc58fa7693"></script>
+<script type="module" src="extend.js?v=5b4a1153e1"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads Ethereum and talks to your wallet in the browser.</p></noscript>
+</body>
+</html>

@@ -11,6 +11,10 @@ holder edits it, takes over its records, sends it on, and adds its agent. `profi
 addresses (rebuild commands and licences in `ens-kit.txt`). `builder.js`, `builder-core.js`, `builder.css` and `builder.json`
 are its Builds part: the contracts a wallet deployed and called, signed by the holder of a name as a document anyone can check.
 
+**Keep mindX on ENS** (`registrar/extend.html`, `extend.js`, `extend-core.js`, `extend.css`, `extend.json`): anyone pays ENS
+for more years of mindx.eth, in USDC or DAI, through ENS's own registrar. The money goes to ENS.
+Checked by `test/profile/extend.test.mjs` with real transactions on a private copy of Ethereum.
+
 Licence of `registrar/`: the scripts, which ask a wallet to sign, are GPL-3.0-or-later; the page, styles and settings are
 Apache-2.0; `ens-kit.js` keeps the licences of its authors. See [`LICENSE`](../../LICENSE).
 

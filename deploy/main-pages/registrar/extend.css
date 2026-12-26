@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 BANKON. All rights preserved. */
+.ex-dates{display:flex;flex-wrap:wrap;gap:.6rem 2.4rem;margin:0}.ex-dates dt{color:var(--mute);font-size:.88rem}.ex-dates dd{margin:0;font:700 1.35rem/1.25 var(--sans)}
+.ex-years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.tool .ex-years button,.tool .ex-tokens button{min-height:3rem;border:2px solid var(--line);border-radius:var(--r-s);background:var(--sunk);color:var(--ink);padding:.6rem .5rem;font:inherit}
+.tool .ex-years button{display:grid;gap:.1rem;justify-items:center}.ex-years b{font-size:1.05rem}.ex-years span{color:var(--mute)}
+.tool .ex-years button[aria-pressed=true],.tool .ex-tokens button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ex-tokens{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.tool .ex-tokens button{min-width:5.5rem;font-weight:600}
+#ex-wallets{display:grid;gap:.5rem}#ex-wallets:empty{display:none}.tool-msg.bad{color:var(--bad)}
+#ex-done{border-color:var(--ok)}

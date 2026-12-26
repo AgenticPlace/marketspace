@@ -9,8 +9,8 @@ authoritative for that file; where a file has none, the list below applies.
    software a person or an agent trusts with a secret:
      - vault/        (the agent vault, the signing service and its client)
      - keycreator/   (grinding, sealing and unsealing a signer)
-     - deploy/main-pages/registrar/ (the scripts of Profile and its Builds
-       part, which ask a person's own wallet to sign)
+     - deploy/main-pages/registrar/ (the scripts of Profile, its Builds
+       part and Keep mindX on ENS, which ask a person's own wallet to sign)
      - any other code here that generates, encrypts, stores or signs with a key
    Like GnuPG, the GPL implementation of OpenPGP, software that holds keys is
    kept copyleft so that every derivative stays free and open to inspection.
