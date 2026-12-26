@@ -57,7 +57,7 @@
 <script>
 (function () {
   'use strict';
-  var GATE = '/api/overlord-gate.php?f=', OUT = '/marketspace/';
+  var GATE = '/api/overlord-gate.php?f=', OUT = '/marketspace/main/'; // a wallet the gate refuses goes to the client minting tools
   var $ = function (id) { return document.getElementById(id); };
   var asked = '', done = false, token = '';
   var TOOL = /[?&]tool=launch(&|$)/.test(location.search) ? 'launch' : /[?&]tool=bridge(&|$)/.test(location.search) ? 'bridge' : /[?&]tool=inft(&|$)/.test(location.search) ? 'inft' : /[?&]tool=mint(&|$)/.test(location.search) ? 'mint' : /[?&]tool=mindx(&|$)/.test(location.search) ? 'mindx' : /[?&]tool=x402(&|$)/.test(location.search) ? 'x402' : /[?&]tool=source(&|$)/.test(location.search) ? 'source' : /[?&]tool=salt(&|$)/.test(location.search) ? 'salt' : /[?&]tool=tv(&|$)/.test(location.search) ? 'tv' : 'deploy'; // the mainnet launch, the names deployer (default), the mindx.eth names, the bridge, the iNFT suite, or the ar.io names minter

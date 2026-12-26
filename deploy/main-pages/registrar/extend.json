@@ -1,0 +1,17 @@
+{
+ "$license": "Apache-2.0. Copyright (c) 2026 BANKON. All rights preserved.",
+ "$what": "What extend.html reads. registrar: ENS's own ETHRegistrar on Ethereum (ENS documentation, learn/deployments; it holds the renewing role in ENS's .eth registry). Anyone may pay it to extend any registered .eth name, in one of the tokens below. The money goes to ENS.",
+ "name": "mindx.eth",
+ "chainId": 1,
+ "rpc": "https://ethereum-rpc.publicnode.com",
+ "explorer": "https://etherscan.io",
+ "app": "https://app.ens.domains/mindx.eth",
+ "ethRegistry": "0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2",
+ "registrar": "0xd6d8369e55c94ae8afa714e6cf7ab5be54d5cc81",
+ "tokens": {
+  "USDC": { "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "decimals": 6 },
+  "DAI": { "address": "0x6B175474E89094C44Da98b954EedeAC495271d0F", "decimals": 18 }
+ },
+ "years": [1, 2, 3, 6, 10, 25],
+ "chosen": 6
+}

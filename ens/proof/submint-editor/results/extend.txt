@@ -1,0 +1,17 @@
+ok   ENS takes a renewal for mindx.eth
+ok   six years cost less than five, as the page says: 27 and 27.50
+ok   without money it is refused
+ok   USDC: the balance is read
+ok   USDC: without permission it is refused
+ok   USDC: the permission is sent
+ok   USDC: a stranger pays for 6 year(s)
+ok   USDC: the name lives exactly that much longer: 2038-12-13
+ok   USDC: exactly the price was taken and no permission is left
+ok   DAI: the balance is read
+ok   DAI: without permission it is refused
+ok   DAI: the permission is sent
+ok   DAI: a stranger pays for 1 year(s)
+ok   DAI: the name lives exactly that much longer: 2039-12-13
+ok   DAI: exactly the price was taken and no permission is left
+ok   holder, records and names of mindx.eth are as before
+16 of 16 ok

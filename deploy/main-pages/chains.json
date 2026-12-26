@@ -1,0 +1,232 @@
+{
+ "note": "www/main/: Base only. Written by deploy/build_main.py from the handoff's list. Read by ap-chains.js. marketcap is used only to order the list (round figures; chains that share a coin are spread out to keep a stable order; never shown as a price), taken from the operator's ALLCHAIN board data; the full chain list is read live from chainid.network. inft lists the chains where the iNFT suite is deployed.",
+ "asOf": "2026-12-06",
+ "feed": {
+  "chains": "https://chainid.network/chains.json"
+ },
+ "marketcap": {
+  "1": {
+   "name": "Ethereum",
+   "symbol": "ETH",
+   "mcap": 400000000000
+  },
+  "56": {
+   "name": "BNB Smart Chain",
+   "symbol": "BNB",
+   "mcap": 90000000000
+  },
+  "5000": {
+   "name": "Mantle",
+   "symbol": "MNT",
+   "mcap": 4000000000
+  },
+  "43114": {
+   "name": "Avalanche C-Chain",
+   "symbol": "AVAX",
+   "mcap": 14000000000
+  },
+  "137": {
+   "name": "Polygon",
+   "symbol": "POL",
+   "mcap": 4000000000
+  },
+  "42161": {
+   "name": "Arbitrum One",
+   "symbol": "ARB",
+   "mcap": 3000000000
+  },
+  "10": {
+   "name": "OP Mainnet",
+   "symbol": "OP",
+   "mcap": 2500000000
+  },
+  "8453": {
+   "name": "Base",
+   "symbol": "ETH",
+   "mcap": 399000000000
+  },
+  "59144": {
+   "name": "Linea",
+   "symbol": "ETH",
+   "mcap": 398000000000
+  },
+  "534352": {
+   "name": "Scroll",
+   "symbol": "ETH",
+   "mcap": 397000000000
+  },
+  "324": {
+   "name": "zkSync Era",
+   "symbol": "ZK",
+   "mcap": 1500000000
+  },
+  "100": {
+   "name": "Gnosis",
+   "symbol": "xDAI",
+   "mcap": 800000000
+  },
+  "250": {
+   "name": "Fantom",
+   "symbol": "FTM",
+   "mcap": 2000000000
+  },
+  "25": {
+   "name": "Cronos",
+   "symbol": "CRO",
+   "mcap": 3500000000
+  },
+  "1101": {
+   "name": "Polygon zkEVM",
+   "symbol": "ETH",
+   "mcap": 396000000000
+  },
+  "169": {
+   "name": "Manta Pacific",
+   "symbol": "ETH",
+   "mcap": 395000000000
+  },
+  "534": {
+   "name": "Candle",
+   "symbol": "CNDL",
+   "mcap": 0
+  },
+  "16602": {
+   "name": "0G",
+   "symbol": "0G",
+   "mcap": 0
+  },
+  "31337": {
+   "name": "Anvil (local)",
+   "symbol": "ETH",
+   "mcap": 0
+  }
+ },
+ "builtin": [
+  {
+   "chainId": 8453,
+   "name": "Base",
+   "shortName": "base",
+   "nativeCurrency": {
+    "name": "Ether",
+    "symbol": "ETH",
+    "decimals": 18
+   },
+   "rpc": [
+    "https://mainnet.base.org"
+   ],
+   "explorers": [
+    {
+     "url": "https://basescan.org"
+    }
+   ]
+  },
+  {
+   "chainId": 296,
+   "name": "Hedera Testnet",
+   "shortName": "hedera-testnet",
+   "nativeCurrency": {
+    "name": "HBAR",
+    "symbol": "HBAR",
+    "decimals": 18
+   },
+   "rpc": [
+    "https://testnet.hashio.io/api"
+   ],
+   "explorers": [
+    {
+     "url": "https://hashscan.io/testnet"
+    }
+   ],
+   "testnet": true
+  },
+  {
+   "chainId": 295,
+   "name": "Hedera Mainnet",
+   "shortName": "hedera-mainnet",
+   "nativeCurrency": {
+    "name": "HBAR",
+    "symbol": "HBAR",
+    "decimals": 18
+   },
+   "rpc": [
+    "https://mainnet.hashio.io/api"
+   ],
+   "explorers": [
+    {
+     "url": "https://hashscan.io/mainnet"
+    }
+   ]
+  },
+  {
+   "chainId": 84532,
+   "name": "Base Sepolia Testnet",
+   "shortName": "basesep",
+   "nativeCurrency": {
+    "name": "Sepolia Ether",
+    "symbol": "ETH",
+    "decimals": 18
+   },
+   "rpc": [
+    "https://sepolia.base.org"
+   ],
+   "explorers": [
+    {
+     "url": "https://sepolia.basescan.org"
+    }
+   ],
+   "testnet": true
+  },
+  {
+   "chainId": 11155111,
+   "name": "Sepolia",
+   "shortName": "sep",
+   "nativeCurrency": {
+    "name": "Sepolia Ether",
+    "symbol": "ETH",
+    "decimals": 18
+   },
+   "rpc": [
+    "https://ethereum-sepolia-rpc.publicnode.com"
+   ],
+   "explorers": [
+    {
+     "url": "https://sepolia.etherscan.io"
+    }
+   ],
+   "testnet": true
+  }
+ ],
+ "inft": {
+  "8453": {
+   "network": "Base",
+   "rpc": "https://mainnet.base.org",
+   "explorer": "https://basescan.org",
+   "valueScale": "1",
+   "feeUnit": "wei",
+   "iNFT_7857": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88",
+   "THOT_v3": "0x88877Da0d977536504375DC79c9b36b3465ab888",
+   "Agency": "0x77AE89c2042777Ad87917922Fb820d79f0619777",
+   "ERC6551Registry": "0x655147068AB83b996183f597c2d68816c6A93E92",
+   "iNFTAccount": "0xa65511eb1e10D994FeE7E4cD4ecA34236709A707",
+   "iNFTEvolution": "0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6",
+   "dNFTEvolution": "0xd7857C2F393FE0cD100879e115C52F9997b30EAC",
+   "iNFTAttributes": "0xa78572B180EBD53B0e3A7Fc69c031827C3050e43",
+   "THlNK": "0x0c69c928b09d9E38c781Ea93f4825876aC35dA69",
+   "THOTCommitmentRegistry": "0xC4096060960c3F44AD41ae2EAF04C9ded50D062F",
+   "audited": false,
+   "identity": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
+  }
+ },
+ "removed": {
+  "$what": "Chains the picker never offers, whatever the live list says (operator, 2026-12-07): Blast and Moonbeam (GLMR). Matched on the chain's name or its coin's symbol, case ignored.",
+  "names": [
+   "blast",
+   "moonbeam"
+  ],
+  "symbols": [
+   "BLAST",
+   "GLMR"
+  ]
+ },
+ "home": 8453
+}

@@ -11,7 +11,7 @@ import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "www/main"; SRC = Path(sys.argv[1]); CID = 8453
-OWN = {"mint-faq.html", "thot-faq.html", "mint-recent.html", "manage.html", "mint.html", "dnft.html", "thot.html", "thot-lookup.html", "index.html", "mint.js", "dnft.js", "thot.js", "chains.json", "mindx-names.js", "mindx-names.json", "main.js", "main.css", "verify.html", "verify.js", "agent.json", "agent.mjs", "names.html", "names.js", "inft.html"}
+OWN = {"mint-faq.html", "thot-faq.html", "mint-recent.html", "manage.html", "mint.html", "dnft.html", "thot.html", "thot-lookup.html", "index.html", "mint.js", "dnft.js", "thot.js", "chains.json", "mindx-names.js", "mindx-names.json", "main.js", "main-8004.js", "registrar.html", "registrar.js", "registrar.json", "main.css", "verify.html", "verify.js", "agent.json", "agent.mjs", "names.html", "names.js", "inft.html"}
 
 
 def need(s, a, n=None):
@@ -170,7 +170,7 @@ def landing(c, A):
     """index.html: the mindx.eth subminter as the landing. Names stay on Ethereum; the agent's tokens are on Base."""
     cfg = json.loads((SRC / "mindx-names.json").read_text())
     cfg["$what"] = "www/main/: the same names (mindx.eth, on Ethereum), with the agent's tokens on Base. Written by deploy/build_main.py. " + cfg["$what"]
-    cfg["agent"] = {"chainId": CID, "network": "Base", "rpc": c["rpc"], "explorer": c["explorer"], "inft": A["iNFT_7857"], "agency": A["Agency"], "evolution": A["iNFTEvolution"], "dnft": A["dNFTEvolution"], "thot": A["THOT_v3"]}
+    cfg["agent"] = {"chainId": CID, "network": "Base", "rpc": c["rpc"], "explorer": c["explorer"], "inft": A["iNFT_7857"], "agency": A["Agency"], "evolution": A["iNFTEvolution"], "identity": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432", "dnft": A["dNFTEvolution"], "thot": A["THOT_v3"]}
     (OUT / "mindx-names.json").write_text(json.dumps(cfg, indent=1) + "\n")
 
     j = (SRC / "mindx-names.js").read_text()
@@ -385,7 +385,7 @@ def main():
     live = json.loads((SRC / "chains.json").read_text())
     live["note"] = "www/main/: Base only. Written by deploy/build_main.py from the handoff's list. " + live["note"]
     live["home"] = CID
-    live["inft"] = {str(CID): {"network": "Base", "rpc": c["rpc"], "explorer": c["explorer"], "valueScale": "1", "feeUnit": "wei", **A, "audited": False}}
+    live["inft"] = {str(CID): {"network": "Base", "rpc": c["rpc"], "explorer": c["explorer"], "valueScale": "1", "feeUnit": "wei", **A, "audited": False, "identity": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"}}   # the ERC-8004 registry on Base, read by main-8004.js
     if not any(b["chainId"] == CID for b in live["builtin"]):
         live["builtin"].insert(0, {"chainId": CID, "name": "Base", "shortName": "base", "nativeCurrency": {"name": "Ether", "symbol": "ETH", "decimals": 18}, "rpc": [c["rpc"]], "explorers": [{"url": c["explorer"]}]})
     (OUT / "chains.json").write_text(json.dumps(live, indent=1, ensure_ascii=False) + "\n")

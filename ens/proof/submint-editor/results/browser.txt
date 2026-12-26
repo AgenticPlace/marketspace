@@ -1,0 +1,50 @@
+# The pages in a real browser with a rehearsal wallet, on a private copy of Ethereum, 2026-12-26
+ok   overseer the claim comes up by itself | You own mindx.eth | Its receive address is not linked to your account. Whatever is sent to mindx.eth goes to the address below. | CLAIM mindx.eth as MINE | Two confirmations in your wallet, because another account still controls this name’s records. Claiming ends that too. You pay only Ethereum’s network fee.
+ok   overseer it is on the screen 
+ok   overseer one offer, not two 
+ok   overseer the terms open 
+ok   overseer declining sends nothing | You declined it in the wallet. Nothing was sent.
+ok   overseer claimed in two 
+ok   overseer the deed says all of it | You are the sole owner of mindx.eth | Control
+GRANTED
+Next step
+Show 0x66604f48ef245f60C5E0cF8f94446cd6832f0666 as mindx.eth
+Payments go straight to
+0x66604f48ef245f60C5E0cF8f94446cd6832f0666
+SOVEREIGN
+YES Nobody can take it from you, while it is registered: until 14 December 2032.
+On Ethereum
+The transaction that made it yours
+ok   overseer then offers to show the name 
+ok   overseer the next step names the address, right after control | Show 0x66604f48ef245f60C5E0cF8f94446cd6832f0666 as mindx.eth
+ok   overseer shown as mindx.eth | Your wallet shows as mindx.eth. See the transaction
+ok   overseer then the row says so | Your account shows as
+mindx.eth
+ok   overseer fits a phone 
+ok   overseer its profile is kept 
+ok   overseer no page errors 
+ok   client one confirmation is enough when the holder has the records | It pays now
+0x1111111111111111111111111111111111111111
+Your account
+0x92d7795EF1e654543b15a3945ABe9a6B620b4871
+ok   client the other name is listed with its claim | You own incredible.mindx.eth, but its receive address is not linked to your account. CLAIM it as MINE
+ok   client claimed in one | Claimed. bankon.mindx.eth is yours, and it pays you. See the transaction
+ok   client an ordinary name says NO | Control
+GRANTED
+Next step
+Show 0x92d7795EF1e654543b15a3945ABe9a6B620b4871 as bankon.mindx.eth
+Payments go straight to
+0x92d7795EF1e654543b15a3945ABe9a6B620b4871
+SOVEREIGN
+NO mindx.eth issued this name without payment. SOVEREIGN is granted by mindx.eth when a name is paid for. Until then the holder of mindx.eth can remove it, but cannot redirect it or touch what it receives.
+On Ethereum
+The transaction that made it yours
+ok   client the banner is kept 
+ok   client any page: the sign-in card says it | !
+You own incredible.mindx.eth
+Its receive address is not linked to your account. CLAIM it as MINE http://127.0.0.1:8193/main/registrar/profile.html?name=incredible.mindx.eth#claim
+ok   client its claim opens from the link 
+ok   client fits a phone 
+ok   client it can be left as it is 
+ok   client and is not asked again | This is yours to shape. Change anything below, and one transaction saves it all. You pay only Ethereum’s network fee.
+ok   client no page errors 

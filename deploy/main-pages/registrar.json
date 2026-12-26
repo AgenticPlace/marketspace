@@ -1,0 +1,555 @@
+{
+ "$what": "The registrar of mindx.eth, as a file. Where name.mindx.eth is minted, who holds what, and the ten steps of its launch, each with the read that proves it. Every check is a read (eth_call or eth_getCode): this file can send nothing. The office that reads it: registrar.html.",
+ "parent": "mindx.eth",
+ "chainId": 1,
+ "network": "Ethereum",
+ "rpc": "https://ethereum-rpc.publicnode.com",
+ "explorer": "https://etherscan.io",
+ "ensApp": "https://app.ens.domains/",
+ "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+ "holder": {
+  "address": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+  "what": "The wallet that holds mindx.eth: the OVERSEER. It launched the registrar and may reserve labels and remove ordinary names."
+ },
+ "payee": {
+  "address": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+  "what": "bankon.eth, the OVERLORD: every price and fee is paid to it, whole."
+ },
+ "registry": {
+  "address": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+  "what": "mindx.eth's own name registry: who holds each name. A clone of ENS's UserRegistry."
+ },
+ "registrar": {
+  "address": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+  "what": "SovereignNames: the contract that mints name.mindx.eth, holds the prices and the reserved labels.",
+  "source": "https://repo.sourcify.dev/1/0x6665a32C4E10131dB66f693CDF00fa01191b6666"
+ },
+ "signedMint": {
+  "address": "0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF",
+  "what": "Mints a name on mindx.eth's signature.",
+  "source": "https://repo.sourcify.dev/1/0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF"
+ },
+ "ethRegistry": {
+  "address": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+  "what": "ENS's .eth registry, where mindx.eth itself is kept and locked to the registry above."
+ },
+ "agents": {
+  "chainId": 8453,
+  "network": "Base",
+  "rpc": "https://mainnet.base.org",
+  "explorer": "https://basescan.org",
+  "identity": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "inft": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88",
+  "what": "The public list of agents (ERC-8004) on Base. Shared by everyone, not ours, and it takes no fee. An agent of ours is listed there by its iNFT's own account."
+ },
+ "records": {
+  "inft": "agenticplace.inft",
+  "agent": "agenticplace.erc8004"
+ },
+ "launch": [
+  {
+   "n": 1,
+   "what": "create mindx.eth's own name registry (ENS's UserRegistry): the mindx.eth holder may mint names and manage the registry, the registrar may register names, and nobody can remove, redirect or upgrade them all",
+   "undo": "No. The salt is spent; unattached, it changes nothing",
+   "check": {
+    "all": [
+     {
+      "kind": "code",
+      "at": "0x66600D1e6a6893C03026A7E232c5a949eE291666"
+     },
+     {
+      "kind": "equals",
+      "to": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+      "data": "0x5adf4724000000000000000000000000000000000000000000000000000000000000000000000000000000000000000066604f48ef245f60c5e0cf8f94446cd6832f0666",
+      "expect": "0x0111111111111111111111110001011101111111111111111111111110010111"
+     },
+     {
+      "kind": "equals",
+      "to": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+      "data": "0x5adf472400000000000000000000000000000000000000000000000000000000000000000000000000000000000000006665a32c4e10131db66f693cdf00fa01191b6666",
+      "expect": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     },
+     {
+      "kind": "equals",
+      "to": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+      "data": "0x2f27fa240000000000000000000000000000000000000000000000000000000000000000",
+      "expect": "0x0111111111111111111111110001011101111111111111111111111110010112"
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "what": "place the registrar SovereignNames through the Create3d factory",
+   "undo": "No. The salt is spent; until mindx.eth is attached, its names resolve nowhere",
+   "check": {
+    "all": [
+     {
+      "kind": "code",
+      "at": "0x6665a32C4E10131dB66f693CDF00fa01191b6666"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x06433b1b",
+      "expect": "0x00000000000000000000000066600d1e6a6893c03026a7e232c5a949ee291666"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xf77c4791",
+      "expect": "0x00000000000000000000000066604f48ef245f60c5e0cf8f94446cd6832f0666"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x122b83f9",
+      "expect": "0x000000000000000000000000f60aba43e1f7f3dab1186ff03b561401c9df85e2"
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "what": "set the nine prices",
+   "undo": "Yes, with the same call, by mindx.eth",
+   "check": {
+    "all": [
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000000",
+      "expect": "0x000000000000000000000000000000000000000000000000023ed755816503ac"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000001",
+      "expect": "0x00000000000000000000000000000000000000000000000000397beef356e6c4"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000002",
+      "expect": "0x00000000000000000000000000000000000000000000000000397beef356e6c4"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000003",
+      "expect": "0x00000000000000000000000000000000000000000000000000397beef356e6c4"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000004",
+      "expect": "0x0000000000000000000000000000000000000000000000000005bf97e5224a46"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000005",
+      "expect": "0x0000000000000000000000000000000000000000000000000005bf97e5224a46"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000006",
+      "expect": "0x0000000000000000000000000000000000000000000000000005bf97e5224a46"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000007",
+      "expect": "0x00000000000000000000000000000000000000000000000000023eccf77f8000"
+     },
+     {
+      "kind": "equals",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0xbc31c1c10000000000000000000000000000000000000000000000000000000000000008",
+      "expect": "0x00000000000000000000000000000000000000000000000000023eccf77f8000"
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "what": "name bankon.eth as the payee of every price and fee: done once, and after it only the payee can change it",
+   "undo": "Yes, with the same call, by mindx.eth",
+   "check": {
+    "kind": "equals",
+    "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+    "data": "0xae90b213",
+    "expect": "0x00000000000000000000000010f7ee226b16bea7f365dc1edef159fc1957d169"
+   }
+  },
+  {
+   "n": 5,
+   "what": "reserve the labels that are not for sale",
+   "undo": "Yes, with the same call, by mindx.eth",
+   "check": {
+    "all": [
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814f23ec0bb4210edd5cba85afd05127efcd2fc6a781bfed49188da1081670b22d8",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814d6c66cad06fe14fdb6ce9297d80d32f24d7428996d0045cbf90cc345c677ba16",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988140791af2023c7b2a0cde4fa09fd62974945012a5e80e829dbdc79e55ec633535e",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x9269881413f1fff58123e425529b4552cf707e28a29bfde259682a5df441916f9b6349f0",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814e92cb995fda4e6b20c244a7fe3e23450ec37dee7f3b1d31ac55e56fa9378decd",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814091c40b0b6d3693a89e2decd3d2705c2a6c4214c7059643afdce7ab6cf145d5d",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814e40205f4458398d2f0aebc0f688c07be4f6df0d47c58e359f348d70c910e178c",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814f6621a35a5cf46cb1ac7e0f4d4a3788db05b224f853c9a55e046e9783ca36b3c",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x9269881426d8f8bec9f0163ac635d5904c0c929d231196c6f7cee6088f476ca136068ba5",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814d1194d875002197c2902ff7ab3997c9ee5f185a36fe5e6a26752ffb9af678325",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814e3f046ba61d1a9deda66dbd308f8fa7bcd1a906823d60fcc39571fb3b88e3e4a",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988146ee214476e2ccdd67ce7e4ceeddfc99c4fae64ffec7e6a3e9f954444f68fb73b",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814cbd818ad4dd6f1ff9338c2bb62480241424dd9a65f9f3284101a01cd099ad8ac",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988148510acf858a6208b10ca6a42b601609d333cd69cb8f62bc06998b9ca193225be",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814d11f031f3f5f0d9e141255b4691ba7dc296db34f4cfced5575cbbe3dcf96145f",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988140fb37976806ab1a28e0b52bc3b81a240298f3859b560a5b74c08a9fadd21b818",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814f520c91ffcb74234971d98abba5372798d16dfa5c6527911956861315c446e35",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814a695017707ee0c04095f723270b3c315654d16e337ad54039175a4b000894676",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814af8c8b3d1b230c888f16d0aac400b28aa51e631d580aaa7cb46e571590ed44e7",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988148fbcb4375b910093bcf636b6b2f26b26eda2a29ef5a8ee7de44b5743c3bf9a28",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814da3a287a696de1aa439a9041a54ed94d8bbeefed78ffa415cfa4e8fa2e33caf6",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814a93c2c670ab2b02681b629e912d320ccd02b136e94b7578bcca0d497ad039839",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814b8452b7b3463211e3451a83490475bc57fb383a69a8b6347bf8c9eb2b93a57e8",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988147a4004662fdf2172936f897bb74b70ba2df908cfb73330c232d28605710efb4f",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814791d487b3efc30828ab766e091f3b69142100ed70c70d06d466784c4b94e47d2",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988145d8a2f6518aefd536e4dee707df46c174d361c279435b462a3c93fb33d3ae119",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x9269881420a16c146f56a9c68aea8486dc87f2c427869c43c894799ba75116e7583e8413",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x9269881497dcc66e7ef0eb03538719edede1fe51ddd18e4c57e975774730e2a28aca99db",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988143177317affd6342ed2401ccea23053d41b86d0914b5b1bee0faa1efcb7221a61",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814b86010ddf187dd77298d922b8fb10ac86e6231db9850bab38e208e15809e355b",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814495c780bd8fc34c004bd5d2a1aff5e8b935fed6a72777bebedc4a94c84a2ded4",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814d6f028ca0e8edb4a8c9757ca4fdccab25fa1e0317da1188108f7d2dee14902fb",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814d1adaede68d344519025e2ff574650cd99d3830fe6d274c7a7843cdc00e17938",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814329539a1d23af1810c48a07fe7fc66a3b34fbc8b37e9b3cdb97bb88ceab7e4bf",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x9269881423c14fceac7676b670aa56866076586ea1ce15ddcf19208ec6346cf748dffbee",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x9269881446a31f1f917570aa8a60b2339f1a0469cbce2feb53c705746446981548845b3b",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988145cee339e13375638553bdf5a6e36ba80fb9f6a4f0783680884d92b558aa471da",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988144f5b812789fc606be1b3b16908db13fc7a9adf7ca72641f84d75b47069d3d7f0",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x9269881405ed8e412f03a3e829aaa34f3b5d303588af0b61c223dec800945749682d4f73",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x926988140825203969ee8c01895e26a522db220e9541acc7b27e3cb4a1a9317cb0c30bfb",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814ac02c3c644549ac65116cf5a9937aea85546e641364a9af91a36eda41a13b7e6",
+      "word": 0,
+      "expect": "nonzero"
+     },
+     {
+      "kind": "word",
+      "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+      "data": "0x92698814bf7ec22a475561aacb35f01fef1221e64ea6b9d1c86c4b6ef7d496e15234a1d7",
+      "word": 0,
+      "expect": "nonzero"
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "what": "tell the registry its name is mindx.eth",
+   "undo": "Yes, with the same call, by the mindx.eth holder",
+   "check": {
+    "kind": "equals",
+    "to": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+    "data": "0x80f76021",
+    "expect": "0x000000000000000000000000f60aba43e1f7f3dab1186ff03b561401c9df85e2000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000056d696e6478000000000000000000000000000000000000000000000000000000"
+   }
+  },
+  {
+   "n": 7,
+   "what": "attach the registry to mindx.eth",
+   "undo": "Yes, until the last step: setSubregistry to another registry, by the mindx.eth holder",
+   "check": {
+    "kind": "equals",
+    "to": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+    "data": "0x35af6216000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000056d696e6478000000000000000000000000000000000000000000000000000000",
+    "expect": "0x00000000000000000000000066600d1e6a6893c03026a7e232c5a949ee291666"
+   }
+  },
+  {
+   "n": 8,
+   "what": "open minting",
+   "undo": "Yes: setOpen(false). Names already minted stay",
+   "check": {
+    "kind": "word",
+    "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+    "data": "0xfcfff16f",
+    "word": 0,
+    "expect": "nonzero"
+   }
+  },
+  {
+   "n": 9,
+   "what": "lock mindx.eth to this registry, for good, so that names can be made sovereign",
+   "undo": "No. While mindx.eth stays registered, it can never be given another names registry",
+   "check": {
+    "kind": "word",
+    "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+    "data": "0xcf309012",
+    "word": 0,
+    "expect": "nonzero"
+   }
+  },
+  {
+   "n": 10,
+   "what": "place SignedMint through the Create3d factory: it mints a name on mindx.eth's signature, and the client pays the price, the PHIfee on the gas, the markup and the gas",
+   "undo": "No need: it holds no right over any name and mints nothing without a signature of the mindx.eth holder. Unused, it changes nothing",
+   "check": {
+    "all": [
+     {
+      "kind": "code",
+      "at": "0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF"
+     },
+     {
+      "kind": "equals",
+      "to": "0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF",
+      "data": "0x05e84aa0",
+      "expect": "0x0000000000000000000000006665a32c4e10131db66f693cdf00fa01191b6666"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "$what": "www/main/: the same names (mindx.eth, on Ethereum), with the agent's tokens on Base. Written by deploy/build_main.py. Where yourname.mindx.eth is minted, and what each step of the agent workflow reads. Written by deploy/publish_mindx.py. The addresses are fixed beforehand; the page reads the chain and opens when the contracts are there and open.",
+ "parent": "mindx.eth",
+ "chainId": 1,
+ "network": "Ethereum",
+ "rpc": "https://ethereum-rpc.publicnode.com",
+ "explorer": "https://etherscan.io",
+ "ensApp": "https://app.ens.domains/",
+ "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+ "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+ "registry": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+ "registrar": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+ "agent": {
+  "chainId": 8453,
+  "network": "Base",
+  "rpc": "https://mainnet.base.org",
+  "explorer": "https://basescan.org",
+  "inft": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88",
+  "agency": "0x77AE89c2042777Ad87917922Fb820d79f0619777",
+  "evolution": "0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6",
+  "dnft": "0xd7857C2F393FE0cD100879e115C52F9997b30EAC",
+  "thot": "0x88877Da0d977536504375DC79c9b36b3465ab888",
+  "identity": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
+ }
+}

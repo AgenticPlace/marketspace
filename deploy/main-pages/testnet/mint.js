@@ -56,7 +56,7 @@ const ABI = parseAbi([
   'error AccountCreationFailed()',
 ]);
 const WORDS = {
-  Underpaid: 'The fee rose since it was read. Press Dry run again.',
+  Underpaid: 'The fee rose since it was read. Press compile again.',
   EnforcedPause: 'Minting is paused on this chain.',
   ContentRootAlreadyMinted: 'An iNFT already commits to exactly this text. Change the text: each agent must be its own.',
   InvalidDimension: 'The contract does not accept that vector size.',
@@ -139,27 +139,36 @@ async function elsewhere(c) {
 }
 
 async function draw() {
-  const q = $('mt-q').value, only = $('mt-only').checked && !q.trim();
-  const all = await window.APChains.ranked(q);
-  const list = (only ? all.filter((c) => c.chainId === HOME) : all).slice(0, 60);
-  if (!q.trim()) for (const id of Object.keys(ELSEWHERE).map(Number)) if (!list.some((c) => c.chainId === id)) { const c = (await window.APChains.get(id).catch(() => null)) || ELSEWHERE[id].chain; const at = list.findIndex((x) => !x.inft); list.splice(at < 0 ? list.length : at, 0, c); }
-  const ul = $('mt-chains'); ul.textContent = '';
-  for (const c of list) {
-    const li = el('li'); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(!!chosen && chosen.chainId === c.chainId));
-    li.append(el('span', c.name, 'nm'), el('span', c.nativeCurrency.symbol + ' · chain ' + c.chainId, 'id'));
-    const far = !c.inft && ELSEWHERE[c.chainId];
-    if (c.inft || far) li.appendChild(el('span', far ? 'iNFT live \u00b7 ' + far.kind : 'iNFT live', 'mt-live'));
-    const pick = el('button', far ? 'Switch to ' + far.name : only ? (account ? 'Use ' + c.name : 'Connect to ' + c.name) : 'Choose'); pick.type = 'button'; pick.onclick = () => (far ? elsewhere(c) : choose(c));
-    // the short list: one button a chain. Here it connects the wallet to this chain; on the other it opens that chain's page
-    if (only) { if (!far) pick.onclick = async () => { if (!chosen || chosen.chainId !== c.chainId) await choose(c); try { setAccount(await window.APChains.connect(c.chainId, provider() || undefined)); $('m-chain').hidePopover(); } catch (e) { $('mt-count').textContent = reason(e); } }; li.append(pick); ul.appendChild(li); continue; }
-    const add = el('button', 'Add to wallet'); add.type = 'button';
-    add.onclick = () => window.APChains.connect(c.chainId, provider() || undefined).then(
-      (a) => { $('mt-count').textContent = 'Wallet ' + short(a) + ' is on ' + c.name + '.'; if (dep && chosen.chainId === c.chainId) setAccount(a); },
-      (e) => { $('mt-count').textContent = reason(e); });
-    li.append(pick, add); ul.appendChild(li);
+  const q = $('mt-q').value.trim(), open = $('mt-other').open, AP = window.APChains;
+  // the two cards: this page's chain, and the other one. One button each
+  const two = [(await AP.get(HOME).catch(() => null))].filter(Boolean);
+  for (const id of Object.keys(ELSEWHERE).map(Number)) two.push((await AP.get(id).catch(() => null)) || ELSEWHERE[id].chain);
+  const ul = $('mt-chains'); ul.textContent = ''; ul.classList.add('mt-two');
+  for (const c of two) {
+    const far = ELSEWHERE[c.chainId], kind = far ? far.kind : HOME === 296 ? 'test network' : 'live network';
+    const li = el('li'), who = el('span', '', 'who'); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(!!chosen && chosen.chainId === c.chainId));
+    who.append(el('span', far ? far.name : c.name, 'nm'), el('span', kind.charAt(0).toUpperCase() + kind.slice(1) + ' \u00b7 ' + c.nativeCurrency.symbol + ' \u00b7 chain ' + c.chainId, 'id'));
+    const pick = el('button', far ? 'Switch' : account && chosen && chosen.chainId === c.chainId ? 'In use' : 'Connect'); pick.type = 'button';
+    pick.onclick = far ? () => elsewhere(c) : async () => { if (!chosen || chosen.chainId !== c.chainId) await choose(c); try { setAccount(await AP.connect(c.chainId, provider() || undefined)); $('m-chain').hidePopover(); } catch (e) { $('mt-count').textContent = reason(e); } };
+    li.append(who, pick); ul.appendChild(li);
   }
-  if (!list.length) ul.appendChild(el('li', 'No chain matches. Try a chain id.'));
-  $('mt-count').textContent = only ? '' : list.length + ' of ' + all.length + ' shown.';
+  // other chains, only those where the iNFT contracts are deployed; with none, the toggle is not offered at all
+  const deployed = (c) => !!c.inft && c.chainId !== HOME && !ELSEWHERE[c.chainId]; $('mt-other').hidden = !(await AP.ranked('')).some(deployed);
+  const all = $('mt-all'); all.textContent = ''; $('mt-all-n').textContent = '';
+  if (!open || $('mt-other').hidden) return;
+  const ranked = (await AP.ranked(q)).filter(deployed), list = ranked.slice(0, 60);
+  if ($('mt-q').value.trim() !== q || !$('mt-other').open) return;   // typed on while the list was being read
+  for (const c of list) {
+    const li = el('li'), who = el('span', '', 'who'); if (chosen && chosen.chainId === c.chainId) li.className = 'on';
+    who.append(el('span', c.name, 'nm'), el('span', c.nativeCurrency.symbol + ' \u00b7 chain ' + c.chainId + (c.inft ? ' \u00b7 iNFT live' : ''), 'id')); li.append(who);
+    if (c.inft) { const use = el('button', 'Use'); use.type = 'button'; use.onclick = () => choose(c); li.append(use); }
+    const add = el('button', 'Add'); add.type = 'button'; add.title = 'Add ' + c.name + ' to your wallet';
+    add.onclick = () => AP.connect(c.chainId, provider() || undefined).then(
+      (a) => { $('mt-all-n').textContent = 'Wallet ' + short(a) + ' is on ' + c.name + '.'; if (dep && chosen.chainId === c.chainId) setAccount(a); },
+      (e) => { $('mt-all-n').textContent = reason(e); });
+    li.append(add); all.appendChild(li);
+  }
+  $('mt-all-n').textContent = !list.length ? 'No chain matches. Try a chain id.' : list.length < ranked.length ? 'The first ' + list.length + ' of ' + ranked.length.toLocaleString('en-US') + '. Type a name or a chain id to narrow it.' : list.length + (list.length === 1 ? ' chain.' : ' chains.');
 }
 
 async function choose(c) {
@@ -295,6 +304,7 @@ function spec() {
 }
 
 function preview() {
+  { const n = $('mt-label').value.trim(), b = $('mt-go'); b.textContent = n ? 'MINT ' + (n.length > 24 ? n.slice(0, 23) + '\u2026' : n) : 'MINT'; b.title = n ? 'Mint the iNFT ' + n : ''; }   // the button names what it mints
   if (!dep || !FORM) return;
   const s = spec(), a = s.agents[0], t = $('mt-preview'); t.textContent = '';
   const where = s.hosted ? el('code', s.pointer) : 'a record written on chain as a data address, ' + bytes(s.pointer) + ' bytes (shown below)';
@@ -341,7 +351,7 @@ function hint(s) {
   const n = $('mt-need'); let text, cls = '';
   if (busy) return;
   if (s.need.length) text = 'Still needed: ' + s.need.join('; ') + '.';
-  else if (!account) text = 'Connect a wallet to run the dry run.';
+  else if (!account) text = 'Connect a wallet, then press compile.';
   else if (!quoted) text = '';
   else text = '';
   n.textContent = text; n.className = 'mt-need' + cls;
@@ -373,8 +383,8 @@ async function readFee() {
     fee = { gasPrice, total: q[3] * scale, creation: q[0] * scale, seat: q[1] * scale, raw: q[3] };
     $('mt-fee').textContent = amount(fee.total, 8);
     $('mt-send').textContent = amount(fee.total * 2n, 8);
-    if (!quoted) { $('mt-gas').textContent = 'after the dry run'; $('mt-gas-l').textContent = 'Gas for the mint'; }
-    $('mt-fee-note').textContent = 'The fee is ' + amount(fee.creation, 8) + ' for the agency plus ' + amount(fee.seat, 8) + ' for the agent' + (dep.feeUnit ? ' (' + fee.raw + ' ' + dep.feeUnit + ' in all)' : '') + ', set by the Agency from the gas price of the moment, ' + amount(fee.gasPrice * 1000000n, 4) + ' per million gas. It can change between the dry run and the send, so twice the fee is sent and the contract returns what it does not use in the same transaction.';
+    if (!quoted) { $('mt-gas').textContent = 'after compile'; $('mt-gas-l').textContent = 'Gas for the mint'; }
+    $('mt-fee-note').textContent = 'The fee is ' + amount(fee.creation, 8) + ' for the agency plus ' + amount(fee.seat, 8) + ' for the agent' + (dep.feeUnit ? ' (' + fee.raw + ' ' + dep.feeUnit + ' in all)' : '') + ', set by the Agency from the gas price of the moment, ' + amount(fee.gasPrice * 1000000n, 4) + ' per million gas. It can change between compile and the send, so twice the fee is sent and the contract returns what it does not use in the same transaction.';
     tag('mt-fee-state', 'live', 'ok');
     return fee;
   } catch (e) {
@@ -393,7 +403,7 @@ async function check() {
     if (!dep) throw new Error('Choose a chain marked iNFT live.');
     const s = preview();
     if (s.need.length) { const first = ['label', 'content', 'image', 'uri', 'desc'].find((f) => s.bad[f]); if (first) $('mt-' + first).focus(); for (const f of Object.keys(s.bad)) touched.add(f); out(''); busy = false; $('mt-check').disabled = false; preview(); $('mt-need').className = 'mt-need bad'; return; }
-    if (!account) throw new Error('Connect a wallet first. The dry run is asked from your address.');
+    if (!account) throw new Error('Connect a wallet first. Compile is asked from your address.');
     out('Reading the fee and asking ' + dep.network + '. This can take a few seconds…');
     const [paused, used] = await Promise.all([read(dep.Agency, 'paused'), read(dep.iNFT_7857, 'isRootUsed', [s.root])]);
     if (paused) throw new Error(WORDS.EnforcedPause);
@@ -410,9 +420,9 @@ async function check() {
     const gasCost = gas === null ? null : gas * f.gasPrice;
     $('mt-gas').textContent = gasCost === null ? 'not estimated' : 'about ' + amount(gasCost, 3);
     $('mt-gas-l').textContent = gas === null ? 'Gas: the chain gave no estimate' : 'Gas for the mint, ' + gas + ' units';
-    if (gasCost !== null && balance < value + gasCost) throw new Error('The dry run passes, but the wallet holds ' + amount(balance) + ' and the mint needs about ' + amount(value + gasCost, 3) + ' with gas. Add test ' + coin() + '.');
+    if (gasCost !== null && balance < value + gasCost) throw new Error('Compile passes, but the wallet holds ' + amount(balance) + ' and the mint needs about ' + amount(value + gasCost, 3) + ' with gas. Add test ' + coin() + '.');
     quoted = { s, value };
-    out('The dry run passed. Sent now, this mints iNFT #' + tokenId + ' inside agency #' + agencyId + ' for ' + amount(f.total, 8) + (gasCost === null ? '' : ' plus about ' + amount(gasCost, 3) + ' of gas') + '. Mint opens your wallet three times: mint, release, open the account. The last two cost gas too.', 'ok');
+    out('Compile passed. Sent now, this mints iNFT #' + tokenId + ' inside agency #' + agencyId + ' for ' + amount(f.total, 8) + (gasCost === null ? '' : ' plus about ' + amount(gasCost, 3) + ' of gas') + '. Mint opens your wallet three times: mint, release, open the account. The last two cost gas too.', 'ok');
     $('mt-go').disabled = false; $('mt-go').classList.add('primary'); $('mt-check').classList.remove('primary');
   } catch (e) { out(reason(e), 'bad'); }
   busy = false; $('mt-check').disabled = false; preview();
@@ -424,7 +434,7 @@ async function signer() {
   const p = provider();
   if (!p) throw new Error('No browser wallet found. Install one, then reload this page.');
   const a = getAddress(await window.APChains.connect(chosen.chainId, p));
-  if (a !== account) { await setAccount(a); throw new Error('The wallet is now on ' + short(a) + ', not the address the dry run used. Press Dry run again.'); }
+  if (a !== account) { await setAccount(a); throw new Error('The wallet is now on ' + short(a) + ', not the address compile used. Press compile again.'); }
   return {
     wallet: createWalletClient({ account, transport: custom(p) }),
     chain: { id: chosen.chainId, name: chosen.name, nativeCurrency: chosen.nativeCurrency, rpcUrls: { default: { http: [dep.rpc] } } },
@@ -545,7 +555,7 @@ async function resume() {
     const b = el('button', 'Release to my wallet'); b.type = 'button';
     const note = el('span', '', 'muted small');
     b.onclick = async () => {
-      b.disabled = true; note.textContent = 'Dry run, then confirm in your wallet…';
+      b.disabled = true; note.textContent = 'Compile, then confirm in your wallet…';
       try { const w = await signer(); const h = await release(w, agencyId, tokenId); note.textContent = ''; note.append('Released. ', link(tx(h), 'view the transaction', true)); showToken(tokenId, true).catch(() => {}); recent().catch(() => {}); }
       catch (e) { note.textContent = reason(e); b.disabled = false; }
     };
@@ -603,14 +613,19 @@ async function recent() {
 
 let timer;
 $('mt-q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(draw, 150); });
-$('mt-other').addEventListener('toggle', () => { $('mt-only').checked = !$('mt-other').open; draw(); });
+$('mt-other').addEventListener('toggle', draw);
 $('mt-connect').addEventListener('click', connect);
 $('mt-check').addEventListener('click', check);
 $('mt-go').addEventListener('click', mint);
 { const p0 = provider(); if (p0 && p0.on) p0.on('chainChanged', () => { net().catch(() => {}); }); }
 $('mt-back').addEventListener('click', async () => { const c = await window.APChains.get(HOME); if (c) choose(c); });
+/** under the agent's text: how much is there, between the least and the most the field takes */
+function sized() {
+  const n = $('mt-content').value.length, f = (x) => x.toLocaleString('en-US'), o = $('mt-content-n');
+  o.textContent = !n ? 'From 20 characters to 100,000.' : n < 20 ? f(n) + ' of at least 20 characters: ' + (20 - n) + ' more.' : f(n) + ' of 100,000 characters' + (n >= 100000 ? ': the most this field takes.' : n > 90000 ? ': ' + f(100000 - n) + ' left.' : '.');
+}
 for (const id of ['mt-label', 'mt-desc', 'mt-uri', 'mt-image', 'mt-content', 'mt-soul', 'mt-free', 'mt-dim']) {
-  const on = () => { stale(); say('', '', 'mt-sim'); preview(); if (id === 'mt-content') askRoot(); };
+  const on = () => { stale(); say('', '', 'mt-sim'); preview(); if (id === 'mt-content') { askRoot(); sized(); } };
   $(id).addEventListener('input', on);
   $(id).addEventListener('change', on);
   $(id).addEventListener('blur', () => { touched.add(id.slice(3)); if (dep) preview(); });
@@ -624,10 +639,10 @@ if (named) { $('mt-label').value = named.slice(0, 48); touched.add('label'); ope
   if (/^https:\/\/[^\s<>"']+$/.test(uri)) { $('mt-uri').value = uri.slice(0, 300); touched.add('uri'); }
   if (desc) { $('mt-desc').value = desc.slice(0, 400); touched.add('desc'); }
   if (/^https:\/\/[^\s<>"']+$/.test(image)) { $('mt-image').value = image.slice(0, 300); touched.add('image'); }
-  if (content.trim()) { $('mt-content').value = content.slice(0, 20000); touched.add('content'); }
+  if (content.trim()) { $('mt-content').value = content.slice(0, 100000); touched.add('content'); sized(); }
   if (/^[a-z0-9_-]{1,63}(\.[a-z0-9-]{1,63}){1,3}$/.test(from)) {
     const p = el('p', 'For the name ', 'tool-msg'), a = el('a', from); a.href = 'https://' + from + '/'; a.rel = 'noopener'; a.target = '_blank';
-    p.appendChild(a); p.appendChild(document.createTextNode('. Its name, record and description are filled in: check them, then run the dry run.'));
+    p.appendChild(a); p.appendChild(document.createTextNode('. Its name, record and description are filled in: check them, then press compile.'));
     const h = document.querySelector('.tool-head'); if (h) h.after(p);
   } }
 

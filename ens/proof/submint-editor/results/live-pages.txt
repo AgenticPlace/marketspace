@@ -1,0 +1,10 @@
+# The live pages in a real browser, reading Ethereum, 2026-12-26 13:10 UTC
+ok   live history: "Sign to make history" with one sign-in button
+ok   live history: the button opens the sign-in
+ok   live mindx.eth: Held by 0x6660…0666 Pays 0x6660…0666 Until 14 Dec 2032
+ok   live bankon.mindx.eth: Held by 0x92d7…4871 Pays 0x92d7…4871 Until 7 Nov 2226 Kind ordinary
+ok   live incredible.mindx.eth: Held by 0x92d7…4871 Pays 0x92d7…4871 Until 8 Nov 2226 Kind sovereign
+ok   live Keep mindX on ENS shows its date and prices in dollars
+ok   live registrar links to it
+ok   live mint page links to it
+ok   page errors: none

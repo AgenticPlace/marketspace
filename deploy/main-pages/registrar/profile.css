@@ -1,0 +1,57 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 BANKON. All rights preserved. */
+/* profile.css: profile.html, over ap.css, ap-tool.css, main.css and builder.css. The card at the top is what everyone sees; a
+   name's own colours (ENSIP-18) replace the four tokens on that card alone. */
+.pf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pf-find{display:grid;gap:.3rem}.pf-find p{margin:0 .3rem}
+.tool .pf-find input{min-height:3.2rem;font-size:1.1rem;padding:.6rem 1rem}
+.tool .pf-open{width:auto;min-width:6rem}
+.pf-hero{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:var(--r-l);overflow:hidden;padding-bottom:1.3rem;box-shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.65)}
+.pf-hero.themed{--mute:color-mix(in srgb,var(--ink) 72%,var(--panel));--sunk:color-mix(in srgb,var(--ink) 8%,var(--panel))}
+.pf-hero>*:not(.pf-banner){margin-left:1.4rem;margin-right:1.4rem}
+.pf-banner{aspect-ratio:1360/504;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 22%,var(--sunk)),var(--sunk) 65%)}
+.pf-banner img{display:block;width:100%;height:100%;object-fit:cover}
+.pf-top{display:flex;gap:1.1rem;align-items:flex-end;margin-top:-3.4rem}
+.pf-face{position:relative;flex:none;width:7.4rem;height:7.4rem;border-radius:1.5rem;overflow:hidden;border:4px solid var(--panel);background:var(--sunk);display:grid;place-items:center;font:800 3rem/1 var(--sans);color:var(--mute)}
+.pf-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf-id{min-width:0;padding-bottom:.2rem}
+.pf-id h2{margin:0;font:800 clamp(1.3rem,4.4vw,2rem)/1.15 var(--sans);letter-spacing:-.02em;overflow-wrap:anywhere}
+.pf-id p{margin:.15rem 0 0;color:var(--mute);font-size:1.05rem;overflow-wrap:anywhere}
+.pf-hero #pf-bio{margin-top:1rem;margin-bottom:.6rem;font-size:1.08rem;max-width:44rem;overflow-wrap:anywhere;white-space:pre-line}
+.pf-hero #pf-notice{margin-top:1rem;margin-bottom:0;color:var(--warn);overflow-wrap:anywhere}
+.pf-hero #pf-bio:empty,.pf-hero #pf-notice:empty,.pf-id p:empty{display:none}
+#pf-links{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}#pf-links>*{min-width:0}
+#pf-facts{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin-top:1rem;margin-bottom:.4rem}
+#pf-facts dt{font-size:.8rem;color:var(--mute)}#pf-facts dd{margin:0;font-weight:600}
+.pf-hero .bd-notes{margin-bottom:0}
+.pf-acts{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+.tool .pf-acts .cta{margin:0;min-height:2.4rem;padding:.35rem .9rem;font-size:.92rem}
+.pf-tabs{display:flex;gap:.2rem;overflow-x:auto;border-bottom:2px solid var(--line);scrollbar-width:none}
+.pf-tabs a{flex:none;padding:.7rem 1rem;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.pf-tabs a:hover{color:var(--ink);text-decoration:none}.pf-tabs a[aria-current]{color:var(--ink);border-color:var(--acc)}
+.pf-part{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
+.pf-list,.pf-steps{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.pf-list li{display:flex;flex-wrap:wrap;gap:.2rem .9rem;align-items:center;padding:.6rem .8rem;border:1px solid var(--line);border-radius:var(--r-s);background:var(--sunk)}
+.pf-list b{flex:0 0 8rem}.pf-list code{flex:1 1 12rem;min-width:0;background:none;overflow-wrap:anywhere}
+.pf-steps li{display:flex;gap:.6rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.8rem .9rem;border:2px solid var(--line);border-radius:var(--r-s)}
+.pf-steps li>div{flex:1 1 15rem;min-width:0;display:grid;gap:.1rem}.pf-steps span{color:var(--mute);font-size:.92rem}
+.pf-steps li[data-ok="1"]{border-color:var(--ok)}.pf-steps li[data-ok="1"] b::before{content:"✓ ";color:var(--ok)}
+.tool .pf-steps .cta{margin:0}
+.tool .pf-grid,.tool .tool-card>details>.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem 1rem;align-items:start}
+.pf-grid .tool-f:has(textarea){grid-column:1/-1}.tool .tool-f textarea{min-height:4.2rem;font-family:var(--sans);font-size:1rem}
+.tool-card#pf-form>h2:not(:first-child){margin-top:.7rem}
+.pf-wrong{margin:0;color:var(--bad);font-size:.88rem}.pf-wrong:empty{display:none}
+.tool-f [aria-invalid=true]{border-color:var(--bad)}
+.pf-up{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.tool .pf-up input[type=file]{flex:1 1 12rem;min-width:0;min-height:0;padding:.45rem;font-size:.88rem}.tool .pf-up button{min-height:2.6rem;padding:.4rem 1rem}
+.pf-hues{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem}.pf-hues label{display:flex;gap:.45rem;align-items:center;font-size:.92rem}.tool .pf-hues input{width:2.6rem;height:2.2rem;min-height:0;padding:.15rem}
+.pf-found{padding:1rem;border:2px solid var(--line);border-radius:var(--r-s);background:var(--sunk);display:grid;gap:.5rem;overflow-wrap:anywhere}.pf-found>*{margin:0}.pf-found[hidden]{display:none}
+.tool #pf-chain{width:auto;min-height:2.9rem;padding:.5rem .7rem;font-size:1rem}
+.pf-mark{margin:.7rem 0 0}.pf-foot{font-size:.82rem}
+@media(max-width:520px){.pf-hero>*:not(.pf-banner){margin-left:1rem;margin-right:1rem}.pf-top{margin-top:-2.4rem;gap:.8rem}.pf-face{width:5.2rem;height:5.2rem;border-radius:1.1rem;font-size:2.1rem}.pf-tabs a{padding:.65rem .75rem}.pf-list b{flex-basis:100%}}
+#bd-mine{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:0}#bd-mine:empty{display:none}
+.pf-claim{border-color:var(--acc);border-width:2px}.pf-claim.deed{border-color:var(--ok)}.tool .pf-claim h2{font-size:1.4rem}.pf-claim [hidden]{display:none}.pf-claim p:empty{display:none}
+.tool dl.pf-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.6rem;margin:0}.pf-two div{padding:.7rem .9rem;border:1px solid var(--line);border-radius:var(--r-s);background:var(--sunk)}.pf-two dt{font-size:.85rem;color:var(--mute)}.pf-two dd{margin:0;font:600 .95rem/1.4 "Fira Code",ui-monospace,monospace;overflow-wrap:anywhere}
+#p-claim ol{margin:.4rem 0;padding-left:1.3rem;display:grid;gap:.55rem}
+.tool dl.pf-deed{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}.tool dl.pf-deed[hidden]{display:none}.pf-deed div{display:flex;flex-wrap:wrap;gap:.15rem 1rem;align-items:baseline;padding:.75rem 0;border-top:1px solid var(--line)}.pf-deed dt{flex:0 0 11.5rem;color:var(--mute)}.pf-deed dd{flex:1 1 15rem;min-width:0;margin:0;overflow-wrap:anywhere}
+.pf-deed b{font-size:1.25rem;letter-spacing:.03em}.pf-deed b.yes{color:var(--ok)}.pf-deed b.no{color:var(--warn)}.pf-deed code{background:none;padding:0;font-weight:600}.tool .pf-claim.deed h2{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pf-deed code{overflow-wrap:anywhere}.pf-deed #pf-claim-show{height:auto;line-height:1.45}.pf-deed #pf-claim-show code{color:inherit;font-size:.92em}
