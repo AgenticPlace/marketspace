@@ -52,8 +52,23 @@
 .mt-chains.mt-two .id{font-size:.8rem;white-space:normal}
 .mt-chains.mt-two button{padding:.5rem .95rem;font-size:.9rem;white-space:nowrap;flex:none}
 .mt-chains.mt-two li[aria-selected=true] button{background:var(--acc);border-color:var(--acc);color:#04130a;font-weight:700}
-#mt-other{margin:.6rem 0 0;border:0;padding:0;background:none}
-#mt-other summary{cursor:pointer}
+#mt-other{margin:.9rem 0 0;border:0;border-top:1px solid var(--line);padding:.7rem 0 0;background:none;border-radius:0}
+#mt-other summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.45rem;padding:0;margin:0;font-weight:600}
+#mt-other summary::-webkit-details-marker{display:none}
+#mt-other summary::before{content:"+";display:inline-grid;place-items:center;width:1.1rem;height:1.1rem;border:1px solid var(--line);border-radius:50%;font-weight:400;line-height:1}
+#mt-other[open] summary::before{content:"\2212"}
+#mt-other .mt-find{display:block;width:100%;box-sizing:border-box;margin:.7rem 0 0;padding:.55rem .7rem;min-height:2.5rem}
+#m-chain ul.mt-all{list-style:none;margin:.6rem 0 0;padding:0;max-height:15rem;overflow:auto;border:1px solid var(--line);border-radius:var(--r-m)}
+#m-chain ul.mt-all li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.5rem;margin:0;padding:.45rem .75rem;border-bottom:1px solid var(--line)}
+#m-chain ul.mt-all li:last-child{border-bottom:0}
+#m-chain ul.mt-all li.on{box-shadow:inset 3px 0 0 var(--acc)}
+#m-chain ul.mt-all .who{display:grid;gap:.1rem;min-width:0}
+#m-chain ul.mt-all .who span{display:block;border:0;padding:0;margin:0;background:none;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#m-chain ul.mt-all .nm{font-size:.93rem}
+#m-chain ul.mt-all .id{font-size:.76rem;color:var(--mute)}
+#m-chain ul.mt-all button{padding:.25rem .7rem;font-size:.8rem;min-height:0}
+#mt-all-n{margin:.5rem 0 0}
+#mt-count:empty,#mt-all-n:empty{display:none}
 @media (max-width:26rem){.mt-chains.mt-two li{grid-template-columns:1fr}.mt-chains.mt-two button{width:100%}}
 </style>
 </head>
@@ -166,12 +181,11 @@
 <p class="muted small">Mint on Hedera testnet, the test network, or on Base, the live one. Choosing one moves your wallet to it.</p>
 <ul id="mt-chains" class="mt-chains" role="listbox" aria-label="Chains"></ul>
 <p id="mt-count" class="muted small"></p>
-<details id="mt-other"><summary class="muted small">Another chain</summary>
+<details id="mt-other"><summary class="small">Another chain</summary>
 <p class="muted small">On any other chain you can add the chain to your wallet, and nothing more. <span id="mt-source" class="tag">loading chains…</span></p>
-<div class="mt-row">
-  <input id="mt-q" type="search" placeholder="hedera, 8453, ETH" autocomplete="off" aria-label="Search chains">
-  <input id="mt-only" type="checkbox" checked hidden>
-</div>
+<input id="mt-q" class="mt-find" type="search" placeholder="Search: polygon, 8453, ETH" autocomplete="off" aria-label="Search chains">
+<ul id="mt-all" class="mt-all" aria-label="Other chains"></ul>
+<p id="mt-all-n" class="muted small" role="status"></p>
 </details>
 <p class="more"><a href="mint-faq.html#chains">Which chains</a><button type="button" popovertarget="m-chain" popovertargetaction="hide">Close</button></p></div>
 
@@ -212,6 +226,6 @@
 
 <script src="ap-login.js?v=522d2e12de"></script>
 <script src="ap-chains.js?v=7f305f5def" data-root=""></script>
-<script type="module" src="mint.js?v=e7db22ed60"></script>
+<script type="module" src="mint.js?v=0c538c13aa"></script>
 </body>
 </html>
