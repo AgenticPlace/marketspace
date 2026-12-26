@@ -21,8 +21,8 @@ NETS = [  # key in proof.json, heading, explorer path for an address, one line a
 USE = [  # name starts with -> (page, label): where a visitor can use the contract from this site
     ("Drawbridge", "drawbridge/index.html", "Bridge"), ("Troll", "drawbridge/index.html", "Bridge"),
     ("CreditWell", "diagnostics/index.html", "Diagnostics"), ("Treasury", "pai.html", "PAI"), ("PAI ", "pai.html", "PAI"),
-    ("hbarPAI", "pai.html", "PAI"), ("swapPAI", "pai.html", "PAI"), ("NameEscrow", "names.html", "Names"), ("AgentNames", "names.html", "Mint a name"),
-    ("mintPAI", "names.html", "Names"), ("iNFT_7857", "mint.html", "Mint"), ("ERC-8004", "register.html", "Register"),
+    ("hbarPAI", "pai.html", "PAI"), ("swapPAI", "pai.html", "PAI"), ("NameEscrow", "names-desk.html", "Name desk"), ("AgentNames", "names-desk.html", "Name desk"),
+    ("mintPAI", "names-desk.html", "Name desk"), ("iNFT_7857", "mint.html", "Mint"), ("ERC-8004", "register.html", "Register"),
     ("AgentHolderFeeHook", "uniswap.html", "Uniswap"), ("AgentPass", "uniswap.html", "Uniswap"),
     ("HolderSwapRouter", "uniswap.html", "Uniswap"), ("agenticplace.eth", "ens.html", "ENS"),
     ("agent-8004.agenticplace.eth", "ens.html", "ENS"), ("agent-8004's Bloxchain", "hitl.html", "HITL"),
