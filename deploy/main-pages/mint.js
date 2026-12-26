@@ -152,10 +152,11 @@ async function draw() {
     pick.onclick = far ? () => elsewhere(c) : async () => { if (!chosen || chosen.chainId !== c.chainId) await choose(c); try { setAccount(await AP.connect(c.chainId, provider() || undefined)); $('m-chain').hidePopover(); } catch (e) { $('mt-count').textContent = reason(e); } };
     li.append(who, pick); ul.appendChild(li);
   }
-  // every other chain, only while "Another chain" is open: a plain list, one small button a row
+  // other chains, only those where the iNFT contracts are deployed; with none, the toggle is not offered at all
+  const deployed = (c) => !!c.inft && c.chainId !== HOME && !ELSEWHERE[c.chainId]; $('mt-other').hidden = !(await AP.ranked('')).some(deployed);
   const all = $('mt-all'); all.textContent = ''; $('mt-all-n').textContent = '';
-  if (!open) return;
-  const ranked = (await AP.ranked(q)).filter((c) => c.chainId !== HOME && !ELSEWHERE[c.chainId]), list = ranked.slice(0, 60);
+  if (!open || $('mt-other').hidden) return;
+  const ranked = (await AP.ranked(q)).filter(deployed), list = ranked.slice(0, 60);
   if ($('mt-q').value.trim() !== q || !$('mt-other').open) return;   // typed on while the list was being read
   for (const c of list) {
     const li = el('li'), who = el('span', '', 'who'); if (chosen && chosen.chainId === c.chainId) li.className = 'on';
