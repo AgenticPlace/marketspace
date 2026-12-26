@@ -142,13 +142,16 @@
 </main>
 
 <div id="m-chain" popover class="note mt"><h2>Chain: <span id="mt-chain-sum">Hedera testnet</span></h2>
-<p class="muted small">Minting works on the chains marked <span class="mt-live">iNFT live</span>. On any other chain you can add the chain to your wallet, and nothing more. <span id="mt-source" class="tag">loading chains…</span></p>
-<div class="mt-row">
-  <input id="mt-q" type="search" placeholder="hedera, 8453, ETH" autocomplete="off" aria-label="Search chains">
-  <label class="check"><input id="mt-only" type="checkbox" checked> iNFT live only</label>
-</div>
+<p class="muted small">Mint on Hedera testnet, the test network, or on Base, the live one. Choosing one moves your wallet to it.</p>
 <ul id="mt-chains" class="mt-chains" role="listbox" aria-label="Chains"></ul>
 <p id="mt-count" class="muted small"></p>
+<details id="mt-other"><summary class="muted small">Another chain</summary>
+<p class="muted small">On any other chain you can add the chain to your wallet, and nothing more. <span id="mt-source" class="tag">loading chains…</span></p>
+<div class="mt-row">
+  <input id="mt-q" type="search" placeholder="hedera, 8453, ETH" autocomplete="off" aria-label="Search chains">
+  <input id="mt-only" type="checkbox" checked hidden>
+</div>
+</details>
 <p class="more"><a href="mint-faq.html#chains">Which chains</a><button type="button" popovertarget="m-chain" popovertargetaction="hide">Close</button></p></div>
 
 <div id="m-preview" popover class="note mt"><h2>What will be written on chain</h2>
@@ -188,6 +191,6 @@
 
 <script src="ap-login.js?v=522d2e12de"></script>
 <script src="ap-chains.js?v=7f305f5def" data-root=""></script>
-<script type="module" src="mint.js?v=51bcff5de7"></script>
+<script type="module" src="mint.js?v=edf3aa0ff0"></script>
 </body>
 </html>
