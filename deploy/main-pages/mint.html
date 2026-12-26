@@ -70,7 +70,8 @@
   </div>
   <div class="mt-f">
     <label for="mt-content">What the agent is <button type="button" class="q" popovertarget="m-content" aria-label="About the agent text">?</button></label>
-    <textarea id="mt-content" rows="5" maxlength="20000" placeholder="Registration file, system prompt or model card" aria-describedby="mt-content-v"></textarea>
+    <textarea id="mt-content" rows="5" minlength="20" maxlength="100000" placeholder="Registration file, system prompt or model card" aria-describedby="mt-content-n mt-content-v"></textarea>
+    <span class="muted small" id="mt-content-n">From 20 characters to 100,000.</span>
     <span class="mt-v" id="mt-content-v" role="status"></span>
   </div>
   <div class="mt-f">
@@ -169,7 +170,7 @@
 <div class="table"><table class="jd-kv"><tbody id="mt-facts"></tbody></table></div>
 <p class="more"><a href="mint-faq.html#who">Who can mint</a><button type="button" popovertarget="m-gate" popovertargetaction="hide">Close</button></p></div>
 <div id="m-content" popover class="note"><h2>What the agent is</h2>
-<p>The text that defines the agent: its registration file, system prompt or model card. At least 20 characters.</p><p>Only the hash of this text goes on chain. Keep your own copy. Each agent must be its own: the contract refuses a text another iNFT already commits to.</p>
+<p>The text that defines the agent: its registration file, system prompt or model card.</p><p><b>Smallest:</b> 20 characters, one sentence saying what the agent is. <b>Largest:</b> 100,000 characters, enough for a whole persona file or manifest. The size does not change the cost: only a 32-byte hash is written, whatever the length.</p><p>Only the hash of this text goes on chain. Keep your own copy. Each agent must be its own: the contract refuses a text another iNFT already commits to.</p>
 <p class="more"><a href="mint-faq.html#written">What goes on chain</a><button type="button" popovertarget="m-content" popovertargetaction="hide">Close</button></p></div>
 <div id="m-bond" popover class="note"><h2>Transferable or soulbound</h2>
 <p id="mt-bond-note">A transferable token can be made soulbound later. A soulbound token can never be undone.</p><p>A soulbound token locks to the wallet that receives it when it is released, and can never move again.</p>
@@ -192,7 +193,7 @@
 
 <script src="../ap-login.js?v=522d2e12de"></script>
 <script src="../ap-chains.js?v=7f305f5def" data-root=""></script>
-<script type="module" src="mint.js?v=94f8eb3582"></script>
+<script type="module" src="mint.js?v=a1c584d0a6"></script>
 <script type="module" src="flow.js"></script>
 </body>
 </html>

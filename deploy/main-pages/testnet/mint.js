@@ -609,8 +609,13 @@ $('mt-check').addEventListener('click', check);
 $('mt-go').addEventListener('click', mint);
 { const p0 = provider(); if (p0 && p0.on) p0.on('chainChanged', () => { net().catch(() => {}); }); }
 $('mt-back').addEventListener('click', async () => { const c = await window.APChains.get(HOME); if (c) choose(c); });
+/** under the agent's text: how much is there, between the least and the most the field takes */
+function sized() {
+  const n = $('mt-content').value.length, f = (x) => x.toLocaleString('en-US'), o = $('mt-content-n');
+  o.textContent = !n ? 'From 20 characters to 100,000.' : n < 20 ? f(n) + ' of at least 20 characters: ' + (20 - n) + ' more.' : f(n) + ' of 100,000 characters' + (n >= 100000 ? ': the most this field takes.' : n > 90000 ? ': ' + f(100000 - n) + ' left.' : '.');
+}
 for (const id of ['mt-label', 'mt-desc', 'mt-uri', 'mt-image', 'mt-content', 'mt-soul', 'mt-free', 'mt-dim']) {
-  const on = () => { stale(); say('', '', 'mt-sim'); preview(); if (id === 'mt-content') askRoot(); };
+  const on = () => { stale(); say('', '', 'mt-sim'); preview(); if (id === 'mt-content') { askRoot(); sized(); } };
   $(id).addEventListener('input', on);
   $(id).addEventListener('change', on);
   $(id).addEventListener('blur', () => { touched.add(id.slice(3)); if (dep) preview(); });
@@ -624,7 +629,7 @@ if (named) { $('mt-label').value = named.slice(0, 48); touched.add('label'); ope
   if (/^https:\/\/[^\s<>"']+$/.test(uri)) { $('mt-uri').value = uri.slice(0, 300); touched.add('uri'); }
   if (desc) { $('mt-desc').value = desc.slice(0, 400); touched.add('desc'); }
   if (/^https:\/\/[^\s<>"']+$/.test(image)) { $('mt-image').value = image.slice(0, 300); touched.add('image'); }
-  if (content.trim()) { $('mt-content').value = content.slice(0, 20000); touched.add('content'); }
+  if (content.trim()) { $('mt-content').value = content.slice(0, 100000); touched.add('content'); sized(); }
   if (/^[a-z0-9_-]{1,63}(\.[a-z0-9-]{1,63}){1,3}$/.test(from)) {
     const p = el('p', 'For the name ', 'tool-msg'), a = el('a', from); a.href = 'https://' + from + '/'; a.rel = 'noopener'; a.target = '_blank';
     p.appendChild(a); p.appendChild(document.createTextNode('. Its name, record and description are filled in: check them, then run the dry run.'));
