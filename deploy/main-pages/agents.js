@@ -1,9 +1,11 @@
 /* agents.js: each agent's path from name to knowledge, read live. For every agent in agents.json it asks Ethereum for
  * the mindx.eth name and its records, Base for the iNFT, its account, its versions and its THOT, and the published list
- * of overlord names for its permanent page. Each step shows the chain's answer and, when it is not done, a link that
- * opens the right tool with the agent's values filled in. Nothing is sent from this page; it reads only. */
-import { createPublicClient, http, parseAbi, encodeFunctionData, decodeFunctionResult, keccak256, concat, stringToHex, toHex } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
-import { hashToText } from './manage.js';
+ * of overlord names for its permanent page. Each step shows the chain's answer and who signs it.
+ * The simple steps are done here: issue the name, open the account, and join the name to its agent (its iNFT record,
+ * its Base address and its page, in one transaction). A connected wallet is offered, one at a time, the steps it can
+ * sign across all the agents. Each is tried as a free call first. The other steps open their tool, filled in. */
+import { createPublicClient, http, parseAbi, encodeFunctionData, decodeFunctionResult, keccak256, concat, stringToHex, toHex, getAddress } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
+import { hashToText, hashFromText } from './manage.js';
 const $ = (id) => document.getElementById(id), el = (t, x, a) => { const e = document.createElement(t); if (x != null) e.textContent = x; for (const k in (a || {})) e.setAttribute(k, a[k]); return e; };
 const ZERO = '0x0000000000000000000000000000000000000000', short = (a) => a.slice(0, 6) + '\u2026' + a.slice(-4);
 const REG = parseAbi(['function findOwner(string label) view returns (address)']);
@@ -11,20 +13,83 @@ const NAMES = parseAbi(['function isSovereign(string label) view returns (bool)'
 const RES = parseAbi(['function text(bytes32 node, string key) view returns (string)', 'function contenthash(bytes32 node) view returns (bytes)', 'function addr(bytes32 node) view returns (address)', 'function addr(bytes32 node, uint256 coinType) view returns (bytes)']);
 const UR = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
 const NFT = parseAbi(['function ownerOf(uint256 tokenId) view returns (address)', 'function balanceOf(address owner) view returns (uint256)']);
+const WR = parseAbi(['function issue(string label, address owner) returns (uint256, address)', 'function holder() view returns (address)', 'function getResolver(string label) view returns (address)',
+  'function createAccount(address implementation, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId) returns (address)',
+  'function setAddress(bytes name, uint256 coinType, bytes value)', 'function setText(bytes name, string key, string value)', 'function setContenthash(bytes name, bytes hash)', 'function multicall(bytes[] data) returns (bytes[])']);
+const BASE_COIN = 2147492101n, SALT0 = '0x' + '0'.repeat(64), same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
+/** the three changes this page makes itself, as { chain, to, data }: kept apart so they can be rehearsed without a browser */
+export const actions = {
+  issue: (registrar, label, owner) => ({ chain: 1, to: registrar, data: encodeFunctionData({ abi: WR, functionName: 'issue', args: [label, owner] }) }),
+  open: (D, id) => ({ chain: 8453, to: D.ERC6551Registry, data: encodeFunctionData({ abi: WR, functionName: 'createAccount', args: [D.iNFTAccount, SALT0, 8453n, D.iNFT_7857, id] }) }),
+  /** one transaction on the name's resolver: only the records that are missing */
+  join: (resolver, name, w) => { const d = dns(name), c = [];
+    if (w.inft) c.push(encodeFunctionData({ abi: WR, functionName: 'setText', args: [d, 'agenticplace.inft', w.inft] }));
+    if (w.base) c.push(encodeFunctionData({ abi: WR, functionName: 'setAddress', args: [d, BASE_COIN, w.base] }));
+    if (w.page) c.push(encodeFunctionData({ abi: WR, functionName: 'setContenthash', args: [d, hashFromText(w.page)] }));
+    return { chain: 1, to: resolver, data: encodeFunctionData({ abi: WR, functionName: 'multicall', args: [c] }), count: c.length }; }
+};
 const ACC = parseAbi(['function account(address implementation, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId) view returns (address)']);
 const EVO = parseAbi(['function versionCount(uint256 tokenId) view returns (uint256)']);
 const dns = (n) => concat([...n.split('.').map((l) => concat([toHex(l.length, { size: 1 }), stringToHex(l)])), '0x00']);
 const namehash = (n) => n.split('.').reverse().reduce((h, l) => keccak256(concat([h, keccak256(stringToHex(l))])), '0x' + '0'.repeat(64));
 const q = (o) => { const s = new URLSearchParams(o).toString(); return s ? '?' + s : ''; };
 
+const S = { account: null, busy: false, queue: [] };
+const provider = () => window.ethereum || null;
+async function connect() {
+  const w = provider(); if (!w) throw new Error('No wallet was found in this browser.');
+  const a = await w.request({ method: 'eth_requestAccounts' }); if (!a || !a[0]) throw new Error('The wallet gave no account.');
+  S.account = getAddress(a[0]); return S.account;
+}
+const why = (e) => e && e.code === 4001 ? 'You declined it in the wallet. Nothing was sent.' : (e && (e.shortMessage || e.message)) || 'It did not go through.';
+/** try it for free, move the wallet to the step's chain, send, and wait for the receipt */
+async function send(step, at) {
+  if (S.busy) return false; S.busy = true; drawQueue();
+  const say = (x, k) => { at.textContent = x; at.className = 'tool-msg' + (k ? ' ' + k : ''); };
+  try {
+    if (!S.account) await connect();
+    const tx = step.act(), pub = S.clients[tx.chain], net = tx.chain === 1 ? 'Ethereum' : 'Base';
+    say('Trying it for free first\u2026');
+    try { await pub.call({ account: S.account, to: tx.to, data: tx.data }); } catch (e) { throw new Error(net + ' refuses this for ' + short(S.account) + ': ' + (e.shortMessage || e.message) + ' Nothing was sent.'); }
+    const w = provider(), want = '0x' + tx.chain.toString(16);
+    if ((await w.request({ method: 'eth_chainId' })) !== want) { say('Confirm the switch to ' + net + ' in your wallet\u2026'); await w.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] }); }
+    say('Confirm in your wallet: ' + step.words + '.');
+    const hash = await w.request({ method: 'eth_sendTransaction', params: [{ from: S.account, to: tx.to, data: tx.data }] });
+    say('Sent. Waiting for ' + net + '\u2026'); let rc = null;
+    for (let i = 0; i < 120 && !rc; i++) { await new Promise((r) => setTimeout(r, 2500)); rc = await pub.getTransactionReceipt({ hash }).catch(() => null); }
+    if (!rc) throw new Error('No receipt yet. Look it up: ' + S.explorer[tx.chain] + '/tx/' + hash);
+    if (rc.status !== 'success' && rc.status !== '0x1') throw new Error('The transaction was reverted: ' + S.explorer[tx.chain] + '/tx/' + hash);
+    S.last = { words: step.words, href: S.explorer[tx.chain] + '/tx/' + hash };
+    S.busy = false; await main(); return true;
+  } catch (e) { say(why(e), 'bad'); S.busy = false; drawQueue(); return false; }
+}
+/** the steps the connected wallet can sign now, across every agent, in order: one button works through them */
+function drawQueue() {
+  const box = $('ag-queue'); if (!box) return; box.textContent = '';
+  const p = el('p', null, { class: 'tool-msg' }), mine = S.account ? S.queue.filter((s) => s.can(S.account)) : [];
+  if (S.last) { const d = el('p', null, { class: 'tool-msg ok' }); d.append(el('a', '\u2713 Done: ' + S.last.words + '. The transaction', { href: S.last.href, target: '_blank', rel: 'noopener' })); box.append(d); }
+  if (!S.account) { p.append(S.queue.length + (S.queue.length === 1 ? ' step' : ' steps') + ' can be signed on this page. '); const b = el('button', 'Connect wallet', { type: 'button', class: 'cta' }); b.addEventListener('click', async () => { try { await connect(); drawQueue(); } catch (e) { p.textContent = why(e); } }); p.append(b); box.append(p); return; }
+  p.append('Your wallet: ' + short(S.account) + '. ');
+  if (!mine.length) { p.append(S.queue.length ? 'It cannot sign any of the ' + S.queue.length + ' steps waiting on this page: each row below says who signs it.' : 'Nothing is waiting to be signed on this page.'); box.append(p); return; }
+  p.append(mine.length + (mine.length === 1 ? ' step' : ' steps') + ' for this wallet. Next: ');
+  const at = el('p', null, { class: 'tool-msg', role: 'status', 'aria-live': 'polite' }), b = el('button', mine[0].words + ' \u2192', { type: 'button', class: 'cta' }); b.disabled = S.busy;
+  b.addEventListener('click', () => send(mine[0], at)); p.append(b, ' on ' + (mine[0].chain === 1 ? 'Ethereum' : 'Base') + '.'); box.append(p, at);
+  if (mine.length > 1) box.append(el('p', 'Then: ' + mine.slice(1, 6).map((s) => s.words).join('; ') + (mine.length > 6 ? '; and ' + (mine.length - 6) + ' more' : '') + '.', { class: 'tool-msg' }));
+}
+
 async function main() {
   const [A, M, N, CH, AR] = await Promise.all(['agents.json', 'manage.json', 'mindx-names.json', 'chains.json', '../arns-records.json'].map((f) => fetch(f).then((r) => r.json())));
   const D = CH.inft['8453'], eth = createPublicClient({ transport: http(M.rpc, { batch: true }) }), base = createPublicClient({ transport: http(D.rpc, { batch: true }) });
+  S.clients = { 1: eth, 8453: base }; S.explorer = { 1: N.explorer || 'https://etherscan.io', 8453: D.explorer }; S.queue = [];
+  const parentHolder = await eth.readContract({ address: N.registrar, abi: WR, functionName: 'holder' }).catch(() => null);
   const soft = (p) => p.then((v) => v, () => null);
   const rec = async (name, fn, args) => { try { const [out] = await eth.readContract({ address: M.universalResolver, abi: UR, functionName: 'resolve', args: [dns(name), encodeFunctionData({ abi: RES, functionName: fn, args })] }); return decodeFunctionResult({ abi: RES, functionName: fn, args, data: out }); } catch (e) { return null; } };
   const under = ((AR.names && AR.names[A.arns]) || AR).records || {}, asOf = (AR.readAt || '').slice(0, 10);
+  const U = new URLSearchParams(location.search), one = (U.get('label') || '').toLowerCase().replace(/\.mindx\.eth$/, ''), client = /^[a-z0-9-]{1,63}$/.test(one) && /^\d+$/.test(U.get('inft') || '');
+  const list = client ? [{ label: one, inft: Number(U.get('inft')) }] : A.agents;
+  if (client && $('ag-lead')) $('ag-lead').textContent = one + '.' + A.parent + ' and iNFT #' + U.get('inft') + ': the same path the first agents took, read from the chains.';
   const box = $('ag-list'); box.textContent = '';
-  for (const a of A.agents) {
+  for (const a of list) {
     const name = a.label + '.' + A.parent, id = BigInt(a.inft), node = namehash(name), card = el('section', null, { class: 'tool-card' });
     card.append(el('h2', a.label)); const tb = el('tbody'); const t = el('table'); t.append(tb); card.append(t); const next = el('p', null, { class: 'tool-msg' }); card.append(next); box.append(card);
     const [owner, holder, account] = await Promise.all([soft(eth.readContract({ address: N.registry, abi: REG, functionName: 'findOwner', args: [a.label] })), soft(base.readContract({ address: D.iNFT_7857, abi: NFT, functionName: 'ownerOf', args: [id] })),
@@ -35,10 +100,12 @@ async function main() {
       holder ? soft(base.readContract({ address: D.THOT_v3, abi: NFT, functionName: 'balanceOf', args: [holder] })) : null,
       named ? rec(name, 'text', [node, 'agenticplace.inft']) : '', named ? rec(name, 'text', [node, 'agenticplace.thot.genesis']) : '', named ? rec(name, 'text', [node, 'agenticplace.thot.latest']) : '', named ? rec(name, 'contenthash', [node]) : null]);
     const onBase = named ? await rec(name, 'addr', [node, 2147492101n]) : null, led = !!account && !!onBase && onBase.toLowerCase() === account.toLowerCase();
+    const resolver = named ? await soft(eth.readContract({ address: N.registry, abi: WR, functionName: 'getResolver', args: [a.label] })) : null;
+    const wantInft = 'eip155:8453/erc721:' + D.iNFT_7857 + '/' + a.inft, uPage = under[a.label] && under[a.label].transactionId ? 'ar://' + under[a.label].transactionId : '';
     const page = hashToText(hash || '0x'), opened = !!code && code !== '0x', u = under[a.label], text1 = name + ' begins. iNFT #' + a.inft + ' on Base.';
     // [step, done, what the chain says, the tool that does it, the link's words, who signs]
     const steps = [
-      ['ENS name', named, named ? name + ', held by ' + short(owner) : 'not issued; the label is kept for it', 'index.html' + q({ issue: a.label, for: holder || '' }) + '#mx-issue', 'Issue ' + name, 'the holder of mindx.eth, on Ethereum'],
+      ['ENS name', named, named ? name + ', held by ' + short(owner) : 'not issued; the label is kept for it', client ? 'index.html' + q({ name: a.label }) + '#mx-form' : 'index.html' + q({ issue: a.label, for: holder || '' }) + '#mx-issue', client ? 'Mint ' + name : 'Issue ' + name, client ? 'you, on Ethereum' : 'the holder of mindx.eth, on Ethereum'],
       ['Sovereign name', !!sovereign, sovereign ? 'nobody but its holder can remove, change or move it' : named ? 'ordinary: mindx.eth could still remove it' : 'needs the name first', 'index.html' + q({ name: a.label }) + '#mx-form', 'Make it sovereign', 'the name\u2019s holder, on Ethereum (a fee to bankon.eth)'],
       ['Permanent page', !!u, u ? a.label + '_' + A.arns + '.ar.io (list of ' + asOf + ')' : 'no ' + a.label + '_' + A.arns + '.ar.io in the list of ' + asOf, 'names.html' + q({ label: a.label }), 'Make its page', 'the owner of ' + A.arns + ', on ar.io'],
       ['iNFT', !!holder, holder ? '#' + a.inft + ' on Base, held by ' + short(holder) : 'not found', 'inft.html' + q({ id: a.inft }), 'Its token page', ''],
@@ -50,15 +117,25 @@ async function main() {
       ['Records on the name', !!rInft, rInft ? rInft.slice(0, 60) : named ? 'the name does not carry its iNFT yet' : 'needs the name first', 'index.html' + q({ name: a.label, id: a.inft }) + '#mx-flow', 'Write them', 'the name\u2019s holder, on Ethereum'],
       ['Name opens its page', /^ar:\/\//.test(page), page || (named ? 'no page on the name yet' : 'needs the name first'), 'manage.html' + q({ name }), 'Point the name at it', 'the name\u2019s holder, on Ethereum']
     ];
-    let first = null, done = 0;
+    // what the name still lacks, written together: its iNFT record, its Base address, and its page when one is published
+    const missing = { inft: named && rInft !== wantInft ? wantInft : '', base: named && account && !led ? account : '', page: named && uPage && page !== uPage ? uPage : '' }, nMissing = Object.values(missing).filter(Boolean).length;
+    const doIt = { 'ENS name': !client && !named && holder && parentHolder ? { chain: 1, words: 'Issue ' + name + ' to ' + short(holder), can: (w) => same(w, parentHolder), act: () => actions.issue(N.registrar, a.label, holder) } : null,
+      'Its own account': !opened && account ? { chain: 8453, words: 'Open the account of ' + a.label, can: () => true, act: () => actions.open(D, id) } : null,
+      join: named && resolver && nMissing ? { chain: 1, words: 'Join ' + name + ' to its agent (' + nMissing + (nMissing === 1 ? ' record' : ' records') + ')', can: (w) => same(w, owner), act: () => actions.join(resolver, name, missing) } : null };
+    const joined = ['Name leads to its account', 'Records on the name', 'Name opens its page'];
+    let first = null, done = 0, joinShown = false;
     for (const [what, ok, says, href, words, who] of steps) {
       const tr = el('tr'), td = el('td'); tr.append(el('th', (ok ? '\u2713 ' : '\u25cb ') + what, { scope: 'row' })); td.append(says + ' ');
-      if (!ok || !who) td.append(el('a', words, { href })); tr.append(td); tb.append(tr);
-      if (ok) done++; else if (!first) first = { what, href, words, who };
+      const here = !ok && (doIt[what] || (joined.includes(what) && doIt.join && ((what === 'Name leads to its account' && missing.base) || (what === 'Records on the name' && missing.inft) || (what === 'Name opens its page' && missing.page)) ? doIt.join : null));
+      if (here) { if (here !== doIt.join || !joinShown) { S.queue.push(here); if (here === doIt.join) joinShown = true; } td.append(el('span', here === doIt.join ? 'One transaction with the name\u2019s other records, from the button above. ' : 'From the button above. ', { class: 'opt' })); }
+      if (!ok || !who) td.append(el('a', here ? 'or its tool' : words, { href })); if (!ok && who) td.append(el('span', ' Signed by ' + who + '.', { class: 'opt' })); tr.append(td); tb.append(tr);
+      if (ok) done++; else if (!first) first = { what, href, words, who, here };
     }
     next.textContent = done + ' of ' + steps.length + ' done. ';
-    if (first) { next.append('Next: ', el('a', first.words, { href: first.href, class: 'cta' }), ' Signed by ' + first.who + '.'); } else next.className = 'tool-msg ok';
+    if (first) { next.append('Next: ', first.here ? el('b', first.here.words) : el('a', first.words, { href: first.href, class: 'cta' }), first.here ? ', from the button at the top.' : '', ' Signed by ' + first.who + '.'); } else next.className = 'tool-msg ok';
   }
-  $('ag-state').textContent = 'read just now'; $('ag-state').className = 'tag ok';
+  S.queue.sort((x, y) => x.chain - y.chain);
+  $('ag-state').textContent = 'read just now'; $('ag-state').className = 'tag ok'; drawQueue();
 }
-main().catch((e) => { $('ag-state').textContent = 'could not read'; $('ag-state').className = 'tag bad'; $('ag-msg').textContent = e.shortMessage || e.message; });
+if (typeof document !== 'undefined' && document.getElementById('ag-list')) { const w = provider(); if (w && w.on) w.on('accountsChanged', (x) => { S.account = x && x[0] ? getAddress(x[0]) : null; drawQueue(); }); if (w) w.request({ method: 'eth_accounts' }).then((x) => { if (x && x[0]) { S.account = getAddress(x[0]); drawQueue(); } }).catch(() => {}); }
+if (typeof document !== 'undefined' && document.getElementById('ag-list')) main().catch((e) => { $('ag-state').textContent = 'could not read'; $('ag-state').className = 'tag bad'; $('ag-msg').textContent = e.shortMessage || e.message; });

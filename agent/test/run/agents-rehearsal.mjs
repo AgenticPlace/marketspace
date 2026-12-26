@@ -1,0 +1,26 @@
+import { actions } from '/home/hacker/agenticplace/www/main/agents.js';
+import { createPublicClient, http, parseAbi, encodeFunctionData, decodeFunctionResult, keccak256, concat, stringToHex, toHex } from '/home/hacker/agenticplace/www/vendor/viem-2.58.8.js';
+const E='http://127.0.0.1:8551', B='http://127.0.0.1:8552', H='0x66604f48ef245f60C5E0cF8f94446cd6832f0666', BK='0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169', X='0x000000000000000000000000000000000000bEEF';
+const REGISTRAR='0x6665a32C4E10131dB66f693CDF00fa01191b6666', REG='0x66600D1e6a6893C03026A7E232c5a949eE291666', UR='0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe';
+const D={ERC6551Registry:'0x655147068AB83b996183f597c2d68816c6A93E92', iNFTAccount:'0xa65511eb1e10D994FeE7E4cD4ecA34236709A707', iNFT_7857:'0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88'}, ACC='0x7De46984ADb244259B3F862F916E08D358A3a4EE';
+const rpc=async(u,m,p)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:p})});const j=await r.json(); if(j.error) throw new Error(j.error.message); return j.result;};
+for (const u of [E,B]) for (const a of [H,BK,X]) { await rpc(u,'anvil_impersonateAccount',[a]); await rpc(u,'anvil_setBalance',[a,'0x56BC75E2D63100000']); }
+const tx=async(u,from,c)=>{ try{ const h=await rpc(u,'eth_sendTransaction',[{from,to:c.to,data:c.data,gas:'0x1e8480'}]); let rc=null; for(let i=0;i<40&&!rc;i++){rc=await rpc(u,'eth_getTransactionReceipt',[h]); if(!rc) await new Promise(r=>setTimeout(r,150));} return rc.status==='0x1'?Number(rc.gasUsed):0; }catch(e){ return 0; } };
+let pass=0, fail=0; const ok=(c,m)=>{ c?pass++:fail++; console.log((c?'  PASS  ':'  FAIL  ')+m); };
+const eth=createPublicClient({transport:http(E)}), base=createPublicClient({transport:http(B)});
+const dns=(n)=>concat([...n.split('.').map((l)=>concat([toHex(l.length,{size:1}),stringToHex(l)])),'0x00']), namehash=(n)=>n.split('.').reverse().reduce((h,l)=>keccak256(concat([h,keccak256(stringToHex(l))])),'0x'+'0'.repeat(64));
+const RES=parseAbi(['function text(bytes32 node, string key) view returns (string)','function contenthash(bytes32 node) view returns (bytes)','function addr(bytes32 node, uint256 coinType) view returns (bytes)']), URA=parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']), RG=parseAbi(['function getResolver(string label) view returns (address)','function findOwner(string label) view returns (address)']);
+const rec=async(name,fn,args)=>{ const [out]=await eth.readContract({address:UR,abi:URA,functionName:'resolve',args:[dns(name),encodeFunctionData({abi:RES,functionName:fn,args})]}); return decodeFunctionResult({abi:RES,functionName:fn,args,data:out}); };
+ok(!(await tx(E,X,actions.issue(REGISTRAR,'savante',BK))),'a stranger cannot issue savante');
+let g=await tx(E,H,actions.issue(REGISTRAR,'savante',BK)); ok(g>0 && (await eth.readContract({address:REG,abi:RG,functionName:'findOwner',args:['savante']}))===BK,'holder issues savante.mindx.eth to bankon.eth ('+g+' gas)');
+const resolver=await eth.readContract({address:REG,abi:RG,functionName:'getResolver',args:['savante']}), name='savante.mindx.eth', node=namehash(name);
+const w={inft:'eip155:8453/erc721:'+D.iNFT_7857+'/1', base:ACC, page:'ar://rAzi9nETzErvQbJEY4gVwl00z6WK68h8c63X0kyTCYk'}, j=actions.join(resolver,name,w);
+ok(j.count===3,'join carries three records');
+ok(!(await tx(E,X,j)),'a stranger cannot join the name');
+g=await tx(E,BK,j); ok(g>0,'the name\'s holder joins it in one transaction ('+g+' gas)');
+ok((await rec(name,'text',[node,'agenticplace.inft']))===w.inft,'ENS answers the iNFT record');
+ok((await rec(name,'addr',[node,2147492101n])).toLowerCase()===ACC.toLowerCase(),'ENS answers the account as the Base address');
+ok((await rec(name,'contenthash',[node])).startsWith('0x90b2ca05'),'ENS answers the permanent page');
+const j1=actions.join(resolver,name,{inft:'',base:'',page:w.page}); ok(j1.count===1,'join sends only what is missing');
+g=await tx(B,X,actions.open(D,1n)); ok(g>0 && (await base.getCode({address:ACC}))?.length>10,'anyone opens the account of iNFT #1 at its address ('+g+' gas)');
+console.log(pass+' passed, '+fail+' failed'); process.exit(0);
