@@ -11,7 +11,7 @@ import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "www/main"; SRC = Path(sys.argv[1]); CID = 8453
-OWN = {"mint-faq.html", "thot-faq.html", "mint-recent.html", "manage.html", "mint.html", "dnft.html", "thot.html", "thot-lookup.html", "index.html", "mint.js", "dnft.js", "thot.js", "chains.json", "mindx-names.js", "mindx-names.json", "main.js", "main-8004.js", "main.css", "verify.html", "verify.js", "agent.json", "agent.mjs", "names.html", "names.js", "inft.html"}
+OWN = {"mint-faq.html", "thot-faq.html", "mint-recent.html", "manage.html", "mint.html", "dnft.html", "thot.html", "thot-lookup.html", "index.html", "mint.js", "dnft.js", "thot.js", "chains.json", "mindx-names.js", "mindx-names.json", "main.js", "main-8004.js", "registrar.html", "registrar.js", "registrar.json", "main.css", "verify.html", "verify.js", "agent.json", "agent.mjs", "names.html", "names.js", "inft.html"}
 
 
 def need(s, a, n=None):

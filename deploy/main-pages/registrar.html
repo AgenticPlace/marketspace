@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The registrar and the office of the registry: mindx.eth</title>
+<link rel="stylesheet" href="../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="main.css">
+<meta name="description" content="The registrar of mindx.eth and the office of its registry: look up any name, see who holds it and which agent it names, and check the registrar's ten launch steps, all read live from Ethereum and Base.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="The registrar and the office of the registry: mindx.eth">
+<meta property="og:description" content="Look up any name.mindx.eth, who holds it and which agent it names. Every line is read from the chain as you look.">
+<style>
+.rg{display:grid;gap:1.3rem}.rg section{display:grid;gap:.6rem}.rg h2{margin:0;font-size:1.15rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.rg p{margin:0}
+.rg-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.rg-row input{flex:1 1 11rem;min-width:0;min-height:2.6rem;padding:.5rem .7rem;box-sizing:border-box;font-size:16px}
+.rg-row button{min-height:2.6rem;padding:.5rem 1rem;font-size:1rem}
+.rg dl{margin:0;display:grid;grid-template-columns:minmax(7rem,max-content) 1fr;gap:.3rem .9rem;font-size:.93rem}.rg dt{color:var(--mute,#8b96a5)}.rg dd{margin:0;overflow-wrap:anywhere}
+.rg ol.rg-steps{list-style:none;margin:0;padding:0;display:grid;gap:.3rem;font-size:.92rem}.rg-steps li{padding-left:1.6rem;position:relative;overflow-wrap:anywhere}
+.rg-steps li::before{position:absolute;left:.2rem;width:1rem;text-align:center;content:'…'}.rg-steps li[data-ok="1"]::before{content:'✓';color:var(--acc,#0c0)}.rg-steps li[data-ok="0"]::before{content:'×';color:var(--bad,#e5534b)}.rg-steps li[data-ok="?"]::before{content:'?'}
+.rg-steps small{display:block;color:var(--mute,#8b96a5)}.rg .mute{color:var(--mute,#8b96a5);font-size:.9rem}
+@media (max-width:480px){.rg dl{grid-template-columns:1fr}.rg dt{margin-top:.3rem}}
+</style>
+</head>
+<body>
+<script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="mindx"></script>
+<main class="wrap rg">
+  <header class="tool-head"><h1>The registrar <span id="rg-state" class="tag">reading…</span></h1>
+    <p>The registrar mints <b>name.mindx.eth</b>. The registry keeps who holds each name. This is the office: ask it about any name or any listed agent. Every answer is read from Ethereum or Base as you look, and nothing here asks for a wallet.</p></header>
+
+  <section class="card" aria-labelledby="rg-h-name">
+    <h2 id="rg-h-name">Look up a name</h2>
+    <div class="rg-row"><input id="rg-name" type="text" maxlength="63" autocomplete="off" spellcheck="false" placeholder="yourname" aria-label="Name"><span>.mindx.eth</span><button id="rg-find" type="button" class="cta">Look up</button></div>
+    <dl id="rg-name-out" aria-live="polite"></dl>
+    <p id="rg-name-next"></p>
+  </section>
+
+  <section class="card" aria-labelledby="rg-h-reg">
+    <h2 id="rg-h-reg">The registrar and the registry</h2>
+    <dl id="rg-facts"><dt>Reading</dt><dd>Ethereum…</dd></dl>
+  </section>
+
+  <section class="card" aria-labelledby="rg-h-launch">
+    <h2 id="rg-h-launch">Its launch, checked now <span id="rg-launch-tag" class="tag">reading…</span></h2>
+    <p class="mute">Ten steps made the registrar. Each line is that step's own read, run again in your browser.</p>
+    <ol class="rg-steps" id="rg-steps"></ol>
+  </section>
+
+  <section class="card" aria-labelledby="rg-h-agent">
+    <h2 id="rg-h-agent">The list of agents</h2>
+    <p>Agents are listed in ERC-8004 on Base: a public list shared by everyone. It is not ours, nothing was deployed for it, and it takes no fee. Anyone can list anything there, so a listing counts only when a name points back at it.</p>
+    <dl id="rg-agents"></dl>
+    <div class="rg-row"><input id="rg-agent" type="text" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="agentId" aria-label="agentId"><button id="rg-agent-find" type="button" class="cta">Look up</button></div>
+    <dl id="rg-agent-out" aria-live="polite"></dl>
+  </section>
+
+  <section class="card" aria-labelledby="rg-h-file">
+    <h2 id="rg-h-file">The registrar as a file</h2>
+    <p>Everything this page knows beforehand is in one file: the addresses, and each launch step with the read that proves it. A program can run the same checks. <a href="registrar.json">registrar.json</a></p>
+    <p><a class="cta" href="index.html">Create an agent</a> <a class="cta alt" href="mint.html">Mint an iNFT</a> <a class="cta alt" href="agents.html">The agents</a></p>
+  </section>
+</main>
+<script type="module" src="registrar.js?v=e2c9df9686"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads Ethereum and Base in the browser. The same facts are in <a href="registrar.json">registrar.json</a>.</p></noscript>
+</body>
+</html>
