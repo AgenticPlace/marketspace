@@ -143,7 +143,7 @@ async function draw() {
   const all = await window.APChains.ranked(q);
   const list = (only ? all.filter((c) => c.chainId === HOME) : all).slice(0, 60);
   if (!q.trim()) for (const id of Object.keys(ELSEWHERE).map(Number)) if (!list.some((c) => c.chainId === id)) { const c = (await window.APChains.get(id).catch(() => null)) || ELSEWHERE[id].chain; const at = list.findIndex((x) => !x.inft); list.splice(at < 0 ? list.length : at, 0, c); }
-  const ul = $('mt-chains'); ul.textContent = '';
+  const ul = $('mt-chains'); ul.textContent = ''; ul.classList.toggle('mt-two', only);
   for (const c of list) {
     const li = el('li'); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(!!chosen && chosen.chainId === c.chainId));
     li.append(el('span', c.name, 'nm'), el('span', c.nativeCurrency.symbol + ' · chain ' + c.chainId, 'id'));
@@ -151,7 +151,10 @@ async function draw() {
     if (c.inft || far) li.appendChild(el('span', far ? 'iNFT live \u00b7 ' + far.kind : 'iNFT live', 'mt-live'));
     const pick = el('button', far ? 'Switch to ' + far.name : only ? (account ? 'Use ' + c.name : 'Connect to ' + c.name) : 'Choose'); pick.type = 'button'; pick.onclick = () => (far ? elsewhere(c) : choose(c));
     // the short list: one button a chain. Here it connects the wallet to this chain; on the other it opens that chain's page
-    if (only) { if (!far) pick.onclick = async () => { if (!chosen || chosen.chainId !== c.chainId) await choose(c); try { setAccount(await window.APChains.connect(c.chainId, provider() || undefined)); $('m-chain').hidePopover(); } catch (e) { $('mt-count').textContent = reason(e); } }; li.append(pick); ul.appendChild(li); continue; }
+    if (only) { const kind = far ? far.kind : HOME === 296 ? 'test network' : 'live network', who = el('span', '', 'who'); li.textContent = '';
+      who.append(el('span', far ? far.name : c.name, 'nm'), el('span', kind.charAt(0).toUpperCase() + kind.slice(1) + ' \u00b7 ' + c.nativeCurrency.symbol + ' \u00b7 chain ' + c.chainId, 'id')); li.append(who);
+      pick.textContent = far ? 'Switch' : account ? 'In use' : 'Connect';
+      if (!far) pick.onclick = async () => { if (!chosen || chosen.chainId !== c.chainId) await choose(c); try { setAccount(await window.APChains.connect(c.chainId, provider() || undefined)); $('m-chain').hidePopover(); } catch (e) { $('mt-count').textContent = reason(e); } }; li.append(pick); ul.appendChild(li); continue; }
     const add = el('button', 'Add to wallet'); add.type = 'button';
     add.onclick = () => window.APChains.connect(c.chainId, provider() || undefined).then(
       (a) => { $('mt-count').textContent = 'Wallet ' + short(a) + ' is on ' + c.name + '.'; if (dep && chosen.chainId === c.chainId) setAccount(a); },

@@ -37,6 +37,26 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"iNFT MINTER: give your agent a token it owns, on Base","item":"https://agenticplace.pythai.net/marketspace/mint.html"}]}</script>
 <!-- /seo -->
 <link rel="stylesheet" href="main.css">
+<style>
+/* the chain chooser's short list: two cards, one button each */
+#m-chain{max-width:26rem}
+#m-chain .mt-chains.mt-two{padding:0;margin:1rem 0 .4rem}
+#m-chain .mt-chains.mt-two li{margin:0}
+.mt-chains.mt-two{border:0;border-radius:0;max-height:none;overflow:visible;display:grid;gap:.6rem;margin:1rem 0 .4rem}
+.mt-chains.mt-two li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.9rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:var(--r-m);outline:0}
+.mt-chains.mt-two li:last-child{border-bottom:1px solid var(--line)}
+.mt-chains.mt-two li[aria-selected=true]{border-color:var(--acc);outline:0}
+.mt-chains.mt-two .who{display:grid;gap:.2rem;min-width:0;align-content:center}
+.mt-chains.mt-two .who span{line-height:1.25;margin:0;display:block}
+.mt-chains.mt-two .nm,.mt-chains.mt-two .id{border:0;padding:0;background:none;flex:none}
+.mt-chains.mt-two .nm{font-weight:700;font-size:1.05rem}
+.mt-chains.mt-two .id{font-size:.8rem;white-space:normal}
+.mt-chains.mt-two button{padding:.5rem .95rem;font-size:.9rem;white-space:nowrap;flex:none}
+.mt-chains.mt-two li[aria-selected=true] button{background:var(--acc);border-color:var(--acc);color:#04130a;font-weight:700}
+#mt-other{margin:.6rem 0 0;border:0;padding:0;background:none}
+#mt-other summary{cursor:pointer}
+@media (max-width:26rem){.mt-chains.mt-two li{grid-template-columns:1fr}.mt-chains.mt-two button{width:100%}}
+</style>
 </head>
 <body>
 <script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="mint"></script>
@@ -193,7 +213,7 @@
 
 <script src="../ap-login.js?v=522d2e12de"></script>
 <script src="../ap-chains.js?v=7f305f5def" data-root=""></script>
-<script type="module" src="mint.js?v=a1c584d0a6"></script>
+<script type="module" src="mint.js?v=501b351e44"></script>
 <script type="module" src="flow.js"></script>
 </body>
 </html>
