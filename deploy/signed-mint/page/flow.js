@@ -84,12 +84,14 @@ function tell() {
   if (F.inft) { const all = document.createElement('a'); all.href = 'agents.html?label=' + encodeURIComponent(F.name.split('.')[0]) + '&inft=' + F.inft; all.textContent = 'Everything about it'; p.append(' \u00b7 ', all); }
   box.append(nav, p);
 }
+/** thot.html?root=0x… : a hash to anchor as it stands, such as an agent's manifest, with no text to hash */
+function rootIn() { const r = q.get('root') || '', f = $('th-root'); if (page === 'thot.html' && f && /^0x[0-9a-f]{64}$/i.test(r) && !f.value && !($('th-text') && $('th-text').value)) { f.value = r.toLowerCase(); f.dispatchEvent(new Event('input', { bubbles: true })); } }
 function fields() {
   if ((page === 'index.html' || page === '') && q.get('issue')) { fill('mx-i-label', q.get('issue').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 63)); if (/^0x[0-9a-fA-F]{40}$/.test(q.get('for') || '')) fill('mx-i-owner', q.get('for')); }
   if (!F.name) return; let did = false;
   if (page === 'index.html' || page === '') did = fill('mx-name', F.name.split('.')[0]) || did;
   if (page === 'mint.html') { did = fill('mt-label', F.name.slice(0, 48)) || did; did = fill('mt-desc', 'The agent at ' + F.name) || did; did = fill('mt-content', F.name) || did; }
-  if (page === 'thot.html') { did = fill('th-text', thotText()) || did; if (F.root && fill('th-parent', F.root)) { did = true; const m = $('th-more'); if (m) m.open = true; } }
+  if (page === 'thot.html') { if (!q.get('root')) did = fill('th-text', thotText()) || did; if (F.root && fill('th-parent', F.root)) { did = true; const m = $('th-more'); if (m) m.open = true; } }
   if (page === 'dnft.html') { did = fill('dn-text', F.name + ', its state now.') || did; if (fill('dn-key', 'name')) { did = true; fill('dn-val', F.name); } }
   if (page === 'names.html') did = fill('on-label', F.name.split('.')[0]) || did;
   if (page !== 'index.html' && page !== '' && page !== 'agents.html') tell();   // the front page has its own path, and the agents page its own lists
@@ -108,6 +110,6 @@ function learn() {
 }
 // the dNFT page opens the token its address names, so the address is given the journey's iNFT
 if (page === 'dnft.html' && F.inft && !q.get('id')) { q.set('id', F.inft); location.replace('dnft.html?' + q.toString() + location.hash); }
-let t; const run = () => { clearTimeout(t); t = setTimeout(() => { learn(); fields(); carry(); }, 150); };
+let t; const run = () => { clearTimeout(t); t = setTimeout(() => { learn(); fields(); rootIn(); carry(); }, 150); };
 new MutationObserver(run).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'href'] });
 document.addEventListener('input', run, true); run();

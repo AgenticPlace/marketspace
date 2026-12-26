@@ -12,6 +12,8 @@ const REG = parseAbi(['function findOwner(string label) view returns (address)']
 const NAMES = parseAbi(['function isSovereign(string label) view returns (bool)']);
 const RES = parseAbi(['function text(bytes32 node, string key) view returns (string)', 'function contenthash(bytes32 node) view returns (bytes)', 'function addr(bytes32 node) view returns (address)', 'function addr(bytes32 node, uint256 coinType) view returns (bytes)']);
 const UR = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
+const ROOT = parseAbi(['function isRootUsed(bytes32 root) view returns (bool)']);
+const RAW = 'https://raw.githubusercontent.com/', HF = 'https://huggingface.co/';
 const NFT = parseAbi(['function ownerOf(uint256 tokenId) view returns (address)', 'function balanceOf(address owner) view returns (uint256)']);
 const WR = parseAbi(['function issue(string label, address owner) returns (uint256, address)', 'function holder() view returns (address)', 'function getResolver(string label) view returns (address)',
   'function createAccount(address implementation, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId) returns (address)',
@@ -23,6 +25,7 @@ export const actions = {
   open: (D, id) => ({ chain: 8453, to: D.ERC6551Registry, data: encodeFunctionData({ abi: WR, functionName: 'createAccount', args: [D.iNFTAccount, SALT0, 8453n, D.iNFT_7857, id] }) }),
   /** one transaction on the name's resolver: only the records that are missing */
   join: (resolver, name, w) => { const d = dns(name), c = [];
+    for (const [k, v] of Object.entries(w.texts || {})) if (v) c.push(encodeFunctionData({ abi: WR, functionName: 'setText', args: [d, k, v] }));
     if (w.inft) c.push(encodeFunctionData({ abi: WR, functionName: 'setText', args: [d, 'agenticplace.inft', w.inft] }));
     if (w.base) c.push(encodeFunctionData({ abi: WR, functionName: 'setAddress', args: [d, BASE_COIN, w.base] }));
     if (w.page) c.push(encodeFunctionData({ abi: WR, functionName: 'setContenthash', args: [d, hashFromText(w.page)] }));
@@ -100,35 +103,46 @@ async function main() {
       holder ? soft(base.readContract({ address: D.THOT_v3, abi: NFT, functionName: 'balanceOf', args: [holder] })) : null,
       named ? rec(name, 'text', [node, 'agenticplace.inft']) : '', named ? rec(name, 'text', [node, 'agenticplace.thot.genesis']) : '', named ? rec(name, 'text', [node, 'agenticplace.thot.latest']) : '', named ? rec(name, 'contenthash', [node]) : null]);
     const onBase = named ? await rec(name, 'addr', [node, 2147492101n]) : null, led = !!account && !!onBase && onBase.toLowerCase() === account.toLowerCase();
+    // the agent's published definition: its THOT manifest on GitHub, and the mirror on Hugging Face when there is one
+    const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const [man, mir] = await Promise.all([a.github && a.manifest ? get(RAW + a.github + '/HEAD/' + a.manifest) : null, a.hf && a.hfPath ? get(HF + a.hf + '/resolve/main/' + a.hfPath) : null]);
+    const mRoot = man && man.identity && /^0x[0-9a-f]{64}$/i.test(man.identity.contentRoot || '') ? man.identity.contentRoot : '', mThot = man && man.identity && /^thot:[0-9a-f]{64}$/.test(man.identity.thot || '') ? '0x' + man.identity.thot.slice(5) : '';
+    const rootUsed = mRoot ? await soft(base.readContract({ address: D.iNFT_7857, abi: ROOT, functionName: 'isRootUsed', args: [mRoot] })) : null, mirRoot = mir && mir.identity ? mir.identity.contentRoot : '';
+    const [tAbout, tUrl, tAvatar] = named ? await Promise.all(['description', 'url', 'avatar'].map((k) => rec(name, 'text', [node, k]))) : ['', '', ''];
+    const wantUrl = a.github ? 'https://github.com/' + a.github : '', wantAvatar = a.github && a.image ? RAW + a.github + '/HEAD/' + a.image : '';
     const resolver = named ? await soft(eth.readContract({ address: N.registry, abi: WR, functionName: 'getResolver', args: [a.label] })) : null;
     const wantInft = 'eip155:8453/erc721:' + D.iNFT_7857 + '/' + a.inft, uPage = under[a.label] && under[a.label].transactionId ? 'ar://' + under[a.label].transactionId : '';
     const page = hashToText(hash || '0x'), opened = !!code && code !== '0x', u = under[a.label], text1 = name + ' begins. iNFT #' + a.inft + ' on Base.';
     // [step, done, what the chain says, the tool that does it, the link's words, who signs]
     const steps = [
+      ['Published definition', !!mRoot, man ? (mRoot ? 'generation ' + man.bundle.generation + ', ' + man.facets.length + ' parts, in ' + a.github + (mir ? (mirRoot === mRoot ? '; the copy on Hugging Face is the same' : '; the copy on Hugging Face differs') : '') : 'the manifest in ' + a.github + ' has no identity') : a.github ? 'the manifest could not be read from ' + a.github : 'no repository listed for it', a.github ? 'https://github.com/' + a.github : 'agents.json', a.github ? 'Its repository' : 'List one', 'its author, on GitHub'],
+      ['iNFT is that definition', rootUsed === true, !mRoot ? 'needs the published definition' : rootUsed === true ? 'the manifest\u2019s root is the one minted on Base' : rootUsed === false ? 'the root of the published manifest is not on Base: the iNFT was minted from another generation, so publish that one' : 'Base could not be asked', a.github ? 'https://github.com/' + a.github + '/blob/HEAD/' + a.manifest : 'agents.json', 'Its manifest', 'its author, on GitHub'],
       ['ENS name', named, named ? name + ', held by ' + short(owner) : 'not issued; the label is kept for it', client ? 'index.html' + q({ name: a.label }) + '#mx-form' : 'index.html' + q({ issue: a.label, for: holder || '' }) + '#mx-issue', client ? 'Mint ' + name : 'Issue ' + name, client ? 'you, on Ethereum' : 'the holder of mindx.eth, on Ethereum'],
       ['Sovereign name', !!sovereign, sovereign ? 'nobody but its holder can remove, change or move it' : named ? 'ordinary: mindx.eth could still remove it' : 'needs the name first', 'index.html' + q({ name: a.label }) + '#mx-form', 'Make it sovereign', 'the name\u2019s holder, on Ethereum (a fee to bankon.eth)'],
       ['Permanent page', !!u, u ? a.label + '_' + A.arns + '.ar.io (list of ' + asOf + ')' : 'no ' + a.label + '_' + A.arns + '.ar.io in the list of ' + asOf, 'names.html' + q({ label: a.label }), 'Make its page', 'the owner of ' + A.arns + ', on ar.io'],
       ['iNFT', !!holder, holder ? '#' + a.inft + ' on Base, held by ' + short(holder) : 'not found', 'inft.html' + q({ id: a.inft }), 'Its token page', ''],
       ['Its own account', opened, account ? short(account) + (opened ? ', open' : ', not opened yet') : 'unknown', 'mint-recent.html', 'Open the account', 'anyone, on Base'],
       ['Name leads to its account', led, led ? 'on Base, ' + name + ' is ' + short(account) : named ? 'the name has another Base address, or none' : 'needs the name first', 'manage.html' + q({ name, base: account || '' }), 'Set its Base address', 'the name\u2019s holder, on Ethereum'],
-      ['First THOT', !!rFirst, rFirst ? 'on the name: ' + rFirst.slice(0, 44) : thots ? 'the holder has ' + thots + ' THOT; none is on the name' : 'none yet', 'thot.html' + q({ text: text1 }), 'Anchor it', 'the iNFT\u2019s holder, on Base'],
+      ['First THOT', !!rFirst, rFirst ? 'on the name: ' + rFirst.slice(0, 44) : thots ? 'the holder has ' + thots + ' THOT; none is on the name' : 'none yet', 'thot.html' + q(mThot && rootUsed === true ? { root: mThot } : { text: text1 }), mThot && rootUsed === true ? 'Anchor its manifest' : 'Anchor it', 'the iNFT\u2019s holder, on Base'],
       ['dNFT version', !!versions && versions > 0n, versions == null ? 'unknown' : versions > 0n ? versions + ' recorded' : 'genesis only', 'dnft.html' + q({ id: a.inft, name }), 'Record a version', 'the iNFT\u2019s holder, on Base'],
       ['Latest THOT', !!rLast, rLast ? 'on the name: ' + rLast.slice(0, 44) : 'none yet', 'thot.html' + q({ text: name + ', its state now.' }), 'Anchor it', 'the iNFT\u2019s holder, on Base'],
+      ['Profile on the name', named && !Object.keys(texts).length, !named ? 'needs the name first' : Object.keys(texts).length ? 'missing: ' + Object.keys(texts).join(', ') : 'description, link' + (wantAvatar ? ' and picture' : ''), 'manage.html' + q({ name }), 'Write its profile', 'the name\u2019s holder, on Ethereum'],
       ['Records on the name', !!rInft, rInft ? rInft.slice(0, 60) : named ? 'the name does not carry its iNFT yet' : 'needs the name first', 'index.html' + q({ name: a.label, id: a.inft }) + '#mx-flow', 'Write them', 'the name\u2019s holder, on Ethereum'],
       ['Name opens its page', /^ar:\/\//.test(page), page || (named ? 'no page on the name yet' : 'needs the name first'), 'manage.html' + q({ name }), 'Point the name at it', 'the name\u2019s holder, on Ethereum']
     ];
     // what the name still lacks, written together: its iNFT record, its Base address, and its page when one is published
-    const missing = { inft: named && rInft !== wantInft ? wantInft : '', base: named && account && !led ? account : '', page: named && uPage && page !== uPage ? uPage : '' }, nMissing = Object.values(missing).filter(Boolean).length;
+    const texts = {}; if (named) { if (a.about && tAbout !== a.about) texts.description = a.about; if (wantUrl && tUrl !== wantUrl) texts.url = wantUrl; if (wantAvatar && tAvatar !== wantAvatar) texts.avatar = wantAvatar; }
+    const missing = { texts, inft: named && rInft !== wantInft ? wantInft : '', base: named && account && !led ? account : '', page: named && uPage && page !== uPage ? uPage : '' }, nMissing = Object.keys(texts).length + [missing.inft, missing.base, missing.page].filter(Boolean).length;
     const doIt = { 'ENS name': !client && !named && holder && parentHolder ? { chain: 1, words: 'Issue ' + name + ' to ' + short(holder), can: (w) => same(w, parentHolder), act: () => actions.issue(N.registrar, a.label, holder) } : null,
       'Its own account': !opened && account ? { chain: 8453, words: 'Open the account of ' + a.label, can: () => true, act: () => actions.open(D, id) } : null,
       join: named && resolver && nMissing ? { chain: 1, words: 'Join ' + name + ' to its agent (' + nMissing + (nMissing === 1 ? ' record' : ' records') + ')', can: (w) => same(w, owner), act: () => actions.join(resolver, name, missing) } : null };
-    const joined = ['Name leads to its account', 'Records on the name', 'Name opens its page'];
+    const joined = ['Name leads to its account', 'Records on the name', 'Name opens its page', 'Profile on the name'];
     let first = null, done = 0, joinShown = false;
     for (const [what, ok, says, href, words, who] of steps) {
       const tr = el('tr'), td = el('td'); tr.append(el('th', (ok ? '\u2713 ' : '\u25cb ') + what, { scope: 'row' })); td.append(says + ' ');
-      const here = !ok && (doIt[what] || (joined.includes(what) && doIt.join && ((what === 'Name leads to its account' && missing.base) || (what === 'Records on the name' && missing.inft) || (what === 'Name opens its page' && missing.page)) ? doIt.join : null));
+      const here = !ok && (doIt[what] || (joined.includes(what) && doIt.join && ((what === 'Name leads to its account' && missing.base) || (what === 'Records on the name' && missing.inft) || (what === 'Name opens its page' && missing.page) || (what === 'Profile on the name' && Object.keys(texts).length)) ? doIt.join : null));
       if (here) { if (here !== doIt.join || !joinShown) { S.queue.push(here); if (here === doIt.join) joinShown = true; } td.append(el('span', here === doIt.join ? 'One transaction with the name\u2019s other records, from the button above. ' : 'From the button above. ', { class: 'opt' })); }
-      if (!ok || !who) td.append(el('a', here ? 'or its tool' : words, { href })); if (!ok && who) td.append(el('span', ' Signed by ' + who + '.', { class: 'opt' })); tr.append(td); tb.append(tr);
+      if (!ok || !who || /^https:/.test(href)) td.append(el('a', here ? 'or its tool' : words, /^https:/.test(href) ? { href, target: '_blank', rel: 'noopener' } : { href })); if (!ok && who) td.append(el('span', ' Signed by ' + who + '.', { class: 'opt' })); tr.append(td); tb.append(tr);
       if (ok) done++; else if (!first) first = { what, href, words, who, here };
     }
     next.textContent = done + ' of ' + steps.length + ' done. ';
