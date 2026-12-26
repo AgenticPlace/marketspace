@@ -81,6 +81,7 @@ function tell() {
   else { const a = document.createElement('a'); a.className = 'cta'; a.href = next[2]; a.textContent = 'Next: ' + next[3] + ' \u2192'; p.append(a, ' '); }
   const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'Start over with another name';
   b.addEventListener('click', () => { sessionStorage.removeItem(KEY); location.href = 'index.html'; }); p.append(b);
+  if (F.inft) { const all = document.createElement('a'); all.href = 'agents.html?label=' + encodeURIComponent(F.name.split('.')[0]) + '&inft=' + F.inft; all.textContent = 'Everything about it'; p.append(' \u00b7 ', all); }
   box.append(nav, p);
 }
 function fields() {

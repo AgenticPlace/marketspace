@@ -20,7 +20,12 @@
 <div class="tool wide">
   <header class="tool-head"><h1>The agents <span id="ag-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="a-what" aria-label="About this page">?</button></h1></header>
   <p class="tool-links"><span>Names: Ethereum</span> <span>Agent tokens: Base</span> <span>Pages: ar.io</span></p>
+  <p id="ag-lead" class="tool-msg">Savante is the first agent built this way, and the pattern for every agent after it, a client's included: a name, an iNFT, a permanent page and its knowledge, each step read from the chains.</p>
+  <form id="ag-any" class="tool-card" action="agents.html" method="get" autocomplete="off"><h2>Any agent</h2>
+    <div class="tool-f"><label for="ag-a-label">Its name and its iNFT number</label>
+      <div class="tool-with"><input id="ag-a-label" name="label" spellcheck="false" autocapitalize="off" placeholder="yourname" required><input id="ag-a-inft" name="inft" inputmode="numeric" pattern="\d+" placeholder="iNFT #" required style="max-width:8rem"><button type="submit">Open</button></div></div></form>
   <p id="ag-msg" class="tool-msg" role="status" aria-live="polite"></p>
+  <div class="tool-card" id="ag-queue"></div>
   <div id="ag-list"><p class="tool-msg">Reading Ethereum and Base…</p></div>
   <p class="tool-links"><a href="index.html">Name, iNFT, THOT, dNFT</a> <a href="names.html">Names</a> <a href="manage.html">Manage your name</a> <a href="mint-recent.html">Recent iNFTs</a></p>
 </div>
