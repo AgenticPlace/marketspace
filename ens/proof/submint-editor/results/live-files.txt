@@ -1,16 +1,24 @@
-# The live files of agenticplace.pythai.net/marketspace, compared by SHA-256 with commit 5ca3d93, read 2026-12-26
-FAIL main/registrar/builder-core.js: verified after its upload, but missing from the web server when read again on 2026-12-26; the delivery network still served a copy. To be uploaded again.
-ok   4ab3891de4b407865ff8fc029d1633fd54e35cc029127912330a77b4743f93a7 main/registrar/builder.css
-ok   6afea2b080f09d690159a0479a0b2a768878b999c76acb70bc227315615e3b3d main/registrar/builder.js
-ok   a669d876d685d62cecec39bcef82c7a4f8014641fd9f1c93708d3101136e2d7f main/registrar/builder.json
+# The live files of agenticplace.pythai.net/marketspace, compared by SHA-256 with commit 4a4d760, read 2026-12-26 13:10 UTC
+# main/index.html also carries another edit that is not in this branch; it is compared with the file that was uploaded
+ok   8163441d6fd78fb4159bcd5fa54094e461e1c7d504d78c06945aa7ead17e4591 main/registrar/builder-core.js
+ok   eb1306e547416937e5136008436ddf2738f76279fea7c4d62469baf8e404682c main/registrar/builder.css
+ok   58578d98e01ba0a1a3d8542d427dc6390f1ecd13241ee0b9c820ba40f8e51305 main/registrar/builder.js
+ok   76f67f504145b64c74fa68340025444f218853552509986f8a9a258f59b2ce14 main/registrar/builder.json
 ok   3be6896a1d656082d451c2608800782946ef37ec96b985f0f299cfe7f5cec252 main/registrar/ens-kit.js
 ok   e92ea6ec5bc2ee2a41d3ebd3aefb8a00d67b4abe07538943c52f262e0be35787 main/registrar/ens-kit.txt
-ok   6fc8201acdf85aaef2b057a52368c797b15f8806ec420e7f3dc0e62121d0e687 main/registrar/profile-core.js
-ok   7ae80cae3e0ad1402cc02db769b9d6669b0dc302d8d10011da891abd520da042 main/registrar/profile.css
-ok   44ca71329ab72b4477e81d0bfcb15753c393b878e6612a6490264a6d11031033 main/registrar/profile.html
-ok   19df4f4a40d8da35b38000e7dedebd2be710828a24ad1d2fc67f6764661898b8 main/registrar/profile.js
-ok   e3916caf847a96383aa7dc1940f4c7bdbee10e574060638c67bce48e6bb0ab25 main/registrar/profile.json
-ok   2d47fd345e28378fe9b74bba134edacbcd04a20c69fe4e5a988781215bd4232b main/registrar.html
+ok   56dafe3f71e8798b54f37b7d6d09aaa480c670bbb778544994e45589626a54d9 main/registrar/extend-core.js
+ok   e059f59bdceb9fc15097620b98cad902746366cb6e1145cf3cda060a3b2a345b main/registrar/extend.css
+ok   36f8a2457422f22b4a45178637b094cbdd2ccd3772c4728242cf9e3a7e37167a main/registrar/extend.html
+ok   5b4a1153e13045496f8359d55a62891cae4b5e9ef88c87bf70413206befb5224 main/registrar/extend.js
+ok   cc29b7c29cca21e4bebce52aca607b7d77db4fc0d0b24897155aa03bb413b99a main/registrar/extend.json
+ok   5df55df7890b70c9d60a1cce7712dde3ea016513fb81967abbb08eea4c7e7593 main/registrar/profile-core.js
+ok   df8754827fb876e5ea8008358bb81684f09247774e39b60f2dd592789aa1daf6 main/registrar/profile.css
+ok   34f4353e4d3a6f38e3ebf78fe661986321a9882e0367e79a7c50c0b8272479a7 main/registrar/profile.html
+ok   e309d54df9dc99bb19a5a818ec7de3555c2826fcdda01b0323691daf58ed229a main/registrar/profile.js
+ok   5711acadc5ac6a840fadad4ec3d768feb1a69facf1a7cf0f8da57cfa3b7fc63d main/registrar/profile.json
+ok   de8f24c42ce21100dc94498ddd9d7bc04718b430aba655902fc7c63fff5c2d49 ap-holdings.js
+ok   17ec77a3310246e8c361a8a04e4fb81ceff81b2bdd373a82e43176bda21cffc2 main/registrar.html
 ok   e1826840f222f9c74c74c1a0a9935294373e1274f4c23d8fddb5803d73550b22 main/registrar.js
-ok   143e27837b4dac573a09342a265a01ae509904db95c85730f3b324d1afc2a925 main/agents.html
+ok   4dddcb1e3984f0e5a4905593a25c93a07d0db74be09d41a3e6b73a81dad0e13f main/agents.html
 ok   d7bd15a05608acda1beb2d1996c36c6abca023aea6a8af2f30d5af9c0b098e19 main/mindx-names.js
+ok   67f0b49c22dffdd7382702b798a4f5dc3888f1d70eda796cfb8dc241c9388eba main/index.html

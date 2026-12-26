@@ -49,8 +49,8 @@ ENS's own registry, where nobody holds the power to remove or redirect one while
 |---|---|---|---|
 | Every transaction above, read back from Ethereum: sender, contract, function, contents, block, time, gas | Ethereum | [11 of 11](results/transactions.txt) | `test/profile/proof.test.mjs` |
 | Who can and cannot change, remove or move the names, asked of ENS’s contracts by free trial calls | Ethereum | [20 of 20](results/names-on-ethereum.txt) | `test/profile/names.test.mjs` |
-| The live profile pages in a browser | Live site | [4 of 4](results/live-pages.txt) | by hand |
-| The live files against the repository, by SHA-256 | Live site | [14 of 15](results/live-files.txt) | by hand |
+| The live profile pages in a browser | Live site | [9 of 9](results/live-pages.txt) | by hand |
+| The live files against the repository, by SHA-256 | Live site | [22 of 22](results/live-files.txt) | by hand |
 | Claiming, editing, handing over, making sovereign: real transactions | Private copy | [25 of 25](results/claim-and-handover.txt) | `test/profile/handover.test.mjs` |
 | A stranger pays ENS for more years of mindx.eth, in USDC and DAI: real transactions | Private copy | [16 of 16](results/extend.txt) | `test/profile/extend.test.mjs` |
 | The claim and its next step, clicked through in a browser | Private copy | [25 of 25](results/browser.txt) | by hand |
@@ -59,9 +59,9 @@ ENS's own registry, where nobody holds the power to remove or redirect one while
 **Ethereum** and **Live site** tests read the real thing. A **private copy** is Ethereum's state copied to one computer at that
 moment: transactions there are real to the contracts and reach nobody. "By hand" runs have no script in this repository.
 
-The live site ran commit `5ca3d93` when it was read. One of its files, `builder-core.js`, had gone missing from the web server
-after its upload was verified, and is counted as a failure above. The claim card, the ownership panel and *Keep mindX on ENS*
-are newer than that commit: they were tested on the private copy, and were not on the live site when this was written.
+The live site ran commit `4a4d760` when it was read at 2026-12-26 13:10 UTC, with the claim card, the ownership panel, *Keep mindX on ENS* and
+*Sign to make history*. An earlier reading that day found one file, `builder-core.js`, missing from the web server after its
+upload had been verified. It was uploaded again, and is there in this reading.
 
 ## Pictures
 
