@@ -156,7 +156,7 @@ const hand = () => work('pf-send-say', async () => {
 async function cut(k, file) {
   const b = document.querySelector('[data-up="' + k + '"]'), at = 'pf-up-' + k; b.hidden = true; delete S.blob[k]; say(at, ''); if (!file) { touched(); return; }
   try {
-    const m = await createImageBitmap(file).catch(() => { throw new Error('That file is not a picture this browser can read.'); }), [w, h] = k === 'avatar' ? [512, 512] : [1500, 500], c = el('canvas'), x = c.getContext('2d'), z = Math.max(w / m.width, h / m.height); c.width = w; c.height = h;
+    const m = await createImageBitmap(file).catch(() => { throw new Error('That file is not a picture this browser can read.'); }), [w, h] = k === 'avatar' ? [512, 512] : [1360, 504], c = el('canvas'), x = c.getContext('2d'), z = Math.max(w / m.width, h / m.height); c.width = w; c.height = h;
     x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(m, (w - m.width * z) / 2, (h - m.height * z) / 2, m.width * z, m.height * z); let u = ''; for (let q = 0.92; q > 0.3; q -= 0.1) { u = c.toDataURL('image/jpeg', q); if (u.length * 0.75 < 500000) break; }
     S.blob[k] = u; b.hidden = false; say(at, 'Cropped from the middle, as shown above. Uploading is free: you sign, and ENS keeps the picture.'); touched();
   } catch (e) { say(at, plain(e), 'bad'); }
