@@ -12,6 +12,7 @@
  * What cannot be read: a signature that never became a transaction leaves no trace on a chain. Only records signed here
  * can carry one. Plain transfers of coins are counted and left out: they build nothing. */
 import { parseAbi, encodeFunctionData, decodeFunctionResult, getContractAddress, keccak256, concat, stringToHex, toHex, getAddress, isAddress } from '../../vendor/viem-2.58.8.js?v=85a64c8e0e';
+import { chainlog, snapshot, labelIn, TOPIC } from './names-core.js';
 
 export const ZERO = '0x0000000000000000000000000000000000000000';
 export const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
@@ -77,11 +78,10 @@ export function reader(C, fetcher = (...a) => fetch(...a)) {
   /** may this wallet speak as this name? It holds it, or it is the one wallet this site knows by that name (builder.json) */
   async function standing(name, wallet) { const holder = await holderOf(name); return { ok: same(holder, wallet) || Object.entries(C.known).some(([a, n]) => same(a, wallet) && n === name), holds: same(holder, wallet), holder }; }
   /** the names this office issued that the wallet holds now, and the office's own name. The whole mint list is read and sorted here, so no list keeper learns who asked */
+  const O = C.office, mints = chainlog({ index: O.index }, { getBlockNumber: () => ask(1, [['eth_blockNumber', []]]).then(([h]) => { if (h instanceof Error) throw h; return h; }), request: ({ method, params }) => ask(1, [[method, params]]).then(([r]) => { if (r instanceof Error) throw r; return r; }) });
   async function issued(wallet) {
-    const O = C.office, topic = keccak256(stringToHex('Minted(string,address,address,address,uint256,uint256,uint64)')), labels = new Set(), word = (d, i) => d.slice(2 + i * 64, 66 + i * 64);
-    const [h] = await ask(1, [['eth_blockNumber', []]]), head = Number(h), from = Math.max(O.since, head - 9000), lists = await Promise.allSettled([ask(1, [['eth_getLogs', [{ address: O.registrar, topics: [topic], fromBlock: '0x' + from.toString(16), toBlock: 'latest' }]]]).then(([x]) => x), from > O.since ? fetch(O.older + '&fromBlock=' + O.since + '&toBlock=' + from + '&address=' + O.registrar + '&topic0=' + topic, { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).then((j) => j.result || []) : []]);
-    for (const l of lists.flatMap((x) => (x.status === 'fulfilled' && Array.isArray(x.value) ? x.value : []))) { const o = parseInt(word(l.data, 0), 16) / 32, n = parseInt(word(l.data, o), 16), hex = l.data.slice(2 + (o + 1) * 64, 2 + (o + 1) * 64 + n * 2), label = (hex.match(/../g) || []).map((b) => String.fromCharCode(parseInt(b, 16))).join(''); if (/^[a-z0-9-]{1,63}$/.test(label)) labels.add(label); }
-    const few = [...labels].slice(-300), who = (l, to) => view(to, 'findOwner', [l]).catch(() => ''), held = await Promise.all([who(O.parent.split('.')[0], C.ethRegistry), ...few.map((l) => who(l, O.registry))]); return [O.parent, ...few.map((l) => l + '.' + O.parent)].filter((n, i) => same(held[i], wallet));
+    const [got, copy] = await Promise.all([mints(O.registrar, [TOPIC.minted], O.since).catch(() => ({ logs: [] })), snapshot()]), few = [...new Set([...((copy && copy.logs) || []).filter((l) => l.topics[0] === TOPIC.minted), ...got.logs].map((l) => labelIn(l)).filter((l) => /^[a-z0-9-]{1,63}$/.test(l)))].slice(-300);
+    const who = (l, to) => view(to, 'findOwner', [l]).catch(() => ''), held = await Promise.all([who(O.parent.split('.')[0], C.ethRegistry), ...few.map((l) => who(l, O.registry))]); return [O.parent, ...few.map((l) => l + '.' + O.parent)].filter((n, i) => same(held[i], wallet));
   }
   /** the name a wallet shows as (ENS checks that it resolves to the wallet). That is a display, not a holding */
   const shownAs = async (wallet) => { try { return (await view(C.universalResolver, 'reverse', [wallet, 60n]))[0] || ''; } catch (e) { if (unlisted(e)) return ''; throw e; } };

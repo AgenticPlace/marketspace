@@ -18,6 +18,7 @@
  * Each write is dry-run from the connected address, and the account and chain are read again just before the wallet opens.
  * Test override: localStorage.mindxNames = {"rpc": "...", "agentRpc": "..."}. */
 import { createPublicClient, http, parseAbi, encodeFunctionData, keccak256, concat, stringToHex, toHex, decodeFunctionResult, formatEther, formatUnits, getAddress, isAddress } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
+import { names, snapshot } from './registrar/names-core.js';
 
 const ETH = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function getResolver(string label) view returns (address)', 'function getExpiry(uint256 anyId) view returns (uint64)', 'function register(string label, address owner, address registry, address resolver, uint256 roleBitmap, uint64 expiry) returns (uint256)']);
 const MINT = parseAbi(['function issue(string label, address owner) returns (uint256 tokenId, address resolver)', 'function remove(string label)', 'function removable(string label) view returns (bool)', 'error NotHolder()', 'function locked() view returns (bool)', 'function isSovereign(string label) view returns (bool)', 'function sovereignFee() view returns (uint256)', 'function mintSovereign(string label, address owner) payable returns (uint256 tokenId, address resolver)', 'function makeSovereign(string label) payable returns (uint256 tokenId)', 'error NotOwner()', 'error NotLocked()', 'error AlreadySovereign()', 'function quote(string label) view returns (bool canMint, uint256 price, bool isValid, bool isFree, bool isReserved, bool isOpen)', 'function mint(string label, address owner) payable returns (uint256 tokenId, address resolver)', 'function serviceFee() view returns (uint256)', 'function dnsName(string label) view returns (bytes)', 
@@ -25,7 +26,7 @@ const MINT = parseAbi(['function issue(string label, address owner) returns (uin
 const RES = parseAbi(['function setText(bytes name, string key, string value)', 'function multicall(bytes[] data) returns (bytes[])', 'function text(bytes32 node, string key) view returns (string)', 'function addr(bytes32 node) view returns (address)', 'function setAddress(bytes name, uint256 coinType, bytes value)', 'function initialize((address account, uint256 roleBitmap)[] grants, bytes[] calls)']);
 // event bodies, read with the same decoder as a call's answer
 const EV = parseAbi(['function registered() view returns (string label, address owner, uint64 expiry)', 'function minted() view returns (string label, address resolver, uint256 tokenId, uint256 price, uint64 expiry)']);
-const T_REG = keccak256(stringToHex('LabelRegistered(uint256,bytes32,string,address,uint64,address)')), T_MINT = keccak256(stringToHex('Minted(string,address,address,address,uint256,uint256,uint64)'));
+const INDEX = 'https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api', T_REG = keccak256(stringToHex('LabelRegistered(uint256,bytes32,string,address,uint64,address)')), T_MINT = keccak256(stringToHex('Minted(string,address,address,address,uint256,uint256,uint64)'));
 const UR = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
 const INFT = parseAbi(['function ownerOf(uint256 tokenId) view returns (address)']);
 const LIST = parseAbi(['function tokenURI(uint256 tokenId) view returns (string)']);   // the ERC-8004 entry's file
@@ -141,23 +142,15 @@ async function addressOf(name) {
 }
 
 /* ---------- names on the chain: the loop both sides watch ---------- */
-async function logs() {   // the node gives the newest blocks; Blockscout, when it answers, the ones before
-  const { C, pub } = S, at = [C.registry, C.registrar], tip = await pub.getBlockNumber(), from = tip > 9900n ? tip - 9900n : 0n;
-  const near = await pub.request({ method: 'eth_getLogs', params: [{ address: at, topics: [[T_REG, T_MINT]], fromBlock: toHex(from), toBlock: 'latest' }] });
-  if (!S.old) {
-    S.old = { rows: [], whole: false };
-    if (!S.local) try {
-      const got = await Promise.all(at.map((address, i) => fetch('https://eth.blockscout.com/api?module=logs&action=getLogs&fromBlock=26600000&toBlock=' + from + '&address=' + address + '&topic0=' + [T_REG, T_MINT][i], { signal: AbortSignal.timeout(12000) }).then((r) => r.json())));
-      if (got.every((g) => Array.isArray(g.result))) S.old = { rows: got.flatMap((g) => g.result), whole: true };
-    } catch (e) { /* the node's part is shown, and said to be a part */ }
-  }
-  return [...S.old.rows, ...near].filter((l, i, a) => a.findIndex((x) => x.transactionHash === l.transactionHash && x.topics[0] === l.topics[0] && Number(x.logIndex) === Number(l.logIndex)) === i);
+async function logs() {   // registrar/names-core.js: an index of Ethereum, the node's newest day and a dated copy, counted against the registrar
+  const C = S.C; S.list = S.list || names({ client: S.pub, index: S.local ? '' : INDEX, universalResolver: C.universalResolver, registrar: { parent: 'mindx.eth', registry: C.registry, address: C.registrar, since: 26700000 } }, snapshot());
+  const E = await S.list.events(); S.whole = E.whole; return E.logs;
 }
 const body = (name, l) => decodeFunctionResult({ abi: EV, functionName: name, data: l.data }), who = (t) => getAddress('0x' + t.slice(-40));
 async function feed() {
   if (!S.live || !S.live.attached) { $('mx-feed-msg').textContent = 'No names yet: minting has not been opened.'; return; }
   const all = await logs(), paid = new Map(all.filter((l) => l.topics[0] === T_MINT).map((l) => { const [label, , , price] = body('minted', l); return [l.transactionHash + label, { price, payer: who(l.topics[2]) }]; }));
-  const rows = all.filter((l) => l.topics[0] === T_REG).sort((a, b) => Number(BigInt(b.blockNumber) - BigInt(a.blockNumber)) || Number(b.logIndex) - Number(a.logIndex)).map((l) => { const [label, owner] = body('registered', l); return { label, owner, by: who(l.topics[3]), tx: l.transactionHash, block: BigInt(l.blockNumber), paid: paid.get(l.transactionHash + label), at: l.blockTimestamp || l.timeStamp }; });
+  const rows = all.filter((l) => l.topics[0] === T_REG).sort((a, b) => Number(BigInt(b.blockNumber) - BigInt(a.blockNumber)) || Number(b.logIndex) - Number(a.logIndex)).map((l) => { const [label, owner] = body('registered', l); return { label, owner, by: who(l.topics[3]), tx: l.transactionHash, block: BigInt(l.blockNumber), paid: paid.get(l.transactionHash + label), at: l.time || null }; });
   for (const x of rows.slice(0, 50)) if (!x.at) { try { x.at = toHex((await S.pub.getBlock({ blockNumber: x.block })).timestamp); } catch (e) { x.at = null; } }
   const tb = $('mx-feed'); tb.textContent = '';
   for (const x of rows.slice(0, 50)) {
@@ -167,7 +160,7 @@ async function feed() {
     td(x.paid && x.paid.price ? 'Minted for ' + formatEther(x.paid.price) + ' ETH' + (same(x.paid.payer, x.owner) ? '' : ', paid by ' + short(x.paid.payer)) : same(x.by, S.live.holder) || (x.paid && same(x.paid.payer, S.live.holder)) ? 'Issued by mindX' : same(x.by, S.C.registrar) ? 'Made sovereign' : 'Registered by ' + short(x.by)); td(short(x.owner)); td(a); tb.append(tr);
   }
   const keys = new Set(rows.map((x) => x.tx + x.label)); if (S.seen) for (const x of rows) if (!S.seen.has(x.tx + x.label)) step('On the chain: ' + x.label + '.mindx.eth, ' + (x.paid && x.paid.price ? 'minted' : 'issued or made sovereign') + ' for ' + x.owner + '.'); S.seen = keys;
-  $('mx-feed-msg').textContent = (rows.length ? rows.length + (rows.length === 1 ? ' name' : ' names') : 'No names yet') + (S.old.whole ? '' : ' in the newest blocks (about a day); the older ones could not be read') + '. Read at ' + new Date().toISOString().slice(11, 19) + ' UTC.';
+  $('mx-feed-msg').textContent = (rows.length ? rows.length + (rows.length === 1 ? ' name' : ' names') : 'No names yet') + (S.whole ? '' : ', and not all of them: some could not be read just now') + '. Read at ' + new Date().toISOString().slice(11, 19) + ' UTC.';
 }
 const refeed = () => feed().catch((e) => { $('mx-feed-msg').textContent = 'The names could not be read (' + why(e) + '). It is tried again every 20 seconds.'; });
 

@@ -5,6 +5,7 @@
  "network": "Ethereum",
  "rpc": "https://ethereum-rpc.publicnode.com",
  "explorer": "https://etherscan.io",
+ "index": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
  "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
  "ethRegistry": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
  "ensDao": "0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7",
@@ -29,8 +30,12 @@
  "registrar": {
   "parent": "mindx.eth",
   "registry": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
-  "address": "0x6665a32C4E10131dB66f693CDF00fa01191b6666"
+  "address": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+  "since": 26700000,
+  "slots": ""
  },
+ "registryFactory": "0x6B9BCAAd92b05ED24D3e01950048B73E8633053F",
+ "registryImpl": "0x3269b830b61b3186Dc6d2f57Cab118E2FBC3E2df",
  "agents": {
   "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   "chains": {
