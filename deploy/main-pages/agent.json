@@ -203,5 +203,17 @@
   "dnft": "https://agenticplace.pythai.net/marketspace/main/dnft.html",
   "verify": "https://agenticplace.pythai.net/marketspace/main/verify.html",
   "script": "https://agenticplace.pythai.net/marketspace/main/agent.mjs"
- }
+ },
+ "templates": {
+  "what": "Roles to start an agent from, and the shape of the .persona file the mint page writes. Only the keccak256 of the exact text goes on chain, so keep the file.",
+  "url": "https://agenticplace.pythai.net/marketspace/main/templates.json"
+ },
+ "order": [
+  "name",
+  "inft",
+  "listing",
+  "thot",
+  "dnft",
+  "thot"
+ ]
 }

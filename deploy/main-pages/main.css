@@ -29,3 +29,115 @@
 .nf-tasks li.done b{color:var(--ok)}
 .nf-tasks li span,.nf-tasks li a{flex:1;min-width:12rem;font-size:.88rem}
 .nf-tasks time{font-size:.78rem;opacity:.75}
+/* ---------- the journey: index.html, mint.html, thot.html, dnft.html (.tool.flow) and the bar flow.js draws ----------
+   phone: one column, the bar slides, the main button stays in view. tablet: wider, short things in pairs. laptop: the
+   form on the left, what it costs, what is done and the button on the right. television: larger type and a wider page. */
+.fl-steps{display:flex;gap:.45rem;min-width:0;overflow-x:auto;scrollbar-width:none;padding:.2rem .1rem .45rem;position:relative}
+.fl-steps::-webkit-scrollbar{display:none}
+.fl-steps a{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.75rem;box-sizing:border-box;padding:.35rem .8rem;border:2px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+.fl-steps a:hover{border-color:var(--acc)}
+.fl-steps a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.fl-steps b{display:inline-grid;place-items:center;min-width:1.5rem;height:1.5rem;border-radius:50%;background:var(--sunk);border:1px solid var(--line);font-size:.8rem}
+.fl-steps a.done b{background:var(--ok);border-color:var(--ok);color:var(--acc-ink)}
+.fl-steps a[aria-current]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
+.fl-steps a[aria-current] b{border-color:var(--acc);color:var(--acc)}
+#flow-note{margin:.6rem 0 1rem}
+
+.tool.flow{max-width:44rem;gap:1rem;font-size:1rem}   /* in rem: the site's body is 16px, which a television does not enlarge */
+.flow :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fl-cols{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.fl-main{display:grid;gap:1rem;align-content:start;grid-template-columns:minmax(0,1fr);min-width:0}
+.fl-side{display:contents}
+.fl-side>*{min-width:0}
+.flow.tool .card{margin:0;border-width:2px;padding:1.2rem;border-radius:var(--r-l);min-width:0}
+.flow .mt-form{max-width:none}
+.flow .fl-main .mt-form>:first-child{margin-top:0}
+.fl-cost>*{margin:0}
+.flow .card.fl-cost{display:grid;gap:.7rem}
+.flow .fl-cost .mt-cost{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.6rem 1rem}
+/* the main button, and beside it the way to the next step */
+.fl-act{display:grid;gap:.6rem;position:sticky;bottom:0;z-index:3;padding:.7rem 0 max(.7rem,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) .7rem)}
+.fl-act>*{margin:0;min-width:0}
+.fl-act>:empty,.fl-act p:empty{display:none}
+.fl-act .tool-go,.fl-act .mt-acts button{min-height:3.2rem;font-size:1.05rem}
+.fl-act .mt-acts{margin:0}
+.fl-act .fl-go,.flow .fl-go{display:flex;align-items:center;justify-content:center;min-height:3.2rem;box-sizing:border-box;padding:.5rem 1.1rem;font-size:1.05rem;font-weight:700;text-align:center;background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.fl-act #mx-ask.link{justify-self:start;min-height:0;padding:.2rem 0;font-size:.92rem;box-shadow:none;border:0}
+.fl-act #mx-ask.link+.q{display:none}
+.fl-act .jd-msg,.fl-act .tool-msg{font-size:.9rem;min-height:0;max-height:7.5rem;overflow:auto}
+.fl-act .fl-go,.flow .fl-go{margin:0}
+.flow .fl-go.quiet{background:var(--sunk);color:var(--ink);border-color:var(--line);font-weight:600}
+.fl-steps a.next b{border-color:var(--acc);color:var(--acc)}
+.dn .fl-side{position:static}
+.flow>p{margin:0}.flow>.fl-fold{margin:0;padding:.7rem 1.2rem}
+/* what is done so far */
+.fl-you:empty{display:none}
+.fl-you h2{overflow-wrap:anywhere}
+.fl-list{list-style:none;margin:0;padding:0;display:grid}
+.fl-list li{display:grid;grid-template-columns:1.6rem 5rem minmax(0,1fr);gap:.3rem;align-items:baseline;padding:.32rem 0;border-top:1px solid var(--line);font-size:.93rem}
+.fl-list li:first-child{border-top:0}
+.fl-list li::before{content:'·';text-align:center;color:var(--mute)}
+.fl-list li.done::before{content:'✓';color:var(--ok);font-weight:700}
+.fl-list li.next::before{content:'→';color:var(--acc);font-weight:700}
+.fl-list b{font-weight:600}.fl-list span{color:var(--mute);overflow-wrap:anywhere}.fl-list li.next span{color:var(--ink)}
+.fl-more{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:.9rem}
+.fl-more .link{padding:0;min-height:0;font-size:inherit}
+/* what the agent starts from */
+.tp-cards{border:0;margin:0;padding:0;min-width:0;display:grid;gap:.6rem;grid-template-columns:minmax(0,1fr)}
+.tp-cards legend{padding:0;margin:0 0 .5rem;font-weight:600}
+.tp-card{display:grid;align-content:start;grid-template-columns:auto minmax(0,1fr);gap:.15rem .65rem;align-items:center;padding:.75rem .9rem;border:2px solid var(--line);border-radius:var(--r-s);background:var(--sunk);cursor:pointer}
+.tp-card input{width:1.15rem;height:1.15rem;margin:0;accent-color:var(--acc)}
+.tp-card span{grid-column:2;color:var(--mute);font-size:.88rem;line-height:1.35}
+.tp-card:hover,.tp-card:has(input:checked){border-color:var(--acc)}
+.tp-card:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}.tp-card input:focus-visible{outline:0!important}
+#tp-cards .tool-msg{margin:.6rem 0 0}
+.tp{display:grid;gap:.8rem;margin:1.2rem 0 0;padding:1.1rem 0 .2rem;border-top:1px solid var(--line)}.tp>*{margin:0;min-width:0}
+.tp-ask{display:grid;gap:.8rem;grid-template-columns:minmax(0,1fr)}.tp-ask .tool-f,.flow .mx-steps>li{align-content:start}
+.tp-ask .tool-f textarea{min-height:0;font:1rem/1.45 var(--sans);field-sizing:content}
+.tp-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.tp details>summary{padding:.6rem .8rem}.tp details>.mt-f{margin:0;padding:.2rem .8rem .9rem}
+.tp #mt-content{min-height:16rem}
+/* the records, folded */
+.fl-fold>summary{cursor:pointer;display:flex;align-items:center;min-height:2.2rem}
+.fl-fold>summary h2{margin:0}
+.fl-fold>summary::before{content:'▸';margin-right:.6rem;color:var(--mute)}.fl-fold[open]>summary::before{content:'▾'}
+.fl-fold>summary::-webkit-details-marker{display:none}
+.fl-in{display:grid;gap:.7rem;padding-top:.4rem;min-width:0}.fl-in>*{margin:0;min-width:0}
+.fl-q{display:flex;align-items:center;gap:.4rem}
+
+@media (min-width:560px){.tp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:720px){
+  .tool.flow{max-width:60rem}
+  .tp-ask{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1100px){
+  body:has(.tool.flow) .wrap{max-width:80rem}
+  .tool.flow{max-width:none}
+  .fl-cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(20rem,1fr);gap:1.4rem;align-items:start}
+  .fl-side{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;position:sticky;top:.8rem}
+  .fl-act{position:static;padding:0;background:none;order:-1}
+  .fl-cost{order:-2}
+  .flow .mx-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem}
+}
+/* a television, or a very wide screen: read from across the room, driven by arrows and one button */
+@media (min-width:1800px){
+  body:has(.tool.flow) .wrap{max-width:88rem}
+  .tp-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fl-cols{grid-template-columns:minmax(0,1.9fr) minmax(24rem,1fr);gap:2rem}
+  .flow .mx-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fl-steps a{min-height:3.4rem;font-size:1.1rem}
+  .flow :focus-visible,.fl-steps a:focus-visible,.tp-card:has(input:focus-visible){outline-width:4px}
+}
+@media (min-width:1800px) and (max-width:2199px){html:has(.tool.flow){font-size:112.5%}}
+/* a table on a phone: each row a small block, the cell's heading before its value */
+@media (max-width:719px){
+  .flow .card,.flow .tool-card{padding:1rem}
+  .fl-fold table.nd thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .fl-fold table.nd,.fl-fold table.nd tbody,.fl-fold table.nd tr,.fl-fold table.nd td{display:block;width:auto}
+  .fl-fold table.nd tr{padding:.5rem .7rem;border-bottom:1px solid var(--line)}
+  .fl-fold table.nd td{border:0!important;padding:.1rem 0!important;white-space:normal!important;overflow-wrap:anywhere}
+  .fl-fold table.nd td:empty{display:none}
+  .fl-fold #mx-feed td:nth-child(2),.fl-fold #mx-req-rows td:nth-child(2){font-weight:600}
+  .fl-act{padding-right:0}
+}
+@media (max-height:520px){.fl-act{position:static}}

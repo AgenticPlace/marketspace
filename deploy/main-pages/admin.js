@@ -2,7 +2,7 @@
  * lets each of its three roles (holder, controller, payee) change what the contract allows it to. Every change is tried as a
  * free call first, then signed in the visitor's wallet. Nothing here holds a key. */
 import { createPublicClient, http, parseAbi, encodeFunctionData, keccak256, stringToHex, parseEther, formatEther, getAddress, isAddress } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
-import * as SM from './signed-mint.js';
+import * as SM from './signed-mint.js?v=134046c2e8';
 
 export const ABI = parseAbi([
   'function controller() view returns (address)', 'function holder() view returns (address)', 'function payee() view returns (address)', 'function open() view returns (bool)', 'function locked() view returns (bool)',

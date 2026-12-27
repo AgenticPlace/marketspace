@@ -36,7 +36,7 @@
 <meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"iNFT MINTER: give your agent a token it owns, on Base","item":"https://agenticplace.pythai.net/marketspace/mint.html"}]}</script>
 <!-- /seo -->
-<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="main.css?v=e881211987">
 <style>
 /* a suggestion in the Description field, set like the one in the agent's text */
 #mt-desc::placeholder{font:.92rem/1.45 var(--mono)}
@@ -83,11 +83,12 @@
 <body>
 <script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="mint"></script>
 <main class="wrap mt">
-<div class="tool">
+<div class="tool flow">
   <header class="tool-head mt-head"><h1>iNFT MINTER</h1>
     <p class="tool-links mt-chainline"><button type="button" class="link" popovertarget="m-chain">Chain: <span id="mt-chain-name">Base</span></button> <span id="mt-chain-state" class="tag">reading…</span></p>
   </header>
 
+  <nav id="fl-steps" class="fl-steps" aria-label="The steps, from the name to the agent"><a href="index.html"><b>1</b><span>Name</span></a><a href="mint.html"><b>2</b><span>iNFT</span></a><a href="index.html#mx-s5"><b>3</b><span>Listing</span></a><a href="thot.html"><b>4</b><span>THOT</span></a><a href="dnft.html"><b>5</b><span>dNFT</span></a><a href="thot.html"><b>6</b><span>THOT</span></a></nav>
 <div id="mt-builder">
 <div id="mt-off" hidden>
   <section class="card">
@@ -97,6 +98,26 @@
 </div>
 
 <div id="mt-on">
+<div class="fl-cols">
+<div class="fl-main">
+<section class="card mt-result" id="mt-result" hidden>
+  <h2 id="mt-result-h">Your iNFT</h2>
+  <div class="table"><table class="jd-kv"><tbody id="mt-result-facts"></tbody></table></div>
+  <div id="mt-list" class="mt-list" hidden>
+    <h3>Last part: list it, so it can be found</h3>
+    <p>The token's own account puts the agent in the public list of agents (ERC-8004) on Base. The list is already there: nothing new is deployed, and this is one more signature. The entry then goes wherever the iNFT goes.</p>
+    <input id="mx-inft" type="hidden">
+    <label for="mx-about">What the listing says it is</label>
+    <div class="mt-list-row"><input id="mx-about" type="text" maxlength="400" autocomplete="off" placeholder="One line: what the agent does"></div>
+    <label for="mx-name">Name it is listed under</label>
+    <div class="mt-list-row"><input id="mx-name" type="text" maxlength="63" autocomplete="off" spellcheck="false" placeholder="yourname"><span>.mindx.eth</span></div>
+    <p class="mt-list-note">A listing can say any name. It counts once the name says so back, which only the name's holder can do, on the front page.</p>
+    <div class="mt-list-row"><input id="mx-agent" type="text" readonly placeholder="agentId, once listed" aria-label="agentId"><button id="mx-list" type="button" class="cta">List the agent</button></div>
+    <ol class="mx-work" id="mx-list-work" hidden aria-live="polite"></ol>
+    <p id="mx-list-msg" class="jd-msg" role="status"></p>
+  </div>
+  <p id="mt-next"></p>
+</section>
 <form class="card mt-form" id="mt-form" onsubmit="return false" novalidate>
   <div class="mt-wallet">
     <button id="mt-connect" type="button" class="primary">Connect wallet</button>
@@ -110,12 +131,21 @@
     <input id="mt-label" type="text" maxlength="48" placeholder="my-agent" autocomplete="off" aria-describedby="mt-label-v">
     <span class="mt-v" id="mt-label-v" role="status"></span>
   </div>
+  <section class="tp" aria-label="What the agent is">
+    <div id="tp-cards"></div>
+    <div id="tp-ask" class="tp-ask"></div>
+    <p class="tp-line"><span id="tp-size" class="tool-msg" role="status"></span> <button type="button" id="tp-save">Download my persona</button></p>
+    <p class="tool-msg">Keep this file. Only its hash goes on the chain, and the file is what proves it.</p>
+    <p class="tool-msg" id="tp-own" hidden>This is your own text, so the answers above no longer change it. <button type="button" class="link" id="tp-again">Write it again from the answers</button></p>
+    <details id="tp-text"><summary>Edit as text</summary>
   <div class="mt-f">
     <label for="mt-content">What the agent is <button type="button" class="q" popovertarget="m-content" aria-label="About the agent text">?</button></label>
     <textarea id="mt-content" rows="5" minlength="20" maxlength="100000" placeholder="Registration file, system prompt or model card" aria-describedby="mt-content-n mt-content-v"></textarea>
     <span class="muted small" id="mt-content-n">From 20 characters to 100,000.</span>
     <span class="mt-v" id="mt-content-v" role="status"></span>
   </div>
+    </details>
+  </section>
   <div class="mt-f">
     <label for="mt-desc">Description <span class="opt">optional</span></label>
     <input id="mt-desc" type="text" maxlength="400" placeholder="One line shown with the token: what the agent does" autocomplete="off" aria-describedby="mt-desc-v">
@@ -147,43 +177,35 @@
     </div>
   </details>
 
-  <div class="mt-bar">
+</form>
+</div>
+<aside class="fl-side">
+<section class="card fl-cost" aria-label="What it costs">
     <dl class="mt-cost">
       <div><dt>Mint fee <button type="button" class="q" popovertarget="m-fee" aria-label="About the mint fee">?</button> <span id="mt-fee-state" class="tag">reading…</span></dt><dd id="mt-fee">…</dd></div>
       <div><dt id="mt-gas-l">Gas for the mint</dt><dd id="mt-gas">…</dd></div>
       <div><dt>Sent with the mint <button type="button" class="q" popovertarget="m-send" aria-label="About the amount sent">?</button></dt><dd id="mt-send">…</dd></div>
     </dl>
     <p id="mt-need" class="mt-need" role="status"></p>
-    <div class="mt-acts">
-      <button id="mt-check" type="button" class="primary">compile</button>
-      <button id="mt-go" type="button" disabled>MINT</button>
-    </div>
-    <p id="mt-sim" class="jd-msg" role="status"></p>
-  </div>
-</form>
-
+</section>
 <section class="card" id="mt-progress" hidden>
   <h2>Minting</h2>
   <p id="mt-msg" class="jd-msg" role="status"></p>
   <ol id="mt-steps" class="mt-steps"></ol>
 </section>
+<section class="tool-card fl-you" id="fl-you" aria-label="Your agent so far"></section>
+<div class="fl-act">
+    <p id="mt-sim" class="jd-msg" role="status"></p>
+    <div class="mt-acts">
+      <button id="mt-check" type="button" class="primary">compile</button>
+      <button id="mt-go" type="button" disabled>MINT</button>
+    </div>
+    <div id="fl-next"></div>
+</div>
+</aside>
+</div>
 
-<section class="card mt-result" id="mt-result" hidden>
-  <h2 id="mt-result-h">Your iNFT</h2>
-  <div class="table"><table class="jd-kv"><tbody id="mt-result-facts"></tbody></table></div>
-  <div id="mt-list" class="mt-list" hidden>
-    <h3>Last part: list it, so it can be found</h3>
-    <p>The token's own account puts the agent in the public list of agents (ERC-8004) on Base. The list is already there: nothing new is deployed, and this is one more signature. The entry then goes wherever the iNFT goes.</p>
-    <input id="mx-inft" type="hidden">
-    <label for="mx-name">Name it is listed under</label>
-    <div class="mt-list-row"><input id="mx-name" type="text" maxlength="63" autocomplete="off" spellcheck="false" placeholder="yourname"><span>.mindx.eth</span></div>
-    <p class="mt-list-note">A listing can say any name. It counts once the name says so back, which only the name's holder can do, on the front page.</p>
-    <div class="mt-list-row"><input id="mx-agent" type="text" readonly placeholder="agentId, once listed" aria-label="agentId"><button id="mx-list" type="button" class="cta">List the agent</button></div>
-    <ol class="mx-work" id="mx-list-work" hidden aria-live="polite"></ol>
-    <p id="mx-list-msg" class="jd-msg" role="status"></p>
-  </div>
-  <p id="mt-next"></p>
-</section>
+
 
 <section class="card" id="mt-resume-box" hidden>
   <h2>Finish an earlier mint <button type="button" class="q" popovertarget="m-resume" aria-label="About finishing an earlier mint">?</button></h2>
@@ -243,10 +265,10 @@
 <p>A token that was minted and not released is still inside your agency. Release it to your wallet here.</p>
 <p class="more"><a href="mint-faq.html#steps">The three steps</a><button type="button" popovertarget="m-resume" popovertargetaction="hide">Close</button></p></div>
 
-<script src="../ap-login.js?v=522d2e12de"></script>
+<script src="../ap-login.js?v=2afedd0509"></script>
 <script src="../ap-chains.js?v=7f305f5def" data-root=""></script>
-<script type="module" src="mint.js?v=699c67c136"></script>
-<script type="module" src="flow.js"></script>
-<script src="main-8004.js?v=128555f151"></script>
+<script type="module" src="mint.js?v=3429b81ed6"></script>
+<script type="module" async src="flow.js?v=209eda3373"></script>
+<script src="main-8004.js?v=ab83c2fd6d"></script>
 </body>
 </html>

@@ -25,6 +25,14 @@ profile page, *Overview* has the health report and *Manage* goes three levels de
 is ENS's own open source (`ens-roles.txt`). `manage.html` forwards here. Agents and slots stay closed on the page until
 `registrar.slots` in `profile.json` names the contract (`ens/contracts/src/agent_slots.md`: tested, not audited, not deployed).
 
+**The guided pages** (2026-12-27). `index.html`, `mint.html`, `thot.html` and `dnft.html` are one journey: Name, iNFT, Listing, THOT,
+dNFT, THOT. `flow.js` draws the bar, the summary and Next, and fills each form; it never signs, and never changes what a visitor
+wrote. `templates.json` holds the roles and `templates.js` turns four answers and a name into a `.persona` file. The layout is the
+last part of `main.css` (`.tool.flow`: phone, tablet from 720 px, two columns from 1100, television from 1800). These four are now
+written by hand: `deploy/build_main.py` refuses to write over them.
+Checked by `test/flow/flow.test.mjs <copy of the live site> templates|layout|fill|keys` and by `test/flow/mint.test.mjs`, which mints
+through the pages on private copies of Ethereum and Base and compares each transaction with the live pages'.
+
 Licence of `registrar/`: the scripts, which ask a wallet to sign, are GPL-3.0-or-later; the page, styles and settings are
 Apache-2.0; `ens-kit.js` keeps the licences of its authors. See [`LICENSE`](../../LICENSE).
 

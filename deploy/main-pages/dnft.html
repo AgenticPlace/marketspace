@@ -35,17 +35,18 @@
 <meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"The dNFT of an agent: its versions, its current state and its named attributes","item":"https://agenticplace.pythai.net/marketspace/dnft.html"}]}</script>
 <!-- /seo -->
-<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
+<link rel="stylesheet" href="main.css?v=e881211987">
 </head>
 <body>
 <script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="dnft"></script>
-<header class="top">
-  <div class="wrap">
-    <h1>The dNFT of iNFT #<span id="dn-id-h">1</span></h1>
-    <p class="sub">How an agent changes over time: every version it has recorded, the token that shows its current state, and the attributes it names. Read live from Base. <span id="dn-state" class="tag">reading…</span></p>
-  </div>
-</header>
 <main class="wrap dn">
+<div class="tool flow">
+  <header class="tool-head"><h1>The dNFT of iNFT #<span id="dn-id-h">1</span> <span id="dn-state" class="tag">reading…</span></h1>
+    <p class="tool-links"><span>How an agent changes over time: each version it recorded, its current state and the attributes it names. Read live from Base.</span></p></header>
+  <nav id="fl-steps" class="fl-steps" aria-label="The steps, from the name to the agent"><a href="index.html"><b>1</b><span>Name</span></a><a href="mint.html"><b>2</b><span>iNFT</span></a><a href="index.html#mx-s5"><b>3</b><span>Listing</span></a><a href="thot.html"><b>4</b><span>THOT</span></a><a href="dnft.html"><b>5</b><span>dNFT</span></a><a href="thot.html"><b>6</b><span>THOT</span></a></nav>
+<div class="fl-cols">
+<div class="fl-main">
 
 <form id="dn-pick" class="dn-pick" autocomplete="off">
   <label for="dn-id">iNFT token id</label>
@@ -56,11 +57,6 @@
 
 <p id="dn-fail" class="jd-note" hidden></p>
 
-<section class="card" id="dn-s-why">
-  <h2>Two tokens, one agent</h2>
-  <p><strong>The iNFT is the identity.</strong> It is minted once with a content root, its genesis, and that record never changes. Whoever holds the iNFT holds the agent and the agent's own account.</p>
-  <p><strong>The dNFT is the current state.</strong> It is one locked token with the same id, held by the iNFT's own account. Its metadata is built on chain from the latest version, so it changes each time a version is recorded. Nobody edits the dNFT itself.</p>
-</section>
 
 <section class="card" id="dn-s-dnft">
   <h2>The dNFT <span id="dn-dnft-state" class="tag">reading…</span></h2>
@@ -81,18 +77,7 @@
   <details id="dn-raw-box" hidden><summary>The decoded JSON</summary><pre class="mono dn-raw" id="dn-raw"></pre></details>
 </section>
 
-<section class="card" id="dn-s-line">
-  <h2>Version history <span id="dn-line-state" class="tag">reading…</span></h2>
-  <p class="small muted">Version 0 is the genesis stored on the iNFT. Each later version is a record in iNFTEvolution. Records are added, never rewritten.</p>
-  <ol class="dn-line" id="dn-line"><li class="dn-wait">Reading…</li></ol>
-</section>
 
-<section class="card" id="dn-s-attr">
-  <h2>Named attributes <span id="dn-attr-state" class="tag">reading…</span></h2>
-  <p class="small muted">Names the holder gives to things about the agent, kept in iNFTAttributes. A value is stored as bytes. The other kinds point at something the iNFT's account must hold now. "Counts" turns to no when it stops holding it.</p>
-  <p id="dn-attr-note" class="small muted">Reading…</p>
-  <div class="table" id="dn-attr-wrap" hidden><table class="data dn-attr"><thead><tr><th>Key</th><th>Kind</th><th>Value now</th><th>Counts</th><th>Set</th></tr></thead><tbody id="dn-attr"></tbody></table></div>
-</section>
 
 <section class="card" id="dn-s-act">
   <h2>Change it <span id="dn-act-state" class="tag">reading…</span></h2>
@@ -153,18 +138,39 @@
 
   <p class="small muted">Each write is first run as a dry call from your address. The send button opens the wallet only after the dry call passes. Not offered here: a version linked to a THOT (the THOT contract on this network has no rootOf, so that call would revert), versions of a sealed iNFT (each needs the oracle's signature and this site runs no oracle service), and clearing an attribute.</p>
 </section>
-
+<section class="card" id="dn-s-line">
+  <h2>Version history <span id="dn-line-state" class="tag">reading…</span></h2>
+  <p class="small muted">Version 0 is the genesis stored on the iNFT. Each later version is a record in iNFTEvolution. Records are added, never rewritten.</p>
+  <ol class="dn-line" id="dn-line"><li class="dn-wait">Reading…</li></ol>
+</section>
+<section class="card" id="dn-s-attr">
+  <h2>Named attributes <span id="dn-attr-state" class="tag">reading…</span></h2>
+  <p class="small muted">Names the holder gives to things about the agent, kept in iNFTAttributes. A value is stored as bytes. The other kinds point at something the iNFT's account must hold now. "Counts" turns to no when it stops holding it.</p>
+  <p id="dn-attr-note" class="small muted">Reading…</p>
+  <div class="table" id="dn-attr-wrap" hidden><table class="data dn-attr"><thead><tr><th>Key</th><th>Kind</th><th>Value now</th><th>Counts</th><th>Set</th></tr></thead><tbody id="dn-attr"></tbody></table></div>
+</section>
+</div>
+<aside class="fl-side">
+<section class="tool-card fl-you" id="fl-you" aria-label="Your agent so far"></section>
+<div class="fl-act"><div id="fl-next"></div></div>
+<section class="card" id="dn-s-why">
+  <h2>Two tokens, one agent</h2>
+  <p><strong>The iNFT is the identity.</strong> It is minted once with a content root, its genesis, and that record never changes. Whoever holds the iNFT holds the agent and the agent's own account.</p>
+  <p><strong>The dNFT is the current state.</strong> It is one locked token with the same id, held by the iNFT's own account. Its metadata is built on chain from the latest version, so it changes each time a version is recorded. Nobody edits the dNFT itself.</p>
+</section>
 <section class="card" id="dn-s-links">
   <h2>Links</h2>
   <ul id="dn-links" class="dn-list"></ul>
   <p class="small muted">The iNFT contracts on Base are new and not audited. Storage links are written by the holder. This page shows them and does not fetch them.</p>
 </section>
-
+</aside>
+</div>
+</div>
 </main>
 
-<script src="../ap-login.js?v=522d2e12de"></script>
+<script src="../ap-login.js?v=2afedd0509"></script>
 <script src="../ap-chains.js?v=7f305f5def" data-root=""></script>
-<script type="module" src="dnft.js?v=10f6c6b9df"></script>
-<script type="module" src="flow.js"></script>
+<script type="module" src="dnft.js?v=8fdfe047c9"></script>
+<script type="module" async src="flow.js?v=209eda3373"></script>
 </body>
 </html>

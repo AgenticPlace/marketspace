@@ -286,6 +286,7 @@ function spec() {
   else if (bytes(label) > 64) miss('label', 'a shorter name (64 bytes at most)', 'Too long: ' + bytes(label) + ' bytes, and the contract takes 64.');
   const len = content.trim().length;
   if (len < 20) miss('content', 'the text the token commits to (at least 20 characters)', len ? (20 - len) + ' more characters needed: 20 at least.' : 'Paste the text the token commits to: 20 characters at least.');
+  else if (unfilled(content)) miss('content', 'every blank in the text filled in', 'Still blank: ' + unfilled(content) + '. Fill it in first, because the mint cannot be changed.');
   if (image && !okUrl(image)) miss('image', 'an image address starting https:// or ipfs://', 'Must start https:// or ipfs:// and hold no spaces.');
   if (uri && !okUrl(uri)) miss('uri', 'a record address starting https:// or ipfs://', 'Must start https:// or ipfs:// and hold no spaces.');
   const rec = { name: label }; if (desc) rec.description = desc; if (image) rec.image = image;
@@ -301,6 +302,12 @@ function spec() {
     agents: [{ contentRoot: root || zeroHash, storageURI: pointer, metadataRoot: keccak256(stringToHex(json)), dimensions: BigInt($('mt-dim').value || '1024'), parallelUnits: 1,
       tokenURI: pointer, sealed_: false, sealedKeyHash: zeroHash, identityData: '0x', soulbound }],
   };
+}
+
+/** the first <placeholder> left in a persona file, or '' */
+function unfilled(text) {
+  let j; try { j = JSON.parse(text); } catch (e) { return ''; } if (!j || typeof j !== 'object' || !('persona' in j)) return '';
+  const walk = (v) => (typeof v === 'string' ? (/^\s*<[^<>]+>\s*$/.exec(v) || [''])[0].trim() : v && typeof v === 'object' ? Object.values(v).map(walk).find(Boolean) || '' : ''); return walk(j);
 }
 
 function preview() {
@@ -537,8 +544,7 @@ async function showToken(tokenId, fresh) {
   if (ls) { ls.hidden = same(owner, dep.Agency); const i = $('mx-inft'), nm = $('mx-name'), lb = ($('mt-label').value || '').trim().toLowerCase().replace(/\.mindx\.eth$/, '');
     if (!nm.value && /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(lb)) nm.value = lb;
     if (i.value !== id) { i.value = id; $('mx-agent').value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } }
-  go('names.html', 'Give it a name', true);
-  if (fresh) box.scrollIntoView({ block: 'nearest' });
+    if (fresh) box.scrollIntoView({ block: 'nearest' });
 }
 
 /* ---------- finish an earlier mint: tokens still inside the wallet's agencies ---------- */

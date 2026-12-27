@@ -45,8 +45,8 @@
   const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a || ''), same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 
   /** the file that is listed: what the agent is, its name, its token and its wallet */
-  function file(name, id, account, inft) {
-    return { type: TYPE, name, description: 'The agent at ' + name + '. Its identity is iNFT #' + id + ' on Base; this entry is held by that token\'s own account.', image: '',
+  function file(name, id, account, inft, about) {
+    return { type: TYPE, name, description: (about ? about + (/[.!?]$/.test(about) ? ' ' : '. ') : 'The agent at ' + name + '. ') + 'Its identity is iNFT #' + id + ' on Base; this entry is held by that token\'s own account.', image: '',
       services: [{ name: 'ENS', endpoint: name, version: 'v1' }, { name: 'agentWallet', endpoint: 'eip155:' + CHAIN + ':' + account }, { name: 'iNFT', endpoint: 'eip155:' + CHAIN + '/erc721:' + inft + '/' + id }],
       x402Support: false, active: true, registrations: [], supportedTrust: ['reputation'] };
   }
@@ -109,7 +109,7 @@
         trace('The account is made, in block ' + parseInt(r.blockNumber, 16) + '.');
       }
       at('account', 'done', account, D.explorer + '/address/' + account); now = 'file';
-      const f = file(name, id, account, D.iNFT_7857), uri = dataUri(f);
+      const f = file(name, id, account, D.iNFT_7857, (($('mx-about') || {}).value || '').trim().slice(0, 400)), uri = dataUri(f);
       if (uri.length > MAX) throw new Error('The file is too long to list.');
       at('file', 'done', f.services.length + ' entries, ' + uri.length + ' bytes, written whole to the chain'); now = 'dry';
       const data = executeData(D.identity, registerData(uri));

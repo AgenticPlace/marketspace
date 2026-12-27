@@ -5,7 +5,7 @@
  * its Base address and its page, in one transaction). A connected wallet is offered, one at a time, the steps it can
  * sign across all the agents. Each is tried as a free call first. The other steps open their tool, filled in. */
 import { createPublicClient, http, parseAbi, encodeFunctionData, decodeFunctionResult, keccak256, concat, stringToHex, toHex, getAddress } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
-import { hashToText, hashFromText } from './manage.js';
+import { hashToText, hashFromText } from './manage.js?v=d297fa1e16';
 const $ = (id) => document.getElementById(id), el = (t, x, a) => { const e = document.createElement(t); if (x != null) e.textContent = x; for (const k in (a || {})) e.setAttribute(k, a[k]); return e; };
 const ZERO = '0x0000000000000000000000000000000000000000', short = (a) => a.slice(0, 6) + '\u2026' + a.slice(-4);
 const REG = parseAbi(['function findOwner(string label) view returns (address)']);

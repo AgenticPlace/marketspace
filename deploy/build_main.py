@@ -381,6 +381,7 @@ def names(c, A):
 
 
 def main():
+    if (OUT / 'index.html').exists() and 'id="fl-steps"' in (OUT / 'index.html').read_text(): raise SystemExit('www/main holds the guided pages (deploy/main-pages, written by hand since 2026-12-27): this build would overwrite them')
     lst = json.loads((ROOT / "deploy/docroot/overlord/src/inft.json").read_text()); c = next(x for x in lst["chains"] if x["chainId"] == CID); A = c["addresses"]
     live = json.loads((SRC / "chains.json").read_text())
     live["note"] = "www/main/: Base only. Written by deploy/build_main.py from the handoff's list. " + live["note"]

@@ -270,6 +270,7 @@ function drawReqs() {
     tb.append(tr);
   }
   const open = S.reqs.filter((r) => OPEN.includes(r.status)).length;
+  if (!S.shown && rows.some((r) => OPEN.includes(r.status) && (boss || same(r.owner, me)))) { S.shown = true; $('mx-req').open = true; }   // folded away, unless one waits for this visitor
   if (!S.busy) say('mx-req-msg', (S.note ? S.note.text + ' ' : '') + (S.reqs.length ? open + ' waiting, ' + S.reqs.length + ' in all' : 'No requests yet') + '. Read at ' + S.reqsAt.toISOString().slice(11, 19) + ' UTC.', S.note && S.note.bad);
 }
 const note = (text, bad) => { S.note = text ? { text, bad: !!bad } : null; drawReqs(); };
@@ -301,7 +302,7 @@ async function issueReq(r) {
 /* ---------- who you are: mindX or VIP, from the chain and the signed-in session ---------- */
 function you() {
   const st = window.APLogin && window.APLogin.state && window.APLogin.state(), signed = st && !st.unverified && (st.evm || st.address);
-  const words = [];
+  const words = []; if (S.flow) $('mx-name').dataset.held = !S.account || same(S.flow.owner, S.account) ? S.flow.name : 'other';   // for flow.js: a name in another wallet is not this visitor's
   if (signed && ((S.live && same(signed, S.live.holder)) || holderSession())) words.push('mindX');
   if (signed && S.flow && same(signed, S.flow.owner)) words.push('VIP');
   $('mx-you').textContent = words.join(' · '); $('mx-you').hidden = !words.length;
@@ -331,6 +332,7 @@ function drawMint() {
   go.disabled = S.busy || !(q && q.can);
   const ask = $('mx-ask'), mine = l && S.reqs && S.reqs.find((r) => r.label === l && OPEN.includes(r.status));
   ask.textContent = l && validLabel(l) ? 'Ask mindX for ' + l + '.mindx.eth' : 'Ask mindX for it';
+  { const open = !!(S.live && S.live.open); ask.className = open ? 'link' : 'tool-go push'; }   // while anyone can mint, asking is the side door
   ask.disabled = S.busy || !(l && validLabel(l)) || !!mine || !!(S.live && S.live.attached && !(q && q.free && !q.reserved));
   const fee = q && q.fee, extra = !!(q && q.can && fee && q.price === 0n);   /* a priced name is sovereign from its mint: the option is a free name's */
   $('mx-sov-box').hidden = !extra; if (extra) $('mx-sov-fee').textContent = formatEther(fee) + ' ETH more';
@@ -419,7 +421,9 @@ function link(id, page, params) { const q = new URLSearchParams(params).toString
 function mark(n, ok, word) { tag('mx-t' + n, word || (ok ? 'done' : 'not yet'), ok ? 'ok' : ''); $('mx-s' + n).classList.toggle('done', !!ok); }
 
 async function flow() {
-  const l = labelOf($('mx-name').value), mine = ++S.m; S.flow = null; $('mx-inft').value = $('mx-agent').value = $('mx-thot1').value = $('mx-thot2').value = ''; you(); await steps(mine);
+  const l = labelOf($('mx-name').value), mine = ++S.m; S.flow = null; $('mx-name').dataset.held = '';
+  // the numbers this tab already made for the name (flow.js), until the name's own records say more
+  const kept = (l && window.ApFlow && window.ApFlow.known(l)) || {}; $('mx-inft').value = kept.inft || ''; $('mx-agent').value = kept.agent || ''; $('mx-thot1').value = kept.first || ''; $('mx-thot2').value = kept.last || ''; you(); await steps(mine);
   if (!l) return say('mx-name-line', 'Type a name to see its agent.');
   if (!validLabel(l)) return say('mx-name-line', 'That is not a name under mindx.eth.', true);
   if (!S.live) return;
@@ -447,7 +451,7 @@ async function steps(mine = ++S.m) {
   const text = name + ' begins.' + (ids.inft ? ' iNFT #' + ids.inft + ' on ' + A.network + '.' : '');
   $('mx-text1').textContent = text; $('mx-parent').textContent = "the first THOT's root appears here";
   for (const n of [1, 2, 3, 4, 5]) { mark(n, false); say('mx-m' + n, ''); } $('mx-proof').hidden = true;   // 5 is the listing, shown second
-  link('mx-a1', 'mint.html', { name, desc: 'The agent at ' + name, content: name });
+  link('mx-a1', 'mint.html', validLabel(l) ? { name } : {});   // the persona is written on the mint page (templates.js)
   link('mx-a2', 'thot.html', { text }); link('mx-a3', 'dnft.html', ids.inft ? { id: String(ids.inft) } : {}); link('mx-a4', 'thot.html', S.found && S.found.root ? { text: name + ', its state now.', parent: S.found.root } : { text: name + ', its state now.' });
   drawSave();
   const read = async (address, abi, functionName, args) => { try { return await P.readContract({ address, abi, functionName, args }); } catch (e) { if (reverted(e)) return null; throw e; } };
@@ -539,7 +543,7 @@ async function save() {
 /* ---------- start ---------- */
 async function start() {
   const over = (() => { try { return JSON.parse(localStorage.getItem('mindxNames') || '{}'); } catch (e) { return {}; } })();
-  S.local = !!over.rpc; try { const [L, P] = await Promise.all([import('../mindx-ledger.js?v=65f3d37563'), import('../pai-oracle.js?v=e91bbdf0d0')]); LEDGER = L; L.use(P); const draw = () => L.render($('nl-rows'), $('nl-total')); window.addEventListener('mindx-ledger', draw); draw(); $('nl-csv').addEventListener('click', () => L.download('csv')); $('nl-json').addEventListener('click', () => L.download('json')); } catch (e) { $('nl-total').textContent = 'The ledger could not be loaded. Transactions made now are not listed here; the chain has them.'; }
+  S.local = !!over.rpc; try { const [L, P] = await Promise.all([import('../mindx-ledger.js?v=1b5e9ff5c7'), import('../pai-oracle.js?v=e91bbdf0d0')]); LEDGER = L; L.use(P); const draw = () => L.render($('nl-rows'), $('nl-total')); window.addEventListener('mindx-ledger', draw); draw(); $('nl-csv').addEventListener('click', () => L.download('csv')); $('nl-json').addEventListener('click', () => L.download('json')); } catch (e) { $('nl-total').textContent = 'The ledger could not be loaded. Transactions made now are not listed here; the chain has them.'; }
   S.C = await (await fetch('mindx-names.json?v=' + CONFIG)).json();
   S.pub = createPublicClient({ transport: http(over.rpc || S.C.rpc, { timeout: 20000 }) }); S.agent = createPublicClient({ transport: http(over.agentRpc || S.C.agent.rpc, { timeout: 25000 }) });
   const later = (f, ms = 450) => { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; };
