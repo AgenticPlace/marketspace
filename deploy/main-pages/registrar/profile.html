@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="../../ap-tool.css?v=983e556d00">
 <link rel="stylesheet" href="../main.css">
 <link rel="stylesheet" href="builder.css?v=eb1306e547">
-<link rel="stylesheet" href="profile.css?v=df8754827f">
+<link rel="stylesheet" href="levels.css?v=fe5a52815c">
+<link rel="stylesheet" href="profile.css?v=073bd37a30">
 <meta name="description" content="The profile of any ENS name: who holds it, where it pays, its links, its agent and the contracts it built. Holders of a name under mindx.eth, or any .eth name, edit it here from their own wallet.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
@@ -24,7 +25,7 @@
 <main class="wrap">
 <div class="tool wide">
   <header class="tool-head"><h1>Profile <button type="button" class="q" popovertarget="p-what" aria-label="About profiles">?</button></h1></header>
-  <p class="tool-links"><a href="../registrar.html">Office of the registrar</a> <a href="../index.html">Mint a name</a> <a href="../agents.html">The agents</a> <a href="extend.html">Keep mindX on ENS</a></p>
+  <p class="tool-links"><a href="../registrar.html">Office of the registrar</a> <a href="names.html">All names</a> <a href="../index.html">Mint a name</a> <a href="../agents.html">The agents</a> <a href="extend.html">Keep mindX on ENS</a></p>
   <form id="pf-find" class="pf-find" autocomplete="off"><label for="pf-name" class="pf-sr">Name</label><div class="tool-with"><input id="pf-name" spellcheck="false" autocapitalize="off" placeholder="yourname.mindx.eth, or any .eth name"><button type="submit" class="tool-go pf-open">Open</button></div>
     <p class="tool-msg" id="pf-msg" role="status" aria-live="polite"></p></form>
 
@@ -34,6 +35,7 @@
       <div class="pf-id"><h2 id="pf-title"></h2><p id="pf-alias"></p><span class="tag warn" id="pf-draft" hidden>not saved yet</span></div></div>
     <p id="pf-notice"></p><p id="pf-bio"></p><div id="pf-links"></div>
     <dl id="pf-facts"></dl>
+    <p class="dk-line" id="dk-line" hidden><a href="#profile" id="dk-line-a"></a></p>
     <ul class="bd-notes" id="pf-warn"></ul>
     <div class="pf-acts"><button type="button" class="cta alt" id="pf-copy">Copy link</button><a class="cta" id="pf-years" href="extend.html" hidden>Add years to mindx.eth</a><a class="cta alt" id="pf-web" target="_blank" rel="noopener nofollow" hidden>Its page</a><a class="cta alt" id="pf-app" target="_blank" rel="noopener">On ENS</a><a class="cta alt" id="pf-explorer" target="_blank" rel="noopener">Its history on ENS</a></div>
   </article>
@@ -50,33 +52,86 @@
     <button type="button" class="tool-go push" id="pf-claim-go"></button><p class="tool-msg" id="pf-claim-how"></p><p class="tool-msg" id="pf-claim-say" role="status" aria-live="polite"></p>
     <p id="pf-claim-no"><button type="button" class="link" id="pf-claim-keep">It is on purpose: leave it as it is</button></p></section>
 
-  <nav class="pf-tabs" id="pf-tabs" aria-label="Parts of the profile"><a href="#profile">Addresses</a><a href="#edit">Edit</a><a href="#agent">Agent</a><a href="#builds">History</a><a href="#check">Check a history</a></nav>
+  <nav class="pf-tabs" id="pf-tabs" aria-label="Parts of the profile"><a href="#profile">Overview</a><a href="#edit">Manage</a><a href="#agent">Agent</a><a href="#builds">History</a><a href="#check">Check a history</a></nav>
 
-  <section class="tool-card" id="p-profile" hidden><h2>Addresses</h2><ul class="pf-list" id="pf-addrs"></ul></section>
+  <div id="p-profile" class="pf-part" hidden>
+    <section class="tool-card" id="dk-report"><h2>Health <span id="dk-sum" class="tag" role="status" aria-live="polite">reading…</span></h2><ul class="dk-checks" id="dk-checks"></ul>
+      <details id="dk-fine" hidden><summary id="dk-fine-n"></summary><div><ul class="dk-checks" id="dk-good"></ul></div></details>
+      <p><button type="button" class="link" id="dk-again">Check again</button> <button type="button" class="link dk-gap" id="dk-save">Save the report</button></p></section>
+    <section class="tool-card"><h2>Addresses</h2><ul class="pf-list" id="pf-addrs"></ul></section>
+    <section class="tool-card" id="dk-open"><h2>On the chain</h2><p class="tool-msg" id="dk-open-say" role="status" aria-live="polite"></p>
+      <details><summary>Every record it has</summary><div><ul class="dk-rows" id="dk-recs"></ul></div></details>
+      <details><summary>Who can change it</summary><div><ul class="dk-rows" id="dk-who"></ul></div></details>
+      <details><summary>Every change to its records</summary><div><ol class="dk-rows" id="dk-log"></ol></div></details></section>
+  </div>
 
   <div id="p-edit" class="pf-part" hidden>
     <section class="tool-card"><p class="tool-msg" id="pf-may" role="status" aria-live="polite"></p>
       <div id="pf-own" hidden><p>Two transactions: a place for the records that only you control, then the name is pointed at it. The records shown here come along, and the name will pay your wallet.</p><button type="button" class="tool-go push" id="pf-take">Take over the records</button></div><p class="tool-msg" id="pf-own-say" role="status" aria-live="polite"></p></section>
-    <form class="tool-card" id="pf-form" autocomplete="off" hidden>
-      <h2>About</h2><div class="pf-grid" id="pf-f-about"></div>
-      <h2>Picture and banner</h2><div class="pf-grid" id="pf-f-pics"></div>
-      <h2>Links</h2><div class="pf-grid" id="pf-f-links"></div>
-      <h2>Payments</h2><div id="pf-f-eth"></div><p><button type="button" class="link" id="pf-mine">Use the wallet I signed in with</button></p>
-      <details><summary>Addresses on other chains</summary><div class="pf-grid" id="pf-f-addrs"></div></details>
-      <details><summary>The page it opens</summary><div><div class="tool-f"><label for="pf-page">Page address</label><input id="pf-page" spellcheck="false" aria-describedby="pf-page-w" placeholder="ar://… or ipfs://…"><p class="pf-wrong" id="pf-page-w"></p></div></div></details>
-      <details><summary>For other agents</summary><div class="pf-grid" id="pf-f-agent"></div></details>
-      <details><summary>Colours</summary><div><div class="pf-hues" id="pf-f-hues"></div><div class="tool-f"><label for="pf-t-theme">As text <span class="opt">empty for this site’s own</span></label><input id="pf-t-theme" data-text="theme" spellcheck="false" aria-describedby="pf-t-theme-w"><p class="pf-wrong" id="pf-t-theme-w"></p></div></div></details>
-      <details><summary>Time zone, language and more</summary><div class="pf-grid" id="pf-f-more"></div></details>
-      <details id="pf-other"><summary>Any other record</summary><div><div class="pf-grid" id="pf-f-other"></div><div class="tool-f"><label for="pf-key">Key</label><div class="tool-with"><input id="pf-key" spellcheck="false" autocapitalize="off" placeholder="com.example"><button type="button" id="pf-add">Open</button></div><p class="tool-msg" id="pf-key-say" role="status"></p></div></div></details>
-      <p class="tool-msg" id="pf-save-say" role="status" aria-live="polite"></p>
-      <div class="tool-bar" id="pf-bar" hidden><p class="tool-msg" id="pf-n" aria-live="polite"></p><div class="tool-acts"><button type="submit" class="tool-go" id="pf-save">Save</button><button type="button" class="tool-go second" id="pf-undo">Undo all</button></div></div>
-    </form>
-    <section class="tool-card" id="pf-primary" hidden><h2>The name your wallet shows</h2><p class="tool-msg" id="pf-show-say" role="status" aria-live="polite"></p><button type="button" class="tool-go second push" id="pf-show" hidden>Show my wallet as this name</button></section>
-    <section class="tool-card" id="pf-send" hidden><h2>Send this name</h2><p>The name, its records and its payments go to the new wallet together, in three transactions. Sending the token alone, from a wallet or a marketplace, leaves the records with you.</p><p class="tool-msg" id="pf-send-kind"></p>
-      <div class="tool-f"><label for="pf-to">New holder</label><input id="pf-to" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="0x… or a name"><p class="tool-msg" id="pf-to-is" role="status"></p></div>
-      <p><label><input type="checkbox" id="pf-keep"> It is my own wallet too: carry my profile and my other addresses over</label></p>
-      <div class="tool-f"><label for="pf-sure">Type the name to confirm</label><input id="pf-sure" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
-      <p class="tool-msg" id="pf-send-say" role="status" aria-live="polite"></p><button type="button" class="tool-go second push" id="pf-give">Send it</button></section>
+
+    <section class="tool-card" id="dk-new" aria-labelledby="dk-new-h" hidden><h2 id="dk-new-h">Add an agent <span class="tag" id="dk-new-tag"></span> <button type="button" class="q" popovertarget="k-agents" aria-label="About agents below your name">?</button></h2>
+      <p id="dk-new-is"></p>
+      <form id="dk-mint" autocomplete="off"><div class="tool-f"><label for="dk-agent">Agent</label><div class="tool-pair"><input id="dk-agent" spellcheck="false" autocapitalize="off" maxlength="63" placeholder="agent"><span class="suffix" id="dk-suffix"></span></div></div>
+        <details><summary>Give it to another wallet</summary><div><div class="tool-f"><label for="dk-agent-to">Its holder <span class="opt">empty for your own wallet</span></label><input id="dk-agent-to" spellcheck="false" autocapitalize="off" placeholder="0x…"></div></div></details>
+        <button type="submit" class="tool-go push" id="dk-mint-go" data-act>Mint the agent</button></form>
+      <p class="tool-msg" id="dk-mint-say" role="status" aria-live="polite"></p></section>
+
+    <div id="pf-levels" hidden><div class="lvs">
+    <details class="lv" id="lv-1"><summary data-n="1"><span>Everyday<small>Picture, words, links and where it pays</small></span></summary><div class="lv-in">
+      <section class="pf-fields"><h3>About</h3><div class="pf-grid" id="pf-f-about"></div></section>
+      <section class="pf-fields"><h3>Picture and banner</h3><div class="pf-grid" id="pf-f-pics"></div></section>
+      <section class="pf-fields"><h3>Links</h3><div class="pf-grid" id="pf-f-links"></div></section>
+      <section class="pf-fields"><h3>Payments</h3><div id="pf-f-eth"></div><p><button type="button" class="link" id="pf-mine">Use the wallet I signed in with</button></p></section>
+      <section id="pf-primary" hidden><h3>The name your wallet shows</h3><p class="tool-msg" id="pf-show-say" role="status" aria-live="polite"></p><button type="button" class="tool-go second push" id="pf-show" hidden>Show my wallet as this name</button></section>
+    </div></details>
+
+    <details class="lv" id="lv-2"><summary data-n="2"><span>Admin<small>Other chains, its page, sharing, agents and handing it over</small></span></summary><div class="lv-in">
+      <section class="pf-fields"><h3>Addresses on other chains</h3><div class="pf-grid" id="pf-f-addrs"></div></section>
+      <section class="pf-fields"><h3>The page it opens</h3><div class="tool-f"><label for="pf-page">Page address</label><input id="pf-page" form="pf-form" spellcheck="false" autocomplete="off" aria-describedby="pf-page-w" placeholder="ar://… or ipfs://…"><p class="pf-wrong" id="pf-page-w"></p></div></section>
+      <section class="pf-fields"><h3>For other agents</h3><div class="pf-grid" id="pf-f-agent"></div></section>
+      <section class="pf-fields"><h3>Colours</h3><div class="pf-hues" id="pf-f-hues"></div><div class="tool-f"><label for="pf-t-theme">As text <span class="opt">empty for this site’s own</span></label><input id="pf-t-theme" form="pf-form" data-text="theme" spellcheck="false" autocomplete="off" aria-describedby="pf-t-theme-w"><p class="pf-wrong" id="pf-t-theme-w"></p></div></section>
+      <section class="pf-fields"><h3>Time zone, language and more</h3><div class="pf-grid" id="pf-f-more"></div></section>
+      <section class="pf-fields" id="pf-other"><h3>Any other text record</h3><div class="pf-grid" id="pf-f-other"></div><div class="tool-f"><label for="pf-key">Key</label><div class="tool-with"><input id="pf-key" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="com.example"><button type="button" id="pf-add">Open</button></div><p class="tool-msg" id="pf-key-say" role="status"></p></div></section>
+      <section id="pf-access"><h3>Shared editing <button type="button" class="q" popovertarget="k-share" aria-label="About shared editing">?</button></h3><p class="tool-msg" id="dk-share-is"></p><ul class="dk-rows" id="dk-shared"></ul>
+        <form id="dk-share" autocomplete="off"><div class="pf-grid"><div class="tool-f"><label for="dk-share-to">Share with</label><input id="dk-share-to" spellcheck="false" autocapitalize="off" placeholder="0x… or a name"></div>
+          <div class="tool-f"><label for="dk-share-what">They can change</label><select id="dk-share-what"><option value="text">One text record</option><option value="address">One address</option><option value="all">Every record</option></select></div>
+          <div class="tool-f" id="dk-share-text"><label for="dk-share-key">Which one</label><input id="dk-share-key" list="dk-keys" spellcheck="false" autocapitalize="off" placeholder="description"><datalist id="dk-keys"></datalist></div>
+          <div class="tool-f" id="dk-share-coin" hidden><label for="dk-share-addr">Which one</label><select id="dk-share-addr"></select></div></div>
+          <button type="submit" class="tool-go second push" data-act>Share</button></form><p class="tool-msg" id="dk-share-say" role="status" aria-live="polite"></p></section>
+      <section id="dk-agents" hidden><h3>Agents below it <span class="tag" id="dk-used"></span></h3><ul class="dk-rows" id="dk-list"></ul><p class="tool-msg" id="dk-agents-say" role="status" aria-live="polite"></p></section>
+      <section id="dk-slots" hidden><h3>More agent slots <button type="button" class="q" popovertarget="k-slots" aria-label="About agent slots">?</button></h3>
+        <form id="dk-buy" autocomplete="off"><div class="pf-grid"><div class="tool-f"><label for="dk-singles">Single slots <span class="opt">0.11523 cents each</span></label><input id="dk-singles" type="number" inputmode="numeric" min="0" max="100000" step="1" value="10"></div>
+          <div class="tool-f"><label for="dk-packs">Packs of 1,000 <span class="opt">$0.87 each</span></label><input id="dk-packs" type="number" inputmode="numeric" min="0" max="100" step="1" value="0"></div>
+          <div class="tool-f"><label for="dk-coin">Pay in</label><select id="dk-coin"></select></div></div>
+          <dl class="tool-cost" id="dk-cost" aria-live="polite"></dl><p class="tool-msg" id="dk-hint"></p>
+          <button type="submit" class="tool-go second push" id="dk-buy-go" data-act>Buy slots</button></form><p class="tool-msg" id="dk-buy-say" role="status" aria-live="polite"></p></section>
+      <section id="pf-send" hidden><h3>Send this name</h3><p>The name, its records and its payments go to the new wallet together, in three transactions. Sending the token alone, from a wallet or a marketplace, leaves the records with you.</p><p class="tool-msg" id="pf-send-kind"></p>
+        <div class="tool-f"><label for="pf-to">New holder</label><input id="pf-to" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="0x… or a name"><p class="tool-msg" id="pf-to-is" role="status"></p></div>
+        <p><label><input type="checkbox" id="pf-keep"> It is my own wallet too: carry my profile and my other addresses over</label></p>
+        <div class="tool-f"><label for="pf-sure">Type the name to confirm</label><input id="pf-sure" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
+        <p class="tool-msg" id="pf-send-say" role="status" aria-live="polite"></p><button type="button" class="tool-go second push" id="pf-give">Send it</button></section>
+    </div></details>
+
+    <details class="lv deep" id="lv-3"><summary data-n="3"><span>Complete control<small>Every record, role and contract behind the name</small></span></summary><div class="lv-in">
+      <section><p>Here you write to ENS directly. Each button is one transaction, shown to you in full first and tried for free. Your wallet still has the last word.</p><p><label><input type="checkbox" id="dk-peek"> Show every transaction in full on this page, the first two levels too</label></p><p class="tool-msg" id="dk-deep-is" role="status"></p></section>
+      <section id="dk-raw-box"><h3>Every record</h3><ul class="dk-rows" id="dk-all"></ul>
+        <form id="dk-raw" autocomplete="off"><div class="pf-grid"><div class="tool-f"><label for="dk-kind">Kind</label><select id="dk-kind"></select></div><div class="tool-f" id="dk-key-f"><label for="dk-key" id="dk-key-l">Key</label><input id="dk-key" spellcheck="false" autocapitalize="off"></div></div>
+          <div class="tool-f"><label for="dk-value">Value <span class="opt">empty clears it</span></label><textarea id="dk-value" rows="3" spellcheck="false"></textarea></div>
+          <div class="tool-acts"><button type="submit" class="tool-go" data-act>Write it</button><button type="button" class="tool-go second" id="dk-read">Read it now</button></div></form><p class="tool-msg" id="dk-raw-say" role="status" aria-live="polite"></p></section>
+      <section id="dk-roles-box"><h3>Roles, account by account</h3><ul class="dk-rows" id="dk-roles"></ul><p class="tool-msg" id="dk-roles-say" role="status" aria-live="polite"></p></section>
+      <section id="dk-danger"><h3>What cannot be undone</h3><p>These can make the name say nothing, or give it away. Type its name to allow them.</p><div class="tool-f"><label for="dk-sure">Type the name</label><input id="dk-sure" spellcheck="false" autocapitalize="off" autocomplete="off"></div><p class="tool-msg" id="dk-danger-say" role="status" aria-live="polite"></p>
+        <details><summary>Resolver</summary><div class="dk-acts"><p class="tool-msg" id="dk-res-is"></p><div class="tool-f"><label for="dk-res">Another resolver</label><div class="tool-with"><input id="dk-res" spellcheck="false" autocomplete="off" placeholder="0x…"><button type="button" id="dk-res-go" data-act>Point the name at it</button></div></div>
+          <div class="tool-f"><label for="dk-link">Say what another name on this resolver says</label><div class="tool-with"><input id="dk-link" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="other.eth"><button type="button" id="dk-link-go" data-act>Link</button></div></div>
+          <p><button type="button" class="link" id="dk-wipe" data-act>Empty every record at once</button></p>
+          <div class="tool-f"><label for="dk-full">Give complete control of the records to</label><div class="tool-with"><input id="dk-full" spellcheck="false" autocomplete="off" placeholder="0x…"><button type="button" id="dk-full-go" data-act>Give</button></div></div>
+          <div class="tool-f"><label for="dk-code">Replace the resolver’s code</label><div class="tool-with"><input id="dk-code" spellcheck="false" autocomplete="off" placeholder="0x…"><button type="button" id="dk-code-go" data-act>Replace</button></div></div></div></details>
+        <details><summary>Registry of the names below it</summary><div class="dk-acts"><p class="tool-msg" id="dk-sub-is"></p><div class="tool-f"><label for="dk-sub">Another registry</label><div class="tool-with"><input id="dk-sub" spellcheck="false" autocomplete="off" placeholder="0x…"><button type="button" id="dk-sub-go" data-act>Attach it</button></div></div><p><button type="button" class="link" id="dk-sub-off" data-act>Detach the registry it has</button></p></div></details>
+        <details><summary>Any call at all</summary><div class="dk-acts"><div class="tool-f"><label for="dk-call-to">Contract</label><input id="dk-call-to" list="dk-tos" spellcheck="false" autocomplete="off" placeholder="0x…"><datalist id="dk-tos"></datalist></div><div class="tool-f"><label for="dk-call-data">Call data</label><textarea id="dk-call-data" rows="3" spellcheck="false" placeholder="0x…"></textarea></div><button type="button" class="tool-go second" id="dk-call-go" data-act>Try it, then send it</button></div></details></section>
+    </div></details>
+    </div>
+    <form id="pf-form" autocomplete="off"><p class="tool-msg" id="pf-save-say" role="status" aria-live="polite"></p>
+      <div class="tool-bar" id="pf-bar" hidden><p class="tool-msg" id="pf-n" aria-live="polite"></p><div class="tool-acts"><button type="submit" class="tool-go" id="pf-save">Save</button><button type="button" class="tool-go second" id="pf-undo">Undo all</button></div></div></form>
+    </div>
   </div>
 
   <div id="p-agent" class="pf-part" hidden>
@@ -121,7 +176,7 @@
     <ul class="bd-steps" id="bd-steps"></ul>
   </form>
   </div>
-  <p class="tool-links pf-foot"><span>Built with ENS’s open source: <a href="https://github.com/adraffy/ens-normalize.js" target="_blank" rel="noopener">names</a>, <a href="https://github.com/ensdomains/content-hash" target="_blank" rel="noopener">pages</a>, <a href="https://github.com/ensdomains/address-encoder" target="_blank" rel="noopener">addresses</a>, <a href="https://github.com/ensdomains/ens-avatar-worker" target="_blank" rel="noopener">pictures</a> (<a href="ens-kit.txt">licences</a>). An independent site, not part of ENS.</span></p>
+  <p class="tool-links pf-foot"><span>Built with ENS’s open source: <a href="https://github.com/adraffy/ens-normalize.js" target="_blank" rel="noopener">names</a>, <a href="https://github.com/ensdomains/content-hash" target="_blank" rel="noopener">pages</a>, <a href="https://github.com/ensdomains/address-encoder" target="_blank" rel="noopener">addresses</a>, <a href="https://github.com/ensdomains/ens-avatar-worker" target="_blank" rel="noopener">pictures</a>, <a href="https://github.com/ensdomains/ensjs" target="_blank" rel="noopener">roles</a> (<a href="ens-kit.txt">licences</a>, <a href="ens-roles.txt">and for roles</a>). An independent site, not part of ENS.</span></p>
   <p class="tool-links pf-foot"><span>© 2026 BANKON. Client software: the part that asks your wallet to sign is <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPLv3 or later</a>, the rest <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a>. <a href="https://github.com/AgenticPlace/marketspace/tree/mindx/registrar-studio/deploy/main-pages/registrar" target="_blank" rel="noopener">Source</a>. It never sees your key.</span></p>
 </div>
 </main>
@@ -140,9 +195,25 @@
 <li><b>What it does not do.</b> It does not move the name, bring back anything already sent to the earlier address, or change who may remove an ordinary name under mindx.eth. It gives this site no rights over your name or your account.</li>
 <li><b>Sovereign.</b> Under mindx.eth, SOVEREIGN is granted by mindx.eth in return for payment, and for good. A name of up to 12 characters has a price, and paying it makes the name sovereign from the start. A name of 13 characters or more is free and is not sovereign by default. Neither is a name mindx.eth issued without payment. YES means nobody but you can remove the name, redirect it or move it, for as long as it stays registered. NO means the holder of mindx.eth can still remove it. A name under mindx.eth also needs mindx.eth itself to stay registered.</li>
 <li><b>Cost.</b> Ethereum’s network fee, which your wallet shows before you confirm. This site takes nothing.</li>
-<li><b>Your choice.</b> You may leave the address as it is, for example to be paid in a separate account. You can change it again at any time under Edit.</li>
+<li><b>Your choice.</b> You may leave the address as it is, for example to be paid in a separate account. You can change it again at any time under Manage.</li>
 </ol>
 <p class="more"><button type="button" popovertarget="p-claim" popovertargetaction="hide">Close</button></p></div>
+<div id="k-agents" popover class="note"><h2>Agents below your name</h2>
+<p>An agent gets a name of its own, agent.yourname.mindx.eth, with records only its holder can edit. Three are included. The first one also makes the space the agents live in, so your wallet asks twice.</p>
+<p>Each mint pays the PHIfee: the digits of the golden ratio, one decimal place above the first digit of the network fee. It is shown before you confirm.</p>
+<p>You hold the name above them, so you can remove an agent. If you sell the name, its agents and slots go with it.</p>
+<p>The contract is tested on a copy of Ethereum. It has not been audited.</p>
+<p class="more"><button type="button" popovertarget="k-agents" popovertargetaction="hide">Close</button></p></div>
+<div id="k-slots" popover class="note"><h2>Agent slots</h2>
+<p>A slot is room for one agent. You pay once and the slots stay with the name. Single slots cost 0.11523 cents each, in any number. A pack of 1,000 costs $0.87. A name can have up to 100,000.</p>
+<p>From 756 single slots on, a pack costs less. Each purchase pays one PHIfee, in ETH, however many slots it buys.</p>
+<p>Removing an agent frees its slot. Slots are not refunded.</p>
+<p class="more"><button type="button" popovertarget="k-slots" popovertargetaction="hide">Close</button></p></div>
+<div id="k-share" popover class="note"><h2>Shared editing</h2>
+<p>Another wallet can keep one record up to date, or all of them, while the name stays yours. It cannot move the name, share access onwards or replace the resolver. You can take the access back at any time.</p>
+<p>Someone who can change every record can change where the name pays. ENS keeps access for the whole resolver, so if yours serves several names, the access covers them all. This page says when it does.</p>
+<p class="more"><button type="button" popovertarget="k-share" popovertargetaction="hide">Close</button></p></div>
+<dialog id="dk-show" aria-labelledby="dk-show-h"><h2 id="dk-show-h">The transaction</h2><p id="dk-show-is"></p><dl class="dk-tx" id="dk-show-tx"></dl><div class="tool-acts"><button type="button" class="tool-go" id="dk-show-go">Go on to my wallet</button><button type="button" class="tool-go second" id="dk-show-no">Do not send</button></div></dialog>
 <div id="p-8004" popover class="note"><h2>The public list of agents</h2>
 <p>ERC-8004 is one contract at the same address on every chain. It is shared by everyone, it is not ours, and it takes no fee. Anyone can list anything, so a listing and a name are worth believing when each names the other. This page checks both ways.</p>
 <p class="more"><button type="button" popovertarget="p-8004" popovertargetaction="hide">Close</button></p></div>
@@ -163,8 +234,8 @@
 <p class="more"><button type="button" popovertarget="b-check" popovertargetaction="hide">Close</button></p></div>
 
 <script src="../../ap-login.js?v=bc58fa7693"></script>
-<script type="module" src="profile.js?v=e309d54df9"></script>
-<script type="module" src="builder.js?v=58578d98e0"></script>
+<script type="module" src="profile.js?v=1b19373b03"></script>
+<script type="module" src="builder.js?v=4ebabb4f76"></script>
 <noscript><p class="wrap">This page needs JavaScript: it reads the chains and talks to your wallet in the browser.</p></noscript>
 </body>
 </html>

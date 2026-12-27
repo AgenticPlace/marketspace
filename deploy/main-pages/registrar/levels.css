@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 BANKON. All rights preserved. */
+/* levels.css: the three levels (levels.js), over ap.css. The number says how deep it goes; the third has the colour of a warning. */
+.lvs{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
+details.lv{margin:0;border:2px solid var(--line);border-radius:var(--r-l);background:var(--panel);min-width:0}
+details.lv>summary{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;min-height:3rem;cursor:pointer;border-radius:var(--r-l)}
+details.lv>summary::before{content:attr(data-n);transform:none;flex:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid var(--line);background:var(--sunk);color:var(--ink);font:800 1.15rem/1 var(--sans)}
+details.lv[open]>summary::before{transform:none;border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
+details.lv>summary::after{content:"";flex:none;margin-left:auto;width:.6rem;height:.6rem;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s}
+details.lv[open]>summary::after{transform:rotate(-135deg)}
+details.lv>summary:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+details.lv>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lv>summary>span{min-width:0;display:grid;gap:.1rem;font-size:1.2rem;font-weight:700}
+.lv>summary small{font-size:.92rem;font-weight:400;color:var(--mute)}
+details.lv.deep[open]>summary::before{border-color:var(--warn);background:var(--warn);color:var(--panel)}
+.lv>.lv-in{padding:0 1.2rem 1.3rem;display:grid;gap:1.4rem;grid-template-columns:minmax(0,1fr)}
+.lv-in>section{display:grid;gap:.8rem;grid-template-columns:minmax(0,1fr);padding-top:1.2rem;border-top:1px solid var(--line)}
+.lv-in>section>*{margin:0;min-width:0}.lv-in h3{margin:0;font-size:1.05rem}
+@media(max-width:520px){details.lv>summary{padding:.9rem 1rem;gap:.8rem}.lv>.lv-in{padding:0 1rem 1.1rem}}
+@media(prefers-reduced-motion:reduce){details.lv>summary::after{transition:none}}

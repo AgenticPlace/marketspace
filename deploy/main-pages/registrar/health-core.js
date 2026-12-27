@@ -5,7 +5,7 @@
  * Each check answers { id, group, state, what, why, fix }:
  *   state   good | attention | problem | unread. A fact that is null was not read, and is never reported as a fault
  *   fix     { at, set, words } where the holder can put it right: the field to open, and what to put in it; or null */
-import { wrong, addrOut, pageOut, COINS, same } from './profile-core.js';
+import { wrong, addrOut, pageOut, COINS, same } from './profile-core.js?v=52994c5b14';
 
 const DAY = 864e5, day = (s) => new Date(s * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
 export const GROUPS = [['owner', 'Ownership'], ['pay', 'Payments'], ['control', 'Control'], ['show', 'Display'], ['content', 'Content'], ['agent', 'Agent']];

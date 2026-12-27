@@ -3,7 +3,7 @@
 /* builder.js: the sign-in and the Builds part of profile.html. The holder of a .eth name signs in, sees what the wallet built, edits its story and signs it.
  * The chains are read by builder-core.js in this browser. Notes and choices are kept for this tab only (sessionStorage).
  * The page is an offer, not a lock: what it reads is public. The record is what needs the wallet, and its signature. */
-import { reader, makeRecord, digest, messageOf, hexText, documentOf, readDoc, same } from './builder-core.js?v=8163441d6f';
+import { reader, makeRecord, digest, messageOf, hexText, documentOf, readDoc, same } from './builder-core.js?v=dd92205ba6';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, attrs) => { const e = document.createElement(tag); if (text != null) e.textContent = text; for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; };

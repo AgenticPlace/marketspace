@@ -39,7 +39,6 @@
 .tool .pf-steps .cta{margin:0}
 .tool .pf-grid,.tool .tool-card>details>.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem 1rem;align-items:start}
 .pf-grid .tool-f:has(textarea){grid-column:1/-1}.tool .tool-f textarea{min-height:4.2rem;font-family:var(--sans);font-size:1rem}
-.tool-card#pf-form>h2:not(:first-child){margin-top:.7rem}
 .pf-wrong{margin:0;color:var(--bad);font-size:.88rem}.pf-wrong:empty{display:none}
 .tool-f [aria-invalid=true]{border-color:var(--bad)}
 .pf-up{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.tool .pf-up input[type=file]{flex:1 1 12rem;min-width:0;min-height:0;padding:.45rem;font-size:.88rem}.tool .pf-up button{min-height:2.6rem;padding:.4rem 1rem}
@@ -55,3 +54,17 @@
 .tool dl.pf-deed{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}.tool dl.pf-deed[hidden]{display:none}.pf-deed div{display:flex;flex-wrap:wrap;gap:.15rem 1rem;align-items:baseline;padding:.75rem 0;border-top:1px solid var(--line)}.pf-deed dt{flex:0 0 11.5rem;color:var(--mute)}.pf-deed dd{flex:1 1 15rem;min-width:0;margin:0;overflow-wrap:anywhere}
 .pf-deed b{font-size:1.25rem;letter-spacing:.03em}.pf-deed b.yes{color:var(--ok)}.pf-deed b.no{color:var(--warn)}.pf-deed code{background:none;padding:0;font-weight:600}.tool .pf-claim.deed h2{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
 .pf-deed code{overflow-wrap:anywhere}.pf-deed #pf-claim-show{height:auto;line-height:1.45}.pf-deed #pf-claim-show code{color:inherit;font-size:.92em}
+/* the report, the lists and the deepest level (desk.js) */
+#pf-form{display:contents}#pf-levels{display:block}#pf-levels .tool-bar{margin:.9rem 0 0;border:2px solid var(--acc);border-radius:var(--r-m)}#pf-save-say:not(:empty){margin:.9rem .3rem 0}
+.dk-line a{display:inline-flex;gap:.55rem;align-items:center;font-weight:600;color:var(--ink)}.dk-line a::before,.dk-checks li::before{content:"✓";flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid var(--ok);color:var(--ok);font:800 .85rem/1 var(--sans)}
+.dk-line a[data-s=attention]::before,.dk-checks li[data-s=attention]::before{content:"!";border-color:var(--warn);color:var(--warn)}.dk-line a[data-s=problem]::before,.dk-checks li[data-s=problem]::before{content:"×";border-color:var(--bad);background:var(--bad);color:var(--panel)}.dk-line a[data-s=unread]::before,.dk-checks li[data-s=unread]::before{content:"?";border-color:var(--mute);color:var(--mute)}
+.dk-checks,.dk-rows{list-style:none;margin:0;padding:0;display:grid;gap:.1rem;grid-template-columns:minmax(0,1fr)}
+.dk-checks li{display:flex;gap:.2rem .8rem;align-items:flex-start;padding:.75rem 0;border-top:1px solid var(--line)}.dk-checks li:first-child{border-top:0}
+.dk-checks li>div{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}.dk-checks li b{display:block}.dk-checks li span{color:var(--mute);font-size:.94rem}.tool .dk-checks button{flex:none;min-height:2.4rem;padding:.3rem .9rem;font-size:.92rem}
+.dk-rows li{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;padding:.65rem 0;border-top:1px solid var(--line)}.dk-rows li:first-child{border-top:0}.dk-rows li>div{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}.dk-rows small{display:block;color:var(--mute)}.dk-rows b,.dk-rows code{display:block}.dk-rows code{background:none;padding:0;overflow-wrap:anywhere}
+.tool .dk-rows button:not(.link){min-height:2.4rem;padding:.3rem .9rem;font-size:.92rem}.dk-rows .link{margin-left:.6rem}.dk-rows ul{margin:0;padding:0}
+#dk-mint,#dk-share,#dk-buy,#dk-raw,.lv-in details>.dk-acts{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}#dk-mint details{margin:0}
+.dk-tx{display:grid;gap:.6rem;margin:0}.dk-tx dt{font-size:.85rem;color:var(--mute)}.dk-tx dd{margin:0;overflow-wrap:anywhere}.dk-tx dd.mono{font-size:.85rem;max-height:12rem;overflow:auto;padding:.6rem;border-radius:var(--r-s);background:var(--sunk)}
+#dk-show{width:min(38rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;padding:1.3rem;border:2px solid var(--line);border-radius:var(--r-l);background:var(--panel);color:var(--ink)}#dk-show[open]{display:grid;gap:1rem}#dk-show>*{margin:0}#dk-show::backdrop{background:#000a}
+@media(max-width:520px){.dk-checks li{flex-wrap:wrap}}
+.dk-gap{margin-left:1.2rem}

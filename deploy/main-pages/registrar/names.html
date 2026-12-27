@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 - Copyright (c) 2026 BANKON. All rights preserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every name under mindx.eth</title>
+<link rel="stylesheet" href="../../ap.css">
+<link rel="stylesheet" href="../../ap-tool.css">
+<link rel="stylesheet" href="../main.css">
+<link rel="stylesheet" href="names.css?v=77a99ed0c2">
+<meta name="description" content="Every name minted under mindx.eth: who holds it, whom it pays, when it was minted, whether it is sovereign, and whether it is in order. Read from Ethereum as you look.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Every name under mindx.eth">
+<meta property="og:description" content="Who holds each name, whom it pays and whether it is in order, read from Ethereum.">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../gfx/fav/favicon-32.png">
+</head>
+<body>
+<script src="../../ap-shell.js" data-root="../../" data-page="mindx"></script>
+<main class="wrap">
+<div class="tool nl">
+  <header class="tool-head"><h1>Names under mindx.eth <button type="button" class="q" popovertarget="n-what" aria-label="About this list">?</button></h1></header>
+  <p class="tool-links"><a href="../registrar.html">Office of the registrar</a> <a href="../index.html">Mint a name</a> <a href="profile.html#edit">Manage your name</a> <a href="extend.html">Keep mindX on ENS</a></p>
+  <section class="tool-card nl-top"><p id="nl-count" role="status" aria-live="polite">Reading Ethereum…</p><p class="tool-msg" id="nl-parent"></p></section>
+  <div class="nl-bar"><div class="tool-f"><label for="nl-q">Find</label><input id="nl-q" type="search" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="a name or a wallet"></div>
+    <div class="tool-f"><label for="nl-show">Show</label><select id="nl-show"><option value="">All names</option><option value="sovereign">Sovereign</option><option value="ordinary">Ordinary</option><option value="attention">To look at</option></select></div>
+    <div class="tool-f"><label for="nl-sort">Order</label><select id="nl-sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">By name</option><option value="holder">By holder</option></select></div></div>
+  <ol class="nl-list" id="nl-list"></ol>
+  <p class="tool-msg" id="nl-none" hidden>No name matches.</p>
+  <p class="tool-links"><button type="button" class="link" id="nl-csv">Save as CSV</button> <button type="button" class="link" id="nl-json">Save as JSON</button></p>
+</div>
+</main>
+<div id="n-what" popover class="note"><h2>About this list</h2>
+<p>ENS keeps no list of the names below another. This one is put together from the registrar’s own events, and counted against the number of names it says it minted. If they differ, the page says so.</p>
+<p><b>Sovereign</b> means nobody can remove the name. <b>Ordinary</b> means the holder of mindx.eth can. Every name needs mindx.eth itself to stay registered.</p>
+<p><b>To look at</b> marks a name that pays a wallet other than its holder’s, pays nobody, or ends within 90 days. That can be on purpose. Open the name for the full report.</p>
+<p>The events come from a public node and from Routescan, an index of Ethereum.</p>
+<p class="more"><button type="button" popovertarget="n-what" popovertargetaction="hide">Close</button></p></div>
+<script src="../../ap-login.js"></script>
+<script type="module" src="names.js?v=af73fdc677"></script>
+<noscript><p class="wrap">This page needs JavaScript: it reads Ethereum in the browser.</p></noscript>
+</body>
+</html>

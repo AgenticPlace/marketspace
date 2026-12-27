@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 - Copyright (c) 2026 BANKON. All rights preserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage your name</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="registrar/profile.html">
+<link rel="stylesheet" href="../ap.css">
+<script>
+/* This page is now part of the profile. Links to it keep working: the name, the page and the Base address go along. */
+(function () {
+  var q = new URLSearchParams(location.search), o = new URLSearchParams(), n = q.get('name');
+  try { n = n || (JSON.parse(sessionStorage.getItem('apFlow') || '{}').name) || ''; } catch (e) { n = n || ''; }
+  if (n) o.set('name', n); ['page', 'base'].forEach(function (k) { if (q.get(k)) o.set(k, q.get(k)); });
+  location.replace('registrar/profile.html' + (String(o) ? '?' + o : '') + '#edit');
+})();
+</script>
+</head>
+<body><main class="wrap"><p>Managing a name has moved: <a href="registrar/profile.html#edit">open it here</a>.</p></main></body>
+</html>

@@ -130,7 +130,12 @@ export function profiler(C) {
     for (const form of P.version === 2 ? [2, 1] : [1]) if (await or(client.call({ account: wallet, ...write(P, form, [['text', 'description', P.texts.description || '']]) }).then(() => true), false)) return form;
     return 0;
   }
-  const trial = (wallet, tx) => client.call({ account: wallet, ...tx });
+  /** the free trial. A call that pays an exact fee is run at the block's real base fee, which that fee depends on: a fee cap makes the
+   *  node do so, and a made-up balance keeps the cap from failing it. Then it answers how much gas to allow, a fifth above the estimate */
+  async function trial(wallet, { to, data, value }) {
+    if (!value) return client.call({ account: wallet, to, data }); const cap = { maxFeePerGas: ((await client.getBlock()).baseFeePerGas || 0n) * 2n + 10n ** 9n, stateOverride: [{ address: wallet, balance: 10n ** 21n }] };
+    await client.call({ account: wallet, to, data, value, gas: 2000000n, ...cap }); return client.estimateGas({ account: wallet, to, data, value, ...cap }).then((g) => g * 12n / 10n, () => 1200000n);
+  }
 
   /** a resolver of the holder's own, born with every record this page can read. The addresses that led to the wallet the
    *  name used to resolve to now lead to the holder. → { make, resolver, point, moved } : two transactions */
@@ -177,6 +182,12 @@ export function profiler(C) {
   const shownAs = async (wallet) => { const r = await or(view(C.universalResolver, UR, 'reverse', [wallet, 60n]), ['']); return r[0] || ''; };
   const showAs = (name) => ({ to: C.reverseRegistrar, data: encodeFunctionData({ abi: REV, functionName: 'setName', args: [name] }) });
 
+  /** code at an address on Ethereum (1) or Base (8453). A wallet with EIP-7702 code is still a wallet */
+  const on = (chain) => (Number(chain) === 1 ? client : (lists[chain] = lists[chain] || createPublicClient({ transport: http(C.agents.chains[chain].rpc, { retryCount: 2 }) })));
+  const codeAt = async (chain, address) => { const c = await on(chain).getCode({ address }); return !!c && c !== '0x' && !c.startsWith('0xef0100'); };
+  /** who holds an ERC-721 token named by a record; '' when there is no such token */
+  async function tokenHolder(r) { if (!C.agents.chains[r.chain]) throw new Error('This page does not read chain ' + r.chain + '.'); const o = await or(on(r.chain).readContract({ address: r.contract, abi: LIST, functionName: 'ownerOf', args: [BigInt(r.id)] }), ''); return o ? getAddress(o) : ''; }
+
   // ---- a picture, kept by ENS's own free service (github.com/ensdomains/ens-avatar-worker, MIT) ----
   const imageAt = (name, kind) => C.services.upload + encodeURIComponent(name) + (kind === 'header' ? '/h' : '');
   /** what the wallet signs so that the service takes the picture: free, and it allows this one picture only, for an hour */
@@ -213,5 +224,5 @@ export function profiler(C) {
     let r; try { r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) }); } catch (e) { throw new Error('The host of its file did not answer this page.'); }
     if (!r.ok) throw new Error('The host of its file answered ' + r.status + '.'); const t = await r.text(); if (t.length > 200000) throw new Error('Its file is too large.'); let f = null; try { f = fileOf(JSON.parse(t)); } catch (e) { /* said below */ } if (!f) throw new Error('Its file is not a list entry.'); return f;
   }
-  return { give, deadEnd, text, kind, sovereign, gratis, listing, fetchFile, listingKey, listingRef, refOf, client, clean, read, changes, write, may, trial, fresh, shownAs, showAs, picture, upload, imageAt, dns, node };
+  return { give, deadEnd, text, kind, sovereign, gratis, listing, fetchFile, listingKey, listingRef, refOf, client, clean, read, changes, write, may, trial, fresh, shownAs, showAs, picture, upload, imageAt, dns, node, hash: lh, codeAt, tokenHolder };
 }

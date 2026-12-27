@@ -18,6 +18,13 @@ are its Builds part: the contracts a wallet deployed and called, signed by the h
 for more years of mindx.eth, in USDC or DAI, through ENS's own registrar. The money goes to ENS.
 Checked by `test/profile/extend.test.mjs` with real transactions on a private copy of Ethereum.
 
+**The name desk** (2026-12-27). `registrar/names.html` lists every name under mindx.eth, counted against the registrar. On the
+profile page, *Overview* has the health report and *Manage* goes three levels deep (`levels.js`): Everyday, Admin, Complete control.
+`desk.js` draws it. `names-core.js` reads the lists from the contracts' own events (Routescan, a node, and the dated `names.json`),
+`health-core.js` holds the checks, `control-core.js` every record and role, `agents-core.js` the agents below a name. `ens-roles.js`
+is ENS's own open source (`ens-roles.txt`). `manage.html` forwards here. Agents and slots stay closed on the page until
+`registrar.slots` in `profile.json` names the contract (`ens/contracts/src/agent_slots.md`: tested, not audited, not deployed).
+
 Licence of `registrar/`: the scripts, which ask a wallet to sign, are GPL-3.0-or-later; the page, styles and settings are
 Apache-2.0; `ens-kit.js` keeps the licences of its authors. See [`LICENSE`](../../LICENSE).
 
@@ -29,3 +36,7 @@ Tests, each with `<path to viem-2.58.8.js>`: `node test/builder/builder.test.mjs
 (who can do what to the issued names on Ethereum now, free reads) and `node test/profile/handover.test.mjs` (the same with real
 transactions on a private copy of Ethereum, needs `anvil`). After an edit, renew the `?v=` marks: the first ten characters of the
 sha256 of the file they name, `ens-kit.js`, `profile-core.js` and `builder-core.js` first.
+
+More tests: `list`, `health`, `control` and `fork` in `test/profile/` (the last needs `forge build` first), and
+`browser/page.test.mjs`, which drives the page in headless Brave. `list.test.mjs <viem> --write` renews `names.json`.
+`python3 deploy/stamp_main.py <copy of the live site>` renews the `?v=` marks.

@@ -1,0 +1,11 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 BANKON. All rights preserved. */
+/* names.css: names.html, over ap.css, ap-tool.css and main.css. One name a row; its facts line up on a wide screen and wrap on a phone. */
+.tool.nl{max-width:1080px}
+.nl-top p{margin:0}#nl-count{font-size:1.25rem;font-weight:700}
+.nl-bar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:.7rem}
+.nl-list{list-style:none;margin:0;padding:0;border:2px solid var(--line);border-radius:var(--r-l);background:var(--panel);overflow:hidden}.nl-list:empty{display:none}
+.nl-list li{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1.1fr);gap:.4rem 1.2rem;padding:1rem 1.2rem;border-top:1px solid var(--line);align-items:start}
+.nl-list li:first-child{border-top:0}.nl-list li>div{min-width:0;overflow-wrap:anywhere}.nl-list .n{font-size:1.12rem;font-weight:700}
+.nl-list small{display:block;color:var(--mute);font-size:.85rem}.nl-list .mine{color:var(--ok)}.nl-list .s-good{color:var(--ok)}.nl-list .s-attention{color:var(--warn)}.nl-list .s-gone{color:var(--bad)}
+@media(max-width:760px){.nl-bar{grid-template-columns:1fr 1fr}.nl-bar .tool-f:first-child{grid-column:1/-1}.nl-list li{grid-template-columns:1fr 1fr}.nl-list li>div:first-child{grid-column:1/-1}}

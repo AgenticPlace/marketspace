@@ -7,7 +7,7 @@
  * Writing    call data only, as in profile-core.js. The wallet tries it for free first, and signs it
  * The scope of a role is worked out by ENS's own open source (ens-roles.js, ens-roles.txt) */
 import { parseAbi, encodeFunctionData, decodeFunctionResult, keccak256, stringToHex, toHex, getAddress, isAddress } from '../../vendor/viem-2.58.8.js?v=85a64c8e0e';
-import { scopeCall, resourceOf, RESOLVER_ALL_ROLES } from './ens-roles.js';
+import { scopeCall, resourceOf, RESOLVER_ALL_ROLES } from './ens-roles.js?v=d0517860a2';
 
 const ZERO = '0x0000000000000000000000000000000000000000', same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 const topic = (s) => keccak256(stringToHex(s)), who = (t) => getAddress('0x' + t.slice(-40));
@@ -30,6 +30,8 @@ export const REGISTRY_ROLES = [[0, 'issue names'], [4, 'issue reserved names'], 
 export const rolesIn = (bits, list) => ({ may: list.filter(([b, , passed]) => bits >> BigInt(passed ? b + 128 : b) & 1n).map(([, w]) => w), pass: list.filter(([b]) => bits >> BigInt(b + 128) & 1n).map(([, w]) => w) });
 /** every kind of record, without the right to pass it on, link names or replace the code */
 export const RECORDS = [0, 4, 8, 12, 16, 20, 24].reduce((s, b) => s | 1n << BigInt(b), 0n);
+/** the name of a call, from the first four bytes of its data; '' when this file does not know it */
+export const callName = (data) => { const x = [...RES, ...REG].find((f) => f.type === 'function' && topic(f.name + '(' + f.inputs.map((i) => i.type).join() + ')').slice(0, 10) === (data || '').slice(0, 10)); return x ? x.name + '(' + x.inputs.map((i) => i.name).join(', ') + ')' : ''; };
 export const FULL = BigInt(RESOLVER_ALL_ROLES);
 
 const bytes = (v, what) => { const t = (v || '').trim(); if (!t) return '0x'; if (/^0x([0-9a-fA-F]{2})*$/.test(t)) return t.toLowerCase(); if (/^0x/i.test(t)) throw new Error(what + ' is not whole bytes: 0x and pairs of 0 to 9, a to f.'); return stringToHex(v); };

@@ -12,7 +12,7 @@
  * What cannot be read: a signature that never became a transaction leaves no trace on a chain. Only records signed here
  * can carry one. Plain transfers of coins are counted and left out: they build nothing. */
 import { parseAbi, encodeFunctionData, decodeFunctionResult, getContractAddress, keccak256, concat, stringToHex, toHex, getAddress, isAddress } from '../../vendor/viem-2.58.8.js?v=85a64c8e0e';
-import { chainlog, snapshot, labelIn, TOPIC } from './names-core.js';
+import { chainlog, snapshot, labelIn, TOPIC } from './names-core.js?v=e0177c3a2b';
 
 export const ZERO = '0x0000000000000000000000000000000000000000';
 export const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();

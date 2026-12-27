@@ -3,7 +3,9 @@
 /* profile.js: profile.html, in the office of the registrar. The profile of an ENS name as anyone sees it, and the desk where
  * whoever Ethereum allows changes it. builder.js signs the visitor in and says who they are ('ap-identity').
  * Every change is tried for free first and then sent by the visitor's wallet. The page holds no key. */
-import { profiler, TEXTS, COINS, addrIn, addrOut, pageIn, pageOut, themeOf, wrong, same, ZERO } from './profile-core.js?v=5df55df789';
+import { profiler, TEXTS, COINS, addrIn, addrOut, pageIn, pageOut, themeOf, wrong, same, ZERO } from './profile-core.js?v=52994c5b14';
+import { levels, reveal } from './levels.js?v=1cc8658331';
+import { desk } from './desk.js?v=8dc76ac04a';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, attrs) => { const e = document.createElement(tag); if (text != null) e.textContent = text; for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; };
@@ -24,8 +26,8 @@ const fieldOf = (k) => document.querySelector('[data-text="' + CSS.escape(k) + '
 async function open(text) {
   const run = ++S.run; S.opening = text; S.P = null; S.form = 0; S.L = null; say('pf-may', ''); $('pf-hero').hidden = $('pf-tabs').hidden = true; panels(); let name;
   try { name = S.R.clean(text); say('pf-msg', 'Reading ' + name + '…'); $('pf-name').value = name; const P = await S.R.read(name); if (run !== S.run) return; if (!P.owner && (name.endsWith('.' + S.C.registrar.parent) || !(P.page !== '0x' || Object.values(P.texts).some(Boolean) || Object.values(P.addrs).some((a) => a !== '0x')))) return nobody(name); S.P = P; } catch (e) { if (run === S.run) say('pf-msg', plain(e), 'bad'); return; }
-  say('pf-msg', ''); const q = new URLSearchParams(location.search); q.set('name', name); history.replaceState(null, '', '?' + q + location.hash); document.title = name + ': profile';
-  $('pf-hero').hidden = $('pf-tabs').hidden = false; fill(); draw(); panels(); lines(); await allowed(run);
+  say('pf-msg', ''); const q = new URLSearchParams(location.search); q.set('name', name); q.delete('page'); q.delete('base'); history.replaceState(null, '', '?' + q + location.hash); document.title = name + ': profile';
+  $('pf-hero').hidden = $('pf-tabs').hidden = false; fill(); draw(); panels(); lines(); S.desk.open(run); await allowed(run);
 }
 function nobody(name) {
   say('pf-msg', 'Nobody holds ' + name + '. '); const parent = '.' + S.C.registrar.parent, mine = name.endsWith(parent) && !name.slice(0, -parent.length).includes('.');
@@ -33,16 +35,17 @@ function nobody(name) {
 }
 /** may this wallet change it? Asked of Ethereum, not guessed from who holds it */
 async function allowed(run) {
-  const P = S.P, me = S.me; S.form = 0; $('pf-own').hidden = $('pf-send').hidden = $('pf-claim').hidden = true; for (const i of ['pf-form', 'pf-primary']) $(i).hidden = !me; editing(false);
+  const P = S.P, me = S.me; S.form = 0; $('pf-own').hidden = $('pf-send').hidden = $('pf-claim').hidden = true; for (const i of ['pf-levels', 'pf-primary']) $(i).hidden = !me; editing(false); S.desk.who();
   if (!me) { say('pf-may', 'Sign in above to edit this profile.'); return; }
   say('pf-may', 'Asking Ethereum whether your wallet may change ' + P.name + '…'); let form;
   try { form = await S.R.may(P, me.wallet); } catch (e) { if (run === S.run && me === S.me) say('pf-may', 'Ethereum did not answer. Reload to try again.', 'bad'); return; }
-  if (run !== S.run || me !== S.me) return; S.form = form; const holds = same(P.owner, me.wallet); editing(!!form); $('pf-send').hidden = !holds || P.version !== 2; const asks = claim(P, form, holds);
+  if (run !== S.run || me !== S.me) return; S.form = form; S.desk.who(); const holds = same(P.owner, me.wallet); editing(!!form); $('pf-send').hidden = !holds || P.version !== 2; const asks = claim(P, form, holds);
   if (form) say('pf-may', holds ? 'This is yours to shape. Change anything below, and one transaction saves it all. You pay only Ethereum’s network fee.' : 'You do not hold ' + P.name + ', but you control its records. Its holder, ' + short(P.owner) + ', may want to change that.', holds ? 'ok' : 'bad');
   else if (!holds) say('pf-may', (same(addrOut('eth', P.addrs.eth), me.wallet) ? P.name + ' pays your wallet, but another wallet holds it. ' : '') + 'Only its holder, ' + (P.owner ? short(P.owner) : 'nobody') + ', can change it, send it or issue names under it.');
   else if (asks) say('pf-may', 'Claim ' + P.name + ' above first. Then you can edit everything here.', 'bad');
   else if (P.version === 2) { $('pf-own').hidden = false; say('pf-may', P.resolver === ZERO ? P.name + ' has no records yet. Set them up first.' : 'You hold ' + P.name + ', but its records are still controlled by someone else, usually the wallet that had it before. Take them over first.', 'bad'); }
   else { say('pf-may', 'You hold ' + P.name + ', but its records cannot be changed here. ', 'bad'); $('pf-may').append(out('Upgrade it at ENS', S.C.services.app + P.name)); }
+  if (form && S.pre) { const x = S.pre; S.pre = null; if (x.page) $('pf-page').value = x.page; if (x.base) $('pf-a-base').value = x.base; touched(); reveal($(x.page ? 'pf-page' : 'pf-a-base')); }
   await shown(run);
 }
 // ---- held, but it pays someone else: the holder is taken straight to the claim ----
@@ -63,7 +66,7 @@ function claim(P, form, holds) {
   $('pf-claim-how').textContent = form ? 'One confirmation in your wallet. You pay only Ethereum’s network fee.' : can ? 'Two confirmations in your wallet, because another account still controls this name’s records. Claiming ends that too. You pay only Ethereum’s network fee.' : 'This name is still on the first version of ENS, and its records cannot be changed here. '; if (!can) $('pf-claim-how').append(out('Upgrade it at ENS', S.C.services.app + P.name));
   if (S.arrive) { S.arrive = false; box.scrollIntoView({ block: 'center' }); (can ? $('pf-claim-go') : box).focus({ preventScroll: true }); } return can;
 }
-function editing(on) { $('pf-form').querySelectorAll('input,textarea,select,button').forEach((x) => { x.disabled = !on; }); if (on) touched(); else { $('pf-bar').hidden = true; } }
+function editing(on) { document.querySelectorAll('.pf-fields :is(input,textarea,select,button),#pf-save,#pf-undo').forEach((x) => { x.disabled = !on; }); if (on) touched(); else { $('pf-bar').hidden = true; } }
 async function shown(run) {
   const n = await S.R.shownAs(S.me.wallet).catch(() => null); if (run !== S.run || !S.P || !S.me) return; const is = n === S.P.name, leads = same(addrOut('eth', S.P.addrs.eth), S.me.wallet);
   $('pf-show').hidden = is || !leads; if (!$('pf-deed').hidden && n !== null) { $('pf-next').hidden = false; $('pf-next-is').textContent = is ? 'Your account shows as' : 'Next step'; $('pf-next-name').textContent = is ? S.P.name : ''; $('pf-claim-show').hidden = is; $('pf-claim-show').replaceChildren('Show ', el('code', S.me.wallet), ' as ' + S.P.name); } say('pf-show-say', n === null ? 'The name your wallet shows as could not be read.' : (n ? 'Your wallet shows as ' + n + '.' : 'Your wallet shows as no name.') + (is || leads ? '' : ' To show it as ' + S.P.name + ', first set the Ethereum address of ' + S.P.name + ' to your wallet, and save.'), is ? 'ok' : '');
@@ -72,7 +75,7 @@ async function shown(run) {
 // ---- the form ----
 function field(k, box) {
   const [label, hint] = LABEL[k], f = el('div', null, { class: 'tool-f' }), id = 'pf-t-' + k.replace(/[^a-z0-9]+/g, '-'), i = LONG.includes(k) ? el('textarea', null, { rows: k === 'agent-context' ? 5 : 2 }) : el('input');
-  for (const [a, v] of Object.entries({ id, 'data-text': k, placeholder: hint, autocomplete: 'off', 'aria-describedby': id + '-w' })) i.setAttribute(a, v); if (!LONG.includes(k)) i.setAttribute('spellcheck', 'false');
+  for (const [a, v] of Object.entries({ id, form: 'pf-form', 'data-text': k, placeholder: hint, autocomplete: 'off', 'aria-describedby': id + '-w' })) i.setAttribute(a, v); if (!LONG.includes(k)) i.setAttribute('spellcheck', 'false');
   f.append(el('label', label, { for: id }), i, el('p', '', { class: 'pf-wrong', id: id + '-w' })); box.append(f); return f;
 }
 function build() {
@@ -82,7 +85,7 @@ function build() {
     const f = field(k, $('pf-f-pics')), pick = el('input', null, { type: 'file', accept: 'image/*', id: 'pf-file-' + k, 'aria-label': 'Choose a file for the ' + LABEL[k][0].toLowerCase() }), b = el('button', 'Upload it', { type: 'button', 'data-up': k, hidden: '' }), row = el('div', null, { class: 'pf-up' });
     row.append(pick, b); f.append(row, el('p', '', { class: 'tool-msg', id: 'pf-up-' + k, role: 'status' })); pick.addEventListener('change', () => cut(k, pick.files[0])); b.addEventListener('click', () => upload(k, b));
   }
-  for (const k in COINS) { const f = el('div', null, { class: 'tool-f' }), id = 'pf-a-' + k; f.append(el('label', COINS[k].label, { for: id }), el('input', null, { id, 'data-addr': k, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': id + '-w' }), el('p', '', { class: 'pf-wrong', id: id + '-w' })); (k === 'eth' ? $('pf-f-eth') : $('pf-f-addrs')).append(f); }
+  for (const k in COINS) { const f = el('div', null, { class: 'tool-f' }), id = 'pf-a-' + k; f.append(el('label', COINS[k].label, { for: id }), el('input', null, { id, form: 'pf-form', 'data-addr': k, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': id + '-w' }), el('p', '', { class: 'pf-wrong', id: id + '-w' })); (k === 'eth' ? $('pf-f-eth') : $('pf-f-addrs')).append(f); }
   const T = ['Background', 'Text', 'Accent', 'Text on accent', 'Border']; T.forEach((t, i) => { const l = el('label', t), c = el('input', null, { type: 'color', 'data-hue': i }); l.prepend(c); $('pf-f-hues').append(l); c.addEventListener('input', () => { $('pf-t-theme').value = [...document.querySelectorAll('[data-hue]')].map((x) => x.value.slice(1).toUpperCase()).join(','); touched(); }); });
 }
 const hues = (v) => { const t = themeOf(v), d = ['#1b1f23', '#ffffff', '#00cc00', '#031a06', '#30363d'], g = t ? [t.background, t.ink, t.accent, t.accentInk, t.border] : d; document.querySelectorAll('[data-hue]').forEach((c, i) => { c.value = g[i] || d[i]; }); };
@@ -118,7 +121,6 @@ function draw(draft) {
   $('pf-facts').replaceChildren(...d.map(([k, v]) => { const x = el('div'), y = el('dd'); y.append(v); x.append(el('dt', k), y); return x; }));
   const L = []; if (/^https?:\/\//.test(now('url'))) L.push(out(now('url').replace(/^https?:\/\/|\/$/g, ''), now('url'))); if (now('email') && !wrong('email', now('email'))) L.push(el('a', now('email'), { href: 'mailto:' + encodeURIComponent(now('email')).replace('%40', '@') }));
   for (const [k, g] of TEXTS) if (g === 'links' && now(k) && !['email', 'primary-contact'].includes(k) && !wrong(k, now(k))) L.push(SITE[k] ? out(LABEL[k][0] + ' ' + now(k), SITE[k](encodeURIComponent(now(k)))) : el('span', LABEL[k][0] + ' ' + now(k))); $('pf-links').replaceChildren(...L);
-  const W = [], eth = addrOut('eth', P.addrs.eth); if (P.owner && eth && !same(eth, P.owner)) W.push('Payments to ' + P.name + ' go to ' + short(eth) + ', which does not hold the name.'); if (P.owner && !eth) W.push(P.name + ' has no Ethereum address, so it cannot be paid by name.'); if (P.held === false) W.push('Another wallet can still change what ' + P.name + ' says, and where it pays. Its holder can end that under Edit.'); if (P.expiry && P.expiry * 1000 - Date.now() < 90 * 864e5) W.push('The registration ends ' + new Date(P.expiry * 1000).toLocaleDateString(undefined, { timeZone: 'UTC' }) + '.'); $('pf-warn').replaceChildren(...W.map((x) => el('li', x)));
   $('pf-years').hidden = !/(^|\.)mindx\.eth$/.test(P.name); $('pf-app').href = S.C.services.app + P.name; $('pf-explorer').href = S.C.services.explorer + P.name; $('pf-web').hidden = P.page === '0x'; $('pf-web').href = 'https://' + P.name + S.C.services.web;
   const A = Object.keys(COINS).filter((k) => P.addrs[k] !== '0x' && !(COINS[k].evm && k !== 'eth' && same(P.addrs[k], P.addrs.eth))); $('pf-addrs').replaceChildren(...(A.length ? A.map((k) => { const v = addrOut(k, P.addrs[k]), li = el('li'), b = el('button', 'Copy', { type: 'button', class: 'copy', 'aria-label': 'Copy the ' + COINS[k].label + ' address' }); b.addEventListener('click', () => copy(v, b)); li.append(el('b', COINS[k].label), el('code', v), b); return li; }) : [el('li', 'None yet.')]));
 }
@@ -129,24 +131,27 @@ async function wallet() {
   const w = (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || window.ethereum; if (!w) throw new Error('No wallet was found in this browser. Sign out, then sign in with the wallet you want to use.');
   const a = await w.request({ method: 'eth_requestAccounts' }); if (!a || !same(a[0], S.me && S.me.wallet)) throw new Error('Your wallet is on another account. Choose ' + (S.me ? short(S.me.wallet) : 'yours') + ' in it, then try again.'); return w;
 }
-async function send(tx, at, words) {
+async function send(tx, at, words, full) {
   const w = await wallet(), hex = '0x' + S.C.chainId.toString(16);
   if ((await w.request({ method: 'eth_chainId' })) !== hex) { await w.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] }); if ((await w.request({ method: 'eth_chainId' })) !== hex) throw new Error('Your wallet is not on ' + S.C.network + '. Nothing was sent.'); }
-  say(at, 'Trying it for free first…'); try { await S.R.trial(S.me.wallet, tx); } catch (e) { throw new Error('Ethereum refuses this, so nothing was sent: ' + plain(e)); }
-  say(at, 'Confirm in your wallet: ' + words + '.'); const hash = await w.request({ method: 'eth_sendTransaction', params: [{ from: S.me.wallet, to: tx.to, data: tx.data }] });
+  say(at, 'Trying it for free first…'); if (tx.value && (await S.R.client.getBalance({ address: S.me.wallet })) < tx.value) throw new Error('This wallet does not hold enough ETH on ' + S.C.network + '. Nothing was sent.');
+  let gas; try { gas = await S.R.trial(S.me.wallet, tx); } catch (e) { throw new Error('Ethereum refuses this, so nothing was sent: ' + S.desk.reason(e, plain)); }
+  if ((full || S.desk.peek()) && !(await S.desk.showTx(tx, words))) throw new Error('Stopped by you. Nothing was sent.');
+  say(at, 'Confirm in your wallet: ' + words + '.'); const hash = await w.request({ method: 'eth_sendTransaction', params: [{ from: S.me.wallet, to: tx.to, data: tx.data, ...(tx.value ? { value: '0x' + tx.value.toString(16), gas: '0x' + gas.toString(16) } : {}) }] });
   say(at, 'Sent. Waiting for Ethereum…'); const link = S.C.explorer + '/tx/' + hash;
   for (let i = 0; i < 90; i++) { const r = await S.R.client.request({ method: 'eth_getTransactionReceipt', params: [hash] }).catch(() => null); if (r) { if (r.status !== '0x1') throw new Error('Ethereum turned it down. Look it up: ' + link); return link; } await new Promise((ok) => setTimeout(ok, 2500)); }
   throw new Error('It was sent, but Ethereum has not shown it yet. Do not send it again. Look it up: ' + link);
 }
 const done = (at, text, link) => { say(at, text + ' ', 'ok'); if (link) $(at).append(out('See the transaction', link)); };
+const acts = (off) => document.querySelectorAll('[data-act]').forEach((b) => { b.disabled = off; });
 /** one job at a time; the page is read again afterwards, and says what happened */
 async function work(at, job) {
-  if (S.busy || !S.P) return; S.busy = true; $('pf-save').disabled = $('pf-take').disabled = $('pf-show').disabled = $('pf-give').disabled = $('pf-claim-go').disabled = $('pf-claim-show').disabled = true; let good = null;
-  try { good = await job(); } catch (e) { say(at, plain(e), 'bad'); } S.busy = false; $('pf-take').disabled = $('pf-show').disabled = $('pf-give').disabled = $('pf-claim-go').disabled = $('pf-claim-show').disabled = false;
+  if (S.busy || !S.P) return; S.busy = true; $('pf-save').disabled = $('pf-take').disabled = $('pf-show').disabled = $('pf-give').disabled = $('pf-claim-go').disabled = $('pf-claim-show').disabled = true; acts(true); let good = null;
+  try { good = await job(); } catch (e) { say(at, plain(e), 'bad'); } S.busy = false; $('pf-take').disabled = $('pf-show').disabled = $('pf-give').disabled = $('pf-claim-go').disabled = $('pf-claim-show').disabled = false; acts(false);
   if (good) { await open(S.P.name); done(at, ...good); } else touched();
 }
 const save = () => work('pf-save-say', async () => {
-  const { list, bad } = want(); if (bad.length) { bad[0].closest('details')?.setAttribute('open', ''); bad[0].focus(); return null; } if (!list.length) return null;
+  const { list, bad } = want(); if (bad.length) { reveal(bad[0]); return null; } if (!list.length) return null;
   const n = S.P.name, link = await send(S.R.write(S.P, S.form, list), 'pf-save-say', 'save ' + S.said.join(', ') + ' for ' + n); return ['Saved in ' + n + ': ' + S.said.join(', ') + '.', link];
 });
 const take = (at) => work(at, async () => {
@@ -199,7 +204,7 @@ async function another(key, value) {
   key = (key || '').trim(); if (!key || !S.form) return; if (fieldOf(key)) { if (value !== undefined) fieldOf(key).value = value; fieldOf(key).focus(); touched(); return; }
   if (key.length > 200 || /[\s\u0000-\u001f]/.test(key)) { say('pf-key-say', 'A key has no spaces.', 'bad'); return; } const P = S.P; say('pf-key-say', 'Reading ' + key + '…');
   try { if (P.texts[key] === undefined) P.texts[key] = await S.R.text(P.name, key); } catch (e) { say('pf-key-say', plain(e), 'bad'); return; } if (P !== S.P) return; say('pf-key-say', '');
-  const id = 'pf-x-' + $('pf-f-other').children.length, f = el('div', null, { class: 'tool-f' }), i = el('input', null, { id, 'data-text': key, 'aria-describedby': id + '-w', autocomplete: 'off', spellcheck: 'false' }); i.value = value !== undefined ? value : P.texts[key]; f.append(el('label', key, { for: id }), i, el('p', '', { class: 'pf-wrong', id: id + '-w' })); $('pf-f-other').append(f); $('pf-key').value = ''; $('pf-other').open = true; touched();
+  const id = 'pf-x-' + $('pf-f-other').children.length, f = el('div', null, { class: 'tool-f' }), i = el('input', null, { id, form: 'pf-form', 'data-text': key, 'aria-describedby': id + '-w', autocomplete: 'off', spellcheck: 'false' }); i.value = value !== undefined ? value : P.texts[key]; f.append(el('label', key, { for: id }), i, el('p', '', { class: 'pf-wrong', id: id + '-w' })); $('pf-f-other').append(f); $('pf-key').value = ''; touched(); reveal(i);
 }
 
 // ---- the agent: from the name to everything around it ----
@@ -247,17 +252,18 @@ function panels() {
   let t = location.hash.slice(1); if (!TABS.includes(t)) t = 'profile'; if (!S.P && (t === 'profile' || t === 'edit')) t = ''; for (const x of TABS) $('p-' + x).hidden = x !== t;
   $('pf-tabs').hidden = false; document.querySelectorAll('#pf-tabs a').forEach((a) => { const on = a.hash === '#' + t; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); a.hidden = !S.P && (a.hash === '#profile' || a.hash === '#edit'); }); if (t === 'builds') document.dispatchEvent(new CustomEvent('ap-builds'));
 }
-const go = (t) => { if (location.hash !== '#' + t) location.hash = t; else panels(); $('pf-tabs').scrollIntoView({ block: 'nearest' }); };
+const go = (t) => { if (location.hash !== '#' + t) location.hash = t; panels(); $('pf-tabs').scrollIntoView({ block: 'nearest' }); };
 
 async function main() {
   S.C = await (await fetch('profile.json', { cache: 'no-cache' })).json();
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { try { const o = JSON.parse(localStorage.getItem('profileTest') || '{}'); if (o.rpc) S.C.rpc = o.rpc; if (o.base) S.C.agents.chains[8453].rpc = o.base; if (o.upload) S.C.services.upload = o.upload; } catch (e) { /* no rehearsal */ } }   // a rehearsal, on this machine only
-  S.R = profiler(S.C); build(); for (const id in S.C.agents.chains) $('pf-chain').append(el('option', S.C.agents.chains[id].name, { value: id })); $('pf-chain').value = '8453';
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { try { const o = JSON.parse(localStorage.getItem('profileTest') || '{}'); if (o.rpc) S.C.rpc = o.rpc; if (o.base) S.C.agents.chains[8453].rpc = o.base; if (o.upload) S.C.services.upload = o.upload; if (o.slots) { S.C.registrar.slots = o.slots; S.C.registrar.slotsSince = o.slotsSince || 0; } } catch (e) { /* no rehearsal */ } }   // a rehearsal, on this machine only
+  S.R = profiler(S.C); build(); levels(); S.desk = desk({ S, $, el, out, say, plain, short, send, work, go, fieldOf, another, touched, reveal, copy }); for (const id in S.C.agents.chains) $('pf-chain').append(el('option', S.C.agents.chains[id].name, { value: id })); $('pf-chain').value = '8453';
   $('pf-find').addEventListener('submit', (e) => { e.preventDefault(); if (location.hash === '#check') location.hash = 'profile'; open($('pf-name').value); }); addEventListener('hashchange', panels);
-  $('pf-form').addEventListener('input', (e) => { if (e.target.dataset.text === 'theme') hues(e.target.value); touched(); }); $('pf-form').addEventListener('submit', (e) => { e.preventDefault(); save(); }); $('pf-undo').addEventListener('click', () => { fill(); touched(); });
+  $('pf-levels').addEventListener('input', (e) => { if (!e.target.matches('[data-text],[data-addr],#pf-page')) return; if (e.target.dataset.text === 'theme') hues(e.target.value); touched(); }); $('pf-form').addEventListener('submit', (e) => { e.preventDefault(); save(); }); $('pf-undo').addEventListener('click', () => { fill(); touched(); });
   $('pf-mine').addEventListener('click', () => { if (S.me) { $('pf-a-eth').value = S.me.wallet; touched(); } }); $('pf-take').addEventListener('click', () => take('pf-own-say')); $('pf-claim-go').addEventListener('click', claimIt); $('pf-claim-show').addEventListener('click', () => show('pf-claim-say')); $('pf-claim-keep').addEventListener('click', () => { try { localStorage.setItem(chosen(S.P, addrOut('eth', S.P.addrs.eth)), '1'); } catch (e) { /* private mode */ } allowed(S.run); }); $('pf-show').addEventListener('click', () => show('pf-show-say')); $('pf-give').addEventListener('click', hand); $('pf-to').addEventListener('input', () => { $('pf-to-is').textContent = $('pf-to-is').dataset.to = ''; }); $('pf-add').addEventListener('click', () => another($('pf-key').value)); $('pf-key').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); another($('pf-key').value); } });
-  $('pf-look').addEventListener('submit', (e) => { e.preventDefault(); look(); }); $('pf-copy').addEventListener('click', (e) => copy(location.href.split('#')[0], e.currentTarget)); $('bd-mark').addEventListener('click', async () => { const sha = $('bd-mark').dataset.sha; if (!sha) return; if (!S.form || !S.P) { say('bd-say', 'Your wallet cannot write in this name yet. See Edit.', 'bad'); return; } await another('agenticplace.builds', 'sha256:' + sha); go('edit'); });
+  $('pf-look').addEventListener('submit', (e) => { e.preventDefault(); look(); }); $('pf-copy').addEventListener('click', (e) => copy(location.href.split('#')[0], e.currentTarget)); $('bd-mark').addEventListener('click', async () => { const sha = $('bd-mark').dataset.sha; if (!sha) return; if (!S.form || !S.P) { say('bd-say', 'Your wallet cannot write in this name yet. See Manage.', 'bad'); return; } await another('agenticplace.builds', 'sha256:' + sha); go('edit'); });
   document.addEventListener('ap-identity', (e) => { const was = S.me; S.me = e.detail; S.arrive = !!S.me; if (S.L) found(); if (S.me && S.me.name && (was ? was.name !== S.me.name : !S.P && !S.opening)) { open(S.me.name); return; } if (S.P) allowed(S.run); });
-  const q = new URLSearchParams(location.search), a = /^(?:(\d+):)?(\d{1,20})$/.exec(q.get('agent') || ''); panels(); if (q.get('name')) open(q.get('name')); if (a) { if (a[1] && S.C.agents.chains[a[1]]) $('pf-chain').value = a[1]; $('pf-agent').value = a[2]; if (!location.hash) location.hash = 'agent'; look(); }
+  const q = new URLSearchParams(location.search); if (q.get('page') || q.get('base')) { S.pre = { page: q.get('page'), base: q.get('base') }; if (!location.hash) location.hash = 'edit'; }
+  const a = /^(?:(\d+):)?(\d{1,20})$/.exec(q.get('agent') || ''); panels(); if (q.get('name')) open(q.get('name')); if (a) { if (a[1] && S.C.agents.chains[a[1]]) $('pf-chain').value = a[1]; $('pf-agent').value = a[2]; if (!location.hash) location.hash = 'agent'; look(); }
 }
 main().catch((e) => say('pf-msg', 'This page could not start: ' + plain(e) + ' Reload to try again.', 'bad'));
