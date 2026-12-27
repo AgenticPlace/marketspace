@@ -149,8 +149,8 @@ async function logs() {   // registrar/names-core.js: an index of Ethereum, the 
 const body = (name, l) => decodeFunctionResult({ abi: EV, functionName: name, data: l.data }), who = (t) => getAddress('0x' + t.slice(-40));
 async function feed() {
   if (!S.live || !S.live.attached) { $('mx-feed-msg').textContent = 'No names yet: minting has not been opened.'; return; }
-  const all = await logs(), paid = new Map(all.filter((l) => l.topics[0] === T_MINT).map((l) => { const [label, , , price] = body('minted', l); return [l.transactionHash + label, { price, payer: who(l.topics[2]) }]; }));
-  const rows = all.filter((l) => l.topics[0] === T_REG).sort((a, b) => Number(BigInt(b.blockNumber) - BigInt(a.blockNumber)) || Number(b.logIndex) - Number(a.logIndex)).map((l) => { const [label, owner] = body('registered', l); return { label, owner, by: who(l.topics[3]), tx: l.transactionHash, block: BigInt(l.blockNumber), paid: paid.get(l.transactionHash + label), at: l.time || null }; });
+  const all = await logs(), paid = new Map(all.filter((l) => l.topics[0] === T_MINT).map((l) => { const [label, , , price] = body('minted', l); return [l.transactionHash + label, { price, payer: who(l.topics[2]), owner: who(l.topics[1]) }]; }));
+  const rows = all.filter((l) => l.topics[0] === T_REG).sort((a, b) => Number(BigInt(b.blockNumber) - BigInt(a.blockNumber)) || Number(b.logIndex) - Number(a.logIndex)).map((l) => { const [label, registered] = body('registered', l), m = paid.get(l.transactionHash + label), owner = m ? m.owner : registered; return { label, owner, by: who(l.topics[3]), tx: l.transactionHash, block: BigInt(l.blockNumber), paid: paid.get(l.transactionHash + label), at: l.time || null }; });
   for (const x of rows.slice(0, 50)) if (!x.at) { try { x.at = toHex((await S.pub.getBlock({ blockNumber: x.block })).timestamp); } catch (e) { x.at = null; } }
   const tb = $('mx-feed'); tb.textContent = '';
   for (const x of rows.slice(0, 50)) {

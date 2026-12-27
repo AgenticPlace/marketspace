@@ -411,7 +411,7 @@ async function check() {
     if (used) throw new Error(WORDS.ContentRootAlreadyMinted);
     const f = await readFee(), value = f.total * 2n;
     const balance = await pub.getBalance({ address: account });
-    if (balance < value) throw new Error('The wallet holds ' + amount(balance) + ' and the mint sends ' + amount(value, 8) + ' before gas. Add test ' + coin() + ' and try again.');
+    if (balance < value) throw new Error('The wallet holds ' + amount(balance) + ' and the mint sends ' + amount(value, 8) + ' before gas. Add ' + coin() + ' and try again.');
     const call = { address: dep.Agency, abi: ABI, functionName: 'createAgency', args: [s.params, s.agents], account, value, gasPrice: f.gasPrice };
     const sim = await pub.simulateContract(call);
     const agencyId = sim.result[0], tokenId = sim.result[1][0];
@@ -420,7 +420,7 @@ async function check() {
     const gasCost = gas === null ? null : gas * f.gasPrice;
     $('mt-gas').textContent = gasCost === null ? 'not estimated' : 'about ' + amount(gasCost, 3);
     $('mt-gas-l').textContent = gas === null ? 'Gas: the chain gave no estimate' : 'Gas for the mint, ' + gas + ' units';
-    if (gasCost !== null && balance < value + gasCost) throw new Error('Compile passes, but the wallet holds ' + amount(balance) + ' and the mint needs about ' + amount(value + gasCost, 3) + ' with gas. Add test ' + coin() + '.');
+    if (gasCost !== null && balance < value + gasCost) throw new Error('Compile passes, but the wallet holds ' + amount(balance) + ' and the mint needs about ' + amount(value + gasCost, 3) + ' with gas. Add ' + coin() + '.');
     quoted = { s, value };
     out('Compile passed. Sent now, this mints iNFT #' + tokenId + ' inside agency #' + agencyId + ' for ' + amount(f.total, 8) + (gasCost === null ? '' : ' plus about ' + amount(gasCost, 3) + ' of gas') + '. Mint opens your wallet three times: mint, release, open the account. The last two cost gas too.', 'ok');
     $('mt-go').disabled = false; $('mt-go').classList.add('primary'); $('mt-check').classList.remove('primary');

@@ -377,7 +377,7 @@ def names(c, A):
     h = re.sub(r'href="\.\./(mint|thot|dnft)\.html', r'href="\1.html', h)
     (OUT / "names.html").write_text(h)
     # the published page links to <follow>inft.html: here that is the Base view of an iNFT
-    (OUT / "inft.html").write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>iNFT on Base</title><meta http-equiv="refresh" content="0; url=dnft.html"><link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/dnft.html"></head>\n<body><p><a href="dnft.html">The iNFT and its dNFT, read from Base</a></p></body></html>\n')
+    (OUT / "inft.html").write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>iNFT on Base</title><meta http-equiv="refresh" content="1; url=dnft.html"><script>location.replace("dnft.html" + location.search)</script><link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/dnft.html"></head>\n<body><p><a href="dnft.html">The iNFT and its dNFT, read from Base</a></p></body></html>\n')
 
 
 def main():
