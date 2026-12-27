@@ -115,11 +115,12 @@ function subminterTools(m) {
     {
       name: "ens_plan_records",
       description: `Prepare a change to a name's address or text records, all in one transaction. Works for names below a held one too ("x.agent.${p}"). ${UNSIGNED}`,
-      inputSchema: object({ name: NAME, holder: ADDRESS, address: { anyOf: [ADDRESS, { type: "null" }], description: "null clears it" }, texts: { type: "object", additionalProperties: { type: "string" } } }, ["name", "holder"]),
+      inputSchema: object({ name: NAME, holder: ADDRESS, address: { anyOf: [ADDRESS, { type: "null" }], description: "null clears it" }, injective: { anyOf: [{ type: "string" }, { type: "null" }], description: "The address on Injective, as inj1\u2026 or as 0x: one account, two spellings. null clears it" }, texts: { type: "object", additionalProperties: { type: "string" } } }, ["name", "holder"]),
       call: (a) => {
         const texts = a.texts && typeof a.texts === "object" ? Object.fromEntries(Object.entries(a.texts).map(([k, v]) => [k, String(v)])) : void 0;
         const address = a.address === void 0 ? void 0 : a.address === null ? null : text(a, "address");
-        return planned(m.planRecords(text(a, "name"), text(a, "holder"), { address, texts }), text(a, "holder"));
+        const injective = a.injective === void 0 ? void 0 : a.injective === null ? null : text(a, "injective");
+        return planned(m.planRecords(text(a, "name"), text(a, "holder"), { address, injective, texts }), text(a, "holder"));
       }
     },
     {
@@ -525,6 +526,63 @@ function toChecksumAddress(addr) {
   return out;
 }
 
+// src/lib/ens/injective.ts
+var INJECTIVE_CHAIN_ID = 1776;
+var INJECTIVE_COIN = 0x80000000n | BigInt(INJECTIVE_CHAIN_ID);
+var HRP = "inj";
+var CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+var GEN = [996825010, 642813549, 513874426, 1027748829, 705979059];
+function polymod(values) {
+  let chk = 1;
+  for (const v of values) {
+    const top = chk >>> 25;
+    chk = (chk & 33554431) << 5 ^ v;
+    for (let i = 0; i < 5; i++) if (top >>> i & 1) chk ^= GEN[i];
+  }
+  return chk >>> 0;
+}
+var hrpExpand = (hrp) => [...hrp].map((c) => c.charCodeAt(0) >>> 5).concat([0], [...hrp].map((c) => c.charCodeAt(0) & 31));
+function regroup(data, from, to, pad) {
+  let acc = 0, bits = 0;
+  const out = [];
+  for (let i = 0; i < data.length; i++) {
+    acc = acc << from | data[i];
+    bits += from;
+    while (bits >= to) {
+      bits -= to;
+      out.push(acc >>> bits & (1 << to) - 1);
+    }
+    acc &= (1 << bits) - 1;
+  }
+  if (pad) {
+    if (bits) out.push(acc << to - bits & (1 << to) - 1);
+  } else if (bits >= from || acc !== 0) throw new Error("That Injective address is not well formed.");
+  return out;
+}
+function toInjective(address) {
+  if (!isEvmAddress(address)) throw new Error("An Injective address is made from a 0x address of 20 bytes.");
+  const data = regroup(fromHex(address.trim()), 8, 5, true);
+  const mod = polymod([...hrpExpand(HRP), ...data, 0, 0, 0, 0, 0, 0]) ^ 1;
+  const sum = [0, 1, 2, 3, 4, 5].map((i) => mod >>> 5 * (5 - i) & 31);
+  return `${HRP}1${[...data, ...sum].map((v) => CHARSET[v]).join("")}`;
+}
+function fromInjective(address) {
+  const raw = address.trim();
+  if (raw !== raw.toLowerCase() && raw !== raw.toUpperCase()) throw new Error("An Injective address is all lower case.");
+  const s = raw.toLowerCase();
+  if (!s.startsWith(`${HRP}1`)) throw new Error("An Injective address starts with inj1.");
+  const data = [...s.slice(HRP.length + 1)].map((c) => CHARSET.indexOf(c));
+  if (data.length < 7 || data.includes(-1)) throw new Error("That Injective address has a character it cannot have.");
+  if (polymod([...hrpExpand(HRP), ...data]) !== 1) throw new Error("That Injective address has a wrong checksum: one character is off.");
+  const bytes = regroup(data.slice(0, -6), 5, 8, false);
+  if (bytes.length !== 20) throw new Error("That Injective address is not an account of 20 bytes.");
+  return toChecksumAddress(`0x${toHex(Uint8Array.from(bytes))}`);
+}
+function injectiveToEvm(address) {
+  const s = address.trim();
+  return isEvmAddress(s) ? toChecksumAddress(s) : fromInjective(s);
+}
+
 // src/lib/ens/namehash.ts
 var enc2 = new TextEncoder();
 function labelError(label) {
@@ -657,6 +715,10 @@ function createSubminter(config2, ports = {}) {
     const a = decodeAddress(await resolve(n, encodeCall("addr(bytes32)", [{ type: "bytes32", value: n.node }])));
     return same(a, ZERO_ADDRESS) ? null : a;
   };
+  const injOf = async (n) => {
+    const b = decodeBytes(await resolve(n, encodeCall("addr(bytes32,uint256)", [{ type: "bytes32", value: n.node }, { type: "uint256", value: INJECTIVE_COIN }])));
+    return isEvmAddress(b) && !same(b, ZERO_ADDRESS) ? toInjective(b) : null;
+  };
   async function status() {
     const [live, attached] = await Promise.all([isDeployed(), isAttached()]);
     return { deployed: live, attached, open: live && attached && (await quote("status")).isOpen };
@@ -688,9 +750,10 @@ function createSubminter(config2, ports = {}) {
     const owner = await holder(n.label);
     if (same(owner, ZERO_ADDRESS)) return null;
     const [resolver, expiry] = await Promise.all([resolverOf(n.label), read(config2.registry, encodeCall("findExpiry(string)", [str(n.label)])).then(decodeUint)]);
-    const [address, ...texts] = resolver ? await Promise.all([addrOf(n), ...textKeys.map((k) => textOf(n, k))]) : [null, ...textKeys.map(() => "")];
+    const [address, injective] = resolver ? await Promise.all([addrOf(n), injOf(n).catch(() => null)]) : [null, null];
+    const texts = resolver ? await Promise.all(textKeys.map((k) => textOf(n, k))) : textKeys.map(() => "");
     if (!n.top && !address && !texts.some(Boolean)) return null;
-    return { name: n.full, owner, resolver, expiry: Number(expiry), address, texts: Object.fromEntries(textKeys.map((k, i) => [k, texts[i] ?? ""])) };
+    return { name: n.full, owner, resolver, expiry: Number(expiry), address, injective, texts: Object.fromEntries(textKeys.map((k, i) => [k, texts[i] ?? ""])) };
   }
   async function primaryName(address) {
     const name = decodeString(await read(config2.universalResolver, encodeCall("reverse(bytes,uint256)", [{ type: "bytes", value: address }, { type: "uint256", value: ETH_COIN }])));
@@ -718,6 +781,12 @@ function createSubminter(config2, ports = {}) {
       if (set.address !== null && !isEvmAddress(set.address)) throw new Error("A name points at a 0x address.");
       calls.push(encodeCall("setAddress(bytes,uint256,bytes)", [name, { type: "uint256", value: ETH_COIN }, { type: "bytes", value: set.address ?? "0x" }]));
       did.push(set.address ? `address ${set.address}` : "no address");
+    }
+    if (set.injective !== void 0) {
+      const evm = set.injective === null ? null : injectiveToEvm(set.injective);
+      if (evm && same(evm, ZERO_ADDRESS)) throw new Error("The Injective address cannot be the zero address.");
+      calls.push(encodeCall("setAddress(bytes,uint256,bytes)", [name, { type: "uint256", value: INJECTIVE_COIN }, { type: "bytes", value: evm ?? "0x" }]));
+      did.push(evm ? `Injective address ${toInjective(evm)} (the same account as ${evm})` : "no Injective address");
     }
     for (const [k, v] of Object.entries(set.texts ?? {})) {
       calls.push(encodeCall("setText(bytes,string,string)", [name, str(k), str(v)]));
