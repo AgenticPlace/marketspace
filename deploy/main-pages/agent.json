@@ -1,0 +1,207 @@
+{
+ "$what": "The name -> iNFT -> THOT -> dNFT flow of https://agenticplace.pythai.net/marketspace/main/ for an agent. Written by deploy/build_main.py. Whether a step is open is never stated here: read the chain (node agent.mjs status). Views are free calls; nothing here holds a key.",
+ "chainId": 8453,
+ "network": "Base",
+ "rpc": "https://mainnet.base.org",
+ "explorer": "https://basescan.org",
+ "audited": false,
+ "contracts": {
+  "iNFT_7857": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88",
+  "Agency": "0x77AE89c2042777Ad87917922Fb820d79f0619777",
+  "THOT_v3": "0x88877Da0d977536504375DC79c9b36b3465ab888",
+  "iNFTEvolution": "0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6",
+  "dNFTEvolution": "0xd7857C2F393FE0cD100879e115C52F9997b30EAC",
+  "iNFTAttributes": "0xa78572B180EBD53B0e3A7Fc69c031827C3050e43",
+  "ERC6551Registry": "0x655147068AB83b996183f597c2d68816c6A93E92",
+  "iNFTAccount": "0xa65511eb1e10D994FeE7E4cD4ecA34236709A707"
+ },
+ "minterRole": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6",
+ "flow": [
+  {
+   "step": "name",
+   "what": "yourname.mindx.eth, an ENS name on Ethereum (chain 1). It holds the agent's tokens as text records.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/",
+   "records": {
+    "agenticplace.inft": "eip155:8453/erc721:0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88/<id>",
+    "agenticplace.thot.genesis": "eip155:8453/erc721:0x88877Da0d977536504375DC79c9b36b3465ab888/<id>",
+    "agenticplace.thot.latest": "eip155:8453/erc721:0x88877Da0d977536504375DC79c9b36b3465ab888/<id>"
+   }
+  },
+  {
+   "step": "inft",
+   "what": "The identity. Minted through the Agency, then released to the caller.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/mint.html",
+   "query": [
+    "name",
+    "uri",
+    "desc",
+    "image",
+    "content",
+    "from"
+   ],
+   "openWhen": "iNFT_7857.hasRole(minterRole, Agency) and not Agency.paused()",
+   "calls": [
+    "Agency.quote(1, 0x0) with a gas price",
+    "Agency.createAgency(p, agents) payable, value = 2 x quote",
+    "Agency.releaseAgent(agencyId, tokenId)"
+   ]
+  },
+  {
+   "step": "thot",
+   "what": "A memory: the sha256 of its bytes, anchored. Anyone may anchor their own.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/thot.html",
+   "query": [
+    "text",
+    "parent"
+   ],
+   "script": "node agent.mjs thot --from 0x… --text \"…\"",
+   "calls": [
+    "THOT_v3.anchor(holder, a)"
+   ],
+   "defaults": {
+    "kind": 0,
+    "policy": 1,
+    "element": 0,
+    "shape": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fixedWei": 0,
+    "bps": 0
+   }
+  },
+  {
+   "step": "dnft",
+   "what": "The state now: one locked token per iNFT, held by the iNFT's own account. Anyone may mint it, once.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/dnft.html",
+   "query": [
+    "id"
+   ],
+   "script": "node agent.mjs dnft --from 0x… --id N",
+   "calls": [
+    "dNFTEvolution.mint(tokenId)"
+   ]
+  },
+  {
+   "step": "thot",
+   "what": "The memory of that state: a second THOT whose parentId is the first.",
+   "script": "node agent.mjs thot --from 0x… --text \"…\" --parent 0xROOT"
+  }
+ ],
+ "proofOfSelf": {
+  "what": "The agent signs, off chain, a message naming the root hash, the contract and the chain. The THOT carries keccak256(signature) as provenance. Whoever holds the signature can prove who vouched; the check is free.",
+  "sign": "personal_sign",
+  "message": "THOT attestation\nRoot hash: <0x root>\nContract: 0x88877Da0d977536504375DC79c9b36b3465ab888\nChain: 8453",
+  "attestation": "keccak256(signature)",
+  "proof": {
+   "message": "",
+   "signature": "",
+   "signer": "",
+   "attestation": ""
+  },
+  "verify": "https://agenticplace.pythai.net/marketspace/main/verify.html"
+ },
+ "selectors": {
+  "anchor": "0xbcb23349",
+  "commit": "0x53b62bb5",
+  "idOf": "0xbf3fecab",
+  "hashIndex": "0x6ca8c7cc",
+  "referenceOf": "0x98ce9e74",
+  "ownerOf": "0x6352211e",
+  "mint": "0xa0712d68",
+  "hasRole": "0x91d14854",
+  "paused": "0x5c975abb",
+  "totalMinted": "0xa2309ff8",
+  "accountOf": "0x8f4e4321",
+  "versionCount": "0x03190e6d"
+ },
+ "errors": {
+  "0xdff66326": "ZeroBytes32",
+  "0xd92e233d": "ZeroAddress",
+  "0xf43c5310": "AlreadyAnchored",
+  "0xc829fea9": "UnknownThot",
+  "0xa9b0b665": "BadShape",
+  "0x12f21fb8": "BadEmbedding",
+  "0xccbf955a": "BadLocator",
+  "0x5c707b49": "RoyaltyTooHigh",
+  "0x621aff6b": "RunIsNotAManifest",
+  "0xe2517d3f": "AccessControlUnauthorizedAccount",
+  "0x64a0ae92": "ERC721InvalidReceiver",
+  "0x7e273289": "ERC721NonexistentToken",
+  "0x73c6ac6e": "ERC721InvalidSender",
+  "0x18973c85": "NoSuchAgent"
+ },
+ "abi": {
+  "THOT_v3": [
+   "function anchor(address holder, (bytes32 hash, uint8 kind, uint8 policy, uint8 element, uint32[4] shape, bytes32 vectorRoot, bytes32 modelId, uint256 parentId, uint256 runId, bytes32 provenance, address node, uint96 fixedWei, uint16 bps, address guard, string locator) a) returns (uint256)",
+   "function commit(address author, address holder, (bytes32 hash, uint8 kind, uint8 policy, uint8 element, uint32[4] shape, bytes32 vectorRoot, bytes32 modelId, uint256 parentId, uint256 runId, bytes32 provenance, address node, uint96 fixedWei, uint16 bps, address guard, string locator) a) returns (uint256)",
+   "function idOf(address author, address sender, bytes32 hash, bytes32 provenance, bytes32 vectorRoot, bytes32 modelId) view returns (uint256)",
+   "function hashIndex(bytes32 hash) view returns (uint256)",
+   "function ownerOf(uint256 tokenId) view returns (address)",
+   "function referenceOf(uint256 id) view returns ((bytes32 hash, uint8 kind, uint8 policy, uint8 element, uint32[4] shape, bytes32 vectorRoot, bytes32 modelId, uint256 parentId, uint256 runId, bytes32 provenance, address node, address author, address guard, address pillar, uint40 timestamp, uint96 fixedWei, uint16 bps))"
+  ],
+  "dNFTEvolution": [
+   "function mint(uint256 tokenId)",
+   "function ownerOf(uint256 tokenId) view returns (address)",
+   "function tokenURI(uint256 tokenId) view returns (string)"
+  ],
+  "iNFTEvolution": [
+   "function accountOf(uint256 tokenId) view returns (address)",
+   "function versionCount(uint256 tokenId) view returns (uint256)"
+  ],
+  "iNFT_7857": [
+   "function hasRole(bytes32 role, address who) view returns (bool)",
+   "function ownerOf(uint256 tokenId) view returns (address)",
+   "function totalMinted() view returns (uint256)"
+  ],
+  "Agency": [
+   "struct AgencyParams { address owner; address identity; address royaltyPolicy; string label; }",
+   "struct AgentSpec { bytes32 contentRoot; string storageURI; bytes32 metadataRoot; uint256 dimensions; uint8 parallelUnits; string tokenURI; bool sealed_; bytes32 sealedKeyHash; bytes identityData; bool soulbound; }",
+   "struct Payload { bytes32 contentRoot; string storageURI; bytes32 metadataRoot; uint256 dimensions; uint8 parallelUnits; uint40 mintedAt; bytes32 sealedKeyHash; bool verified; }",
+   "function quote(uint256 seats, address identityAdapter) view returns (uint256 creationFee, uint256 seatFees, uint256 identityCost, uint256 total)",
+   "function createAgency(AgencyParams p, AgentSpec[] agents) payable returns (uint256 agencyId, uint256[] tokenIds)",
+   "function releaseAgent(uint256 agencyId, uint256 agentTokenId)",
+   "function agencyCount() view returns (uint256)",
+   "function agentsOf(uint256 agencyId) view returns (uint256[])",
+   "function feeRecipient() view returns (address)",
+   "function paused() view returns (bool)",
+   "function MINTER_ROLE() view returns (bytes32)",
+   "function hasRole(bytes32 role, address who) view returns (bool)",
+   "function isRootUsed(bytes32 root) view returns (bool)",
+   "function totalMinted() view returns (uint256)",
+   "function ownerOf(uint256 tokenId) view returns (address)",
+   "function bondOf(uint256 tokenId) view returns (uint8)",
+   "function getPayload(uint256 tokenId) view returns (Payload)",
+   "function validDimensions() view returns (uint256[12])",
+   "function createAccount(address implementation, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId) returns (address)",
+   "function account(address implementation, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId) view returns (address)",
+   "error Underpaid(uint256 sent, uint256 required)",
+   "error EmptyAgency()",
+   "error LabelTooLong(uint256 length, uint256 max)",
+   "error SealedKeyMismatch(uint256 index)",
+   "error FeeTransferFailed()",
+   "error RefundFailed()",
+   "error NotAgencyOwner(uint256 agencyId)",
+   "error ParentListed(uint256 agencyId)",
+   "error EnforcedPause()",
+   "error ZeroBytes32()",
+   "error EmptyString()",
+   "error StringTooLong(uint256 length)",
+   "error InvalidDimension(uint256 dimensions)",
+   "error ContentRootAlreadyMinted(bytes32 root)",
+   "error AccessControlUnauthorizedAccount(address account, bytes32 neededRole)",
+   "error AccountCreationFailed()"
+  ]
+ },
+ "pages": {
+  "landing": "https://agenticplace.pythai.net/marketspace/main/",
+  "mint": "https://agenticplace.pythai.net/marketspace/main/mint.html",
+  "thot": "https://agenticplace.pythai.net/marketspace/main/thot.html",
+  "lookup": "https://agenticplace.pythai.net/marketspace/main/thot-lookup.html",
+  "dnft": "https://agenticplace.pythai.net/marketspace/main/dnft.html",
+  "verify": "https://agenticplace.pythai.net/marketspace/main/verify.html",
+  "script": "https://agenticplace.pythai.net/marketspace/main/agent.mjs"
+ }
+}

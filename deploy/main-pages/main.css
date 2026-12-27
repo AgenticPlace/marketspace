@@ -1,0 +1,31 @@
+/* main.css: www/main/, over ap.css and ap-tool.css. Stronger borders on what is pressed, depth on what is typed into. */
+.tool-card{border-width:2px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 1px 2px rgba(0,0,0,.4),0 14px 34px -14px rgba(0,0,0,.6)}
+.tool button:not(.q):not(.link):not(.copy),.tool .cta{border-width:2px;border-style:solid;box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 3px 0 rgba(0,0,0,.5);transition:transform .08s ease-out,box-shadow .08s ease-out}
+.tool button:not(.q):not(.link):not(.copy):active:not(:disabled),.tool .cta:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.5) inset}
+.tool button:disabled{box-shadow:none;opacity:.6}
+.tool button:focus-visible,.tool .cta:focus-visible,.tool input:focus-visible,.tool textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tool input:not([type=checkbox]),.tool textarea,.tool select{border-width:2px;border-style:solid;box-shadow:0 2px 5px rgba(0,0,0,.5) inset}
+.tool table{border:2px solid var(--line);border-radius:var(--r-s);box-shadow:0 2px 6px rgba(0,0,0,.35) inset}
+.mn-path{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0 .4rem}
+.mn-path a{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .8rem;border:2px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 3px 0 rgba(0,0,0,.5)}
+.mn-path a:hover,.mn-path a:focus-visible{border-color:var(--acc)}
+.mn-path a.done{border-color:var(--ok)}
+.mn-path b{display:inline-grid;place-items:center;min-width:1.5rem;height:1.5rem;border-radius:50%;background:var(--sunk);border:1px solid var(--line);font-size:.8rem}
+@media (prefers-reduced-motion:reduce){.tool button,.tool .cta{transition:none}}
+/* names.html: the page first, one large button, and the list of tasks */
+.nf-show{display:grid;gap:.7rem;padding:1rem;border:2px solid var(--line);border-radius:var(--r-m);background:var(--panel);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 34px -14px rgba(0,0,0,.6)}
+.nf-show[hidden]{display:none}
+.nf-show h2,.nf-show h3{margin:0}
+.nf-show .on-mk-view{height:30rem;background:#0a0c0f}
+.nf-big{min-height:4.2rem;font-size:1.35rem;letter-spacing:.06em;font-weight:800}
+.nf-say{min-height:1.2em;overflow-wrap:anywhere}
+.nf-next{display:grid;gap:.6rem;margin:0}
+.nf-next[hidden]{display:none}
+.nf-next a{display:grid;gap:.15rem;text-align:center;padding:.7rem 1rem}
+.nf-next a span{font-weight:400;font-size:.85rem}
+.nf-tasks{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
+.nf-tasks li{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:baseline;padding:.45rem .7rem;border:2px solid var(--line);border-radius:var(--r-s);background:var(--sunk);box-shadow:0 2px 5px rgba(0,0,0,.4) inset;overflow-wrap:anywhere}
+.nf-tasks li.done{border-color:var(--ok)}
+.nf-tasks li.done b{color:var(--ok)}
+.nf-tasks li span,.nf-tasks li a{flex:1;min-width:12rem;font-size:.88rem}
+.nf-tasks time{font-size:.78rem;opacity:.75}
