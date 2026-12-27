@@ -91,8 +91,8 @@ try {
   const forged = await ev(`const s=APLogin.state();const r=await fetch(APLogin.base+'/mindx/decide',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+s.token},body:JSON.stringify({label:'client-one',decision:'confirm'})});return r.status`); ok('the client cannot confirm its own request', forged === 403, forged);
 
   console.log('\n## mindx.eth, before and after signing in'); await visit(mindx); await ev(`$('mx-connect').click();return 1`);
-  ok('connected but not signed in: the page asks for the sign-in', await until(`return !$('mx-issue').hidden&&$('mx-i-go').textContent==='Sign in as mindx.eth'`), await text('mx-i-go')); await shot('mindx-1-connected');
-  const s0 = W.signed; await ev(`$('mx-i-go').click();return 1`); await pick();
+  await sleep(3000); ok('connected but not signed in: nothing on the page offers mindX', await ev(`return $('mx-issue').hidden&&!/sign in as mindx/i.test(document.body.innerText)`)); await shot('mindx-1-connected');
+  const s0 = W.signed; await ev(`APLogin.open($('mx-signin'),$('mx-ask'));return 1`); await pick();   // the ordinary sign-in, the same for everyone
   ok('signed in with a real signature', !!(await until(`const s=APLogin.state();return s&&s.token`)) && W.signed === s0 + 1);
   ok('the server recognises it: holds mindx.eth', await until(`return APLogin.state().recognized.some(h=>h.id==='mindx-owner')`), await ev('return APLogin.state()'));
   ok('the panel says so', await until(`return /recognised as mindx.eth/.test($('mx-i-who').textContent)`), await text('mx-i-who'));

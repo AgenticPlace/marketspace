@@ -35,42 +35,23 @@
 <meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Mint a name: permanent names on ar.io, bound to your agent","item":"https://agenticplace.pythai.net/marketspace/names.html"}]}</script>
 <!-- /seo -->
-<link rel="stylesheet" href="main.css?v=e881211987">
+<link rel="stylesheet" href="main.css?v=212d872bec">
 </head>
 <body>
 <script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="names"></script>
 <main class="wrap">
-<div class="tool">
-  <header class="tool-head"><h1>Mint <span class="on-a">an</span> <span class="on-name">overlord</span> name <button type="button" class="q" popovertarget="o-what" aria-label="About overlord names">?</button></h1></header>
-  <p class="tool-links"><span>ar.io, on Solana mainnet</span> <span id="on-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="o-slots" aria-label="About slots">?</button></p>
-  <p class="tool-msg on-active"><b>Active:</b> the OVERLORD minter. Names on ar.io, minted from a Solana wallet, opening pages kept on Arweave. <b>For agents:</b> the <a href="../mindx.html">mindx.eth minter</a>, <span class="mono">yourname.mindx.eth</span>.</p>
-  <div id="on-slots" class="on-slots" hidden>
-    <p class="on-slotbig"><b id="on-free">…</b> <span>slots available under <span class="on-name">overlord</span>, of <span class="on-limit">111</span></span> <select id="on-pick" aria-label="Which name to mint under" hidden></select></p>
-    <div role="img" id="on-meter" class="on-meter" aria-label="Slots used"><div id="on-fill"></div></div>
-    <p class="tool-msg" id="on-slotline" style="margin:.35rem 0 0"></p>
-    <details class="on-why"><summary>What a slot is</summary>
-      <p>A slot holds one name under <b class="on-name">overlord</b>. There are <span class="on-limit">111</span>.</p>
-      <p>Minting a name takes one slot. Pointing a name somewhere new takes none. Removing a name frees its slot and returns its deposit.</p>
-      <p><b>Who can mint:</b> the owner of <span class="on-name">overlord</span>, or a controller the owner added. Anyone else <b>submits</b>: publish the page, type the name, press SUBMIT, and the owner mints it.</p>
-      <p><span id="on-slotcost">The owner can buy more slots with ARIO.</span></p>
-      <p><a href="../docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions, in full</a></p>
-    </details>
-  </div>
-  <form class="tool-card" onsubmit="return false" novalidate>
+<div class="tool on-wide">
+  <header class="on-top">
+    <div class="on-title"><h1>Mint <span class="on-a">an</span> <span class="on-name">overlord</span> name <button type="button" class="q" popovertarget="o-what" aria-label="About overlord names">?</button></h1>
+      <p>A permanent name on ar.io, with its own page kept on Arweave. <span id="on-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="o-slots" aria-label="About slots">?</button></p>
+      <p class="on-fact">Publishing your page and asking for a name are free. The owner of <span class="on-name">overlord</span> mints: if that is not you, SUBMIT sends the name to the owner, who decides.</p></div>
     <div class="tool-wallet">
       <button id="on-connect" type="button" class="primary" disabled aria-expanded="false" aria-controls="on-choose">Connect wallet</button>
       <span id="on-wallet" class="tag">not connected</span>
       <button id="on-logout" type="button" class="on-act" hidden title="Disconnect the wallet from this page and remove what this tab kept about it">Log out</button>
       <span id="on-role" class="tag" hidden></span> <button type="button" class="q" popovertarget="o-who" aria-label="About who can mint">?</button>
     </div>
-    <details class="on-why on-guide"><summary>Which wallet does what</summary>
-      <table><thead><tr><th>Wallet</th><th>What it is for</th><th>Chain</th><th>Now</th></tr></thead><tbody>
-        <tr><th>Solana wallet</th><td>Mints, changes and removes names, and owns them. Needs a little SOL for the deposit and the fee.</td><td>Solana mainnet</td><td><span id="on-w-sol" class="tag">not connected</span></td></tr>
-        <tr><th>Ethereum wallet</th><td>Only to pay in USDC: for large files, or to buy a name. It signs the exact amount and needs no ETH.</td><td>Base. The page asks the wallet to switch when you pay</td><td><span id="on-w-evm" class="tag">not connected</span></td></tr>
-        <tr><th>Marketspace sign-in</th><td>Who you are on this site, from a free signature. It is kept as you move between pages. Minting does not need it.</td><td>Any; nothing is sent</td><td><span id="on-w-login" class="tag">not signed in</span></td></tr>
-      </tbody></table>
-      <p>Arweave needs no wallet: small pages are published free from this browser. Any Solana wallet that supports the Wallet Standard works, such as Phantom, Solflare or Backpack. The iNFT step, if you use it, needs the holder's Ethereum wallet on the iNFT's own chain, and the page asks it to switch.</p>
-    </details>
+  </header>
     <div id="on-choose" class="apl apl-in on-choose" hidden><div class="p" role="dialog" aria-label="Choose your Solana wallet">
       <div class="h">Choose your wallet <button type="button" class="x" id="on-choose-x" aria-label="Close" title="Close">×</button></div>
       <div class="m">The wallets found in this browser. Only the one you press is asked. Connecting shares its address; nothing is signed until you press MINT or CHANGE, and nothing is kept when you leave.</div>
@@ -78,8 +59,9 @@
       <div class="apl-note" id="on-choose-none" hidden>No Solana wallet was found in this browser. Open or unlock your wallet extension, then reload the page.</div>
     </div></div>
     <p id="on-nowallet" class="tool-msg" hidden>No Solana wallet was found in this browser. You can still check a name and make its page.</p>
-    <div class="tool-f">
-      <label for="on-label">Search for a name <button type="button" class="q" popovertarget="o-name" aria-label="About the name">?</button></label>
+  <form class="tool-card" onsubmit="return false" novalidate>
+    <div class="tool-f on-row on-find">
+      <label for="on-label"><b class="on-n" aria-hidden="true">1</b> Choose the name <button type="button" class="q" popovertarget="o-name" aria-label="About the name">?</button></label>
       <div class="tool-pair"><input id="on-label" type="search" autocomplete="off" spellcheck="false" maxlength="61" placeholder="yourname" aria-describedby="on-full on-like" autofocus><span class="suffix">_<span class="on-name">overlord</span></span></div>
       <span class="tool-msg" id="on-full"></span>
       <ul class="on-found" id="on-like" hidden aria-label="Names that exist and hold what you typed"></ul>
@@ -98,8 +80,8 @@
       <p class="tool-msg" id="nf-sum" role="status" aria-live="polite"></p>
       <p class="tool-msg">Everything below is filled in already from the name. Leave it and press the button above, or change any of it first.</p>
     </section>
-    <div class="tool-f" id="on-page">
-      <label id="on-page-l">Page it shows <button type="button" class="q" popovertarget="o-target" aria-label="About the page">?</button></label>
+    <div class="tool-f on-row" id="on-page">
+      <label id="on-page-l"><b class="on-n" aria-hidden="true">2</b> The page it shows <button type="button" class="q" popovertarget="o-target" aria-label="About the page">?</button></label>
       <div class="on-tabs" role="group" aria-labelledby="on-page-l">
         <button type="button" id="on-tab-pub" class="on-tab" aria-pressed="true">Publish my files</button>
         <button type="button" id="on-tab-make" class="on-tab" aria-pressed="false">Make a simple page</button>
@@ -166,7 +148,7 @@
         </div>
         <span class="tool-msg" id="on-mk-follownote"></span>
         <div class="on-frame"><div class="on-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span id="on-mk-addr"></span></div><iframe id="on-mk-view" class="on-mk-view" title="Preview of the page" sandbox="" loading="lazy"></iframe></div>
-        <details class="on-share" open>
+        <details class="on-share">
           <summary>What a shared link and a search result show</summary>
           <p class="tool-msg">Filled in from the name, the title and the words. Change any of them; an emptied field goes back to following the page.</p>
           <div class="tool-f"><label for="on-mk-st">Share title</label><input id="on-mk-st" autocomplete="off" maxlength="90"></div>
@@ -174,8 +156,8 @@
           <div class="tool-f"><label for="on-mk-sa">What the card shows, in words <span class="opt">read out where the picture cannot be seen</span></label><input id="on-mk-sa" autocomplete="off" maxlength="200"></div>
           <div class="tool-f"><label for="on-mk-ss">Site name</label><input id="on-mk-ss" autocomplete="off" maxlength="80"></div>
           <p class="tool-msg">The picture ships as <span class="mono" id="on-mk-avname"></span>, named for the name, and the card as <span class="mono">share.jpg</span>.</p>
-        </details>
         <figure id="on-mk-cardbox" class="on-cardbox" hidden><img id="on-mk-card" alt="The card a shared link to the page shows" width="1200" height="630"><figcaption class="tool-msg">The card a shared link shows on social media and in messages: <span class="mono">share.jpg</span>, made from the title, the words, the picture and the colour.</figcaption></figure>
+        </details>
         <p id="on-mk-note" class="tool-msg" role="status"></p>
         <p><button type="button" class="primary" id="on-mk-use">Use this page →</button> <button type="button" class="on-act" id="on-mk-save">Save index.html</button></p>
       </div>
@@ -186,8 +168,8 @@
       <span class="tool-msg" id="on-found" role="status"></span>
       <details id="on-hist" hidden><summary>Published from this browser</summary><ul class="on-files" id="on-histlist"></ul></details>
     </div>
-    <details>
-      <summary>More options</summary>
+    <details class="on-opts">
+      <summary>More options: owner, time to live, controllers</summary>
       <div style="display:grid;gap:.8rem">
         <div class="tool-f">
           <label for="on-to">Owner of the name <span class="opt">optional</span> <button type="button" class="q" popovertarget="o-owner" aria-label="About the owner">?</button></label>
@@ -207,6 +189,14 @@
           <input id="on-rpc" autocomplete="off" spellcheck="false" inputmode="url">
         </div>
       </div>
+    </details>
+    <details class="on-why on-guide"><summary>Which wallet does what</summary>
+      <table><thead><tr><th>Wallet</th><th>What it is for</th><th>Chain</th><th>Now</th></tr></thead><tbody>
+        <tr><th>Solana wallet</th><td>Mints, changes and removes names, and owns them. Needs a little SOL for the deposit and the fee.</td><td>Solana mainnet</td><td><span id="on-w-sol" class="tag">not connected</span></td></tr>
+        <tr><th>Ethereum wallet</th><td>Only to pay in USDC: for large files, or to buy a name. It signs the exact amount and needs no ETH.</td><td>Base. The page asks the wallet to switch when you pay</td><td><span id="on-w-evm" class="tag">not connected</span></td></tr>
+        <tr><th>Marketspace sign-in</th><td>Who you are on this site, from a free signature. It is kept as you move between pages. Minting does not need it.</td><td>Any; nothing is sent</td><td><span id="on-w-login" class="tag">not signed in</span></td></tr>
+      </tbody></table>
+      <p>Arweave needs no wallet: small pages are published free from this browser. Any Solana wallet that supports the Wallet Standard works, such as Phantom, Solflare or Backpack. The iNFT step, if you use it, needs the holder's Ethereum wallet on the iNFT's own chain, and the page asks it to switch.</p>
     </details>
     <div class="tool-bar">
     <p id="on-need" class="tool-msg" role="status"></p>
@@ -232,6 +222,18 @@
       <p id="on-buymsg" class="tool-msg" role="status" aria-live="polite"></p>
     </div>
   </form>
+  <div id="on-slots" class="on-slots" hidden>
+    <p class="on-slotbig"><b id="on-free">…</b> <span>slots available under <span class="on-name">overlord</span>, of <span class="on-limit">111</span></span> <select id="on-pick" aria-label="Which name to mint under" hidden></select></p>
+    <div role="img" id="on-meter" class="on-meter" aria-label="Slots used"><div id="on-fill"></div></div>
+    <p class="tool-msg" id="on-slotline" style="margin:.35rem 0 0"></p>
+    <details class="on-why"><summary>What a slot is</summary>
+      <p>A slot holds one name under <b class="on-name">overlord</b>. There are <span class="on-limit">111</span>.</p>
+      <p>Minting a name takes one slot. Pointing a name somewhere new takes none. Removing a name frees its slot and returns its deposit.</p>
+      <p><b>Who can mint:</b> the owner of <span class="on-name">overlord</span>, or a controller the owner added. Anyone else <b>submits</b>: publish the page, type the name, press SUBMIT, and the owner mints it.</p>
+      <p><span id="on-slotcost">The owner can buy more slots with ARIO.</span></p>
+      <p><a href="../docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions, in full</a></p>
+    </details>
+  </div>
   <div class="tool-card" id="on-result" hidden>
     <h2 class="on-yours"><img id="on-avatar" alt="" width="52" height="52" hidden><span id="on-yourname">Your name</span></h2>
     <table><tbody id="on-facts"></tbody></table>
@@ -275,7 +277,7 @@
     <p class="tool-msg" id="nl-total"></p>
     <p><button type="button" class="on-act" id="nl-csv">Export CSV</button> <button type="button" class="on-act" id="nl-json">Export JSON</button> <button type="button" class="on-act" id="nl-clear">Clear</button></p>
   </div>
-  <p class="tool-links"><a href="../docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions</a> <a href="../names-faq.html">How names work</a> <a id="on-console" href="https://console.ar.io/domains/overlord" rel="noopener">The name on console.ar.io</a> <span>Mainnet</span></p>
+  <p class="tool-links"><a href="../docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions</a> <a href="../names-faq.html">How names work</a> <a id="on-console" href="https://console.ar.io/domains/overlord" rel="noopener">The name on console.ar.io</a> <a href="https://ethglobal.com/showcase/agenticplace-gpcf5" rel="noopener" target="_blank">The first OVERLORD video</a> <span>Solana mainnet. Names are permanent.</span></p>
 </div>
 <style>main{--b:var(--line,rgba(128,128,128,.35));--e:var(--edge,rgba(128,128,128,.55));--w:var(--well,rgba(0,0,0,.22));--k:var(--card,transparent);--in:inset 0 1px 3px rgba(0,0,0,.35);--up:0 1px 0 rgba(255,255,255,.06) inset,0 1px 2px rgba(0,0,0,.35)}
 @media (prefers-color-scheme:light){main{--in:inset 0 1px 2px rgba(28,37,48,.14);--up:0 1px 0 #fff inset,0 1px 2px rgba(28,37,48,.14)}}
@@ -375,7 +377,6 @@
 @media (max-width:640px){#nl thead,#on-sublist thead{display:none}#nl tr,#on-sublist tr{display:block;padding:.45rem 0;border-bottom:1px solid var(--b)}#nl td,#on-sublist td{display:block;border:0;padding:.08rem 0}}
 .on-film{margin:1.4rem 0 0;text-align:center;font-size:.86rem;color:var(--mute,inherit)}
 </style>
-<p class="on-film">ar.io, Solana mainnet. Names are permanent. · <a href="https://ethglobal.com/showcase/agenticplace-gpcf5" rel="noopener" target="_blank">The hackathon entry, with the first OVERLORD video</a></p>
 </main>
 <div id="o-submit" popover class="note"><h2>Submitting to the OVERLORD</h2>
 <p>Only the owner of <span class="on-name"></span> can mint under it. Your wallet is not the owner, so it submits: the page puts a small record on Arweave saying which name, which page it opens, and which Solana address should own it, and your wallet signs it so the owner can see it is yours.</p>

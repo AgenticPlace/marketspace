@@ -172,22 +172,22 @@ function mindxNeeds() {
   return same(S.account, S.live.holder) && same(session().evm, S.live.holder) ? '' : 'wallet';
 }
 function drawIssue() {
-  const need = mindxNeeds(), mine = S.live && (same(S.account, S.live.holder) || holderSession()); $('mx-issue').hidden = need === 'registry' || !mine;
+  const need = mindxNeeds(); $('mx-issue').hidden = need === 'registry' || !holderSession();   // never offered: it appears once the server has recognised a sign-in as the holder of mindx.eth
   const t = S.issueTo, go = $('mx-i-go'); go.disabled = S.busy || (!need && !t);
-  go.textContent = need === 'signin' ? 'Sign in as mindx.eth' : need === 'wallet' ? 'Connect the mindx.eth wallet' : t ? 'Mint ' + t.label + '.mindx.eth' : 'Mint';
+  go.textContent = need === 'wallet' ? 'Connect the mindx.eth wallet' : t ? 'Mint ' + t.label + '.mindx.eth' : 'Mint';
   const x = S.removing, rm = $('mx-i-rm'); rm.hidden = !x || !!need; rm.disabled = S.busy; if (x) rm.textContent = x.sure ? 'Press again to remove ' + x.label + '.mindx.eth' : 'Remove ' + x.label + '.mindx.eth';
-  $('mx-i-who').textContent = need === 'signin' ? 'This wallet holds mindx.eth. Sign in with it once: the server checks the signature and reads who holds mindx.eth.' : need === 'wallet' ? 'You are signed in as mindx.eth. Connect the same wallet to sign.' : 'Signed in and recognised as mindx.eth. No price, only gas.';
+  $('mx-i-who').textContent = need === 'wallet' ? 'You are signed in as mindx.eth. Connect the same wallet to sign.' : 'Signed in and recognised as mindx.eth. No price, only gas.';
 }
 /** The button: whatever comes next. */
 async function mindxGo() {
   const need = mindxNeeds();
-  if (need === 'signin') { if (window.APLogin && window.APLogin.open) window.APLogin.open($('mx-signin'), $('mx-i-go')); else say('mx-i-msg', 'The sign-in service is not on this page.', true); return null; }
+  if (need === 'signin') { drawIssue(); return null; }   // signed out since it was drawn: the panel goes
   if (need === 'wallet') { try { await connect(); } catch (e) { say('mx-i-msg', why(e), true); } if (mindxNeeds()) say('mx-i-msg', 'The wallet is not on ' + S.live.holder + '. Switch accounts, then press again.', true); else { say('mx-i-msg', ''); await checkIssue(); } return null; }
   return issue();
 }
 /** Read again by the server at the moment of minting, not what this browser remembers. */
 async function recognised() {
-  const st = session(); if (!st) throw new Error('Sign in as mindx.eth first. Nothing was sent.');
+  const st = session(); if (!st) throw new Error('You are signed out. Nothing was sent.');
   const r = await fetch(window.APLogin.base + '/recognize', { headers: { authorization: 'Bearer ' + st.token }, signal: AbortSignal.timeout(20000) }), j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((j.error || 'The sign-in server answered ' + r.status + '.') + ' Nothing was sent.');
   if (!(j.recognized || []).some((h) => h.id === 'mindx-owner')) throw new Error('The server does not recognise this sign-in as the holder of mindx.eth. Nothing was sent.');
@@ -553,7 +553,7 @@ async function start() {
   $('mx-connect').addEventListener('click', () => connect().catch((e) => say('mx-msg', why(e), true))); $('mx-save').addEventListener('click', save);
   for (const id of ['mx-i-label', 'mx-i-owner']) { $(id).addEventListener('input', () => { S.issueTo = null; S.i++; drawIssue(); }); $(id).addEventListener('input', later(checkIssue)); } $('mx-i-go').addEventListener('click', () => mindxGo()); $('mx-i-rm').addEventListener('click', removeName);
   const copy = (b, c) => $(b).addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText($(c).textContent)); copy('mx-copy1', 'mx-text1'); copy('mx-copy2', 'mx-parent');
-  document.addEventListener('aplogin', (e) => { const d = e.detail; if (d && d.evm) setAccount(d.evm); else you(); drawReqs(); if (S.after && session() && labelOf($('mx-label').value) === S.after) { S.after = null; if (window.APLogin.close) window.APLogin.close(); ask(); } });
+  document.addEventListener('aplogin', (e) => { const d = e.detail; if (d && d.evm) setAccount(d.evm); else you(); drawIssue(); drawReqs(); if (S.after && session() && labelOf($('mx-label').value) === S.after) { S.after = null; if (window.APLogin.close) window.APLogin.close(); ask(); } });
   document.addEventListener('aplogout', () => { setAccount(null); drawReqs(); });
   if (window.ethereum && window.ethereum.on) { window.ethereum.on('accountsChanged', (a) => setAccount((a && a[0]) || null)); window.ethereum.on('chainChanged', () => drawChain()); }
   $('mx-chain').addEventListener('click', () => toHome(false));

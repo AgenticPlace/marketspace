@@ -141,3 +141,98 @@
   .fl-act{padding-right:0}
 }
 @media (max-height:520px){.fl-act{position:static}}
+/* ---------- names.html, the ar.io minter (.tool.on-wide): one column of wide rows ----------
+   Never a second column: a wider screen makes each row longer, and what belongs together sits on one line. */
+.tool.on-wide{max-width:none;gap:1.1rem;font-size:1rem}
+.on-wide :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.on-wide .tool-card{border-width:1px;padding:1.6rem;gap:1.4rem;box-shadow:0 1px 2px rgba(0,0,0,.12),0 12px 32px -20px rgba(0,0,0,.45)}
+.on-wide button:not(.q):not(.link):not(.copy),.on-wide .cta{border-width:1px;box-shadow:0 1px 2px rgba(0,0,0,.16)}
+.on-wide button:not(.q):active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.on-wide input:not([type=checkbox]):not([type=radio]),.on-wide textarea,.on-wide select{border-width:1px;box-shadow:none}
+.on-wide .tool-pair input:not([type=checkbox]){border:0;outline:0}
+.on-wide .on-act{min-height:2.5rem;padding:.45rem .95rem;font-size:.92rem;border-radius:var(--r-s)}
+.on-wide .on-tab,.on-wide .on-tabs{box-shadow:none}
+.on-wide .on-tabs{display:flex;margin:.2rem 0 .9rem}
+.on-wide .on-tab{flex:1 1 9rem;min-height:2.75rem;font-size:.98rem}
+/* the heading, and the wallet at its right */
+.on-top{display:grid;gap:1rem;margin:0}
+.on-title h1{margin:0;font:800 clamp(1.9rem,1.3rem + 2vw,2.7rem)/1.1 var(--sans);letter-spacing:-.02em}
+.on-title p{margin:.5rem 0 0;color:var(--mute);font-size:1.05rem}
+.on-title .on-fact{margin-top:.3rem;font-size:.95rem}
+.on-title .tag{margin:0 .2rem 0 .4rem}
+.on-wide>#on-choose,.on-wide>#on-nowallet{margin:0}
+/* the slots, on one line */
+.on-wide .on-slots{margin:0;padding:.9rem 1.6rem;border:1px solid var(--line);border-radius:var(--r-l);background:var(--panel)}
+.on-wide .on-slotbig{align-items:center}
+.on-wide .on-slotbig b{font-size:1.7rem}
+.on-wide .on-why{margin:.6rem 0 0}
+.on-slots .on-why,.on-slots .on-why>summary{border:0;background:none;padding:0}
+.on-wide .tool-card>.on-why{margin:0;font-size:1rem}
+/* the rows of the form */
+.on-n{display:inline-grid;place-items:center;flex:none;width:1.75rem;height:1.75rem;margin-right:.35rem;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:.95rem}
+.on-wide .on-row{gap:.6rem}
+.on-wide .on-row>label:first-child{font-size:1.2rem;font-weight:700}
+.on-wide #on-page{padding-top:1.4rem;border-top:1px solid var(--line)}
+.on-find .tool-pair{min-height:4rem;border-radius:var(--r-m)}
+.on-find .tool-pair input{font-size:1.4rem;font-weight:600;padding:.7rem 1.1rem}
+.on-find .tool-pair .suffix{font-size:1.2rem;padding:.7rem 1.1rem}
+.on-find #on-full{font-size:1rem}
+.on-wide .on-check{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:.6rem;line-height:1.4}
+.on-wide .on-check>input{margin:.22rem 0 0}
+.on-wide .on-check .opt{grid-column:2/-1}
+.on-wide .on-drop{padding:2rem 1rem;border-width:2px;box-shadow:none}
+.on-wide .on-make{padding:1.2rem;gap:1.1rem;box-shadow:none}
+/* what the name will show, the one large button, and the tasks as a list of rows */
+.on-wide .nf-show{padding:0;border:0;box-shadow:none;background:none;gap:.8rem}
+.on-wide .nf-show[hidden]{display:none}
+.on-wide .nf-show p{margin:0}.on-wide .nf-show p:empty{display:none}
+.on-wide .nf-show h2{font-size:1.2rem}.on-wide .nf-show h3{margin:.6rem 0 0}
+.on-wide .on-frame{box-shadow:none}
+.on-wide .on-mk-view{height:clamp(20rem,56vh,36rem)}
+.on-wide .nf-big{min-height:3.8rem;font-size:1.2rem;letter-spacing:.04em}
+.on-wide .nf-tasks{gap:0;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
+.on-wide .nf-tasks li,.on-wide .nf-tasks li.done{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none;padding:.7rem 1rem}
+.on-wide .nf-tasks li:first-child{border-top:0}
+/* the bar that mints: what it does and costs, then the button */
+.on-wide .tool-bar{margin:0 -1.6rem -1.6rem;padding:1.1rem 1.6rem 1.3rem;gap:.7rem}
+.on-wide #on-steps{order:-1;font-size:.88rem}
+.on-wide .on-steps li{padding:.4rem .5rem;box-shadow:none}
+.on-wide #on-go{width:100%;min-height:3.6rem;letter-spacing:.05em;font-size:1.1rem;border:1px solid var(--acc);border-radius:var(--r-s);background:var(--acc);text-shadow:none}
+.on-wide .tool-bar p:empty{display:none}
+.on-wide .on-cost{font-size:.95rem}
+/* records */
+.on-wide table{border-width:1px;box-shadow:none}
+.on-wide .tool-card table td,.on-wide .tool-card table th{padding:.65rem .9rem}
+.on-wide #nl:has(#nl-rows:empty) table,.on-wide #nl:has(#nl-rows:empty) #nl-total~p{display:none}
+@media (min-width:900px){
+  body:has(.tool.on-wide) .wrap{max-width:80rem}
+  .on-top{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .on-wide .on-slots{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.6rem}
+  .on-wide .on-slotbig{margin:0;order:-2}.on-wide .on-slotbig select{margin-left:.6rem}
+  .on-wide .on-meter{flex:1 1 12rem;order:-1}
+  .on-wide #on-slotline{margin:0!important}
+  .on-wide .on-slots .on-why{margin:0 0 0 auto}.on-wide .on-slots .on-why[open]{flex:1 1 100%}
+  .on-wide .nf-tasks li{display:grid;grid-template-columns:17rem minmax(0,1fr) auto;gap:1rem}
+  .on-wide .nf-tasks li span,.on-wide .nf-tasks li a{font-size:.95rem}
+  .on-wide .tool-bar{grid-template-columns:minmax(0,1fr) minmax(20rem,26rem);column-gap:2rem;align-items:center}
+  .on-wide .tool-bar>*{grid-column:1/-1}
+  .on-wide .tool-bar>#on-need{grid-column:1;grid-row:2;text-align:left;font-size:1rem;align-self:end}
+  .on-wide .tool-bar>.on-cost{grid-column:1;grid-row:3;text-align:left;align-self:start}
+  .on-wide .tool-bar>.tool-acts{grid-column:2;grid-row:2/4}
+  .on-wide #on-steps{grid-row:1}
+  .on-wide .tool-bar>#on-msg{text-align:left}
+  .on-wide #on-list td:nth-child(2){word-break:normal;font-size:.9rem}
+  .on-wide #on-list td:last-child{white-space:nowrap;text-align:right}
+}
+@media (min-width:1800px){body:has(.tool.on-wide) .wrap{max-width:88rem}.on-wide :focus-visible{outline-width:4px}}
+@media (min-width:1800px) and (max-width:2199px){html:has(.tool.on-wide){font-size:112.5%}}
+@media (max-width:719px){
+  .on-wide .tool-card{padding:1rem}.on-wide .on-slots{padding:.9rem 1rem}
+  .on-wide .tool-bar{margin:0 -1rem -1rem;padding:.9rem 1rem max(1rem,env(safe-area-inset-bottom))}
+  .on-wide .tool-card:has(.nf-show:not([hidden])) .tool-bar{position:static}   /* one button in view at a time */
+  .on-find .tool-pair input{font-size:1.15rem;padding:.7rem .8rem}.on-find .tool-pair .suffix{font-size:1rem;padding:.7rem .8rem}
+  .on-wide .on-act{min-height:2.75rem}
+  .on-wide .on-tabs{flex-wrap:nowrap}.on-wide .on-tab{flex:1 1 0;min-width:0;padding:.4rem .3rem;font-size:.88rem;line-height:1.25}
+  .on-wide #on-steps{font-size:.76rem;gap:.25rem}.on-wide .on-steps li{padding:.35rem .1rem}
+  .on-wide .on-mk-view{height:22rem}
+}

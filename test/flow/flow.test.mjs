@@ -19,8 +19,8 @@ if (part === 'templates') {
   await b.goto(B + 'mint.html?name=' + NAME); ok('the persona is written', await b.until(`document.getElementById('mt-content').value.length>500`));
   await b.js(`(()=>{window.__got='';const o=URL.createObjectURL;URL.createObjectURL=(x)=>{x.text().then(t=>window.__got=t);return o.call(URL,x)};HTMLAnchorElement.prototype.click=function(){window.__file=this.download};document.getElementById('tp-save').click()})()`); await nap(500);
   ok('the downloaded file is the text to be hashed, byte for byte', await b.js(`window.__got===document.getElementById('mt-content').value&&window.__got.length>500`), await b.js('window.__file'));
-  await type('mt-content', '{"persona":"x","does":"<what it does>"}'); await nap(600); await b.js(`document.getElementById('mt-check')&&document.getElementById('mt-check').click()`); await nap(500);
-  ok('a blank left in the text is refused', /Still blank|blank/.test(await b.js('document.body.innerText')));
+  await type('mt-content', '{"persona":"x","does":"<what it does>"}'); await nap(600); // the form's script comes with viem from esm.sh, so the button is pressed until it answers
+  ok('a blank left in the text is refused', await b.until(`(document.getElementById('mt-check').click(),/Still blank/.test(document.body.innerText))`));
 }
 if (part === 'layout') {
   if (shots) mkdirSync(shots, { recursive: true });
