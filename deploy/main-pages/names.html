@@ -44,7 +44,7 @@
   <header class="on-top">
     <div class="on-title"><h1>Mint <span class="on-a">an</span> <span class="on-name">overlord</span> name <button type="button" class="q" popovertarget="o-what" aria-label="About overlord names">?</button></h1>
       <p>A permanent name on ar.io, with its own page kept on Arweave. <span id="on-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="o-slots" aria-label="About slots">?</button></p>
-      <p class="on-fact">Publishing your page and asking for a name are free. The owner of <span class="on-name">overlord</span> mints: if that is not you, SUBMIT sends the name to the owner, who decides.</p></div>
+      <p class="on-fact" id="on-factsell" hidden></p><p class="on-fact" id="on-factmint">Publishing your page and asking for a name are free. The owner of <span class="on-name">overlord</span> mints: if that is not you, SUBMIT sends the name to the owner, who decides.</p></div>
     <div class="tool-wallet">
       <button id="on-connect" type="button" class="primary" disabled aria-expanded="false" aria-controls="on-choose">Connect wallet</button>
       <span id="on-wallet" class="tag">not connected</span>
@@ -67,6 +67,17 @@
       <ul class="on-found" id="on-like" hidden aria-label="Names that exist and hold what you typed"></ul>
       <label id="on-taken" hidden><input type="checkbox" id="on-update"> It is mine: change where it points</label>
     </div>
+    <section id="on-buy" class="on-buy" aria-labelledby="on-buyh" hidden>
+      <div class="on-buytop"><h2 id="on-buyh">Buy this name <button type="button" class="q" popovertarget="o-buy" aria-label="About buying">?</button></h2>
+        <p id="on-buyprice"></p></div>
+      <div class="on-buyrow">
+        <div class="tool-f"><label for="on-buyfor">It will belong to</label><input id="on-buyfor" autocomplete="off" spellcheck="false" placeholder="Your Solana address"><span class="tool-msg" id="on-buyto"></span></div>
+        <div class="tool-f"><label for="on-buyevm">Paid from</label><span class="on-buyfrom"><select id="on-buywal" aria-label="Which Ethereum wallet pays" hidden></select><button type="button" class="on-act" id="on-buyevm" disabled>Connect Ethereum wallet</button></span></div>
+      </div>
+      <button type="button" class="tool-go push nf-big" id="on-buygo" disabled>BUY</button>
+      <p class="tool-msg" id="on-buyneed" role="status"></p>
+      <p id="on-buymsg" class="tool-msg" role="status" aria-live="polite"></p>
+    </section>
     <section id="nf-show" class="nf-show" aria-labelledby="nf-h" hidden>
       <h2 id="nf-h">What it will show</h2>
       <div class="on-frame" id="nf-frame"><div class="on-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span id="nf-addr"></span></div><iframe id="nf-view" class="on-mk-view" title="The page the name shows" sandbox></iframe></div>
@@ -213,13 +224,6 @@
       <p class="tool-msg" id="on-subneed"></p>
       <p class="tool-msg" id="on-submsg" role="status" aria-live="polite"></p>
     </div>
-    </div>
-    <div id="on-buy" class="on-pay" style="margin-top:1.6rem" hidden>
-      <span><b>Buy this name</b> <button type="button" class="q" popovertarget="o-buy" aria-label="About buying">?</button> <span class="tool-msg" id="on-buyprice"></span></span>
-      <span class="tool-msg" id="on-buyto"></span>
-      <p><button type="button" class="on-act" id="on-buyevm" disabled>Connect Ethereum wallet</button> <button type="button" class="primary" id="on-buygo" disabled>BUY</button></p>
-      <span class="tool-msg" id="on-buyneed"></span>
-      <p id="on-buymsg" class="tool-msg" role="status" aria-live="polite"></p>
     </div>
   </form>
   <div id="on-slots" class="on-slots" hidden>

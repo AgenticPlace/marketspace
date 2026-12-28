@@ -183,7 +183,7 @@
 .on-wide .on-drop{padding:2rem 1rem;border-width:2px;box-shadow:none}
 .on-wide .on-make{padding:1.2rem;gap:1.1rem;box-shadow:none}
 /* what the name will show, the one large button, and the tasks as a list of rows */
-.on-wide .nf-show{padding:0;border:0;box-shadow:none;background:none;gap:.8rem}
+.on-wide .nf-show{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;padding:0;border:0;box-shadow:none;background:none;gap:.8rem}
 .on-wide .nf-show[hidden]{display:none}
 .on-wide .nf-show p{margin:0}.on-wide .nf-show p:empty{display:none}
 .on-wide .nf-show h2{font-size:1.2rem}.on-wide .nf-show h3{margin:.6rem 0 0}
@@ -200,6 +200,17 @@
 .on-wide #on-go{width:100%;min-height:3.6rem;letter-spacing:.05em;font-size:1.1rem;border:1px solid var(--acc);border-radius:var(--r-s);background:var(--acc);text-shadow:none}
 .on-wide .tool-bar p:empty{display:none}
 .on-wide .on-cost{font-size:.95rem}
+/* buying: the price and BUY stand under the name, and the bar that mints is put away */
+.on-buy{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;overflow-wrap:anywhere;padding:1.3rem;border:1px solid var(--acc);border-radius:var(--r-m);background:color-mix(in srgb,var(--acc) 7%,var(--panel))}
+.on-buy[hidden]{display:none}.on-buy p{margin:0}.on-buy p:empty{display:none}
+.on-buytop{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem 1.5rem}
+.on-buytop h2{margin:0;font-size:1.2rem}.on-buytop p{font-weight:700;font-size:1.1rem}
+.on-buyrow{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}.on-buyfrom{display:flex;flex-wrap:wrap;gap:.5rem}.on-buyfrom>*{flex:1 1 10rem;min-height:2.9rem}
+.on-wide #on-buygo{width:100%;min-width:0;overflow-wrap:anywhere}.on-buy input,.on-buy select{width:100%;min-width:0;box-sizing:border-box}
+.selling .tool-bar{position:static;background:none;border:0}
+.selling .tool-bar>:not(#on-subbox):not(#on-msg){display:none}
+.selling .tool-bar:has(#on-subbox[hidden]):has(#on-msg:empty){display:none}
+@media (min-width:720px){.on-buyrow{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 /* records */
 .on-wide table{border-width:1px;box-shadow:none}
 .on-wide .tool-card table td,.on-wide .tool-card table th{padding:.65rem .9rem}
