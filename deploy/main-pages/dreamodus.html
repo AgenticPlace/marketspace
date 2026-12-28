@@ -13,13 +13,9 @@
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
-<link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="../gfx/fav/favicon-32.png">
-<link rel="icon" type="image/png" sizes="96x96" href="../gfx/fav/favicon-96.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../gfx/fav/apple-touch-icon.png">
-<link rel="manifest" href="../site.webmanifest">
+<link rel="icon" type="image/svg+xml" href="gfx/icon-dreamodus.svg">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AgenticPlace Permaweb">
+<meta property="og:site_name" content="DREAMODUS on ar.io">
 <meta property="og:title" content="yourapp_dreamodus: a permanent name for software, on ar.io">
 <meta property="og:description" content="Mint yourapp_dreamodus.ar.io, a permanent home for an app, a tool or its documentation, kept on Arweave. Paid once, like good software.">
 <meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/dreamodus.html">
@@ -42,7 +38,7 @@
 <body>
 <script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="names"></script>
 <div id="nd-bar" hidden>
-  <nav class="nav nd-tabs" aria-label="Names to mint under"><a href="bankon.html" data-n="bankon">bankon</a><a href="overlord.html" data-n="overlord">overlord</a><a href="spintrade.html" data-n="spintrade">spintrade</a><a href="dreamodus.html" data-n="dreamodus">dreamodus</a><a href="deltaverse.html" data-n="deltaverse">deltaverse</a><a class="nd-end" href="permascalp.html">Import a site</a><a href="../names-faq.html">FAQ</a></nav>
+  <nav class="nav nd-tabs" aria-label="Names to mint under"><a href="bankon.html" data-n="bankon">bankon</a><a href="overlord.html" data-n="overlord">overlord</a><a href="spintrade.html" data-n="spintrade">spintrade</a><a href="dreamodus.html" data-n="dreamodus">dreamodus</a><a href="deltaverse.html" data-n="deltaverse">deltaverse</a><a class="nd-end" href="permascalp.html">Import a site</a><a class="nd-guide" href="dreamodus-docs.html">Guide</a></nav>
   <div class="nd-wallet">
     <button id="on-connect" type="button" aria-expanded="false" aria-controls="on-choose">Connect</button>
     <div id="on-choose" class="apl apl-in on-choose" hidden><div class="p" role="dialog" aria-labelledby="nd-h">
@@ -66,12 +62,16 @@
 <main class="wrap">
 <div class="tool on-wide">
   <header class="on-top">
-    <div class="on-title"><h1><span id="nd-h1">Mint <span class="on-a">a</span> <span class="on-name">dreamodus</span> name</span> <button type="button" class="q" popovertarget="o-what" aria-label="About overlord names">?</button></h1>
+    <div class="on-title"><h1><span id="nd-h1">Mint <span class="on-a">a</span> <span class="on-name">dreamodus</span> name</span> <button type="button" class="q" popovertarget="o-what" aria-label="About these names">?</button></h1>
       <p><span id="nd-tagline">A permanent home for an app, a tool or its documentation. Paid once, like good software.</span> <span id="on-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="o-slots" aria-label="About slots">?</button></p>
       <p class="on-fact" id="on-factsell" hidden></p><p class="on-fact" id="on-factmint">Publishing your page and asking for a name are free. The owner of <span class="on-name">dreamodus</span> mints: if that is not you, SUBMIT sends the name to the owner, who decides.</p>
       <div class="nd-claim" id="nd-claim" hidden><button id="nd-claimgo" type="button" class="tool-go push nf-big" aria-describedby="nd-claimsay">CLAIM MINT</button><p id="nd-claimsay" class="tool-msg" role="status">Type a name.</p></div></div>
   </header>
     <p id="on-nowallet" class="tool-msg" hidden>No Solana wallet was found in this browser. You can still check a name and make its page.</p>
+  <section class="tool-card nd-yours" id="nd-yours" aria-labelledby="nd-yoursh" hidden>
+    <h2 id="nd-yoursh">Your names</h2> <p class="tool-msg" id="nd-yourssay" role="status"></p>
+    <ul id="nd-yourslist"></ul>
+  </section>
   <form class="tool-card" onsubmit="return false" novalidate>
     <div class="tool-f on-row on-find">
       <label for="on-label"><b class="on-n" aria-hidden="true">1</b> Choose the name <button type="button" class="q" popovertarget="o-name" aria-label="About the name">?</button></label>
@@ -125,7 +125,7 @@
           <p><button type="button" class="on-act" id="on-pick-files">Choose files</button> <button type="button" class="on-act" id="on-pick-dir">Choose a folder</button> <button type="button" class="on-act" id="on-clear" hidden>Start over</button></p>
           <input type="file" id="on-files" multiple hidden><input type="file" id="on-dir" webkitdirectory hidden>
         </div>
-        <label class="on-check"><input type="checkbox" id="on-std" checked> Keep the default files where mine leave a gap <span class="opt">index.html, the picture (tv.jpg for tv_overlord), share.jpg and agent.json, made from the name; change them under Make a simple page</span></label>
+        <label class="on-check"><input type="checkbox" id="on-std" checked> Keep the default files where mine leave a gap <span class="opt">index.html, the picture (named for yours: alice.jpg for alice), share.jpg and agent.json, made from the name; change them under Make a simple page</span></label>
         <ul id="on-filelist" class="on-files" hidden></ul>
         <div id="on-ed" class="on-ed" hidden>
           <div class="on-ed-top"><label for="on-ed-file">Edit a file</label><select id="on-ed-file"></select></div>
@@ -233,7 +233,7 @@
     <p class="on-cost">Cost <button type="button" class="q" popovertarget="o-cost" aria-label="About the cost">?</button> <span id="on-fee">reading…</span></p>
     <p id="on-msg" class="tool-msg" role="status" aria-live="polite"></p>
     <div id="on-subbox" class="on-subbox" hidden>
-      <p class="on-subhead"><b>Submit to the OVERLORD</b> <button type="button" class="q" popovertarget="o-submit" aria-label="About submitting">?</button></p>
+      <p class="on-subhead"><b>Submit to <span class="on-ask">the owner of dreamodus</span></b> <button type="button" class="q" popovertarget="o-submit" aria-label="About submitting">?</button></p>
       <input id="on-subnote" autocomplete="off" maxlength="500" placeholder="A note for the owner, optional" aria-label="A note for the owner">
       <button id="on-submit" type="button" class="tool-go second" disabled>SUBMIT</button>
       <p class="tool-msg" id="on-subneed"></p>
@@ -251,7 +251,7 @@
       <p>Minting a name takes one slot. Pointing a name somewhere new takes none. Removing a name frees its slot and returns its deposit.</p>
       <p><b>Who can mint:</b> the owner of <span class="on-name">dreamodus</span>, or a controller the owner added. Anyone else <b>submits</b>: publish the page, type the name, press SUBMIT, and the owner mints it.</p>
       <p><span id="on-slotcost">The owner can buy more slots with ARIO.</span></p>
-      <p><a href="../docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions, in full</a></p>
+      <p><a class="nd-guide" href="dreamodus-docs.html#slots">Slots and submissions, in full</a></p>
     </details>
   </div>
   <div class="tool-card" id="on-result" hidden>
@@ -274,7 +274,7 @@
   </div>
   <div class="tool-card" id="on-subs" hidden>
     <h2>Submissions <button type="button" class="q" popovertarget="o-subs" aria-label="About submissions">?</button></h2>
-    <table class="nd" id="on-sublist" aria-label="Names submitted to the OVERLORD, read from Arweave"><thead><tr><th>Name</th><th>Opens</th><th>For</th><th><span style="position:absolute;left:-999em">Action</span></th></tr></thead><tbody></tbody></table>
+    <table class="nd" id="on-sublist" aria-label="Names submitted to the owner, read from Arweave"><thead><tr><th>Name</th><th>Opens</th><th>For</th><th><span style="position:absolute;left:-999em">Action</span></th></tr></thead><tbody></tbody></table>
     <p class="tool-msg" id="on-subsmsg" role="status"></p>
     <p><button type="button" class="on-act" id="on-subsload">Read again</button></p>
   </div>
@@ -305,7 +305,7 @@
     <p class="tool-msg" id="nl-total"></p>
     <p><button type="button" class="on-act" id="nl-csv">Export CSV</button> <button type="button" class="on-act" id="nl-json">Export JSON</button> <button type="button" class="on-act" id="nl-clear">Clear</button></p>
   </div>
-  <p class="tool-links"><a href="../docs/docs/reference/OVERLORD_SLOTS.html">Slots and submissions</a> <a href="../names-faq.html">How names work</a> <a id="on-console" href="https://console.ar.io/domains/dreamodus" rel="noopener">The name on console.ar.io</a> <a href="https://ethglobal.com/showcase/agenticplace-gpcf5" rel="noopener" target="_blank">The first OVERLORD video</a> <span>Solana mainnet. Names are permanent.</span></p>
+  <p class="tool-links"><a class="nd-guide" href="dreamodus-docs.html">The <span class="on-name">dreamodus</span> guide</a> <a class="nd-guide" href="dreamodus-docs.html#yours">What is yours</a> <a id="on-console" href="https://console.ar.io/domains/dreamodus" rel="noopener">The name on console.ar.io</a> <a class="only-overlord" href="https://ethglobal.com/showcase/agenticplace-gpcf5" rel="noopener" target="_blank">The first OVERLORD video</a> <span>Solana mainnet. Names are permanent.</span></p>
 </div>
 <style>main{--b:var(--line,rgba(128,128,128,.35));--e:var(--edge,rgba(128,128,128,.55));--w:var(--well,rgba(0,0,0,.22));--k:var(--card,transparent);--in:inset 0 1px 3px rgba(0,0,0,.35);--up:0 1px 0 rgba(255,255,255,.06) inset,0 1px 2px rgba(0,0,0,.35)}
 @media (prefers-color-scheme:light){main{--in:inset 0 1px 2px rgba(28,37,48,.14);--up:0 1px 0 #fff inset,0 1px 2px rgba(28,37,48,.14)}}
@@ -406,10 +406,10 @@
 .on-film{margin:1.4rem 0 0;text-align:center;font-size:.86rem;color:var(--mute,inherit)}
 </style>
 </main>
-<div id="o-submit" popover class="note"><h2>Submitting to the OVERLORD</h2>
+<div id="o-submit" popover class="note"><h2>Submitting to <span class="on-ask">the owner of dreamodus</span></h2>
 <p>Only the owner of <span class="on-name">dreamodus</span> can mint under it. Your wallet is not the owner, so it submits: the page puts a small record on Arweave saying which name, which page it opens, and which Solana address should own it, and your wallet signs it so the owner can see it is yours.</p>
 <p>It is free, and it sends nothing on chain. It is public and permanent, like everything on Arweave. The owner sees it on their own page and mints it with one press, after a dry run. Nothing obliges the owner to mint it.</p>
-<p class="more"><a href="../docs/docs/reference/OVERLORD_SLOTS.html#submitting">How submissions work</a><button type="button" popovertarget="o-submit" popovertargetaction="hide">Close</button></p></div>
+<p class="more"><a class="nd-guide" href="dreamodus-docs.html#asking">How submissions work</a><button type="button" popovertarget="o-submit" popovertargetaction="hide">Close</button></p></div>
 <div id="o-subs" popover class="note"><h2>Submissions</h2>
 <p>Names that participants asked for, read from Arweave by their tags. <b>signed</b> means the record was signed by the wallet that will own the name. Fill in copies one into the form; MINT runs it as a dry run before your wallet opens. A name that is already taken is marked and cannot be filled in.</p>
 <p class="more"><button type="button" popovertarget="o-subs" popovertargetaction="hide">Close</button></p></div>
@@ -436,8 +436,8 @@
 <p><b>In PAI</b> is the amount valued when it was sent, at 1 PAI = 1 USDC, from a public price source (DeFiLlama, else CoinGecko). It is for your records, not a payment. A deposit returned on removal shows as a negative amount.</p>
 <p>The list is kept in this browser only and never sent anywhere. Export it as CSV for a spreadsheet, or JSON for everything. The chains hold the transactions themselves.</p>
 <p class="more"><button type="button" popovertarget="o-ledger" popovertargetaction="hide">Close</button></p></div>
-<div id="o-what" popover class="note"><h2>Overlord names</h2>
-<p><b class="on-name">dreamodus</b> is a permanent name on ar.io, the access network for Arweave. A name under it, called an undername, opens a page stored on Arweave at <span class="mono">yourname_<span class="on-name">dreamodus</span>.ar.io</span>, on every ar.io gateway.</p><p>The name holds <span class="on-limit">111</span> of them, its slots. This page reads how many are used, checks a name, and mints it.</p>
+<div id="o-what" popover class="note"><h2><span class="on-name">dreamodus</span> names</h2>
+<p><b class="on-name">dreamodus</b> is a permanent name on ar.io, the access network for Arweave. Your prefix goes in front of it and opens a page stored on Arweave at <span class="mono">yourname_<span class="on-name">dreamodus</span>.ar.io</span>, on every ar.io gateway.</p><p>It has room for <span class="on-limit">111</span> prefixes, its slots. This page reads how many are used, checks a name, and mints it.</p>
 <p class="more"><button type="button" popovertarget="o-what" popovertargetaction="hide">Close</button></p></div>
 <div id="o-slots" popover class="note"><h2>Slots</h2>
 <p>A slot is room for one name under <b class="on-name">dreamodus</b>. Each name minted here is one record on the name's token, and each record takes one slot. The name itself, <span class="mono"><span class="on-name">dreamodus</span>.ar.io</span>, is not counted.</p>
@@ -448,7 +448,7 @@
 <p>Only the owner of the name, or a controller the owner has added, can mint under it. The name's token checks this, not this page. Connect a Solana wallet and the page says which you are.</p><p>MINT checks the mint as a simulation before the wallet opens, so a wallet that may not mint is told so and signs nothing.</p>
 <p class="more"><button type="button" popovertarget="o-who" popovertargetaction="hide">Close</button></p></div>
 <div id="o-name" popover class="note"><h2>The name</h2>
-<p>1 to <span class="on-max">54</span> characters: lowercase a to z, 0 to 9 and hyphens, with no hyphen first or last. It is joined to <span class="on-name">dreamodus</span> with an underscore, so it is one label in the address: <span class="mono">yourname_<span class="on-name">dreamodus</span>.ar.io</span>. The form with a dot, <span class="mono">yourname.overlord.ar.io</span>, does not open on public gateways.</p><p>The name token takes up to 61 characters, but a part of a web address holds 63, and that part is the name, the underscore and overlord together.</p>
+<p>1 to <span class="on-max">54</span> characters: lowercase a to z, 0 to 9 and hyphens, with no hyphen first or last. It is joined to <span class="on-name">dreamodus</span> with an underscore, so it is one label in the address: <span class="mono">yourname_<span class="on-name">dreamodus</span>.ar.io</span>. The form with a dot, <span class="mono">yourname.<span class="on-name">dreamodus</span>.ar.io</span>, does not open on public gateways.</p><p>The name token takes up to 61 characters, but a part of a web address holds 63, and that part is the prefix, the underscore and <span class="on-name">dreamodus</span> together.</p>
 <p class="more"><button type="button" popovertarget="o-name" popovertargetaction="hide">Close</button></p></div>
 <div id="o-target" popover class="note"><h2>The page this name shows</h2>
 <p>A name is an address. Here you give it the page it shows.</p>
@@ -459,6 +459,7 @@
 <p class="more"><button type="button" popovertarget="o-target" popovertargetaction="hide">Close</button></p></div>
 <div id="o-owner" popover class="note"><h2>Owner of the name</h2>
 <p>A Solana address that the record is given to. Leave it empty to keep the name with the owner of <span class="on-name">dreamodus</span>.</p>
+<p>That address can then point the name at a new page itself. The owner of <span class="on-name">dreamodus</span> can still change or remove any record under it: ar.io's name token works that way. <a class="nd-guide" href="dreamodus-docs.html#yours">What is yours</a></p>
 <p class="more"><button type="button" popovertarget="o-owner" popovertargetaction="hide">Close</button></p></div>
 <div id="o-ttl" popover class="note"><h2>Time to live</h2>
 <p>How long a gateway may keep its answer before reading the name again, from 60 to 86,400 seconds. A change to the name shows within this time.</p>

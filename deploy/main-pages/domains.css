@@ -1,19 +1,22 @@
 /* domains.css: each ar.io name's own look, over ap.css, ap-tool.css and main.css; and the top bar of the subminter.
    A theme only sets colours and the voice of the headings, so every page keeps the same shape. Contrast is checked by
    test/flow/domains.test.mjs. overlord keeps the site's own colours. */
-html[data-name=bankon]{--bg:#05070d;--panel:#0d111c;--sunk:#090c15;--line:#2b3550;--ink:#fff;--mute:#a7b0c6;--acc:#dba744;--acc-ink:#1a1002;--ok:#dba744;--two:#3f74c9}
-html[data-name=spintrade]{--bg:#050b09;--panel:#0a1712;--sunk:#07110d;--line:#1f3d31;--ink:#e4f1ea;--mute:#8ea99c;--acc:#50c8a0;--acc-ink:#03150d;--ok:#50c8a0;--two:#26a69a}
-html[data-name=overlord]{--two:#f0b90b}
-html[data-name=deltaverse]{--bg:#04030a;--panel:#0e0b1b;--sunk:#090713;--line:#322a52;--ink:#fff;--mute:#aca5c8;--acc:#b794ff;--acc-ink:#140526;--ok:#b794ff;--two:#37d5e8}
-html[data-name=dreamodus]{--bg:#0c0d12;--panel:#14161d;--sunk:#0f1117;--line:#2b2f3b;--ink:#eef0f6;--mute:#9da3b5;--acc:#6d9bf5;--acc-ink:#050d20;--ok:#2dd4bf;--two:#2dd4bf}
+[data-name=bankon]{--bg:#05070d;--panel:#0d111c;--sunk:#090c15;--line:#2b3550;--ink:#fff;--mute:#a7b0c6;--acc:#dba744;--acc-ink:#1a1002;--ok:#dba744;--two:#3f74c9}
+[data-name=spintrade]{--bg:#050b09;--panel:#0a1712;--sunk:#07110d;--line:#1f3d31;--ink:#e4f1ea;--mute:#8ea99c;--acc:#50c8a0;--acc-ink:#03150d;--ok:#50c8a0;--two:#26a69a}
+[data-name=overlord]{--bg:#0E1117;--panel:#1b1f23;--sunk:#14181d;--line:#30363d;--ink:#fff;--mute:#9aa3ad;--acc:#00cc00;--acc-ink:#031a06;--ok:#00cc00;--two:#f0b90b}
+[data-name=deltaverse]{--bg:#04030a;--panel:#0e0b1b;--sunk:#090713;--line:#322a52;--ink:#fff;--mute:#aca5c8;--acc:#b794ff;--acc-ink:#140526;--ok:#b794ff;--two:#37d5e8}
+[data-name=dreamodus]{--bg:#0c0d12;--panel:#14161d;--sunk:#0f1117;--line:#2b2f3b;--ink:#eef0f6;--mute:#9da3b5;--acc:#6d9bf5;--acc-ink:#050d20;--ok:#2dd4bf;--two:#2dd4bf}
 @media (prefers-color-scheme:light){
-html[data-name=bankon]{--bg:#f8f6f1;--panel:#fff;--sunk:#f1ede3;--line:#d8cfba;--ink:#10131d;--mute:#5a5f6e;--acc:#845707;--acc-ink:#fff;--ok:#845707;--two:#1f4e9c}
-html[data-name=spintrade]{--bg:#f2f8f5;--panel:#fff;--sunk:#e6f0eb;--line:#c0d6ca;--ink:#0a1b14;--mute:#486357;--acc:#0a6248;--acc-ink:#fff;--ok:#0a6248;--two:#0b7a70}
-html[data-name=deltaverse]{--bg:#f9f7fe;--panel:#fff;--sunk:#f0ebfa;--line:#d6cbee;--ink:#150d26;--mute:#5f5677;--acc:#6727b8;--acc-ink:#fff;--ok:#6727b8;--two:#0a7685}
-html[data-name=dreamodus]{--bg:#fbfbfd;--panel:#fff;--sunk:#f1f2f6;--line:#dcdfe8;--ink:#14161d;--mute:#5b6070;--acc:#2458c7;--acc-ink:#fff;--ok:#0b766b;--two:#0b766b}
-html[data-name=overlord]{--two:#8a6100}
+[data-name=bankon]{--bg:#f8f6f1;--panel:#fff;--sunk:#f1ede3;--line:#d8cfba;--ink:#10131d;--mute:#5a5f6e;--acc:#845707;--acc-ink:#fff;--ok:#845707;--two:#1f4e9c}
+[data-name=spintrade]{--bg:#f2f8f5;--panel:#fff;--sunk:#e6f0eb;--line:#c0d6ca;--ink:#0a1b14;--mute:#486357;--acc:#0a6248;--acc-ink:#fff;--ok:#0a6248;--two:#0b7a70}
+[data-name=deltaverse]{--bg:#f9f7fe;--panel:#fff;--sunk:#f0ebfa;--line:#d6cbee;--ink:#150d26;--mute:#5f5677;--acc:#6727b8;--acc-ink:#fff;--ok:#6727b8;--two:#0a7685}
+[data-name=dreamodus]{--bg:#fbfbfd;--panel:#fff;--sunk:#f1f2f6;--line:#dcdfe8;--ink:#14161d;--mute:#5b6070;--acc:#2458c7;--acc-ink:#fff;--ok:#0b766b;--two:#0b766b}
+[data-name=overlord]{--bg:#f6f8f7;--panel:#fff;--sunk:#ebefec;--line:#d0d7de;--ink:#0E1117;--mute:#57606a;--acc:#0a7d14;--acc-ink:#fff;--ok:#0a7d14;--two:#8a6100}
 }
-html[data-name]:not([data-name=overlord]){--card:var(--panel);--well:var(--sunk);--edge:var(--line);--fill:color-mix(in srgb,var(--acc) 14%,var(--panel))}
+html[data-name]:not([data-name=overlord]),body [data-name]{--card:var(--panel);--well:var(--sunk);--edge:var(--line);--fill:color-mix(in srgb,var(--acc) 14%,var(--panel))}
+.nd-yours{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.3rem 1rem;align-items:baseline}.nd-yours[hidden]{display:none}.nd-yours h2,.nd-yours p{margin:0}
+.nd-yours ul{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));gap:.5rem 1rem;margin:.4rem 0 0;padding:0;list-style:none}
+.nd-yours li{display:flex;gap:.7rem;align-items:center;justify-content:space-between;padding:.35rem .4rem .35rem .9rem;border:1px solid var(--line);border-radius:var(--r-s);background:var(--sunk)}.nd-yours li[data-name]{border-left:4px solid var(--acc);color:var(--ink)}.nd-yours li a{color:var(--acc);min-width:0;overflow-wrap:anywhere;font-weight:600}.nd-yours li .on-act{flex:none;margin:0}
 .nd-claim{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin-top:.9rem}.nd-claim[hidden]{display:none}.nd-claim .tool-go{flex:0 1 19rem;width:auto;margin:0}.nd-claim .tool-msg{flex:1 1 17rem;margin:0}
 .nd-claim .tool-go.wait{background:transparent;color:var(--acc);border:2px solid var(--acc);box-shadow:none}
 @media (max-width:719px){.nd-claim .tool-go{flex:1 1 100%}}
@@ -65,3 +68,23 @@ html:has(.shell.nd){scroll-padding-top:5rem}
 .nd-price li{padding:.3rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.9rem}
 .nd-price li.now{border-color:var(--acc);font-weight:700}
 #nd-about p{margin:0;max-width:72ch}
+html:not([data-name=overlord]) .only-overlord{display:none}
+.brand .nd-mark{width:1.75rem;height:1.75rem;margin-right:.55rem;vertical-align:middle;border-radius:.4rem}
+/* the guides: <name>-docs.html in that name's look, and names-docs.html where each name keeps its own */
+.dg{display:grid;gap:clamp(1.4rem,3vw,2.4rem);max-width:74rem;margin:0 auto;padding:clamp(1.4rem,4vw,3rem) 0}
+.dg h1,.dg h2,.dg h3,.dg p{margin:0}.dg p{max-width:68ch;line-height:1.6}.dg .mute{color:var(--mute)}
+.dg-top{display:grid;gap:1rem;color:var(--ink)}.dg-top h1{font-size:clamp(2rem,5.4vw,3.6rem);line-height:1.08}.dg-top .lead{font-size:clamp(1.1rem,1.7vw,1.35rem)}
+.dg-addr{font:600 clamp(1rem,2.6vw,1.6rem)/1.3 var(--mono);overflow-wrap:anywhere;color:var(--mute)}.dg-addr b{color:var(--acc)}
+.dg-go{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.dg-go a{display:inline-flex;align-items:center;min-height:2.9rem;padding:.5rem 1.2rem;border:1px solid var(--line);border-radius:var(--r-s);color:var(--ink);font-weight:600}
+.dg-go a.push{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.dg-go a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dg-uses{display:grid;gap:0 2.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));margin:0}
+.dg-uses div{display:grid;align-content:start;gap:.2rem;padding:.95rem 0;border-top:1px solid var(--line)}.dg-uses dt{font-weight:700}.dg-uses dd{margin:0;color:var(--mute);line-height:1.5}
+.dg section{display:grid;gap:.85rem}.dg section h2{font-size:clamp(1.3rem,2.2vw,1.7rem)}
+.dg ol{display:grid;gap:.6rem;margin:0;padding-left:1.4rem;max-width:68ch;line-height:1.55}.dg ol li::marker{color:var(--acc);font-weight:700}
+.dg-t{border-collapse:collapse;width:100%;max-width:52rem}.dg-t th,.dg-t td{padding:.65rem .8rem .65rem 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}.dg-t thead th{border-top:0;color:var(--mute);font-size:.88rem}.dg-t tbody th{font-weight:600}
+.dg-f{display:grid;gap:1.1rem;padding:clamp(1.3rem,3.4vw,2.6rem);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:var(--r-m)}
+.dg-f .dg-head{display:flex;gap:.9rem;align-items:center}.dg-f .dg-head img{width:2.8rem;height:2.8rem;border-radius:.6rem}
+.dg section.dg-f h2{font-size:clamp(1.7rem,3.8vw,2.7rem);line-height:1.1;color:var(--ink)}
+[data-name=bankon].dg-f .dg-w{letter-spacing:.09em;font-weight:600}[data-name=spintrade].dg-f h2,html[data-name=spintrade] .dg h1{font-family:var(--mono);letter-spacing:-.04em}[data-name=deltaverse].dg-f h2,html[data-name=deltaverse] .dg h1{font-weight:300}[data-name=dreamodus].dg-f h2,html[data-name=dreamodus] .dg h1{font-weight:600;letter-spacing:-.035em}
+.dg-w{font:700 1rem/1 var(--sans);color:var(--acc);text-transform:uppercase;letter-spacing:.04em}

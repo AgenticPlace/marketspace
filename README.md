@@ -48,6 +48,7 @@ The live site answers most questions faster than this file. Each FAQ has three p
 | Crossing PAI between Base and Hedera: what it does, what it costs, safety | [Drawbridge FAQ](https://agenticplace.pythai.net/marketspace/drawbridge/faq.html) · [every crossing](https://agenticplace.pythai.net/marketspace/drawbridge/crossings.html) |
 | The whole project: the tools, money, keys and sign-in, PAI | [Marketspace FAQ](https://agenticplace.pythai.net/marketspace/faq.html) |
 | Names under bankon.eth: minting, prices by length, records, sending and selling | [Names FAQ](https://agenticplace.pythai.net/marketspace/names-faq.html) |
+| Prefix names on ar.io: `yourname_bankon`, `_overlord`, `_spintrade`, `_dreamodus`, `_deltaverse`, what each is for and what is yours | [Prefix names on ar.io](docs/reference/PREFIX_NAMES.md) |
 | iNFT: what it is, the three steps of a mint, what is written on chain | [iNFT FAQ](https://agenticplace.pythai.net/marketspace/mint-faq.html) |
 | THOT: what it records, who can mint, the token id | [THOT FAQ](https://agenticplace.pythai.net/marketspace/thot-faq.html) |
 | Every live contract, and whether it answers now | [Contracts](https://agenticplace.pythai.net/marketspace/contracts.html) · [Diagnostics](https://agenticplace.pythai.net/marketspace/diagnostics/index.html) |

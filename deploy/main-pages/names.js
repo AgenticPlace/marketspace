@@ -1,7 +1,7 @@
-/* names.js: the Names page (names.html). Mint an undername of the ar.io name "overlord" (label_overlord), or of
+/* names.js: the Names page (names.html). Mint a prefix of the ar.io name "overlord" (label_overlord), or of
  * another of our names with ?name=. Was overlord-names.js until 2026-12-10.
  *
- * An ar.io name is run by its name token (ANT), an account on Solana. An undername is one record on that token:
+ * An ar.io name is run by its name token (ANT), an account on Solana. A prefix (ar.io's own word for it is undername) is one record on that token:
  *   label -> a 43-character Arweave id, with a time-to-live. The token's program lets only the owner or a controller
  *   create a record (error OnlyOwnerOrControllerCanCreate otherwise); a record may be given its own owner.
  * The page reads the name, its token, its owner, its controllers, its slot limit and its records live (no wallet
@@ -32,7 +32,7 @@ const PAI = gated ? await blob('pai-oracle.js') : await import('../pai-oracle.js
 const LEDGER = gated ? await blob('names-ledger.js') : await import('../names-ledger.js?v=481f60234b');  // every transaction, for the records
 const SUB = gated ? await blob('names-submit.js') : await import('../names-submit.js?v=87b6968e65');     // submissions to the OVERLORD
 const BIND = gated ? await blob('names-bind.js') : await import('../names-bind.js?v=691f4fc918');        // a name bound to an iNFT and its THOT
-LEDGER.use(PAI);
+LEDGER.use(PAI); LEDGER.KINDS.submit = 'Submitted to the owner';
 
 const $ = (id) => document.getElementById(id);
 const LABEL = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, TX = /^[A-Za-z0-9_-]{43}$/;
@@ -61,7 +61,13 @@ function frame(id, src, doc) { const old = $(id), f = old.cloneNode(false); f.re
 /* ---------- reading ---------- */
 /** The list of the name's records where the endpoint will not give it: the copy a server keeps reading (cfg.recordsLive),
  *  if it answers and is the newer; else the one beside this page. Each carries the time it was read. */
-async function snapshot() {
+let siteAt = 0;
+async function siteRecords() {   // the lists kept beside the page, asked for again at most every 20 seconds
+  if (!SITE || gated || Date.now() - siteAt < 20000) return; siteAt = Date.now();
+  try { const j = await (await fetch('domains.json', { cache: 'no-cache' })).json(); if (j.records) SITE.records = j.records; } catch (e) {}
+}
+async function snapshot(name_) {
+  const name = name_ || current(); await siteRecords();
   const own = SITE && SITE.records && SITE.records[name], mineAt = own ? String(own.readAt || '') : '';
   const get = async (u, opt) => { try { const r = await (/^https:/.test(u) ? fetch(u, opt) : file(u, opt)); return r.ok ? await r.json() : null; } catch (x) { return null; } };
   const at = (j) => { const m = j && ((j.names && j.names[name]) || (j.name === name ? j : null)); return m && m.records ? String(m.readAt || '') : ''; };
@@ -95,7 +101,7 @@ async function read() {
     const mine = (snap.names && snap.names[name]) || (snap.name === name ? snap : { records: {}, readAt: '' });
     records = Object.assign({}, mine.records, added); Object.keys(gone).forEach((k) => { delete records[k]; }); listAt = mine.readAt || 'never';
   }
-  draw(); drawCtl();
+  draw(); drawCtl(); yours();
   if (!read.t) read.t = setInterval(reread, 60000);
   drawWho();
   // what one more slot costs today; the page works without it
@@ -151,6 +157,7 @@ function lookup() {
 }
 /** The slots nobody holds, counted from the records on the chain; null until they are read. */
 function slotsLeft() { return rec && listAt ? Math.max(0, Number(rec.undernameLimit) - used()) : null; }
+function current() { return name; }
 function used() { return Object.keys(records).filter((k) => k !== '@').length; }
 /** A name is yours when the connected wallet owns the name token, is one of its controllers, or owns that record. */
 function mineOf(k) { return !!account && (may() || String((records[k] || {}).owner || '') === account.address); }
@@ -246,9 +253,9 @@ function flowDraw(f) {
     task('paid', 'Name paid for', paid, paid ? 'payment ' + short(paid.settlement) : 'one signature, for the exact price');
     task('mint', 'Name minted by the desk', own2, own2 ? full : paid ? 'paid, not minted yet: see above' : 'straight after the payment');
   } else {
-  task('wallet', 'Solana wallet connected', account || m, account ? short(account.address) + (can ? ': may mint under ' + name : ': cannot mint under ' + name + ' itself, and submits the name to the OVERLORD instead') : wallets.length ? 'asked for when the name is minted' : 'none found in this browser: the page can still be published');
+  task('wallet', 'Solana wallet connected', account || m, account ? short(account.address) + (can ? ': may mint under ' + name : ': cannot mint under ' + name + ' itself, and submits the name to ' + ask() + ' instead') : wallets.length ? 'asked for when the name is minted' : 'none found in this browser: the page can still be published');
   task('check', 'Mint checked, nothing signed', flow.checked || m, flow.checked || m ? 'the chain accepted the dry run' : 'a free call, before the wallet opens');
-  task('mint', change ? 'Name changed' : 'Name minted', m, m ? 'transaction ' + short(m.sig) : flow.submitted ? 'submitted to the OVERLORD, who mints it' : 'one signature', m && m.sig ? 'https://solscan.io/tx/' + m.sig : '');
+  task('mint', change ? 'Name changed' : 'Name minted', m, m ? 'transaction ' + short(m.sig) : flow.submitted ? 'submitted to ' + ask() + ', who mints it' : 'one signature', m && m.sig ? 'https://solscan.io/tx/' + m.sig : '');
   }
   task('live', 'Gateways open the name', flow.live, flow.gates || 'asked after the mint, every 20 seconds');
   task('thot', 'First THOT anchored on Base', flow.thot, flow.thot ? 'THOT ' + String(flow.thot).slice(0, 10) + '…, found on Base by the hash of its text' : has ? (flow.thotErr || 'not on Base yet: “Anchor its first THOT” below opens the minter with this text filled in') : 'after the page is published', flow.thot ? 'thot-lookup.html?id=' + flow.thot : '');
@@ -475,12 +482,38 @@ function drawWho() {
 }
 /** The top bar: CONNECT, or CONNECTED and the address; and the details in the panel under it. */
 function drawBar() {
+  if ((account ? account.address : '') !== yoursFor) yours();
   const b = $('on-connect'), on = !!account; if (!$('nd-pick')) return;
   b.className = on ? 'on' : ''; b.textContent = on ? 'Connected' : 'Connect'; if (on) b.appendChild(el('small', short(account.address)));
   $('nd-h').textContent = on ? 'Connected' : 'Connect your wallet'; $('nd-pick').hidden = on; $('nd-solrow').hidden = !on; $('nd-rolerow').hidden = !on;
   $('nd-addr').textContent = on ? account.address : ''; $('on-logout').hidden = !on && !evm;
   const n = on && rec ? Object.keys(records).filter((k) => k !== '@' && mineOf(k)).length : 0; $('nd-mine').textContent = on && rec ? n + (n === 1 ? ' name' : ' names') + ' yours to edit' : '';
   tag($('nd-evm'), evm ? short(evm.address) : 'not connected', evm ? 'ok' : ''); const g = $('nd-evmgo'); g.hidden = !!evm; g.disabled = !evmWallets.length; g.textContent = evmWallets.length ? 'Connect Ethereum wallet' : 'No Ethereum wallet found';
+}
+/* Your names: everything the connected wallet may edit, under all the names on this page, each with its Edit. Who owns each
+   of the five is read from the chain; the lists are the freshest there are, with what this page itself changed on top. */
+const whose = {}; let yoursAt = 0, yoursFor = '';
+async function yours() {
+  const box = $('nd-yours'), a = account && account.address, at = ++yoursAt; if (!box) return;
+  if (!a || !SITE) { box.hidden = true; yoursFor = ''; $('nd-yourslist').textContent = ''; return; }
+  if (yoursFor !== a) { yoursFor = a; $('nd-yourslist').textContent = ''; $('nd-yourssay').textContent = 'Looking for them on the chain…'; } box.hidden = false;
+  const got = []; let missed = 0;
+  await Promise.all(SITE.order.map(async (n, i) => {
+    if (n === name && rec) whose[n] = { owner, controllers };
+    for (let t = 0; t < 3 && !whose[n]; t++) { await new Promise((r) => setTimeout(r, 250 * i + 1200 * t)); try { const r = await ARIO.init({ rpc }).getArNSRecord({ name: n }), ant = await ANT.init({ rpc, processId: r.processId }), [o, c] = await Promise.all([ant.getOwner(), ant.getControllers().catch(() => [])]); whose[n] = { owner: String(o), controllers: c.map(String) }; } catch (e) {} }
+    if (!whose[n]) missed++;
+    const s = await snapshot(n), m = (s.names && s.names[n]) || (s.name === n ? s : null), kept = n === name ? { added, gone } : stash[n] || {}, all = Object.assign({}, m && m.records, kept.added); if (n === name) Object.assign(all, records); Object.keys(kept.gone || {}).forEach((k) => { delete all[k]; });
+    const rules = whose[n] && (whose[n].owner === a || whose[n].controllers.indexOf(a) >= 0);
+    Object.keys(all).sort().forEach((k) => { if (k === '@' ? rules : rules || String(all[k].owner || '') === a) got.push([i, n, k]); });
+  }));
+  if (at !== yoursAt || !account || account.address !== a) return;
+  got.sort((x, y) => (x[2] === '@') - (y[2] === '@') || x[0] - y[0] || x[2].localeCompare(y[2])); const names = got.filter((x) => x[2] !== '@').length, ul = $('nd-yourslist'); ul.textContent = '';
+  got.forEach(([, n, k]) => { const full = k === '@' ? n : k + '_' + n, li = el('li', null, { 'data-name': n }), b = el('button', 'Edit', { type: 'button', class: 'on-act', 'aria-label': 'Edit ' + full }); li.appendChild(el('a', full + '.' + cfg.gateway, { href: 'https://' + full + '.' + cfg.gateway + '/', rel: 'noopener', target: '_blank' })); b.addEventListener('click', () => editYours(n, k, b)); li.appendChild(b); ul.appendChild(li); });
+  const main = got.length - names;
+  $('nd-yourssay').textContent = (got.length ? names + (names === 1 ? ' name' : ' names') + (main ? ', and ' + main + ' main ' + (main === 1 ? 'name' : 'names') : '') + '. Edit opens the live page; nothing changes until you sign.' : 'This wallet holds no names here yet. Choose one below.') + (missed ? ' ' + missed + ' could not be read just now.' : '');
+}
+async function editYours(n, k, b) {
+  b.disabled = true; try { if (!(await switchTo(n, true)) || name !== n || !rec) return; if (k === '@') { askRoot(); $('on-rm').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('on-rootid').focus({ preventScroll: true }); } else await editName(k); } finally { b.disabled = false; }
 }
 function wireBar() {
   $('nd-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(account.address); $('nd-copy').textContent = 'Copied'; } catch (e) { $('nd-copy').textContent = 'Select and copy'; } setTimeout(() => { $('nd-copy').textContent = 'Copy'; }, 1500); });
@@ -988,6 +1021,7 @@ function drawMake() {
 }
 function wireMake() {
   LAND.accents.forEach((a) => $('on-mk-accent').appendChild(el('option', a, { value: a })));
+  brandAccent(name); $('on-mk-accent').addEventListener('input', () => { accentTyped = true; });
   $('on-mk-title').addEventListener('input', () => { titleTyped = $('on-mk-title').value.trim() !== ''; });   // before the redraw, so the first letter typed is kept
   ['on-mk-title', 'on-mk-text', 'on-mk-accent', 'on-mk-pic', 'on-mk-l1', 'on-mk-t1', 'on-mk-l2', 'on-mk-t2', 'on-mk-l3', 'on-mk-t3'].forEach((id) => $(id).addEventListener('input', drawMake));
   [1, 2, 3].forEach((n) => ['on-mk-l' + n, 'on-mk-t' + n].forEach((id) => $(id).addEventListener('input', () => { linkTyped[n] = true; })));
@@ -1089,7 +1123,7 @@ async function qSign(got) {
     try { QS.advance(qkey, await QS.counters(qkey.publicKey, new TextEncoder().encode(live.statement), unb64u(live.signature), live.context || QCTX)); } catch (e) {}
   }
   if (QS.left(qkey) < 1) throw new Error('This qsig key has signed all it can. Make a new key.');
-  const statement = JSON.stringify({ qsig: 1, app: cfg.appName || 'OVERLORD-Names', name: LABEL.test(label) ? label + '_' + name : '', index: got.index, files: got.files.slice().sort((a, b) => a.path.localeCompare(b.path)), at: new Date().toISOString() });
+  const statement = JSON.stringify({ qsig: 1, app: appName(), name: LABEL.test(label) ? label + '_' + name : '', index: got.index, files: got.files.slice().sort((a, b) => a.path.localeCompare(b.path)), at: new Date().toISOString() });
   const signature = await QS.sign(qkey, new TextEncoder().encode(statement), QCTX);
   await qSave();   // the key's new state is handed over before the signature leaves this page
   return new TextEncoder().encode(JSON.stringify({ qsig: 1, context: QCTX, fingerprint: QS.fingerprint(qkey.publicKey), schemes: QS.describe(qkey.publicKey).map((p) => p.name), statement, publicKey: b64u(qkey.publicKey), signature: b64u(signature) }));
@@ -1152,7 +1186,7 @@ async function compose(fresh) {   // fresh: the files changed by the visitor's h
   if (publishing) return;
   picked = withStd(mine); quote = null;
   if (fresh) { publishedId = ''; $('on-target').value = ''; probe(); }
-  try { pl = picked.length ? PUB.plan(picked, limit, cfg.appName || 'OVERLORD-Names', $('on-payall').checked, $('on-qsig').checked && !!qkey) : null; } catch (e) { pl = { items: [], paid: [], problem: e.message, bytes: 0 }; }
+  try { pl = picked.length ? PUB.plan(picked, limit, appName(), $('on-payall').checked, $('on-qsig').checked && !!qkey) : null; } catch (e) { pl = { items: [], paid: [], problem: e.message, bytes: 0 }; }
   drawPlan(); drawWarn([]);
   if (pl && !pl.problem) { const mine2 = pl; lint(mine2).then((w) => { if (pl === mine2) drawWarn(w); }).catch(() => {}); }
   if (pl && pl.paid.length) price();
@@ -1220,7 +1254,7 @@ async function publishNow() {
     const nPaid = pl.paid.length + (pl.extra || []).length;
     const shareOn = pl.paid.length && payBy() !== 'x402' && nPaid > 1 && quote && quote.price != null;
     const byX = pl.paid.length && payBy() === 'x402', budget = { left: byX ? quote.cap : 0n }; let paidUsdc = 0n; const settled = [];
-    const out = await PUB.publish(pl, { cfg: turbo, appName: cfg.appName || 'OVERLORD-Names', paidSigner: pl.paid.length && !byX ? PUB.walletSigner(wallet, account) : null,
+    const out = await PUB.publish(pl, { cfg: turbo, appName: appName(), paidSigner: pl.paid.length && !byX ? PUB.walletSigner(wallet, account) : null,
       qsig: pl.qsig && qkey ? qSign : null,
       share: pl.paid.length && !byX && nPaid > 1 && quote && quote.price != null ? { capWinc: shareCap(nPaid), payer: account.address } : null,
       x402: byX ? async (raw, it) => { const r = await X402.post(turbo, raw, evm, budget, (a) => { msg.textContent = 'Sign the payment of ' + X402.usdc(a) + ' USDC for ' + it.path + ' in your Ethereum wallet.'; }); paidUsdc += r.paidMicro; if (r.settlement) settled.push(r.settlement); return r; } : null,
@@ -1437,8 +1471,8 @@ async function submitNow1() {
   try {
     const signer = wallet.features['solana:signMessage'] ? PUB.walletSigner(wallet, account) : await PUB.browserSigner();
     const r = SUB.record({ base: name, label: f.label, target: f.target, owner, note: $('on-subnote').value.trim(), binding: lastBinding || undefined });
-    const out = await SUB.submit(PUB, turbo, cfg.appName, r, signer);
-    m.textContent = 'Submitted to the OVERLORD' + (out.signed ? ', signed by ' + short(account.address) : ', unsigned') + '. ';
+    const out = await SUB.submit(PUB, turbo, appName(), r, signer);
+    m.textContent = 'Submitted to ' + ask() + (out.signed ? ', signed by ' + short(account.address) : ', unsigned') + '. ';
     m.appendChild(el('a', 'The request on Arweave', { href: 'https://' + turbo.gateway + '/' + out.id, rel: 'noopener', target: '_blank' }));
     m.appendChild(document.createTextNode(' It reaches the owner\'s list within minutes to an hour, as gateways index it.'));
     LEDGER.add({ kind: 'submit', name: f.label + '_' + name, chain: 'arweave', tx: out.id, url: 'https://' + turbo.gateway + '/' + out.id, from: account.address, target: f.target, note: (out.signed ? 'signed' : 'unsigned') + '; owner asked: ' + owner + (testMode ? '; test service' : '') });
@@ -1526,9 +1560,9 @@ async function bindPublish1() {
   bindSay('Putting the binding on Arweave (free)…');
   try {
     const signer = account && wallet && wallet.features['solana:signMessage'] ? PUB.walletSigner(wallet, account) : await PUB.browserSigner();
-    const id = await BIND.publish(PUB, turbo, cfg.appName, r, signer); lastBinding = id;
+    const id = await BIND.publish(PUB, turbo, appName(), r, signer); lastBinding = id;
     const m = $('nb-msg'); m.className = 'tool-msg'; m.textContent = 'The binding is on Arweave: '; m.appendChild(el('a', id, { href: 'https://' + turbo.gateway + '/' + id, rel: 'noopener', target: '_blank', class: 'mono' }));
-    m.appendChild(document.createTextNode('. Next: write it to the iNFT from the holder\'s wallet. A submission to the OVERLORD now carries it too.'));
+    m.appendChild(document.createTextNode('. Next: write it to the iNFT from the holder\'s wallet. A submission to ' + ask() + ' now carries it too.'));
     LEDGER.add({ kind: 'binding-publish', name: arns, chain: 'arweave', tx: id, url: 'https://' + turbo.gateway + '/' + id, from: account ? account.address : '', note: r.inft });
   } catch (e) { bindSay(/reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing was sent.' : (e.message || String(e)), true); }
   drawBind();
@@ -1592,6 +1626,10 @@ function wireLedger() {
 const pageOfName = (n) => n + '.html';
 /* The name is ready to type on a wide screen. The page is not scrolled to it, and a phone's keyboard stays down, so the opening words are seen first. */
 if (matchMedia('(min-width:861px)').matches && document.activeElement === document.body) $('on-label').focus({ preventScroll: true });
+const ask = () => (SITE && SITE.domains[name] && SITE.domains[name].ask) || 'the owner of ' + name;   // who a visitor asks for a name
+const appName = () => (name === 'overlord' ? cfg.appName || 'OVERLORD-Names' : name.toUpperCase() + '-Names');   // the App-Name tag of what is published here. Requests are found by Type and Base-Name, not by it
+let accentTyped = false;
+function brandAccent(n) { const d = SITE && SITE.domains[n]; if (!accentTyped && d && LAND.accents.includes(d.accent)) $('on-mk-accent').value = d.accent; }
 function dress(n) {   // the words and the colours of a name
   const root = document.documentElement, d = SITE && SITE.domains[n]; root.setAttribute('data-name', n);
   if (d) {   // the opening words: the name's own lines, or "Mint a <name> name" (deploy/build_domains.py headline writes the same)
@@ -1601,6 +1639,11 @@ function dress(n) {   // the words and the colours of a name
   }
   document.querySelectorAll('.on-name').forEach((e) => { e.textContent = n; });
   document.querySelectorAll('.on-a').forEach((e) => { e.textContent = /^[aeiou]/.test(n) ? 'an' : 'a'; });
+  document.querySelectorAll('.on-ask').forEach((e) => { e.textContent = (d && d.ask) || 'the owner of ' + n; });
+  document.querySelectorAll('a.nd-guide').forEach((a) => { const v = new URLSearchParams(location.search).get('desk'); a.setAttribute('href', n + '-docs.html' + (v ? '?desk=' + encodeURIComponent(v) : '') + a.hash); });
+  { const b = document.querySelector('header.shell .brand'), m = b && b.querySelector('.nd-mark'); if (m) { m.src = 'gfx/icon-' + n + '.svg'; b.href = n + '.html'; b.setAttribute('aria-label', n + ', a name on ar.io'); b.querySelector('.nd-word').textContent = n.toUpperCase(); }
+    const f = document.querySelector('link[rel=icon][type="image/svg+xml"]'); if (f) f.href = 'gfx/icon-' + n + '.svg'; }
+  brandAccent(n);
   $('on-console').href = 'https://console.ar.io/domains/' + n; $('on-label').maxLength = maxLen();
   document.querySelectorAll('.on-max').forEach((e) => { e.textContent = maxLen(); });
   document.querySelectorAll('.nd-tabs [data-n]').forEach((a) => { if (a.dataset.n === n) { a.setAttribute('aria-current', 'page'); const t = a.parentNode; if (t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - t.clientWidth / 2 + a.offsetWidth / 2; } else a.removeAttribute('aria-current'); });

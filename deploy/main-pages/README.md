@@ -52,7 +52,12 @@ More tests: `list`, `health`, `control` and `fork` in `test/profile/` (the last 
 **The permaweb minter's five names** (2026-12-28). `bankon.html`, `overlord.html`, `spintrade.html`, `dreamodus.html` and
 `deltaverse.html` are written by `python3 deploy/build_domains.py` from `names.html` and `domains.json` (the order of the tabs, each
 name's words, title and card). Change those two files, run it again, never edit the five. `domains.css` holds each name's look,
-`names-bar.js` the top bar, `gfx/og-<name>.png` the cards (`deploy/domain_cards.mjs`). Prices come from the name desk, not from here.
+`names-bar.js` the top bar, `gfx/icon-<name>.svg` each name's mark (written by the builder), `gfx/og-<name>.png` the cards (`deploy/domain_cards.mjs`). Prices come from the name desk, not from here.
+
+Each name also has its own guide, `<name>-docs.html`; `names-docs.html` features all five, each in its own look, and
+`docs/reference/PREFIX_NAMES.md` is the same for the repository. All are written by the same command, through
+`deploy/domain_docs.py`. A page carries only its own name's branding outside the tabs. On the pages the word is *prefix*;
+`undername` is ar.io's word and stays only in code. Checked by `test/flow/domains.test.mjs brand|guides <port>`.
 
 **permascalp** (`permascalp.html`): brings in a site its visitor may publish. The whole site is read by the desk's importer, whose
 address is `scalp` in `domains.json` (empty: not open, and the page says so); a picture is taken by ar.io's capture service through

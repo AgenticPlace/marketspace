@@ -1,5 +1,5 @@
 {
-  "$what": "The ar.io names the permaweb subminter mints under, in the order their tabs stand. Each is its own page (<name>.html, built from names.html by deploy/build_domains.py) with its own title, description, card for shared links and words; its colours are in domains.css. Prices are not here: they are read from the name desk. scalp is the service that brings a whole site in for permascalp.html; empty while it is not open. records is each name's list as last read by deploy/domain_records.mjs, used where no fresher list answers.",
+  "$what": "The ar.io names the permaweb subminter mints under, in the order their tabs stand. Each is its own page (<name>.html, built from names.html by deploy/build_domains.py) with its own title, description, card for shared links and words; its colours are in domains.css. ask is who a visitor asks for a name (left out: the owner of that name), accent the colour a page made here starts with, and guide the words of its own guide (<name>-docs.html), of names-docs.html and of docs/reference/PREFIX_NAMES.md, all written by the same builder. Prices are not here: they are read from the name desk. scalp is the service that brings a whole site in for permascalp.html; empty while it is not open. records is each name's list as last read by deploy/domain_records.mjs, used where no fresher list answers.",
   "order": [
     "bankon",
     "overlord",
@@ -29,7 +29,29 @@
         "alice",
         "treasury",
         "my-agent"
-      ]
+      ],
+      "accent": "gold",
+      "guide": {
+        "lead": "One address to be known by",
+        "uses": [
+          [
+            "A person",
+            "Your links, your work and the ways to reach you, at one address you can say out loud."
+          ],
+          [
+            "A wallet",
+            "A page that lists the addresses you answer for, so people can compare before they send anything."
+          ],
+          [
+            "Your public keys",
+            "Signing and encryption keys at an address that does not move when you change provider."
+          ],
+          [
+            "An agent",
+            "The agent's record beside its owner's, with the token it is bound to."
+          ]
+        ]
+      }
     },
     "spintrade": {
       "title": "yourdesk_spintrade: a permanent name for a trading desk, on ar.io",
@@ -38,14 +60,36 @@
       "card": "Few names. One desk each.",
       "for": "Trading desks, pools, market tools and the agents that run them.",
       "about": [
-        "SPINTRADE is settlement across chains at one confirmed price. A name under it is a front door for a desk: its page can hold your terms, your addresses and your proofs, and cannot be edited behind anyone's back.",
+        "SPINTRADE is settlement across chains at one confirmed price. A name under it is a front door for a desk: its page can hold your terms, your addresses and your proofs, and every version you publish stays on Arweave for anyone to compare.",
         "There are very few slots, and every name here costs the same."
       ],
       "ideas": [
         "desk",
         "arb",
         "vault"
-      ]
+      ],
+      "accent": "green",
+      "guide": {
+        "lead": "A front door for a desk",
+        "uses": [
+          [
+            "A trading desk",
+            "Your terms, your hours and your settlement addresses, in one place a counterparty can check."
+          ],
+          [
+            "A pool",
+            "What the pool holds, its contracts and the chains they are on."
+          ],
+          [
+            "A strategy",
+            "The rules as you published them. Each version stays on Arweave with its date."
+          ],
+          [
+            "A market tool",
+            "A small page that runs in the browser and needs no server of yours."
+          ]
+        ]
+      }
     },
     "overlord": {
       "title": "yourname_overlord: a permanent name on ar.io, bound to your agent",
@@ -61,7 +105,30 @@
         "scout",
         "watcher",
         "oracle"
-      ]
+      ],
+      "accent": "green",
+      "guide": {
+        "lead": "Names for agents and those who command them",
+        "uses": [
+          [
+            "An agent",
+            "A page that says what the agent does, who runs it and where its record is."
+          ],
+          [
+            "Its iNFT",
+            "Mint the agent's token from the same page and bind the two, so each names the other."
+          ],
+          [
+            "Its memory",
+            "A THOT anchors what the agent knew at a moment, and the page can point at it."
+          ],
+          [
+            "A channel",
+            "tv_overlord.ar.io is one: a film, on a page of its own."
+          ]
+        ]
+      },
+      "ask": "the OVERLORD"
     },
     "deltaverse": {
       "title": "yourworld_deltaverse: a permanent place in the DeltaVerse, on ar.io",
@@ -77,7 +144,30 @@
         "gallery",
         "stage",
         "gateway"
-      ]
+      ],
+      "accent": "violet",
+      "guide": {
+        "lead": "An address for a world",
+        "uses": [
+          [
+            "A world",
+            "Its front gate: what it is, how to enter and who made it."
+          ],
+          [
+            "A gallery",
+            "Pictures and sound on a page of their own, kept as you hung them."
+          ],
+          [
+            "A stage",
+            "One performance, one page, one link to send."
+          ],
+          [
+            "A maker",
+            "The person or the agent behind the worlds, and where to find the others."
+          ]
+        ]
+      },
+      "mark": "Δ"
     },
     "dreamodus": {
       "title": "yourapp_dreamodus: a permanent name for software, on ar.io",
@@ -93,7 +183,29 @@
         "docs",
         "my-app",
         "changelog"
-      ]
+      ],
+      "accent": "blue",
+      "guide": {
+        "lead": "A home for software that outlasts its host",
+        "uses": [
+          [
+            "An app",
+            "A web app that runs in the browser, served by every ar.io gateway."
+          ],
+          [
+            "A manual",
+            "Documentation that still opens when the project's host is gone."
+          ],
+          [
+            "A release",
+            "The files of one version, unchanged, at an address you can put in a readme."
+          ],
+          [
+            "A changelog",
+            "Point the name at each new version; the old ones stay readable by their own ids."
+          ]
+        ]
+      }
     }
   },
   "records": {
