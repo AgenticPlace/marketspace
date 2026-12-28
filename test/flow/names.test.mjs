@@ -12,7 +12,7 @@ if (part === 'wide') {
   await b.size(1366, 650); await b.goto(at + 'names.html?label=ada-test-agent');
   ok('the name from the link is in the field, and is free', await until("/is free/.test(document.getElementById('on-full').textContent)"), await b.js("document.getElementById('on-full').textContent"));
   ok('its page is ready to publish, with no wallet', await until("!document.getElementById('nf-go').disabled&&document.getElementById('nf-go').textContent==='PUBLISH'"));
-  const ids = [...new Set([...readFileSync(site + '/main/names.js', 'utf8').matchAll(/\$\('([a-z0-9-]+)'\)/g)].map((m) => m[1]))], gone = await b.js(`${JSON.stringify(ids)}.filter(i=>!document.getElementById(i))`), had = ids.filter((i) => gone.includes(i) && i !== 'on-rootid');
+  const ids = [...new Set([...readFileSync(root + 'deploy/main-pages/names.js', 'utf8').matchAll(/\$\('([a-z0-9-]+)'\)/g)].map((m) => m[1]))], gone = await b.js(`${JSON.stringify(ids)}.filter(i=>!document.getElementById(i))`), had = ids.filter((i) => gone.includes(i) && i !== 'on-rootid');
   ok(ids.length + ' parts the script uses are on the page', had.length === 0, had);
   for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1366, 650], [1920, 1080], [3840, 2160]]) {
     await b.size(w, h); await nap(500);

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mint a name: permanent names on ar.io, bound to your agent</title>
+<title>yourname_bankon: a permanent identity name on ar.io</title>
 <link rel="stylesheet" href="../ap.css?v=d0396f73da">
 <link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
-<!-- seo: written by docs/review/seo.py; edit that file, not this block -->
-<meta name="description" content="Mint a permanent name on ar.io, yourname_overlord, give it a page on Arweave, bind it to your agent&#x27;s iNFT and THOT, or submit it to the OVERLORD.">
-<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/names.html">
+<!-- seo: written by deploy/build_domains.py from domains.json; edit that, not this block -->
+<meta name="description" content="Mint yourname_bankon.ar.io, a permanent name for a person, a wallet or an agent. Its page is kept on Arweave. Pay once, no renewals.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/bankon.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
@@ -18,58 +18,71 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../gfx/fav/apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AgenticPlace Marketspace">
-<meta property="og:title" content="Mint a name: permanent names on ar.io, bound to your agent">
-<meta property="og:description" content="Mint a permanent name on ar.io, yourname_overlord, give it a page on Arweave, bind it to your agent&#x27;s iNFT and THOT, or submit it to the OVERLORD.">
-<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/names.html">
-<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta property="og:site_name" content="AgenticPlace Permaweb">
+<meta property="og:title" content="yourname_bankon: a permanent identity name on ar.io">
+<meta property="og:description" content="Mint yourname_bankon.ar.io, a permanent name for a person, a wallet or an agent. Its page is kept on Arweave. Pay once, no renewals.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/bankon.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/main/gfx/og-bankon.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
+<meta property="og:image:alt" content="Your name. Your keys. For good. yourname_bankon.ar.io">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mint a name: permanent names on ar.io, bound to your agent">
-<meta name="twitter:description" content="Mint a permanent name on ar.io, yourname_overlord, give it a page on Arweave, bind it to your agent&#x27;s iNFT and THOT, or submit it to the OVERLORD.">
-<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
-<meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"Mint a name: permanent names on ar.io, bound to your agent","item":"https://agenticplace.pythai.net/marketspace/names.html"}]}</script>
+<meta name="twitter:title" content="yourname_bankon: a permanent identity name on ar.io">
+<meta name="twitter:description" content="Mint yourname_bankon.ar.io, a permanent name for a person, a wallet or an agent. Its page is kept on Arweave. Pay once, no renewals.">
+<meta name="twitter:image" content="https://agenticplace.pythai.net/marketspace/main/gfx/og-bankon.png">
+<meta name="twitter:image:alt" content="Your name. Your keys. For good. yourname_bankon.ar.io">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"yourname_bankon: a permanent identity name on ar.io","url":"https://agenticplace.pythai.net/marketspace/main/bankon.html","description":"Mint yourname_bankon.ar.io, a permanent name for a person, a wallet or an agent. Its page is kept on Arweave. Pay once, no renewals.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","image":"https://agenticplace.pythai.net/marketspace/main/gfx/og-bankon.png","publisher":{"@type":"Organization","name":"AgenticPlace","url":"https://agenticplace.pythai.net/marketspace/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"bankon names","item":"https://agenticplace.pythai.net/marketspace/main/bankon.html"}]}]}</script>
 <!-- /seo -->
 <link rel="stylesheet" href="main.css?v=212d872bec">
+<link rel="stylesheet" href="domains.css">
 </head>
 <body>
 <script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="names"></script>
+<div id="nd-bar" hidden>
+  <nav class="nav nd-tabs" aria-label="Names to mint under"><a href="bankon.html" data-n="bankon">bankon</a><a href="overlord.html" data-n="overlord">overlord</a><a href="spintrade.html" data-n="spintrade">spintrade</a><a href="dreamodus.html" data-n="dreamodus">dreamodus</a><a href="deltaverse.html" data-n="deltaverse">deltaverse</a><a class="nd-end" href="permascalp.html">Import a site</a><a href="../names-faq.html">FAQ</a></nav>
+  <div class="nd-wallet">
+    <button id="on-connect" type="button" aria-expanded="false" aria-controls="on-choose">Connect</button>
+    <div id="on-choose" class="apl apl-in on-choose" hidden><div class="p" role="dialog" aria-labelledby="nd-h">
+      <div class="h"><span id="nd-h">Connect your wallet</span> <button type="button" class="x" id="on-choose-x" aria-label="Close" title="Close">×</button></div>
+      <div id="nd-pick">
+        <div class="m">The wallets found in this browser. Only the one you press is asked. Connecting shares its address; nothing is signed until you press MINT or CHANGE, and nothing is kept when you leave.</div>
+        <div class="ws" id="on-choose-list"></div>
+        <div class="apl-note" id="on-choose-none" hidden>No Solana wallet was found in this browser. Open or unlock your wallet extension, then reload the page.</div>
+      </div>
+      <dl class="nd-rows">
+        <div id="nd-solrow" hidden><dt>Solana</dt><dd><span id="on-wallet" class="tag">not connected</span><br><span id="nd-addr" class="mono"></span> <button type="button" class="cp" id="nd-copy">Copy</button></dd></div>
+        <div id="nd-rolerow" hidden><dt>Here you are</dt><dd><span id="on-role" class="tag" hidden></span> <button type="button" class="q" popovertarget="o-who" aria-label="About who can mint">?</button> <span id="nd-mine"></span></dd></div>
+        <div><dt>Pays in USDC</dt><dd><span id="nd-evm" class="tag">not connected</span> <button type="button" class="nd-act" id="nd-evmgo">Connect Ethereum wallet</button></dd></div>
+      </dl>
+      <div class="nd-foot"><button id="on-logout" type="button" class="nd-act" hidden title="Disconnect the wallets from this page and remove what this tab kept about them">Log out</button></div>
+      <details class="nd-sign"><summary>AgenticPlace sign-in, optional. Minting does not need it</summary><div id="nd-login"></div></details>
+    </div></div>
+  </div>
+</div>
+<script src="names-bar.js"></script>
 <main class="wrap">
 <div class="tool on-wide">
   <header class="on-top">
     <div class="on-title"><h1>Mint <span class="on-a">an</span> <span class="on-name">overlord</span> name <button type="button" class="q" popovertarget="o-what" aria-label="About overlord names">?</button></h1>
-      <p>A permanent name on ar.io, with its own page kept on Arweave. <span id="on-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="o-slots" aria-label="About slots">?</button></p>
+      <p><span id="nd-tagline">A permanent name on ar.io, with its own page kept on Arweave.</span> <span id="on-state" class="tag">reading…</span> <button type="button" class="q" popovertarget="o-slots" aria-label="About slots">?</button></p>
       <p class="on-fact" id="on-factsell" hidden></p><p class="on-fact" id="on-factmint">Publishing your page and asking for a name are free. The owner of <span class="on-name">overlord</span> mints: if that is not you, SUBMIT sends the name to the owner, who decides.</p></div>
-    <div class="tool-wallet">
-      <button id="on-connect" type="button" class="primary" disabled aria-expanded="false" aria-controls="on-choose">Connect wallet</button>
-      <span id="on-wallet" class="tag">not connected</span>
-      <button id="on-logout" type="button" class="on-act" hidden title="Disconnect the wallet from this page and remove what this tab kept about it">Log out</button>
-      <span id="on-role" class="tag" hidden></span> <button type="button" class="q" popovertarget="o-who" aria-label="About who can mint">?</button>
-    </div>
   </header>
-    <div id="on-choose" class="apl apl-in on-choose" hidden><div class="p" role="dialog" aria-label="Choose your Solana wallet">
-      <div class="h">Choose your wallet <button type="button" class="x" id="on-choose-x" aria-label="Close" title="Close">×</button></div>
-      <div class="m">The wallets found in this browser. Only the one you press is asked. Connecting shares its address; nothing is signed until you press MINT or CHANGE, and nothing is kept when you leave.</div>
-      <div class="ws" id="on-choose-list"></div>
-      <div class="apl-note" id="on-choose-none" hidden>No Solana wallet was found in this browser. Open or unlock your wallet extension, then reload the page.</div>
-    </div></div>
     <p id="on-nowallet" class="tool-msg" hidden>No Solana wallet was found in this browser. You can still check a name and make its page.</p>
   <form class="tool-card" onsubmit="return false" novalidate>
     <div class="tool-f on-row on-find">
       <label for="on-label"><b class="on-n" aria-hidden="true">1</b> Choose the name <button type="button" class="q" popovertarget="o-name" aria-label="About the name">?</button></label>
       <div class="tool-pair"><input id="on-label" type="search" autocomplete="off" spellcheck="false" maxlength="61" placeholder="yourname" aria-describedby="on-full on-like" autofocus><span class="suffix">_<span class="on-name">overlord</span></span></div>
       <span class="tool-msg" id="on-full"></span>
+      <p class="nd-ideas" id="nd-ideas" hidden></p>
       <ul class="on-found" id="on-like" hidden aria-label="Names that exist and hold what you typed"></ul>
       <label id="on-taken" hidden><input type="checkbox" id="on-update"> It is mine: change where it points</label>
     </div>
     <section id="on-buy" class="on-buy" aria-labelledby="on-buyh" hidden>
       <div class="on-buytop"><h2 id="on-buyh">Buy this name <button type="button" class="q" popovertarget="o-buy" aria-label="About buying">?</button></h2>
         <p id="on-buyprice"></p></div>
+      <ul class="nd-price" id="nd-price" aria-label="Prices"></ul>
       <div class="on-buyrow">
         <div class="tool-f"><label for="on-buyfor">It will belong to</label><input id="on-buyfor" autocomplete="off" spellcheck="false" placeholder="Your Solana address"><span class="tool-msg" id="on-buyto"></span></div>
         <div class="tool-f"><label for="on-buyevm">Paid from</label><span class="on-buyfrom"><select id="on-buywal" aria-label="Which Ethereum wallet pays" hidden></select><button type="button" class="on-act" id="on-buyevm" disabled>Connect Ethereum wallet</button></span></div>
@@ -227,7 +240,7 @@
     </div>
   </form>
   <div id="on-slots" class="on-slots" hidden>
-    <p class="on-slotbig"><b id="on-free">…</b> <span>slots available under <span class="on-name">overlord</span>, of <span class="on-limit">111</span></span> <select id="on-pick" aria-label="Which name to mint under" hidden></select></p>
+    <p class="on-slotbig"><b id="on-free">…</b> <span>slots available under <span class="on-name">overlord</span>, of <span class="on-limit">111</span></span></p>
     <div role="img" id="on-meter" class="on-meter" aria-label="Slots used"><div id="on-fill"></div></div>
     <p class="tool-msg" id="on-slotline" style="margin:.35rem 0 0"></p>
     <details class="on-why"><summary>What a slot is</summary>
@@ -278,6 +291,11 @@
     <p><button type="button" class="primary" id="nb-write" disabled>2. Write it to the iNFT</button></p>
     <p id="nb-msg" class="tool-msg" role="status" aria-live="polite"></p>
   </details>
+  <section class="tool-card" id="nd-about" aria-labelledby="nd-abouth">
+    <h2 id="nd-abouth">What <span class="on-name">overlord</span> is for</h2>
+    <p id="nd-for"></p>
+    <div id="nd-words" class="tool-f"></div>
+  </section>
   <div class="tool-card" id="nl">
     <h2>Your transactions <button type="button" class="q" popovertarget="o-ledger" aria-label="About this record">?</button></h2>
     <table class="nd" aria-label="Transactions sent from this page, kept in this browser"><thead><tr><th>When</th><th>What</th><th>Name</th><th>Transaction</th><th>Spent</th><th>In PAI</th></tr></thead><tbody id="nl-rows"></tbody></table>
@@ -416,18 +434,18 @@
 <p>The list is kept in this browser only and never sent anywhere. Export it as CSV for a spreadsheet, or JSON for everything. The chains hold the transactions themselves.</p>
 <p class="more"><button type="button" popovertarget="o-ledger" popovertargetaction="hide">Close</button></p></div>
 <div id="o-what" popover class="note"><h2>Overlord names</h2>
-<p><b>overlord</b> is a permanent name on ar.io, the access network for Arweave. A name under it, called an undername, opens a page stored on Arweave at <span class="mono">yourname_overlord.ar.io</span>, on every ar.io gateway.</p><p>The name holds <span class="on-limit">111</span> of them, its slots. This page reads how many are used, checks a name, and mints it.</p>
+<p><b class="on-name">overlord</b> is a permanent name on ar.io, the access network for Arweave. A name under it, called an undername, opens a page stored on Arweave at <span class="mono">yourname_<span class="on-name">overlord</span>.ar.io</span>, on every ar.io gateway.</p><p>The name holds <span class="on-limit">111</span> of them, its slots. This page reads how many are used, checks a name, and mints it.</p>
 <p class="more"><button type="button" popovertarget="o-what" popovertargetaction="hide">Close</button></p></div>
 <div id="o-slots" popover class="note"><h2>Slots</h2>
-<p>A slot is room for one name under <b>overlord</b>. Each name minted here is one record on the name's token, and each record takes one slot. The name itself, <span class="mono">overlord.ar.io</span>, is not counted.</p>
+<p>A slot is room for one name under <b class="on-name">overlord</b>. Each name minted here is one record on the name's token, and each record takes one slot. The name itself, <span class="mono"><span class="on-name">overlord</span>.ar.io</span>, is not counted.</p>
 <p>Pointing a name you already minted somewhere else uses no new slot. Removing a name gives its slot back and returns its deposit: press Remove beside it in the list of names minted.</p>
-<p>overlord has <span class="on-limit">111</span> slots, paid for once and kept for good, like the name. <span id="on-slotcost">More can be bought by the owner with ARIO.</span></p>
+<p><span class="on-name">overlord</span> has <span class="on-limit">111</span> slots, paid for once and kept for good, like the name. <span id="on-slotcost">More can be bought by the owner with ARIO.</span></p>
 <p class="more"><button type="button" popovertarget="o-slots" popovertargetaction="hide">Close</button></p></div>
 <div id="o-who" popover class="note"><h2>Who can mint</h2>
 <p>Only the owner of the name, or a controller the owner has added, can mint under it. The name's token checks this, not this page. Connect a Solana wallet and the page says which you are.</p><p>MINT checks the mint as a simulation before the wallet opens, so a wallet that may not mint is told so and signs nothing.</p>
 <p class="more"><button type="button" popovertarget="o-who" popovertargetaction="hide">Close</button></p></div>
 <div id="o-name" popover class="note"><h2>The name</h2>
-<p>1 to <span class="on-max">54</span> characters: lowercase a to z, 0 to 9 and hyphens, with no hyphen first or last. It is joined to overlord with an underscore, so it is one label in the address: <span class="mono">yourname_overlord.ar.io</span>. The form with a dot, <span class="mono">yourname.overlord.ar.io</span>, does not open on public gateways.</p><p>The name token takes up to 61 characters, but a part of a web address holds 63, and that part is the name, the underscore and overlord together.</p>
+<p>1 to <span class="on-max">54</span> characters: lowercase a to z, 0 to 9 and hyphens, with no hyphen first or last. It is joined to <span class="on-name">overlord</span> with an underscore, so it is one label in the address: <span class="mono">yourname_<span class="on-name">overlord</span>.ar.io</span>. The form with a dot, <span class="mono">yourname.overlord.ar.io</span>, does not open on public gateways.</p><p>The name token takes up to 61 characters, but a part of a web address holds 63, and that part is the name, the underscore and overlord together.</p>
 <p class="more"><button type="button" popovertarget="o-name" popovertargetaction="hide">Close</button></p></div>
 <div id="o-target" popover class="note"><h2>The page this name shows</h2>
 <p>A name is an address. Here you give it the page it shows.</p>
@@ -437,7 +455,7 @@
 <p><b>It is already on Arweave.</b> If the page was uploaded some other way, paste its id, the 43 characters it was given, or a link that holds it.</p>
 <p class="more"><button type="button" popovertarget="o-target" popovertargetaction="hide">Close</button></p></div>
 <div id="o-owner" popover class="note"><h2>Owner of the name</h2>
-<p>A Solana address that the record is given to. Leave it empty to keep the name with the owner of overlord.</p>
+<p>A Solana address that the record is given to. Leave it empty to keep the name with the owner of <span class="on-name">overlord</span>.</p>
 <p class="more"><button type="button" popovertarget="o-owner" popovertargetaction="hide">Close</button></p></div>
 <div id="o-ttl" popover class="note"><h2>Time to live</h2>
 <p>How long a gateway may keep its answer before reading the name again, from 60 to 86,400 seconds. A change to the name shows within this time.</p>

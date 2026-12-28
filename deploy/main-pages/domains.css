@@ -1,0 +1,63 @@
+/* domains.css: each ar.io name's own look, over ap.css, ap-tool.css and main.css; and the top bar of the subminter.
+   A theme only sets colours and the voice of the headings, so every page keeps the same shape. Contrast is checked by
+   test/flow/domains.test.mjs. overlord keeps the site's own colours. */
+html[data-name=bankon]{--bg:#05070d;--panel:#0d111c;--sunk:#090c15;--line:#2b3550;--ink:#fff;--mute:#a7b0c6;--acc:#dba744;--acc-ink:#1a1002;--ok:#dba744;--two:#3f74c9}
+html[data-name=spintrade]{--bg:#050b09;--panel:#0a1712;--sunk:#07110d;--line:#1f3d31;--ink:#e4f1ea;--mute:#8ea99c;--acc:#50c8a0;--acc-ink:#03150d;--ok:#50c8a0;--two:#26a69a}
+html[data-name=overlord]{--two:#f0b90b}
+html[data-name=deltaverse]{--bg:#04030a;--panel:#0e0b1b;--sunk:#090713;--line:#322a52;--ink:#fff;--mute:#aca5c8;--acc:#b794ff;--acc-ink:#140526;--ok:#b794ff;--two:#37d5e8}
+html[data-name=dreamodus]{--bg:#0c0d12;--panel:#14161d;--sunk:#0f1117;--line:#2b2f3b;--ink:#eef0f6;--mute:#9da3b5;--acc:#6d9bf5;--acc-ink:#050d20;--ok:#2dd4bf;--two:#2dd4bf}
+@media (prefers-color-scheme:light){
+html[data-name=bankon]{--bg:#f8f6f1;--panel:#fff;--sunk:#f1ede3;--line:#d8cfba;--ink:#10131d;--mute:#5a5f6e;--acc:#845707;--acc-ink:#fff;--ok:#845707;--two:#1f4e9c}
+html[data-name=spintrade]{--bg:#f2f8f5;--panel:#fff;--sunk:#e6f0eb;--line:#c0d6ca;--ink:#0a1b14;--mute:#486357;--acc:#0a6248;--acc-ink:#fff;--ok:#0a6248;--two:#0b7a70}
+html[data-name=deltaverse]{--bg:#f9f7fe;--panel:#fff;--sunk:#f0ebfa;--line:#d6cbee;--ink:#150d26;--mute:#5f5677;--acc:#6727b8;--acc-ink:#fff;--ok:#6727b8;--two:#0a7685}
+html[data-name=dreamodus]{--bg:#fbfbfd;--panel:#fff;--sunk:#f1f2f6;--line:#dcdfe8;--ink:#14161d;--mute:#5b6070;--acc:#2458c7;--acc-ink:#fff;--ok:#0b766b;--two:#0b766b}
+html[data-name=overlord]{--two:#8a6100}
+}
+html[data-name]:not([data-name=overlord]){--card:var(--panel);--well:var(--sunk);--edge:var(--line);--fill:color-mix(in srgb,var(--acc) 14%,var(--panel))}
+html[data-name=bankon] .on-title h1{letter-spacing:.01em}html[data-name=bankon] .on-title h1 .on-name{letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+html[data-name=spintrade] .on-title h1{font-family:var(--mono);font-weight:700;letter-spacing:-.04em}
+html[data-name=deltaverse] .on-title h1{font-weight:300;letter-spacing:.01em}
+html[data-name=dreamodus] .on-title h1{font-weight:600;letter-spacing:-.035em}
+html[data-name] .on-title h1 .on-name{color:var(--acc)}
+html[data-name] body{border-top:3px solid var(--acc);border-image:linear-gradient(90deg,var(--acc),var(--two)) 1}
+
+/* the top bar: the names, then the wallet. It stays in view, so the wallet's details are never far. */
+.shell.nd{position:sticky;top:0;z-index:40;background:var(--panel);backdrop-filter:none}
+html:has(.shell.nd){scroll-padding-top:5rem}
+.nd .shell-row{flex-wrap:nowrap;gap:.6rem 1rem}
+.nd .nd-tabs{flex:1 1 auto;gap:.1rem;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nd .nd-tabs::-webkit-scrollbar{display:none}
+.nd .nd-tabs a{flex:none;display:inline-flex;align-items:center;min-height:2.75rem;padding:.2rem .75rem;border-radius:var(--r-s);font-size:.98rem;box-shadow:none;background:none}
+.nd .nd-tabs a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.nd .nd-tabs a[aria-current]{color:var(--ink);font-weight:700;background:none;box-shadow:inset 0 -3px 0 var(--acc);border-radius:0}
+.nd .nd-tabs .nd-end{margin-left:auto;font-size:.9rem}
+.nd-wallet{position:relative;flex:none}
+.nd-wallet>#on-connect{min-height:2.75rem;padding:.4rem 1.1rem;border:1px solid var(--acc);border-radius:var(--r-s);background:var(--acc);color:var(--acc-ink);font:700 .98rem/1.2 var(--sans);cursor:pointer;white-space:nowrap}
+.nd-wallet>#on-connect.on{background:color-mix(in srgb,var(--acc) 12%,var(--panel));color:var(--ink)}
+.nd-wallet>#on-connect.on::before{content:"";display:inline-block;width:.55rem;height:.55rem;margin-right:.5rem;border-radius:50%;background:var(--acc)}
+.nd-wallet>#on-connect:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nd-wallet #on-connect small{font:500 .86rem/1 var(--mono);margin-left:.45rem;color:var(--mute)}
+.nd-wallet>.on-choose{position:absolute;right:0;top:calc(100% + .55rem);width:min(25rem,calc(100vw - 1.6rem));margin:0;z-index:41}
+.nd-wallet>.on-choose>.p{max-height:calc(100dvh - 6rem);overflow:auto;box-shadow:0 18px 50px -12px rgba(0,0,0,.6)}
+.nd-wallet dl.nd-rows{display:block;margin:.2rem 0 .9rem}
+.nd-wallet .nd-rows>div:not([hidden]){display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:.2rem .7rem;padding:.55rem 0;border-top:1px solid var(--line);align-items:baseline}
+.nd-wallet .nd-rows>div[hidden]{display:none}
+.nd-rows dt{color:var(--mute);font-size:.86rem}.nd-rows dd{margin:0;overflow-wrap:anywhere}
+.nd-rows .mono{font-size:.84rem}.nd-rows .tag{margin:0}
+.nd-sign{padding:.2rem 0 0}.nd-sign #ap-login{margin:.7rem 0 .2rem}.nd-sign #ap-login .p{position:static!important;width:100%;max-height:none;margin-top:.6rem;box-shadow:none}
+.apl .p .nd-act{min-height:2.5rem;padding:.4rem .9rem;border:1px solid var(--line);border-radius:var(--r-s);background:none;font-weight:600}
+.apl .p .nd-act:hover:not(:disabled){border-color:var(--acc)}.apl .p .nd-act:disabled{opacity:.55;cursor:default}
+.nd-foot{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between}
+@media (max-width:860px){
+  html:has(.shell.nd){scroll-padding-top:7rem}
+  .nd .shell-row{flex-wrap:wrap;padding-top:.35rem;padding-bottom:0;row-gap:0}
+  .nd .brand{margin-right:auto}
+  .nd .nd-tabs{order:3;flex:1 0 100%}
+  .nd .nd-tabs .nd-end{margin-left:0}
+}
+/* names to try, and what a name under this one is for */
+.nd-ideas{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:0;color:var(--mute);font-size:.94rem}.nd-ideas[hidden]{display:none}
+.nd-price{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}.nd-price:empty{display:none}
+.nd-price li{padding:.3rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.9rem}
+.nd-price li.now{border-color:var(--acc);font-weight:700}
+#nd-about p{margin:0;max-width:72ch}

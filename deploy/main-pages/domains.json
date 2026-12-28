@@ -1,0 +1,174 @@
+{
+  "$what": "The ar.io names the permaweb subminter mints under, in the order their tabs stand. Each is its own page (<name>.html, built from names.html by deploy/build_domains.py) with its own title, description, card for shared links and words; its colours are in domains.css. Prices are not here: they are read from the name desk. scalp is the service that brings a whole site in for permascalp.html; empty while it is not open. records is each name's list as last read by deploy/domain_records.mjs, used where no fresher list answers.",
+  "order": [
+    "bankon",
+    "overlord",
+    "spintrade",
+    "dreamodus",
+    "deltaverse"
+  ],
+  "scalp": "",
+  "capture": "https://vilenarios.com/local/capture",
+  "domains": {
+    "bankon": {
+      "title": "yourname_bankon: a permanent identity name on ar.io",
+      "description": "Mint yourname_bankon.ar.io, a permanent name for a person, a wallet or an agent. Its page is kept on Arweave. Pay once, no renewals.",
+      "tagline": "An identity that is yours: one name for a person, a wallet or an agent, with its own page kept on Arweave.",
+      "card": "Your name. Your keys. For good.",
+      "for": "People, wallets and agents that want one address to be known by.",
+      "about": [
+        "BANKON is sovereign identity infrastructure. A name under it says who you are: put your links, your public keys and your agent's record on its page, and give out one address.",
+        "Short names are the scarce ones, so names here are priced by length."
+      ],
+      "ideas": [
+        "alice",
+        "treasury",
+        "my-agent"
+      ]
+    },
+    "spintrade": {
+      "title": "yourdesk_spintrade: a permanent name for a trading desk, on ar.io",
+      "description": "Mint yourdesk_spintrade.ar.io, a permanent name for a trading desk, a pool or a strategy. Few exist. Its page is kept on Arweave.",
+      "tagline": "A permanent address for a desk, a pool or a strategy. Very few of these exist.",
+      "card": "Few names. One desk each.",
+      "for": "Trading desks, pools, market tools and the agents that run them.",
+      "about": [
+        "SPINTRADE is settlement across chains at one confirmed price. A name under it is a front door for a desk: its page can hold your terms, your addresses and your proofs, and cannot be edited behind anyone's back.",
+        "There are very few slots, so the price goes up as names are sold."
+      ],
+      "ideas": [
+        "desk",
+        "arb",
+        "vault"
+      ]
+    },
+    "overlord": {
+      "title": "yourname_overlord: a permanent name on ar.io, bound to your agent",
+      "description": "Mint yourname_overlord.ar.io, give it a page on Arweave, and bind it to your agent's iNFT and its memory. Paid once, no renewals.",
+      "tagline": "A permanent name on ar.io, with its own page kept on Arweave.",
+      "card": "Take a name. Keep it.",
+      "for": "Agents and the people who command them.",
+      "about": [
+        "OVERLORD names are made for agents. Mint the name, publish its page, then mint the agent's iNFT and bind the two, so each proves the other.",
+        "Every name here costs the same."
+      ],
+      "ideas": [
+        "scout",
+        "watcher",
+        "oracle"
+      ]
+    },
+    "deltaverse": {
+      "title": "yourworld_deltaverse: a permanent place in the DeltaVerse, on ar.io",
+      "description": "Mint yourworld_deltaverse.ar.io, a permanent address for a world, a scene or a creator in the DeltaVerse. Its page is kept on Arweave.",
+      "tagline": "A permanent place in the DeltaVerse for a world, a scene or the one who made it.",
+      "card": "Make a world. Give it an address.",
+      "for": "World builders, artists, musicians and players.",
+      "about": [
+        "The DeltaVerse is a creative realm where participants and AI build together. A name under it is a place to arrive at: a gallery, a stage, a world's front gate.",
+        "The page is kept on Arweave, so what you show there stays as you made it. Every name here costs the same."
+      ],
+      "ideas": [
+        "gallery",
+        "stage",
+        "gateway"
+      ]
+    },
+    "dreamodus": {
+      "title": "yourapp_dreamodus: a permanent name for software, on ar.io",
+      "description": "Mint yourapp_dreamodus.ar.io, a permanent home for an app, a tool or its documentation, kept on Arweave. Paid once, like good software.",
+      "tagline": "A permanent home for an app, a tool or its documentation. Paid once, like good software.",
+      "card": "Ship it once. It stays up.",
+      "for": "Developers, small studios and the tools they ship.",
+      "about": [
+        "DreaModus Software builds tools its makers use every day. A name under it is a home for yours: a landing page, a manual or a release that stays readable whatever happens to your host.",
+        "Early names cost less: the price goes up as names are sold."
+      ],
+      "ideas": [
+        "docs",
+        "my-app",
+        "changelog"
+      ]
+    }
+  },
+  "records": {
+    "bankon": {
+      "readAt": "2026-12-28T12:08:42.977Z",
+      "undernameLimit": 217,
+      "records": {
+        "@": {
+          "transactionId": "xLKpNwvecNh0J3fklNleLTY1b35IUg0FOOISbyjnGhg",
+          "ttlSeconds": 900
+        },
+        "i": {
+          "transactionId": "xXCMY0WXPfNSRYvo1NtKRBYlHvehZ728a00_OnjGEro",
+          "ttlSeconds": 900
+        },
+        "thot": {
+          "transactionId": "T9_V2HfiAq5qlLzObfyayj2-cjPujxpg25TRi4OZbe4",
+          "ttlSeconds": 60
+        }
+      }
+    },
+    "spintrade": {
+      "readAt": "2026-12-28T12:08:44.489Z",
+      "undernameLimit": 10,
+      "records": {
+        "@": {
+          "transactionId": "gG7xmYj2kbw2iR0qEDBV-mtM-vEeZiGOktyf8KZauaY",
+          "ttlSeconds": 900
+        }
+      }
+    },
+    "overlord": {
+      "readAt": "2026-12-28T12:08:46.014Z",
+      "undernameLimit": 111,
+      "records": {
+        "@": {
+          "transactionId": "rAzi9nETzErvQbJEY4gVwl00z6WK68h8c63X0kyTCYk",
+          "ttlSeconds": 900
+        },
+        "eternal": {
+          "transactionId": "8QstUOLds9uDo87HiudIV5EsAszp0pyJXelnE_T7qSw",
+          "ttlSeconds": 900
+        },
+        "iam": {
+          "transactionId": "PS4Ssd_n470x7YNnZyXZxGGp6F9H832xM8zp_WqJBkY",
+          "ttlSeconds": 900
+        },
+        "overlord": {
+          "transactionId": "o806cNqv8WCC0HOw3pCVRDL6K_oZtUuQKP2e2yb0NNE",
+          "ttlSeconds": 900
+        },
+        "saltshaker": {
+          "transactionId": "1rnyvEEXhuHj2f0aQLDGFC1pl-S4hbbGF1YTAgcV4aI",
+          "ttlSeconds": 900
+        },
+        "tv": {
+          "transactionId": "4DeKBASJgGNtOfiKUMYoafziLW5_W6fHgTpz2DC7Ze8",
+          "ttlSeconds": 900
+        }
+      }
+    },
+    "deltaverse": {
+      "readAt": "2026-12-28T12:08:47.524Z",
+      "undernameLimit": 15,
+      "records": {
+        "@": {
+          "transactionId": "SDlZmwf_BhPK7KSc037pWu0BwEW3GsODtI-OauIUrJQ",
+          "ttlSeconds": 900
+        }
+      }
+    },
+    "dreamodus": {
+      "readAt": "2026-12-28T12:08:49.027Z",
+      "undernameLimit": 110,
+      "records": {
+        "@": {
+          "transactionId": "4LJ5pz5cGi0f4RH-1EyHZ3ahaKifcVaCKS9qiQkvDNU",
+          "ttlSeconds": 900
+        }
+      }
+    }
+  }
+}

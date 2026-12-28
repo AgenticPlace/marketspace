@@ -45,6 +45,8 @@ let liveOf = '', liveId = '', edPath = '', edT = 0, edOrig = {}, wantEdit = ''; 
 let mine = [], stdWins = false, stdT = 0;   // the visitor's own files; whether the made page beats them where both have a file; the wait before the default files are made again
 let evmWallets = [], evm = null, evmBal = null;   // the Ethereum wallet that pays in USDC, and what it holds
 let desk = null, deskCat = null, buying = false;   // the name desk (mindX): where a wallet that cannot mint buys a name
+let epoch = 0, SITE = null;   // epoch counts the names switched to: an answer that comes back for an earlier one is dropped
+const stash = {};   // what this tab minted or removed under each name, kept while another is shown
 let payOffer = new URLSearchParams(location.search).has('pay');   // the pay switch is shown once Turbo has refused a free publish, or with ?pay
 const payBy = () => (document.querySelector('input[name=on-payby]:checked') || {}).value || 'x402';
 
@@ -52,44 +54,52 @@ function say(text, bad) { const m = $('on-msg'); m.textContent = text || ''; m.c
 function tag(el, text, cls) { el.textContent = text; el.className = 'tag' + (cls ? ' ' + cls : ''); }
 function el(t, text, attrs) { const e = document.createElement(t); if (text != null) e.textContent = text; for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; }
 
+/** Show a page in a frame. The frame is made anew each time: one that is only pointed elsewhere adds a step to the browser's
+ *  history, and Back would go through the previews before it left the page. */
+function frame(id, src, doc) { const old = $(id), f = old.cloneNode(false); f.removeAttribute('src'); f.removeAttribute('srcdoc'); if (doc != null) f.srcdoc = doc; else if (src) f.src = src; old.replaceWith(f); }
+
 /* ---------- reading ---------- */
 /** The list of the name's records where the endpoint will not give it: the copy a server keeps reading (cfg.recordsLive),
  *  if it answers and is the newer; else the one beside this page. Each carries the time it was read. */
 async function snapshot() {
+  const own = SITE && SITE.records && SITE.records[name], mineAt = own ? String(own.readAt || '') : '';
   const get = async (u, opt) => { try { const r = await (/^https:/.test(u) ? fetch(u, opt) : file(u, opt)); return r.ok ? await r.json() : null; } catch (x) { return null; } };
   const at = (j) => { const m = j && ((j.names && j.names[name]) || (j.name === name ? j : null)); return m && m.records ? String(m.readAt || '') : ''; };
   const [far, near] = await Promise.all([cfg.recordsLive && !gated ? get(cfg.recordsLive, { cache: 'no-store' }) : null, get('arns-records.json', { cache: 'no-cache' })]);
-  return at(far) > at(near) ? far : near || {};
+  const best = at(far) > at(near) ? far : near || {}; return mineAt > at(best) ? { name, ...own } : best;
 }
 /** While the page is open the list is read again each minute, so the slots left and the names that exist keep up. */
 async function reread() {
   if (!rec || !listAt || busy || publishing) return;
-  const snap = await snapshot(), mine = (snap.names && snap.names[name]) || (snap.name === name ? snap : null);
+  const at = epoch, snap = await snapshot(); if (at !== epoch) return;
+  const mine = (snap.names && snap.names[name]) || (snap.name === name ? snap : null);
   if (!mine || !mine.records || (mine.readAt || '') <= listAt) return;
   records = Object.assign({}, mine.records, added); Object.keys(gone).forEach((k) => { delete records[k]; }); listAt = mine.readAt;
   if (mine.undernameLimit) rec.undernameLimit = mine.undernameLimit;
   draw(); slots(); check();
 }
 async function read() {
-  let last;
+  const at = epoch; let last, got = null;
   for (let n = 0; n < 3; n++) {   // public endpoints refuse a call now and then
-    try { rec = await ARIO.init({ rpc }).getArNSRecord({ name }); last = null; break; } catch (e) { last = e; await new Promise((r) => setTimeout(r, 1200 * (n + 1))); }
+    try { got = await ARIO.init({ rpc }).getArNSRecord({ name }); last = null; break; } catch (e) { last = e; await new Promise((r) => setTimeout(r, 1200 * (n + 1))); }
   }
+  if (at !== epoch) return;
   if (last) throw last;
-  if (!rec) throw new Error('The name ' + name + ' is not in the ar.io registry.');
-  const ant = await ANT.init({ rpc, processId: rec.processId });
-  reader = ant;
-  [owner, controllers] = await Promise.all([ant.getOwner(), ant.getControllers().catch(() => [])]);
-  try { records = await ant.getRecords(); listAt = ''; }
-  catch (e) {   // the endpoint refuses the scan: use the list read at deploy time, and read each typed name live
-    let snap = await snapshot();
+  if (!got) throw new Error('The name ' + name + ' is not in the ar.io registry.');
+  const ant = await ANT.init({ rpc, processId: got.processId }), [o, c] = await Promise.all([ant.getOwner(), ant.getControllers().catch(() => [])]);
+  let all = null, snap = null; try { all = await ant.getRecords(); } catch (e) { snap = await snapshot(); }
+  if (at !== epoch) return;   // another name was chosen while this one was read
+  rec = got; reader = ant; owner = o; controllers = c;
+  if (all) { records = all; listAt = ''; }
+  else {   // the endpoint refuses the scan: use the list read at deploy time, and read each typed name live
     const mine = (snap.names && snap.names[name]) || (snap.name === name ? snap : { records: {}, readAt: '' });
     records = Object.assign({}, mine.records, added); Object.keys(gone).forEach((k) => { delete records[k]; }); listAt = mine.readAt || 'never';
   }
   draw(); drawCtl();
   if (!read.t) read.t = setInterval(reread, 60000);
+  drawWho();
   // what one more slot costs today; the page works without it
-  ARIO.init({ rpc }).getTokenCost({ intent: 'Increase-Undername-Limit', name, quantity: 1 }).then((c) => { slotCost = Number(c) / 1e6; slots(); }).catch(() => {});
+  ARIO.init({ rpc }).getTokenCost({ intent: 'Increase-Undername-Limit', name, quantity: 1 }).then((c) => { if (at !== epoch) return; slotCost = Number(c) / 1e6; slots(); }).catch(() => {});
 }
 function slots() {
   if (!rec) return;
@@ -130,9 +140,10 @@ function probe() {
 function lookup() {
   const label = $('on-label').value.trim().toLowerCase(); clearTimeout(seekT);
   if (!reader || !LABEL.test(label) || label.length > maxLen()) return;
+  const at = epoch, from = reader;
   seekT = setTimeout(async () => {
     try {
-      const r = await reader.getRecord({ undername: label });
+      const r = await from.getRecord({ undername: label }); if (at !== epoch) return;
       if (r && r.transactionId) records[label] = r; else delete records[label];
       known[label] = true; if ($('on-label').value.trim().toLowerCase() === label) { draw(); }
     } catch (e) {}
@@ -185,6 +196,7 @@ function draw() {
 }
 function may() { return !!account && (account.address === owner || controllers.indexOf(account.address) >= 0); }
 function role() {
+  drawBar();
   const r = $('on-role'); if (!account) { r.hidden = true; return; }
   r.hidden = false;
   if (account.address === owner) tag(r, 'owner of ' + name, 'ok');
@@ -210,7 +222,7 @@ function flowDraw(f) {
   const full = f.label + '_' + name + '.' + cfg.gateway, r = records[f.label], m = flow.minted, own = mine.length > 0, change = !!r && $('on-update').checked;
   const has = TX.test(f.target), free = !r && (known[f.label] || !listAt), can = may();
   // the picture: what is there, or what will be
-  const fr = $('nf-view'), show = (key, src, doc) => { $('nf-frame').hidden = false; if (flowKey === key && (!doc || doc === flowDoc)) return; flowKey = key; flowDoc = doc || ''; if (doc) { fr.removeAttribute('src'); fr.srcdoc = doc; } else { fr.removeAttribute('srcdoc'); fr.src = src; } };
+  const show = (key, src, doc) => { $('nf-frame').hidden = false; if (flowKey === key && (!doc || doc === flowDoc)) return; flowKey = key; flowDoc = doc || ''; frame('nf-view', src, doc); };
   let what;
   $('nf-h').textContent = m ? full + ' is minted' : has ? 'The page is on Arweave' : 'What ' + full + ' will show';
   $('nf-addr').textContent = 'https://' + full + '/';
@@ -271,11 +283,11 @@ function flowDraw(f) {
    so whether this name's first line is anchored is one free call to Base. No wallet, and nothing is sent. */
 const FLOW_BASE = { rpc: 'https://mainnet.base.org', thot: '0x88877Da0d977536504375DC79c9b36b3465ab888', hashIndex: '0x6ca8c7cc' };
 async function flowThot() {
-  const text = flow.thotText, label = flow.label; if (!text || flow.thot) return;
+  const text = flow.thotText, label = flow.label, at = epoch; if (!text || flow.thot) return;
   try {
     const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, '0')).join('');
     const r = await fetch(FLOW_BASE.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: FLOW_BASE.thot, data: FLOW_BASE.hashIndex + hash }, 'latest'] }), signal: AbortSignal.timeout(20000) });
-    const j = await r.json(); if (flow.label !== label) return; if (!j.result) throw new Error('no answer');
+    const j = await r.json(); if (flow.label !== label || at !== epoch) return; if (!j.result) throw new Error('no answer');
     const id = BigInt(j.result); flow.thot = id === 0n ? '' : id.toString(); flow.thotErr = '';
   } catch (e) { if (flow.label === label) flow.thotErr = 'Base could not be read just now; it is asked again in a moment'; }
   flowDraw();
@@ -311,7 +323,7 @@ function check() {
   drawLive(f);
   const full = $('on-full'); full.textContent = '';
   if (f.label && LABEL.test(f.label)) { full.appendChild(el('span', 'https://' + f.label + '_' + name + '.' + cfg.gateway + '/', { class: 'mono' })); full.appendChild(records[f.label] && mineOf(f.label) ? el('span', ' exists and is yours: give it a new page below', { class: 'yes' }) : records[f.label] ? el('span', ' exists: it cannot be minted', { class: 'no' }) : known[f.label] || !listAt ? el('span', selling() ? ' is free: it can be yours' : ' is free: it can be minted', { class: 'yes' }) : document.createTextNode(' …checking')); }
-  drawFound(f);
+  drawFound(f); if ($('nd-ideas')) $('nd-ideas').hidden = !!f.label || !$('nd-ideas').children.length;
   if (!rec) why = 'Reading the name…';
   else if (!f.label) why = 'Type a name.';
   else if (!LABEL.test(f.label) || f.label.length > maxLen()) why = 'A name is 1 to ' + maxLen() + ' characters: a to z, 0 to 9 and hyphens, with no hyphen first or last.';
@@ -381,7 +393,7 @@ function drawChoose() {
 function choose() {
   if (account) return Promise.resolve();
   drawChoose(); $('on-choose').hidden = false; $('on-connect').setAttribute('aria-expanded', 'true');
-  $('on-choose').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const first = $('on-choose-list').querySelector('button'); if (first) first.focus();
+  const first = $('on-choose-list').querySelector('button'); (first || $('on-choose-x')).focus({ preventScroll: true });
   return new Promise((done) => { const before = chosen; chosen = () => { if (before) before(); done(); }; });
 }
 /** Log out, truly: the wallet is told to disconnect this site, the paying Ethereum wallet's permission is taken back,
@@ -407,8 +419,25 @@ function drawWho() {
   const put = (id, t, ok) => { const e = $(id); if (e) tag(e, t, ok ? 'ok' : ''); };
   const s = window.APLogin && window.APLogin.state && window.APLogin.state();
   put('on-w-login', s ? (s.unverified ? 'connected, not signed in' : 'signed in') + ' ' + short(s.address) + (s.rung ? ' · ' + s.rung.label : '') : 'not signed in', s && !s.unverified);
+  drawBar();
   put('on-w-sol', account ? short(account.address) + ' · Solana mainnet' : 'not connected', account);
   put('on-w-evm', evm ? short(evm.address) + (evmAt === turbo.x402.chainId ? ' · ' + turbo.x402.chainName : ' · on another chain; it is asked to switch when you pay') : 'not connected', evm && evmAt === turbo.x402.chainId);
+}
+/** The top bar: CONNECT, or CONNECTED and the address; and the details in the panel under it. */
+function drawBar() {
+  const b = $('on-connect'), on = !!account; if (!$('nd-pick')) return;
+  b.className = on ? 'on' : ''; b.textContent = on ? 'Connected' : 'Connect'; if (on) b.appendChild(el('small', short(account.address)));
+  $('nd-h').textContent = on ? 'Connected' : 'Connect your wallet'; $('nd-pick').hidden = on; $('nd-solrow').hidden = !on; $('nd-rolerow').hidden = !on;
+  $('nd-addr').textContent = on ? account.address : ''; $('on-logout').hidden = !on && !evm;
+  const n = on && rec ? Object.keys(records).filter((k) => k !== '@' && mineOf(k)).length : 0; $('nd-mine').textContent = on && rec ? n + (n === 1 ? ' name' : ' names') + ' yours to edit' : '';
+  tag($('nd-evm'), evm ? short(evm.address) : 'not connected', evm ? 'ok' : ''); const g = $('nd-evmgo'); g.hidden = !!evm; g.disabled = !evmWallets.length; g.textContent = evmWallets.length ? 'Connect Ethereum wallet' : 'No Ethereum wallet found';
+}
+function wireBar() {
+  $('nd-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(account.address); $('nd-copy').textContent = 'Copied'; } catch (e) { $('nd-copy').textContent = 'Select and copy'; } setTimeout(() => { $('nd-copy').textContent = 'Copy'; }, 1500); });
+  $('nd-evmgo').addEventListener('click', () => $('on-evm-connect').click());
+  new MutationObserver(drawBar).observe($('on-evm-connect'), { attributes: true, attributeFilter: ['disabled'] });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('on-choose').hidden && !document.querySelector(':popover-open')) { closeChoose(); $('on-connect').focus(); } });
+  document.addEventListener('pointerdown', (e) => { if (!$('on-choose').hidden && !chosen && !e.target.closest('.nd-wallet,[popover]')) closeChoose(); });   // while MINT waits for a wallet the panel stays until it is closed
 }
 let evmAt = 0;
 document.addEventListener('aplogin', drawWho);
@@ -576,6 +605,7 @@ function drawCtl() {
   if (!controllers.length) l.textContent = 'none';
   controllers.forEach((c, i) => { if (i) l.appendChild(document.createTextNode(', ')); l.appendChild(el('span', c === owner ? short(c) + ' (the owner)' : short(c), { class: 'mono', title: c })); });
 }
+let held = 0;   // signatures and sends under way outside mint, publish and buy: the name is not switched under them
 async function ctl(real, removing) {
   const a = $('on-ctl').value.trim(), m = $('on-ctlmsg'), out = (t, bad) => { m.textContent = t; m.className = 'tool-msg' + (bad ? ' bad' : ''); };
   if (!isAddress(a)) return out('Paste the Solana address of the key.', true);
@@ -584,7 +614,7 @@ async function ctl(real, removing) {
   if (real && !(account && account.address === owner)) return out('Connect the owner\'s wallet: only the owner changes controllers.', true);
   const act = removing ? 'removeController' : 'addController', word = removing ? 'remove' : 'add';
   out(real ? 'Confirm in your wallet…' : 'Running it as a dry run, as the owner. Nothing is signed.');
-  try {
+  held++; try {
     const ant = await ANT.init({ rpc, rpcSubscriptions: subs, processId: rec.processId, signer: real ? walletSigner() : drySigner(owner) });
     const res = await ant[act]({ controller: a });
     out((removing ? 'Removed. ' : 'Added. ') + short(a) + (removing ? ' can no longer mint.' : ' can now mint names under ' + name + '.')); const sig = res && (res.id || res.signature) || '';
@@ -594,7 +624,7 @@ async function ctl(real, removing) {
   } catch (e) {
     if (e instanceof Dry) { if (e.v.err) { $('on-ctlgo').disabled = true; out(refusal(e.v), true); } else { $('on-ctlgo').disabled = !(account && account.address === owner); $('on-ctlgo').dataset.key = act + a; out('The dry run passed. ' + (account && account.address === owner ? 'The button beside it opens your wallet to ' + word + ' the controller.' : 'Connect the owner\'s wallet to ' + word + ' it.')); } }
     else out(/reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing was sent.' : (e.message || String(e)), true);
-  }
+  } finally { held--; }
 }
 function wireCtl() {
   if (!$('on-ctl')) return;
@@ -609,6 +639,23 @@ function wireCtl() {
  * The desk (mindX, /names/arns/*) checks the name before it names a price, takes USDC on Base by x402, mints the
  * name to the page with its controller key, and hands the record to the buyer's Solana address. */
 function deskEntry() { return deskCat && deskCat.open ? (deskCat.names || []).filter((n) => n.baseName === name && n.forSale && n.priceMicrousd && n.leftToSell !== 0)[0] : null; }
+/** The price of a label, in millionths of a USDC, as the desk works it out (tools/arns_desk.py price): by its length, or what
+ *  the desk says a name costs now. The desk's own offer is checked against this before anything is signed. */
+function priceOf(e, label) {
+  const p = e.pricing || {};
+  if (p.kind === 'length' && label) { const t = p.tiers.slice().sort((a, b) => a.max - b.max).filter((x) => label.length <= x.max)[0]; if (t) return BigInt(t.price_microusd); }
+  return BigInt(e.priceMicrousd);
+}
+function drawPrices(e, label) {   // every price there is, with the one that applies marked
+  const ul = $('nd-price'), p = e.pricing || {}, usd = (v) => X402.usdc(BigInt(v)).replace(/\.00$/, '') + ' USDC', out = [], now = priceOf(e, label); ul.textContent = '';
+  if (p.kind === 'length') {
+    let from = 1; p.tiers.slice().sort((a, b) => a.max - b.max).forEach((t) => { out.push([(from >= t.max ? t.max : from + ' to ' + t.max) + (t.max === 1 ? ' letter: ' : ' letters: ') + usd(t.price_microusd), label && label.length >= from && label.length <= t.max]); from = t.max + 1; });
+    out.push([from + ' letters or more: ' + usd(e.priceMicrousd), label && label.length >= from]);
+  } else if (p.kind === 'steps') {
+    let from = 0; p.steps.slice().sort((a, b) => a.until - b.until).forEach((s, i, all) => { const here = e.sold < s.until && e.sold >= from || (i === all.length - 1 && e.sold >= s.until); out.push([(from === 0 ? 'First ' + s.until : 'Then to ' + s.until) + ': ' + usd(s.price_microusd), here]); from = s.until; });
+  }
+  out.forEach(([t, here]) => ul.appendChild(el('li', t, here ? { class: 'now', 'aria-current': 'true' } : null))); return now;
+}
 /* The page sells: the desk is open and this wallet cannot mint. Then BUY stands where MINT did; the owner still sees MINT. */
 function selling() { return !!desk && !may() && !!deskEntry(); }
 const pageOf = (f) => TX.test(f.target);
@@ -618,7 +665,7 @@ function drawBuy(f, why) {
   const e = deskEntry(), on = selling(); box.hidden = !on;
   box.closest('form').classList.toggle('selling', on); $('on-factmint').hidden = on; $('on-factsell').hidden = !on;
   if (!on) return;
-  const price = BigInt(e.priceMicrousd), to = buyer(); let need = '';
+  const price = drawPrices(e, LABEL.test(f.label) ? f.label : ''), to = buyer(); let need = '';
   $('on-buyprice').textContent = X402.usdc(price) + ' USDC, paid once' + (e.leftToSell != null ? ' · ' + e.leftToSell + ' left' : '');
   $('on-factsell').textContent = 'Publish your page free, then buy the name for ' + X402.usdc(price) + ' USDC, paid once. It is yours for good. If you own ' + name + ', connect its wallet to mint.';
   const done = bought().filter((x) => x.status === 'fulfilled' && x.name === f.label + '_' + name)[0];
@@ -658,12 +705,12 @@ function showBought(r) {
 function remember(r) { const l = bought().filter((x) => x.settlement !== r.settlement); l.push({ settlement: r.settlement, status: r.status, name: (r.requested || {}).undername + '_' + (r.requested || {}).base }); bought(l); }
 async function buy() {
   const f = form(), e = deskEntry(), to = buyer(); if (!e || !evm || buying) return;
-  const m = $('on-buymsg'); buying = true; check(); m.className = 'tool-msg'; m.textContent = 'Asking the desk…';
+  const m = $('on-buymsg'), price = priceOf(e, f.label); buying = true; check(); m.className = 'tool-msg'; m.textContent = 'Asking the desk…';
   try {
-    const r = await X402.buy(desk.url + '/names/arns/undername', { base: name, undername: f.label, target: f.target, owner: to }, evm, desk.x402, BigInt(e.priceMicrousd),
+    const r = await X402.buy(desk.url + '/names/arns/undername', { base: name, undername: f.label, target: f.target, owner: to }, evm, desk.x402, price,
       (a) => { m.textContent = 'Sign the payment of ' + X402.usdc(a) + ' USDC for ' + f.label + '_' + name + ' in your Ethereum wallet. It is a signature for that exact amount; you send nothing and need no ETH.'; });
     remember(r); showBought(r); loadDesk();
-    LEDGER.add({ kind: 'buy', name: f.label + '_' + name, chain: 'eip155:' + ((desk.x402 && desk.x402.chainId) || 8453), tx: String(r.settlement || ''), url: /^0x[0-9a-fA-F]{64}$/.test(r.settlement || '') && desk.x402 && desk.x402.explorer ? desk.x402.explorer + '/tx/' + r.settlement : '', from: evm.address, target: f.target, amount: Number(e.priceMicrousd) / 1e6, asset: 'USDC', note: 'paid to the name desk: ' + r.status });
+    LEDGER.add({ kind: 'buy', name: f.label + '_' + name, chain: 'eip155:' + ((desk.x402 && desk.x402.chainId) || 8453), tx: String(r.settlement || ''), url: /^0x[0-9a-fA-F]{64}$/.test(r.settlement || '') && desk.x402 && desk.x402.explorer ? desk.x402.explorer + '/tx/' + r.settlement : '', from: evm.address, target: f.target, amount: Number(price) / 1e6, asset: 'USDC', note: 'paid to the name desk: ' + r.status });
   } catch (x) { m.className = 'tool-msg bad'; m.textContent = /reject|denied|cancel/i.test(x.message || '') ? 'You closed the wallet. Nothing was paid.' : (x.message || String(x)); }
   buying = false; check();
 }
@@ -758,12 +805,13 @@ async function changeRoot(target) {
 
 /* ---------- after a mint: ask the gateways until they open the name at its new target ---------- */
 function watch(label, target) {
-  const hosts = cfg.watch || [cfg.gateway], out = $('on-live'); let tries = 0; clearInterval(watchT);
+  const hosts = cfg.watch || [cfg.gateway], out = $('on-live'); let tries = 0; clearInterval(watchT); const at = epoch;
   const tick = async () => {
     tries++;
     const seen = await Promise.all(hosts.map(async (g) => {
       try { const r = await fetch('https://' + label + '_' + name + '.' + g + '/', { method: 'HEAD', cache: 'no-store' }); return r.headers.get('x-arns-resolved-id') === target; } catch (e) { return false; }
     }));
+    if (at !== epoch) return;
     out.textContent = 'On the gateways: ' + hosts.map((g, i) => g + (seen[i] ? ' opens it' : ' not yet')).join(', ') + '.';
     flow.live = seen.every(Boolean); flow.gates = out.textContent.replace('On the gateways: ', ''); flowDraw();
     if (seen.every(Boolean) || tries > 60) { clearInterval(watchT); if (!seen.every(Boolean)) out.textContent += ' Stopped checking; gateways differ in how soon they read a name.'; }
@@ -874,7 +922,7 @@ function drawMake() {
   const o = madePage(), withPic = $('on-mk-pic').checked, p = withPic ? picture() : null, files = madeFiles(), bad = o.links.filter((l) => !LAND.cleanLink(l.href));
   $('on-mk-follownote').textContent = o.address ? '' : 'Type the name above: the three links are filled in from it.';
   $('on-mk-addr').textContent = o.address ? 'https://' + o.address + '/' : 'the name you type above';
-  $('on-mk-view').srcdoc = LAND.landing(Object.assign({}, o, { avatar: p ? p.url : '', share: !!o.address, favicon: ownFav }));   // sandboxed: the preview runs nothing and opens nothing
+  frame('on-mk-view', '', LAND.landing(Object.assign({}, o, { avatar: p ? p.url : '', share: !!o.address, favicon: ownFav })));   // sandboxed: the preview runs nothing and opens nothing
   $('on-mk-thumb').hidden = !p; if (p) $('on-mk-thumb').src = p.url;
   $('on-mk-cardbox').hidden = !o.address; if (o.address) $('on-mk-card').src = shareCard().url;
   $('on-mk-picback').hidden = !ownPic;
@@ -1183,10 +1231,11 @@ function wirePublish() {
  * the files left alone are listed again under the ids they already have, and the name is pointed at the new list. */
 const TEXT = /\.(html?|css|m?js|json|txt|md|svg|xml|webmanifest)$/i;
 const gw = () => 'https://' + cfg.turbo.gateway + '/';   // names are on mainnet, so the live page is read from the mainnet gateway, in test mode too
-function editLink(label) { return location.origin + location.pathname + '?edit=' + label + (name !== cfg.name ? '&name=' + name : ''); }
+const here_ = () => location.origin + location.pathname;
+function editLink(label) { return here_() + '?edit=' + label + '&name=' + name; }
 /** A link that opens this page with a name and the Arweave address of its page already filled in: publish in one
  *  place, sign in another. label '@' is the name itself (overlord.ar.io). Nothing is sent by opening it. */
-function fillLink(label, id) { return location.origin + location.pathname + (label === '@' ? '?root=' + id : '?edit=' + label + '&target=' + id) + (name !== cfg.name ? '&name=' + name : ''); }
+function fillLink(label, id) { return location.origin + location.pathname + (label === '@' ? '?root=' + id : '?edit=' + label + '&target=' + id) + '&name=' + name; }
 function fillIn(k, id) {   // the link was opened: the name and the address go into the form, and nothing else happens
   $('on-label').value = k; known[k] = true; $('on-update').checked = !!records[k]; $('on-pubmsg').textContent = ''; pane(true);
   $('on-target').value = id; probed = ''; check(); probe(); lookup();
@@ -1296,12 +1345,12 @@ function edPut() {   // what is typed becomes the file
 }
 async function edShow(live) {
   const fr = $('on-ed-view'), bar = $('on-ed-addr'); $('on-ed-frame').hidden = false;
-  if (live) { const f = form(), r = records[f.label]; if (!r) return; fr.removeAttribute('srcdoc'); fr.src = gw() + r.transactionId + '/'; bar.textContent = 'live now: ' + f.label + '_' + name + '.' + cfg.gateway; }
+  if (live) { const f = form(), r = records[f.label]; if (!r) return; frame('on-ed-view', gw() + r.transactionId + '/'); bar.textContent = 'live now: ' + f.label + '_' + name + '.' + cfg.gateway; }
   else {
     const f = mine.filter((x) => x.path === (/\.html?$/i.test(edPath) ? edPath : 'index.html'))[0] || mine.filter((x) => /\.html?$/i.test(x.path))[0]; if (!f) return;
     let t = f.path === edPath ? $('on-ed-text').value : await edText(f);
     if (liveId && !/<base\b/i.test(t)) t = /<head[^>]*>/i.test(t) ? t.replace(/<head[^>]*>/i, (h) => h + '<base href="' + gw() + liveId + '/">') : '<base href="' + gw() + liveId + '/">' + t;   // the files left alone are read from the live page
-    fr.removeAttribute('src'); fr.srcdoc = t; bar.textContent = 'your edit, not published: ' + f.path;
+    frame('on-ed-view', '', t); bar.textContent = 'your edit, not published: ' + f.path;
   }
   $('on-ed-frame').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -1310,7 +1359,7 @@ function wireEd() {
   $('on-ed-hist').addEventListener('click', () => { const k = form().label; if (records[k]) { if (histFor === k && !$('on-past').hidden) histFor = ''; showHistory(k); } });
   $('on-ed-see').addEventListener('click', () => edShow(true));
   $('on-ed-prev').addEventListener('click', () => edShow(false));
-  $('on-ed-hide').addEventListener('click', () => { $('on-ed-frame').hidden = true; $('on-ed-view').removeAttribute('srcdoc'); $('on-ed-view').removeAttribute('src'); });
+  $('on-ed-hide').addEventListener('click', () => { $('on-ed-frame').hidden = true; frame('on-ed-view'); });
   $('on-ed-file').addEventListener('change', () => { clearTimeout(edT); edPath = $('on-ed-file').value; edOpen(); });
   $('on-ed-text').addEventListener('input', () => { edNote(); clearTimeout(edT); edT = setTimeout(edPut, 500); });
   $('on-ed-undo').addEventListener('click', () => { const o = edOrig[edPath]; if (!o) return; $('on-ed-text').value = o.text; clearTimeout(edT); edPut(); });
@@ -1329,7 +1378,8 @@ function drawSubmit(f, why) {
   $('on-subs').hidden = !can;
   if (can && Date.now() - subsAt > 60000) loadSubs();
 }
-async function submitNow() {
+async function submitNow() { held++; try { await submitNow1(); } finally { held--; } }
+async function submitNow1() {
   const f = form(), m = $('on-submsg'); if (!account || !TX.test(f.target)) return;
   const owner = f.to && isAddress(f.to) ? f.to : account.address;
   m.className = 'tool-msg'; m.textContent = wallet.features['solana:signMessage'] ? 'Approve the message in your wallet: it signs the request, it sends nothing on chain.' : 'This wallet cannot sign a message; the request goes up unsigned.';
@@ -1344,10 +1394,10 @@ async function submitNow() {
   } catch (e) { m.className = 'tool-msg bad'; m.textContent = /reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing was sent.' : (e.message || String(e)); }
 }
 async function loadSubs() {
-  if (subsBusy) return; subsBusy = true; subsAt = Date.now();
+  if (subsBusy) return; subsBusy = true; subsAt = Date.now(); const at = epoch;
   const body = $('on-sublist').tBodies[0], m = $('on-subsmsg'); m.textContent = 'Reading the submissions…';
   try {
-    const list = await SUB.list(name, cfg.graphql), seen = {};
+    const list = await SUB.list(name, cfg.graphql), seen = {}; if (at !== epoch) { subsBusy = false; subsAt = 0; return; }
     body.textContent = '';
     list.filter((s) => { const k = s.label + '|' + s.target + '|' + s.owner; if (seen[k]) return false; seen[k] = true; return true; }).forEach((s) => {
       const st = SUB.status(s, records), tr = el('tr');
@@ -1418,7 +1468,8 @@ function drawBind() {
   const v = bindFacts && bindFacts.owner.state === 'value' ? bindFacts.owner.value.toLowerCase() : '';
   $('nb-who').textContent = bindProv && v && bindFrom !== v ? 'This wallet is not the holder of the iNFT; the dry run will refuse it.' : '';
 }
-async function bindPublish() {
+async function bindPublish() { held++; try { await bindPublish1(); } finally { held--; } }
+async function bindPublish1() {
   const d = bindDeploy(), arns = bindName(); if (!bindFacts || !arns) return;
   const r = BIND.record(d, $('nb-id').value.trim(), bindFacts, arns, idOf($('on-target').value) || null);
   bindSay('Putting the binding on Arweave (free)…');
@@ -1431,7 +1482,8 @@ async function bindPublish() {
   } catch (e) { bindSay(/reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing was sent.' : (e.message || String(e)), true); }
   drawBind();
 }
-async function bindWrite() {
+async function bindWrite() { held++; try { await bindWrite1(); } finally { held--; } }
+async function bindWrite1() {
   const d = bindDeploy(), id = $('nb-id').value.trim(), arns = bindName(); if (!bindProv || !lastBinding || !arns) return;
   const steps = [['arns', arns], ['binding', 'ar://' + lastBinding]];
   try {
@@ -1482,39 +1534,87 @@ function wireLedger() {
   });
 }
 
+/* ---------- the names, one tab each ----------
+ * Each name is its own page (bankon.html, …) for search engines and shared links. Pressing a tab does not load it: the
+ * name is changed here, so the wallet stays connected and what was typed stays typed. Everything read or made for the
+ * name before is put down first, and nothing is switched while something is being signed, sent or paid. */
+const pageOfName = (n) => n + '.html';
+function dress(n) {   // the words and the colours of a name
+  const root = document.documentElement, d = SITE && SITE.domains[n]; root.setAttribute('data-name', n);
+  document.querySelectorAll('.on-name').forEach((e) => { e.textContent = n; });
+  document.querySelectorAll('.on-a').forEach((e) => { e.textContent = /^[aeiou]/.test(n) ? 'an' : 'a'; });
+  $('on-console').href = 'https://console.ar.io/domains/' + n; $('on-label').maxLength = maxLen();
+  document.querySelectorAll('.on-max').forEach((e) => { e.textContent = maxLen(); });
+  document.querySelectorAll('.nd-tabs [data-n]').forEach((a) => { if (a.dataset.n === n) { a.setAttribute('aria-current', 'page'); const t = a.parentNode; if (t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - t.clientWidth / 2 + a.offsetWidth / 2; } else a.removeAttribute('aria-current'); });
+  if (!d) return;
+  document.title = d.title; $('nd-tagline').textContent = d.tagline; $('nd-for').textContent = 'For: ' + d.for.charAt(0).toLowerCase() + d.for.slice(1);
+  const w = $('nd-words'); w.textContent = ''; d.about.forEach((t) => w.appendChild(el('p', t)));
+  const box = $('nd-ideas'); box.textContent = 'Try '; d.ideas.forEach((t) => { const b = el('button', t, { type: 'button', class: 'on-act' }); b.addEventListener('click', () => { const i = $('on-label'); i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); }); box.appendChild(b); });
+}
+async function switchTo(n, push) {
+  if (n === name) return true;
+  if (busy || publishing || buying || held) { say('Something is still being signed or sent under ' + name + '. Let it finish, then change the name.', true); return false; }
+  const i = $('on-label'), typed = i.value, input = () => i.dispatchEvent(new Event('input', { bubbles: true }));
+  i.value = ''; input();   // the page loaded for editing, the found names and the default files are put down with the label
+  stash[name] = { added, known, gone };
+  epoch++; clearTimeout(seekT); clearInterval(watchT); clearTimeout(probeT);
+  name = n; rec = null; reader = null; owner = ''; controllers = []; records = {}; listAt = ''; slotCost = 0; autoFor = ''; subsAt = 0; histFor = ''; lastBinding = null;
+  ({ added, known, gone } = stash[n] || { added: {}, known: {}, gone: {} });
+  flow = { label: '', t: {} }; flowDoc = ''; flowKey = ''; picKey = ''; cardKey = ''; delete $('nf-next').dataset.key;
+  if (publishedId) { publishedId = ''; $('on-target').value = ''; probe(); $('on-pubmsg').textContent = ''; }   // that page was made for the other name; it is still listed under what this browser published
+  ['on-rm', 'on-result', 'on-follow', 'on-slots', 'on-past'].forEach((id) => { if ($(id)) $(id).hidden = true; }); $('on-list').tBodies[0].textContent = ''; $('on-sublist').tBodies[0].textContent = '';
+  $('on-ctlgo').disabled = true; delete $('on-ctlgo').dataset.key; ['on-ctlmsg', 'on-subsmsg', 'on-submsg', 'on-buymsg', 'on-live'].forEach((id) => { if ($(id)) $(id).textContent = ''; }); drawCtl();
+  if (push) { const q = new URLSearchParams(location.search); ['name', 'label', 'edit', 'target', 'root', 'inft', 'chain'].forEach((k) => q.delete(k)); if (typed) q.set('label', typed); history_.pushState({ name: n }, '', pageOfName(n) + (q.size ? '?' + q : '')); }
+  history(); dress(n); say(''); tag($('on-state'), 'reading…'); role(); i.value = typed.slice(0, maxLen()); input();
+  const at = epoch;
+  try { await read(); if (at === epoch) { check(); lookup(); } }
+  catch (e) { if (at === epoch) { tag($('on-state'), 'not read', 'bad'); say('The name could not be read: ' + (e.message || e) + ' Press its tab again, or reload.', true); } }
+  return true;
+}
+const history_ = window.history;   // this file has a function called history
+function nameAsked() {
+  const q = new URLSearchParams(location.search), all = cfg.names || [cfg.name], ok = (n) => (n && all.indexOf(n) >= 0 ? n : ''), file_ = (/([a-z0-9-]+)\.html$/.exec(location.pathname) || [])[1];
+  return ok(q.get('name')) || ok(file_) || (['label', 'edit', 'target', 'root', 'inft'].some((k) => q.has(k)) || !SITE ? cfg.name : ok(SITE.order[0]) || cfg.name);   // links made before the tabs named no name: they meant overlord
+}
+function wireTabs() {
+  document.querySelectorAll('.nd-tabs [data-n]').forEach((a) => a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.dataset.n === name && !rec) { read().then(check).catch(() => {}); return; } switchTo(a.dataset.n, true); }));
+  window.addEventListener('popstate', async () => { const n = nameAsked(), was = name; if (!(await switchTo(n, false))) history_.pushState({ name: was }, '', pageOfName(was) + location.search); });
+}
+/** permascalp.html left a site here (this browser's own storage): its files are the visitor's files. */
+async function fromScalp() {
+  if (gated || !new URLSearchParams(location.search).has('scalp')) return;
+  const kept = await (await import('./scalp-files.js')).load(); if (!kept) return say('The imported site is not in this browser any more. Import it again.', true);
+  pane(false); await take(kept.files.map((f) => ({ path: f.path, size: f.size, file: new File([f.blob], f.path.split('/').pop(), { type: f.type }) })));
+  say('Brought in from ' + kept.source + ': ' + kept.files.length + ' files, ' + kb(kept.files.reduce((n, f) => n + f.size, 0)) + '. Check the preview, then PUBLISH. Nothing has been sent.');
+}
+
 /* ---------- start ---------- */
 (async function () {
   try {
     cfg = await (await file('arns-mint.json', { cache: 'no-cache' })).json(); cfg.follow = 'https://agenticplace.pythai.net/marketspace/main/';   // www/main/: the page's next steps are the minters on Base   // asked of the server each time: a kept copy would hide a new setting
-    const asked = new URLSearchParams(location.search).get('name');   // ?name=spintrade: another of our names, if listed in arns-mint.json
-    name = asked && (cfg.names || []).indexOf(asked) >= 0 ? asked : cfg.name;
+    if (!gated) try { SITE = await (await fetch('domains.json', { cache: 'no-cache' })).json(); SITE.order = SITE.order.filter((n) => cfg.names.indexOf(n) >= 0 && SITE.domains[n]); } catch (e) { SITE = null; }
+    name = nameAsked();
     testMode = new URLSearchParams(location.search).get('turbo') === 'test' && !!cfg.turboTest; turbo = testMode ? cfg.turboTest : cfg.turbo;
     if (testMode) cfg.probe = [turbo.gateway];
     let own = null; try { own = localStorage.getItem('solanaRpc'); } catch (e) {}
     rpc = createSolanaRpc(own || cfg.rpc); subs = createSolanaRpcSubscriptions(own ? own.replace(/^http/, 'ws') : cfg.ws);
-    document.querySelectorAll('.on-name').forEach((e) => { e.textContent = name; });
-    const pick = $('on-pick');   // the other names we hold: the same minter, under another name
-    if ((cfg.names || []).length > 1) {
-      cfg.names.forEach((n) => { pick.appendChild(el('option', n, { value: n })); }); pick.value = name; pick.hidden = false;
-      pick.addEventListener('change', () => { const q = new URLSearchParams(location.search); if (pick.value === cfg.name) q.delete('name'); else q.set('name', pick.value); location.search = q.toString(); });
-    }
-    document.querySelectorAll('.on-a').forEach((e) => { e.textContent = /^[aeiou]/.test(name) ? 'an' : 'a'; });
-    $('on-console').href = 'https://console.ar.io/domains/' + name; $('on-ttl').value = cfg.ttlSeconds; $('on-label').maxLength = maxLen();
-    document.querySelectorAll('.on-max').forEach((e) => { e.textContent = maxLen(); });
+    dress(name); $('on-ttl').value = cfg.ttlSeconds;
     $('on-rpc').value = own || ''; $('on-rpc').placeholder = cfg.rpc;
     $('on-rpc').addEventListener('change', () => { const v = $('on-rpc').value.trim(); try { if (/^https:\/\//.test(v)) localStorage.setItem('solanaRpc', v); else localStorage.removeItem('solanaRpc'); } catch (e) {} say(v && !/^https:\/\//.test(v) ? 'An endpoint starts with https://. The usual one is kept.' : 'Reload the page to read through ' + (v || 'the usual endpoint') + '.'); });
     ['on-to', 'on-ttl', 'on-update'].forEach((id) => $(id).addEventListener('input', check));
     $('on-label').addEventListener('input', () => { const i = $('on-label'), v = i.value.toLowerCase().replace(/[\s._]+/g, '-'); if (v !== i.value) i.value = v; check(); lookup(); });
     $('on-target').addEventListener('input', () => { const i = $('on-target'), id = idOf(i.value); if (id !== i.value && TX.test(id)) i.value = id; check(); probe(); });
-    $('on-connect').addEventListener('click', () => { if (account) return; if ($('on-choose').hidden) choose(); else closeChoose(); });
+    $('on-connect').addEventListener('click', () => { if (!$('on-choose').hidden) return closeChoose(); if (!account) return void choose(); $('on-choose').hidden = false; $('on-connect').setAttribute('aria-expanded', 'true'); $('on-choose-x').focus({ preventScroll: true }); });
+    wireBar();
     $('on-choose-x').addEventListener('click', closeChoose); $('on-logout').addEventListener('click', () => logout()); drawWho(); $('on-go').addEventListener('click', mint); wireFlow(); $('on-label').addEventListener('input', drawCost); readCost();
     desk = cfg.desk || null;
     if (cfg.deskLocal && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).get('desk') === 'local') desk = cfg.deskLocal;   // a desk on this computer, for testing
     wantEdit = (new URLSearchParams(location.search).get('edit') || '').toLowerCase().replace(/(_[a-z0-9-]+)?(\.ar\.io)?$/, '');   // ?edit=: a name's own editing link
     const pre = (wantEdit || new URLSearchParams(location.search).get('label') || '').toLowerCase().replace(/(_[a-z0-9-]+)?(\.ar\.io)?$/, '').replace(/[\s._]+/g, '-');   // ?label=: a name chosen elsewhere on the site
     if (pre && LABEL.test(pre)) $('on-label').value = pre.slice(0, maxLen());
-    wirePublish(); wireEd(); wireCtl(); discover(); wireSubmit(); wireBind(); wireLedger(); check(); wireBuy();
-    await read();
+    wirePublish(); wireEd(); wireCtl(); discover(); wireSubmit(); wireBind(); wireLedger(); check(); wireBuy(); wireTabs();
+    const at = epoch; await read(); if (at !== epoch) return;   // a tab was pressed before the first name was read
+    await fromScalp();
     if (pre) { check(); lookup(); }
     const wantTarget = idOf(new URLSearchParams(location.search).get('target') || ''), wantRoot = idOf(new URLSearchParams(location.search).get('root') || '');
     if (wantEdit && TX.test(wantTarget)) fillIn(wantEdit, wantTarget);

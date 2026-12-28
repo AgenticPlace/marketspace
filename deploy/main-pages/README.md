@@ -48,3 +48,13 @@ sha256 of the file they name, `ens-kit.js`, `profile-core.js` and `builder-core.
 More tests: `list`, `health`, `control` and `fork` in `test/profile/` (the last needs `forge build` first), and
 `browser/page.test.mjs`, which drives the page in headless Brave. `list.test.mjs <viem> --write` renews `names.json`.
 `python3 deploy/stamp_main.py <copy of the live site>` renews the `?v=` marks.
+
+**The permaweb minter's five names** (2026-12-28). `bankon.html`, `overlord.html`, `spintrade.html`, `dreamodus.html` and
+`deltaverse.html` are written by `python3 deploy/build_domains.py` from `names.html` and `domains.json` (the order of the tabs, each
+name's words, title and card). Change those two files, run it again, never edit the five. `domains.css` holds each name's look,
+`names-bar.js` the top bar, `gfx/og-<name>.png` the cards (`deploy/domain_cards.mjs`). Prices come from the name desk, not from here.
+
+**permascalp** (`permascalp.html`): brings in a site its visitor may publish. The whole site is read by the desk's importer, whose
+address is `scalp` in `domains.json` (empty: not open, and the page says so); a picture is taken by ar.io's capture service through
+`scalp-ario.js`, a port of ar-io/ar-io-console, AGPL-3.0-only. `squeeze.js` strips a site, makes favicons and reduces pictures, all
+in the browser. `scalp-files.js` hands the files to the minter. Tests: `test/flow/domains.test.mjs`, `test/flow/scalp.test.mjs`.

@@ -9,7 +9,7 @@
  * A page can hold #fl-steps (the bar), #fl-you (the summary) and #fl-next (beside the page's main button). A page with
  * none of them gets the bar and one line under its heading. */
 import { templates, roleOf, persona, describe, cards, questions, download } from './templates.js?v=c747b500a3';
-const KEY = 'apFlow', q = new URLSearchParams(location.search), page = location.pathname.split('/').pop() || 'index.html';
+const KEY = 'apFlow', q = new URLSearchParams(location.search), page = (location.pathname.split('/').pop() || 'index.html').replace(/^(bankon|spintrade|overlord|deltaverse|dreamodus)\.html$/, 'names.html');   // the ar.io names' own pages are names.html, one each
 const F = (() => { try { const j = JSON.parse(sessionStorage.getItem(KEY) || '{}'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } })();
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(F)); } catch (e) { /* a private window: the links still carry it */ } };
 const $ = (id) => document.getElementById(id);
