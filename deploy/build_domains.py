@@ -31,6 +31,11 @@ def head(name, d, shared):
         f'<meta name="twitter:title" content="{E(d["title"])}">', f'<meta name="twitter:description" content="{E(d["description"])}">', f'<meta name="twitter:image" content="{img}">', f'<meta name="twitter:image:alt" content="{E(alt)}">',
         '<script type="application/ld+json">' + json.dumps(ld, separators=(',', ':')).replace('<', '\\u003c') + '</script>', '<!-- /seo -->'])
 
+def headline(name, d):   # the opening words: a name's own lines, {name} standing for it, or "Mint a <name> name". names.js dress() writes the same
+    mark = f'<span class="on-name">{name}</span>'
+    if 'headline' in d: return ' '.join(f'<span class="nd-l">{E(t).replace("{name}", mark)}</span>' for t in d['headline'])
+    return f'Mint <span class="on-a">{"an" if name[0] in "aeiou" else "a"}</span> {mark} name'
+
 def page(src, name, d, own):
     old = re.search(r'<!-- seo:.*?<!-- /seo -->', src, re.S).group(0)
     s = re.sub(r'<title>.*?</title>', lambda m: f'<title>{E(d["title"])}</title>', src, count=1, flags=re.S)
@@ -42,6 +47,7 @@ def page(src, name, d, own):
         s = re.sub(r'(<span class="on-a">)[^<]*', lambda m: m.group(1) + ('an' if name[0] in 'aeiou' else 'a'), s)
         s = s.replace('console.ar.io/domains/overlord', 'console.ar.io/domains/' + name)
         put = lambda s, id_, text: re.sub(r'(<(\w+)[^>]*id="' + id_ + r'"[^>]*>).*?(</\2>)', lambda m: m.group(1) + text + m.group(3), s, count=1, flags=re.S)
+        s = re.sub(r'(<h1><span id="nd-h1">).*?(</span> <button)', lambda m: m.group(1) + headline(name, d) + m.group(2), s, count=1, flags=re.S)
         s = put(s, 'nd-tagline', E(d['tagline'])); s = put(s, 'nd-for', 'For: ' + E(d['for'][0].lower() + d['for'][1:]))
         s = put(s, 'nd-words', ''.join(f'<p>{E(t)}</p>' for t in d['about']))
     return s

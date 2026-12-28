@@ -1540,8 +1540,15 @@ function wireLedger() {
  * name is changed here, so the wallet stays connected and what was typed stays typed. Everything read or made for the
  * name before is put down first, and nothing is switched while something is being signed, sent or paid. */
 const pageOfName = (n) => n + '.html';
+/* The name is ready to type on a wide screen. The page is not scrolled to it, and a phone's keyboard stays down, so the opening words are seen first. */
+if (matchMedia('(min-width:861px)').matches && document.activeElement === document.body) $('on-label').focus({ preventScroll: true });
 function dress(n) {   // the words and the colours of a name
   const root = document.documentElement, d = SITE && SITE.domains[n]; root.setAttribute('data-name', n);
+  if (d) {   // the opening words: the name's own lines, or "Mint a <name> name" (deploy/build_domains.py headline writes the same)
+    const h = $('nd-h1'), mark = () => el('span', n, { class: 'on-name' }); h.textContent = '';
+    if (d.headline) d.headline.forEach((t, i) => { const l = el('span', null, { class: 'nd-l' }); t.split('{name}').forEach((x, j) => { if (j) l.appendChild(mark()); l.append(x); }); if (i) h.append(' '); h.appendChild(l); });
+    else h.append('Mint ', el('span', 'a', { class: 'on-a' }), ' ', mark(), ' name');
+  }
   document.querySelectorAll('.on-name').forEach((e) => { e.textContent = n; });
   document.querySelectorAll('.on-a').forEach((e) => { e.textContent = /^[aeiou]/.test(n) ? 'an' : 'a'; });
   $('on-console').href = 'https://console.ar.io/domains/' + n; $('on-label').maxLength = maxLen();

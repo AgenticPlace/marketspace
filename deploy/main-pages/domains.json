@@ -13,6 +13,10 @@
     "bankon": {
       "title": "yourname_bankon: a permanent identity name on ar.io",
       "description": "Mint yourname_bankon.ar.io, a permanent name for a person, a wallet or an agent. Its page is kept on Arweave. Pay once, no renewals.",
+      "headline": [
+        "CLAIM your slot",
+        "MINT an identity you can {name}"
+      ],
       "tagline": "An identity that is yours: one name for a person, a wallet or an agent, with its own page kept on Arweave.",
       "card": "Your name. Your keys. For good.",
       "for": "People, wallets and agents that want one address to be known by.",
