@@ -18,7 +18,7 @@
       "for": "People, wallets and agents that want one address to be known by.",
       "about": [
         "BANKON is sovereign identity infrastructure. A name under it says who you are: put your links, your public keys and your agent's record on its page, and give out one address.",
-        "Short names are the scarce ones, so names here are priced by length."
+        "Short names are the scarce ones, so names here are priced by length: one letter costs the most, and each letter more about halves the price."
       ],
       "ideas": [
         "alice",
@@ -34,7 +34,7 @@
       "for": "Trading desks, pools, market tools and the agents that run them.",
       "about": [
         "SPINTRADE is settlement across chains at one confirmed price. A name under it is a front door for a desk: its page can hold your terms, your addresses and your proofs, and cannot be edited behind anyone's back.",
-        "There are very few slots, so the price goes up as names are sold."
+        "There are very few slots, and every name here costs the same."
       ],
       "ideas": [
         "desk",
@@ -66,7 +66,7 @@
       "for": "World builders, artists, musicians and players.",
       "about": [
         "The DeltaVerse is a creative realm where participants and AI build together. A name under it is a place to arrive at: a gallery, a stage, a world's front gate.",
-        "The page is kept on Arweave, so what you show there stays as you made it. Every name here costs the same."
+        "The page is kept on Arweave, so what you show there stays as you made it. Short names cost more; from six letters up there is one low price."
       ],
       "ideas": [
         "gallery",
@@ -82,7 +82,7 @@
       "for": "Developers, small studios and the tools they ship.",
       "about": [
         "DreaModus Software builds tools its makers use every day. A name under it is a home for yours: a landing page, a manual or a release that stays readable whatever happens to your host.",
-        "Early names cost less: the price goes up as names are sold."
+        "Names here are priced by length, and each letter more about halves the price."
       ],
       "ideas": [
         "docs",

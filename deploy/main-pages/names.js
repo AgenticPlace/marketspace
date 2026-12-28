@@ -647,10 +647,11 @@ function priceOf(e, label) {
   return BigInt(e.priceMicrousd);
 }
 function drawPrices(e, label) {   // every price there is, with the one that applies marked
-  const ul = $('nd-price'), p = e.pricing || {}, usd = (v) => X402.usdc(BigInt(v)).replace(/\.00$/, '') + ' USDC', out = [], now = priceOf(e, label); ul.textContent = '';
+  const ul = $('nd-price'), p = e.pricing || {}, usd = (v) => '$' + X402.usdc(BigInt(v)).replace(/\.00$/, ''), out = [], now = priceOf(e, label); ul.textContent = '';
   if (p.kind === 'length') {
     let from = 1; p.tiers.slice().sort((a, b) => a.max - b.max).forEach((t) => { out.push([(from >= t.max ? t.max : from + ' to ' + t.max) + (t.max === 1 ? ' letter: ' : ' letters: ') + usd(t.price_microusd), label && label.length >= from && label.length <= t.max]); from = t.max + 1; });
     out.push([from + ' letters or more: ' + usd(e.priceMicrousd), label && label.length >= from]);
+    if (out.length > 8) { const gap = ['then about half for each letter more', false]; out.splice(0, out.length, ...out.filter((x, i) => i < 6 || x[1] || i === out.length - 1)); out.splice(6, 0, gap); }   // a long list: the first six, the one that applies, and the last
   } else if (p.kind === 'steps') {
     let from = 0; p.steps.slice().sort((a, b) => a.until - b.until).forEach((s, i, all) => { const here = e.sold < s.until && e.sold >= from || (i === all.length - 1 && e.sold >= s.until); out.push([(from === 0 ? 'First ' + s.until : 'Then to ' + s.until) + ': ' + usd(s.price_microusd), here]); from = s.until; });
   }
@@ -665,9 +666,9 @@ function drawBuy(f, why) {
   const e = deskEntry(), on = selling(); box.hidden = !on;
   box.closest('form').classList.toggle('selling', on); $('on-factmint').hidden = on; $('on-factsell').hidden = !on;
   if (!on) return;
-  const price = drawPrices(e, LABEL.test(f.label) ? f.label : ''), to = buyer(); let need = '';
-  $('on-buyprice').textContent = X402.usdc(price) + ' USDC, paid once' + (e.leftToSell != null ? ' · ' + e.leftToSell + ' left' : '');
-  $('on-factsell').textContent = 'Publish your page free, then buy the name for ' + X402.usdc(price) + ' USDC, paid once. It is yours for good. If you own ' + name + ', connect its wallet to mint.';
+  const price = drawPrices(e, LABEL.test(f.label) ? f.label : ''), to = buyer(), open = (e.pricing || {}).kind === 'length' && !LABEL.test(f.label); let need = '';   // open: priced by length, and no name typed yet
+  $('on-buyprice').textContent = (open ? 'Priced by length, paid once' : '$' + X402.usdc(price) + ' (' + X402.usdc(price) + ' PAI), paid once in USDC') + (e.leftToSell != null ? ' · ' + e.leftToSell + ' left' : '');
+  $('on-factsell').textContent = 'Publish your page free, then buy the name' + (open ? ', priced by its length and' : ' for ' + X402.usdc(price) + ' USDC,') + ' paid once. It is yours for good. If you own ' + name + ', connect its wallet to mint.';
   const done = bought().filter((x) => x.status === 'fulfilled' && x.name === f.label + '_' + name)[0];
   if (done) need = ' ';
   else if (records[f.label]) need = 'That name is taken. Choose another.';
@@ -681,7 +682,7 @@ function drawBuy(f, why) {
   else if (evmBal != null && evmBal < price) need = 'This wallet holds ' + X402.usdc(evmBal) + ' USDC on ' + desk.x402.chainName + ', which is not enough.';
   $('on-buyneed').textContent = need.trim(); $('on-buyto').textContent = to && !isAddress(to) ? 'That is not a Solana address.' : account ? 'Your connected Solana wallet.' : '';
   const bf = $('on-buyfor'); bf.readOnly = !!account; if (document.activeElement !== bf) bf.value = to;
-  const b = $('on-buygo'); b.disabled = !!need || buying || busy; b.textContent = done ? 'BOUGHT' : 'BUY ' + (LABEL.test(f.label) ? f.label : 'name') + '_' + name + ' · ' + X402.usdc(price) + ' USDC';
+  const b = $('on-buygo'); b.disabled = !!need || buying || busy; b.textContent = done ? 'BOUGHT' : 'BUY ' + (LABEL.test(f.label) ? f.label : 'name') + '_' + name + (open ? '' : ' · ' + X402.usdc(price) + ' USDC');
   $('on-buyevm').textContent = evm ? 'Paying from ' + short(evm.address) : 'Connect Ethereum wallet'; $('on-buyevm').disabled = !evmWallets.length || !!evm;
   const w = $('on-buywal'); if (w.options.length !== evmWallets.length) { w.textContent = ''; evmWallets.forEach((x, i) => w.appendChild(el('option', x.name, { value: String(i) }))); } w.hidden = evmWallets.length < 2 || !!evm;
   if (!evmWallets.length) $('on-buyevm').textContent = 'No Ethereum wallet found';
