@@ -149,6 +149,8 @@ function lookup() {
     } catch (e) {}
   }, 350);
 }
+/** The slots nobody holds, counted from the records on the chain; null until they are read. */
+function slotsLeft() { return rec && listAt ? Math.max(0, Number(rec.undernameLimit) - used()) : null; }
 function used() { return Object.keys(records).filter((k) => k !== '@').length; }
 /** A name is yours when the connected wallet owns the name token, is one of its controllers, or owns that record. */
 function mineOf(k) { return !!account && (may() || String((records[k] || {}).owner || '') === account.address); }
@@ -307,14 +309,16 @@ function claimState(f) {
   const wait = (go, say) => ({ ready: false, go, say }), full = f.label + '_' + name, has = TX.test(f.target);
   if (claiming || busy || publishing || buying) { const m = [$('on-buymsg'), $('on-msg'), $('on-pubmsg')].filter((x) => x && x.textContent)[buying ? 0 : 1] || $('on-pubmsg'); return { off: true, say: (publishing ? $('on-pubmsg') : buying ? $('on-buymsg') : m).textContent || 'Working…' }; }
   if (!rec) return wait('on-label', 'Reading the name…');
-  if (!f.label) return wait('on-label', 'First, the name you want.');
+  const left = slotsLeft(), slot = left ? 'slot ' + (used() + 1) + ' of ' + rec.undernameLimit : '';
+  if (left === 0 && !(f.label && records[f.label])) return { off: true, say: 'All ' + rec.undernameLimit + ' slots under ' + name + ' are taken.' };
+  if (!f.label) return wait('on-label', 'First, the name you want.' + (slot ? ' It takes ' + slot + '.' : ''));
   if (flow.minted && flow.label === f.label || bought().some((x) => x.name === full && x.status === 'fulfilled')) return { off: true, say: full + ' is minted.' };
   if (bought().some((x) => x.name === full)) return wait('on-buymsg', full + ' is paid for. What is left is shown below.');
   if (!LABEL.test(f.label) || f.label.length > maxLen() || records[f.label] && !(mineOf(f.label) && $('on-update').checked) || listAt && !known[f.label]) return wait('on-label', $('on-need').textContent);
   if (!has && $('on-go').disabled) return wait($('on-idpane').hidden ? 'on-label' : 'on-target', $('on-need').textContent);
   if (!selling()) {
     if (account && !may()) return wait('on-submit', 'This wallet cannot mint under ' + name + '. SUBMIT sends the name to its owner.');
-    return $('on-go').disabled ? wait('on-to', $('on-need').textContent) : { ready: true, say: $('on-need').textContent.replace(/^(MINT|CHANGE) will/, 'This will') };
+    return $('on-go').disabled ? wait('on-to', $('on-need').textContent) : { ready: true, say: $('on-need').textContent.replace(/^(MINT|CHANGE) will/, 'This will') + (slot && !records[f.label] ? ' It takes ' + slot + '.' : '') };
   }
   const to = buyer(), price = priceOf(deskEntry(), f.label);
   if (testMode) return wait('on-label', 'A page on the test service is deleted in a few days, so a name cannot be bought for it.');
@@ -323,10 +327,12 @@ function claimState(f) {
   if (evmBal != null && evmBal < price) return wait('on-buyevm', $('on-buyneed').textContent || 'This wallet does not hold enough USDC.');
   if (!has && pl && pl.paid.length) return wait('on-publish', 'Some files are over the free size. Publish the page first.');
   if (has && $('on-buygo').disabled) return wait('on-buygo', $('on-buyneed').textContent);
-  return { ready: true, say: (has ? 'This will' : 'This will publish the page on Arweave for good, then') + ' ask your wallet to sign ' + X402.usdc(price) + ' USDC for ' + full + '.' };
+  return { ready: true, say: (has ? 'This will' : 'This will publish the page on Arweave for good, then') + ' ask your wallet to sign ' + X402.usdc(price) + ' USDC for ' + full + '.' + (slot ? ' It takes ' + slot + '.' : '') };
 }
 function drawClaim(f) {
-  if ($('nd-claim').hidden) return; const c = claimState(f || form()), b = $('nd-claimgo');
+  const c = claimState(f || form()), b = $('nd-claimgo'), s = $('on-claimslot'), left = slotsLeft();
+  s.hidden = !left; s.disabled = !!c.off; s.textContent = 'CLAIM SLOT ' + (used() + 1);
+  if ($('nd-claim').hidden) return;
   b.disabled = !!c.off; b.classList.toggle('wait', !c.ready && !c.off); if ($('nd-claimsay').textContent !== c.say) $('nd-claimsay').textContent = c.say;
 }
 async function claim() {
@@ -343,7 +349,7 @@ async function claim() {
   await buy(); lead('on-buymsg');
 }
 function wireFlow() {
-  $('nd-claimgo').addEventListener('click', claim); ['on-buymsg', 'on-msg', 'on-pubmsg'].forEach((id) => new MutationObserver(() => drawClaim()).observe($(id), { childList: true, characterData: true, subtree: true }));
+  $('nd-claimgo').addEventListener('click', claim); $('on-claimslot').addEventListener('click', claim); ['on-buymsg', 'on-msg', 'on-pubmsg'].forEach((id) => new MutationObserver(() => drawClaim()).observe($(id), { childList: true, characterData: true, subtree: true }));
   $('nf-go').addEventListener('click', flowGo);
   setInterval(() => { if (!document.hidden && flow.thotText && !flow.thot) flowThot(); }, 20000);   // the minter opens in its own tab: on coming back, the answer is here
   document.addEventListener('visibilitychange', () => { if (!document.hidden) flowThot(); });
@@ -711,7 +717,7 @@ function drawBuy(f, why) {
   box.closest('form').classList.toggle('selling', on); $('on-factmint').hidden = on; $('on-factsell').hidden = !on;
   if (!on) return;
   const price = drawPrices(e, LABEL.test(f.label) ? f.label : ''), to = buyer(), open = (e.pricing || {}).kind === 'length' && !LABEL.test(f.label); let need = '';   // open: priced by length, and no name typed yet
-  $('on-buyprice').textContent = (open ? 'Priced by length, paid once' : '$' + X402.usdc(price) + ' (' + X402.usdc(price) + ' PAI), paid once in USDC') + (e.leftToSell != null ? ' · ' + e.leftToSell + ' left' : '');
+  $('on-buyprice').textContent = (open ? 'Priced by length, paid once' : '$' + X402.usdc(price) + ' (' + X402.usdc(price) + ' PAI), paid once in USDC') + (e.leftToSell != null ? ' · ' + Math.min(e.leftToSell, slotsLeft() ?? e.leftToSell) + ' left' : '');
   $('on-factsell').textContent = 'Publish your page free, then buy the name' + (open ? ', priced by its length and' : ' for ' + X402.usdc(price) + ' USDC,') + ' paid once. It is yours for good. If you own ' + name + ', connect its wallet to mint.';
   const done = bought().filter((x) => x.status === 'fulfilled' && x.name === f.label + '_' + name)[0];
   if (done) need = ' ';

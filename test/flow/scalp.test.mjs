@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 BANKON. All rights preserved.
-// permascalp.html against a practice desk on 127.0.0.1:8805: node test/flow/scalp.test.mjs tools|site|app|picture <a free port> [folder for pictures]
+// permascalp.html against a practice desk on 127.0.0.1:8806: node test/flow/scalp.test.mjs tools|site|app|picture <a free port> [folder for pictures]
 // tools: the reducer, the favicon maker and the stripper, on files made here. site: a real import, handed to the minter. picture: ar.io's service.
 import { browser } from '../profile/browser/cdp.mjs';
-const [,, mode, port, pics] = process.argv, W = 'http://127.0.0.1:8805/main/', b = await browser(Number(port)), nap = (m) => new Promise((r) => setTimeout(r, m)); let bad = 0;
+{ const t = await (await fetch('http://127.0.0.1:8806/main/bankon.html')).text().catch(() => ''); if (!t.includes('id="practice"')) { console.log('FAIL no practice desk on 8806: stopping, so nothing here touches a real one'); process.exit(1); } }
+const [,, mode, port, pics] = process.argv, W = 'http://127.0.0.1:8806/main/', b = await browser(Number(port)), nap = (m) => new Promise((r) => setTimeout(r, m)); let bad = 0;
 const ok = (w, g, x) => { if (!g) bad++; console.log(`${mode}: ${g ? 'ok  ' : 'FAIL'} ${w}${g ? '' : ' | ' + JSON.stringify(x)}`); }, T = (id) => b.js(`document.getElementById('${id}').textContent`), click = (id) => b.js(`document.getElementById('${id}').click()`);
 await b.size(1366, 900); await b.goto(W + 'permascalp.html?desk=local'); await b.until("document.getElementById('ps-under').options.length===5", 15000);
 const start = async (url, way) => { await b.js(`document.querySelector('input[value=${way}]').click();document.getElementById('ps-url').value='${url}'`); await click('ps-go'); };

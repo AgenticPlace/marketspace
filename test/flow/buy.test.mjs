@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 BANKON. All rights preserved.
-// Buying a name on the ar.io minter, against a practice desk already running on 127.0.0.1:8805 (test payments, simulated mints):
+// Buying a name on the ar.io minter, against a practice desk already running on 127.0.0.1:8806 (test payments, simulated mints):
 // node test/flow/buy.test.mjs buyer|owner|sizes <a free port> [folder for pictures]
 import { browser } from '../profile/browser/cdp.mjs';
+{ const t = await (await fetch('http://127.0.0.1:8806/main/bankon.html')).text().catch(() => ''); if (!t.includes('id="practice"')) { console.log('FAIL no practice desk on 8806: stopping, so nothing here touches a real one'); process.exit(1); } }
 const [,, mode, port, pics] = process.argv, b = await browser(Number(port)), nap = (m) => new Promise((r) => setTimeout(r, m));
 let bad = 0; const ok = (w, g, x) => { if (!g) bad++; console.log(`${mode}: ${g ? 'ok  ' : 'FAIL'} ${w}${g ? '' : ' | ' + JSON.stringify(x)}`); };
 const until = async (js, ms = 20000) => { for (const e = Date.now() + ms; Date.now() < e; await nap(250)) { const v = await b.js(js).catch(() => 0); if (v) return v; } return false; };
 const T = (id) => b.js(`document.getElementById('${id}').textContent`), vis = (id) => b.js(`!!document.getElementById('${id}').offsetParent`), set = (id, v) => b.js(`(()=>{const i=document.getElementById('${id}');i.value='${v}';i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
 const click = (id) => b.js(`document.getElementById('${id}').click()`), label = mode === 'sizes' ? 'w'.repeat(54) : 'u' + mode + Date.now().toString(36), OWNER = 'Dhma3UDUUJGZDKeGAXKi3MjjSQgnQiUbmB47sufymvMg';
-await b.size(1366, 768); await b.goto('http://127.0.0.1:8805/main/names.html?desk=local&label=' + label);
+await b.size(1366, 768); await b.goto('http://127.0.0.1:8806/main/names.html?desk=local&label=' + label);
 if (mode === 'buyer') {
   await b.js(`window.__used=[];for(const n of ['First wallet','Second wallet']){let chain='0x1';const P={request:async(q)=>{if(/requestAccounts/.test(q.method))__used.push(n);if(/requestAccounts|eth_accounts/.test(q.method))return ['0x000000000000000000000000000000000000dEaD'];if(q.method==='eth_chainId')return chain;if(q.method==='wallet_switchEthereumChain'){chain=q.params[0].chainId;return null}if(q.method==='eth_signTypedData_v4'){window.__v=JSON.parse(q.params[1]).message.value;return '0x'+'11'.repeat(65)}return null},on(){}};const say=()=>dispatchEvent(new CustomEvent('eip6963:announceProvider',{detail:{info:{name:n},provider:P}}));addEventListener('eip6963:requestProvider',say);say()}`);
   ok('the buy card shows', await until("!document.getElementById('on-buy').hidden"));

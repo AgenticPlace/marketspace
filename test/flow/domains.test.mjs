@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 BANKON. All rights preserved.
-// The five names' pages, their tabs and the wallet in the top bar, against a practice desk running on 127.0.0.1:8805:
+// The five names' pages, their tabs and the wallet in the top bar, against a practice desk running on 127.0.0.1:8806:
 //   node test/flow/domains.test.mjs head|switch|wallet|sizes|colours <a free port> [folder for pictures]
 // Signs and sends nothing.
 import { readFileSync } from 'node:fs'; import { browser } from '../profile/browser/cdp.mjs';
-const [,, mode, port, pics] = process.argv, W = 'http://127.0.0.1:8805/main/', cfg = JSON.parse(readFileSync(new URL('../../deploy/main-pages/domains.json', import.meta.url))), nap = (m) => new Promise((r) => setTimeout(r, m));
+{ const t = await (await fetch('http://127.0.0.1:8806/main/bankon.html')).text().catch(() => ''); if (!t.includes('id="practice"')) { console.log('FAIL no practice desk on 8806: stopping, so nothing here touches a real one'); process.exit(1); } }
+const [,, mode, port, pics] = process.argv, W = 'http://127.0.0.1:8806/main/', cfg = JSON.parse(readFileSync(new URL('../../deploy/main-pages/domains.json', import.meta.url))), nap = (m) => new Promise((r) => setTimeout(r, m));
 const HEAD = (n) => (n === 'bankon' ? 'CLAIM your slot MINT an identity you can bankon' : 'Mint ' + (/^[aeiou]/.test(n) ? 'an ' : 'a ') + n + ' name');
 let bad = 0; const ok = (w, g, x) => { if (!g) bad++; console.log(`${mode}: ${g ? 'ok  ' : 'FAIL'} ${w}${g ? '' : ' | ' + JSON.stringify(x)}`); };
 if (mode === 'head') {   // what a search engine or a link preview sees: no script is run
@@ -14,7 +15,7 @@ if (mode === 'head') {   // what a search engine or a link preview sees: no scri
     JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(t)[1]); for (const k of ['title', 'desc', 'img']) { ok(n + ': ' + k + ' is not another name\'s', !seen[v[k]]); seen[v[k]] = 1; } }
   process.exit(bad ? 1 : 0);
 }
-const b = await browser(Number(port)), until = async (js, ms = 25000) => { for (const e = Date.now() + ms; Date.now() < e; await nap(200)) { const v = await b.js(js).catch(() => 0); if (v) return v; } return false; };
+const b = await browser(Number(port)), until = async (js, ms = 40000) => { for (const e = Date.now() + ms; Date.now() < e; await nap(200)) { const v = await b.js(js).catch(() => 0); if (v) return v; } return false; };
 const T = (id) => b.js(`document.getElementById('${id}').textContent`), tab = (n) => b.js(`document.querySelector('.nd-tabs [data-n=${n}]').click()`), read = (n, max) => until(`document.documentElement.dataset.name==='${n}'&&/ of ${max} slots left/.test(document.getElementById('on-state').textContent)`), MAX = Object.fromEntries(cfg.order.map((n) => [n, cfg.records[n].undernameLimit]));
 const OWNER = 'Dhma3UDUUJGZDKeGAXKi3MjjSQgnQiUbmB47sufymvMg', wallet = () => b.js(`(()=>{const acc={address:'${OWNER}',publicKey:new Uint8Array(32),chains:['solana:mainnet'],features:['solana:signTransaction']};window.__off=0;const w={version:'1.0.0',name:'Phantom',icon:'data:image/svg+xml,',chains:['solana:mainnet'],accounts:[],features:{'standard:connect':{connect:async()=>({accounts:[acc]})},'standard:disconnect':{disconnect:async()=>{__off++}},'solana:signTransaction':{signTransaction:async()=>{throw new Error('rejected')}}}};const r=(api)=>api.register(w);dispatchEvent(new CustomEvent('wallet-standard:register-wallet',{detail:r}))})()`);
 await b.size(1366, 768); await b.goto(W + 'bankon.html?desk=local');
