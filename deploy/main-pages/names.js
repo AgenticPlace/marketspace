@@ -453,24 +453,44 @@ function choose() {
   const first = $('on-choose-list').querySelector('button'); (first || $('on-choose-x')).focus({ preventScroll: true });
   return new Promise((done) => { const before = chosen; chosen = () => { if (before) before(); done(); }; });
 }
-/** Log out, truly: the wallet is told to disconnect this site, the paying Ethereum wallet's permission is taken back,
- *  the header's sign-in is ended with it, and what this tab kept about the address is removed. Nothing is reloaded. */
-async function logout(leaving) {
-  const w = wallet, had = !!account || !!evm; wallet = null; account = null; closeChoose();
-  try { const d = w && w.features['standard:disconnect']; if (d) { const p = d.disconnect(); if (!leaving) await Promise.race([p, new Promise((r) => setTimeout(r, 2500))]); } } catch (e) {}
-  try { if (evm && evm.provider && evm.provider.request) evm.provider.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }).catch(() => {}); } catch (e) {}
-  evm = null; evmBal = null;
-  try { sessionStorage.removeItem('overlordBought'); sessionStorage.removeItem('apNamesLedger.v1'); } catch (e) {}
-  if (leaving) return;
-  try { if (window.APLogin && window.APLogin.state && window.APLogin.state()) await window.APLogin.cleanExit({ reload: false }); } catch (e) {}
-  tag($('on-wallet'), 'not connected'); $('on-connect').textContent = 'Connect wallet'; $('on-logout').hidden = true; $('on-evm-connect').textContent = 'Connect Ethereum wallet'; $('on-evm-state').textContent = '';
-  window.dispatchEvent(new CustomEvent('names-ledger'));
-  drawWho(); if (rec) draw(); else { role(); check(); } if (pl) drawPlan();
-  if (had) say('Logged out. The wallet is disconnected from this page, and nothing about it is kept here. To also remove this site from the wallet\'s own list of connected sites, use the wallet\'s settings.');
+/** Log out, truly. What the wallet allowed ends at once: `session` moves on, and a connection or a signature that was still
+ *  being asked for is dropped when it comes back. The wallets are told to disconnect, the header's sign-in ends with them,
+ *  and the page then starts again at an address with no name, edit or target in it. So nothing of the participant is left
+ *  to forget here: not the page loaded to edit, a check that passed, a key file, or a word typed.
+ *  leaving: the page is being closed or left, so there is no time to wait. The browser may keep it for its Back button:
+ *  it is hidden, and starts again if it is shown. */
+let session = 0, signedOut = false;
+const signedIn = () => !!(account || evm || bindProv);
+function revoke(p) { try { if (p && p.request) p.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }).catch(() => {}); } catch (e) {} }
+function forget() {
+  closeChoose(); wallet = null; account = null; evm = null; evmBal = null; bindProv = null; bindFrom = ''; lastBinding = null; qkey = null; rmLabel = '';
+  try { sessionStorage.removeItem('apNamesLedger.v1'); const due = bought().filter((x) => x.status !== 'fulfilled'); if (due.length) bought(due); else sessionStorage.removeItem('overlordBought'); } catch (e) {}   // a payment whose name is still to come stays listed: its id is the buyer's only receipt
 }
-document.addEventListener('aplogout', () => { if (account || evm) logout(); });   // the header's Sign out ends this too
-window.addEventListener('pagehide', () => logout(true));   // the tab or the browser is closed, or the page is left
-window.addEventListener('pageshow', (e) => { if (e.persisted) logout(); });   // come back to with the Back button: it is shown as it is, logged out
+/** The address without the name, edit or target in it, and no word typed: a browser that puts either back after a reload finds none. */
+function tidy() {
+  const q = new URLSearchParams(location.search); [...q.keys()].forEach((k) => { if (['name', 'desk', 'turbo'].indexOf(k) < 0) q.delete(k); });
+  document.querySelectorAll('input:not([type=checkbox]):not([type=radio]),textarea').forEach((e) => { e.value = ''; });
+  try { sessionStorage.setItem('namesLoggedOut', '1'); sessionStorage.removeItem('apFlow'); }   // apFlow: the name and the words flow.js carries between the pages
+  catch (e) {}
+  window.history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+}
+function startAgain() { tidy(); location.reload(); }
+async function logout(leaving) {
+  if (!signedIn() && !wallet) return; session++; signedOut = true;
+  const w = wallet, payers = [evm && evm.provider, bindProv]; forget(); payers.forEach(revoke);
+  let off = null; try { const d = w && w.features['standard:disconnect']; if (d) off = Promise.resolve(d.disconnect()).catch(() => {}); } catch (e) {}
+  if (leaving) { document.documentElement.style.visibility = 'hidden'; return; }
+  document.querySelectorAll('main,header.shell').forEach((e) => { e.inert = true; }); tidy(); say('Logging out…');
+  if (off) await Promise.race([off, new Promise((r) => setTimeout(r, 2500))]);
+  try { if (window.APLogin && window.APLogin.state && window.APLogin.state()) await window.APLogin.cleanExit({ reload: false }); } catch (e) {}
+  for (const end = Date.now() + 60000; Date.now() < end && (busy || publishing || buying || claiming || held);) await new Promise((r) => setTimeout(r, 200));   // what was already signed is let finish, so a payment's receipt is not lost
+  startAgain();
+}
+document.addEventListener('aplogout', () => { logout(); });   // the header's Sign out ends this too
+window.addEventListener('pagehide', () => { logout(true); });   // the tab or the browser is closed, or the page is left
+window.addEventListener('pageshow', (e) => { if (e.persisted && signedOut) startAgain(); });   // come back to with the Back button
+function saidOut() { try { if (!sessionStorage.getItem('namesLoggedOut')) return; sessionStorage.removeItem('namesLoggedOut'); } catch (e) { return; }
+  say('Logged out. The wallet is disconnected and nothing here can be signed until one connects again. Pages this browser published stay listed under Publish. To also remove this site from the wallet\'s own list, use the wallet\'s settings.'); }
 /* Which wallet is where, in the guide at the top of the form. */
 function drawWho() {
   const put = (id, t, ok) => { const e = $(id); if (e) tag(e, t, ok ? 'ok' : ''); };
@@ -486,7 +506,7 @@ function drawBar() {
   const b = $('on-connect'), on = !!account; if (!$('nd-pick')) return;
   b.className = on ? 'on' : ''; b.textContent = on ? 'Connected' : 'Connect'; if (on) b.appendChild(el('small', short(account.address)));
   $('nd-h').textContent = on ? 'Connected' : 'Connect your wallet'; $('nd-pick').hidden = on; $('nd-solrow').hidden = !on; $('nd-rolerow').hidden = !on;
-  $('nd-addr').textContent = on ? account.address : ''; $('on-logout').hidden = !on && !evm;
+  $('nd-addr').textContent = on ? account.address : ''; $('on-logout').hidden = !signedIn();
   const n = on && rec ? Object.keys(records).filter((k) => k !== '@' && mineOf(k)).length : 0; $('nd-mine').textContent = on && rec ? n + (n === 1 ? ' name' : ' names') + ' yours to edit' : '';
   tag($('nd-evm'), evm ? short(evm.address) : 'not connected', evm ? 'ok' : ''); const g = $('nd-evmgo'); g.hidden = !!evm; g.disabled = !evmWallets.length; g.textContent = evmWallets.length ? 'Connect Ethereum wallet' : 'No Ethereum wallet found';
 }
@@ -534,22 +554,25 @@ function evmHeard(p) {   // the paying wallet changed chain or account: say so, 
 }
 async function connect(w) {
   if (!w) return choose();   // no wallet named: the chooser is shown, and this waits for it
-  const quiet = false; wallet = w;
+  const quiet = false, at = session; wallet = w;
   try {
-    const out = await wallet.features['standard:connect'].connect();
+    const out = await w.features['standard:connect'].connect();
+    if (at !== session) { try { const d = w.features['standard:disconnect']; if (d) d.disconnect().catch(() => {}); } catch (e) {} return; }   // logged out while the wallet was asking
     account = (out.accounts || wallet.accounts || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null;
     if (!account) throw new Error('That wallet shared no Solana mainnet account. A page cannot move a Solana wallet: choose mainnet in the wallet\'s own settings (turn off testnet or developer mode), then connect again.');
     tag($('on-wallet'), wallet.name + ' ' + short(account.address), 'ok'); $('on-connect').textContent = 'Connected'; $('on-logout').hidden = false;
     const ev = wallet.features['standard:events'];
     if (ev && !wallet._onHeard) { wallet._onHeard = true; const mine = wallet; ev.on('change', () => {
       if (wallet !== mine) return;   // logged out, or another wallet was chosen
-      account = (wallet.accounts || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null;
+      const next = (mine.accounts || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null, was = account && account.address;
+      if (!next) return void logout(); account = next;
+      if (next.address !== was) { session++; rmLabel = ''; rmSay(''); $('on-ctlgo').disabled = true; delete $('on-ctlgo').dataset.key; }
       if (account) tag($('on-wallet'), wallet.name + ' ' + short(account.address), 'ok'); else { tag($('on-wallet'), 'not connected'); $('on-connect').textContent = 'Connect wallet'; $('on-logout').hidden = true; }
       drawWho(); if (rec) draw(); else { role(); check(); } say(account ? 'The wallet changed account.' : 'The wallet disconnected.');
     }); }
     if (pl && pl.paid.length) price();
     drawWho(); if (rec) draw(); else { role(); check(); } if (!quiet) say(may() ? '' : 'Only the owner or a controller of ' + name + ' can mint. This wallet is neither' + (deskEntry() ? '; it can buy a name below.' : '.'));
-  } catch (e) { wallet = null; account = null; say(/reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing is connected.' : (e.message || 'The wallet did not connect.'), true); }
+  } catch (e) { if (at !== session) return; wallet = null; account = null; say(/reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing is connected.' : (e.message || 'The wallet did not connect.'), true); }
 }
 
 /* ---------- dry run and mint: one code path, two signers ---------- */
@@ -561,12 +584,13 @@ function drySigner(addr) {   // never signs: simulates what it is handed, then s
   } };
 }
 function walletSigner() {    // the wallet signs the bytes; the SDK sends them
-  const enc = getTransactionEncoder(), dec = getTransactionDecoder();
+  const enc = getTransactionEncoder(), dec = getTransactionDecoder(), at = session, w = wallet, who = account;
+  const here = () => { if (at !== session) throw new Error('You logged out or changed account. Nothing was sent.'); };
   return { address: address(account.address), async modifyAndSignTransactions(txs) {
     const out = [];
     for (const tx of txs) {
-      const res = await wallet.features['solana:signTransaction'].signTransaction({ account, chain: cfg.chain, transaction: new Uint8Array(enc.encode(tx)) });
-      const signed = dec.decode((res[0] || res).signedTransaction);
+      here(); const res = await w.features['solana:signTransaction'].signTransaction({ account: who, chain: cfg.chain, transaction: new Uint8Array(enc.encode(tx)) });
+      here(); const signed = dec.decode((res[0] || res).signedTransaction);
       out.push(Object.freeze({ ...tx, ...signed, lifetimeConstraint: tx.lifetimeConstraint }));
     }
     return out;
@@ -1296,9 +1320,9 @@ function wirePublish() {
   $('on-payall').addEventListener('change', () => { if (publishing || publishedId) return; $('on-pubmsg').textContent = ''; compose(false); });
   X402.evmWallets((w) => { evmWallets.push(w); const sel = $('on-evm-wallets'); sel.appendChild(el('option', w.name, { value: String(evmWallets.length - 1) })); sel.hidden = evmWallets.length < 2; $('on-evm-connect').disabled = false; $('on-evm-state').textContent = ''; });
   setTimeout(() => { if (!evmWallets.length) $('on-evm-state').textContent = 'No Ethereum wallet was found in this browser.'; }, 1500);
-  $('on-evm-connect').addEventListener('click', async () => {
+  $('on-evm-connect').addEventListener('click', async () => { const at = session;
     const w = evmWallets[Number($('on-evm-wallets').value) || 0], st = $('on-evm-state'); if (!w) return;
-    try { st.textContent = 'Connect in your wallet…'; evm = await X402.connect(w.provider, turbo.x402); evm.provider = w.provider; evmAt = turbo.x402.chainId; evmHeard(w.provider); evmBal = await evm.balance().catch(() => null);
+    try { st.textContent = 'Connect in your wallet…'; { const got = await X402.connect(w.provider, turbo.x402); if (at !== session) return revoke(w.provider); evm = got; } evm.provider = w.provider; evmAt = turbo.x402.chainId; evmHeard(w.provider); evmBal = await evm.balance().catch(() => null);
       st.textContent = w.name + ' ' + short(evm.address) + (evmBal != null ? ', ' + X402.usdc(evmBal) + ' USDC on ' + turbo.x402.chainName : ''); $('on-evm-connect').textContent = 'Connected'; drawWho(); drawPlan(); check(); }
     catch (e) { evm = null; st.textContent = /reject|denied/i.test(e.message || '') ? 'You closed the wallet.' : (e.message || 'The wallet did not connect.'); drawPlan(); }
   });
@@ -1723,6 +1747,7 @@ async function fromScalp() {
     else if (TX.test(wantRoot)) { askRoot(); const i = $('on-rootid'); if (i) { i.value = wantRoot; $('on-rm').scrollIntoView({ block: 'center' }); } }
     else if (wantEdit && records[wantEdit]) editName(wantEdit);
     else if (wantEdit) say(wantEdit + '_' + name + ' is not minted yet, so there is nothing to edit. It can be minted here.');
+    saidOut();
     if (location.hash === '#on-names') $('on-names').scrollIntoView({ block: 'start' });
   } catch (e) { tag($('on-state'), 'not read', 'bad'); say('The name could not be read: ' + (e.message || e) + ' Reload to try again.', true); }
 })();

@@ -24,8 +24,8 @@ function setName(n) { if (!n || n === F.name) return; const was = F.name; F.name
 function setInft(id) { if (!isId(id) || id === F.inft) return; if (F.inft) for (const k of ['agent', 'root', 'thot1', 'thot2', 'last', 'ver']) delete F[k]; F.inft = id; }
 
 // what the address says wins over what was kept
-setName(fullName(q.get('name')));
-if (page !== 'thot.html' && page !== 'thot-lookup.html' && fullName(q.get('name'))) setInft(q.get('id'));   // an id counts only beside its name: a look at another agent's token is not a step of this one. On the THOT pages an id is a THOT's
+if (page !== 'names.html') setName(fullName(q.get('name')));   // there ?name= says which ar.io name the page is for
+if (page !== 'names.html' && page !== 'thot.html' && page !== 'thot-lookup.html' && fullName(q.get('name'))) setInft(q.get('id'));   // an id counts only beside its name: a look at another agent's token is not a step of this one. On the THOT pages an id is a THOT's
 if (isRoot(q.get('parent'))) F.root = q.get('parent');
 // text a link carries for the persona is the visitor's own. This script may run before the page's, so it is noted here
 if (page === 'mint.html' && (q.get('content') || '').trim() && fullName(q.get('content')) !== F.name) F.text = q.get('content').slice(0, 100000);
