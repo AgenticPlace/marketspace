@@ -1,5 +1,5 @@
 {
- "note": "www/main/: Base only. Written by deploy/build_main.py from the handoff's list. Read by ap-chains.js. marketcap is used only to order the list (round figures; chains that share a coin are spread out to keep a stable order; never shown as a price), taken from the operator's ALLCHAIN board data; the full chain list is read live from chainid.network. inft lists the chains where the iNFT suite is deployed.",
+ "note": "www/main/: Base, and Base testnet to try a mint first. Written by deploy/build_main.py from the handoff's list. Read by ap-chains.js. marketcap is used only to order the list (round figures; chains that share a coin are spread out to keep a stable order; never shown as a price), taken from the operator's ALLCHAIN board data; the full chain list is read live from chainid.network. inft lists the chains where the iNFT suite is deployed.",
  "asOf": "2026-12-06",
  "feed": {
   "chains": "https://chainid.network/chains.json"
@@ -215,6 +215,25 @@
    "THOTCommitmentRegistry": "0xC4096060960c3F44AD41ae2EAF04C9ded50D062F",
    "audited": false,
    "identity": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
+  },
+  "84532": {
+   "network": "Base testnet",
+   "rpc": "https://sepolia.base.org",
+   "explorer": "https://sepolia.basescan.org",
+   "valueScale": "1",
+   "feeUnit": "wei",
+   "iNFT_7857": "0xf11359c29BE4858a7c87C5B4fa81EdA93CD0E410",
+   "THOT_v3": "0x17D2e7f21B6a2B1Ed466C2C3E32035102Ea558d9",
+   "Agency": "0x1e117a74754335a7F2Be5cbEf3B53c1549bf7E99",
+   "ERC6551Registry": "0xEBbf7D823C2B623A32adbBE1bEb28D85B9e0a8eA",
+   "iNFTAccount": "0x42dF8F0d63CaaF56C35374b3a5F86F2CE178779A",
+   "iNFTEvolution": "0x0c781Da34EB654bE95E2bf0d3b5414d18A9a531E",
+   "dNFTEvolution": "0x21043Cd22279AD821b26F98DeACAAD1f487A613B",
+   "iNFTAttributes": "0x1e4823Cbd97A67085C4b7354F16Ce2a7Df67fd3a",
+   "THlNK": "0x633503cfA85dE6b7168C9e2B04e0f419B5870c15",
+   "THOTCommitmentRegistry": "0x6344f4925b1CeD8583Bf91096C43FB2De1186c0f",
+   "audited": false,
+   "testnet": true
   }
  },
  "removed": {

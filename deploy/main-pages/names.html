@@ -263,15 +263,18 @@
     <p><button type="button" class="on-act" id="on-subsload">Read again</button></p>
   </div>
   <details class="tool-card on-card" id="nb">
-    <summary><h2>Bind the name to an agent <button type="button" class="q" popovertarget="o-bind" aria-label="About binding">?</button></h2></summary>
-    <p class="tool-msg">An iNFT is an agent you can hold; its THOT is the agent's memory. Binding writes the name into the token, and the token into the name's record, so each finds the other.</p>
-    <div class="tool-f"><label for="nb-chain">Chain</label><select id="nb-chain"></select></div>
+    <summary><h2>MINT iNFT <button type="button" class="q" popovertarget="o-bind" aria-label="Why give your name an iNFT">?</button></h2></summary>
+    <p class="tool-msg">Bind your name to an agent you own. One name can have one iNFT, or many.</p>
+    <div class="tool-f"><label for="nb-chain">Chain</label><select id="nb-chain"></select><span class="tool-msg" id="nb-chainsay"></span></div>
+    <p><a class="cta nf-big nb-mint" id="nb-mint" href="mint.html" target="_blank" rel="noopener"><b>MINT iNFT</b><span id="nb-mintsay"></span></a></p>
+    <h3>Bind an iNFT to the name</h3>
+    <p class="tool-msg">Already minted? Type its number. Binding writes the name into the token, and the token into the name's record, so each finds the other. Do it again for each iNFT.</p>
     <div class="tool-f"><label for="nb-id">iNFT number</label><div class="tool-pair"><input id="nb-id" inputmode="numeric" autocomplete="off" placeholder="1"><button type="button" class="on-act" id="nb-read">Read</button></div></div>
     <table><tbody id="nb-facts"></tbody></table>
     <p class="tool-msg">Name to bind: <span id="nb-arns" class="mono">(type a name above)</span></p>
     <p><button type="button" class="on-act" id="nb-pub" disabled>1. Put the binding on Arweave</button></p>
     <p><button type="button" class="on-act" id="nb-evm" disabled>Connect the holder's Ethereum wallet</button> <span class="tool-msg" id="nb-who"></span></p>
-    <label class="on-check"><input type="checkbox" id="nb-uri"> Also point the token's URI at the name's <span class="mono">agent.json</span> <span class="opt">one more signature; changes how the token shows everywhere</span></label>
+    <label class="on-check"><input type="checkbox" id="nb-uri"> <span>Also point the token's URI at the name's <span class="mono">agent.json</span></span> <span class="opt">one more signature; changes how the token shows everywhere</span></label>
     <p><button type="button" class="primary" id="nb-write" disabled>2. Write it to the iNFT</button></p>
     <p id="nb-msg" class="tool-msg" role="status" aria-live="polite"></p>
   </details>
@@ -389,10 +392,23 @@
 <div id="o-subs" popover class="note"><h2>Submissions</h2>
 <p>Names that participants asked for, read from Arweave by their tags. <b>signed</b> means the record was signed by the wallet that will own the name. Fill in copies one into the form; MINT runs it as a dry run before your wallet opens. A name that is already taken is marked and cannot be filled in.</p>
 <p class="more"><button type="button" popovertarget="o-subs" popovertargetaction="hide">Close</button></p></div>
-<div id="o-bind" popover class="note"><h2>Binding a name to an agent</h2>
-<p><b>1.</b> A binding record goes on Arweave: the iNFT by chain, contract and number, its own account, its agent id, its THOT root, and the name. Free.</p>
-<p><b>2.</b> The holder of the iNFT writes two attributes to the token: <span class="mono">arns</span>, the name, and <span class="mono">binding</span>, the record. Each is a dry run first, then one signature in the holder's Ethereum wallet. Only the holder can write them; the contract checks.</p>
-<p>The chains listed are those where the iNFT suite is deployed. Hedera testnet is live today; the livenet chains join the list when the suite is deployed there. Nothing here is audited.</p>
+<div id="o-bind" popover class="note"><h2>Why give your name an iNFT</h2>
+<p>A name opens a page. An iNFT gives that name an agent: a token you hold, with a memory and an account of its own.</p>
+<ul>
+<li><b>Proof.</b> The token names your name, and your name's record names the token. Anyone can check that the agent is really yours.</li>
+<li><b>A memory it can prove.</b> The fingerprint of what the agent knows is kept on chain, so a changed memory shows.</li>
+<li><b>Its own account.</b> Each iNFT has an account that can hold coins and tokens, controlled by whoever holds the iNFT.</li>
+<li><b>Yours to pass on.</b> Hand over the iNFT and its account and memory go with it, unless you minted it soulbound. Your name stays with you.</li>
+</ul>
+<h3>Why more than one</h3>
+<ul>
+<li><b>A team under one name.</b> A reviewer, a companion, a specialist: each its own agent, all found from your name.</li>
+<li><b>Kept apart.</b> Each has its own memory and its own account, so one agent's work or money is never mixed with another's.</li>
+<li><b>Sell or give one, keep the rest.</b> Each iNFT moves on its own.</li>
+</ul>
+<h3>How it works</h3>
+<p><b>MINT iNFT</b> opens the minter with your name filled in. It shows the fee before you sign. <b>BASE</b> is the live network and uses real ETH. <b>BASE TESTNET</b> is for trying it first, with test ETH that has no value.</p>
+<p>To bind it, a record goes on Arweave (free, and permanent), then the holder signs twice to write the name and the record into the token. Each is checked as a dry run first. The contracts have not had an outside audit.</p>
 <p class="more"><button type="button" popovertarget="o-bind" popovertargetaction="hide">Close</button></p></div>
 <div id="o-ledger" popover class="note"><h2>Your transactions</h2>
 <p>Every mint, change, removal, controller, publish, purchase, submission and binding sent from this page, with its chain, its transaction and what it spent, in its own asset and in PAI. Dry runs are not listed: nothing happened.</p>

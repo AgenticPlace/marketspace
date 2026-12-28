@@ -1376,6 +1376,17 @@ function wireSubmit() {
 
 /* ---------- bind the name to an iNFT and its THOT ---------- */
 let bindChains = [], bindFacts = null, lastBinding = null, bindEvm = [], bindFrom = '', bindProv = null;
+const BIND_AS = { 8453: ['BASE', 'The live network: real ETH.'], 84532: ['BASE TESTNET', 'For trying it first: test ETH, which has no value.'] };   // in this order, before any other chain
+/** MINT iNFT: the minter on the chain chosen, with the name, its page's record and its description filled in. */
+function bindMint() {
+  const d = bindDeploy(), a = $('nb-mint'); if (!d || !a) return;
+  $('nb-arns').textContent = bindName() || '(type a name above)';
+  const l = $('on-label').value.trim().toLowerCase(), ok = LABEL.test(l), full = l + '_' + name + '.' + cfg.gateway, q = new URLSearchParams();
+  if (ok) try { const o = Object.assign(madePage(), { address: full }), record = picked.some((x) => x.path === 'agent.json' && x.std) ? LAND.agentRecord(o) : '';
+    new URL(LAND.followLinks(cfg.follow, full, $('on-mk-title').value.trim() || l, $('on-mk-text').value, record, false)[0].href).searchParams.forEach((v, k) => q.set(k, v)); } catch (e) { q.set('name', l); }
+  q.set('chain', String(d.chainId)); a.href = 'mint.html?' + q; const as = BIND_AS[d.chainId] || [d.network, ''];
+  $('nb-chainsay').textContent = as[1]; $('nb-mintsay').textContent = (ok ? 'for ' + l + '_' + name + ', ' : '') + 'on ' + as[0];
+}
 function bindDeploy() { return bindChains[Number($('nb-chain').value) || 0]; }
 function bindName() { const l = $('on-label').value.trim().toLowerCase(); return LABEL.test(l) ? l + '_' + name : ''; }
 function bindOffer(label) { $('nb').open = true; $('nb-arns').textContent = label + '_' + name; }
@@ -1400,6 +1411,7 @@ async function bindRead() {
   bindSay('Read live. The THOT root is the agent\'s memory commitment; a new memory is committed on the THOT page.'); drawBind();
 }
 function drawBind() {
+  bindMint();
   const ok = !!bindFacts && !!bindName();
   $('nb-pub').disabled = !ok; $('nb-write').disabled = !ok || !lastBinding || !bindProv;
   $('nb-evm').disabled = !bindEvm.length || !!bindProv; $('nb-evm').textContent = bindProv ? 'Holder wallet ' + short(bindFrom) : 'Connect the holder\'s Ethereum wallet';
@@ -1439,10 +1451,12 @@ async function bindWrite() {
 }
 async function wireBind() {
   try { bindChains = await BIND.chains(gated ? '/marketspace/' : ''); } catch (e) { bindChains = []; }
+  { const at = (d) => { const i = Object.keys(BIND_AS).indexOf(String(d.chainId)); return i < 0 ? 99 : i; }; bindChains.sort((a, b) => at(a) - at(b)); }
   const sel = $('nb-chain'), want = Number(new URLSearchParams(location.search).get('chain')) || 0;
-  bindChains.forEach((d, i) => { sel.appendChild(el('option', d.network + (d.audited === false ? ' (not audited)' : ''), { value: String(i) })); if (d.chainId === want) sel.value = String(i); });
+  bindChains.forEach((d, i) => { sel.appendChild(el('option', (BIND_AS[d.chainId] || [d.network])[0], { value: String(i) })); if (d.chainId === want) sel.value = String(i); });
   if (!bindChains.length) { bindSay('No chain with the iNFT suite is listed yet.', true); return; }
-  sel.addEventListener('change', () => { bindProv = null; bindFacts = null; $('nb-facts').textContent = ''; drawBind(); });
+  bindMint(); { const n = new URLSearchParams(location.search).get('inft') || ''; if (/^[1-9]\d{0,77}$/.test(n)) { $('nb-id').value = n; $('nb').open = true; bindRead(); $('nb').scrollIntoView({ block: 'start' }); } }   // back from the minter, with what it made
+  sel.addEventListener('change', () => { bindProv = null; lastBinding = null; bindSay(''); bindFacts = null; $('nb-facts').textContent = ''; drawBind(); });
   $('nb-read').addEventListener('click', bindRead); $('nb-id').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); bindRead(); } });
   $('nb-pub').addEventListener('click', bindPublish); $('nb-write').addEventListener('click', bindWrite);
   $('on-label').addEventListener('input', () => { if (bindFacts) $('nb-arns').textContent = bindName() || '(type a name above)'; drawBind(); });

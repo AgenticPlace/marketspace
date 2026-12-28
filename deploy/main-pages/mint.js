@@ -499,7 +499,7 @@ async function mint() {
     const o = await openAccount(w, tokenId);
     sent.account = o.hash;
     stage = 3; step('Its account is ' + o.tba + '.', o.hash ? tx(o.hash) : null);
-    say('Done. iNFT #' + tokenId + ' on ' + chosen.name + ' is yours. One part is left, below: list it so it can be found.', 'ok');
+    say('Done. iNFT #' + tokenId + ' on ' + chosen.name + ' is yours.' + (chosen.chainId === HOME ? ' One part is left, below: list it so it can be found.' : ''), 'ok');
   } catch (e) {
     const left = stage === 1 ? ' iNFT #' + tokenId + ' is minted and still inside your agency #' + agencyId + ': release it under "Finish an earlier mint" below.'
       : stage === 2 ? ' iNFT #' + tokenId + ' is yours; its account is not open yet. Open it on the recently minted page.' : '';
@@ -534,9 +534,14 @@ async function showToken(tokenId, fresh) {
   if (sent && sent.tokenId === tokenId) {
     const row = [];
     for (const [k, label] of [['mint', 'mint'], ['release', 'release'], ['account', 'account']]) if (sent[k]) { if (row.length) row.push(' · '); row.push(link(tx(sent[k]), label, true)); }
-    kv(t, 'Transactions on BaseScan', row);
+    kv(t, 'Transactions', row);
   }
   const n = $('mt-next'), id = String(tokenId);
+  if (chosen.chainId !== HOME) {   // a try on another chain: the token page, the evolution and the listing read Base, where this number is another token
+    const nameOf = /^([a-z0-9-]{1,61})_([a-z0-9-]+)\.ar\.io$/.exec((new URLSearchParams(location.search).get('from') || '').toLowerCase());
+    const a = link('names.html?' + new URLSearchParams({ ...(nameOf ? { label: nameOf[1], name: nameOf[2] } : {}), chain: String(chosen.chainId), inft: id }), 'Bind it to ' + (nameOf ? nameOf[0] : 'an ar.io name')); a.className = 'cta'; n.append(a);
+    if ($('mt-list')) $('mt-list').hidden = true; if (fresh) box.scrollIntoView({ block: 'nearest' }); return;
+  }
   const go = (href, text, alt) => { const a = link(href, text); a.className = 'cta' + (alt ? ' alt' : ''); n.append(a, ' '); };
   go('inft.html?id=' + id, 'Its token page');
   go('dnft.html?id=' + id, 'Its evolution', true);
@@ -659,7 +664,8 @@ document.addEventListener('aplogin', (e) => { const d = e.detail; setAccount(d ?
 
 window.APChains.load().then(async (d) => {
   $('mt-source').textContent = d.source === 'live' ? d.chains.length + ' chains, read live' : 'built-in list (the chain registry could not be reached)';
-  const first = (await window.APChains.get(HOME)) || (await window.APChains.ranked('')).find((c) => c.inft);
+  const asked = Number(new URLSearchParams(location.search).get('chain')) || 0, there = asked && await window.APChains.inft(asked) ? await window.APChains.get(asked) : null;   // ?chain=84532: opened to try a mint on Base testnet
+  const first = there || (await window.APChains.get(HOME)) || (await window.APChains.ranked('')).find((c) => c.inft);
   if (first) await choose(first); else draw();
   if ($('mt-content').value) askRoot();   // text handed over in the address: ask the chain whether its root is used
   // a wallet that is already connected is read without a prompt

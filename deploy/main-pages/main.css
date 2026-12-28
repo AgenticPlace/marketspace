@@ -211,6 +211,11 @@
 .selling .tool-bar>:not(#on-subbox):not(#on-msg){display:none}
 .selling .tool-bar:has(#on-subbox[hidden]):has(#on-msg:empty){display:none}
 @media (min-width:720px){.on-buyrow{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+/* MINT iNFT */
+.on-wide .nb-mint{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;width:100%;box-sizing:border-box;text-align:center;overflow-wrap:anywhere}
+.on-wide #nb>*{margin-top:0;margin-bottom:0}.on-wide #nb>*+*{margin-top:1rem}.on-wide #nb h3{padding-top:1.1rem;border-top:1px solid var(--line);font-size:1.05rem}.on-wide #nb .tool-f{gap:.4rem}
+#o-bind{width:min(44rem,calc(100vw - 2rem));max-width:none}
+#o-bind ul{margin:.4rem 0;padding-left:1.2rem;display:grid;gap:.45rem}
 /* records */
 .on-wide table{border-width:1px;box-shadow:none}
 .on-wide .tool-card table td,.on-wide .tool-card table th{padding:.65rem .9rem}
