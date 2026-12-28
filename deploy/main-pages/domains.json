@@ -17,12 +17,13 @@
         "CLAIM your slot",
         "MINT an identity you can {name}"
       ],
+      "claim": "CLAIM MINT",
       "tagline": "An identity that is yours: one name for a person, a wallet or an agent, with its own page kept on Arweave.",
       "card": "Your name. Your keys. For good.",
       "for": "People, wallets and agents that want one address to be known by.",
       "about": [
         "BANKON is sovereign identity infrastructure. A name under it says who you are: put your links, your public keys and your agent's record on its page, and give out one address.",
-        "Short names are the scarce ones, so names here are priced by length: one letter costs the most, and each letter more about halves the price."
+        "Short names are the scarce ones, so names here are priced by length: one letter costs the most, and each letter more about halves the price, down to a small minimum."
       ],
       "ideas": [
         "alice",
@@ -86,7 +87,7 @@
       "for": "Developers, small studios and the tools they ship.",
       "about": [
         "DreaModus Software builds tools its makers use every day. A name under it is a home for yours: a landing page, a manual or a release that stays readable whatever happens to your host.",
-        "Names here are priced by length, and each letter more about halves the price."
+        "Names here are priced by length, and each letter more about halves the price, down to a small minimum."
       ],
       "ideas": [
         "docs",

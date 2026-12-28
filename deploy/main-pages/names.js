@@ -299,7 +299,51 @@ async function flowGo() {
   if (account && !may()) { lead('on-submit'); return; }
   await mint();
 }
+/* CLAIM MINT, under a name's opening words (domains.json "claim"): one press does all that is left, once every field it needs is
+   filled: the page is published, then the name is minted, or bought where the desk sells it. Until then a press goes to the
+   first field that is missing. It adds no way of sending anything: it calls publishNow(), mint() and buy(). */
+let claiming = false;
+function claimState(f) {
+  const wait = (go, say) => ({ ready: false, go, say }), full = f.label + '_' + name, has = TX.test(f.target);
+  if (claiming || busy || publishing || buying) { const m = [$('on-buymsg'), $('on-msg'), $('on-pubmsg')].filter((x) => x && x.textContent)[buying ? 0 : 1] || $('on-pubmsg'); return { off: true, say: (publishing ? $('on-pubmsg') : buying ? $('on-buymsg') : m).textContent || 'Working…' }; }
+  if (!rec) return wait('on-label', 'Reading the name…');
+  if (!f.label) return wait('on-label', 'First, the name you want.');
+  if (flow.minted && flow.label === f.label || bought().some((x) => x.name === full && x.status === 'fulfilled')) return { off: true, say: full + ' is minted.' };
+  if (bought().some((x) => x.name === full)) return wait('on-buymsg', full + ' is paid for. What is left is shown below.');
+  if (!LABEL.test(f.label) || f.label.length > maxLen() || records[f.label] && !(mineOf(f.label) && $('on-update').checked) || listAt && !known[f.label]) return wait('on-label', $('on-need').textContent);
+  if (!has && $('on-go').disabled) return wait($('on-idpane').hidden ? 'on-label' : 'on-target', $('on-need').textContent);
+  if (!selling()) {
+    if (account && !may()) return wait('on-submit', 'This wallet cannot mint under ' + name + '. SUBMIT sends the name to its owner.');
+    return $('on-go').disabled ? wait('on-to', $('on-need').textContent) : { ready: true, say: $('on-need').textContent.replace(/^(MINT|CHANGE) will/, 'This will') };
+  }
+  const to = buyer(), price = priceOf(deskEntry(), f.label);
+  if (testMode) return wait('on-label', 'A page on the test service is deleted in a few days, so a name cannot be bought for it.');
+  if (!to || !isAddress(to)) return wait('on-buyfor', to ? 'The owner is not a Solana address.' : 'Next, the Solana address it will belong to.');
+  if (!evm) return wait('on-buyevm', 'Next, the Ethereum wallet that pays.');
+  if (evmBal != null && evmBal < price) return wait('on-buyevm', $('on-buyneed').textContent || 'This wallet does not hold enough USDC.');
+  if (!has && pl && pl.paid.length) return wait('on-publish', 'Some files are over the free size. Publish the page first.');
+  if (has && $('on-buygo').disabled) return wait('on-buygo', $('on-buyneed').textContent);
+  return { ready: true, say: (has ? 'This will' : 'This will publish the page on Arweave for good, then') + ' ask your wallet to sign ' + X402.usdc(price) + ' USDC for ' + full + '.' };
+}
+function drawClaim(f) {
+  if ($('nd-claim').hidden) return; const c = claimState(f || form()), b = $('nd-claimgo');
+  b.disabled = !!c.off; b.classList.toggle('wait', !c.ready && !c.off); if ($('nd-claimsay').textContent !== c.say) $('nd-claimsay').textContent = c.say;
+}
+async function claim() {
+  const c = claimState(form()); if (c.off) return; if (!c.ready) { lead(c.go); return; }
+  if (!selling()) { await mint(); return; }
+  const at = epoch, l = form().label;
+  if (!TX.test(form().target)) {
+    claiming = true; check();
+    try { if (!$('on-make').hidden) { await useMade(); pane(false); } await publishNow(); } catch (e) { const m = $('on-pubmsg'); m.className = 'tool-msg bad'; m.textContent = e.message || String(e); }
+    claiming = false; check(); if (at !== epoch || form().label !== l) return;
+    if (!TX.test(form().target)) { lead('on-pubmsg'); return; }   // the publisher has said why
+  }
+  if ($('on-buygo').disabled) { lead('on-buyneed'); return; }
+  await buy(); lead('on-buymsg');
+}
 function wireFlow() {
+  $('nd-claimgo').addEventListener('click', claim); ['on-buymsg', 'on-msg', 'on-pubmsg'].forEach((id) => new MutationObserver(() => drawClaim()).observe($(id), { childList: true, characterData: true, subtree: true }));
   $('nf-go').addEventListener('click', flowGo);
   setInterval(() => { if (!document.hidden && flow.thotText && !flow.thot) flowThot(); }, 20000);   // the minter opens in its own tab: on coming back, the answer is here
   document.addEventListener('visibilitychange', () => { if (!document.hidden) flowThot(); });
@@ -352,7 +396,7 @@ function check() {
   $('on-taken').hidden = !(f.label && records[f.label]);
   go.textContent = (records[f.label] && $('on-update').checked ? 'CHANGE ' : 'MINT ') + (LABEL.test(f.label) ? f.label : 'name') + '_' + name;
   drawSubmit(f, why);
-  drawBuy(f, why); flowDraw(f);
+  drawBuy(f, why); flowDraw(f); drawClaim(f);
 }
 
 /* ---------- wallets (Wallet Standard) ---------- */
@@ -1554,6 +1598,7 @@ function dress(n) {   // the words and the colours of a name
   $('on-console').href = 'https://console.ar.io/domains/' + n; $('on-label').maxLength = maxLen();
   document.querySelectorAll('.on-max').forEach((e) => { e.textContent = maxLen(); });
   document.querySelectorAll('.nd-tabs [data-n]').forEach((a) => { if (a.dataset.n === n) { a.setAttribute('aria-current', 'page'); const t = a.parentNode; if (t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - t.clientWidth / 2 + a.offsetWidth / 2; } else a.removeAttribute('aria-current'); });
+  $('nd-claim').hidden = !(d && d.claim); if (d && d.claim) $('nd-claimgo').textContent = d.claim;
   if (!d) return;
   document.title = d.title; $('nd-tagline').textContent = d.tagline; $('nd-for').textContent = 'For: ' + d.for.charAt(0).toLowerCase() + d.for.slice(1);
   const w = $('nd-words'); w.textContent = ''; d.about.forEach((t) => w.appendChild(el('p', t)));
@@ -1561,7 +1606,7 @@ function dress(n) {   // the words and the colours of a name
 }
 async function switchTo(n, push) {
   if (n === name) return true;
-  if (busy || publishing || buying || held) { say('Something is still being signed or sent under ' + name + '. Let it finish, then change the name.', true); return false; }
+  if (busy || publishing || buying || claiming || held) { say('Something is still being signed or sent under ' + name + '. Let it finish, then change the name.', true); return false; }
   const i = $('on-label'), typed = i.value, input = () => i.dispatchEvent(new Event('input', { bubbles: true }));
   i.value = ''; input();   // the page loaded for editing, the found names and the default files are put down with the label
   stash[name] = { added, known, gone };

@@ -48,6 +48,7 @@ def page(src, name, d, own):
         s = s.replace('console.ar.io/domains/overlord', 'console.ar.io/domains/' + name)
         put = lambda s, id_, text: re.sub(r'(<(\w+)[^>]*id="' + id_ + r'"[^>]*>).*?(</\2>)', lambda m: m.group(1) + text + m.group(3), s, count=1, flags=re.S)
         s = re.sub(r'(<h1><span id="nd-h1">).*?(</span> <button)', lambda m: m.group(1) + headline(name, d) + m.group(2), s, count=1, flags=re.S)
+        if d.get('claim'): s = s.replace('id="nd-claim" hidden>', 'id="nd-claim">', 1); s = put(s, 'nd-claimgo', E(d['claim']))
         s = put(s, 'nd-tagline', E(d['tagline'])); s = put(s, 'nd-for', 'For: ' + E(d['for'][0].lower() + d['for'][1:]))
         s = put(s, 'nd-words', ''.join(f'<p>{E(t)}</p>' for t in d['about']))
     return s
