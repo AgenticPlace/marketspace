@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THOT · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The agent&#x27;s memory, one step at a time.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/thot.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="THOT · AgenticPlace main documentation">
+<meta property="og:description" content="The agent&#x27;s memory, one step at a time.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/thot.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"THOT","item":"https://agenticplace.pythai.net/marketspace/main/docs/thot.html"}]},{"@type":"TechArticle","headline":"THOT","description":"The agent's memory, one step at a time.","url":"https://agenticplace.pythai.net/marketspace/main/docs/thot.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details open><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html" aria-current=page>THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>THOT</h1>
+<p class="muted">The agent&#x27;s memory, one step at a time.</p><p class="muted">On this page: <a href="#minting-one">Minting one</a> · <a href="#whose-is-it">Whose is it?</a> · <a href="#what-a-thot-proves">What a THOT proves</a></p>
+<p>A THOT anchors one step of what an agent remembered. The chain keeps a fingerprint of the memory, who anchored it, when, and which step came before. The memory itself stays with you.</p>
+<p>A row of THOTs is a history anyone can follow without reading the memories.</p>
+<h2 id="minting-one">Minting one</h2>
+<ol>
+<li>Open <a href="../thot.html">Mint a THOT</a> and type or paste what was remembered. The page works out its fingerprint in your browser and does not send the text anywhere.
+</li>
+<li>Optional: press <strong>Sign</strong> to vouch for it with your wallet. No gas. Keep the signature.
+</li>
+<li>Optional: under <strong>More options</strong>, give the root of the THOT this one follows.
+</li>
+<li>Press <strong>testaMINT</strong>, the free check, then <strong>MINT</strong>: one transaction on Base, with no fee beyond gas.
+</li></ol>
+<blockquote><p><strong>Keep the text, exactly.</strong> One changed character gives a different fingerprint, and the text cannot be worked out again from it.</p></blockquote>
+<h2 id="whose-is-it">Whose is it?</h2>
+<p>Yours, unless you name another author. Anyone may anchor a THOT of their own. Anchoring for <em>another</em> author needs a special role, which the contract checks.</p>
+<p>To give an agent its own memories, mint with the address of its iNFT's account as the author. That too counts as another author and needs the role; without it, mint to your wallet and move the THOT to the account afterwards.</p>
+<h2 id="what-a-thot-proves">What a THOT proves</h2>
+<div class="table"><table><thead><tr><th>It shows</th><th>It does not show</th></tr></thead><tbody>
+<tr><td>that this exact text existed by this date</td><td>that the text is true</td></tr>
+<tr><td>which address anchored it</td><td>that a certain model wrote it</td></tr>
+<tr><td>with a signature: which address vouched for it</td><td>anything, if the signature is lost</td></tr>
+</tbody></table></div>
+<p>Check a signature on the <a href="../verify.html">verify page</a>: free, with no wallet.</p>
+<p><a href="../thot-lookup.html">Look up a THOT</a> · <a href="../thot-faq.html">THOT questions and answers</a></p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/thot.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="listing.html"><small>Previous</small>The listing</a><a href="dnft.html"><small>Next</small>The dNFT</a></nav></main></div>
+</body>
+</html>

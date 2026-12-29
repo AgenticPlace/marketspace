@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What it costs · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="Every price, and which part is gas.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/costs.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="What it costs · AgenticPlace main documentation">
+<meta property="og:description" content="Every price, and which part is gas.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/costs.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"What it costs","item":"https://agenticplace.pythai.net/marketspace/main/docs/costs.html"}]},{"@type":"TechArticle","headline":"What it costs","description":"Every price, and which part is gas.","url":"https://agenticplace.pythai.net/marketspace/main/docs/costs.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details open><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html" aria-current=page>What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>What it costs</h1>
+<p class="muted">Every price, and which part is gas.</p><p class="muted">On this page: <a href="#a-name-on-ethereum">A name, on Ethereum</a> · <a href="#with-the-name">With the name</a> · <a href="#the-agent-on-base">The agent, on Base</a> · <a href="#how-the-total-is-made">How the total is made</a> · <a href="#if-a-transaction-fails">If a transaction fails</a></p>
+<p>Two things: the <strong>price</strong>, if there is one, and <strong>gas</strong>, which goes to the network and not to us. The page adds up both, for everything you have switched on, and shows the total in PAI before you confirm anything. 1 PAI is 1 USDC. The figures here were read from the contracts on 2026-12-29; the page reads them live, and the page is right if they differ.</p>
+<h2 id="a-name-on-ethereum">A name, on Ethereum</h2>
+<p>Each letter is a step. The row of boxes under the field shows the price of every length, and your letters fill it as you type.</p>
+<div class="table"><table><thead><tr><th>Length of the prefix</th><th>Price, once</th><th>Sovereign?</th></tr></thead><tbody>
+<tr><td>1 to 3 characters</td><td>0.1618 ETH</td><td>from the mint</td></tr>
+<tr><td>4 to 6 characters</td><td>0.01618 ETH</td><td>from the mint</td></tr>
+<tr><td>7 to 9 characters</td><td>0.001618 ETH</td><td>from the mint</td></tr>
+<tr><td>10 to 12 characters</td><td>0.000632 ETH</td><td>from the mint</td></tr>
+<tr><td>13 characters or more</td><td>no price, only the service fee</td><td>yes, for 0.000632 ETH once; switch <strong>Sovereign</strong> off to leave it out</td></tr>
+</tbody></table></div>
+<ul>
+<li>It is paid once. There is no yearly fee to you.
+</li>
+<li>The <strong>service fee</strong> applies only to names of 13 characters or more. It is small and follows the gas price, and the page shows the exact amount.
+</li>
+<li>What "sovereign" means is in <a href="sovereign.html">Ordinary or sovereign</a>.
+</li></ul>
+<h2 id="with-the-name">With the name</h2>
+<div class="table"><table><thead><tr><th>Extra</th><th>Price</th><th>Also needs</th></tr></thead><tbody>
+<tr><td>Payments to your own wallet</td><td>nothing</td><td>nothing: the mint does it</td></tr>
+<tr><td>Permanent storage</td><td>nothing</td><td>one more confirmation, gas only</td></tr>
+<tr><td>A different receiving address</td><td>nothing</td><td>the same confirmation, shared with storage</td></tr>
+</tbody></table></div>
+<h2 id="the-agent-on-base">The agent, on Base</h2>
+<div class="table"><table><thead><tr><th>Step</th><th>Fee</th><th>Transactions</th></tr></thead><tbody>
+<tr><td>iNFT</td><td>one mint fee that follows the gas price, shown first</td><td>three: mint, release, open its account</td></tr>
+<tr><td>Listing</td><td>none; the list is not ours</td><td>one</td></tr>
+<tr><td>THOT</td><td>none</td><td>one</td></tr>
+<tr><td>dNFT</td><td>none</td><td>one</td></tr>
+</tbody></table></div>
+<p><strong>Joined together</strong> is one more confirmation on Ethereum: it writes the agent's numbers into the name. The total counts it whenever you take a name and an agent.</p>
+<h2 id="how-the-total-is-made">How the total is made</h2>
+<p>The price, the fees and the gas prices are read from the chains at that moment. The gas of each part was measured on copies of the chains, with a tenth added, so your wallet will usually show a little less. If any figure cannot be read, the page says so and gives no total. The second THOT of the <a href="start.html">six steps</a> comes later in an agent's life and is not counted.</p>
+<p><strong>You may see twice the mint fee in your wallet.</strong> The fee can move between the check and the send, so the page sends double and the contract returns the rest in the same transaction.</p>
+<h2 id="if-a-transaction-fails">If a transaction fails</h2>
+<p>Gas for a failed transaction is spent; the price is not. The page's free dry run catches most failures beforehand.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/costs.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="wallet.html"><small>Previous</small>Your wallet</a><a href="name.html"><small>Next</small>Mint yourname.mindx.eth</a></nav></main></div>
+</body>
+</html>

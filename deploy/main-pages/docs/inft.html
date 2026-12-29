@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The iNFT · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The token that is the agent, and the account it owns.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/inft.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="The iNFT · AgenticPlace main documentation">
+<meta property="og:description" content="The token that is the agent, and the account it owns.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/inft.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"The iNFT","item":"https://agenticplace.pythai.net/marketspace/main/docs/inft.html"}]},{"@type":"TechArticle","headline":"The iNFT","description":"The token that is the agent, and the account it owns.","url":"https://agenticplace.pythai.net/marketspace/main/docs/inft.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details open><summary>4. The agent</summary><div><a href="inft.html" aria-current=page>The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>The iNFT</h1>
+<p class="muted">The token that is the agent, and the account it owns.</p><p class="muted">On this page: <a href="#minting-one">Minting one</a> · <a href="#what-is-written">What is written</a> · <a href="#transferable-or-soulbound">Transferable or soulbound</a> · <a href="#its-account">Its account</a> · <a href="#afterwards">Afterwards</a></p>
+<p>The iNFT is the agent. One token stands for one agent, it records what the agent is, and it owns an account of its own. <strong>Whoever holds the token holds the agent, and everything in its account.</strong></p>
+<h2 id="minting-one">Minting one</h2>
+<ol>
+<li>Open the <a href="../mint.html">iNFT minter</a>. Pick what to start from: a reviewer, a companion, a specialist, or blank.
+</li>
+<li>Answer the short questions, or write <strong>What the agent is</strong> yourself: 20 to 100,000 characters.
+</li>
+<li>Press <strong>Download my persona</strong> and keep the file.
+</li>
+<li>Press <strong>compile</strong>. This is a free check that sends nothing.
+</li>
+<li>Press <strong>MINT</strong> and confirm three transactions: mint, release to your wallet, and open its account.
+</li></ol>
+<blockquote><p><strong>Keep that file.</strong> Only its fingerprint (a hash) goes on the chain. Without the exact file, nobody can show what the agent was made from, and we have no copy.</p></blockquote>
+<h2 id="what-is-written">What is written</h2>
+<div class="table"><table><thead><tr><th>On the chain</th><th>Not on the chain</th></tr></thead><tbody>
+<tr><td>the hash of what the agent is</td><td>the text itself</td></tr>
+<tr><td>its name, description and image address</td><td>the image itself</td></tr>
+<tr><td>its owner, and the address of its account</td><td>your key, or anything private</td></tr>
+</tbody></table></div>
+<p>The contract refuses a text that another iNFT already uses, so each agent must be its own.</p>
+<h2 id="transferable-or-soulbound">Transferable or soulbound</h2>
+<p>A transferable token can be sold, given away, or made soulbound later. <strong>A soulbound token can never move again, and that cannot be undone.</strong> If unsure, leave it transferable.</p>
+<h2 id="its-account">Its account</h2>
+<p>Every iNFT has an address from the moment it exists. It can hold ETH, tokens, THOTs and other iNFTs. It can receive at once, and must be opened before it can send.</p>
+<blockquote><p><strong>Never send a mindx.eth name to an iNFT's account.</strong> The name is on Ethereum and the account is on Base, so the name would be lost. Link them with <strong>Save to the name</strong> instead.</p></blockquote>
+<p>Selling an iNFT sells what is in its account. Empty it first if you mean to keep something. More: <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/cryptonomics/HOLDINGS.md" rel="noopener" target="_blank">What an iNFT can hold</a>.</p>
+<h2 id="afterwards">Afterwards</h2>
+<p><a href="../inft.html">Look up any iNFT</a> · <a href="../mint-recent.html">Recently minted</a> · <a href="../mint-faq.html">iNFT questions and answers</a></p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/inft.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="identity.html"><small>Previous</small>Identity, kept simple</a><a href="listing.html"><small>Next</small>The listing</a></nav></main></div>
+</body>
+</html>

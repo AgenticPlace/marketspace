@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your wallet · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="Connecting, what each signature does, and what never to type.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/wallet.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Your wallet · AgenticPlace main documentation">
+<meta property="og:description" content="Connecting, what each signature does, and what never to type.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/wallet.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Your wallet","item":"https://agenticplace.pythai.net/marketspace/main/docs/wallet.html"}]},{"@type":"TechArticle","headline":"Your wallet","description":"Connecting, what each signature does, and what never to type.","url":"https://agenticplace.pythai.net/marketspace/main/docs/wallet.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details open><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html" aria-current=page>Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Your wallet</h1>
+<p class="muted">Connecting, what each signature does, and what never to type.</p><p class="muted">On this page: <a href="#connecting">Connecting</a> · <a href="#which-network">Which network</a> · <a href="#what-you-are-asked-to-confirm">What you are asked to confirm</a> · <a href="#logging-out">Logging out</a></p>
+<p>Your wallet holds your key and signs for you. No page here asks for that key, and none can move anything unless you confirm it in the wallet.</p>
+<blockquote><p><strong>Never type a private key or recovery words into any page, this one included.</strong> A public address starts with 0x and has 40 characters after it. If you paste something that looks like a key into the receiving field, the page refuses it and clears it.</p></blockquote>
+<h2 id="connecting">Connecting</h2>
+<ol>
+<li>Press <strong>CONNECT</strong>. A small window lists the wallets found in your browser.
+</li>
+<li>Choose one. The wallet then opens its own window and asks which account to use.
+</li>
+<li>Your address appears under the title. Press it to see your balance, the prefixes you hold, and buttons to change account or log out.
+</li></ol>
+<p><strong>On a phone,</strong> open the page in the browser inside your wallet app. If no wallet is found, the window offers links that open the page in MetaMask, Trust or Rainbow.</p>
+<h2 id="which-network">Which network</h2>
+<div class="table"><table><thead><tr><th>You want</th><th>Network</th><th>Coin for gas</th></tr></thead><tbody>
+<tr><td>a mindx.eth name, or to change one</td><td>Ethereum</td><td>ETH on Ethereum</td></tr>
+<tr><td>an iNFT, a listing, a THOT or a dNFT</td><td>Base</td><td>ETH on Base</td></tr>
+</tbody></table></div>
+<p>ETH on Ethereum cannot pay for gas on Base, or the other way round. The button asks your wallet to switch when needed.</p>
+<h2 id="what-you-are-asked-to-confirm">What you are asked to confirm</h2>
+<div class="table"><table><thead><tr><th>Request</th><th>Moves money?</th><th>Example</th></tr></thead><tbody>
+<tr><td>Connect</td><td>no</td><td>shows the page your address</td></tr>
+<tr><td>Signature</td><td>no, and no gas</td><td>signing in, or vouching for a THOT</td></tr>
+<tr><td>Transaction</td><td>yes: gas, and the price if there is one</td><td>minting, saving a record</td></tr>
+</tbody></table></div>
+<p>Before a transaction, the page asks the chain what would happen, for free. If that fails, it says why and does not open your wallet. Read the amount in the wallet itself: that is what you are agreeing to.</p>
+<h2 id="logging-out">Logging out</h2>
+<p><strong>Log out</strong> in the wallet panel forgets the connection on this page and asks the wallet to withdraw its permission. Not every wallet supports that; if yours does not, remove the site under its connected sites.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/wallet.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="start.html"><small>Previous</small>The six steps, in any order</a><a href="costs.html"><small>Next</small>What it costs</a></nav></main></div>
+</body>
+</html>

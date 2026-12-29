@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity, kept simple · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="BANKON&#x27;s stance on decentralised identity (DID), next to Hedera&#x27;s.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/identity.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Identity, kept simple · AgenticPlace main documentation">
+<meta property="og:description" content="BANKON&#x27;s stance on decentralised identity (DID), next to Hedera&#x27;s.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/identity.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Identity, kept simple","item":"https://agenticplace.pythai.net/marketspace/main/docs/identity.html"}]},{"@type":"TechArticle","headline":"Identity, kept simple","description":"BANKON's stance on decentralised identity (DID), next to Hedera's.","url":"https://agenticplace.pythai.net/marketspace/main/docs/identity.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details open><summary>3. Identity</summary><div><a href="identity.html" aria-current=page>Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Identity, kept simple</h1>
+<p class="muted">BANKON&#x27;s stance on decentralised identity (DID), next to Hedera&#x27;s.</p><p class="muted">On this page: <a href="#the-same-idea-with-fewer-parts">The same idea, with fewer parts</a> · <a href="#where-hederas-did-does-more">Where Hedera's DID does more</a> · <a href="#where-this-is-going-hedera-underneath-the-name-on-top">Where this is going: Hedera underneath, the name on top</a> · <a href="#sources">Sources</a></p>
+<p><strong>BANKON's stance:</strong> an identity should be something you hold, that anyone can check, and that no company can switch off. Hedera describes decentralised identity (DID) with the same aim: the holder stays in control. We offer a much simpler version of that idea: <strong>one name, in your wallet.</strong></p>
+<h2 id="the-same-idea-with-fewer-parts">The same idea, with fewer parts</h2>
+<div class="table"><table><thead><tr><th>The question</th><th>A Hedera DID</th><th>A name here</th></tr></thead><tbody>
+<tr><td>What is the identifier?</td><td>did:hedera:mainnet:, then a key and a topic number</td><td>yourname.mindx.eth</td></tr>
+<tr><td>Can a person read and remember it?</td><td>not easily</td><td>yes</td></tr>
+<tr><td>Who controls it?</td><td>whoever holds its root key</td><td>whoever holds the name</td></tr>
+<tr><td>Where are its details?</td><td>in signed messages on a Hedera topic</td><td>in the name's records on Ethereum</td></tr>
+<tr><td>How is it read?</td><td>collect the messages and apply them in order</td><td>ask ENS for the name</td></tr>
+<tr><td>How do you change it?</td><td>sign and send another message</td><td>confirm a change in your wallet</td></tr>
+<tr><td>What can it point to?</td><td>keys and services</td><td>payment addresses, a page, an iNFT, a public listing, THOTs</td></tr>
+<tr><td>Can it be sold or given away?</td><td>it is bound to its key</td><td>yes, it is a token</td></tr>
+<tr><td>Which standard is it?</td><td>a published method for the W3C's DID standard</td><td>ENS</td></tr>
+</tbody></table></div>
+<p>You need nothing new for it: no identity app, no extra key, no account with us. Mint the name and you have it.</p>
+<h2 id="where-hederas-did-does-more">Where Hedera's DID does more</h2>
+<p>Simple has a price, and you should know it.</p>
+<ul>
+<li><strong>A name can change hands.</strong> Whoever holds it now is who it stands for now. A DID stays with its key.
+</li>
+<li><strong>A name depends on mindx.eth</strong> staying registered. See <a href="years.html">How long a name lasts</a>.
+</li>
+<li><strong>It carries no credentials.</strong> Hedera's identity tools also cover credentials: statements signed by others, such as a licence, checked without calling the issuer. A name does not do this.
+</li>
+<li><strong>It is not a W3C DID.</strong> It serves the same purpose, but software that expects an identifier starting with did: will not accept a name as it is.
+</li></ul>
+<p>Neither one proves who you are in law. And everything in a name's records is public, so put nothing private there.</p>
+<h2 id="where-this-is-going-hedera-underneath-the-name-on-top">Where this is going: Hedera underneath, the name on top</h2>
+<p><strong>Decided, and not built yet.</strong> BANKON continues with Hedera's ledger for DID, and attaches it to names. You keep one readable name, and software that needs the standard finds a full DID behind it.</p>
+<div class="table"><table><thead><tr><th>Name</th><th>How the DID will be attached</th><th>State</th></tr></thead><tbody>
+<tr><td>yourname.mindx.eth</td><td>a record on the name that holds its Hedera DID</td><td>planned</td></tr>
+<tr><td><strong>bankon.ar.io</strong>, and names in front of it</td><td>the DID named by the name's permanent page</td><td>planned</td></tr>
+</tbody></table></div>
+<p>Two rules will hold when it opens:</p>
+<ol>
+<li><strong>The link must be true from both sides.</strong> The name says which DID it has, and the DID says which name it has. One side alone proves nothing, because anyone can write anything about a name that is not theirs.
+</li>
+<li><strong>Your key stays yours.</strong> A Hedera DID has a root key of its own. It will be made and kept on your side, never by us.
+</li></ol>
+<p>Until then no page here creates a DID, and any offer to sell you one in our name is not from us.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://hedera.com/use-cases/decentralized-identity" rel="noopener" target="_blank">Hedera: decentralised identity</a>
+</li>
+<li><a href="https://github.com/hashgraph/did-method/blob/master/hedera-did-method-specification.md" rel="noopener" target="_blank">The Hedera DID method</a>, version 1.0, marked by its authors as a draft for feedback
+</li>
+<li><a href="https://www.w3.org/TR/did-core/" rel="noopener" target="_blank">W3C: Decentralized Identifiers 1.0</a>
+</li></ul>
+<p>Read on 2026-12-29.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/identity.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="years.html"><small>Previous</small>How long a name lasts</a><a href="inft.html"><small>Next</small>The iNFT</a></nav></main></div>
+</body>
+</html>

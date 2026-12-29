@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 BANKON. All rights preserved.
+// What is minted, in any combination and order; what it all costs in PAI; the prefix as a search, a price for each letter:
+//   node test/flow/set.test.mjs <copy of the live site> [folder for pictures]
+// Reads Ethereum, Base and a price. Nothing is signed or sent.
+import { spawn } from 'node:child_process'; import { browser } from '../profile/browser/cdp.mjs'; import { tally } from '../profile/load.mjs';
+const [,, site, shots = ''] = process.argv, P = 18740, ok = tally(), pages = new URL('../../deploy/main-pages/', import.meta.url).pathname, U = 'http://127.0.0.1:' + P + '/main/';
+const s = spawn(process.execPath, [new URL('../profile/browser/server.mjs', import.meta.url).pathname, pages, site, String(P)], { stdio: 'ignore' }); process.on('exit', () => s.kill());
+const b = await browser(P + 1), nap = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, X = (id) => `document.getElementById('${id}')`, until = (x, ms = 25000) => b.until(x, ms);
+const put = (v) => b.js(`(()=>{const e=${X('mx-label')};e.value=${J(v)};e.dataset.mine='1';e.dispatchEvent(new Event('input',{bubbles:true}))})()`), click = (id) => b.js(`${X(id)}.click()`), text = (id) => b.js(`${X(id)}.textContent`);
+const bill = () => b.js(`(()=>{const d=${X('ms-bill')};return{total:Number(d.dataset.total),sigs:Number(d.dataset.sigs),rows:[...d.querySelectorAll('dt:not(.sum)')].map(x=>x.firstChild.textContent),sum:(d.querySelector('dd.sum')||{}).textContent||'',odd:[...d.querySelectorAll('dd')].filter(x=>/not read|reading/.test(x.textContent)).length}})()`);
+const fresh = async (path = 'index.html', F) => { await b.goto(U + 'templates.json'); await b.js(`sessionStorage.clear();${F ? `sessionStorage.setItem('apFlow',${J(J(F))})` : ''}`); await b.goto(U + path); };
+const priced = () => until(`${X('ms-bill')}&&Number(${X('ms-bill')}.dataset.total)>0`);
+await b.size(1366, 900); await fresh(); ok('there is a total before anything is typed', await priced()); let B = await bill();
+ok('every toggle is on', await b.js(`[...document.querySelectorAll('.ms-pills input')].length===8&&[...document.querySelectorAll('.ms-pills input')].every(i=>i.checked&&!i.disabled)`));
+ok('all the parts are in it, gas and fees read', B.rows.length === 9 && !B.odd && /^from .* PAI/.test(B.sum), J(B)); ok('nine confirmations are said', B.sigs === 9, String(B.sigs));
+
+const M = await b.js(`import('./mint-set.js').then(M=>{const W=Array.from({length:9},(_,i)=>BigInt(9-i)),t=M.ladder(W,13).map(String).join();const v={gratis:true,price:0n,service:7n,sovFee:100n,pay:'owner',typed:'x',length:''},c={g1:1n,g2:1n,fee:5n},all=()=>true,no=()=>false,f=(...o)=>(id)=>!o.includes(id),n=(b)=>[String(b.total),b.sigs].join();
+  const sum=M.bill(v,c,all,no),unread=M.bill(v,{g1:1n,g2:null,fee:5n},all,no);return{t,abc:M.combos('abc').map(x=>x.kind[0]+':'+x.label).join(' '),bad:M.combos('-a').length+M.combos('a b').length,long:M.combos('a'.repeat(40)).length,edge:M.combos('ab-cd').some(x=>x.label.endsWith('-')||x.label.startsWith('-')),
+  sum:String(sum.rows.reduce((a,r)=>a+r.wei,0n))===String(sum.total),unread:unread.total===null,sov:String(sum.total-M.bill(v,c,f('sov'),no).total),store:String(sum.total-M.bill(v,c,f('store'),no).total),priced:String(M.bill({...v,gratis:false,price:1000n},c,f('store','inft','list','thot','dnft'),no).total),paid:M.bill(v,c,all,all).rows.length,two:n(M.bill({...v,pay:'0x1'},c,f('store','inft','list','thot','dnft','sov'),no))}})`);
+ok('a price for each letter, as the contract gives it', M.t === '9,9,9,8,7,6,5,4,3,2,1,1,0', M.t);
+ok('other prefixes from the same letters', M.abc === 's:ab s:a o:acb o:bac o:bca o:cab o:cba l:abc-ai l:abc-agent l:abc-companion l:abc-the-agent', M.abc); ok('nothing is made that could not be minted', M.bad === 0 && !M.edge && M.long <= 21, J(M));
+ok('the total is the sum of its rows', M.sum); ok('one unread part and there is no total', M.unread); ok('sovereign adds its fee, storage its gas, and a price replaces both fees', M.sov === '100' && M.store === '125000' && M.priced === '666000', J([M.sov, M.store, M.priced])); ok('another receiver is one more confirmation', M.two.endsWith(',2'), M.two); ok('what is done is not charged again', M.paid === 0);
+
+ok('thirteen steps are shown', await b.js(`document.querySelectorAll('#ms-ladder li').length===13&&/free/.test(document.querySelector('#ms-ladder li:last-child').textContent)`));
+await put('banko'); ok('a name that exists is found', await until(`[...document.querySelectorAll('#ms-found a')].some(a=>a.firstChild.textContent==='bankon'&&/profile\\.html\\?name=bankon\\.mindx\\.eth/.test(a.href))`), await text('ms-found'));
+ok('the letters stand on their steps', await b.js(`[...document.querySelectorAll('#ms-ladder .has b')].map(x=>x.textContent).join('')==='banko'&&document.querySelectorAll('#ms-ladder .at').length===1`));
+ok('each shorter one has its own price', await b.js(`[...document.querySelectorAll('#ms-found button')].filter(x=>['bank','ban','ba','b'].includes(x.firstChild.textContent)&&/PAI|taken|reserved/.test(x.textContent)).length===4`), await text('ms-found'));
+await b.js(`window.APRage={open:w=>{window.__rage=w},button(){}}`); await until(`!!${X('ms-rage')}`); await click('ms-rage'); ok('RAGE is asked for the same letters', (await b.js('window.__rage')) === 'banko');
+if (shots) await b.shot(shots + '/set-search.png', false);
+await b.js(`[...document.querySelectorAll('#ms-found button')].find(x=>x.firstChild.textContent==='banko-companion').click()`); ok('pressing one puts it in the field', await until(`${X('mx-label')}.value==='banko-companion'&&/^Mint banko-companion/.test(${X('mx-go')}.textContent)`), await text('mx-go'));
+await until(`!/^from/.test(document.querySelector('dd.sum').textContent)&&Number(${X('ms-bill')}.dataset.total)>0`); const full = await bill(); ok('a name with no price can be made sovereign, and is by default', await b.js(`${X('mx-sov-box')}.offsetParent&&${X('mx-sov')}.checked`)); if (shots) await b.shot(shots + '/set-full.png', false);
+await click('mx-sov'); await nap(300); B = await bill(); ok('switched off, the total falls', B.total < full.total && !B.rows.includes('Sovereign'), J([full.total, B.total])); await click('mx-sov');
+await put('bankon'); await until(`${X('ms-bill')}.dataset.total===''`); await nap(2500); ok('a taken prefix has no total, and says why', /taken|reserved/.test(await text('ms-say')) && (await bill()).rows[0] === 'bankon.mindx.eth', await text('ms-say'));
+
+await click('ms-inft'); await nap(400); ok('without the iNFT, what hangs on it goes too', await b.js(`${X('ms-list')}.disabled&&${X('ms-dnft')}.disabled&&!${X('ms-thot')}.disabled`) && !(await bill()).rows.some((r) => /iNFT|Listing|dNFT/.test(r))); await click('ms-inft');
+await click('ms-name'); await nap(700); B = await bill(); ok('without the name: only the agent, with a total', B.total > 0 && B.rows.join() === 'iNFT,Listing,THOT,dNFT' && B.sigs === 6, J(B)); ok('no mint button for a name nobody wants, and the iNFT is next', await b.js(`!${X('mx-go')}.offsetParent&&/mint\\.html/.test((document.querySelector('#fl-next a')||{}).href||'')`), await text('fl-next'));
+await b.goto(U + 'index.html'); ok('the choice is kept in this tab', await until(`${X('ms-inft').replace('inft', 'name')}.checked===false`, 8000));
+await fresh(); await priced(); ok('a new visit has everything on again', await b.js(`${X('ms-name')}.checked`)); ok('the other places to begin are offered', await b.js(`[...document.querySelectorAll('#ms-first a')].map(a=>a.getAttribute('href').split('?')[0]).join()==='mint.html,thot.html'`));
+
+await fresh('index.html', { inft: '1' }); await priced(); await nap(600); B = await bill(); ok('the iNFT first: it is not charged again, and the name is still to come', !B.rows.includes('iNFT') && B.rows.includes('dNFT') && B.rows[0] === 'The name', J(B));
+await put('made-after-the-token'); ok('the name typed afterwards takes up that iNFT', await until(`${X('mx-inft')}.value==='1'&&${X('mx-name')}.value==='made-after-the-token'`), await b.js(`${X('mx-inft')}.value+' '+${X('mx-name')}.value`));
+await fresh('mint.html'); await nap(1500); ok('the iNFT page opens without a name', await b.js(`!!${X('mt-label')}&&!${X('mt-label')}.disabled`));
+await fresh(); await priced(); await put('savante-friend'); await nap(3500); for (const w of [360, 412, 768, 1366, 1920]) { await b.size(w, 900); await nap(300); ok('nothing runs off at ' + w, await b.js(`document.documentElement.scrollWidth<=document.documentElement.clientWidth&&[...document.querySelectorAll('.ms-pills label,.ms-ladder li,.ms-c,.ms-bill dd')].every(e=>!e.offsetParent||e.getBoundingClientRect().right<=innerWidth&&e.scrollWidth<=e.clientWidth+1)`)); if (shots && [412, 1366].includes(w)) await b.shot(`${shots}/set-${w}.png`, true); }
+const errs = b.errors.filter((e) => !/Failed to load resource/.test(e)); ok('no script errors', !errs.length, errs.slice(0, 3).join(' | ')); ok.end();

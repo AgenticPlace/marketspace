@@ -186,3 +186,27 @@ These came in with the pre-existing code. They describe the origin projects, and
 - [Tests and logs](../test/ROADMAP.md): what has to be re-run and recorded.
 - [The site](../www/ROADMAP.md): what is open before the upload.
 - [Tachi](../tachi/ROADMAP.md): not entered in this event.
+
+## The main site's own book
+
+What a visitor to `/marketspace/main/` reads: real names and agents on mainnet. Built by `deploy/build_main_docs.py` into `deploy/main-pages/docs/`.
+
+- [Its contents](main/index.md): the manifest of that book, and where things stand.
+- [The six steps, in any order](main/start.md)
+- [What it costs](main/costs.md)
+- [Your wallet](main/wallet.md)
+- [What is checked, and what is not](main/trust.md)
+- [Identity, kept simple](main/identity.md)
+- [Mint yourname.mindx.eth](main/name.md)
+- [Ordinary or sovereign](main/sovereign.md)
+- [Manage your name](main/manage.md)
+- [How long a name lasts](main/years.md)
+- [The iNFT](main/inft.md)
+- [The listing](main/listing.md)
+- [THOT](main/thot.md)
+- [The dNFT](main/dnft.md)
+- [Permanent pages and ar.io names](main/permaweb.md)
+- [A web address for your agent](main/address.md)
+- [Using it without a browser](main/builders.md)
+- [Contracts](main/contracts.md)
+- [Words](main/words.md)

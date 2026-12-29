@@ -1,0 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 · Copyright (c) 2026 BANKON. All rights preserved.
+   What the main site's book adds to ap.css: tables and addresses that fit a phone. */
+main.doc td{vertical-align:top}main.doc td a{overflow-wrap:anywhere}main.doc td:first-child{min-width:7.5rem}
+main.doc blockquote p{margin:.2rem 0}main.doc .src{margin-top:2rem;font-size:.85rem}

@@ -20,6 +20,7 @@
 import { createPublicClient, http, parseAbi, encodeFunctionData, keccak256, concat, stringToHex, toHex, decodeFunctionResult, formatEther, formatUnits, getAddress, isAddress } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
 import * as EX from './name-extras.js';
 import * as WP from './wallet-pick.js';
+import * as SET from './mint-set.js';
 import { names, snapshot } from './registrar/names-core.js?v=e0177c3a2b';
 
 const ETH = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function getResolver(string label) view returns (address)', 'function getExpiry(uint256 anyId) view returns (uint64)', 'function register(string label, address owner, address registry, address resolver, uint256 roleBitmap, uint64 expiry) returns (uint256)']);
@@ -348,7 +349,7 @@ async function readLive() {
   const open = there && attached ? (await pub.readContract({ address: C.registrar, abi: MINT, functionName: 'quote', args: ['a'] }))[5] : false;
   const locked = there && attached ? await pub.readContract({ address: C.registrar, abi: MINT, functionName: 'locked' }) : false;
   S.live = { holder, attached, there, open, locked };
-  $('mx-go').hidden = $('mx-cost').hidden = !open;
+  $('mx-go').hidden = !open || !SET.on('name');
   drawIssue(); drawMint();
   tag('mx-state', open ? 'open' : there && attached ? 'mindX mints' : 'not open yet', open ? 'ok' : 'warn');
   $('mx-mindx-line').textContent = open ? 'Open: minted live, in one transaction.' : there && attached ? 'mindX mints the names itself for now. Ask for yours: mindX confirms it and mints it to your wallet.' : 'Not open yet: the registry is not linked to mindx.eth on Ethereum.';
@@ -361,7 +362,7 @@ function drawMint() {
   const l = labelOf($('mx-label').value), q = S.q && S.q.label === l ? S.q : null, go = $('mx-go');
   // one button, always the next thing: what stands in the way is its label
   const name = l + '.mindx.eth', two = $('mx-store').checked || S.pay.to !== 'owner', away = !!(S.account && S.chain && S.chain !== S.C.chainId); S.away = false;
-  const [text, stop] = S.busy ? ['Working… see your wallet', true] : !l ? ['Choose your prefix', true] : !validLabel(l) ? ['That prefix is not allowed', true] : !q ? ['Checking ' + name + '…', true] : q.mine ? [name + ' is yours', true] : !q.free ? [name + ' is taken', true] : !q.can ? [name + ' cannot be minted now', true]
+  const [text, stop] = S.busy ? ['Working… see your wallet', true] : !l ? ['Choose your prefix', true] : !validLabel(l) ? ['That prefix is not allowed', true] : !q ? ['Checking ' + name + '…', true] : q.mine ? [name + ' is yours', true] : q.reserved ? [name + ' is reserved', true] : !q.free ? [name + ' is taken', true] : !q.can ? [name + ' cannot be minted now', true]
     : !S.pay.ok ? [S.pay.wait ? 'Checking the receive key…' : 'Fix the receive key', true] : away ? ((S.away = true), ['Switch wallet to ' + S.C.network, false]) : ['Mint ' + name + (two ? ' (2 wallet steps)' : ''), false];
   go.textContent = text; go.disabled = stop; go.classList.toggle('quiet', !S.account); drawExtras(q); $('mx-pre').textContent = l && validLabel(l) ? l : 'prefix';
   const ask = $('mx-ask'), mine = l && S.reqs && S.reqs.find((r) => r.label === l && OPEN.includes(r.status));
@@ -369,10 +370,11 @@ function drawMint() {
   { const open = !!(S.live && S.live.open); ask.className = open ? 'link' : 'tool-go push'; }   // while anyone can mint, asking is the side door
   ask.disabled = S.busy || !(l && validLabel(l)) || !!mine || !!(S.live && S.live.attached && !(q && q.free && !q.reserved));
   const fee = q && q.fee, extra = !!(q && q.can && fee && q.price === 0n);   /* a priced name is sovereign from its mint: the option is a free name's */
-  $('mx-sov-box').hidden = !extra; if (extra) $('mx-sov-fee').textContent = formatEther(fee) + ' ETH more';
+  $('mx-sov-box').hidden = !extra;
   const up = $('mx-sov-go'); up.hidden = !(q && q.mine && fee); up.disabled = S.busy; if (!up.hidden) up.textContent = 'Make ' + l + '.mindx.eth sovereign for ' + formatEther(fee) + ' ETH and the service fee';
-  const sovNow = extra && $('mx-sov').checked ? fee : 0n;
-  $('mx-price').textContent = q && q.price ? formatEther(q.price) + ' ETH, sovereign' : q && q.can ? (sovNow ? formatEther(sovNow) + ' ETH, and ' : 'No price. ') + 'Service fee to bankon.eth: ' + (q.service != null ? formatEther(q.service) + ' ETH' : '…') : '…'; $('mx-gas').textContent = q && q.gas ? q.gas : '…';
+  go.hidden = !(S.live && S.live.open) || !SET.on('name'); ask.hidden = !SET.on('name');
+  const ok = l && validLabel(l), n = l.length; SET.show({ typed: l, label: q && q.can ? l : '', name: ok ? name : '', busy: S.busy, length: n + (n === 1 ? ' letter' : ' letters') + (q && q.price ? ', sovereign from its mint' : ', no price'), gratis: !q || q.price === 0n, price: q ? q.price : 0n, service: S.service, sovFee: q && q.can ? fee || 0n : null, pay: S.pay.to,
+    gone: q && !q.can && !q.mine && !SET.done('name') ? (q.reserved ? 'That prefix is reserved' : q.free ? 'That prefix cannot be minted now' : 'That prefix is taken') + ': choose another for a total, or switch the name off.' : '' });
 }
 async function quote() {
   const l = labelOf($('mx-label').value), mine = ++S.n; S.q = null; drawMint();
@@ -396,7 +398,7 @@ async function quote() {
     S.q = { label: l, can, price, free, reserved, fee, mine: mineNow };
     say('mx-line', can ? l + '.mindx.eth is free: mint it now' + (asked ? '.' : ', or ask mindX for it.') + askedNote + (price === 0n ? ' A name of this length has no price: you pay the gas and the service fee. It is an ordinary name, and sovereign is an option.' : ' It is sovereign from its mint: nobody but you can remove it.') : reserved ? 'That label is reserved by the holder of mindx.eth.' : !free ? (mineNow ? l + '.mindx.eth is yours, an ordinary name.' : l + '.mindx.eth is taken' + (sovereign ? ', and sovereign.' : '.')) : !open ? 'Paid minting is closed for now. You can ask mindX for it.' : price !== 0n && !S.live.locked ? 'A name of this length is sovereign from its mint, so it is sold once mindx.eth is locked to its registry. You can ask mindX for it.' : 'No price is set for names of this length. You can ask mindX for it.', !can && !(free && !reserved) && !mineNow);
     drawMint();
-    if (can) { const g = await S.pub.getGasPrice(); if (mine !== S.n) return; S.q.gas = 'about ' + Number(formatEther(g * 560000n)).toFixed(6) + ' ETH'; if (price === 0n) { S.q.service = await service(); if (mine !== S.n) return; } drawMint(); }
+    if (can && price === 0n) { S.service = await service(); if (mine === S.n) drawMint(); }
   } catch (e) { if (mine === S.n) say('mx-line', 'Ethereum could not be read (' + why(e) + '). Try again in a moment.', true); }
 }
 /* A name with no price is minted for exactly the service fee, which the minter holds with the prices for bankon.eth, its payee: the golden ratio's digits, 1618…, one
@@ -444,7 +446,6 @@ function drawExtras(q = S.q) {
   $('mx-pay-now').textContent = !paid ? 'Off. Nobody can pay it by name.' : other ? 'To ' + short(S.pay.to) : 'To ' + me + ', its owner';
   $('mx-payee').hidden = !paid;
   say('mx-pay-line', S.pay.say || (other ? 'Payments to the name go to ' + S.pay.to + (S.pay.contract ? ', a contract: ETH on Ethereum only.' : ', for ETH and every EVM chain.') : ''), !S.pay.ok && !S.pay.wait);
-  const more = on || S.pay.to !== 'owner'; $('mx-after').hidden = !(more && q && q.can); $('mx-after-say').textContent = 'one more confirmation, gas only, to write ' + [on && 'the page', S.pay.to !== 'owner' && 'the payment address'].filter(Boolean).join(' and ');
   const b = $('mx-finish'), W = S.left; b.hidden = !W; b.disabled = S.busy; if (W) b.textContent = 'Finish ' + W.label + '.mindx.eth';
 }
 async function readPayee() {
@@ -638,6 +639,8 @@ async function start() {
   const later = (f, ms = 450) => { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; };
   $('mx-label').addEventListener('input', () => { S.q = null; S.n++; drawMint(); }); $('mx-label').addEventListener('input', later(quote)); $('mx-go').addEventListener('click', () => (S.away ? toHome(false) : mint())); $('mx-sov').addEventListener('change', drawMint); $('mx-sov-go').addEventListener('click', makeSovereign); $('mx-store').addEventListener('change', () => drawMint()); $('mx-pay').addEventListener('change', readPayee); $('mx-payee').addEventListener('input', () => { S.p++; S.pay = { ok: false, wait: true, say: 'Reading…' }; drawMint(); }); $('mx-payee').addEventListener('input', later(readPayee)); $('mx-finish').addEventListener('click', finish);
   try { S.lefts = JSON.parse(localStorage.getItem(LEFT) || '[]').filter(leftOk); S.left = S.lefts[0] || null; } catch (e) { S.lefts = []; } readPayee(); $('mx-ask').addEventListener('click', ask);
+  SET.start({ pub: S.pub, agent: S.agent, registrar: S.C.registrar, changed: () => drawMint(), mine: () => !!S.flow && same(S.flow.owner, S.account) && S.flow.label === (labelOf($('mx-label').value) || S.flow.label), names: async () => { if (!S.live || !S.live.attached) return []; const l = [...new Set((await logs()).filter((x) => x.topics[0] === T_REG).map((x) => body('registered', x)[0]))]; return S.whole ? l : null; } });
+  service().then((f) => { S.service = f; drawMint(); }, () => {});
   $('mx-name').addEventListener('input', later(flow));
   for (const id of ['mx-inft', 'mx-agent', 'mx-thot1', 'mx-thot2']) { $(id).addEventListener('input', () => { S.found = null; drawSave(); }); $(id).addEventListener('input', later(() => steps())); }
   $('mx-connect').addEventListener('click', () => connect().then(() => say('mx-msg', ''), (e) => say('mx-msg', e.closed ? '' : why(e), true))); $('mx-save').addEventListener('click', save);

@@ -31,7 +31,7 @@ if (isRoot(q.get('parent'))) F.root = q.get('parent');
 if (page === 'mint.html' && (q.get('content') || '').trim() && fullName(q.get('content')) !== F.name) F.text = q.get('content').slice(0, 100000);
 save();
 /** for the front page's own script: the numbers already made for this name, so nobody types them in again */
-window.ApFlow = { known: (name) => (F.name && fullName(name) === F.name ? { inft: F.inft, agent: F.agent, first: F.thot1, last: F.thot2 } : {}) };
+window.ApFlow = { seen: () => F, known: (name) => (F.name && fullName(name) === F.name ? { inft: F.inft, agent: F.agent, first: F.thot1, last: F.thot2 } : {}) };
 
 let T = null; const role = () => (T ? roleOf(T, F.role) || T.roles[0] : null);
 const thotText = () => (F.root ? F.name + ', its state now.' : F.name + ' begins.' + (F.inft ? ' iNFT #' + F.inft + ' on Base.' : ''));
@@ -96,6 +96,9 @@ function draw() {
 }
 
 /* ---------- where the visitor is ---------- */
+/** the parts switched off on the front page (mint-set.js): they are not led to. A part that hangs on the iNFT goes with it */
+const OFF = { name: 'name', inft: 'inft', agent: 'list', thot1: 'thot', dnft: 'dnft', thot2: 'thot' };
+const skip = (k) => { let l = []; try { l = JSON.parse(sessionStorage.getItem('apSet') || '[]'); } catch (e) { /* all wanted */ } return l.includes(OFF[k]) || (!F.inft && l.includes('inft') && (k === 'agent' || k === 'dnft')); };
 /** the steps in order: what is done, where it is done, and what to call it */
 function journey() {
   const n = F.name ? encodeURIComponent(F.name) : '', id = F.inft, home = 'index.html' + (n ? '?name=' + n : '');
@@ -110,8 +113,9 @@ function journey() {
 }
 /** the one thing to do next. The name can be minted last, so away from the front page the agent comes first. */
 function nextOf(steps) {
-  if (!F.name || (front && !F.held && !F.inft)) return steps[0];
-  return steps.slice(1).find((s) => !s.done) || (F.held ? { key: 'save', word: 'Save', href: 'index.html?name=' + encodeURIComponent(F.name) + '#mx-save', act: 'Save it all to the name' } : steps[0]);
+  const name = !skip('name'), open = steps.slice(1).find((s) => !s.done && !skip(s.key));
+  if (name && (!F.name || (front && !F.held && !F.inft))) return steps[0];
+  return open || (!name && !F.held ? { key: 'end', word: 'Name', href: 'index.html#mx-form', act: 'Add a name, when you want one' } : F.held ? { key: 'save', word: 'Save', href: 'index.html?name=' + encodeURIComponent(F.name) + '#mx-save', act: 'Save it all to the name' } : steps[0]);
 }
 const HERE = { 'index.html': ['name'], 'mint.html': ['inft'], 'thot.html': ['thot1', 'thot2'], 'dnft.html': ['dnft'] }[page] || [];
 const mine = (steps) => steps.find((s) => HERE.includes(s.key) && !s.done) || steps.find((s) => HERE.includes(s.key));   // the step this page is for
@@ -123,9 +127,9 @@ function bar(steps, next) {
   });
 }
 const cta = (next, quiet) => make('a', { className: 'cta fl-go' + (quiet ? ' quiet' : ''), href: next.href, textContent: 'Next: ' + next.act + ' \u2192' });
-function again() { const b = make('button', { type: 'button', className: 'link', textContent: 'Start over with another name' }); b.addEventListener('click', () => { sessionStorage.removeItem(KEY); location.href = 'index.html'; }); return b; }
+function again() { const b = make('button', { type: 'button', className: 'link', textContent: 'Start over with another name' }); b.addEventListener('click', () => { sessionStorage.removeItem(KEY); sessionStorage.removeItem('apSet'); location.href = 'index.html'; }); return b; }
 function tell() {
-  const steps = journey(), next = nextOf(steps), here = isHere(next), sig = JSON.stringify([F.name, steps, next, here]);
+  const steps = journey(), next = nextOf(steps), here = isHere(next), sig = JSON.stringify([F.name, steps, next, here, steps.map((s) => skip(s.key))]);
   const nav = $('fl-steps'), you = $('fl-you'), by = $('fl-next');
   if (!nav && !you) return legacy(steps, next, here, sig);
   if (nav && nav.dataset.sig !== sig) {
@@ -134,13 +138,13 @@ function tell() {
   }
   if (you && you.dataset.sig !== sig) {
     you.dataset.sig = sig; const ul = make('ul', { className: 'fl-list' });
-    for (const s of steps) { const li = make('li', { className: s.done ? 'done' : s === next ? 'next' : '' }, make('b', { textContent: s.word }), make('span', { textContent: s.value ? (s.key === 'name' && !s.done ? s.value + ', not minted yet' : s.value) : s === next ? 'next' : 'to do' })); ul.append(li); }
+    for (const s of steps) { const li = make('li', { className: s.done ? 'done' : s === next ? 'next' : '' }, make('b', { textContent: s.word }), make('span', { textContent: s.value ? (s.key === 'name' && !s.done ? s.value + ', not minted yet' : s.value) : s === next ? 'next' : skip(s.key) ? 'switched off' : 'to do' })); ul.append(li); }
     const more = make('p', { className: 'fl-more' });
     if (F.name && F.inft) more.append(make('a', { href: 'agents.html?label=' + encodeURIComponent(labelOf(F.name)) + '&inft=' + F.inft, textContent: 'Everything about it' }));
     if (F.name && !front) more.append(make('a', { href: 'names.html', textContent: F.page ? 'Its permanent page' : 'Optional: a permanent page' })); if (F.name) more.append(again());
     you.replaceChildren(make('h2', { textContent: F.name || 'Your agent' }), ul, ...(F.name ? [more] : [make('p', { className: 'tool-msg', textContent: 'Choose a name and what it starts from. Every form after this one opens filled in.' })]));
   }
-  if (by && by.dataset.sig !== sig) { by.dataset.sig = sig; const own = here || !F.name || (front && next.key === 'name'); const m = mine(steps); by.replaceChildren(...(own ? [] : [cta(next, !!m && !m.done && isHere(m))])); }
+  if (by && by.dataset.sig !== sig) { by.dataset.sig = sig; const own = here || (!F.name && next.key === 'name') || (front && next.key === 'name'); const m = mine(steps); by.replaceChildren(...(own ? [] : [cta(next, !!m && !m.done && isHere(m))])); }
 }
 /** pages outside the journey: the bar and one line under the heading */
 function legacy(steps, next, here, sig) {
@@ -178,6 +182,7 @@ function fields() {
 /** what a page learns goes back into the journey */
 let pending = '', wait;
 function named(n) { if (!n || n === F.name) { clearTimeout(wait); pending = ''; return; } if (n === pending) return; pending = n; clearTimeout(wait); wait = setTimeout(() => { pending = ''; setName(n); save(); run(); }, 700); }   // once the typing has stopped
+let told = '';
 function learn() {
   const val = (id) => (($(id) || {}).value || '').trim().replace(/^#/, ''), done = (id) => { const e = $(id); return !!e && e.classList.contains('done'); };
   if (front) {
@@ -205,7 +210,8 @@ function learn() {
 }
 // the dNFT page opens the token its address names, so the address is given the journey's iNFT
 if (page === 'dnft.html' && F.inft && !q.get('id')) { q.set('id', F.inft); location.replace('dnft.html?' + q.toString() + location.hash); }
-let t; const run = () => { clearTimeout(t); t = setTimeout(() => { learn(); fields(); rootIn(); tell(); carry(); }, 150); };
+let t; const run = () => { clearTimeout(t); t = setTimeout(() => { learn(); fields(); rootIn(); tell(); carry(); const now = JSON.stringify(F); if (now !== told) { told = now; window.dispatchEvent(new Event('apflow')); } }, 150); };
+window.addEventListener('apset', () => run());
 new MutationObserver(run).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'href', 'data-held', 'class'] });
 document.addEventListener('input', run, true); run();
 if ($('tp-cards') || $('mx-about')) templates().then((all) => { T = all; draw(); run(); }).catch(() => { const b = $('tp-cards'); if (b) b.textContent = 'The templates could not be read. Write or paste what the agent is; reload to try again.'; const f = $('tp-text'); if (f) f.open = true; run(); });
