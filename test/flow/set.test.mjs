@@ -12,7 +12,7 @@ const bill = () => b.js(`(()=>{const d=${X('ms-bill')};return{total:Number(d.dat
 const fresh = async (path = 'index.html', F) => { await b.goto(U + 'templates.json'); await b.js(`sessionStorage.clear();${F ? `sessionStorage.setItem('apFlow',${J(J(F))})` : ''}`); await b.goto(U + path); };
 const priced = () => until(`${X('ms-bill')}&&Number(${X('ms-bill')}.dataset.total)>0`);
 await b.size(1366, 900); await fresh(); ok('there is a total before anything is typed', await priced()); let B = await bill();
-ok('every toggle is on', await b.js(`[...document.querySelectorAll('.ms-pills input')].length===8&&[...document.querySelectorAll('.ms-pills input')].every(i=>i.checked&&!i.disabled)`));
+ok('every toggle is on', await b.js(`[...document.querySelectorAll('.ms-pills:not(.a8 *) input')].length===8&&[...document.querySelectorAll('.ms-pills:not(.a8 *) input')].every(i=>i.checked&&!i.disabled)`));
 ok('all the parts are in it, gas and fees read', B.rows.length === 9 && !B.odd && /^from .* PAI/.test(B.sum), J(B)); ok('nine confirmations are said', B.sigs === 9, String(B.sigs));
 
 const M = await b.js(`import('./mint-set.js').then(M=>{const W=Array.from({length:9},(_,i)=>BigInt(9-i)),t=M.ladder(W,13).map(String).join();const v={gratis:true,price:0n,service:7n,sovFee:100n,pay:'owner',typed:'x',length:''},c={g1:1n,g2:1n,fee:5n},all=()=>true,no=()=>false,f=(...o)=>(id)=>!o.includes(id),n=(b)=>[String(b.total),b.sigs].join();

@@ -17,7 +17,7 @@ import { parseAbi, toHex } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
 
 const PRICES = parseAbi(['function prices(uint256) view returns (uint256)', 'function freeFrom() view returns (uint8)', 'function sovereignFee() view returns (uint256)', 'function quote(string label) view returns (bool canMint, uint256 price, bool isValid, bool isFree, bool isReserved, bool isOpen)']);
 const MULTI = '0xcA11bde05977b3631167028862bE2a173976CA11', KEEP = 'apSet', STEPS = 13;
-export const GAS = { name: 665000n, records: 125000n, other: 55000n, save: 45000n, each: 120000n, inft: 1360000n, list: 1000000n, thot: 235000n, dnft: 95000n };
+export const GAS = { name: 665000n, records: 125000n, other: 55000n, save: 45000n, each: 120000n, inft: 1360000n, list: 2100000n, thot: 235000n, dnft: 95000n };
 /** the parts, in the order they are shown. needs: what must be wanted or already there. chain 1 is Ethereum, 8453 is Base */
 export const PARTS = [
   { id: 'name', word: 'Name' }, { id: 'sov', word: 'Sovereign', needs: 'name', what: 'nobody but you can remove the name' },

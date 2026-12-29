@@ -11,7 +11,8 @@
 import { templates, roleOf, persona, describe, cards, questions, download } from './templates.js?v=c747b500a3';
 const KEY = 'apFlow', q = new URLSearchParams(location.search), page = (location.pathname.split('/').pop() || 'index.html').replace(/^(bankon|spintrade|overlord|deltaverse|dreamodus)\.html$/, 'names.html');   // the ar.io names' own pages are names.html, one each
 const F = (() => { try { const j = JSON.parse(sessionStorage.getItem(KEY) || '{}'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } })();
-const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(F)); } catch (e) { /* a private window: the links still carry it */ } };
+let over = false;   // "Start over" was pressed: this page, still open for a moment, writes nothing more
+const save = () => { if (over) return; try { sessionStorage.setItem(KEY, JSON.stringify(F)); } catch (e) { /* a private window: the links still carry it */ } };
 const $ = (id) => document.getElementById(id);
 const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
 const fullName = (v) => { let n = String(v || '').trim().toLowerCase(); if (n && !n.includes('.')) n += '.mindx.eth'; return /^[a-z0-9-]{1,63}\.mindx\.eth$/.test(n) && !n.startsWith('-') && !n.endsWith('-.mindx.eth') ? n : ''; };
@@ -19,7 +20,7 @@ const isId = (v) => /^[1-9][0-9]{0,77}$/.test(String(v || '')), isRoot = (v) => 
 const front = page === 'index.html', labelOf = (n) => String(n || '').split('.')[0];
 
 /** another name is another agent: what was made for the last one is not carried over. The role stays, as a start. */
-function setName(n) { if (!n || n === F.name) return; const was = F.name; F.name = n; if (was) for (const k of ['inft', 'agent', 'root', 'thot1', 'thot2', 'last', 'ver', 'page', 'held']) delete F[k]; }
+function setName(n) { if (!n || n === F.name) return; const was = F.name; F.name = n; if (was) for (const k of ['inft', 'agent', 'root', 'thot1', 'thot2', 'last', 'ver', 'page', 'held', 'brought', 'said']) delete F[k]; }
 /** the same for another iNFT under the same name */
 function setInft(id) { if (!isId(id) || id === F.inft) return; if (F.inft) for (const k of ['agent', 'root', 'thot1', 'thot2', 'last', 'ver']) delete F[k]; F.inft = id; }
 
@@ -31,11 +32,14 @@ if (isRoot(q.get('parent'))) F.root = q.get('parent');
 if (page === 'mint.html' && (q.get('content') || '').trim() && fullName(q.get('content')) !== F.name) F.text = q.get('content').slice(0, 100000);
 save();
 /** for the front page's own script: the numbers already made for this name, so nobody types them in again */
-window.ApFlow = { seen: () => F, known: (name) => (F.name && fullName(name) === F.name ? { inft: F.inft, agent: F.agent, first: F.thot1, last: F.thot2 } : {}) };
+window.ApFlow = { seen: () => F, skills: () => { const r = role(); return r && !F.built && !F.brought ? r.capabilities : []; },
+  /** an agent that is in the public list already (agent-8004.js): its number and its own words go before the template's */
+  bring: (b) => { const n = fullName(b.name); if (n) setName(n); F.agent = String(b.agent); F.brought = F.agent; F.said = String(b.about || '').slice(0, 400); if (b.img) F.img = b.img; const l = $('mx-label'); if (n && l) { l.value = labelOf(n); l.dataset.mine = '1'; } save(); if (l) l.dispatchEvent(new Event('input', { bubbles: true })); run(); },
+  known: (name) => (F.name && fullName(name) === F.name ? { inft: F.inft, agent: F.agent, first: F.thot1, last: F.thot2 } : {}) };
 
 let T = null; const role = () => (T ? roleOf(T, F.role) || T.roles[0] : null);
 const thotText = () => (F.root ? F.name + ', its state now.' : F.name + ' begins.' + (F.inft ? ' iNFT #' + F.inft + ' on Base.' : ''));
-const about = () => { const r = role(); return r && F.name ? describe(r, F.name, F.a) : F.name ? 'The agent at ' + F.name : ''; };
+const about = () => { if (F.brought && F.said) return F.said; const r = role(); return r && F.name ? describe(r, F.name, F.a) : F.name ? 'The agent at ' + F.name : ''; };
 
 /* ---------- links ---------- */
 const GIVEN = ['uri', 'desc', 'image', 'content', 'from'];   // a name's permanent page hands these over with its name; they go on to the mint unchanged
@@ -127,7 +131,7 @@ function bar(steps, next) {
   });
 }
 const cta = (next, quiet) => make('a', { className: 'cta fl-go' + (quiet ? ' quiet' : ''), href: next.href, textContent: 'Next: ' + next.act + ' \u2192' });
-function again() { const b = make('button', { type: 'button', className: 'link', textContent: 'Start over with another name' }); b.addEventListener('click', () => { sessionStorage.removeItem(KEY); sessionStorage.removeItem('apSet'); location.href = 'index.html'; }); return b; }
+function again() { const b = make('button', { type: 'button', className: 'link', textContent: 'Start over with another name' }); b.addEventListener('click', () => { over = true; sessionStorage.removeItem(KEY); sessionStorage.removeItem('apSet'); sessionStorage.removeItem('apFile'); location.href = 'index.html'; }); return b; }
 function tell() {
   const steps = journey(), next = nextOf(steps), here = isHere(next), sig = JSON.stringify([F.name, steps, next, here, steps.map((s) => skip(s.key))]);
   const nav = $('fl-steps'), you = $('fl-you'), by = $('fl-next');
@@ -161,6 +165,7 @@ function offer() {
 }
 /** thot.html?root=0x… : a hash to anchor as it stands, such as an agent's manifest, with no text to hash */
 function rootIn() { const r = q.get('root') || '', f = $('th-root'); if (page === 'thot.html' && f && /^0x[0-9a-f]{64}$/i.test(r) && !f.value && !($('th-text') && $('th-text').value)) { f.value = r.toLowerCase(); f.dispatchEvent(new Event('input', { bubbles: true })); } }
+const val0 = (id) => (($(id) || {}).value || '').trim();
 function fields() {
   if (front && q.get('issue')) { fill('mx-i-label', q.get('issue').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 63)); if (/^0x[0-9a-fA-F]{40}$/.test(q.get('for') || '')) fill('mx-i-owner', q.get('for')); }
   if (page === 'mint.html') {
@@ -168,6 +173,7 @@ function fields() {
     if (F.name) fill('mt-label', F.name.slice(0, 48));
     write(); const r = role(); if (r && mintName() && !q.get('desc')) fill('mt-desc', describe(r, mintName(), F.a));
   }
+  if (page === 'mint.html' && F.brought && F.agent === F.brought && val0('mx-inft') === F.inft && !val0('mx-agent')) { $('mx-agent').value = F.agent; $('mx-agent').dispatchEvent(new Event('input', { bubbles: true })); }   // an entry that was brought in is moved, not made a second time
   if (F.name && T) fill('mx-about', about());                                       // what the listing says, on the front page and after a mint
   if (!F.name) return;
   if (front) { const l = $('mx-label'), v = l && l.dataset.mine ? fullName(l.value) : ''; fill('mx-name', labelOf(v || F.name)); if (!F.held) fill('mx-label', labelOf(F.name)); }

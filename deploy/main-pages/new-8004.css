@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 BANKON. All rights preserved.
+ * new-8004.css: the agents that joined the public list today (new-8004.js). */
+.n8-list{list-style:none;margin:0;padding:0;display:grid;gap:.7rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+.n8-list li{margin:0;min-width:0;display:grid;gap:.35rem;align-content:start;padding:.8rem .9rem;border:1.5px solid var(--line);border-radius:var(--r-m,12px);background:var(--sunk)}
+.tool .n8-list h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;font-size:1rem}
+.n8-list h3 span{min-width:0;overflow-wrap:anywhere}.n8-list time{flex:none;font-size:.82rem;font-weight:400;color:var(--mute)}
+.n8-list p{margin:0;font-size:.92rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.n8-list .n8-facts{display:flex;flex-wrap:wrap;gap:.1rem .9rem;font-size:.82rem;color:var(--mute)}.n8-facts span:empty{display:none}
+.n8-acts{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center;margin:0}
+/* the agent's file (agent-8004.js) */
+.a8{display:grid;gap:.6rem;margin:.8rem 0;min-width:0}.a8 p{margin:0}.a8-h{font-weight:600}
+.a8 .ms-pills small{font-weight:400;font-size:.78rem;color:var(--mute)}.a8 .ms-pills small:empty{display:none}
+.a8 .ms-pills label.waits{border-style:dashed}
+.a8-f{display:grid;gap:.3rem;padding-bottom:.5rem}.a8-f input{width:100%;box-sizing:border-box}.a8-f input[aria-invalid=true]{border-color:var(--bad,#b3261e)}
+.a8 pre{max-height:22rem;overflow:auto;margin:0 0 .6rem;padding:.8rem;border:1px solid var(--line);border-radius:10px;background:var(--sunk);font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+#a8-mine:empty{display:none}
+.flow .mx-steps>#mx-s1,.flow .mx-steps>#mx-s5{grid-column:1/-1}   /* the file needs the width */
+@media(min-width:1100px){.a8-f{grid-template-columns:auto minmax(0,1fr);gap:.5rem 1rem;align-items:center}}

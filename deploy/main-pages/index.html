@@ -57,8 +57,9 @@
 <meta name="twitter:image:alt" content="Drawbridge: move PAI between Base and Hedera. 1 PAI = 1 USDC.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names: yourname.mindx.eth for your agent","item":"https://agenticplace.pythai.net/marketspace/mindx.html"}]}</script>
 <!-- /seo -->
-<link rel="stylesheet" href="main.css?v=e3e3c58857">
-<link rel="stylesheet" href="mint-set.css">
+<link rel="stylesheet" href="main.css?v=7c371c5f96">
+<link rel="stylesheet" href="mint-set.css?v=856425c57b">
+<link rel="stylesheet" href="new-8004.css?v=4e1bd701a0">
 <link rel="alternate" type="application/json" href="agent.json" title="This flow, for an agent">
 </head>
 <body>
@@ -138,6 +139,7 @@
       <li id="mx-s5"><h3>Listing, so it can be found <span class="tag" id="mx-t5">not yet</span> <button type="button" class="q" popovertarget="m-8004" aria-label="About the listing">?</button></h3>
         <p class="tool-msg">The agent is put in the public list of agents (ERC-8004) on Base, by the iNFT's own account. The entry then goes wherever the iNFT goes.</p>
         <div class="tool-f"><label for="mx-about">What the listing says it is</label><input id="mx-about" maxlength="400" autocomplete="off" placeholder="One line: what the agent does"></div>
+        <div id="a8-box" class="a8"></div>
         <div class="tool-with"><input id="mx-agent" inputmode="numeric" autocomplete="off" placeholder="agentId" aria-label="ERC-8004 agentId"><button type="button" class="cta" id="mx-list">List the agent</button></div><ol class="mx-work" id="mx-list-work" hidden aria-label="The work, part by part"></ol><span class="tool-msg" id="mx-list-msg" role="status" aria-live="polite"></span><span class="tool-msg" id="mx-m5"></span></li>
       <li id="mx-s2"><h3>THOT, its first memory <span class="tag" id="mx-t2">not yet</span></h3>
         <p class="tool-msg">This line, hashed on chain, is where the agent's memory begins.</p>
@@ -214,8 +216,9 @@
 <div id="m-century" class="note" popover><h2>The 100 year plan</h2><p>A name is sold for 200 years, but it works only while mindx.eth is paid for. The plan is how mindx.eth is kept paid at least as long as the newest name: 68.3% of revenue until that date is met, and 6 more years every 5th year whatever happens.</p><p>The 68.3% rule is the operator's word, not code: the minter pays everything to its payee. What anyone can check is the result. Every sale, payout and renewal is on Ethereum, and each renewal is listed in the plan. Years already paid to ENS cannot be taken back, by anyone.</p><p>It is a roadmap. The renewals are done by hand for now, and the Arweave record is not built yet. "Paid for 100 years, and checkable" is the claim once the date is met; until then, the date above is what is paid.</p></div>
 <script src="../ap-login.js?v=2afedd0509"></script>
 <script type="module" src="main.js?v=24c809e30e"></script>
-<script type="module" src="mindx-names.js?v=fc4ac81f77"></script>
-<script src="main-8004.js?v=ab83c2fd6d"></script>
-<script type="module" src="flow.js?v=209eda3373"></script>
+<script type="module" src="mindx-names.js?v=9cd94f6e56"></script>
+<script src="agent-8004.js?v=196565b074"></script>
+<script src="main-8004.js?v=7260788356"></script>
+<script type="module" src="flow.js?v=c20c24103d"></script>
 </body>
 </html>

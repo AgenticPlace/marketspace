@@ -18,9 +18,9 @@
  * Each write is dry-run from the connected address, and the account and chain are read again just before the wallet opens.
  * Test override: localStorage.mindxNames = {"rpc": "...", "agentRpc": "..."}. */
 import { createPublicClient, http, parseAbi, encodeFunctionData, keccak256, concat, stringToHex, toHex, decodeFunctionResult, formatEther, formatUnits, getAddress, isAddress } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
-import * as EX from './name-extras.js';
-import * as WP from './wallet-pick.js';
-import * as SET from './mint-set.js';
+import * as EX from './name-extras.js?v=3e5f7d3530';
+import * as WP from './wallet-pick.js?v=95c847fb2f';
+import * as SET from './mint-set.js?v=e8366af154';
 import { names, snapshot } from './registrar/names-core.js?v=e0177c3a2b';
 
 const ETH = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function getResolver(string label) view returns (address)', 'function getExpiry(uint256 anyId) view returns (uint64)', 'function register(string label, address owner, address registry, address resolver, uint256 roleBitmap, uint64 expiry) returns (uint256)']);
@@ -513,7 +513,8 @@ function mark(n, ok, word) { tag('mx-t' + n, word || (ok ? 'done' : 'not yet'), 
 async function flow() {
   const l = labelOf($('mx-name').value), mine = ++S.m; S.flow = null; $('mx-name').dataset.held = '';
   // the numbers this tab already made for the name (flow.js), until the name's own records say more
-  const kept = (l && window.ApFlow && window.ApFlow.known(l)) || {}; $('mx-inft').value = kept.inft || ''; $('mx-agent').value = kept.agent || ''; $('mx-thot1').value = kept.first || ''; $('mx-thot2').value = kept.last || ''; you(); await steps(mine);
+  const kept = (l && window.ApFlow && window.ApFlow.known(l)) || {}; if (S.of !== l) { S.of = l; S.told = null; $('mx-inft').value = kept.inft || ''; $('mx-agent').value = kept.agent || ''; $('mx-thot1').value = kept.first || ''; $('mx-thot2').value = kept.last || ''; }   // only for another name: numbers typed for this one stay when it is read again
+  you(); await steps(mine);
   if (!l) return say('mx-name-line', 'Type a name to see its agent.');
   if (!validLabel(l)) return say('mx-name-line', 'That is not a name under mindx.eth.', true);
   if (!S.live) return;
@@ -528,7 +529,7 @@ async function flow() {
     if (mine !== S.m) return;
     S.flow = { label: l, name, owner, resolver, was }; you();
     const A = S.C.agent, i = uncaip(was.inft, A.inft), g = A.identity ? uncaip(was.agent, A.identity) : null, a = uncaip(was.first, A.thot), b = uncaip(was.last, A.thot);
-    if (i) $('mx-inft').value = i; if (g) $('mx-agent').value = g; if (a) $('mx-thot1').value = a; if (b) $('mx-thot2').value = b;
+    const first = S.told !== l; S.told = l; for (const [f, v] of [['mx-inft', i], ['mx-agent', g], ['mx-thot1', a], ['mx-thot2', b]]) if (v && (first || !$(f).value.trim())) $(f).value = v;
     const odd = ['inft', 'agent', 'first', 'last'].filter((k) => was[k] && !{ inft: i, agent: g, first: a, last: b }[k]);
     say('mx-name-line', name + ' is held by ' + owner + '.' + (odd.length ? ' It also records something this page does not know: ' + odd.map((k) => was[k]).join(', ') + '.' : ''));
     await steps(mine);

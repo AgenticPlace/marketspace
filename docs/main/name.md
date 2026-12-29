@@ -14,7 +14,6 @@ What you type is looked up at once. Below the field you see:
 
 - **Exists:** names already minted that hold your letters, each with a link to its page.
 - **Shorter, turned round, longer:** other prefixes from the same letters, each with its price. Press one to use it.
-- **Search RAGE:** opens the search bar of the whole site with your letters. It works the other way too: the **prefix** button on that bar brings its words here.
 
 ## The extras
 

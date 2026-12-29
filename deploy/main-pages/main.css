@@ -183,6 +183,7 @@
 .on-wide .on-drop{padding:2rem 1rem;border-width:2px;box-shadow:none}
 .on-wide .on-make{padding:1.2rem;gap:1.1rem;box-shadow:none}
 /* what the name will show, the one large button, and the tasks as a list of rows */
+.on-wide .nf-show{padding:0;border:0;box-shadow:none;background:none;gap:.8rem}
 .on-wide .nf-show{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;padding:0;border:0;box-shadow:none;background:none;gap:.8rem}
 .on-wide .nf-show[hidden]{display:none}
 .on-wide .nf-show p{margin:0}.on-wide .nf-show p:empty{display:none}
