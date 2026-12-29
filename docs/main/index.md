@@ -1,17 +1,6 @@
-# The mindX minter and its agents: the documentation
+# Names and agents: the documentation
 
-This is the book of the main site: real names on Ethereum and real agent tokens on Base. It is in reading order. Read it like a book, or jump to the part you need.
-
-- **In a hurry:** read [The six steps](start.md), then [What it costs](costs.md).
-- **Before you sign anything:** read [Your wallet](wallet.md) and [What is checked, and what is not](trust.md).
-- **Only trying it out?** The [test network site](https://agenticplace.pythai.net/marketspace/main/../index.html) does the same with free test coins, and has [a book of its own](https://agenticplace.pythai.net/marketspace/main/../docs/index.html).
-
-**Where things stand (2026-12-29 UTC).**
-
-- **Open:** minting names under mindx.eth on Ethereum; minting iNFTs, THOTs and dNFTs on Base; the public list of agents on Base.
-- **Counted that day:** 4 names and 4 iNFTs. The [list of names](https://agenticplace.pythai.net/marketspace/main/registrar/names.html) and the [recent iNFTs](https://agenticplace.pythai.net/marketspace/main/mint-recent.html) are read live.
-- **Not open yet:** agents of their own below your name (agent.yourname.mindx.eth), and the Hedera identity described in [Identity, kept simple](identity.md).
-- **Not audited:** none of our contracts has had an outside audit.
+Real names on Ethereum, real agents on Base. Start with [the six steps](start.md) and [what it costs](costs.md).
 
 ## 1. Start here
 
