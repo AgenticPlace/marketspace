@@ -49,6 +49,12 @@ More tests: `list`, `health`, `control` and `fork` in `test/profile/` (the last 
 `browser/page.test.mjs`, which drives the page in headless Brave. `list.test.mjs <viem> --write` renews `names.json`.
 `python3 deploy/stamp_main.py <copy of the live site>` renews the `?v=` marks.
 
+**The front page is the prefix.mindx.eth MINTER** (2026-12-29). The title carries the prefix as it is typed, CONNECT stands beside the field, every link is lower
+in the page. Two tabs, both on by default: *Permanent storage* and *Payments to my wallet*, with a field for another public receive key. `name-extras.js` does both:
+the mint points the name at its owner by itself; a stored page or another receiver is one more confirmation, gas only, by the owner right after it. What is unfinished
+is kept in the browser and offered as "Finish". `wallet-pick.js` is the choice of wallet, then of account in the wallet's own popup.
+ The one button always says what comes next. Tests: `test/flow/extras.test.mjs <copy of the live site> words|chain|trouble`.
+
 **The permaweb minter's five names** (2026-12-28). `bankon.html`, `overlord.html`, `spintrade.html`, `dreamodus.html` and
 `deltaverse.html` are written by `python3 deploy/build_domains.py` from `names.html` and `domains.json` (the order of the tabs, each
 name's words, title and card). Change those two files, run it again, never edit the five. `domains.css` holds each name's look,

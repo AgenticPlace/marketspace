@@ -64,34 +64,38 @@
 <script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="mindx"></script>
 <main class="wrap">
 <div class="tool flow">
-  <header class="tool-head"><h1>Mint a mindX name <button type="button" class="q" popovertarget="m-what" aria-label="About mindX names">?</button></h1></header>
-  <p class="tool-links"><a href="address.html">Web address</a> <a href="sandbox.html">Sandbox</a> <a href="register.html">ERC-8004 registration</a> <b>mindX name</b> <a href="names.html">Permaweb name, optional</a> <a href="registrar.html">Registrar</a> <a href="registrar/extend.html">Keep mindX on ENS</a></p>
-  <p class="tool-links"><span>ENS, on Ethereum mainnet</span> <span id="mx-state" class="tag">reading…</span> <span>Agent tokens, on Base mainnet</span> <span id="mn-state" class="tag">reading…</span></p>
-  <p class="tool-msg" id="mn-line" role="status" aria-live="polite"></p>
-  <nav id="fl-steps" class="fl-steps" aria-label="The steps, from the name to the agent"><a href="index.html"><b>1</b><span>Name</span></a><a href="mint.html"><b>2</b><span>iNFT</span></a><a href="index.html#mx-s5"><b>3</b><span>Listing</span></a><a href="thot.html"><b>4</b><span>THOT</span></a><a href="dnft.html"><b>5</b><span>dNFT</span></a><a href="thot.html"><b>6</b><span>THOT</span></a></nav>
+  <header class="mx-top"><h1><span class="mx-pre" id="mx-pre">prefix</span>.mindx.eth <span class="mx-word">MINTER</span> <button type="button" class="q" popovertarget="m-what" aria-label="About mindX names">?</button></h1>
+    <p>Register an identity you own on Ethereum, with payments to your wallet and permanent storage.</p>
+    <div class="mx-who" aria-live="polite"><button id="mx-wallet" type="button" class="tag" aria-haspopup="dialog">not connected</button> <button id="mx-chain" type="button" class="tag mx-chain" aria-pressed="false" hidden></button> <span id="mx-you" class="tag ok" hidden></span></div></header>
   <div class="fl-cols">
   <div class="fl-main">
   <form class="tool-card" id="mx-form" onsubmit="return false" novalidate>
-    <div class="tool-wallet">
-      <button id="mx-connect" type="button" class="primary">Connect wallet</button>
-      <span id="mx-wallet" class="tag">not connected</span> <button id="mx-chain" type="button" class="tag mx-chain" aria-pressed="false" hidden></button> <span id="mx-you" class="tag ok" hidden></span>
-    </div>
     <div class="tool-f">
-      <label for="mx-label">Name <button type="button" class="q" popovertarget="m-name" aria-label="About the name">?</button></label>
-      <div class="tool-pair"><input id="mx-label" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="73" placeholder="yourname"><span class="suffix">.mindx.eth</span></div>
+      <label for="mx-label">Your prefix <button type="button" class="q" popovertarget="m-name" aria-label="About the name">?</button></label>
+      <div class="mx-enter"><div class="tool-pair"><input id="mx-label" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="73" placeholder="prefix"><span class="suffix">.mindx.eth</span></div>
+        <button id="mx-connect" type="button" class="primary">CONNECT</button></div>
       <span class="tool-msg" id="mx-line" role="status" aria-live="polite"></span>
     </div>
+    <fieldset class="mx-with"><legend>With the name <button type="button" class="q" popovertarget="m-with" aria-label="About storage and payments">?</button></legend>
+      <div class="mx-tabs">
+        <label class="mx-tab"><input type="checkbox" id="mx-store" checked aria-describedby="mx-store-line"><span><b>Permanent storage</b><small id="mx-store-line"></small></span></label>
+        <label class="mx-tab"><input type="checkbox" id="mx-pay" checked aria-describedby="mx-pay-now"><span><b>Payments to my wallet</b><small id="mx-pay-now"></small></span></label>
+      </div>
+      <p class="tool-msg" id="mx-pay-line" role="status" aria-live="polite"></p>
+      <input id="mx-payee" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300" aria-label="A different public receive key" placeholder="use a different public recieve key">
+    </fieldset>
     <p id="mx-sov-box" hidden><label><input type="checkbox" id="mx-sov"> Sovereign, <span id="mx-sov-fee"></span></label> <button type="button" class="q" popovertarget="m-sov" aria-label="About sovereign names">?</button></p>
   </form>
   <section class="tool-card" id="tp-box" aria-label="What the agent starts from"><div id="tp-cards"></div></section>
   </div>
   <aside class="fl-side">
   <section class="tool-card fl-cost" aria-label="The price"><p class="tool-msg" id="mx-mindx-line">reading…</p>
-    <dl class="tool-cost" id="mx-cost" hidden><div><dt>Price</dt><dd id="mx-price">…</dd></div><div><dt>Gas, estimated</dt><dd id="mx-gas">…</dd></div></dl>
+    <dl class="tool-cost" id="mx-cost" hidden><div><dt>Price</dt><dd id="mx-price">…</dd></div><div><dt>Gas, estimated</dt><dd id="mx-gas">…</dd></div><div id="mx-after" hidden><dt>Then</dt><dd id="mx-after-say"></dd></div></dl>
   </section>
   <section class="tool-card fl-you" id="fl-you" aria-label="Your agent so far"></section>
   <div class="fl-act">
     <p class="tool-msg" id="mx-msg" role="status" aria-live="polite"></p>
+    <button id="mx-finish" type="button" class="tool-go push" hidden>Finish</button>
     <button id="mx-sov-go" type="button" class="tool-go push" hidden>Make it sovereign</button>
     <button id="mx-go" type="button" class="tool-go push" disabled hidden>Mint</button>
     <button id="mx-ask" type="button" class="tool-go push" disabled>Ask mindX for it</button> <button type="button" class="q" popovertarget="m-req" aria-label="About asking mindX">?</button>
@@ -173,11 +177,21 @@
     </ul>
     <p class="tool-links"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/project/100yearplan.md">The plan</a> <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/project/100yearplan/README.md">The agenda, quarter by quarter</a></p>
   </div></details>
-  <p class="tool-links"><span>Your name</span> <a href="agents.html">The agents</a> <a href="registrar/names.html">All names</a> <a href="registrar/profile.html#edit">Manage your name</a> <a href="signed.html">Mint with a quote</a> <a href="mint-recent.html">Recent iNFTs</a> <a href="mint-faq.html">iNFT FAQ</a> <a href="thot-faq.html">THOT FAQ</a></p>
+  <nav id="fl-steps" class="fl-steps" aria-label="The steps, from the name to the agent"><a href="index.html"><b>1</b><span>Name</span></a><a href="mint.html"><b>2</b><span>iNFT</span></a><a href="index.html#mx-s5"><b>3</b><span>Listing</span></a><a href="thot.html"><b>4</b><span>THOT</span></a><a href="dnft.html"><b>5</b><span>dNFT</span></a><a href="thot.html"><b>6</b><span>THOT</span></a></nav>
+  <p class="tool-links"><span>ENS, on Ethereum mainnet</span> <span id="mx-state" class="tag">reading…</span> <span>Agent tokens, on Base mainnet</span> <span id="mn-state" class="tag">reading…</span></p>
+  <p class="tool-msg" id="mn-line" role="status" aria-live="polite"></p>
+  <p class="tool-links"><span>Your name</span> <a href="address.html">Web address</a> <a href="sandbox.html">Sandbox</a> <a href="register.html">ERC-8004 registration</a> <a href="registrar.html">Registrar</a> <a href="registrar/extend.html">Keep mindX on ENS</a> <a href="agents.html">The agents</a> <a href="registrar/names.html">All names</a> <a href="registrar/profile.html#edit">Manage your name</a> <a href="signed.html">Mint with a quote</a> <a href="mint-recent.html">Recent iNFTs</a> <a href="mint-faq.html">iNFT FAQ</a> <a href="thot-faq.html">THOT FAQ</a></p>
   <p class="tool-links"><span>For the holder of mindx.eth</span> <a href="admin.html">Control room</a> <a href="sign.html">Sign a quote</a> <a href="delegate.html">Delegate a quote key</a></p>
   <p class="tool-links"><a href="mint.html">iNFT</a> <a href="thot.html">THOT</a> <a href="dnft.html">dNFT</a> <a href="verify.html">Verify a signature</a> <a href="agent.json">For agents: agent.json</a> <a href="agent.mjs">agent.mjs</a> <a href="../names-faq.html">Names FAQ</a></p>
 </div>
 <div id="m-what" class="note" popover><h2>mindX names</h2><p><span class="mono">yourname.mindx.eth</span> is an ENS name on Ethereum: a token in your wallet, with its own resolver that only you can edit. It is minted in one transaction when public minting is open. Until then mindX mints the names: ask for yours, and once the holder of mindx.eth confirms it, it is minted to your wallet.</p><p>It lives while mindx.eth is registered, today until <span id="mx-until">14 December 2032</span>, and is renewed with it. The contract has been rehearsed on a copy of Ethereum, and is not audited.</p><p>A name with a price is sovereign: nobody but its owner can remove it. A name of 13 characters or more has no price and is ordinary: the holder of mindx.eth can remove it, until its owner pays the fee that makes it sovereign for good.</p><p>Holding one is what makes you VIP here. When the name moves to another wallet, so does that.</p></div>
+<div id="mx-panel" class="note wp" popover role="dialog" aria-labelledby="mx-panel-h"><div class="wp-top"><h2 id="mx-panel-h">Your wallet</h2><button type="button" class="wp-x" popovertarget="mx-panel" popovertargetaction="hide" aria-label="Close">×</button></div>
+  <p class="mx-addr"><code id="mx-p-addr"></code> <button type="button" class="link" id="mx-p-copy">Copy</button></p>
+  <p class="tool-msg" id="mx-p-line"></p>
+  <h3>Your prefixes</h3><ul class="mx-names" id="mx-p-names"></ul>
+  <p class="mx-acts"><button type="button" id="mx-p-switch" hidden>Switch to Ethereum</button><button type="button" id="mx-p-account">Change account</button><button type="button" id="mx-p-out">Log out</button></p>
+  <p class="tool-msg">Log out ends the sign-in and takes this site's permission back from the wallet. Your names stay yours, on Ethereum.</p></div>
+<div id="m-with" class="note" popover><h2>With the name</h2><p><b>Permanent storage.</b> A small page is put on Arweave: the name, the wallet that owns it, where it is paid, and the date. The name then points at it. It costs nothing to store. It is public, and nobody can change or delete it, you included. You can point the name at another page whenever you like.</p><p><b>Payments.</b> The minter contract points the new name at your wallet in the same transaction that pays for it, for ETH and for every EVM chain. The contract takes no other address. So a different receiving address is written to the name right after the mint, by you, and until then payments go to your wallet.</p><p>Both extras together take one more confirmation in your wallet, and only gas. With permanent storage off and payments to your wallet, the mint is all there is.</p><p>Give a <b>public</b> address only: 0x and 40 characters, or an ENS name. Never a private key or recovery words. This page does not ask for them.</p></div>
 <div id="m-name" class="note" popover><h2>The name</h2><p>1 to 63 characters: a to z, 0 to 9 and hyphens, with no hyphen first or last. Some labels, such as the names of mindX's own agents, are reserved.</p></div>
 <div id="m-sov" class="note" popover><h2>Ordinary or sovereign</h2><p>The holder of mindx.eth can remove an <b>ordinary</b> name. It cannot change it, or write its records.</p><p>A <b>sovereign</b> name is free of that. A name with a price, 1 to 12 characters, is sovereign from its mint, for the price alone. A name of 13 characters or more has no price and is ordinary: its owner can pay the fee once, at the mint or any time later, with the service fee to bankon.eth, and the right to remove it is destroyed. After that nobody but its owner can remove, change or move it, and ENS's own registry enforces it. The records, resolver and expiry stay; the token gets a new number, and rights you gave others on the token end.</p><p>It still lives under mindx.eth, which must stay registered. Anyone may pay ENS to renew mindx.eth.</p></div>
 <div id="m-issue" class="note" popover><h2>Mint a name as mindX</h2><p>For the wallet that holds mindx.eth, signed in here and recognised by the server. The registry itself refuses everyone else. The name costs nothing but gas, works while public minting is closed, and may be one of the reserved labels.</p><p>It takes one transaction. The name is an ordinary one: you can remove it until its owner pays to make it sovereign.</p><p>To take an ordinary name back from a bad actor, type it here and press Remove. The owner loses it without refund, and its label is reserved so that it cannot be bought again. The registry refuses this for a sovereign name.</p></div>

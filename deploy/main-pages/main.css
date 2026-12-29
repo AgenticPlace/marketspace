@@ -252,3 +252,54 @@
   .on-wide #on-steps{font-size:.76rem;gap:.25rem}.on-wide .on-steps li{padding:.35rem .1rem}
   .on-wide .on-mk-view{height:22rem}
 }
+/* ---------- index.html: the prefix first ----------
+   As on the Drawbridge: one card of panes on a tinted page, one large thing to type, one button that always says what
+   comes next, and the wallet as two chips under the title. Here the large thing is the name, and the title carries it. */
+body:has(.mx-top){background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 13%,var(--bg)) 0,var(--bg) 46rem) var(--bg)}
+.mx-top h1{margin:0;font:800 clamp(1.6rem,1.05rem + 2.5vw,3rem)/1.12 var(--sans);letter-spacing:-.02em;overflow-wrap:anywhere}
+.mx-top .mx-pre{color:var(--acc)}.mx-top .mx-word{letter-spacing:.04em}
+.mx-top p{margin:.4rem 0 0;color:var(--mute);font-size:1.02rem}
+.mx-who{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0 0}
+.tool .mx-who .tag{margin:0;display:inline-flex;align-items:center;min-height:2.2rem;padding:.2rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);font:500 .86rem var(--mono);box-shadow:none;cursor:pointer}
+.tool .mx-who span.tag,.tool .mx-who .mx-chain[aria-pressed=true]{cursor:default}
+.tool .mx-who .tag.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.tool .mx-who .tag.warn{border-color:var(--warn);color:var(--warn)}
+.tool .mx-who button.tag:hover{border-color:var(--acc)}.tool .mx-who .tag[hidden]{display:none}
+#mx-wallet::before{content:'';width:.55rem;height:.55rem;margin-right:.5rem;border:2px solid var(--mute);border-radius:50%}#mx-wallet.ok::before{background:var(--ok);border-color:var(--ok)}
+#mx-form{border-radius:var(--r-l);gap:.7rem}
+.mx-enter{display:grid;gap:.6rem;grid-template-columns:minmax(0,1fr)}
+.mx-enter .tool-pair{align-items:center;border-width:2px;border-radius:var(--r-m,12px);min-height:4rem}
+.tool .mx-enter .tool-pair input{font-size:1.6rem;font-weight:700;border:0;box-shadow:none;background:none}
+.tool .mx-enter .suffix{border:0;font-size:1.1rem;font-weight:700;color:var(--acc);padding-left:.2rem}
+.tool .mx-enter #mx-connect{min-height:3.6rem;padding:.6rem 2rem;border-radius:var(--r-m,12px);font-size:1.15rem;font-weight:800;letter-spacing:.06em}
+#mx-line:empty{display:none}
+.mx-with{border:0;margin:0;padding:0;min-width:0;display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}
+.mx-with [hidden]{display:none}
+.mx-with legend{padding:0;margin:0 0 .4rem;font-weight:600}.mx-with p{margin:0}.mx-with p:empty{display:none}
+.mx-with>input{width:100%;box-sizing:border-box;padding:.7rem .8rem;min-height:2.9rem;font-size:1rem}
+.mx-tabs{display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}
+.mx-tab{display:flex;align-items:center;gap:.7rem;min-height:3.2rem;box-sizing:border-box;padding:.4rem .9rem;border:2px solid var(--line);border-radius:var(--r-m,12px);background:var(--sunk);color:var(--mute);cursor:pointer}
+.mx-tab:has(input:checked){border-color:var(--ok);color:var(--ink);background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.mx-tab input{width:1.4rem;height:1.4rem;margin:0;flex:none;accent-color:var(--ok)}
+.mx-tab span{display:grid;min-width:0}.mx-tab small{font-size:.84rem;color:var(--mute);overflow-wrap:anywhere}
+.mx-tab:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}.mx-tab input:focus-visible{outline:0!important}
+.fl-act #mx-go{overflow-wrap:anywhere;white-space:normal}.fl-act #mx-go.quiet:not(:disabled){background:var(--panel);color:var(--acc);border-color:var(--acc)}
+/* the two popups: which wallet, and what is in it */
+.wp{width:min(26rem,calc(100vw - 2rem));box-sizing:border-box;border-radius:var(--r-l)}
+.wp-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}.wp-top h2{margin:0}
+.wp-x{width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:none;color:var(--ink);font:1.6rem/1 var(--sans);cursor:pointer}.wp-x:hover{background:var(--sunk)}
+.wp-list{display:grid;gap:.5rem;margin:.8rem 0}.wp-list:empty{display:none}
+.wp-w{display:grid;grid-template-columns:2.6rem minmax(0,1fr);align-items:center;gap:0 .8rem;width:100%;box-sizing:border-box;min-height:3.8rem;padding:.55rem .8rem;border:2px solid var(--line);border-radius:var(--r-m,12px);background:var(--sunk);color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.wp-w:hover:not(:disabled),.wp-w:focus-visible{border-color:var(--acc)}.wp-w:disabled{cursor:default;opacity:.75}
+.wp-w i{grid-row:1/3;display:grid;place-items:center;width:2.6rem;height:2.6rem;font-style:normal;font-weight:700}.wp-w img{width:100%;height:100%;object-fit:contain}
+.wp-w b{align-self:end}.wp-w small{align-self:start;color:var(--mute);font-size:.84rem}
+.wp :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mx-addr{overflow-wrap:anywhere}.wp h3{margin:.9rem 0 .3rem;font-size:1rem}
+.wp .mx-names{list-style:none;margin:0;padding:0;max-height:14rem;overflow:auto}.wp .mx-names li{margin:0;padding:.45rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.mx-names a{color:var(--mute);text-decoration:none}.mx-names b{color:var(--acc)}
+.mx-acts{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0}.mx-acts button{min-height:2.75rem;padding:.3rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--sunk);color:var(--ink);font:inherit;cursor:pointer}.mx-acts button:hover{border-color:var(--acc)}.mx-acts #mx-p-out{margin-left:auto;border-color:var(--warn);color:var(--warn)}
+@media (min-width:560px){.mx-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.mx-enter:has(#mx-connect:not([hidden])){grid-template-columns:minmax(0,1fr) auto}}
+/* on a phone and a tablet: the card, its button, the price, and only then the rest */
+@media (max-width:1099px){
+  .flow:has(.mx-with) .fl-main{display:contents}.flow:has(.mx-with) .fl-cols>*,.flow:has(.mx-with) .fl-main>*{order:5}
+  .flow:has(.mx-with) #mx-form{order:1}.flow:has(.mx-with) .fl-act{order:2}.flow:has(.mx-with) .fl-cost{order:3}.flow:has(.mx-with) .fl-you{order:4}
+}
+@media (max-width:719px){.tool .mx-enter .tool-pair input{font-size:1.4rem}.tool .mx-enter .suffix{font-size:1rem}.mx-top p{font-size:.95rem}.flow #mx-form.tool-card{padding:.9rem}}

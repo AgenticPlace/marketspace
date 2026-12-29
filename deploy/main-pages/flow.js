@@ -137,7 +137,7 @@ function tell() {
     for (const s of steps) { const li = make('li', { className: s.done ? 'done' : s === next ? 'next' : '' }, make('b', { textContent: s.word }), make('span', { textContent: s.value ? (s.key === 'name' && !s.done ? s.value + ', not minted yet' : s.value) : s === next ? 'next' : 'to do' })); ul.append(li); }
     const more = make('p', { className: 'fl-more' });
     if (F.name && F.inft) more.append(make('a', { href: 'agents.html?label=' + encodeURIComponent(labelOf(F.name)) + '&inft=' + F.inft, textContent: 'Everything about it' }));
-    if (F.name) more.append(make('a', { href: 'names.html', textContent: F.page ? 'Its permanent page' : 'Optional: a permanent page' }), again());
+    if (F.name && !front) more.append(make('a', { href: 'names.html', textContent: F.page ? 'Its permanent page' : 'Optional: a permanent page' })); if (F.name) more.append(again());
     you.replaceChildren(make('h2', { textContent: F.name || 'Your agent' }), ul, ...(F.name ? [more] : [make('p', { className: 'tool-msg', textContent: 'Choose a name and what it starts from. Every form after this one opens filled in.' })]));
   }
   if (by && by.dataset.sig !== sig) { by.dataset.sig = sig; const own = here || !F.name || (front && next.key === 'name'); const m = mine(steps); by.replaceChildren(...(own ? [] : [cta(next, !!m && !m.done && isHere(m))])); }

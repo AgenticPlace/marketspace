@@ -18,6 +18,8 @@
  * Each write is dry-run from the connected address, and the account and chain are read again just before the wallet opens.
  * Test override: localStorage.mindxNames = {"rpc": "...", "agentRpc": "..."}. */
 import { createPublicClient, http, parseAbi, encodeFunctionData, keccak256, concat, stringToHex, toHex, decodeFunctionResult, formatEther, formatUnits, getAddress, isAddress } from '../vendor/viem-2.58.8.js?v=85a64c8e0e';
+import * as EX from './name-extras.js';
+import * as WP from './wallet-pick.js';
 import { names, snapshot } from './registrar/names-core.js?v=e0177c3a2b';
 
 const ETH = parseAbi(['function findOwner(string label) view returns (address)', 'function getSubregistry(string label) view returns (address)', 'function getResolver(string label) view returns (address)', 'function getExpiry(uint256 anyId) view returns (uint64)', 'function register(string label, address owner, address registry, address resolver, uint256 roleBitmap, uint64 expiry) returns (uint256)']);
@@ -40,7 +42,7 @@ const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 const short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
 const tag = (id, text, cls) => { $(id).textContent = text; $(id).className = 'tag' + (cls ? ' ' + cls : ''); };
 const say = (id, text, bad) => { $(id).textContent = text || ''; $(id).className = 'tool-msg' + (bad ? ' bad' : ''); };
-const S = { C: null, pub: null, agent: null, account: null, live: null, q: null, n: 0, m: 0, busy: false, flow: null, trace: [], seen: null, i: 0, to: null, issueTo: null, reqs: null };
+const S = { C: null, pub: null, agent: null, account: null, live: null, q: null, n: 0, m: 0, busy: false, flow: null, trace: [], seen: null, i: 0, to: null, issueTo: null, reqs: null, pay: { ok: true, to: 'owner' }, p: 0, left: null, lefts: [] };
 let LEDGER = null;
 
 export const labelOf = (raw) => { let v = String(raw || '').trim().toLowerCase().replace(/\s+/g, '-'); if (v.endsWith('.mindx.eth')) v = v.slice(0, -10); return v; };
@@ -59,7 +61,7 @@ function why(e) {
 const reverted = (e) => !!(e && typeof e.walk === 'function' && e.walk((x) => /Revert/.test((x && x.name) || ''))) || /revert/i.test((e && (e.shortMessage || e.message)) || '');
 
 /* ---------- the wallet ---------- */
-const provider = () => (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || window.ethereum || null;
+const provider = () => S.provider || (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || window.ethereum || null;
 const request = (method, params) => { const p = provider(); if (!p) throw new Error('No Ethereum wallet was found in this browser.'); return p.request({ method, params: params || [] }); };
 async function ready() {   // the same account, on Ethereum, asked for now
   if (!S.account) await connect();
@@ -71,23 +73,52 @@ async function ready() {   // the same account, on Ethereum, asked for now
   const now = (await request('eth_accounts'))[0];
   if (!same(now, S.account)) { setAccount(now || null); throw new Error('The wallet is now on another account. Check the page, then try again.'); }
 }
-async function connect() { const a = await request('eth_requestAccounts'); setAccount(a[0] || null); if (!S.account) throw new Error('The wallet gave no account.'); await toHome(true); }
+/** CONNECT: the page's popup to choose the wallet, then the wallet's own to choose the account (wallet-pick.js). */
+async function connect() { const w = await WP.pick(); use(w.provider, w.name); setAccount(w.account); await toHome(true); }
+const heard = new WeakSet();
+function use(p, name) {
+  S.provider = p; S.via = name || ''; if (!p || !p.on || heard.has(p)) return; heard.add(p);
+  p.on('accountsChanged', (a) => { if (provider() === p) setAccount((a && a[0]) || null); }); p.on('chainChanged', () => { if (provider() === p) drawChain(); });
+}
+window.MindxWallet = () => provider();   // the listing step signs with the same wallet
+/** The panel behind the address: the wallet, and the names it holds here. */
+async function panel() {
+  const me = S.account; if (!me) return; $('mx-p-addr').textContent = me; $('mx-p-switch').hidden = S.chain === S.C.chainId;
+  const net = S.chain === S.C.chainId ? S.C.network : 'chain ' + S.chain, line = (eth) => { $('mx-p-line').textContent = (S.via ? S.via + ', on ' : 'On ') + net + '.' + (eth == null ? '' : ' It holds ' + Number(formatEther(eth)).toFixed(6) + ' ETH on Ethereum.'); }; line();
+  const ul = $('mx-p-names'), words = (t) => { const li = document.createElement('li'); li.className = 'tool-msg'; li.textContent = t; ul.replaceChildren(li); }; words('Reading…');
+  S.pub.getBalance({ address: me }).then((b) => { if (S.account === me) line(b); }, () => {});
+  try {
+    if (!S.live || !S.live.attached) return words('Names are not open yet.');
+    const labels = [...new Set((await logs()).filter((l) => l.topics[0] === T_REG).map((l) => body('registered', l)[0]))].slice(-1000);
+    const own = await S.pub.multicall({ multicallAddress: '0xcA11bde05977b3631167028862bE2a173976CA11', contracts: labels.map((l) => ({ address: S.C.registry, abi: ETH, functionName: 'findOwner', args: [l] })) }); if (S.account !== me) return;
+    const held = labels.filter((l, i) => same(own[i].result, me)); if (!held.length) return words('None yet. Type one, and it can be yours.');
+    ul.replaceChildren(...held.map((l) => { const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'); b.textContent = l; a.append(b, '.mindx.eth'); a.href = 'registrar/profile.html?name=' + encodeURIComponent(l + '.mindx.eth') + '#edit'; li.append(a); return li; }));
+    if (own.some((o) => o.status !== 'success') || !S.whole) { const li = document.createElement('li'); li.className = 'tool-msg'; li.textContent = 'Some names could not be read just now.'; ul.append(li); }
+  } catch (e) { if (S.account === me) words('The names could not be read (' + why(e) + ').'); }
+}
+async function logout() {
+  const p = provider(), address = S.account; $('mx-panel').hidePopover(); WP.forget();
+  if (window.APLogin && window.APLogin.cleanExit) await window.APLogin.cleanExit({ address, provider: p, reload: false }).catch(() => {});
+  else if (p) await p.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }).catch(() => {});
+  S.provider = null; S.via = ''; setAccount(null);
+}
 /* The chain choice: one toggle beside the wallet. It shows the chain the wallet is on and, pressed, puts the wallet on
  * the chain the names live on. The wallet is also switched by itself: once on connecting, and again in ready() before
  * anything is sent, so a wallet left on another chain never signs for the wrong one. */
 async function drawChain() {
   const el = $('mx-chain'); if (!el || !S.C) return;
   let id = null; try { if (S.account && provider()) id = Number(await request('eth_chainId')); } catch (e) {}
+  if (S.chain !== id) { S.chain = id; drawMint(); }
   const on = id === S.C.chainId, net = S.C.network + (S.C.chainId === 1 ? ' mainnet' : '');
   el.hidden = id == null; el.setAttribute('aria-pressed', on ? 'true' : 'false'); el.classList.toggle('ok', on); el.classList.toggle('warn', !on);
-  el.textContent = on ? 'Wallet on ' + net : 'Wallet on chain ' + id + ': switch to ' + net;
+  el.textContent = on ? net : 'chain ' + id + ': switch to ' + S.C.network;
 }
 async function toHome(quiet) {
   try { if (Number(await request('eth_chainId')) !== S.C.chainId) await request('wallet_switchEthereumChain', [{ chainId: '0x' + S.C.chainId.toString(16) }]); }
   catch (e) { if (!quiet) say('mx-msg', e && e.code === 4001 ? 'You declined the switch to ' + S.C.network + '. The wallet is switched again before anything is sent.' : 'Switch your wallet to ' + S.C.network + ' in the wallet itself.', true); }
   await drawChain(); if (!quiet && $('mx-chain').getAttribute('aria-pressed') === 'true') say('mx-msg', '');
 }
-function setAccount(a) { S.account = a ? getAddress(a) : null; tag('mx-wallet', S.account ? short(S.account) : 'not connected', S.account ? 'ok' : ''); $('mx-connect').hidden = !!S.account; drawChain(); you(); drawMint(); drawSave(); drawIssue(); }
+function setAccount(a) { S.account = a ? getAddress(a) : null; tag('mx-wallet', S.account ? short(S.account) : 'not connected', S.account ? 'ok' : ''); $('mx-connect').hidden = !!S.account; if (!S.account && $('mx-panel').matches(':popover-open')) $('mx-panel').hidePopover(); drawChain(); you(); drawMint(); drawSave(); drawIssue(); }
 /* ---------- the trace of this visit ---------- */
 function step(text, bad) {
   const at = new Date(); S.trace.push({ at: at.toISOString(), text, ...(bad ? { failed: true } : {}) });
@@ -328,8 +359,11 @@ async function readLive() {
 /* ---------- mint ---------- */
 function drawMint() {
   const l = labelOf($('mx-label').value), q = S.q && S.q.label === l ? S.q : null, go = $('mx-go');
-  go.textContent = l && validLabel(l) ? 'Mint ' + l + '.mindx.eth' : 'Mint';
-  go.disabled = S.busy || !(q && q.can);
+  // one button, always the next thing: what stands in the way is its label
+  const name = l + '.mindx.eth', two = $('mx-store').checked || S.pay.to !== 'owner', away = !!(S.account && S.chain && S.chain !== S.C.chainId); S.away = false;
+  const [text, stop] = S.busy ? ['Working… see your wallet', true] : !l ? ['Choose your prefix', true] : !validLabel(l) ? ['That prefix is not allowed', true] : !q ? ['Checking ' + name + '…', true] : q.mine ? [name + ' is yours', true] : !q.free ? [name + ' is taken', true] : !q.can ? [name + ' cannot be minted now', true]
+    : !S.pay.ok ? [S.pay.wait ? 'Checking the receive key…' : 'Fix the receive key', true] : away ? ((S.away = true), ['Switch wallet to ' + S.C.network, false]) : ['Mint ' + name + (two ? ' (2 wallet steps)' : ''), false];
+  go.textContent = text; go.disabled = stop; go.classList.toggle('quiet', !S.account); drawExtras(q); $('mx-pre').textContent = l && validLabel(l) ? l : 'prefix';
   const ask = $('mx-ask'), mine = l && S.reqs && S.reqs.find((r) => r.label === l && OPEN.includes(r.status));
   ask.textContent = l && validLabel(l) ? 'Ask mindX for ' + l + '.mindx.eth' : 'Ask mindX for it';
   { const open = !!(S.live && S.live.open); ask.className = open ? 'link' : 'tool-go push'; }   // while anyone can mint, asking is the side door
@@ -382,19 +416,74 @@ const service = async (strict) => {
   return phi(g);
 };
 async function mint() {
-  const l = labelOf($('mx-label').value); if (S.busy || !S.q || S.q.label !== l || !S.q.can) return;
+  const l = labelOf($('mx-label').value); const q = S.q; if (S.busy || !q || q.label !== l || !q.can) return;   // the quote on the button when it was pressed: connecting reads a new one meanwhile
   S.busy = true; drawMint(); let done = false;
   try {
     await ready();
-    const gratis = S.q.price === 0n, fee1 = gratis ? await service(true) : 0n, sov = gratis && !!S.q.fee && $('mx-sov').checked, whole = sov || !gratis;   /* whole: sovereign once minted */
-    const price = S.q.price + (sov ? S.q.fee : 0n) + fee1, bal = await S.pub.getBalance({ address: S.account });
+    const after = { page: $('mx-store').checked, pay: same(S.pay.to, S.account) ? 'owner' : S.pay.to };   // as it stood when the button was pressed
+    const gratis = q.price === 0n, fee1 = gratis ? await service(true) : 0n, sov = gratis && !!q.fee && $('mx-sov').checked, whole = sov || !gratis;   /* whole: sovereign once minted */
+    const price = q.price + (sov ? q.fee : 0n) + fee1, bal = await S.pub.getBalance({ address: S.account });
     if (bal < price) throw new Error('This wallet holds ' + Number(formatUnits(bal, 18)).toFixed(6) + ' ETH on Ethereum. The name costs ' + formatEther(price) + ' ETH, plus gas.');
     await send({ to: S.C.registrar, data: encodeFunctionData({ abi: MINT, functionName: sov ? 'mintSovereign' : 'mint', args: [l, S.account] }), value: price }, 'mx-msg', 'mint ' + l + '.mindx.eth' + (whole ? ', sovereign,' : '') + (gratis ? ' with no price, for ' + formatEther(price) + ' ETH: ' + formatEther(fee1) + ' ETH is the service fee to bankon.eth' : ' for ' + formatEther(price) + ' ETH'), { kind: 'mint', name: l + '.mindx.eth', target: S.account, note: gratis ? 'no price; service fee ' + formatEther(fee1) + ' ETH held for bankon.eth by the minter ' + S.C.registrar : 'paid to the minter ' + S.C.registrar });
     if (!(await confirmName(l, S.account))) throw new Error('The transaction went through, but the registry does not show your wallet as the owner yet. Look the name up in a moment.');
-    done = true; say('mx-msg', l + '.mindx.eth is yours' + (whole ? ', and sovereign' : '') + '. Its agent starts below. '); $('mx-msg').append(Object.assign(document.createElement('a'), { href: 'registrar/profile.html?name=' + encodeURIComponent(l + '.mindx.eth') + '#edit', textContent: 'Set up its profile' }));
+    done = true; if (after.page || after.pay !== 'owner') keep({ label: l, owner: S.account, ...after }); say('mx-msg', l + '.mindx.eth is yours' + (whole ? ', and sovereign' : '') + '. Its agent starts below. '); $('mx-msg').append(Object.assign(document.createElement('a'), { href: 'registrar/profile.html?name=' + encodeURIComponent(l + '.mindx.eth') + '#edit', textContent: 'Set up its profile' }));
     $('mx-name').value = l;
   } catch (e) { failed(e); say('mx-msg', why(e), true); }
-  S.busy = false; drawIssue(); await quote(); refeed(); if (done) { await flow(); $('mx-flow').scrollIntoView && $('mx-flow').scrollIntoView({ behavior: 'smooth' }); }
+  S.busy = false; drawIssue(); await quote(); refeed(); if (done && S.left) await finish(); if (done) { await flow(); if (!S.left) $('mx-flow').scrollIntoView && $('mx-flow').scrollIntoView({ behavior: 'smooth' }); }
+}
+
+/* ---------- with the name: storage and payments (name-extras.js) ----------
+ * What is still to be written is kept in this browser until it is, so a declined signature or a closed tab loses nothing. */
+const LEFT = 'mindxNameLeft';
+const leftOk = (w) => !!w && validLabel(String(w.label || '')) && /^(owner|none|0x[0-9a-fA-F]{40})$/.test(w.pay) && (!w.id || /^[A-Za-z0-9_-]{43}$/.test(w.id));
+/** keep(v) puts a name first; keep(null) takes the first one off. Another name that is still unfinished stays in the list. */
+function keep(v) { const gone = v || S.left; S.lefts = [...(v ? [v] : []), ...S.lefts.filter((w) => w.label !== gone.label)]; S.left = S.lefts[0] || null; try { localStorage.setItem(LEFT, JSON.stringify(S.lefts)); } catch (e) { /* a private window: it is kept while the page is open */ } drawExtras(); }
+function drawExtras(q = S.q) {
+  const on = $('mx-store').checked, paid = $('mx-pay').checked, me = S.account ? short(S.account) : 'the wallet that mints', other = S.pay.ok && /^0x/.test(S.pay.to);
+  $('mx-store-line').textContent = on ? 'Free. Public, and cannot be deleted.' : 'Off. You can add a page later.';
+  $('mx-pay-now').textContent = !paid ? 'Off. Nobody can pay it by name.' : other ? 'To ' + short(S.pay.to) : 'To ' + me + ', its owner';
+  $('mx-payee').hidden = !paid;
+  say('mx-pay-line', S.pay.say || (other ? 'Payments to the name go to ' + S.pay.to + (S.pay.contract ? ', a contract: ETH on Ethereum only.' : ', for ETH and every EVM chain.') : ''), !S.pay.ok && !S.pay.wait);
+  const more = on || S.pay.to !== 'owner'; $('mx-after').hidden = !(more && q && q.can); $('mx-after-say').textContent = 'one more confirmation, gas only, to write ' + [on && 'the page', S.pay.to !== 'owner' && 'the payment address'].filter(Boolean).join(' and ');
+  const b = $('mx-finish'), W = S.left; b.hidden = !W; b.disabled = S.busy; if (W) b.textContent = 'Finish ' + W.label + '.mindx.eth';
+}
+async function readPayee() {
+  const mine = ++S.p, f = $('mx-payee'), done = (o) => { if (mine === S.p) { S.pay = o; drawMint(); } };
+  if (!$('mx-pay').checked) return done({ ok: true, to: 'none' });
+  const t = EX.payee(f.value);
+  if (t.secret) { f.value = ''; return done({ ok: false, say: 'That looks like a private key or recovery words. It was cleared, and it was not sent anywhere. Never paste it into a page: give the public address.' }); }
+  if (t.empty) return done({ ok: true, to: 'owner' });
+  if (t.bad) return done({ ok: false, say: t.bad });
+  done({ ok: false, wait: true, say: 'Reading…' });
+  try {
+    const to = t.address || await addressOf(t.ens); if (!to) return done({ ok: false, say: t.ens + ' has no address in ENS.' });
+    done({ ok: true, to, contract: EX.isContract(await S.pub.getCode({ address: to })) });
+  } catch (e) { done({ ok: false, say: 'The address could not be checked (' + why(e) + '). Try again in a moment.' }); }
+}
+/** Stores the page, then writes what is left in one transaction signed by the name's owner. */
+async function finish() {
+  const W = S.left; if (!W || S.busy) return; S.busy = true; drawMint(); const name = W.label + '.mindx.eth'; let trouble = '';
+  try {
+    await ready();
+    const at = { address: S.C.registry, abi: ETH }, [owner, resolver] = await Promise.all([S.pub.readContract({ ...at, functionName: 'findOwner', args: [W.label] }), S.pub.readContract({ ...at, functionName: 'getResolver', args: [W.label] })]);
+    if (!same(owner, S.account)) throw new Error('Connect the wallet that owns ' + name + ', ' + owner + ', to finish it.');
+    let pay = W.pay, contract = false;
+    if (/^0x/.test(pay)) contract = EX.isContract(await S.pub.getCode({ address: pay }));
+    if (W.page && !W.id) {
+      say('mx-msg', 'Storing the page of ' + name + ' on Arweave…');
+      try { W.id = await EX.store(EX.page({ name, owner: getAddress(owner), pay: pay === 'none' ? '' : pay === 'owner' ? getAddress(owner) : pay, network: S.C.network, registry: S.C.registry, at: new Date().toISOString().slice(0, 10) }), name); keep(W); step('Stored on Arweave: ' + W.id + '.'); }
+      catch (e) { failed(e); trouble = 'The page could not be stored (' + why(e) + '). '; }
+    }
+    const data = EX.records(name, { page: W.id || '', pay }, contract);
+    if (data) {
+      const what = [W.id && 'its page', pay !== 'owner' && 'its payment address'].filter(Boolean).join(' and ');
+      await send({ to: resolver, data }, 'mx-msg', 'write ' + what + ' to ' + name, { kind: 'records', name, target: resolver, note: [W.id && 'page ar://' + W.id, pay !== 'owner' && 'payments: ' + pay].filter(Boolean).join('; ') });
+      if (pay !== 'owner') { const now = await addressOf(name); if (pay === 'none' ? now : !same(now, pay)) throw new Error('The transaction went through, but ENS still answers ' + (now || 'no address') + '. Look the name up in a moment.'); step('ENS: ' + name + (now ? ' is paid at ' + now + '.' : ' has no payment address.')); }
+    }
+    if (trouble) { keep({ ...W, pay: 'owner' }); say('mx-msg', trouble + (data ? 'The payment address is written. ' : '') + 'The name is yours. Press Finish to try the page again.', true); }
+    else { keep(null); say('mx-msg', name + ' is finished. ' + (pay === 'owner' ? '' : pay === 'none' ? 'It has no payment address. ' : 'Payments go to ' + pay + '. ')); if (W.id) $('mx-msg').append(Object.assign(document.createElement('a'), { href: 'https://' + EX.TURBO.gateway + '/' + W.id, target: '_blank', rel: 'noopener', textContent: 'Its permanent page' }), ' (it can take a minute to appear)'); }
+  } catch (e) { failed(e); say('mx-msg', name + ' is yours, but not finished: ' + why(e), true); }
+  S.busy = false; drawMint();
 }
 
 /** the owner of an ordinary name pays the fee and the service fee, exactly, and mindx.eth's right to remove it is gone for good */
@@ -547,18 +636,22 @@ async function start() {
   S.C = await (await fetch('mindx-names.json?v=' + CONFIG)).json();
   S.pub = createPublicClient({ transport: http(over.rpc || S.C.rpc, { timeout: 20000 }) }); S.agent = createPublicClient({ transport: http(over.agentRpc || S.C.agent.rpc, { timeout: 25000 }) });
   const later = (f, ms = 450) => { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; };
-  $('mx-label').addEventListener('input', () => { S.q = null; S.n++; drawMint(); }); $('mx-label').addEventListener('input', later(quote)); $('mx-go').addEventListener('click', mint); $('mx-sov').addEventListener('change', drawMint); $('mx-sov-go').addEventListener('click', makeSovereign); $('mx-ask').addEventListener('click', ask);
+  $('mx-label').addEventListener('input', () => { S.q = null; S.n++; drawMint(); }); $('mx-label').addEventListener('input', later(quote)); $('mx-go').addEventListener('click', () => (S.away ? toHome(false) : mint())); $('mx-sov').addEventListener('change', drawMint); $('mx-sov-go').addEventListener('click', makeSovereign); $('mx-store').addEventListener('change', () => drawMint()); $('mx-pay').addEventListener('change', readPayee); $('mx-payee').addEventListener('input', () => { S.p++; S.pay = { ok: false, wait: true, say: 'Reading…' }; drawMint(); }); $('mx-payee').addEventListener('input', later(readPayee)); $('mx-finish').addEventListener('click', finish);
+  try { S.lefts = JSON.parse(localStorage.getItem(LEFT) || '[]').filter(leftOk); S.left = S.lefts[0] || null; } catch (e) { S.lefts = []; } readPayee(); $('mx-ask').addEventListener('click', ask);
   $('mx-name').addEventListener('input', later(flow));
   for (const id of ['mx-inft', 'mx-agent', 'mx-thot1', 'mx-thot2']) { $(id).addEventListener('input', () => { S.found = null; drawSave(); }); $(id).addEventListener('input', later(() => steps())); }
-  $('mx-connect').addEventListener('click', () => connect().catch((e) => say('mx-msg', why(e), true))); $('mx-save').addEventListener('click', save);
+  $('mx-connect').addEventListener('click', () => connect().then(() => say('mx-msg', ''), (e) => say('mx-msg', e.closed ? '' : why(e), true))); $('mx-save').addEventListener('click', save);
   for (const id of ['mx-i-label', 'mx-i-owner']) { $(id).addEventListener('input', () => { S.issueTo = null; S.i++; drawIssue(); }); $(id).addEventListener('input', later(checkIssue)); } $('mx-i-go').addEventListener('click', () => mindxGo()); $('mx-i-rm').addEventListener('click', removeName);
   const copy = (b, c) => $(b).addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText($(c).textContent)); copy('mx-copy1', 'mx-text1'); copy('mx-copy2', 'mx-parent');
-  document.addEventListener('aplogin', (e) => { const d = e.detail; if (d && d.evm) setAccount(d.evm); else you(); drawIssue(); drawReqs(); if (S.after && session() && labelOf($('mx-label').value) === S.after) { S.after = null; if (window.APLogin.close) window.APLogin.close(); ask(); } });
-  document.addEventListener('aplogout', () => { setAccount(null); drawReqs(); });
-  if (window.ethereum && window.ethereum.on) { window.ethereum.on('accountsChanged', (a) => setAccount((a && a[0]) || null)); window.ethereum.on('chainChanged', () => drawChain()); }
+  document.addEventListener('aplogin', (e) => { const d = e.detail; if (d && d.evm && d.provider) use(d.provider, d.via); if (d && d.evm) setAccount(d.evm); else you(); drawIssue(); drawReqs(); if (S.after && session() && labelOf($('mx-label').value) === S.after) { S.after = null; if (window.APLogin.close) window.APLogin.close(); ask(); } });
+  document.addEventListener('aplogout', () => { S.provider = null; setAccount(null); drawReqs(); });
+  $('mx-wallet').addEventListener('click', () => { if (!S.account) return connect().catch((e) => say('mx-msg', why(e), !e.closed)); $('mx-panel').showPopover(); panel(); });
+  $('mx-p-copy').addEventListener('click', () => { const b = $('mx-p-copy'); if (navigator.clipboard) navigator.clipboard.writeText(S.account).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => {}); });
+  $('mx-p-switch').addEventListener('click', async () => { await toHome(false); panel(); }); $('mx-p-out').addEventListener('click', logout);
+  $('mx-p-account').addEventListener('click', async () => { try { const a = await WP.accountsOf(provider()); setAccount(a[0]); panel(); } catch (e) { $('mx-p-line').textContent = why(e); } });
   $('mx-chain').addEventListener('click', () => toHome(false));
   const st = window.APLogin && window.APLogin.state && window.APLogin.state();
-  if (st && st.evm) setAccount(st.evm); else if (window.ethereum) window.ethereum.request({ method: 'eth_accounts' }).then((a) => { if (a && a[0] && !S.account) setAccount(a[0]); }).catch(() => {});
+  if (st && st.evm) setAccount(st.evm); else { const w = WP.last(); if (w) w.provider.request({ method: 'eth_accounts' }).then((a) => { if (a && a[0] && !S.account) { use(w.provider, w.info.name); setAccount(a[0]); } }).catch(() => {}); }
   const named = labelOf(new URLSearchParams(location.search).get('name')); if (validLabel(named)) { $('mx-name').value = named; $('mx-label').value = named; }
   try { await readLive(); } catch (e) { tag('mx-state', 'could not read', 'warn'); $('mx-mindx-line').textContent = 'Ethereum could not be read (' + why(e) + '). Reload to try again.'; }
   await reqs(); await Promise.all([quote(), flow(), refeed()]);

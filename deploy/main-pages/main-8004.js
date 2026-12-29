@@ -62,7 +62,7 @@
     const j = await r.json(); if (j.error) { const e = new Error(j.error.message || 'refused'); e.data = j.error.data; throw e; } return j.result;
   }
   const call = (to, data, from) => rpc('eth_call', [from ? { to, data, from } : { to, data }, 'latest']);
-  const wallet = () => (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || window.ethereum || null;
+  const wallet = () => (window.MindxWallet && window.MindxWallet()) || (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || window.ethereum || null;
   async function receipt(hash) {
     for (let i = 0; i < 90; i++) { const r = await rpc('eth_getTransactionReceipt', [hash]).catch(() => null); if (r) return r; await new Promise((ok) => setTimeout(ok, 2000)); }
     throw new Error('The transaction was sent but Base has not shown it yet. Look it up: ' + D.explorer + '/tx/' + hash);
