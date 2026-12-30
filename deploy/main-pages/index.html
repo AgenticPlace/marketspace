@@ -127,6 +127,19 @@
     <button id="mx-i-rm" type="button" class="tool-go push" hidden>Remove</button>
     <p class="tool-msg" id="mx-i-msg" role="status" aria-live="polite"></p>
   </section>
+  <section class="tool-card" id="n8" aria-labelledby="n8-h">
+    <h2 id="n8-h">New today <span class="tag" id="n8-count">reading…</span> <button type="button" class="q" popovertarget="m-new" aria-label="About new agents">?</button></h2>
+    <p class="tool-msg">Agents that joined the public list, ERC-8004, in the last 24 hours.</p>
+    <ul class="n8-list" id="n8-list"></ul>
+    <p class="n8-acts"><button type="button" class="on-act" id="n8-more" aria-expanded="false" hidden>Show all</button> <a href="#mx-s5">List yours</a> <a href="agents.html">The agents</a></p>
+    <p class="tool-msg" id="n8-say" role="status"></p>
+  </section>
+  <section class="tool-card" id="a8" aria-labelledby="a8-h">
+    <h2 id="a8-h">Already in the list? Bring it in <button type="button" class="q" popovertarget="m-bring" aria-label="About bringing an agent in">?</button></h2>
+    <div class="n8-acts" id="a8-mine"></div>
+    <form id="a8-in" class="tool-with" autocomplete="off"><input id="a8-id" inputmode="numeric" maxlength="31" placeholder="agentId" aria-label="The agent's number in the list"><button class="cta">Bring it in</button></form>
+    <p class="tool-msg" id="a8-in-say" role="status" aria-live="polite">Connect the wallet that holds it and it is found for you.</p>
+  </section>
   <section class="tool-card" id="mx-flow" aria-labelledby="mx-flow-h">
     <h2 id="mx-flow-h">From the name to the agent <button type="button" class="q" popovertarget="m-flow" aria-label="About the steps">?</button></h2>
     <div class="tool-f"><label for="mx-name">Your name</label>
@@ -204,6 +217,8 @@
   <h3>Your prefixes</h3><ul class="mx-names" id="mx-p-names"></ul>
   <p class="mx-acts"><button type="button" id="mx-p-switch" hidden>Switch to Ethereum</button><button type="button" id="mx-p-account">Change account</button><button type="button" id="mx-p-out">Log out</button></p>
   <p class="tool-msg">Log out ends the sign-in and takes this site's permission back from the wallet. Your names stay yours, on Ethereum.</p></div>
+<div id="m-new" class="note" popover><h2>New today</h2><p>ERC-8004 is a public list of agents. Anyone can join it, and each entry is a token with a number, the agentId. This shows who joined on Base in the last 24 hours, newest first, read from the list's own contract.</p><p>Many entries only point to a file on somebody's server. This page does not open those files or show their pictures; the names come from our registry service, which has read them. A name here is a claim, not a proof.</p><p>To appear here, mint an iNFT and press <b>List the agent</b>.</p></div>
+<div id="m-bring" class="note" popover><h2>Bring an agent in</h2><p>For an agent that is in the ERC-8004 list on Base already. Its name, its words and its addresses fill the forms here, so you type nothing twice.</p><p>After its iNFT is minted, one signature moves the entry from your wallet into the iNFT's own account. The number and its feedback stay, and from then on the entry goes wherever the iNFT goes. As the iNFT's holder you can take it out again. Moving clears the payment wallet the list kept for it; the new file names the agent's own.</p><p>Only the holder of an entry can bring it in.</p></div>
 <div id="m-with" class="note" popover><h2>What you mint</h2><p>Everything is on. Switch off what you do not want; the total follows. Take any combination, in any order: the name first and the agent later, or the iNFT first and a name when you have found one. Each part is its own transaction, so you can stop after any of them and come back.</p><p><b>Sovereign.</b> Offered for a name with no price. You pay the sovereign fee once, and mindX can no longer remove the name. A name with a price is sovereign already.</p><p><b>Permanent storage.</b> A small page is put on Arweave: the name, the wallet that owns it, where it is paid, and the date. The name then points at it. It costs nothing to store. It is public, and nobody can change or delete it, you included. You can point the name at another page whenever you like.</p><p><b>Payments.</b> The minter contract points the new name at your wallet in the same transaction that pays for it, for ETH and for every EVM chain. The contract takes no other address. So a different receiving address is written to the name right after the mint, by you, and until then payments go to your wallet.</p><p><b>iNFT, listing, THOT, dNFT.</b> The agent itself, on Base. The listing and the dNFT hang on the iNFT; the name and the THOT stand on their own.</p><p>Give a <b>public</b> address only: 0x and 40 characters, or an ENS name. Never a private key or recovery words. This page does not ask for them.</p></div>
 <div id="m-name" class="note" popover><h2>The name</h2><p>1 to 63 characters: a to z, 0 to 9 and hyphens, with no hyphen first or last. Each letter is a step in the price: the row under the field shows them all, read from the minter contract. The field is also a search: it shows names that exist and others made of your letters. Some labels, such as the names of mindX's own agents, are reserved.</p></div>
 <div id="m-sov" class="note" popover><h2>Ordinary or sovereign</h2><p>The holder of mindx.eth can remove an <b>ordinary</b> name. It cannot change it, or write its records.</p><p>A <b>sovereign</b> name is free of that. A name with a price, 1 to 12 characters, is sovereign from its mint, for the price alone. A name of 13 characters or more has no price and is ordinary: its owner can pay the fee once, at the mint or any time later, with the service fee to bankon.eth, and the right to remove it is destroyed. After that nobody but its owner can remove, change or move it, and ENS's own registry enforces it. The records, resolver and expiry stay; the token gets a new number, and rights you gave others on the token end.</p><p>It still lives under mindx.eth, which must stay registered. Anyone may pay ENS to renew mindx.eth.</p></div>
@@ -217,6 +232,7 @@
 <script src="../ap-login.js?v=2afedd0509"></script>
 <script type="module" src="main.js?v=24c809e30e"></script>
 <script type="module" src="mindx-names.js?v=9cd94f6e56"></script>
+<script type="module" async src="new-8004.js?v=4fbc6c2ff4"></script>
 <script src="agent-8004.js?v=196565b074"></script>
 <script src="main-8004.js?v=7260788356"></script>
 <script type="module" src="flow.js?v=c20c24103d"></script>

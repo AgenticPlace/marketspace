@@ -69,3 +69,27 @@ Each name also has its own guide, `<name>-docs.html`; `names-docs.html` features
 address is `scalp` in `domains.json` (empty: not open, and the page says so); a picture is taken by ar.io's capture service through
 `scalp-ario.js`, a port of ar-io/ar-io-console, AGPL-3.0-only. `squeeze.js` strips a site, makes favicons and reduces pictures, all
 in the browser. `scalp-files.js` hands the files to the minter. Tests: `test/flow/domains.test.mjs`, `test/flow/scalp.test.mjs`.
+
+## Version 2 of the prefix.mindx.eth minter (2026-12-29)
+
+`minter-v2.html` is the minter as a second version, kept apart from the first: its own page, its own copy of the
+minting code (`mindx-names-v2.js`), and its own additions (`minter-v2.js`, `minter-v2.css`). `index.html` and
+`mindx-names.js` are not touched by it.
+
+- **Words:** prefix.mindx.eth MINTER, permanent registered identity storage.
+- **Prices, the rule** (the operator's, settled 2026-12-29): up to six letters a name costs one ETH divided by its letters (1, 1/2, 1/3, 1/4, 1/5, 1/6); from seven letters on each letter more halves the price (1/12, 1/24, 1/48 …). Where that is under one US dollar the name is free, and the free length follows the price of ETH: 14 letters with ETH under $1,536, 15 above it (ETH stood right at that line when written).
+- **Sovereign:** a bought name is sovereign. A free name is not sovereign; ticking Sovereign makes it so for the contract's fee.
+- **How long:** a paid name is its owner's alone and ends only if mindx.eth ends. mindx.eth has a hundred-year mandate; the page reads when its registration ends (2032-12-14 when written) and says anyone can pay to extend it. A time-locked ETH fund to extend it every five years by six more is planned, not made.
+- **Its own ticks:** `mint-set-v2.js` keeps version 2's choices under its own key, with Sovereign off to begin with.
+- **What is charged** is always what the contract's `quote()` says. The table shows the rule, and under each price what the contract holds now where the two differ.
+- **To put the rule on the contract** mindx.eth signs two calls: `node deploy/minter_v2_prices.mjs` prints them, unsigned (a copy is `deploy/minter-v2.prices.json`).
+- **Limits of the deployed contract:** it cannot hold this rule whole. One price for 1 to 3 letters; one price from 11 letters up (so 12 letters up to the free length pay the 11-letter price); a free length that is a fixed number and does not follow ETH's price; a bought name cannot be made ordinary. The rule as stated needs a new contract that works the price out from the length and reads a price feed.
+- Test: `node test/flow/minter-v2.test.mjs` (the rule), or with `<site copy> <port>` (the page too): 32 checks.
+- **Fourth audit, 2026-12-29:** the page reads the price of ETH on chain from the Chainlink ETH / USD feed on Ethereum (`0x5f4eC3Df…8419`, the source a contract holding the rule would read), under the contract's own refusals, with PAI.oracle and DeFiLlama behind it; the free line is worked out in whole numbers; the contract reader also refuses a price dated in the future.
+- **Second audit, 2026-12-29:** the copied row of price buttons is hidden here (the table is this version's ladder); table figures are cut to six digits with the full figure on hover; on a phone the table keeps letters, price and the contract's price and fits without scrolling sideways; when ETH stands within 3 percent of a line where the free length changes, the page says so.
+- **Audit of 2026-12-29:** the table is one line a length with the contract's price in its own column; the price of ETH comes from PAI.oracle (the bill's figure), DeFiLlama if it is silent, and is read again every five minutes; each name's own term is read from the contract (`TERM()`, 200 years); the page has its own address and description and is kept out of search (`noindex`) until released; `--first` takes only 1, 2 or 3.
+- The contract that would hold the rule is a draft: not deployed, not audited, and not in this branch. The `ens/contracts/…letter_price…` paths named in the script and the test are part of it.
+
+## New today and Bring it in (2026-12-29)
+
+On `index.html`. `new-8004.js` lists who joined ERC-8004 on Base in the last 24 hours, read from the list's own contract; it opens nobody's files. "Bring it in" (`agent-8004.js`, `main-8004.js`) fills the forms from an entry the connected wallet holds. Tests: `test/flow/new8004.test.mjs <copy of the live site>`, `test/flow/a8004.test.mjs <copy of the live site> <viem.mjs>`.

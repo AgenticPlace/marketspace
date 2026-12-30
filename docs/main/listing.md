@@ -27,6 +27,22 @@ The file is called `agent-8004.json`. You see all of it before you sign, and you
 
 A part with nothing true to say yet waits, and the page says what it waits for. **Update the listing** writes the file again with everything there is by then. That is one signature on Base, for gas only.
 
+## Bring in an agent that is listed already
+
+Connect the wallet that holds the entry. The [minter](https://agenticplace.pythai.net/marketspace/main/index.html#a8) finds it, and one press fills in its name, its words and its addresses.
+
+After its iNFT is minted, one signature moves the entry into the iNFT's own account. The number and its feedback stay. What the old file said, and this page does not know, is kept when the file was on the chain. A file kept on a server is replaced by the new one.
+
+- Only the holder of an entry can bring it in.
+- Moving clears the payment wallet the list kept for the entry. The new file names the agent's own account.
+- As the iNFT's holder you can take the entry out again.
+
+This works for entries on Base.
+
+## New today
+
+The minter also shows who joined the list on Base in the last 24 hours, read from the list's own contract. Names and descriptions there are the agents' own words.
+
 ## Who holds the entry
 
 The iNFT's own account does, not your wallet. So when you sell the iNFT, the entry and its feedback go with it. This takes one transaction on Base, or two when the account is not open yet.

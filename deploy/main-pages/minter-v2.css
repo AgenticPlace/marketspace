@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: Apache-2.0 · Copyright (c) 2026 BANKON. All rights preserved. Version 2 of the mindx.eth minter: its own additions only. */
+.v2-tag{font-weight:700;letter-spacing:.04em;margin:.1rem 0 .2rem}.v2-tag .tag{font-weight:600;margin-left:.4rem}.v2-other{font-weight:400;font-size:.88rem;margin-left:.5rem}
+.v2-prices{margin:.9rem 0 0;padding:.8rem .9rem;border:2px solid var(--line);border-radius:var(--r-m,12px);min-width:0}
+.v2-prices h3{margin:0 0 .3rem;font-size:1rem;letter-spacing:.08em;text-transform:uppercase}
+.v2-scroll{overflow-x:auto;max-width:100%}
+.v2-prices table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+.v2-prices th,.v2-prices td{text-align:right;padding:.3rem .7rem .3rem 0;border-bottom:1px solid var(--line);vertical-align:baseline;white-space:nowrap;font-weight:400}
+.v2-prices thead th{font-weight:600;font-size:.82rem;white-space:normal;vertical-align:bottom}
+.v2-prices th:first-child,.v2-prices td:last-child,.v2-prices th:last-child{text-align:left}.v2-prices td:last-child{white-space:normal;min-width:7rem}
+.v2-prices tr.you th,.v2-prices tr.you td{font-weight:700}.v2-prices tr.you th::before{content:"\25B6\00A0"}
+.v2-prices tr.free td:nth-child(3){font-weight:700}.v2-prices td.off{font-style:italic}
+.v2-prices tr.more th,.v2-prices tr.more td{opacity:.85;font-style:italic;white-space:normal}
+.v2-say,.v2-note{margin:.3rem 0;font-size:.88rem}.v2-say.warn{font-weight:600}
+.v2-term p{margin:.3rem 0}
+/* the table is this version's ladder: the copied page's row of price buttons shows the contract's prices, which the table already has in a column */
+#ms-ladder{display:none}
+@media (max-width:620px){.v2-prices th:nth-child(2),.v2-prices td:nth-child(2),.v2-prices th:nth-child(4),.v2-prices td:nth-child(4),.v2-prices th:nth-child(6),.v2-prices td:nth-child(6){display:none}.v2-prices th,.v2-prices td{padding-right:.45rem}.v2-prices table{font-size:.9rem}}
+

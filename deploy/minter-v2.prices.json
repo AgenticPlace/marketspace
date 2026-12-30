@@ -1,0 +1,62 @@
+{
+ "what": "Unsigned. The two calls that put version 2's prices on the mindx.eth names contract. Only the contract's controller can send them.",
+ "readAt": "2026-12-29T21:18:40.549Z",
+ "contract": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+ "chainId": 1,
+ "signer": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666 (mindx.eth, OVERSEER)",
+ "ethUsd": 1535.624343,
+ "ethUsdSource": "DeFiLlama, read now",
+ "rule": "up to six letters, one ETH divided by the letters; from seven on, halved for each letter more; free where that is under one US dollar; the free length follows the price of ETH; a free name is not sovereign",
+ "oneToThreeLettersTakeThePriceOf": "1 letter",
+ "pricesEth": [
+  "1",
+  "0.25",
+  "0.2",
+  "0.1666666667",
+  "0.0833333333",
+  "0.0416666667",
+  "0.0208333333",
+  "0.0104166667",
+  "0.0052083333"
+ ],
+ "freeFrom": 14,
+ "freeFromByTheRule": 14,
+ "note": "lengths 12 to 13 would pay the 11-letter price, 1/192 ETH: the contract has one price from 11 letters up. ",
+ "contractNow": {
+  "pricesEth": [
+   "0.1618033989",
+   "0.0161803399",
+   "0.0161803399",
+   "0.0161803399",
+   "0.001618034",
+   "0.001618034",
+   "0.001618034",
+   "0.000632",
+   "0.000632"
+  ],
+  "freeFrom": 13,
+  "sovereignFeeEth": "0.000632"
+ },
+ "contractNowWhyNull": null,
+ "calls": [
+  {
+   "fn": "setPrices(uint256[9])",
+   "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+   "value": "0",
+   "data": "0x70424ef40000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000003782dace9d9000000000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000002501e734690aaaa00000000000000000000000000000000000000000000000001280f39a34855550000000000000000000000000000000000000000000000000094079cd1a42aaa000000000000000000000000000000000000000000000000004a03ce68d21555000000000000000000000000000000000000000000000000002501e734690aaa000000000000000000000000000000000000000000000000001280f39a348555"
+  },
+  {
+   "fn": "setFreeFrom(uint8)",
+   "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+   "value": "0",
+   "data": "0x51f4c88b000000000000000000000000000000000000000000000000000000000000000e"
+  }
+ ],
+ "unchanged": "the sovereign fee stays as the contract holds it",
+ "know": [
+  "The deployed contract has nine prices: one for 1 to 3 letters, one each for 4 to 10, and one from 11 letters up. So lengths from 12 up to the free length pay the 11-letter price, not the rule's halved ones.",
+  "With --first 1, two and three letters also cost one whole ETH, dearer than the rule (1/2 and 1/3).",
+  "The free length on the contract is a fixed number set by this call. It does not follow the price of ETH: to follow it, the call is signed again, or a new contract reads a price feed.",
+  "A bought name is sovereign by the contract. A free name is ordinary unless the buyer pays the sovereign fee."
+ ]
+}

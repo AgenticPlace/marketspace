@@ -29,7 +29,7 @@
 <script src="docs-bar.js?v=a16885ef84"></script>
 <div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details open><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html" aria-current=page>The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
 <main class="doc"><h1>The listing</h1>
-<p class="muted">The public list where other agents find yours.</p><p class="muted">On this page: <a href="#what-its-file-carries">What its file carries</a> · <a href="#who-holds-the-entry">Who holds the entry</a> · <a href="#is-a-listing-true">Is a listing true?</a></p>
+<p class="muted">The public list where other agents find yours.</p><p class="muted">On this page: <a href="#what-its-file-carries">What its file carries</a> · <a href="#bring-in-an-agent-that-is-listed-already">Bring in an agent that is listed already</a> · <a href="#new-today">New today</a> · <a href="#who-holds-the-entry">Who holds the entry</a> · <a href="#is-a-listing-true">Is a listing true?</a></p>
 <p>The listing puts your agent in a public list, so that other agents and marketplaces can find it. The list is a shared standard called ERC-8004. It is not ours, and it takes no fee.</p>
 <ul>
 <li>The agent gets a number, its <strong>agentId</strong>.
@@ -54,6 +54,19 @@
 <tr><td>Its own number</td><td>the agentId</td><td>after listing</td></tr>
 </tbody></table></div>
 <p>A part with nothing true to say yet waits, and the page says what it waits for. <strong>Update the listing</strong> writes the file again with everything there is by then. That is one signature on Base, for gas only.</p>
+<h2 id="bring-in-an-agent-that-is-listed-already">Bring in an agent that is listed already</h2>
+<p>Connect the wallet that holds the entry. The <a href="../index.html#a8">minter</a> finds it, and one press fills in its name, its words and its addresses.</p>
+<p>After its iNFT is minted, one signature moves the entry into the iNFT's own account. The number and its feedback stay. What the old file said, and this page does not know, is kept when the file was on the chain. A file kept on a server is replaced by the new one.</p>
+<ul>
+<li>Only the holder of an entry can bring it in.
+</li>
+<li>Moving clears the payment wallet the list kept for the entry. The new file names the agent's own account.
+</li>
+<li>As the iNFT's holder you can take the entry out again.
+</li></ul>
+<p>This works for entries on Base.</p>
+<h2 id="new-today">New today</h2>
+<p>The minter also shows who joined the list on Base in the last 24 hours, read from the list's own contract. Names and descriptions there are the agents' own words.</p>
 <h2 id="who-holds-the-entry">Who holds the entry</h2>
 <p>The iNFT's own account does, not your wallet. So when you sell the iNFT, the entry and its feedback go with it. This takes one transaction on Base, or two when the account is not open yet.</p>
 <p>Start from <strong>List the agent</strong> on the <a href="../index.html#mx-s5">minter</a>.</p>
