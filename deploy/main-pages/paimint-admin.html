@@ -44,12 +44,12 @@
     <h2>How the money is meant to move</h2>
     <ol>
       <li>The client pays in AR, from the amount set here.</li>
-      <li>The AR is turned into PAI by the PAI off-ramp.</li>
-      <li>That PAI is put in the client's balance in the PaiMint contract.</li>
+      <li>PAIin checks the payment and credits its worth in PAI, where 1 PAI = 1 USDC.</li>
+      <li>That PAI is in the client's balance in the PaiMint contract.</li>
       <li>Each part of the delivery is paid from that balance by a signed voucher. What is left buys storage on Arweave for the agent.</li>
     </ol>
-    <p class="muted">Steps 2 to 4 are designed and not built: PaiMint is a draft, not audited and not deployed, and no off-ramp is running. The micro phi fee here is a setting of this sum. The fee inside the PaiMint contract is fixed in its code at 16.18% and is a different thing.</p>
-    <p class="tool-links"><a href="docs/paimint.html">Paying in PAI: paimint</a><a href="docs/src-paimint.html">The contract</a><a href="paimint-settings.json">The published settings</a></p>
+    <p class="muted">Steps 2 to 4 are built and not open: PAIin and PaiMint are drafts, not audited and not deployed. The micro phi fee here is a setting of this sum. The fee inside the PaiMint contract is fixed in its code at 16.18% and is a different thing.</p>
+    <p class="tool-links"><a href="docs/paimint.html">Paying in PAI: paimint</a><a href="docs/src-paimint.html">The contract</a><a href="paiin.html">PAIin: pay in AR</a><a href="paimint-settings.json">The published settings</a></p>
   </section>
 </main>
 <script type="module" src="paimint-admin.js"></script>

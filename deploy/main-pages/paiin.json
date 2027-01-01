@@ -1,0 +1,11 @@
+{
+  "what": "PAIin's public settings: where AR is received and which contract credits it. Read by paiin.js. While open is false the page takes no payment.",
+  "open": false,
+  "chain": 8453,
+  "contract": null,
+  "paimint": null,
+  "arAddress": null,
+  "minAr": "1",
+  "maxAr": "10",
+  "minConfirmations": 15
+}

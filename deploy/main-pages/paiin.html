@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIin: pay in AR, credited in PAI</title>
+<meta name="description" content="PAIin takes AR and credits its worth in PAI to your PaiMint balance. 1 PAI = 1 USDC.">
+<link rel="stylesheet" href="../ap.css">
+<link rel="stylesheet" href="../ap-tool.css">
+<style>.pi-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}.pi-bad{color:var(--bad)}.pi-id{overflow-wrap:anywhere;font-family:var(--mono,monospace);font-size:.85rem}</style>
+</head>
+<body>
+<script src="../ap-shell.js" data-root="../" data-page="mindx"></script>
+<main class="wrap">
+  <h1>PAIin: pay in AR</h1>
+  <p class="muted">AR comes in and is credited as PAI, where 1 PAI = 1 USDC, to your balance in PaiMint. From there it pays for what you mint.</p>
+  <p id="pi-state" role="status">Reading the settings…</p>
+  <div class="pi-grid">
+    <form class="tool-card" id="pi-form" onsubmit="return false" novalidate>
+      <h2>Pay</h2>
+      <label for="pi-to">The account to credit, starting 0x</label>
+      <input id="pi-to" autocomplete="off" spellcheck="false" aria-describedby="pi-to-note">
+      <p class="muted" id="pi-to-note">It must be an account whose key you hold: only it can spend or withdraw the PAI.</p>
+      <label for="pi-ar">AR to pay</label>
+      <input id="pi-ar" inputmode="decimal" autocomplete="off" value="1">
+      <p id="pi-est" aria-live="polite"></p>
+      <p><button type="button" id="pi-pay" disabled>Pay with an Arweave wallet</button></p>
+      <p id="pi-msg" class="pi-bad" role="alert"></p>
+    </form>
+    <section class="tool-card" aria-labelledby="pi-f-h">
+      <h2 id="pi-f-h">Follow a payment</h2>
+      <label for="pi-id">Arweave transaction id</label>
+      <input id="pi-id" autocomplete="off" spellcheck="false">
+      <p><button type="button" id="pi-look">Look</button></p>
+      <p id="pi-found" role="status" class="pi-id"></p>
+    </section>
+  </div>
+  <section class="tool-card">
+    <h2>Before you pay</h2>
+    <ul>
+      <li>The price is the one when your payment is confirmed, not the one shown now. That takes about half an hour or more.</li>
+      <li>An AR payment cannot be reversed. This page checks the account and the amount first; check them too.</li>
+      <li>Pay from this page. A payment sent by hand lacks the tag that says whom to credit, and has to be settled by hand.</li>
+      <li>Until it is credited you rely on the watchers to sign and on PAIin to hold enough PAI.</li>
+    </ul>
+    <p class="tool-links"><a href="docs/paimint.html">How it works</a><a href="paimint-admin.html">What a delivery contains</a></p>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row"><span>PAIin, by AgenticPlace. AR from Arweave, credited in PAI. 1 PAI = 1 USDC.</span><nav aria-label="Footer">
+    <a href="docs/paimint.html#paiin-and-paiout">How PAIin works</a><a href="docs/src-paiin.html">PAIin contract</a><a href="docs/src-paimint.html">PaiMint contract</a><a href="paimint-admin.html">What a delivery contains</a><a href="docs/start.html#what-it-costs-today">What it costs today</a><a href="docs/wallet.html">Your wallet</a><a href="docs/trust.html">What is checked</a><a href="register/index.html">Marketspace</a><a href="docs/index.html">Documentation</a>
+  </nav></div>
+  <div class="wrap foot-rights">You hold your own private key: no page here asks for it. The PAIin and PaiMint contracts are drafts, not audited and not deployed. They are Apache-2.0; the Arweave library on this page is arweave-js, MIT. <a href="../faq.html#licence">Licence</a> · Marketspace © AgenticPlace © BANKON. All rights reserved.</div>
+</footer>
+<script src="vendor/arweave-1.15.7.min.js"></script>
+<script type="module" src="paiin.js"></script>
+</body>
+</html>

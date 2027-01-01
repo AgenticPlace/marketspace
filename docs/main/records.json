@@ -177,6 +177,13 @@
    "sol": "contracts/paimint/src/PaiMint.sol",
    "md": "contracts/paimint/README.md",
    "does": "deposit once, pay many mints by signed voucher; draft, not deployed"
+  },
+  {
+   "id": "paiin",
+   "title": "PAIin: AR in, credited in PAI",
+   "sol": "contracts/paimint/src/PAIin.sol",
+   "md": "contracts/paimint/PAIin.md",
+   "does": "credits an AR payment to a PaiMint balance on the signatures of two benches of watchers; draft, not deployed"
   }
  ]
 }

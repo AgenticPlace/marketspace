@@ -16,9 +16,8 @@
  *   fee       = cost x phiFeePpm / 1,000,000            the micro phi fee
  *   power     = received - cost - fee                   spent on Arweave storage for the agent, at Arweave's own price
  *
- * How the money is meant to move (designed, not built): the AR is received and turned into PAI by the PAI off-ramp,
- * that PAI is put in the client's balance in the PaiMint contract (depositFor), and each part of the delivery is then
- * paid from it by voucher. This file does none of that. It reads two prices and adds up: no key, no signature, no payment.
+ * How the money moves: PAIin (paiin.js, contracts/paimint/src/PAIin.sol) takes the AR and credits PAI to the client's
+ * balance in the PaiMint contract, and each part of the delivery is then paid from it by voucher. Built, not deployed. This file does none of that. It reads two prices and adds up: no key, no signature, no payment.
  * Sources: AR in dollars from DeFiLlama's open price API; the storage price from an Arweave gateway (/price). */
 export const SOURCES = { ar: 'https://coins.llama.fi/prices/current/coingecko:arweave', store: 'https://arweave.net/price/1048576' };
 export const DEFAULTS = { minAr: '1', package: ['name:free', 'inft', 'listing', 'thot', 'dnft'], phiFeePpm: 1618 };

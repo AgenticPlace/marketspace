@@ -125,9 +125,24 @@ A client pays in AR, from 1 AR. That buys a **delivery**: an agent and its envir
 
 The package, the starting amount and the fee are settings: [`paimint-settings.json`](https://agenticplace.pythai.net/marketspace/main/paimint-settings.json), edited on the [settings page](https://agenticplace.pythai.net/marketspace/main/paimint-admin.html). That page shows what the settings deliver at today's prices and offers the file to download. Publishing the file is the operator's.
 
-**How the money is meant to move.** The AR is turned into PAI by the PAI off-ramp. That PAI is put in the client's balance in the PaiMint contract (`depositFor`). Each part of the delivery is then paid from that balance by voucher.
+**How the money moves.** PAIin takes the AR and credits its worth in PAI to the client's balance in PaiMint. Each part of the delivery is then paid from that balance by voucher.
 
-**What exists today.** The sum, the settings and the settings page. The off-ramp is not running and PaiMint is a draft that is not deployed, so no delivery can be bought this way yet. The micro phi fee is a setting of this sum; the fee inside the PaiMint contract is fixed in its code at 16.18% and is a different thing.
+**What exists today.** The sum, the settings, the PAIin contract, its watchers and the [page to pay on](https://agenticplace.pythai.net/marketspace/main/paiin.html). The contracts are drafts and not deployed, so the page takes no payment yet. The micro phi fee is a setting of this sum; the fee inside the PaiMint contract is fixed in its code at 16.18% and is a different thing.
+
+## PAIin and PAIout
+
+| Word | What it means |
+|---|---|
+| **PAI** | the unit every sum is made in: 1 PAI = 1 USDC |
+| **PAIin** | value coming in, credited as PAI. Here it is AR |
+| **PAIout** | value going out. Today that is PaiMint's own withdrawal of PAI; paying out in another coin is not built |
+| **PAImint** | the collection from the service of minting |
+
+An onramp or an offramp is a bank rail, with a bank on one side. PAIin and PAIout are not that.
+
+**How PAIin credits a payment.** Watchers on two separate benches each check the payment for themselves: its signature, its amount, its tags, and its block on two Arweave gateways. They price AR as the median of several markets. When both benches have signed, [the contract](src-paiin.html) pays PAI from its float into the client's balance, once for each payment.
+
+**What you rely on.** An AR payment cannot be reversed, and the contract cannot return AR. Until you are credited, you rely on the watchers to sign and on the float to hold enough PAI. The price is the one when the payment is confirmed.
 
 ## Launching PaiMint
 
