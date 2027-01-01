@@ -22,8 +22,8 @@
   <p class="tool-links"><span>Names: Ethereum</span> <span>Agent tokens: Base</span> <span>Pages: ar.io</span></p>
   <p id="ag-lead" class="tool-msg">Savante is the first agent built this way, and the pattern for every agent after it, a client's included: a name, an iNFT, a permanent page and its knowledge, each step read from the chains.</p>
   <form id="ag-any" class="tool-card" action="agents.html" method="get" autocomplete="off"><h2>Any agent</h2>
-    <div class="tool-f"><label for="ag-a-label">Its name and its iNFT number</label>
-      <div class="tool-with"><input id="ag-a-label" name="label" spellcheck="false" autocapitalize="off" placeholder="yourname" required><input id="ag-a-inft" name="inft" inputmode="numeric" pattern="\d+" placeholder="iNFT #" required style="max-width:8rem"><button type="submit">Open</button></div></div></form>
+    <div class="tool-f"><label for="ag-a-label">Its name or its iNFT number: one is enough when each carries the other</label>
+      <div class="tool-with"><input id="ag-a-label" name="label" spellcheck="false" autocapitalize="off" placeholder="yourname"><input id="ag-a-inft" name="inft" inputmode="numeric" pattern="\d+" placeholder="iNFT #" style="max-width:8rem"><button type="submit">Open</button></div></div></form>
   <p id="ag-msg" class="tool-msg" role="status" aria-live="polite"></p>
   <div class="tool-card" id="ag-queue"></div>
   <div id="ag-list"><p class="tool-msg">Reading Ethereum and Base…</p></div>
@@ -34,8 +34,9 @@
 <p>An agent is complete when its name leads to everything it is: a mindx.eth name, a permanent page, an iNFT with its own account, a first THOT, a dNFT version, and a latest THOT, with the name carrying the records.</p><p>Each row is the chain's answer, read now. A row that is not done links to the tool that does it, opened with the agent's values filled in. This page sends nothing.</p>
 <p class="more"><button type="button" popovertarget="a-what" popovertargetaction="hide">Close</button></p></div>
 
+<script src="../ap-chains.js?v=7f305f5def" data-root="../"></script>
 <script src="../ap-login.js?v=2afedd0509"></script>
-<script type="module" src="agents.js?v=7bafc566e9"></script>
+<script type="module" src="agents.js?v=067ee4904f"></script>
 <noscript><p class="wrap">This page needs JavaScript: it reads Ethereum and Base in the browser.</p></noscript>
 </body>
 </html>
