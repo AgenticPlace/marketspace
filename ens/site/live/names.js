@@ -325,8 +325,19 @@ async function connect(w) {
   if (!w) return choose();   // no wallet named: the chooser is shown, and this waits for it
   const quiet = false; wallet = w;
   try {
-    const out = await wallet.features['standard:connect'].connect();
-    account = (out.accounts || wallet.accounts || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null;
+    const onSol = (list) => (list || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null;
+    const out = await w.features['standard:connect'].connect();
+    account = onSol(out.accounts) || onSol(w.accounts);
+    /* MetaMask and MetaMask Flask are Ethereum wallets first. Chosen while locked, they can answer the moment the password
+       is entered and before their Solana account is shared. So the page waits for that account, then asks once more,
+       which opens MetaMask on its Solana account. Solana mainnet is built into MetaMask: there is no network to add. */
+    if (!account && /^metamask/i.test(String(w.name).trim())) {
+      say('Unlocked. Waiting for ' + w.name + ' to share its Solana account\u2026');
+      for (let i = 0; i < 12 && !account && wallet === w; i++) { await new Promise((r) => setTimeout(r, 500)); account = onSol(w.accounts); }
+      if (!account && wallet === w) { say('Approve the Solana account in ' + w.name + '\u2026'); const again = await w.features['standard:connect'].connect(); account = onSol(again.accounts) || onSol(w.accounts); }
+      if (wallet !== w) return;
+      if (!account) throw new Error(w.name + ' is open but shared no Solana account. In ' + w.name + ', choose Add account, then Solana, and press its row here again. Nothing needs adding for the network: Solana mainnet is built into MetaMask, and this page sends through its own Solana endpoint.');
+    }
     if (!account) throw new Error('That wallet shared no Solana mainnet account. A page cannot move a Solana wallet: choose mainnet in the wallet\'s own settings (turn off testnet or developer mode), then connect again.');
     tag($('on-wallet'), wallet.name + ' ' + short(account.address), 'ok'); $('on-connect').textContent = 'Connected'; $('on-logout').hidden = false;
     const ev = wallet.features['standard:events'];
