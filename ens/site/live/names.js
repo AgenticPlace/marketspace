@@ -313,6 +313,15 @@ function drawWho() {
 }
 let evmAt = 0;
 document.addEventListener('aplogin', drawWho);
+/* Signing in at the top with MetaMask or MetaMask Flask is an Ethereum sign-in, and the same wallet holds a Solana account.
+   A sign-in just made with it carries on to that account, so the page ends up on Solana without a second choice. Only a
+   sign-in the visitor has just made does this, never one remembered from an earlier visit, and only when it is clear
+   which wallet it was: one MetaMask among the Solana wallets found. */
+document.addEventListener('aplogin', (e) => {
+  const d = e.detail; if (!d || !d.fresh || account || wallet || !d.provider || !d.provider.isMetaMask) return;
+  const mm = wallets.filter((w) => /^metamask/i.test(String(w.name).trim())); if (mm.length !== 1) return;
+  say('Signed in. Now the Solana account of ' + mm[0].name + '\u2026'); connect(mm[0]).then(() => { if (account) closeChoose(); });
+});
 function evmHeard(p) {   // the paying wallet changed chain or account: say so, and never pay from an account it left
   if (!p.on || p.__names) return; p.__names = true;
   p.on('chainChanged', (h) => { evmAt = Number(h); drawWho(); });
@@ -326,7 +335,23 @@ async function connect(w) {
   const quiet = false; wallet = w;
   try {
     const onSol = (list) => (list || []).filter((a) => (a.chains || []).indexOf(cfg.chain) >= 0)[0] || null;
-    const out = await w.features['standard:connect'].connect();
+    /* A wallet answers one request from a site at a time. MetaMask refuses a second with "already pending" while an
+       earlier one waits unanswered in its own window, often behind the browser. The page says where to look and
+       asks again until that request is answered, for two minutes. It also says so when the wallet is slow to answer. */
+    const ask = async () => {
+      const slow = setTimeout(() => { if (wallet === w && !account) say(w.name + ' is waiting for you: open ' + w.name + ' from the browser\u2019s toolbar and approve the connection, with your Solana account chosen.'); }, 5000);
+      try {
+        for (let i = 0; ; i++) {
+          try { return await w.features['standard:connect'].connect(); }
+          catch (e) {
+            if (!/already pending/i.test((e && e.message) || '') || i >= 48 || wallet !== w) throw e;
+            say(w.name + ' has a request from this site waiting. Open ' + w.name + ' from the browser\u2019s toolbar and approve it, or close it. The page carries on by itself.');
+            await new Promise((r) => setTimeout(r, 2500)); if (wallet !== w) throw e;
+          }
+        }
+      } finally { clearTimeout(slow); }
+    };
+    const out = await ask();
     account = onSol(out.accounts) || onSol(w.accounts);
     /* MetaMask and MetaMask Flask are Ethereum wallets first. Chosen while locked, they can answer the moment the password
        is entered and before their Solana account is shared. So the page waits for that account, then asks once more,
@@ -334,7 +359,7 @@ async function connect(w) {
     if (!account && /^metamask/i.test(String(w.name).trim())) {
       say('Unlocked. Waiting for ' + w.name + ' to share its Solana account\u2026');
       for (let i = 0; i < 12 && !account && wallet === w; i++) { await new Promise((r) => setTimeout(r, 500)); account = onSol(w.accounts); }
-      if (!account && wallet === w) { say('Approve the Solana account in ' + w.name + '\u2026'); const again = await w.features['standard:connect'].connect(); account = onSol(again.accounts) || onSol(w.accounts); }
+      if (!account && wallet === w) { say('Approve the Solana account in ' + w.name + '\u2026'); const again = await ask(); account = onSol(again.accounts) || onSol(w.accounts); }
       if (wallet !== w) return;
       if (!account) throw new Error(w.name + ' is open but shared no Solana account. In ' + w.name + ', choose Add account, then Solana, and press its row here again. Nothing needs adding for the network: Solana mainnet is built into MetaMask, and this page sends through its own Solana endpoint.');
     }
@@ -349,7 +374,7 @@ async function connect(w) {
     }); }
     if (pl && pl.paid.length) price();
     drawWho(); if (rec) draw(); else { role(); check(); } if (!quiet) say(may() ? '' : 'Only the owner or a controller of ' + name + ' can mint. This wallet is neither' + (deskEntry() ? '; it can buy a name below.' : '.'));
-  } catch (e) { wallet = null; account = null; say(/reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing is connected.' : (e.message || 'The wallet did not connect.'), true); }
+  } catch (e) { wallet = null; account = null; say(/already pending/i.test(e.message || '') ? 'The wallet still has an earlier request from this site waiting. Open it from the browser\u2019s toolbar, answer or close that request, then press its row again.' : /reject|denied|cancel/i.test(e.message || '') ? 'You closed the wallet. Nothing is connected.' : (e.message || 'The wallet did not connect.'), true); }
 }
 
 /* ---------- dry run and mint: one code path, two signers ---------- */
