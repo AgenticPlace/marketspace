@@ -371,7 +371,8 @@ function drawMint() {
   ask.disabled = S.busy || !(l && validLabel(l)) || !!mine || !!(S.live && S.live.attached && !(q && q.free && !q.reserved));
   const fee = q && q.fee, extra = !!(q && q.can && fee && q.price === 0n);   /* a priced name is sovereign from its mint: the option is a free name's */
   $('mx-sov-box').hidden = !extra;
-  const up = $('mx-sov-go'); up.hidden = !(q && q.mine && fee); up.disabled = S.busy; if (!up.hidden) up.textContent = 'Make ' + l + '.mindx.eth sovereign for ' + formatEther(fee) + ' ETH and the service fee';
+  const up = $('mx-sov-go'); up.hidden = !(q && q.mine && fee); up.disabled = S.busy; if (!up.hidden) up.textContent = 'Make ' + l + '.mindx.eth sovereign for ' + formatEther(fee + (S.service || 0n)) + ' ETH';   /* the whole cost: the fee and the service fee */
+  if (!up.hidden && S.service == null && !S.asking) { S.asking = true; service().then((f) => { S.service = f; S.asking = false; drawMint(); }, () => { S.asking = false; }); }
   go.hidden = !(S.live && S.live.open) || !SET.on('name'); ask.hidden = !SET.on('name');
   const ok = l && validLabel(l), n = l.length; SET.show({ typed: l, label: q && q.can ? l : '', name: ok ? name : '', busy: S.busy, length: n + (n === 1 ? ' letter' : ' letters') + (q && q.price ? ', sovereign from its mint' : ', no price'), gratis: !q || q.price === 0n, price: q ? q.price : 0n, service: S.service, sovFee: q && q.can ? fee || 0n : null, pay: S.pay.to,
     gone: q && !q.can && !q.mine && !SET.done('name') ? (q.reserved ? 'That prefix is reserved' : q.free ? 'That prefix cannot be minted now' : 'That prefix is taken') + ': choose another for a total, or switch the name off.' : '' });
