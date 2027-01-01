@@ -50,5 +50,9 @@ address, the float and selling the AR are the OVERLORD's to run.
 4. A review of this contract by someone who did not write it, then a run on a test network.
 5. Terms set, float filled, and `paiin.json` filled in with `open: true`.
 
+`node ready.mjs` says which of these still stand in the way. The review, the test network run and who runs the watchers
+are written in `ready.json`, and a review counts only for the exact source it names. When every line holds,
+`node ready.mjs --include` adds both contracts to contract.builder as a locked suite, and not before.
+
 Not handled: payments without the tags, and payments from Arweave wallets that do not use a 4096-bit RSA key. Both
 arrive, and have to be settled by hand.

@@ -73,6 +73,7 @@
 </li>
 <li>Terms set, float filled, and <code>paiin.json</code> filled in with <code>open: true</code>.
 </li></ol>
+<p><code>node ready.mjs</code> says which of these still stand in the way. The review, the test network run and who runs the watchers are written in <code>ready.json</code>, and a review counts only for the exact source it names. When every line holds, <code>node ready.mjs --include</code> adds both contracts to contract.builder as a locked suite, and not before.</p>
 <p>Not handled: payments without the tags, and payments from Arweave wallets that do not use a 4096-bit RSA key. Both arrive, and have to be settled by hand.</p></details>
 <h2 id="source">Source</h2>
 <pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0

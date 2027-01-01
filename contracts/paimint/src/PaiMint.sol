@@ -327,20 +327,23 @@ contract PaiMint is IPaiMintModule {
     function voucherHash(address payer, bytes32 service, uint256 total) public view returns (bytes32) {
         return keccak256(abi.encodePacked("\x19\x01", domainSeparator(), keccak256(abi.encode(VOUCHER_TYPEHASH, payer, service, total))));
     }
-    /// @dev A payer with code is asked by ERC-1271. Otherwise the signature must be 65 bytes, with a low `s` and
-    /// `v` of 27 or 28, so each signature has one accepted form.
+    /// @dev The payer's own key is tried first, and only then is a payer with code asked by ERC-1271. The order
+    /// matters: an ordinary account can turn on account code (EIP-7702) after it signed, and that code must not be
+    /// able to disown the voucher.
     function _signedBy(address payer, bytes32 digest, bytes calldata sig) private view returns (bool) {
-        if (payer.code.length != 0) {
-            (bool ok, bytes memory out) = payer.staticcall(abi.encodeCall(IERC1271.isValidSignature, (digest, sig)));
-            return ok && out.length == 32 && abi.decode(out, (bytes4)) == IERC1271.isValidSignature.selector;
-        }
+        if (_byKey(payer, digest, sig)) return true;
+        if (payer.code.length == 0) return false;
+        (bool ok, bytes memory out) = payer.staticcall(abi.encodeCall(IERC1271.isValidSignature, (digest, sig)));
+        return ok && out.length == 32 && bytes32(out) == bytes32(IERC1271.isValidSignature.selector);
+    }
+    /// @dev 65 bytes, with a low `s` and `v` of 27 or 28, so each signature has one accepted form.
+    function _byKey(address payer, bytes32 digest, bytes calldata sig) private pure returns (bool) {
         if (sig.length != 65) return false;
-        bytes32 r = bytes32(sig[0:32]);
         bytes32 s = bytes32(sig[32:64]);
         uint8 v = uint8(sig[64]);
         if (uint256(s) > 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) return false;   // half the curve order
         if (v != 27 && v != 28) return false;
-        address who = ecrecover(digest, v, r, s);
+        address who = ecrecover(digest, v, bytes32(sig[0:32]), s);
         return who != address(0) && who == payer;
     }
 

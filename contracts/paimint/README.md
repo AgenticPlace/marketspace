@@ -8,6 +8,8 @@ transaction covers every use since the last. The phi fee (16.18% on top of the p
 whole to the OVERLORD in one transfer; bankon.eth allocates it onward from its own wallet.
 
 - `src/PaiMint.sol`: the contract, zero imports. Its header says who can do what.
+- `test/Ready.t.sol`: random use in any order (PaiMint always holds exactly what it owes), every refusal, and that account code turned on after signing (EIP-7702) cannot disown a voucher.
+- `ready.mjs`, `ready.json`: what still stands between these contracts and production. Read [PAIin.md](PAIin.md).
 - `test/PaiMint.t.sol`: 11 tests, one of them fuzzed (money in = balances + earnings + fees).
 
 ## The parts

@@ -1,0 +1,6 @@
+{
+  "what": "What a program cannot find out by itself. ready.mjs reads it. Fill a line in only when it is true, with where it can be checked.",
+  "review": { "by": null, "date": null, "report": null, "sourcePins": {}, "note": "By a person who did not write the contracts. sourcePins is what they reviewed: file name to the sha256 that ready.mjs prints." },
+  "testnet": { "chain": null, "rpc": null, "PaiMint": null, "PAIin": null, "creditedTx": null, "withdrawTx": null, "note": "A real AR payment credited, and a client's withdrawal, both on a test network." },
+  "watchers": { "operators": [], "note": "Who runs each watcher: at least one on each bench, on different machines." }
+}

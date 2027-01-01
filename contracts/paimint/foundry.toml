@@ -12,3 +12,8 @@ solc           = "0.8.24"
 evm_version    = "shanghai"
 optimizer      = true
 optimizer_runs = 200
+
+# random use in any order (test/Ready.t.sol): enough to reach every kind of step, in seconds
+[invariant]
+runs  = 48
+depth = 120
