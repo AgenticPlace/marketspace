@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// watch.mjs: one watcher of PAIin.   node watch.mjs <config.json> [--once]
+// watch.mjs: one watcher of PAIin.   node watch.mjs <config.json> [--once] [--password-file <file>]
 // Each pass: look for AR payments to us; check each one here; price it; sign it if this watcher's own reading agrees;
 // and, when both benches have signed, deliver it to the contract. Watchers meet in a shared folder (the mailbox), which
 // needs no trust: what is in it is checked by every watcher and again by the contract.
@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, renameSync } from 'node:fs'; import { join } from 'node:path'; import { execFile } from 'node:child_process'; import { promisify } from 'node:util';
 import { payment, find } from './arweave.mjs'; import { price } from './price.mjs';
 const run = promisify(execFile), cast = async (...a) => (await run('cast', a, { timeout: 60000 })).stdout.trim();
-const C = JSON.parse(readFileSync(process.argv[2], 'utf8')); C.to = `eip155:${C.chain}:${C.paiin}`.toLowerCase(); const AGE = 3600, FRESH = 2400, tol = BigInt(C.tolerancePpm ?? 10000);
+const C = JSON.parse(readFileSync(process.argv[2], 'utf8')); if (process.argv.includes('--password-file')) C.signer.push('--password-file', process.argv[process.argv.indexOf('--password-file') + 1]); C.to = `eip155:${C.chain}:${C.paiin}`.toLowerCase(); const AGE = 3600, FRESH = 2400, tol = BigInt(C.tolerancePpm ?? 10000);
 const read = async (to, sig, ...a) => (await cast('call', to, sig, ...a.map(String), '--rpc-url', C.rpc)).split('\n').map((s) => s.replace(/ \[.*\]$/, '')), say = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 const put = (f, o) => { writeFileSync(f + '.tmp' + process.pid, typeof o === 'string' ? o : JSON.stringify(o)); renameSync(f + '.tmp' + process.pid, f); };
 let me, verifier, bench, decimals;

@@ -1,0 +1,27 @@
+{
+  "what": "The test network run of PaiMint and PAIin. Only addresses here, never a key. arAddress is the operator's to fill.",
+  "chain": 84532,
+  "rpc": "https://sepolia.base.org",
+  "overlord": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "who": "overlord and payer: agent-8004. First bench: buyer-1. Second bench, which also delivers: blox-relayer. All three are test network wallets in the BANKON vault.",
+  "pai": "0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC",
+  "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "well": "0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90",
+  "arAddress": null,
+  "firstBench": [
+    "0xB10A9EbF82a149d4f6Cd5260AB4dF513aB490507"
+  ],
+  "secondBench": [
+    "0xB10cB75dF2287a56a2811F7fDB196e7860463F80"
+  ],
+  "floatUsdc": "3000000",
+  "gasForSender": "0",
+  "terms": {
+    "minWinston": "100000000000",
+    "maxWinston": "1200000000000",
+    "minPrice": "1000000000000000000",
+    "maxPrice": "4000000000000000000",
+    "dayLimit": "20000000000000000000"
+  },
+  "minConfirmations": 15
+}
