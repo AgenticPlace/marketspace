@@ -359,9 +359,17 @@ async function connect(w) {
     if (!account && /^metamask/i.test(String(w.name).trim())) {
       say('Unlocked. Waiting for ' + w.name + ' to share its Solana account\u2026');
       for (let i = 0; i < 12 && !account && wallet === w; i++) { await new Promise((r) => setTimeout(r, 500)); account = onSol(w.accounts); }
-      if (!account && wallet === w) { say('Approve the Solana account in ' + w.name + '\u2026'); const again = await ask(); account = onSol(again.accounts) || onSol(w.accounts); }
+      /* Still none. MetaMask keeps one grant for a site. A grant that has Solana in it but no Solana account (made by an
+         Ethereum sign-in, or approved with accounts that have no Solana address) is handed back as it is, and MetaMask
+         does not ask again. So the page takes the Solana part of the grant back (the wallet's own disconnect does only
+         that: the Ethereum side stays) and asks afresh, which opens MetaMask on its choice of accounts. */
+      if (!account && wallet === w) {
+        say('Opening ' + w.name + ' on its accounts: choose one that has a Solana address\u2026');
+        try { const d = w.features['standard:disconnect']; if (d) await d.disconnect(); } catch (e) { /* nothing to take back */ }
+        const again = await ask(); account = onSol(again.accounts) || onSol(w.accounts);
+      }
       if (wallet !== w) return;
-      if (!account) throw new Error(w.name + ' is open but shared no Solana account. In ' + w.name + ', choose Add account, then Solana, and press its row here again. Nothing needs adding for the network: Solana mainnet is built into MetaMask, and this page sends through its own Solana endpoint.');
+      if (!account) throw new Error(w.name + ' was asked again and still shared no Solana account. The accounts it offered have no Solana address: an imported key or a hardware account has none. In ' + w.name + ', pick an account made from its recovery phrase (or Add account, then Solana), and press its row here again.');
     }
     if (!account) throw new Error('That wallet shared no Solana mainnet account. A page cannot move a Solana wallet: choose mainnet in the wallet\'s own settings (turn off testnet or developer mode), then connect again.');
     tag($('on-wallet'), wallet.name + ' ' + short(account.address), 'ok'); $('on-connect').textContent = 'Connected'; $('on-logout').hidden = false;
