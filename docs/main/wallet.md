@@ -4,6 +4,8 @@ Your wallet holds your key and signs for you. No page here asks for that key, an
 
 > **Never type a private key or recovery words into any page, this one included.** A public address starts with 0x and has 40 characters after it. If you paste something that looks like a key into the receiving field, the page refuses it and clears it.
 
+No wallet yet, or a name on ar.io to mint? [Solana wallets on the names minter](metamask-solana.md) says where to get Solflare, Phantom or MetaMask from their own sites, what a hot wallet is, and walks a new client through each.
+
 ## Connecting
 
 1. Press **CONNECT**. A small window lists the wallets found in your browser.

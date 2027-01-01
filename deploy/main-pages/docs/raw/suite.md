@@ -27,3 +27,20 @@ The map follows the vocabulary of the `deltaverse.suite/1` format: a group is a 
 ## What it must not be used for
 
 The map is a description. It is not a permission. A model that reads it knows what exists; it does not thereby know that anything is safe, audited or approved. **No outside audit** applies to every contract in it.
+
+## The RAGE bar
+
+Every page of this book carries a **RAGE** button. It opens a search field at the bottom right; the `/` key opens it too, and Esc closes it.
+
+Each question is searched two ways at once, and each says whether it answered and how long it took.
+
+| Search | Where it runs | What it finds |
+|---|---|---|
+| **this book** | in your browser | the book, cut at its headings into a few hundred pieces, ranked with BM25. Nothing about the question leaves the browser |
+| **words**, **atlas**, **meaning** | RAGE search, mindX's service on deltaverse.pythai.net | articles on rage.pythai.net: by their words, by their place in the atlas, and by meaning |
+
+- The book's pieces are in [`rage-index.json`](https://agenticplace.pythai.net/marketspace/main/docs/rage-index.json), written by the same build as the pages, so a program can rank them the same way.
+- RAGE search speaks the **ragesearch/1** standard: `GET https://deltaverse.pythai.net/ragesearch/search?q=words&legs=fast` answers with each search's result and the joined list. Your words go there only when you type in the field.
+- The field is a client written for this book, in the manner of the ragebar of rage.pythai.net. The full ragebar and the Command field are switched off on the rest of the site since 2026-12-18.
+- The sparks round the field are AgenticPlace's colours: green while a search is out, amber when RAGE answers. They stop when the field is idle, and are off for a reader who has asked for less motion.
+

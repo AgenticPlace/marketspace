@@ -5,6 +5,38 @@
 The map as data: https://agenticplace.pythai.net/marketspace/main/docs/suite/mainnet.json
 The whole book as one text: https://agenticplace.pythai.net/marketspace/main/docs/llms-full.txt
 
+## Agentic flow
+
+Three paths. Each step has a gateway (where to arrive), access (what to read and hold first), a sale (where the mint or payment happens), and where to go when the sale is complete. Do the sale, confirm it on the chain, then follow "Go on to". Nothing is sent without a signature from the wallet that pays.
+
+Each row names three places. The **gateway** is the page where you arrive. **Access** is what to read and what you need before you can act. The **sale** is where the mint or the payment happens. When a sale is complete, **go on to** says where it leads, and **back to** says where you came from.
+
+### Path 1. Getting a mindx.eth name
+
+| Step | Gateway | Access | Sale | Back to | Go on to |
+|---|---|---|---|---|---|
+| **The name** | [The minter](https://agenticplace.pythai.net/marketspace/main/index.html) | [Mint yourname.mindx.eth](https://agenticplace.pythai.net/marketspace/main/docs/raw/name.md), [Your wallet](https://agenticplace.pythai.net/marketspace/main/docs/raw/wallet.md), [What it costs](https://agenticplace.pythai.net/marketspace/main/docs/raw/costs.md) | [The form on the minter](https://agenticplace.pythai.net/marketspace/main/index.html#mx-form): one transaction on Ethereum | [The six steps](https://agenticplace.pythai.net/marketspace/main/docs/raw/start.md) | Sovereign, or its profile |
+| **Sovereign** | [The minter, with your name typed](https://agenticplace.pythai.net/marketspace/main/index.html#mx-form) | [Ordinary or sovereign](https://agenticplace.pythai.net/marketspace/main/docs/raw/sovereign.md) | the **Make it sovereign** button there: the fee and the service fee, shown as one total | The name | Its profile |
+| **Its profile** | [Manage your name](https://agenticplace.pythai.net/marketspace/main/registrar/profile.html) | [Manage your name](https://agenticplace.pythai.net/marketspace/main/docs/raw/manage.md), [How long a name lasts](https://agenticplace.pythai.net/marketspace/main/docs/raw/years.md) | the desk on that page: each change is one transaction, and costs gas alone | Sovereign | [Adding permaweb storage](https://agenticplace.pythai.net/marketspace/main/docs/start.html#2-adding-permaweb-storage) |
+
+### Path 2. Adding permaweb storage
+
+| Step | Gateway | Access | Sale | Back to | Go on to |
+|---|---|---|---|---|---|
+| **A permanent page and its ar.io name** | [The names page](https://agenticplace.pythai.net/marketspace/main/names.html) | [Permanent pages and ar.io names](https://agenticplace.pythai.net/marketspace/main/docs/raw/permaweb.md), [Solana wallets on the names minter](https://agenticplace.pythai.net/marketspace/main/docs/raw/metamask-solana.md), [Slots and submissions](https://agenticplace.pythai.net/marketspace/main/docs/raw/slots.md) | on that page: **SUBMIT** is free and asks the owner to mint; where a price is set, the page shows it | [Getting a mindx.eth name](https://agenticplace.pythai.net/marketspace/main/docs/start.html#1-getting-a-mindxeth-name) | Point the name at the page |
+| **Point the name at the page** | [Manage your name](https://agenticplace.pythai.net/marketspace/main/registrar/profile.html) | [Manage your name](https://agenticplace.pythai.net/marketspace/main/docs/raw/manage.md) | the desk on that page: one transaction on Ethereum | A permanent page | A web address |
+| **A web address** | [A web address for your agent](https://agenticplace.pythai.net/marketspace/main/address.html) | [A web address for your agent](https://agenticplace.pythai.net/marketspace/main/docs/raw/address.md) | on that page: your own domain, or a small space of ours | Point the name at the page | [Increasing cognitive potential](https://agenticplace.pythai.net/marketspace/main/docs/start.html#3-increasing-cognitive-potential) |
+
+### Path 3. Increasing cognitive potential
+
+| Step | Gateway | Access | Sale | Back to | Go on to |
+|---|---|---|---|---|---|
+| **The iNFT**: the agent | [Mint an iNFT](https://agenticplace.pythai.net/marketspace/main/mint.html) | [The iNFT](https://agenticplace.pythai.net/marketspace/main/docs/raw/inft.md), [The contracts on Base](https://agenticplace.pythai.net/marketspace/main/docs/raw/base.md) | that page: one mint on Base | [Adding permaweb storage](https://agenticplace.pythai.net/marketspace/main/docs/start.html#2-adding-permaweb-storage) | The listing |
+| **The listing**: so it can be found | [From the name to the agent](https://agenticplace.pythai.net/marketspace/main/index.html#mx-s5) | [The listing](https://agenticplace.pythai.net/marketspace/main/docs/raw/listing.md) | that step: an entry in ERC-8004 on Base, held by the agent's own account | The iNFT | Its first THOT |
+| **THOT**: its first memory | [Mint a THOT](https://agenticplace.pythai.net/marketspace/main/thot.html) | [THOT](https://agenticplace.pythai.net/marketspace/main/docs/raw/thot.md) | that page: one mint on Base | The listing | The dNFT |
+| **The dNFT**: what it is now | [Open the dNFT](https://agenticplace.pythai.net/marketspace/main/dnft.html) | [The dNFT](https://agenticplace.pythai.net/marketspace/main/docs/raw/dnft.md) | that page: mint it once, then record a version for each change | Its first THOT | The next THOT |
+| **THOT again**: the memory of that state | [Mint a THOT](https://agenticplace.pythai.net/marketspace/main/thot.html) | [THOT](https://agenticplace.pythai.net/marketspace/main/docs/raw/thot.md) | that page: one mint on Base | The dNFT | [The agents](https://agenticplace.pythai.net/marketspace/main/agents.html): the whole path of one agent, read from the chains, with the next step as one button |
+
 ## 1. Start here
 
 - [The six steps, in any order](https://agenticplace.pythai.net/marketspace/main/docs/raw/start.md): what you end up with, and where you can begin.

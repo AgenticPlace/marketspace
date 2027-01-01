@@ -60,3 +60,54 @@ The one-day delay is there so a service can settle what you already signed befor
 - **Deployment** is the OVERLORD's signature, after a review.
 
 Until then, every price you see in PAI is paid as the table at the top says. PAI crossing between Base and Hedera is a separate matter. That crossing is the proof of PAIbridge, and Base and Hedera are its chains because the first crossing was made between them: see [The PAI bridge](bridge.md).
+
+## PAImint as a module
+
+The sum behind every figure in PAI is one small file, [`paimint.js`](https://agenticplace.pythai.net/marketspace/main/paimint.js). It reads and adds up. It holds no key and sends nothing.
+
+```js
+import * as PAImint from 'https://agenticplace.pythai.net/marketspace/main/paimint.js'
+const market = await PAImint.read()                       // gas on Ethereum and Base, ETH in dollars, the minter's prices
+const q = PAImint.quote(['name:5', 'inft', 'thot'], market)
+q.pai                                                     // the total, in PAI
+PAImint.toXML(q)                                          // the same as XML
+```
+
+- **Steps** are named: `name:1`, `name:5`, `name:10`, `name:free`, `sovereign`, `records`, `ario:submit`, `inft`, `listing`, `thot`, `dnft`. Each has its chain, its measured gas, and what is paid besides gas.
+- **A step of your own:** `PAImint.define('my-step', { chain: 8453, gas: 90000n, price: (market) => 0n, words: 'My step' })`.
+- **An unknown step is refused**, so a total never silently leaves one out.
+- 1 PAI = 1 USDC. A quote is an estimate: the page a step is minted on reads the chain again and shows the exact amount.
+
+[The six steps](start.md#what-it-costs-today) shows this sum as a table, read once a day.
+
+## The sale module
+
+[`sale.js`](https://agenticplace.pythai.net/marketspace/main/sale.js) holds every sale as one record: its **gateway** (where to arrive), its **access** (what to read first), the **sale** (where it is paid, and which steps it is), and where it leads. The three paths of [The six steps](start.md#three-ways-in) are its contents.
+
+```js
+import * as Sale from 'https://agenticplace.pythai.net/marketspace/main/sale.js'
+Sale.paths()                 // the three paths
+Sale.next('inft')            // the sale to go on to: the listing
+await Sale.quote('inft')     // what it costs now, through PAImint
+Sale.add('cognition', { id: 'mine', gateway: 'https://…', sale: 'https://…', steps: ['my-step'] })
+```
+
+## Options
+
+An option is added with `PAImint.use(…)`. Each builds messages in another protocol's shape and nothing else: none holds a key, signs, pays or settles.
+
+| Option | File | What it adds |
+|---|---|---|
+| **x402** | `paimint-x402.js` | `requirement(quote, { network, asset, payTo, resource })`: the payment requirement an x402 server answers with (HTTP 402). The coin, who is paid and the network are always given by the caller; the file carries no address of its own. The amount is rounded up to the coin's smallest unit |
+| **MCP** | `paimint-mcp.js` | five tools for a Model Context Protocol server: `paimint_steps`, `paimint_quote`, `sale_paths`, `sale_next`, `sale_quote`. The list, and one function that answers a call |
+| **A2A** | `paimint-a2a.js` | an Agent Card with four skills (`paths`, `next`, `quote`, `sale-quote`), and one function that answers a request |
+
+```js
+import x402 from 'https://agenticplace.pythai.net/marketspace/main/paimint-x402.js'
+import mcp  from 'https://agenticplace.pythai.net/marketspace/main/paimint-mcp.js'
+import a2a  from 'https://agenticplace.pythai.net/marketspace/main/paimint-a2a.js'
+const X = Sale.PAImint.use(x402), M = Sale.PAImint.use(mcp(Sale)), A = Sale.PAImint.use(a2a(Sale))
+```
+
+These are building blocks. No x402, MCP or A2A server of ours is running on them yet: the options carry no transport, and you mount them in your own server. Paying is still done by the wallet, on the page of the sale.
+

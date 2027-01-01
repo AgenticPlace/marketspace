@@ -45,10 +45,20 @@ def linker(src):
         links.append((src, name, frag)); return out_of(name) + ('#' + frag if frag else '')
     return link
 
-def side(cur):
+def under(f):
+    """the pages that hang below a chapter: each contract's source below Sources, each document below Records"""
+    d = SOL if f == 'sources.md' else REC if f == 'records.md' else {}
+    return {v[0]: v[1] for v in sorted(d.values(), key=lambda v: v[1].lower())}
+
+def sub(f, here):
+    u = under(f)
+    if not u: return ''
+    return f'<details class="sub"{" open" if here in u else ""}><summary>{len(u)} {"sources" if f == "sources.md" else "records"}</summary><div>' + ''.join(f'<a href="{p}"{" aria-current=page" if p == here else ""}>{E(n)}</a>' for p, n in u.items()) + '</div></details>'
+
+def side(cur, here=None):
     rows = [f'<a class="head" href="index.html"{"" if cur else " aria-current=page"}>Contents</a>']
     for title, cs in PARTS:
-        if cs: rows.append(f'<details{" open" if not cur or any(c[0] == cur for c in cs) else ""}><summary>{E(title)}</summary><div>' + ''.join(f'<a href="{out_of(f)}"{" aria-current=page" if f == cur else ""}>{E(t)}</a>' for f, t, _ in cs) + '</div></details>')
+        if cs: rows.append(f'<details{" open" if not cur or any(c[0] == cur for c in cs) else ""}><summary>{E(title)}</summary><div>' + ''.join(f'<a href="{out_of(f)}"{" aria-current=page" if f == cur and not (here in under(f)) else ""}>{E(t)}</a>' + sub(f, here) for f, t, _ in cs) + '</div></details>')
     return '<nav class="toc" aria-label="The book">' + ''.join(rows) + '</nav>'
 
 def pager(cur):
@@ -90,9 +100,11 @@ def page(name, title, desc, main, cur=None):
 <body>
 <script src="../{stamp('../ap-shell.js')}" data-root="../../" data-page="docs"></script>
 <script src="docs-bar.js"></script>
-<div class="wrap layout">{side(None if name == 'index.html' else cur or name[:-5] + '.md')}
+<div class="wrap layout">{side(None if name == 'index.html' else cur or name[:-5] + '.md', name)}
 <main class="doc">{main}</main></div>
-</body>
+<script src="docs-toc.js"></script>
+<script src="docs-rage.js"></script>
+{'<script type="module" src="docs-price.js"></script>' + chr(10) if name == 'start.html' else ''}</body>
 </html>
 '''
 
@@ -176,6 +188,12 @@ def suite(texts):
     m['records'] = [{'title': t, 'page': LIVE + 'docs/' + pg, 'file': rel} for rel, (pg, t, _) in REC.items()]
     index = ['# AgenticPlace marketspace on mainnet', '', '> Names on Ethereum under mindx.eth, agents on Base, the PAI bridge prepared for Base and Hedera. Every address, who signed it, whether it is live, and the source of every contract.', '',
              f'The map as data: {LIVE}docs/suite/mainnet.json', f'The whole book as one text: {LIVE}docs/llms-full.txt', '']
+    # the agentic flow: the three paths of start.md, row by row, with every link made whole so a program can follow it
+    flow = re.search(r'(?s)\n## Three ways in\n(.*?)(?=\n## )', texts['start.md'])
+    if flow:
+        whole = lambda mm: '(' + (LIVE + 'docs/raw/' + mm.group(1) + (mm.group(2) or '') if mm.group(1) else LIVE + 'docs/start.html' + mm.group(2)) + ')'
+        body = re.sub(r'\((?!https?:)([a-z0-9-]+\.md)?(#[^)]*)?\)', whole, flow.group(1).strip()).replace('\n### ', '\n### Path ')
+        index += ['## Agentic flow', '', 'Three paths. Each step has a gateway (where to arrive), access (what to read and hold first), a sale (where the mint or payment happens), and where to go when the sale is complete. Do the sale, confirm it on the chain, then follow "Go on to". Nothing is sent without a signature from the wallet that pays.', '', body, '']
     for title, cs in PARTS: index += [f'## {title}', ''] + [f'- [{t}]({LIVE}docs/raw/{f}): {d}' for f, t, d in cs] + ['']
     index += ['## Sources', ''] + [f'- [{n}]({LIVE}docs/raw/{n})' for n in sorted(raw)] + ['']
     full = '\n\n---\n\n'.join(texts[f] for f in FILES)
@@ -194,6 +212,24 @@ for f in ['index.md'] + FILES:
         body += f'\n<p class="muted src"><a href="{REPO}blob/main/docs/main/{f}" rel="noopener" target="_blank">The source of this page</a></p>\n' + pager(f)
     made[out_of(f)] = page(out_of(f), title, desc, top + body)
 made.update(generated()); other = suite(texts)
+
+def rage_index(pages):
+    """The book cut at its headings, for the RAGE bar to rank in the reader's browser: the same entries docs/review/rage_index.py
+    writes for the test network's site (u: page and anchor, t: title, h: heading, x: the words under it)."""
+    def text(s):
+        s = re.sub(r"(?is)<(script|style|nav|footer|svg|noscript|template|pre)\b.*?</\1>", " ", s)
+        return re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", s))).strip()
+    out = []
+    for name in sorted(pages):
+        raw = pages[name]; m = re.search(r"(?is)<main\b.*?</main>", raw)
+        if not m or name.startswith('src-'): continue            # a contract's source is read on its page, not searched as prose
+        body = m.group(0); tm = re.search(r"(?is)<h1\b[^>]*>(.*?)</h1>", body); title = text(tm.group(1)) if tm else name
+        marks = [(0, "", "")] + [(mm.start(), mm.group(2) or "", text(mm.group(3))) for mm in re.finditer(r'(?is)<h[23]\b([^>]*?\bid="([^"]+)")?[^>]*>(.*?)</h[23]>', body)]
+        for n, (pos, anchor, head) in enumerate(marks):
+            words = text(body[pos:marks[n + 1][0] if n + 1 < len(marks) else len(body)]).split()
+            if len(words) >= 8: out.append({"u": name + ("#" + anchor if anchor else ""), "t": title, "h": head, "x": " ".join(words[:170])})
+    return json.dumps({"what": "Search index of the main book, made by deploy/build_main_docs.py; read by docs-rage.js.", "entries": out}, ensure_ascii=False, separators=(",", ":"))
+other['rage-index.json'] = rage_index(made)
 bad += [f'{s}: no #{a} in {n}' for s, n, a in links if a and a not in anchors.get(n, ())]
 if bad: raise SystemExit('\n'.join(bad))
 stale = [n for n, t in {**made, **other}.items() if not (OUT / n).exists() or (OUT / n).read_text() != t] + [p.name for p in OUT.glob('*.html') if p.name not in made] + [p.relative_to(OUT).as_posix() for d in ('raw', 'suite') for p in (OUT / d).glob('*') if p.relative_to(OUT).as_posix() not in other]

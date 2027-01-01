@@ -2,6 +2,12 @@
 
 Real names on Ethereum, real agents on Base. Start with [the six steps](start.md) and [what it costs](costs.md). For what is deployed and who signed it, see [What is live, and where](mainnet.md).
 
+**Search:** press **RAGE** at the top of any page, or the `/` key. It searches this book in your browser, and the articles on rage.pythai.net through RAGE search. See [For programs and models](suite.md#the-rage-bar).
+
+**The index** beside every page can be dragged to any edge, resized, or popped out: drag its bar, or double press it.
+
+The menu beside every page lists all ten parts. Under **Sources** and **Records** it also lists each contract's source and each document of record, so every page of the book is one press away.
+
 ## 1. Start here
 
 - [The six steps, in any order](start.md): what you end up with, and where you can begin.
