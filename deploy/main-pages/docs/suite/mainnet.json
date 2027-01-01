@@ -652,6 +652,13 @@
    "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/slots.md"
   },
   {
+   "file": "metamask-solana.md",
+   "title": "Solana wallets on the names minter",
+   "about": "where to get a wallet, a new client's steps with Solflare, Phantom and MetaMask, and how MetaMask reaches its Solana account.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/metamask-solana.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/metamask-solana.md"
+  },
+  {
    "file": "address.md",
    "title": "A web address for your agent",
    "about": "your own domain, or a small space of ours.",

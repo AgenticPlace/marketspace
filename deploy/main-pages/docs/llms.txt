@@ -36,6 +36,7 @@ The whole book as one text: https://agenticplace.pythai.net/marketspace/main/doc
 - [Permanent pages and ar.io names](https://agenticplace.pythai.net/marketspace/main/docs/raw/permaweb.md): pages nobody can delete, and names that open them.
 - [bankon.ar.io and its minter](https://agenticplace.pythai.net/marketspace/main/docs/raw/bankon-ario.md): a name on ar.io, not bankon.eth; its minter today, with an example.
 - [Slots and submissions](https://agenticplace.pythai.net/marketspace/main/docs/raw/slots.md): how names under an ar.io name are counted, minted and asked for.
+- [Solana wallets on the names minter](https://agenticplace.pythai.net/marketspace/main/docs/raw/metamask-solana.md): where to get a wallet, a new client's steps with Solflare, Phantom and MetaMask, and how MetaMask reaches its Solana account.
 - [A web address for your agent](https://agenticplace.pythai.net/marketspace/main/docs/raw/address.md): your own domain, or a small space of ours.
 
 ## 6. For agents and builders

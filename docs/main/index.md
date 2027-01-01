@@ -33,6 +33,7 @@ Real names on Ethereum, real agents on Base. Start with [the six steps](start.md
 - [Permanent pages and ar.io names](permaweb.md): pages nobody can delete, and names that open them.
 - [bankon.ar.io and its minter](bankon-ario.md): a name on ar.io, not bankon.eth; its minter today, with an example.
 - [Slots and submissions](slots.md): how names under an ar.io name are counted, minted and asked for.
+- [Solana wallets on the names minter](metamask-solana.md): where to get a wallet, a new client's steps with Solflare, Phantom and MetaMask, and how MetaMask reaches its Solana account.
 - [A web address for your agent](address.md): your own domain, or a small space of ours.
 
 ## 6. For agents and builders

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana wallets on the names minter: Solflare, Phantom and MetaMask · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="Where to get a wallet, a new client&#x27;s steps with Solflare, Phantom and MetaMask, and how MetaMask reaches its Solana account.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/metamask-solana.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Solana wallets on the names minter: Solflare, Phantom and MetaMask · AgenticPlace main documentation">
+<meta property="og:description" content="Where to get a wallet, a new client&#x27;s steps with Solflare, Phantom and MetaMask, and how MetaMask reaches its Solana account.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/metamask-solana.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Solana wallets on the names minter: Solflare, Phantom and MetaMask","item":"https://agenticplace.pythai.net/marketspace/main/docs/metamask-solana.html"}]},{"@type":"TechArticle","headline":"Solana wallets on the names minter: Solflare, Phantom and MetaMask","description":"Where to get a wallet, a new client's steps with Solflare, Phantom and MetaMask, and how MetaMask reaches its Solana account.","url":"https://agenticplace.pythai.net/marketspace/main/docs/metamask-solana.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a><a href="paimint.html">Paying in PAI: paimint</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="versions.html">Two versions of the minter</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details open><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="bankon-ario.html">bankon.ar.io and its minter</a><a href="slots.html">Slots and submissions</a><a href="metamask-solana.html" aria-current=page>Solana wallets on the names minter</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Solana wallets on the names minter: Solflare, Phantom and MetaMask</h1>
+<p class="muted">Where to get a wallet, a new client&#x27;s steps with Solflare, Phantom and MetaMask, and how MetaMask reaches its Solana account.</p><p class="muted">On this page: <a href="#new-to-crypto-get-a-wallet-first">New to crypto: get a wallet first</a> · <a href="#a-new-client-start-to-finish">A new client, start to finish</a> · <a href="#two-wallets-in-one">Two wallets in one</a> · <a href="#one-grant-for-a-site">One grant for a site</a> · <a href="#what-the-page-does-in-order">What the page does, in order</a> · <a href="#what-a-page-cannot-do">What a page cannot do</a> · <a href="#when-it-stops">When it stops</a> · <a href="#what-is-kept">What is kept</a> · <a href="#who-may-mint">Who may mint</a> · <a href="#learn-more-cypherpunk4096-and-quantum-compliance">Learn more: cypherpunk4096 and quantum compliance</a></p>
+<p>The <a href="https://agenticplace.pythai.net/marketspace/names.html" rel="noopener" target="_blank">names minter</a> mints names on ar.io, and ar.io's names are kept on <strong>Solana</strong>. MetaMask and MetaMask Flask began as Ethereum wallets and now hold Solana accounts too. This chapter says how the two sides of one wallet meet on that page, where it stops, and what gets it going again.</p>
+<h2 id="new-to-crypto-get-a-wallet-first">New to crypto: get a wallet first</h2>
+<p>A <strong>wallet</strong> is a small program in your browser that holds your keys. A key proves an address is yours, the way a signature does. The names minter never sees your keys: it asks the wallet, and the wallet asks you.</p>
+<p>You need one wallet. Get it from the wallet's own site and nowhere else.</p>
+<div class="table"><table><thead><tr><th>Wallet</th><th>Its own site</th><th>Good for</th></tr></thead><tbody>
+<tr><td><strong>Solflare</strong></td><td><a href="https://www.solflare.com/download/" rel="noopener" target="_blank">solflare.com/download</a></td><td>Solana only. The simplest start for a name on ar.io</td></tr>
+<tr><td><strong>Phantom</strong></td><td><a href="https://phantom.com/download" rel="noopener" target="_blank">phantom.com/download</a></td><td>Solana first, and other networks as well</td></tr>
+<tr><td><strong>MetaMask</strong></td><td><a href="https://metamask.com/download" rel="noopener" target="_blank">metamask.com/download</a></td><td>Ethereum first, with a Solana account too. Choose it if you will also mint under mindx.eth</td></tr>
+<tr><td><strong>MetaMask Flask</strong></td><td><a href="https://docs.metamask.com/snaps/get-started/install-flask/" rel="noopener" target="_blank">MetaMask's page on installing Flask</a></td><td>MetaMask's version for developers. Not for a first wallet</td></tr>
+</tbody></table></div>
+<p>Each link was checked on 2027-01-01. Each site sends you to your browser's extension store for the install. Start from the wallet's site, not from a search in the store: copies with the same name and picture are made to steal.</p>
+<p>Then, once:</p>
+<ol>
+<li><strong>Create a new wallet</strong> in the extension. It shows a <strong>recovery phrase</strong> of 12 or 24 words.
+</li>
+<li><strong>Write the words on paper</strong> and keep the paper. The words are the wallet. Whoever has them has everything in it, and nobody can give them back to you if they are lost.
+</li>
+<li><strong>Never type the words into a web page</strong>, and never send them to anyone. No page of ours asks for them. The wallet itself asks only when you restore it.
+</li>
+<li><strong>Choose a password.</strong> It unlocks the extension on this computer. It is not the recovery phrase.
+</li></ol>
+<p>You do not need to buy anything to ask for a name. The wallet can stay empty.</p>
+<h3 id="these-are-hot-wallets-wallets-for-doing-things">These are hot wallets: wallets for doing things</h3>
+<p>All four are <strong>hot wallets</strong>. A hot wallet keeps its keys on a computer that is connected to the internet, so that it can sign the moment you press a button. That is what makes it useful here, and it is also its risk: whatever reaches that computer or that browser can try to reach the keys.</p>
+<p>Call it your <strong>action wallet</strong>: the one you act with.</p>
+<div class="table"><table><thead><tr><th></th><th>Hot wallet, the action wallet</th><th>Cold wallet</th></tr></thead><tbody>
+<tr><td>Where the keys are</td><td>in the browser extension, on a computer that is online</td><td>on a device or on paper, kept offline</td></tr>
+<tr><td>What it is for</td><td>connecting to pages, signing in, minting, paying small amounts</td><td>keeping what you do not mean to move</td></tr>
+<tr><td>How fast</td><td>a press</td><td>slow, on purpose</td></tr>
+<tr><td>What to keep in it</td><td>only what you are ready to use</td><td>the rest</td></tr>
+</tbody></table></div>
+<p><strong>Safe today, not fortified.</strong> These wallets work and are in wide use, and nothing is known here against them. What we keep watch over ourselves is shown in the open at <a href="https://watcher.pythai.net/" rel="noopener" target="_blank">WATCHER</a>: every crossing of the PAI bridge, as it happens. That watch covers our bridge; no one watches your wallet but you.</p>
+<p>None of them is <strong>fortified</strong> against a determined attacker. A hot wallet trusts the browser and the computer it runs in, and it signs with the kind of key that a large quantum computer would break. The measure we hold our own work to, and where each kind of key stands against it, is at <a href="https://cypherpunk.pythai.net/" rel="noopener" target="_blank">cypherpunk.pythai.net</a>. See <a href="#learn-more-cypherpunk4096-and-quantum-compliance">Learn more</a> at the end of this chapter.</p>
+<p>How to use an action wallet well:</p>
+<ul>
+<li><strong>Keep little in it.</strong> For a name on ar.io a client needs nothing in it at all. An owner needs a little SOL for the deposit and the fee.
+</li>
+<li><strong>Read what the wallet shows before you approve.</strong> Connecting shares your address. Signing a message sends nothing. A transaction spends: the wallet shows the amount.
+</li>
+<li><strong>One wallet for acting, another for keeping.</strong> Anything of value that you are not using belongs in a wallet that is not connected to pages.
+</li>
+<li><strong>Disconnect when you are done.</strong> On the names minter, <strong>Log out</strong> ends the wallet's connection to the page.
+</li></ul>
+<h2 id="a-new-client-start-to-finish">A new client, start to finish</h2>
+<p>A new client needs a Solana wallet in the browser and nothing else: no SOL, and no name yet. Publishing a small page and asking for a name are free. These are the steps with each of the three wallets.</p>
+<h3 id="the-same-steps-for-every-wallet">The same steps for every wallet</h3>
+<ol>
+<li>Open the <a href="https://agenticplace.pythai.net/marketspace/names.html" rel="noopener" target="_blank">names minter</a> and press <strong>Connect wallet</strong>. The page lists the Solana wallets it found in this browser.
+</li>
+<li>Press the row of your wallet. Only that wallet is asked.
+</li>
+<li>Approve in the wallet. This shares your Solana address with the page. Nothing is signed and nothing is spent.
+</li>
+<li>The tag beside <strong>Connect wallet</strong> now shows the wallet's name and your address, and the page says which you are: the owner, a controller, or a client. A client cannot mint under the name itself, and <strong>submits</strong>.
+</li>
+<li>Type the name you want. The page says whether it is free.
+</li>
+<li>Make its page, or keep the template. A page under 105 KB is published free, from the browser.
+</li>
+<li>Press <strong>SUBMIT</strong>. Your wallet asks you to sign a <strong>message</strong>: it sends nothing on the chain and costs nothing. The request goes to the owner of the name, who mints it to your address.
+</li></ol>
+<p>Where a price is set for names, the page shows it and offers to buy in place of submitting.</p>
+<h3 id="with-solflare">With Solflare</h3>
+<p>Solflare is a Solana wallet and nothing else, so there is one side to it and no network to choose.</p>
+<ul>
+<li>Step 2: press <strong>Solflare</strong>. It is first in the list.
+</li>
+<li>Step 3: Solflare opens its own window and asks to connect the site. If it is locked it asks for your password first. Press <strong>Connect</strong>.
+</li>
+<li>Step 7: Solflare shows the message to sign. Press <strong>Approve</strong>.
+</li></ul>
+<p>Solflare is also the wallet that owns the ar.io names today, so for the owner the same row mints in place of submitting.</p>
+<h3 id="with-phantom">With Phantom</h3>
+<p>Phantom holds accounts on several networks, and shows itself to this page as a Solana wallet.</p>
+<ul>
+<li>Step 2: press <strong>Phantom</strong>.
+</li>
+<li>Step 3: Phantom asks for your password if it is locked, then asks to connect. Press <strong>Connect</strong>.
+</li>
+<li>If the page says Phantom "shared no Solana mainnet account", Phantom is in its testnet mode. Turn that off in Phantom's settings, under its developer settings, and press the row again.
+</li>
+<li>Step 7: Phantom shows the message. Press <strong>Confirm</strong>.
+</li></ul>
+<h3 id="with-metamask-or-metamask-flask">With MetaMask or MetaMask Flask</h3>
+<p>MetaMask has two sides, and this is where a new client most often stops. The rest of this chapter is about it.</p>
+<ul>
+<li>Step 2: press <strong>MetaMask</strong> or <strong>MetaMask Flask</strong>. Or sign in with <strong>CONNECT</strong> at the top using MetaMask: the page then goes on to its Solana account by itself.
+</li>
+<li>Step 3: MetaMask asks for your password if it is locked, then shows its accounts. <strong>Choose an account that has a Solana address</strong>, and approve.
+</li>
+<li>If MetaMask does not open, press its icon in the browser's toolbar: its question is waiting there.
+</li>
+<li>If the page says it shared no Solana account, see <a href="#when-it-stops">When it stops</a>.
+</li>
+<li>Step 7: MetaMask shows the message. Press <strong>Confirm</strong>.
+</li></ul>
+<h3 id="the-three-side-by-side">The three side by side</h3>
+<div class="table"><table><thead><tr><th></th><th>Solflare</th><th>Phantom</th><th>MetaMask, MetaMask Flask</th></tr></thead><tbody>
+<tr><td>Networks it holds</td><td>Solana</td><td>Solana and others</td><td>Ethereum and others, and Solana</td></tr>
+<tr><td>Row in the list</td><td>first</td><td>second</td><td>third and fourth</td></tr>
+<tr><td>Solana account from the start</td><td>yes</td><td>yes</td><td>only if the chosen account has a Solana address</td></tr>
+<tr><td>What most often stops a new client</td><td>nothing</td><td>testnet mode</td><td>a request left waiting, or a grant with no Solana account</td></tr>
+<tr><td>Also signs in with CONNECT at the top</td><td>no: that is an Ethereum sign-in</td><td>with its Ethereum side</td><td>yes, and the page carries on to Solana</td></tr>
+</tbody></table></div>
+<p>This chapter is about the ar.io names: <code>overlord</code>, <code>bankon</code> and the others in <a href="permaweb.html">Permanent pages and ar.io names</a>. The mindx.eth minter is on Ethereum and needs none of this.</p>
+<h2 id="two-wallets-in-one">Two wallets in one</h2>
+<p>MetaMask shows itself to a page twice, in two different ways.</p>
+<div class="table"><table><thead><tr><th></th><th>The Ethereum side</th><th>The Solana side</th></tr></thead><tbody>
+<tr><td>How a page finds it</td><td>as an Ethereum wallet (EIP-6963, <code>window.ethereum</code>)</td><td>as a Solana wallet (the Wallet Standard), under the same name</td></tr>
+<tr><td>What it offers</td><td>accounts on Ethereum, Base and the other EVM networks</td><td>one account on Solana: mainnet, devnet or testnet</td></tr>
+<tr><td>What uses it here</td><td><strong>CONNECT</strong> at the top of the page, which signs you in</td><td>the row <strong>MetaMask</strong> or <strong>MetaMask Flask</strong> under <strong>Connect wallet</strong>, which mints</td></tr>
+<tr><td>What it signs</td><td>a message, to sign in; a USDC payment on Base for a large page</td><td>the Solana transaction that mints, changes or removes a name</td></tr>
+</tbody></table></div>
+<p>The page lists Solana wallets in this order: Solflare, Phantom, MetaMask, MetaMask Flask, then any other it finds.</p>
+<h2 id="one-grant-for-a-site">One grant for a site</h2>
+<p>MetaMask keeps <strong>one grant</strong> for each site. The grant lists networks, and under each network the accounts the site may use. Both sides of the wallet read and write that one grant.</p>
+<ul>
+<li>Signing in with <strong>CONNECT</strong> writes the Ethereum part.
+</li>
+<li>Pressing the wallet's row under <strong>Connect wallet</strong> asks for the Solana part.
+</li>
+<li>The Solana part can be in the grant with <strong>no account</strong> under it. Then the wallet answers the page with an empty list, and it does not open to ask again: as far as it is concerned the site has been answered.
+</li></ul>
+<p>That last case is the usual reason the page says a wallet "shared no Solana account".</p>
+<h2 id="what-the-page-does-in-order">What the page does, in order</h2>
+<ol>
+<li><strong>You press the wallet's row.</strong> The page asks the wallet for its Solana account. If the wallet is locked it asks for your password first.
+</li>
+<li><strong>If the wallet is slow</strong>, after five seconds the page says to open it from the browser's toolbar and approve. A page cannot open a wallet's window.
+</li>
+<li><strong>If an earlier request is still waiting</strong> in the wallet's window, MetaMask refuses the new one with "already pending". The page says where to look and asks again by itself for two minutes. Approve or close the waiting request and it carries on.
+</li>
+<li><strong>If the wallet answers before its Solana account is shared</strong>, which a wallet that was just unlocked can do, the page waits six seconds for the account to appear.
+</li>
+<li><strong>If there is still none</strong>, the page takes back the Solana part of the grant and asks afresh. MetaMask then opens on its choice of accounts. The Ethereum part stays: you remain signed in.
+</li>
+<li><strong>If you sign in with CONNECT using MetaMask</strong>, the page goes straight on to the same wallet's Solana account. It does this only for a sign-in you have just made, and only when one MetaMask is found among the Solana wallets.
+</li></ol>
+<p>When it works the tag beside <strong>Connect wallet</strong> shows the wallet's name and the start and end of its Solana address.</p>
+<h2 id="what-a-page-cannot-do">What a page cannot do</h2>
+<ul>
+<li><strong>Create a Solana account in MetaMask.</strong> Only you can, inside the wallet: <strong>Add account</strong>, then <strong>Solana</strong>. If the accounts you chose have no Solana address, choose one that has.
+</li>
+<li><strong>Add Solana as a network.</strong> On Ethereum a page can ask a wallet to add a network and its address (<code>wallet_addEthereumChain</code>); the chain board does this. The Solana side of the wallet has no such request, and needs none: Solana mainnet is built into MetaMask.
+</li>
+<li><strong>Give the wallet a Solana endpoint.</strong> The wallet only signs. The page reads Solana and sends the signed transaction through its own endpoint, which you can change under <strong>Solana endpoint</strong> in the page's settings.
+</li>
+<li><strong>Open the wallet's window or answer its question.</strong> That is a press on the wallet's icon in the toolbar.
+</li></ul>
+<h2 id="when-it-stops">When it stops</h2>
+<div class="table"><table><thead><tr><th>The page says</th><th>What it means</th><th>What to do</th></tr></thead><tbody>
+<tr><td>the wallet "has a request from this site waiting"</td><td>an earlier request was never answered</td><td>open the wallet from the toolbar, approve or close it; the page carries on</td></tr>
+<tr><td>the wallet "is waiting for you"</td><td>its window is open behind the browser, or closed</td><td>open the wallet from the toolbar and approve, with a Solana account chosen</td></tr>
+<tr><td>it "was asked again and still shared no Solana account"</td><td>the accounts offered have no Solana address</td><td>in the wallet, choose an account that has one, or add one, then press the row again</td></tr>
+<tr><td>"That wallet shared no Solana mainnet account"</td><td>a wallet other than MetaMask is on devnet or testnet</td><td>choose mainnet in the wallet's own settings</td></tr>
+<tr><td>"You closed the wallet. Nothing is connected."</td><td>you declined</td><td>press the row again when ready</td></tr>
+</tbody></table></div>
+<h2 id="what-is-kept">What is kept</h2>
+<p>Nothing about the wallet is kept in the browser. A wallet connects only when you press its row or sign in, and leaving the page disconnects it. <strong>Log out</strong> tells the wallet to end the Solana part of the grant and takes back the Ethereum permission used for paying.</p>
+<h2 id="who-may-mint">Who may mint</h2>
+<p>Connecting a wallet does not make it a minter. Only the owner of the ar.io name, or a controller the owner has added, can mint under it; on Solana that is the Solflare wallet today. Any other wallet, MetaMask included, submits a name for the owner to mint, or buys one where a price is set. See <a href="slots.html">Slots and submissions</a> and <a href="bankon-ario.html">bankon.ar.io and its minter</a>.</p>
+<h2 id="learn-more-cypherpunk4096-and-quantum-compliance">Learn more: cypherpunk4096 and quantum compliance</h2>
+<p><strong>cypherpunk4096</strong> is the standard we build to. It is public, and anyone may hold work to it. Its report on keys and quantum computers is at <a href="https://cypherpunk.pythai.net/" rel="noopener" target="_blank">cypherpunk.pythai.net</a>.</p>
+<p>The short of it:</p>
+<ul>
+<li><strong>What breaks.</strong> The signatures and key exchanges that wallets use today rest on elliptic curves. A quantum computer large enough would break them. Hashes and ciphers hold.
+</li>
+<li><strong>Why it matters now.</strong> Someone can record signed and sealed data today and open it when that computer exists. Recording costs almost nothing, so it is assumed to be happening.
+</li>
+<li><strong>Where a system stands.</strong> The report gives each system one of three labels.
+</li></ul>
+<div class="table"><table><thead><tr><th>Label</th><th>In plain words</th><th>Example from the report</th></tr></thead><tbody>
+<tr><td><strong>Tier-C</strong></td><td>classical keys, fixed in place. It needs a written plan</td><td>Bitcoin signing today</td></tr>
+<tr><td><strong>Tier-A</strong></td><td>classical keys, but made so they can be replaced</td><td>smart accounts on Ethereum and Base</td></tr>
+<tr><td><strong>Tier-Q</strong></td><td>a post-quantum signature live on mainnet</td><td>Algorand's Falcon accounts</td></tr>
+</tbody></table></div>
+<p>Our stance goes in three steps, and we say which step each thing is on:</p>
+<ol>
+<li><strong>Quantum aware.</strong> Know which keys would break, and say so in plain words. This chapter is that step for the wallets above: all of them sign with classical keys today.
+</li>
+<li><strong>Quantum ready.</strong> Build so that the way of signing can be changed without moving everything it protects. That is the report's Tier-A.
+</li>
+<li><strong>Quantum compliant.</strong> Sign with a post-quantum scheme, live. That is Tier-Q.
+</li></ol>
+<p>Nothing in this book is called quantum compliant. The wallets here are hot wallets with classical keys: good for acting, as long as you keep little in them and know what they are.</p>
+<p>Read the whole report, with its sources and its working code, at <a href="https://cypherpunk.pythai.net/" rel="noopener" target="_blank">cypherpunk.pythai.net</a>. The standard itself is at <a href="https://github.com/cypherpunk4096" rel="noopener" target="_blank">github.com/cypherpunk4096</a>.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/metamask-solana.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="slots.html"><small>Previous</small>Slots and submissions</a><a href="address.html"><small>Next</small>A web address for your agent</a></nav></main></div>
+</body>
+</html>
