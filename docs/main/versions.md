@@ -17,22 +17,23 @@ Version 2 also says how long a name is yours: mindx.eth has a mandate of one hun
 
 The contract has nine prices: one for 1 to 3 letters, one each for 4 to 10, and one from 11 up. Three sets have been written for it. Only the first is on chain.
 
-| Letters | On the contract now | Version 2's rule | The ladder of 2026-12-31 |
+| Letters | On the contract now | Version 2's rule | The rule of 2027-01-01 |
 |---|---|---|---|
-| 1 to 3 | 0.1618 ETH | 1 ETH | 0.08 ETH |
-| 4 | 0.01618 | 0.25 | 0.07 |
-| 5 | 0.01618 | 0.2 | 0.06 |
-| 6 | 0.01618 | 0.1667 | 0.05 |
-| 7 | 0.001618 | 0.0833 | 0.04 |
-| 8 | 0.001618 | 0.0417 | 0.03 |
-| 9 | 0.001618 | 0.0208 | 0.02 |
-| 10 | 0.000632 | 0.0104 | 0.01 |
-| 11 and more, until free | 0.000632 | 0.0052 | 0.008 |
+| 1 to 3 | 0.1618 ETH | 1 ETH | 0.87 dollars in ETH |
+| 4 | 0.01618 | 0.25 | the same |
+| 5 | 0.01618 | 0.2 | the same |
+| 6 | 0.01618 | 0.1667 | the same |
+| 7 | 0.001618 | 0.0833 | the same |
+| 8 | 0.001618 | 0.0417 | the same |
+| 9 | 0.001618 | 0.0208 | the same |
+| 10 | 0.000632 | 0.0104 | the same |
+| 11 and more, until free | 0.000632 | 0.0052 | the same |
 | Free from | 13 letters | 14 letters | 13 letters |
-| Fee to make a free name sovereign | 0.000632 ETH | unchanged | 0.000422 ETH |
+| Fee to make a free name sovereign | 0.000632 ETH | unchanged | 0.87 dollars in ETH |
 
 - "On the contract now" was read from Ethereum on 2026-12-31.
-- Version 2's rule and the ladder are **unsigned**. Their calls are kept in `deploy/minter-v2.prices.json` and `deploy/mindx-prices-proposed.json`.
+- The rule of 2027-01-01 replaces the ladder of 2026-12-31, which was never signed. 0.87 dollars was 0.000539 ETH when read on 2027-01-01, with ETH at 1,614 dollars. The contract holds the amount of ETH, so its dollar value moves with ETH until it is set again. Every priced name is sovereign from its mint. The minter shows the whole cost of a transaction in PAI: the price, the service fee and the gas.
+- Version 2's rule and the rule of 2027-01-01 are **unsigned**. Their calls are kept in `deploy/minter-v2.prices.json` and `deploy/mindx-prices-proposed.json`.
 - Putting either on chain takes the signature of mindx.eth, from the [control room](https://agenticplace.pythai.net/marketspace/main/admin.html). See [The OVERLORD handoff](handoff.md).
 - The two cannot both be on the contract. Choosing a version's prices is choosing which calls mindx.eth signs.
 

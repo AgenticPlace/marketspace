@@ -49,7 +49,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <h2>Prices <button type="button" class="q" popovertarget="g-prices" aria-label="About prices">?</button></h2>
     <p class="tool-msg">In ETH, by the length of the label. A changed field is outlined; nothing is sent until you press its Save. <em>Changed by the controller.</em></p>
     <div class="ad-grid" id="ad-prices"></div>
-    <p><button type="button" id="ad-prices-save" class="cta" data-role="controller" disabled>Save prices</button> <button type="button" id="ad-ladder" class="link">Fill in the ladder of 2026-12-31</button> <button type="button" id="ad-prices-reset" class="link">Put back what the chain says</button></p>
+    <p><button type="button" id="ad-prices-save" class="cta" data-role="controller" disabled>Save prices</button> <button type="button" id="ad-ladder" class="link">Fill in 0.87 dollars for every length</button> <button type="button" id="ad-prices-reset" class="link">Put back what the chain says</button></p>
     <p id="ad-prices-say" class="tool-msg" role="status" aria-live="polite"></p>
     <div class="ad-grid">
       <div class="tool-f"><label for="ad-free">Free from this length <span class="opt">0 means no length is free</span></label>
@@ -60,7 +60,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <p id="ad-fee-say" class="tool-msg" role="status" aria-live="polite"></p>
     <h3>What a buyer will pay, from the fields above</h3>
     <div class="ad-scroll"><table class="ad-buyer"><thead><tr><th>Letters</th><th>Price</th><th>In PAI</th><th>The name is</th></tr></thead><tbody id="ad-buyer"></tbody></table></div>
-    <p class="tool-msg">The contract keeps one price for 1 to 3 letters and one for 11 and more. The ladder of 2026-12-31 asks 0.1, 0.09 and 0.08 ETH for 1, 2 and 3 letters, and 0.009 and 0.008 for 11 and 12: where one field serves several lengths it is filled with the lowest. The sovereign fee is an amount of ETH; set it again when ETH has moved far from 0.67 dollars.</p>
+    <p class="tool-msg">The rule of 2027-01-01: every priced name costs 0.87 dollars in ETH, sovereign included, and a name of 13 letters or more is free to mint, with 0.87 dollars to make it sovereign. The contract holds amounts of ETH, so each is 0.87 dollars on the day it is set and moves with ETH after that; set them again to bring them back to 0.87.</p>
   </div>
 
   <div class="tool-card">
@@ -127,6 +127,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="g-prices" popover class="note"><h2>Prices</h2>
 <p>A name pays the price for its length. From the free length upward a name has no price and pays the service fee only. A name with a price is sovereign from its mint.</p>
 <p class="more"><button type="button" popovertarget="g-prices" popovertargetaction="hide">Close</button></p></div>
-<script type="module" src="admin.js?v=93a86ca92c"></script>
+<script type="module" src="admin.js?v=b69a0a5df8"></script>
 </body>
 </html>

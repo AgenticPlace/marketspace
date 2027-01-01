@@ -6,8 +6,8 @@ writeFileSync((process.argv[3] || (await import('node:os')).tmpdir() + '/admin-l
 const m = await import((process.argv[3] || (await import('node:os')).tmpdir() + '/admin-ladder.cut.mjs')); let n = 0; const ok = (c, t) => { n++; if (!c) { console.log('FAIL', t); process.exitCode = 1; } };
 ok(m.usdToEth('0.67', '1587.47') === '0.000422', 'usd ' + m.usdToEth('0.67', '1587.47'));
 ok(m.usdToEth('0.67', '0') === null, 'no price');
-const p = m.LADDER.prices.map(m.ethIn), rows = m.buyerRows(p, 13, m.ethIn('0.000422'));
-ok(rows.length === 14, 'rows'); ok(rows[0].wei === m.ethIn('0.08') && rows[2].wei === m.ethIn('0.08'), '1 to 3');
-ok(rows[3].wei === m.ethIn('0.07') && rows[9].wei === m.ethIn('0.01'), '4 and 10'); ok(rows[10].wei === m.ethIn('0.008') && rows[11].wei === m.ethIn('0.008'), '11, 12');
-ok(rows[12].free && rows[12].fee === m.ethIn('0.000422') && rows[13].free, '13, 14 free'); ok(!rows[11].free && rows[11].kind === 'sovereign from the mint', 'kind');
+const e = m.usdToEth(m.LADDER.usd, '1587.47'); ok(e === '0.000548', 'flat ' + e); ok(m.LADDER.freeFrom === 13 && m.LADDER.sovereignUsd === '0.87', 'rule');
+const p = Array(9).fill(m.ethIn(e)), rows = m.buyerRows(p, m.LADDER.freeFrom, m.ethIn(e));
+ok(rows.length === 14, 'rows'); ok(rows.slice(0, 12).every((r) => !r.free && r.wei === m.ethIn(e) && r.kind === 'sovereign from the mint'), '1 to 12 cost the same, sovereign');
+ok(rows[12].free && rows[12].fee === m.ethIn(e) && rows[13].free, '13 and more are free, sovereign for the fee');
 console.log(n + ' checks', process.exitCode ? 'FAILED' : 'passed');

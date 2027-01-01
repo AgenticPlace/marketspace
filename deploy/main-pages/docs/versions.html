@@ -41,23 +41,25 @@
 <p>Version 2 also says how long a name is yours: mindx.eth has a mandate of one hundred years, and anyone, not only its holder, can pay to extend it. A time-locked fund that extends it every five years is planned, and not yet made.</p>
 <h2 id="three-sets-of-prices-one-contract">Three sets of prices, one contract</h2>
 <p>The contract has nine prices: one for 1 to 3 letters, one each for 4 to 10, and one from 11 up. Three sets have been written for it. Only the first is on chain.</p>
-<div class="table"><table><thead><tr><th>Letters</th><th>On the contract now</th><th>Version 2's rule</th><th>The ladder of 2026-12-31</th></tr></thead><tbody>
-<tr><td>1 to 3</td><td>0.1618 ETH</td><td>1 ETH</td><td>0.08 ETH</td></tr>
-<tr><td>4</td><td>0.01618</td><td>0.25</td><td>0.07</td></tr>
-<tr><td>5</td><td>0.01618</td><td>0.2</td><td>0.06</td></tr>
-<tr><td>6</td><td>0.01618</td><td>0.1667</td><td>0.05</td></tr>
-<tr><td>7</td><td>0.001618</td><td>0.0833</td><td>0.04</td></tr>
-<tr><td>8</td><td>0.001618</td><td>0.0417</td><td>0.03</td></tr>
-<tr><td>9</td><td>0.001618</td><td>0.0208</td><td>0.02</td></tr>
-<tr><td>10</td><td>0.000632</td><td>0.0104</td><td>0.01</td></tr>
-<tr><td>11 and more, until free</td><td>0.000632</td><td>0.0052</td><td>0.008</td></tr>
+<div class="table"><table><thead><tr><th>Letters</th><th>On the contract now</th><th>Version 2's rule</th><th>The rule of 2027-01-01</th></tr></thead><tbody>
+<tr><td>1 to 3</td><td>0.1618 ETH</td><td>1 ETH</td><td>0.87 dollars in ETH</td></tr>
+<tr><td>4</td><td>0.01618</td><td>0.25</td><td>the same</td></tr>
+<tr><td>5</td><td>0.01618</td><td>0.2</td><td>the same</td></tr>
+<tr><td>6</td><td>0.01618</td><td>0.1667</td><td>the same</td></tr>
+<tr><td>7</td><td>0.001618</td><td>0.0833</td><td>the same</td></tr>
+<tr><td>8</td><td>0.001618</td><td>0.0417</td><td>the same</td></tr>
+<tr><td>9</td><td>0.001618</td><td>0.0208</td><td>the same</td></tr>
+<tr><td>10</td><td>0.000632</td><td>0.0104</td><td>the same</td></tr>
+<tr><td>11 and more, until free</td><td>0.000632</td><td>0.0052</td><td>the same</td></tr>
 <tr><td>Free from</td><td>13 letters</td><td>14 letters</td><td>13 letters</td></tr>
-<tr><td>Fee to make a free name sovereign</td><td>0.000632 ETH</td><td>unchanged</td><td>0.000422 ETH</td></tr>
+<tr><td>Fee to make a free name sovereign</td><td>0.000632 ETH</td><td>unchanged</td><td>0.87 dollars in ETH</td></tr>
 </tbody></table></div>
 <ul>
 <li>"On the contract now" was read from Ethereum on 2026-12-31.
 </li>
-<li>Version 2's rule and the ladder are <strong>unsigned</strong>. Their calls are kept in <code>deploy/minter-v2.prices.json</code> and <code>deploy/mindx-prices-proposed.json</code>.
+<li>The rule of 2027-01-01 replaces the ladder of 2026-12-31, which was never signed. 0.87 dollars was 0.000539 ETH when read on 2027-01-01, with ETH at 1,614 dollars. The contract holds the amount of ETH, so its dollar value moves with ETH until it is set again. Every priced name is sovereign from its mint. The minter shows the whole cost of a transaction in PAI: the price, the service fee and the gas.
+</li>
+<li>Version 2's rule and the rule of 2027-01-01 are <strong>unsigned</strong>. Their calls are kept in <code>deploy/minter-v2.prices.json</code> and <code>deploy/mindx-prices-proposed.json</code>.
 </li>
 <li>Putting either on chain takes the signature of mindx.eth, from the <a href="../admin.html">control room</a>. See <a href="handoff.html">The OVERLORD handoff</a>.
 </li>

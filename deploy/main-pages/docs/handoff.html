@@ -48,7 +48,7 @@
 </tbody></table></div>
 <h2 id="waiting-for-mindxeth">Waiting for mindx.eth</h2>
 <div class="table"><table><thead><tr><th>What</th><th>State</th></tr></thead><tbody>
-<tr><td><strong>New name prices</strong>, asked on 2026-12-31: 0.1 ETH for one letter, stepping down to 0.01 for ten, 0.009 and 0.008 for eleven and twelve, 0.67 dollars for thirteen, free from fourteen, and 0.67 dollars to become sovereign</td><td>not signed. The live contract keeps one price for 1 to 3 letters and one for 11 and more, so it can hold this only nearly; the calls are prepared in <code>deploy/mindx-prices-proposed.json</code>, and <a href="../admin.html">the control room</a> fills them in for the controller to sign</td></tr>
+<tr><td><strong>New name prices</strong>, asked on 2027-01-01: 0.87 dollars in ETH for every name of 1 to 12 letters, sovereign included; free from thirteen letters, for gas and the service fee; and 0.87 dollars to make a free name sovereign. This replaces the ladder asked on 2026-12-31, which was never signed</td><td>not signed. The contract holds amounts of ETH, so each is 0.87 dollars on the day it is set and moves with ETH after that; the calls are prepared in <code>deploy/mindx-prices-proposed.json</code>, and <a href="../admin.html">the control room</a> fills them in at the day's price of ETH for the controller to sign</td></tr>
 </tbody></table></div>
 <p>Until then the prices are those in <a href="prefix-minter.html">The prefix minter</a>, and the minter page always shows what the contract says.</p>
 <h2 id="the-bridge-what-is-missing">The bridge: what is missing</h2>

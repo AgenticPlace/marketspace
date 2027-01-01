@@ -25,7 +25,7 @@ A live deployment is the OVERLORD's signature, never a script's and never an age
 
 | What | State |
 |---|---|
-| **New name prices**, asked on 2026-12-31: 0.1 ETH for one letter, stepping down to 0.01 for ten, 0.009 and 0.008 for eleven and twelve, 0.67 dollars for thirteen, free from fourteen, and 0.67 dollars to become sovereign | not signed. The live contract keeps one price for 1 to 3 letters and one for 11 and more, so it can hold this only nearly; the calls are prepared in `deploy/mindx-prices-proposed.json`, and [the control room](https://agenticplace.pythai.net/marketspace/main/admin.html) fills them in for the controller to sign |
+| **New name prices**, asked on 2027-01-01: 0.87 dollars in ETH for every name of 1 to 12 letters, sovereign included; free from thirteen letters, for gas and the service fee; and 0.87 dollars to make a free name sovereign. This replaces the ladder asked on 2026-12-31, which was never signed | not signed. The contract holds amounts of ETH, so each is 0.87 dollars on the day it is set and moves with ETH after that; the calls are prepared in `deploy/mindx-prices-proposed.json`, and [the control room](https://agenticplace.pythai.net/marketspace/main/admin.html) fills them in at the day's price of ETH for the controller to sign |
 
 Until then the prices are those in [The prefix minter](prefix-minter.md), and the minter page always shows what the contract says.
 

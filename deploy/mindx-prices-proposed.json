@@ -1,75 +1,53 @@
 {
- "$what": "The operator's price rule of 2026-12-31 for the prefix.mindx.eth minter, and the nearest the live contract can hold. Nothing here is sent: each call is for the mindx.eth wallet (the controller) to sign. The book states prices only as the chain shows them.",
- "asked": "2026-12-31",
- "ethUsd": "1587.48, Chainlink ETH/USD, read 2026-12-31",
+ "$what": "The operator's price rule of 2027-01-01 for the prefix.mindx.eth minter. It replaces the ladder of 2026-12-31, which was never signed. Nothing here is sent: each call is for the mindx.eth wallet (the controller) to sign. The book states prices only as the chain shows them.",
+ "asked": "2027-01-01",
+ "ethUsd": "1614.08, Chainlink ETH/USD, read 2027-01-01",
  "rule": {
-  "1": "0.1",
-  "2": "0.09",
-  "3": "0.08",
-  "4": "0.07",
-  "5": "0.06",
-  "6": "0.05",
-  "7": "0.04",
-  "8": "0.03",
-  "9": "0.02",
-  "10": "0.01",
-  "11": "0.009",
-  "12": "0.008",
-  "13": "0.67 USD in ETH",
-  "14+": "free",
-  "sovereignFee": "0.67 USD in ETH",
-  "sovereign": "included in every price"
+  "1 to 12": "0.87 USD in ETH, sovereign included",
+  "13+": "free to mint: gas and the service fee",
+  "sovereignFee": "0.87 USD in ETH, for a free name",
+  "shown": "the whole cost of the transaction, in PAI",
+  "moves": "set as an amount of ETH on the day, so its dollar value moves with ETH"
  },
  "contract": {
   "address": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
-  "holds": "nine prices: one for 1 to 3 letters, one each for 4, 5, 6, 7, 8, 9 and 10, one for 11 and more; one length from which names are free; one sovereign fee in ETH",
+  "holds": "nine prices, one length from which names are free, one sovereign fee, all as amounts of ETH",
   "cannot": [
-   "a price of its own for each of 1, 2 and 3 letters",
-   "a price of its own for each of 11, 12 and 13 letters",
-   "a fee kept at 0.67 USD as ETH moves: it is a fixed amount of ETH until set again"
+   "hold a price in dollars: each is a fixed amount of ETH until set again"
   ]
  },
- "nearestFit": {
-  "note": "Where one slot serves several lengths the lowest of the rule's prices is used, so nobody pays more than the rule says. 13 letters: free from 13 with the sovereign fee at 0.67 USD gives a sovereign 13-letter name for 0.67 USD, as the rule asks; it can also be minted bound for the service fee alone, which the rule does not ask for.",
+ "fit": {
   "pricesEth": [
-   "0.08",
-   "0.07",
-   "0.06",
-   "0.05",
-   "0.04",
-   "0.03",
-   "0.02",
-   "0.01",
-   "0.008"
+   "0.000539",
+   "0.000539",
+   "0.000539",
+   "0.000539",
+   "0.000539",
+   "0.000539",
+   "0.000539",
+   "0.000539",
+   "0.000539"
   ],
-  "differsFromRule": {
-   "1": "0.08 in place of 0.1",
-   "2": "0.08 in place of 0.09",
-   "11": "0.008 in place of 0.009",
-   "13": "also available bound, for the service fee"
-  },
   "freeFrom": 13,
-  "sovereignFeeEth": "0.000422",
+  "sovereignFeeEth": "0.000539",
   "calls": [
    {
-    "what": "set the nine prices",
+    "what": "set all nine prices to 0.000539 ETH",
     "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
     "fn": "setPrices(uint256[9])",
-    "data": "0x70424ef4000000000000000000000000000000000000000000000000011c37937e08000000000000000000000000000000000000000000000000000000f8b0a10e47000000000000000000000000000000000000000000000000000000d529ae9e86000000000000000000000000000000000000000000000000000000b1a2bc2ec50000000000000000000000000000000000000000000000000000008e1bc9bf040000000000000000000000000000000000000000000000000000006a94d74f43000000000000000000000000000000000000000000000000000000470de4df820000000000000000000000000000000000000000000000000000002386f26fc10000000000000000000000000000000000000000000000000000001c6bf526340000"
+    "data": "0x70424ef40000000000000000000000000000000000000000000000000001ea37b788b0000000000000000000000000000000000000000000000000000001ea37b788b0000000000000000000000000000000000000000000000000000001ea37b788b0000000000000000000000000000000000000000000000000000001ea37b788b0000000000000000000000000000000000000000000000000000001ea37b788b0000000000000000000000000000000000000000000000000000001ea37b788b0000000000000000000000000000000000000000000000000000001ea37b788b0000000000000000000000000000000000000000000000000000001ea37b788b0000000000000000000000000000000000000000000000000000001ea37b788b000"
    },
    {
     "what": "keep names free from 13 letters (already so; nothing to sign)",
     "fn": "setFreeFrom(uint8)",
-    "data": "0x51f4c88b000000000000000000000000000000000000000000000000000000000000000d",
     "needed": false
    },
    {
-    "what": "set the sovereign fee to 0.000422 ETH, 0.67 USD when read",
+    "what": "set the sovereign fee to 0.000539 ETH, 0.87 USD when read",
     "to": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
     "fn": "setSovereignFee(uint256)",
-    "data": "0x2ea92a3400000000000000000000000000000000000000000000000000017fce88186000"
+    "data": "0x2ea92a340000000000000000000000000000000000000000000000000001ea37b788b000"
    }
   ]
- },
- "exact": "The rule as asked, with twelve prices of their own and a fee that follows the dollar, needs a second registrar beside this one. One was drafted for another rule (sovereign_names_v2.sol, on branch mindx/agent-builder): not audited, not deployed."
+ }
 }
