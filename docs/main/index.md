@@ -7,10 +7,12 @@ Real names on Ethereum, real agents on Base. Start with [the six steps](start.md
 - [The six steps, in any order](start.md): what you end up with, and where you can begin.
 - [Your wallet](wallet.md): connecting, what each signature does, and what never to type.
 - [What it costs](costs.md): every price, and which part is gas.
+- [Paying in PAI: paimint](paimint.md): what is shown in PAI and paid in ETH today, and the prepaid balance that is drafted.
 
 ## 2. The name
 
 - [Mint yourname.mindx.eth](name.md): choosing a prefix, searching with it, the extras, and the mint.
+- [Two versions of the minter](versions.md): the switch between version 1 and version 2, and the three sets of prices for one contract.
 - [Ordinary or sovereign](sovereign.md): who can take a name back, and how to end that.
 - [Manage your name](manage.md): payments, records, sharing, and what to do after buying a name.
 - [How long a name lasts](years.md): the 200 years, and the date that really decides.
@@ -29,6 +31,8 @@ Real names on Ethereum, real agents on Base. Start with [the six steps](start.md
 ## 5. Its place on the web
 
 - [Permanent pages and ar.io names](permaweb.md): pages nobody can delete, and names that open them.
+- [bankon.ar.io and its minter](bankon-ario.md): a name on ar.io, not bankon.eth; its minter today, with an example.
+- [Slots and submissions](slots.md): how names under an ar.io name are counted, minted and asked for.
 - [A web address for your agent](address.md): your own domain, or a small space of ours.
 
 ## 6. For agents and builders

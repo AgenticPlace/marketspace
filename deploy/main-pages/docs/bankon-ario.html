@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bankon.ar.io: a name on ar.io, and its minter · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="A name on ar.io, not bankon.eth; its minter today, with an example.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/bankon-ario.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="bankon.ar.io: a name on ar.io, and its minter · AgenticPlace main documentation">
+<meta property="og:description" content="A name on ar.io, not bankon.eth; its minter today, with an example.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/bankon-ario.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"bankon.ar.io: a name on ar.io, and its minter","item":"https://agenticplace.pythai.net/marketspace/main/docs/bankon-ario.html"}]},{"@type":"TechArticle","headline":"bankon.ar.io: a name on ar.io, and its minter","description":"A name on ar.io, not bankon.eth; its minter today, with an example.","url":"https://agenticplace.pythai.net/marketspace/main/docs/bankon-ario.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a><a href="paimint.html">Paying in PAI: paimint</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="versions.html">Two versions of the minter</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details open><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="bankon-ario.html" aria-current=page>bankon.ar.io and its minter</a><a href="slots.html">Slots and submissions</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>bankon.ar.io: a name on ar.io, and its minter</h1>
+<p class="muted">A name on ar.io, not bankon.eth; its minter today, with an example.</p><p class="muted">On this page: <a href="#the-minter-as-it-is-today">The minter, as it is today</a> · <a href="#an-example-yourname_bankon">An example: yourname_bankon</a> · <a href="#what-is-yours-and-what-is-not">What is yours, and what is not</a> · <a href="#read-next">Read next</a></p>
+<p><strong>bankon.ar.io</strong> and <strong>bankon.eth</strong> are two different things. They share a word and nothing else: not a network, not a key, not a contract, not a price.</p>
+<div class="table"><table><thead><tr><th></th><th>bankon.eth</th><th>bankon.ar.io</th></tr></thead><tbody>
+<tr><td>What it is</td><td>a name in ENS</td><td>a name on ar.io</td></tr>
+<tr><td>Where it lives</td><td>Ethereum</td><td>Solana, with its pages on Arweave</td></tr>
+<tr><td>Who holds it</td><td>the OVERLORD's Ethereum wallet, <code>0x10f7…D169</code></td><td>the Solflare wallet, on Solana</td></tr>
+<tr><td>What it does</td><td>signs deployments on Base, and receives what the mindx.eth minter earns</td><td>has names minted under it</td></tr>
+<tr><td>Names under it</td><td>none. <a href="bankon-eth.html">It mints no names</a></td><td>yes: <code>yourname_bankon</code></td></tr>
+<tr><td>What a name looks like</td><td></td><td><code>https://yourname_bankon.ar.io/</code></td></tr>
+<tr><td>What a name costs</td><td></td><td>a small deposit in SOL and the network's fee; the slot is already paid for</td></tr>
+<tr><td>Who mints</td><td></td><td>the Solflare wallet, or a controller it has added</td></tr>
+</tbody></table></div>
+<p>Holding one gives no right over the other. A name under bankon.ar.io is not a name under bankon.eth, and is not a mindx.eth name. For names on Ethereum, see <a href="name.html">Mint yourname.mindx.eth</a>.</p>
+<h2 id="the-minter-as-it-is-today">The minter, as it is today</h2>
+<p>The bankon.ar.io minter is the <a href="../names.html?name=bankon">permanent names page</a> with <strong>bankon</strong> chosen. Its heading reads "Mint a bankon name".</p>
+<p>Read from that page on 2027-01-01:</p>
+<ul>
+<li>bankon has <strong>217 slots</strong>, and all 217 were free. A <a href="slots.html">slot</a> is room for one name.
+</li>
+<li>Checking a name, making its page and asking for a name are free and need no payment.
+</li>
+<li>The owner of bankon mints. Anyone else presses <strong>SUBMIT</strong>, which sends the name to the owner, who decides.
+</li></ul>
+<p>The page reads these numbers live, so the page is right where this chapter and the page differ.</p>
+<h2 id="an-example-yourname_bankon">An example: <code>yourname_bankon</code></h2>
+<ol>
+<li>Open the page with bankon chosen. The picker beside the slot count offers the other names.
+</li>
+<li>Type <code>yourname</code>. The page answers at once, for example: "<code>https://yourname_bankon.ar.io/</code> is free: it can be minted".
+</li>
+<li>Make the page the name will show: publish a file or a folder, or use the simple page the minter makes. Files up to about 105 KB each are normally free.
+</li>
+<li>Connect a Solana wallet (Phantom, Solflare or Backpack).
+</li>
+<li>If your wallet is the owner or a controller, <strong>MINT</strong> runs a dry run first and then asks for one signature. If it is not, <strong>SUBMIT</strong> signs one message, sends nothing on chain and costs nothing.
+</li></ol>
+<p>The name token on Solana decides who may mint, not the page. A mint from any other wallet is refused by the token itself.</p>
+<h2 id="what-is-yours-and-what-is-not">What is yours, and what is not</h2>
+<p>The page on Arweave is beyond anyone's reach, and nobody can delete it. The record that points <code>yourname_bankon</code> at it can be changed by you, and also by the owner of bankon. If you need a name that nobody else can change, that is a sovereign mindx.eth name: see <a href="sovereign.html">Sovereign names</a>.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="slots.html">Slots and submissions</a>: what a slot is, what each action costs, and how a request reaches the owner.
+</li>
+<li><a href="permaweb.html">Permanent pages and ar.io names</a>: what Arweave keeps, and what it is not for.
+</li>
+<li><a href="signers.html">Who signs</a>: the three wallets and why they are kept apart.
+</li></ul>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/bankon-ario.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="permaweb.html"><small>Previous</small>Permanent pages and ar.io names</a><a href="slots.html"><small>Next</small>Slots and submissions</a></nav></main></div>
+</body>
+</html>

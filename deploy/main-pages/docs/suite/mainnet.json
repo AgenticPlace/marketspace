@@ -554,11 +554,25 @@
    "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/costs.md"
   },
   {
+   "file": "paimint.md",
+   "title": "Paying in PAI: paimint",
+   "about": "what is shown in PAI and paid in ETH today, and the prepaid balance that is drafted.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/paimint.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/paimint.md"
+  },
+  {
    "file": "name.md",
    "title": "Mint yourname.mindx.eth",
    "about": "choosing a prefix, searching with it, the extras, and the mint.",
    "page": "https://agenticplace.pythai.net/marketspace/main/docs/name.html",
    "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/name.md"
+  },
+  {
+   "file": "versions.md",
+   "title": "Two versions of the minter",
+   "about": "the switch between version 1 and version 2, and the three sets of prices for one contract.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/versions.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/versions.md"
   },
   {
    "file": "sovereign.md",
@@ -622,6 +636,20 @@
    "about": "pages nobody can delete, and names that open them.",
    "page": "https://agenticplace.pythai.net/marketspace/main/docs/permaweb.html",
    "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/permaweb.md"
+  },
+  {
+   "file": "bankon-ario.md",
+   "title": "bankon.ar.io and its minter",
+   "about": "a name on ar.io, not bankon.eth; its minter today, with an example.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/bankon-ario.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bankon-ario.md"
+  },
+  {
+   "file": "slots.md",
+   "title": "Slots and submissions",
+   "about": "how names under an ar.io name are counted, minted and asked for.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/slots.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/slots.md"
   },
   {
    "file": "address.md",
@@ -822,6 +850,11 @@
    "title": "NameRegistry: a registry of our own for bankon.eth names",
    "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-name-registry.html",
    "file": "ens/NAME_REGISTRY.md"
+  },
+  {
+   "title": "Slots under overlord, and how to submit a name to the OVERLORD",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-overlord-slots.html",
+   "file": "docs/reference/OVERLORD_SLOTS.md"
   }
  ]
 }

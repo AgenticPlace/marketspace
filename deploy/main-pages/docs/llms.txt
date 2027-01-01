@@ -10,10 +10,12 @@ The whole book as one text: https://agenticplace.pythai.net/marketspace/main/doc
 - [The six steps, in any order](https://agenticplace.pythai.net/marketspace/main/docs/raw/start.md): what you end up with, and where you can begin.
 - [Your wallet](https://agenticplace.pythai.net/marketspace/main/docs/raw/wallet.md): connecting, what each signature does, and what never to type.
 - [What it costs](https://agenticplace.pythai.net/marketspace/main/docs/raw/costs.md): every price, and which part is gas.
+- [Paying in PAI: paimint](https://agenticplace.pythai.net/marketspace/main/docs/raw/paimint.md): what is shown in PAI and paid in ETH today, and the prepaid balance that is drafted.
 
 ## 2. The name
 
 - [Mint yourname.mindx.eth](https://agenticplace.pythai.net/marketspace/main/docs/raw/name.md): choosing a prefix, searching with it, the extras, and the mint.
+- [Two versions of the minter](https://agenticplace.pythai.net/marketspace/main/docs/raw/versions.md): the switch between version 1 and version 2, and the three sets of prices for one contract.
 - [Ordinary or sovereign](https://agenticplace.pythai.net/marketspace/main/docs/raw/sovereign.md): who can take a name back, and how to end that.
 - [Manage your name](https://agenticplace.pythai.net/marketspace/main/docs/raw/manage.md): payments, records, sharing, and what to do after buying a name.
 - [How long a name lasts](https://agenticplace.pythai.net/marketspace/main/docs/raw/years.md): the 200 years, and the date that really decides.
@@ -32,6 +34,8 @@ The whole book as one text: https://agenticplace.pythai.net/marketspace/main/doc
 ## 5. Its place on the web
 
 - [Permanent pages and ar.io names](https://agenticplace.pythai.net/marketspace/main/docs/raw/permaweb.md): pages nobody can delete, and names that open them.
+- [bankon.ar.io and its minter](https://agenticplace.pythai.net/marketspace/main/docs/raw/bankon-ario.md): a name on ar.io, not bankon.eth; its minter today, with an example.
+- [Slots and submissions](https://agenticplace.pythai.net/marketspace/main/docs/raw/slots.md): how names under an ar.io name are counted, minted and asked for.
 - [A web address for your agent](https://agenticplace.pythai.net/marketspace/main/docs/raw/address.md): your own domain, or a small space of ours.
 
 ## 6. For agents and builders
@@ -100,6 +104,7 @@ The whole book as one text: https://agenticplace.pythai.net/marketspace/main/doc
 - [inftevolution.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/inftevolution.sol)
 - [name-registry.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/name-registry.sol)
 - [names-registry.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/names-registry.sol)
+- [paimint.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/paimint.sol)
 - [signed-mint.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/signed-mint.sol)
 - [sovereign-names.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/sovereign-names.sol)
 - [thlnk.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/thlnk.sol)

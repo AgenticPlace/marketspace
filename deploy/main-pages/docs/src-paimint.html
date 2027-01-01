@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaiMint: the prepaid balance for paying in PAI: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of PaiMint: the prepaid balance for paying in PAI, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-paimint.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PaiMint: the prepaid balance for paying in PAI: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of PaiMint: the prepaid balance for paying in PAI, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-paimint.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"PaiMint: the prepaid balance for paying in PAI: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-paimint.html"}]},{"@type":"TechArticle","headline":"PaiMint: the prepaid balance for paying in PAI: the source","description":"The Solidity source of PaiMint: the prepaid balance for paying in PAI, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-paimint.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a><a href="paimint.html">Paying in PAI: paimint</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="versions.html">Two versions of the minter</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="bankon-ario.html">bankon.ar.io and its minter</a><a href="slots.html">Slots and submissions</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>PaiMint: the prepaid balance for paying in PAI: the source</h1>
+<p class="muted">contracts/paimint/src/PaiMint.sol · sha256 <code>1d5b0dde6254aff8…</code> · 247 lines · <a href="raw/paimint.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p><strong>Draft. Unaudited. Not deployed.</strong> Written 2026-12-24.</p>
+<p>A client deposits PAI once and pays for many small uses (a paid publish to Arweave, a name from the desk, a THOT anchor) by signing vouchers that cost no gas. The service settles the newest voucher when it chooses; one transaction covers every use since the last. The phi fee (16.18% on top of the price) is taken at settlement, waits in the contract until collected, and goes whole to the OVERLORD in one transfer; bankon.eth allocates it onward from its own wallet.</p>
+<ul>
+<li><code>src/PaiMint.sol</code>: the contract, zero imports. Its header says who can do what.
+</li>
+<li><code>test/PaiMint.t.sol</code>: 11 tests, one of them fuzzed (money in = balances + earnings + fees).
+</li></ul>
+<h2 id="the-parts">The parts</h2>
+<div class="table"><table><thead><tr><th>Part</th><th>What it is</th></tr></thead><tbody>
+<tr><td>Deposit</td><td><code>deposit(amount)</code> or <code>depositFor(payer, amount)</code>, after an ERC-20 approval. A token that keeps a fee on transfer is refused.</td></tr>
+<tr><td>Voucher</td><td>EIP-712 <code>Voucher(address payer, bytes32 service, uint256 total)</code>: all the payer has spent on that service, fee included. Totals only grow, so the newest replaces the rest and none is used twice. Contract wallets sign by ERC-1271.</td></tr>
+<tr><td>Settle</td><td><code>settle(payer, service, total, signature)</code>, by anyone. Pays <code>total</code> less what was settled before, as far as the balance goes.</td></tr>
+<tr><td>Way out</td><td><code>askWithdraw(amount)</code>, then <code>withdraw()</code> after one day. Vouchers settled in between come first.</td></tr>
+<tr><td>Collection</td><td><code>collect(service)</code> pays the payee; <code>collectFees()</code> pays the OVERLORD. Anyone may call; the money goes only to those addresses.</td></tr>
+<tr><td>Registry</td><td><code>setService(id, payee, active, label)</code> by the OVERLORD. A new service is one entry, not a new contract.</td></tr>
+<tr><td>Module</td><td><code>moduleId()</code> = <code>keccak256(&quot;pythai.paimint&quot;)</code>, <code>moduleVersion()</code> = 1, ERC-165 <code>supportsInterface(IPaiMintModule)</code>: a registry can list and check it. It needs no registry to work.</td></tr>
+</tbody></table></div>
+<h2 id="decisions-still-open-the-overlords">Decisions still open (the OVERLORD's)</h2>
+<ol>
+<li><strong>The token.</strong> PAI as deployed on the target chain, or USDC until PAI is live there. Fixed at construction.
+</li>
+<li><strong>The delay.</strong> One day, a constant. Longer protects the service, shorter the client.
+</li>
+<li><strong>Who holds the vouchers.</strong> A service must keep each payer's newest voucher until it settles; a lost voucher is lost income. This needs a small server (the name desk on mindX is the natural home).
+</li>
+<li><strong>Credit risk on purpose.</strong> If a balance is short, the service has already delivered. The service should check <code>owing()</code> before serving.
+</li>
+<li><strong>How a paid publish reaches Turbo.</strong> Turbo is not paid by this contract. The service pays Turbo from its own credits and is repaid here: that is our own upload lane, a service to build.
+</li></ol>
+<h2 id="not-done">Not done</h2>
+<p>No audit, no deployment, no Create3d salt, no script, no client code in the minter, no voucher server. The contract is the OVERLORD's to deploy.</p>
+<h2 id="run-the-tests">Run the tests</h2>
+<p><code>forge-std</code> is expected at <code>../lib/forge-std</code> (a submodule of this repository):</p>
+<pre><code>git submodule update --init contracts/lib/forge-std
+forge test</code></pre></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.24;
+
+/**
+ * PaiMint — the prepaid balance behind &quot;paimint as a service&quot;. DRAFT: unaudited, not deployed.
+ *
+ * WHAT IT IS FOR. A client pays for many small things (publishing a page to Arweave, minting a name, anchoring a
+ * THOT) without an on-chain payment for each. The client deposits PAI once. Each use is paid by a signed note
+ * (a voucher) that costs no gas. The service settles the latest note whenever it likes; one transaction then
+ * covers every use since the last one. The phi fee is taken at settlement and waits here until it is collected.
+ *
+ *   PAI      the unit, 1 PAI = 1 USDC. Any standard ERC-20 with no fee on transfer works; it is fixed at construction.
+ *   service  a named thing that can be paid for, kept in the registry below: an id, a payee, on or off.
+ *            A new service is one registry entry, not a new contract. That is the extension point.
+ *   voucher  &quot;payer has spent `total` on `service` in all&quot;. Totals only grow, so the newest voucher replaces every
+ *            older one and none can be used twice. Signed as EIP-712 typed data; a contract wallet answers by
+ *            ERC-1271.
+ *
+ * THE FEE. total is what the client pays, fee included. Of each amount settled, the service&#x27;s price is
+ * amount * 10000 / 11618 and the phi fee is the rest: 16.18% on top of the price. The whole fee goes to the
+ * OVERLORD in one transfer; bankon.eth allocates it onward from its own wallet (the OVERSEER&#x27;s share included), which
+ * saves a transfer here on every collection. The fee, and every payee&#x27;s earnings, stay in the contract until
+ * collected, so collection waits for accumulation.
+ *
+ * THE CLIENT&#x27;S MONEY. A deposit can be taken back. A withdrawal is asked for first and paid after DELAY, so a
+ * service has time to settle what the client already signed. Until it is paid out, the balance still honours vouchers.
+ *
+ * WHO CAN DO WHAT.
+ *   anyone    deposit (for themselves or another), settle a voucher (it carries the payer&#x27;s signature)
+ *   payer     ask for, cancel and take a withdrawal
+ *   payee     collect a service&#x27;s earnings (they go to the payee, whoever calls)
+ *   OVERLORD  add, change, switch off a service. It cannot touch a balance, change the fee, the token or the
+ *             delay, or upgrade anything: there is no proxy and no owner transfer.
+ *
+ * AS A MODULE. A registry can list this contract by moduleId() and check supportsInterface (ERC-165) for
+ * IPaiMintModule. Nothing here depends on a registry existing.
+ *
+ * Zero imports. Solidity 0.8.24, checked arithmetic.
+ */
+
+interface IERC20Min {
+    function balanceOf(address) external view returns (uint256);
+    function transfer(address, uint256) external returns (bool);
+    function transferFrom(address, address, uint256) external returns (bool);
+}
+
+interface IERC1271 {
+    function isValidSignature(bytes32 hash, bytes calldata signature) external view returns (bytes4);
+}
+
+/// What a registry reads to list this contract as a module.
+interface IPaiMintModule {
+    function moduleId() external pure returns (bytes32);
+    function moduleVersion() external pure returns (uint256);
+    function token() external view returns (address);
+    function balanceOf(address payer) external view returns (uint256);
+    function settle(address payer, bytes32 service, uint256 total, bytes calldata signature) external returns (uint256 paid);
+}
+
+contract PaiMint is IPaiMintModule {
+    // ---- fixed terms ----
+    uint256 public constant PHI_BPS = 1618;          // the fee, on top of the price, in parts of 10,000
+    uint256 public constant DELAY = 1 days;          // between asking for a withdrawal and taking it
+
+    address public immutable override token;         // PAI
+    address public immutable overlord;               // bankon.eth: the registry&#x27;s keeper, and where the fee goes
+
+    // ---- the registry of services ----
+    struct Service { address payee; bool active; string label; }
+    mapping(bytes32 =&gt; Service) public services;
+    bytes32[] public serviceIds;
+
+    // ---- balances ----
+    mapping(address =&gt; uint256) public override balanceOf;                 // what a payer has deposited and not spent
+    mapping(address =&gt; mapping(bytes32 =&gt; uint256)) public settled;        // payer =&gt; service =&gt; total already paid
+    mapping(bytes32 =&gt; uint256) public earned;                             // service =&gt; price waiting for its payee
+    uint256 public fees;                                                   // phi fee waiting for the OVERLORD
+    struct Exit { uint256 amount; uint256 readyAt; }
+    mapping(address =&gt; Exit) public exits;                                 // a withdrawal asked for, not yet taken
+
+    // ---- EIP-712 ----
+    bytes32 private constant DOMAIN_TYPEHASH = keccak256(&quot;EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)&quot;);
+    bytes32 public constant VOUCHER_TYPEHASH = keccak256(&quot;Voucher(address payer,bytes32 service,uint256 total)&quot;);
+    uint256 private immutable _chainId;
+    bytes32 private immutable _domain;
+
+    uint256 private _lock = 1;
+
+    event Deposited(address indexed payer, address indexed from, uint256 amount);
+    event Settled(address indexed payer, bytes32 indexed service, uint256 total, uint256 paid, uint256 price, uint256 fee);
+    event ExitAsked(address indexed payer, uint256 amount, uint256 readyAt);
+    event ExitCancelled(address indexed payer);
+    event Withdrawn(address indexed payer, uint256 amount);
+    event Collected(bytes32 indexed service, address indexed payee, uint256 amount);
+    event FeeCollected(address indexed to, uint256 amount);
+    event ServiceSet(bytes32 indexed service, address payee, bool active, string label);
+
+    error NotOverlord();
+    error ZeroAddress();
+    error ZeroAmount();
+    error UnknownService();
+    error ServiceOff();
+    error NothingNew();
+    error BadSignature();
+    error NotReady();
+    error NoExit();
+    error Reentered();
+    error TokenFailed();
+    error TokenTookAFee();
+
+    modifier onlyOverlord() { if (msg.sender != overlord) revert NotOverlord(); _; }
+    modifier noReentry() { if (_lock != 1) revert Reentered(); _lock = 2; _; _lock = 1; }
+
+    constructor(address token_, address overlord_) {
+        if (token_ == address(0) || overlord_ == address(0)) revert ZeroAddress();
+        token = token_; overlord = overlord_;
+        _chainId = block.chainid; _domain = _makeDomain();
+    }
+
+    // ---------------------------------------------------------------- module
+    function moduleId() external pure override returns (bytes32) { return keccak256(&quot;pythai.paimint&quot;); }
+    function moduleVersion() external pure override returns (uint256) { return 1; }
+    function supportsInterface(bytes4 id) external pure returns (bool) {
+        return id == type(IPaiMintModule).interfaceId || id == 0x01ffc9a7;   // ERC-165 itself
+    }
+
+    // ---------------------------------------------------------------- registry
+    /// Add a service, or change its payee, label or state. Earnings already made stay with the service and are
+    /// paid to whoever is the payee when they are collected.
+    function setService(bytes32 service, address payee, bool active, string calldata label) external onlyOverlord {
+        if (service == bytes32(0) || payee == address(0)) revert ZeroAddress();
+        if (services[service].payee == address(0)) serviceIds.push(service);
+        services[service] = Service(payee, active, label);
+        emit ServiceSet(service, payee, active, label);
+    }
+    function serviceCount() external view returns (uint256) { return serviceIds.length; }
+
+    // ---------------------------------------------------------------- deposit
+    function deposit(uint256 amount) external { _deposit(msg.sender, amount); }
+    function depositFor(address payer, uint256 amount) external { _deposit(payer, amount); }
+    function _deposit(address payer, uint256 amount) private noReentry {
+        if (payer == address(0)) revert ZeroAddress();
+        if (amount == 0) revert ZeroAmount();
+        uint256 had = IERC20Min(token).balanceOf(address(this));
+        _call(abi.encodeCall(IERC20Min.transferFrom, (msg.sender, address(this), amount)));
+        if (IERC20Min(token).balanceOf(address(this)) - had != amount) revert TokenTookAFee();
+        balanceOf[payer] += amount;
+        emit Deposited(payer, msg.sender, amount);
+    }
+
+    // ---------------------------------------------------------------- settle
+    /// What a voucher would pay now: the part of `total` not yet settled, as far as the payer&#x27;s balance goes.
+    function owing(address payer, bytes32 service, uint256 total) public view returns (uint256) {
+        uint256 done = settled[payer][service];
+        if (total &lt;= done) return 0;
+        uint256 due = total - done;
+        uint256 has = balanceOf[payer];
+        return due &lt; has ? due : has;
+    }
+
+    /// Pay a service from a payer&#x27;s balance, on the payer&#x27;s signed voucher. Anyone may send it. If the balance is
+    /// short, what there is is paid and the rest can be settled after the payer deposits again.
+    function settle(address payer, bytes32 service, uint256 total, bytes calldata signature) external override noReentry returns (uint256 paid) {
+        Service storage s = services[service];
+        if (s.payee == address(0)) revert UnknownService();
+        if (!s.active) revert ServiceOff();
+        if (!_signedBy(payer, voucherHash(payer, service, total), signature)) revert BadSignature();
+        paid = owing(payer, service, total);
+        if (paid == 0) revert NothingNew();
+        balanceOf[payer] -= paid;
+        settled[payer][service] += paid;
+        uint256 price = paid * 10000 / (10000 + PHI_BPS);
+        uint256 fee = paid - price;
+        earned[service] += price; fees += fee;
+        emit Settled(payer, service, total, paid, price, fee);
+    }
+
+    // ---------------------------------------------------------------- the payer&#x27;s way out
+    function askWithdraw(uint256 amount) external {
+        if (amount == 0) revert ZeroAmount();
+        exits[msg.sender] = Exit(amount, block.timestamp + DELAY);
+        emit ExitAsked(msg.sender, amount, block.timestamp + DELAY);
+    }
+    function cancelWithdraw() external { delete exits[msg.sender]; emit ExitCancelled(msg.sender); }
+    /// After the delay: pays what was asked for, or what is left if vouchers were settled in the meantime.
+    function withdraw() external noReentry {
+        Exit memory e = exits[msg.sender];
+        if (e.amount == 0) revert NoExit();
+        if (block.timestamp &lt; e.readyAt) revert NotReady();
+        uint256 has = balanceOf[msg.sender];
+        uint256 amount = e.amount &lt; has ? e.amount : has;
+        delete exits[msg.sender];
+        balanceOf[msg.sender] = has - amount;
+        if (amount != 0) _call(abi.encodeCall(IERC20Min.transfer, (msg.sender, amount)));
+        emit Withdrawn(msg.sender, amount);
+    }
+
+    // ---------------------------------------------------------------- collection
+    /// Send a service&#x27;s earnings to its payee. Anyone may call; the money only ever goes to the payee.
+    function collect(bytes32 service) external noReentry returns (uint256 amount) {
+        address payee = services[service].payee;
+        if (payee == address(0)) revert UnknownService();
+        amount = earned[service];
+        if (amount == 0) revert ZeroAmount();
+        earned[service] = 0;
+        _call(abi.encodeCall(IERC20Min.transfer, (payee, amount)));
+        emit Collected(service, payee, amount);
+    }
+    /// Send the phi fee to the OVERLORD, in one transfer. Anyone may call.
+    function collectFees() external noReentry returns (uint256 amount) {
+        amount = fees;
+        if (amount == 0) revert ZeroAmount();
+        fees = 0;
+        _call(abi.encodeCall(IERC20Min.transfer, (overlord, amount)));
+        emit FeeCollected(overlord, amount);
+    }
+
+    // ---------------------------------------------------------------- signatures
+    function domainSeparator() public view returns (bytes32) { return block.chainid == _chainId ? _domain : _makeDomain(); }
+    function _makeDomain() private view returns (bytes32) {
+        return keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(&quot;PaiMint&quot;), keccak256(&quot;1&quot;), block.chainid, address(this)));
+    }
+    /// The digest a payer signs for a voucher.
+    function voucherHash(address payer, bytes32 service, uint256 total) public view returns (bytes32) {
+        return keccak256(abi.encodePacked(&quot;\x19\x01&quot;, domainSeparator(), keccak256(abi.encode(VOUCHER_TYPEHASH, payer, service, total))));
+    }
+    function _signedBy(address payer, bytes32 digest, bytes calldata sig) private view returns (bool) {
+        if (payer.code.length != 0) {   // a contract wallet answers for itself
+            (bool ok, bytes memory out) = payer.staticcall(abi.encodeCall(IERC1271.isValidSignature, (digest, sig)));
+            return ok &amp;&amp; out.length == 32 &amp;&amp; abi.decode(out, (bytes4)) == IERC1271.isValidSignature.selector;
+        }
+        if (sig.length != 65) return false;
+        bytes32 r = bytes32(sig[0:32]);
+        bytes32 s = bytes32(sig[32:64]);
+        uint8 v = uint8(sig[64]);
+        if (uint256(s) &gt; 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) return false;   // one form of each signature only
+        if (v != 27 &amp;&amp; v != 28) return false;
+        address who = ecrecover(digest, v, r, s);
+        return who != address(0) &amp;&amp; who == payer;
+    }
+
+    // a token call that must succeed, for tokens that return true and for tokens that return nothing
+    function _call(bytes memory data) private {
+        (bool ok, bytes memory out) = token.call(data);
+        if (!ok || (out.length != 0 &amp;&amp; !abi.decode(out, (bool))) || (out.length == 0 &amp;&amp; token.code.length == 0)) revert TokenFailed();
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

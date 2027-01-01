@@ -9,6 +9,23 @@ PAIbridge carries PAI between Base and Hedera. **It is not on a mainnet.** It ha
 | Money | test money | real USDC, under small limits |
 | Page | [watcher.pythai.net](https://watcher.pythai.net) | the same, once launched |
 
+## The crossing is the proof
+
+The proof of PAIbridge is a crossing: PAI that leaves one chain, arrives on the other, and leaves the books equal on both. Nothing else is claimed for it.
+
+**Base and Hedera are the two chains because the first crossing was made between them.** On 2026-12-04, on the test networks:
+
+| | Out | Back |
+|---|---|---|
+| Direction | Base Sepolia to Hedera Testnet | Hedera Testnet to Base Sepolia |
+| Amount | 1 PAI on Base became 1 PAI on Hedera (hbarPAI) | 1 hbarPAI became 1 PAI on Base |
+| Sent | [burned on Base](https://sepolia.basescan.org/tx/0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97) | [burned on Hedera](https://hashscan.io/testnet/transaction/0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494) |
+| Arrived | [minted on Hedera](https://hashscan.io/testnet/transaction/0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830) | [minted on Base](https://sepolia.basescan.org/tx/0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0) |
+
+That PAI began as 1 USDC deposited on Base and ended as 1 USDC redeemed there. The first bridge carried its messages over LayerZero; it is kept in [the test network book](testnet.md). PAIbridge today carries them over its own messenger, between the same two chains, and repeated the proof on 2026-12-28 with six crossings, three each way.
+
+A mainnet launch is the same proof with real money: the first crossing there, under the limits below.
+
 ## What it does
 
 1. You pay USDC into the **well** and receive PAI, one for one. You can always turn PAI back into USDC there.

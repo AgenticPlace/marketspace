@@ -27,4 +27,6 @@ The records of that work are kept whole: [NameRegistry](rec-name-registry.html),
 
 ## bankon on ar.io is another thing
 
-bankon.ar.io is a name on ar.io, owned by the Solflare wallet on Solana. It shares a word with bankon.eth and nothing else. See [Permanent pages and ar.io names](permaweb.md).
+bankon.ar.io is a name on ar.io, owned by the Solflare wallet on Solana. It shares a word with bankon.eth and nothing else: not a network, not a key, not a contract, not a price. Names are minted under bankon.ar.io; none are minted under bankon.eth.
+
+See [bankon.ar.io and its minter](bankon-ario.md) for the two side by side, and [Permanent pages and ar.io names](permaweb.md).

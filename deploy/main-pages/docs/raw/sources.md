@@ -56,6 +56,7 @@ Every contract's Solidity source, whole, each with the description kept beside i
 - [PAIbridge on Hedera: HederaWell](src-bridge-hedera-hedera-well.html): the well on Hedera
 - [PAIbridge on Hedera: HederaSwap](src-bridge-hedera-hedera-swap.html): HBAR to PAI and back
 - [PAIbridge on Hedera: IHTS](src-bridge-hedera-ihts.html): Hedera's token service, as an interface
+- [PaiMint: the prepaid balance for paying in PAI](src-paimint.html): deposit once, pay many mints by signed voucher; draft, not deployed
 
 
 ## Where they come from

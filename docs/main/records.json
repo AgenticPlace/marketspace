@@ -71,6 +71,12 @@
    "title": "NameRegistry: a registry of our own for bankon.eth names",
    "md": "ens/NAME_REGISTRY.md",
    "note": "Superseded 2026-12-15. Never deployed."
+  },
+  {
+   "id": "overlord-slots",
+   "title": "Slots under overlord, and how to submit a name to the OVERLORD",
+   "md": "docs/reference/OVERLORD_SLOTS.md",
+   "note": "Written 2026-12-10 for the test network book. Its mainnet chapter is [Slots and submissions](slots.md)."
   }
  ],
  "sources": [
@@ -164,6 +170,13 @@
    "sol": "bridge/paibridge/spans/hedera/IHTS.sol",
    "md": "bridge/paibridge/spans/hedera/IHTS.md",
    "does": "Hedera's token service, as an interface"
+  },
+  {
+   "id": "paimint",
+   "title": "PaiMint: the prepaid balance for paying in PAI",
+   "sol": "contracts/paimint/src/PaiMint.sol",
+   "md": "contracts/paimint/README.md",
+   "does": "deposit once, pay many mints by signed voucher; draft, not deployed"
   }
  ]
 }

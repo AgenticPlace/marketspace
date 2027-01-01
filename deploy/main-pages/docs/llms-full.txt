@@ -135,6 +135,72 @@ Gas for a failed transaction is spent; the price is not. The page's free dry run
 
 ---
 
+# Paying in PAI: paimint
+
+**PAI** is our unit of account: 1 PAI is 1 USDC. **paimint** is paying for a mint in PAI from a balance you deposit once. This chapter says what is true today, and what paimint is.
+
+## Today: shown in PAI, paid in the chain's own coin
+
+Every page shows its total in PAI, so that one number can be compared across chains. The payment itself is signed in the asset the contract takes:
+
+| What you mint | Shown in | Paid in |
+|---|---|---|
+| A mindx.eth name | PAI | ETH, on Ethereum, to the prefix minter |
+| An iNFT, a THOT, a dNFT, a listing | PAI | ETH on Base, for gas and any price |
+| A name under bankon.ar.io | PAI | SOL, for the deposit and the fee |
+
+The PAI figure is the asset's US dollar price divided by USDC's, read at that moment. Your wallet shows the amount you really sign.
+
+## paimint: one deposit, many mints
+
+**PaiMint is a draft. It is not deployed and not audited.** Its source is public: [PaiMint, the whole contract](src-paimint.html).
+
+It is for many small payments: a page published to Arweave, a name, a THOT anchor. Paying for each on chain would cost more in gas than some of them are worth.
+
+| Step | Who | What happens | Gas |
+|---|---|---|---|
+| 1. Deposit | you | PAI moves from your wallet into the contract, as your balance | one transaction |
+| 2. Use | you | for each mint you sign a **voucher**: "I have spent this much in all on this service" | none |
+| 3. Settle | the service, or anyone | the newest voucher is presented once; it pays for every use since the last | one transaction, paid by the service |
+| 4. Collect | anyone | what a service earned goes to its payee; the fee goes to the OVERLORD | one transaction |
+| Way out | you | ask to withdraw, then take the money after one day | two transactions |
+
+A voucher's total only grows. The newest one replaces every older one, and none can be used twice.
+
+## The fee
+
+A voucher's total is what you pay, fee included. The fee is 16.18% on top of the service's price.
+
+| The service's price | The fee | You pay |
+|---|---|---|
+| 1 PAI | 0.1618 PAI | 1.1618 PAI |
+| 10 PAI | 1.618 PAI | 11.618 PAI |
+
+The fee waits in the contract until it is collected, then goes whole to bankon.eth.
+
+## Who can do what
+
+| Who | Can | Cannot |
+|---|---|---|
+| Anyone | deposit, for themselves or another; settle a voucher that carries the payer's signature | |
+| You, the payer | ask for, cancel and take a withdrawal | take back what a signed voucher already promised |
+| A service's payee | receive what the service earned | |
+| The OVERLORD | add a service, change it, switch it off | touch a balance, change the fee, the token or the delay, or upgrade the contract |
+
+The one-day delay is there so a service can settle what you already signed before your money leaves. If your balance is short at settlement, the service is paid as far as the balance goes; it has already delivered, so a service checks what is owed before it serves.
+
+## What is still to decide and to build
+
+- **The token.** It is fixed when the contract is deployed: PAI where PAI is live on that chain, or USDC until then.
+- **A voucher keeper.** A service must keep each payer's newest voucher until it settles. That needs a small server, which is not built.
+- **The pages.** No minter sends a voucher today. Nothing on the site takes a deposit.
+- **Deployment** is the OVERLORD's signature, after a review.
+
+Until then, every price you see in PAI is paid as the table at the top says. PAI crossing between Base and Hedera is a separate matter. That crossing is the proof of PAIbridge, and Base and Hedera are its chains because the first crossing was made between them: see [The PAI bridge](bridge.md).
+
+
+---
+
 # Mint yourname.mindx.eth
 
 mindx.eth is the prefix minter: you choose the prefix, and you mint prefix.mindx.eth yourself. The name is a token in your wallet on Ethereum, issued through ENS, the Ethereum Name Service. It has records only you can edit, and wallets that support ENS can pay it by name.
@@ -188,6 +254,49 @@ If minting is ever closed, the page offers **Ask mindX for it** instead. Asking 
 The contract behind this page: [The prefix minter](prefix-minter.md).
 
 Next: [Ordinary or sovereign](sovereign.md), or on to [The iNFT](inft.md).
+
+
+---
+
+# Two versions of the mindx.eth minter
+
+There are two pages for minting `yourname.mindx.eth`. Each carries a small switch beside its title, "version 1" or "version 2", that opens the other.
+
+**A version is a page and a price rule. It is not a contract.** Both versions send to the same contract on Ethereum, [the prefix minter](prefix-minter.md) at `0x6665a32C4E10131dB66f693CDF00fa01191b6666`, and that contract holds one set of prices at a time. What you pay is what the contract holds when you mint, whichever page you use.
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Page | [main/index.html](https://agenticplace.pythai.net/marketspace/main/index.html) | `main/minter-v2.html` |
+| Is it live | **yes** | **no**: on 2027-01-01 the page was not on the site. It is on the public branch `mindx/new-today-minter-v2` |
+| What it adds | every part a toggle, any order, one total in PAI | a table of each length's price beside what the contract holds now; how long the name is yours; payments to your wallet |
+| Price rule it shows | the contract's own | up to six letters, one ETH divided by the letters; from seven, halved for each letter more; free where that is under one US dollar |
+
+Version 2 also says how long a name is yours: mindx.eth has a mandate of one hundred years, and anyone, not only its holder, can pay to extend it. A time-locked fund that extends it every five years is planned, and not yet made.
+
+## Three sets of prices, one contract
+
+The contract has nine prices: one for 1 to 3 letters, one each for 4 to 10, and one from 11 up. Three sets have been written for it. Only the first is on chain.
+
+| Letters | On the contract now | Version 2's rule | The ladder of 2026-12-31 |
+|---|---|---|---|
+| 1 to 3 | 0.1618 ETH | 1 ETH | 0.08 ETH |
+| 4 | 0.01618 | 0.25 | 0.07 |
+| 5 | 0.01618 | 0.2 | 0.06 |
+| 6 | 0.01618 | 0.1667 | 0.05 |
+| 7 | 0.001618 | 0.0833 | 0.04 |
+| 8 | 0.001618 | 0.0417 | 0.03 |
+| 9 | 0.001618 | 0.0208 | 0.02 |
+| 10 | 0.000632 | 0.0104 | 0.01 |
+| 11 and more, until free | 0.000632 | 0.0052 | 0.008 |
+| Free from | 13 letters | 14 letters | 13 letters |
+| Fee to make a free name sovereign | 0.000632 ETH | unchanged | 0.000422 ETH |
+
+- "On the contract now" was read from Ethereum on 2026-12-31.
+- Version 2's rule and the ladder are **unsigned**. Their calls are kept in `deploy/minter-v2.prices.json` and `deploy/mindx-prices-proposed.json`.
+- Putting either on chain takes the signature of mindx.eth, from the [control room](https://agenticplace.pythai.net/marketspace/main/admin.html). See [The OVERLORD handoff](handoff.md).
+- The two cannot both be on the contract. Choosing a version's prices is choosing which calls mindx.eth signs.
+
+A name you pay for is sovereign in every version. A free name is still your mint, and stays ordinary until the sovereign fee is paid: see [Sovereign names](sovereign.md).
 
 
 ---
@@ -513,7 +622,7 @@ A page on **Arweave** is paid for once and kept for good. **ar.io** is a network
 
 **With a mindx.eth name.** Leave **Permanent storage** ticked when you mint. A small page is made for you, at no cost. See [Mint yourname.mindx.eth](name.md).
 
-**With a name on ar.io.** Four names are offered: bankon.ar.io, overlord.ar.io, spintrade.ar.io and deltaverse.ar.io. All four are owned by one Solflare wallet, on Solana. The [permanent names page](https://agenticplace.pythai.net/marketspace/main/names.html) puts your prefix in front of a name that is already owned, joined by an underscore, as in yourname_bankon.ar.io. It is independent of mindx.eth, and lives on Solana.
+**With a name on ar.io.** Four names are offered: bankon.ar.io, overlord.ar.io, spintrade.ar.io and deltaverse.ar.io. All four are owned by one Solflare wallet, on Solana. The [permanent names page](https://agenticplace.pythai.net/marketspace/main/names.html) puts your prefix in front of a name that is already owned, joined by an underscore, as in yourname_bankon.ar.io. It is independent of mindx.eth and of bankon.eth, and lives on Solana. See [bankon.ar.io and its minter](bankon-ario.md) and [Slots and submissions](slots.md).
 
 - You can check a name and make its page without a wallet.
 - The Solflare wallet that owns the four names mints. Anyone else buys the prefix when it is on sale, or asks for it.
@@ -522,6 +631,126 @@ A page on **Arweave** is paid for once and kept for good. **ar.io** is a network
 ## What is yours
 
 The page is beyond anyone's reach. The record that points your prefix at it can be changed by you, and also by the owner of the main name, the Solflare wallet. If you need a name nobody else can change, that is a sovereign mindx.eth name.
+
+
+---
+
+# bankon.ar.io: a name on ar.io, and its minter
+
+**bankon.ar.io** and **bankon.eth** are two different things. They share a word and nothing else: not a network, not a key, not a contract, not a price.
+
+| | bankon.eth | bankon.ar.io |
+|---|---|---|
+| What it is | a name in ENS | a name on ar.io |
+| Where it lives | Ethereum | Solana, with its pages on Arweave |
+| Who holds it | the OVERLORD's Ethereum wallet, `0x10f7…D169` | the Solflare wallet, on Solana |
+| What it does | signs deployments on Base, and receives what the mindx.eth minter earns | has names minted under it |
+| Names under it | none. [It mints no names](bankon-eth.md) | yes: `yourname_bankon` |
+| What a name looks like | | `https://yourname_bankon.ar.io/` |
+| What a name costs | | a small deposit in SOL and the network's fee; the slot is already paid for |
+| Who mints | | the Solflare wallet, or a controller it has added |
+
+Holding one gives no right over the other. A name under bankon.ar.io is not a name under bankon.eth, and is not a mindx.eth name. For names on Ethereum, see [Mint yourname.mindx.eth](name.md).
+
+## The minter, as it is today
+
+The bankon.ar.io minter is the [permanent names page](https://agenticplace.pythai.net/marketspace/main/names.html?name=bankon) with **bankon** chosen. Its heading reads "Mint a bankon name".
+
+Read from that page on 2027-01-01:
+
+- bankon has **217 slots**, and all 217 were free. A [slot](slots.md) is room for one name.
+- Checking a name, making its page and asking for a name are free and need no payment.
+- The owner of bankon mints. Anyone else presses **SUBMIT**, which sends the name to the owner, who decides.
+
+The page reads these numbers live, so the page is right where this chapter and the page differ.
+
+## An example: `yourname_bankon`
+
+1. Open the page with bankon chosen. The picker beside the slot count offers the other names.
+2. Type `yourname`. The page answers at once, for example: "`https://yourname_bankon.ar.io/` is free: it can be minted".
+3. Make the page the name will show: publish a file or a folder, or use the simple page the minter makes. Files up to about 105 KB each are normally free.
+4. Connect a Solana wallet (Phantom, Solflare or Backpack).
+5. If your wallet is the owner or a controller, **MINT** runs a dry run first and then asks for one signature. If it is not, **SUBMIT** signs one message, sends nothing on chain and costs nothing.
+
+The name token on Solana decides who may mint, not the page. A mint from any other wallet is refused by the token itself.
+
+## What is yours, and what is not
+
+The page on Arweave is beyond anyone's reach, and nobody can delete it. The record that points `yourname_bankon` at it can be changed by you, and also by the owner of bankon. If you need a name that nobody else can change, that is a sovereign mindx.eth name: see [Sovereign names](sovereign.md).
+
+## Read next
+
+- [Slots and submissions](slots.md): what a slot is, what each action costs, and how a request reaches the owner.
+- [Permanent pages and ar.io names](permaweb.md): what Arweave keeps, and what it is not for.
+- [Who signs](signers.md): the three wallets and why they are kept apart.
+
+
+---
+
+# Slots and submissions
+
+This is how names under an ar.io name are counted, minted and asked for. It holds for each of the four names the Solflare wallet owns: bankon, overlord, spintrade and deltaverse. The examples use bankon. It was first written for overlord on the test network book's site; [that page is kept whole](rec-overlord-slots.html).
+
+## What a slot is
+
+A **slot** is room for one name under a name such as bankon. A name under it is written with an underscore, `yourname_bankon`, and opens `https://yourname_bankon.ar.io/` on every ar.io server. The page it opens is stored on Arweave and stays there for good.
+
+The owner bought the slots once, with the name, and keeps them for good. bankon has **217**; on 2027-01-01 all 217 were free. The [minter](bankon-ario.md) shows the live count in large type, with a meter of how many are used.
+
+| What you do | Slots it takes | What it costs |
+|---|---|---|
+| Mint a new name | one | a small deposit in SOL for the record's account, and the network's fee |
+| Point a name you already minted at a new page | none | the network's fee |
+| Remove a name | gives one back | the deposit comes back |
+
+- The deposit is Solana's rent for one record. The page reads it from the network and shows it beside the MINT button, also in PAI.
+- When every slot is used, the owner can buy more with ARIO. The page reads today's price for one more slot and shows it.
+- Removing a name frees its slot. What it pointed at stays on Arweave, because nothing on Arweave can be removed.
+
+## Who can fill a slot
+
+Only the owner of the name, or a **controller** the owner has added. The name token checks this, not the page. The page runs every mint as a dry run first, and says which you are when your Solana wallet connects.
+
+## Submitting a name
+
+Everyone else **submits** a name to the owner.
+
+1. **Make the page.** Publish your own files (one file, or a folder with `index.html`), or use the simple page the minter makes.
+2. **Type the name** you want. The page says at once whether it is free.
+3. **Connect your Solana wallet.** The page sees that it is not the owner and shows **SUBMIT** under the MINT button.
+4. Optionally write a note for the owner, and give a different Solana address to own the name.
+5. **Press SUBMIT.** Your wallet asks you to sign one message. Nothing is sent on chain and nothing is paid.
+
+The page then puts a small record on Arweave, signed by your wallet, that says which name, which page, and which address should own it. It is free, public and permanent, and its tags make it findable without any server:
+
+| Tag | Value |
+|---|---|
+| `Type` | `overlord-submission` |
+| `Base-Name` | `bankon`, or the name you asked under |
+| `Undername` | the name you asked for |
+| `Target` | the Arweave id of your page |
+| `Owner` | the Solana address that should own the name |
+| `Signed-By-Owner` | `yes` when your wallet signed it |
+
+```json
+{ "type": "overlord-submission", "version": 1, "base": "bankon", "undername": "yourname",
+  "name": "yourname_bankon", "target": "<43-character Arweave id>", "owner": "<Solana address>",
+  "submitted": "2027-01-01T00:00:00.000Z", "note": "optional" }
+```
+
+**What the owner sees.** With the owner's wallet connected, a **Submissions** card lists every request under the name, read from Arweave by its tags. Each row shows whether it was signed by the wallet that will own the name, and whether the name is still open, already minted as asked, or taken. A request reaches the list within minutes to an hour.
+
+**What a submission is not.** It is a request, not a reservation. It does not hold the name, it obliges no one to mint, and it cannot be withdrawn, because it is on Arweave. A later submission for the same name replaces it in practice.
+
+## Binding the name to an agent
+
+After a mint, the page can tie the name to an iNFT and its THOT: a binding record on Arweave, then two attributes written to the token by its holder, each after a dry run. The chains offered are the ones the page lists. See [Mint an iNFT](inft.md) and [Mint a THOT](thot.md).
+
+## Prices in PAI, and your record
+
+Every cost on the page is also shown in **PAI**; 1 PAI is 1 USDC. That figure is for reading. A payment is always signed in its own asset, for the amount your wallet shows. See [Paying in PAI](paimint.md).
+
+Everything you send from the page is listed under **Your transactions**, kept in your browser only, and can be saved as a file.
 
 
 ---
@@ -991,7 +1220,9 @@ The records of that work are kept whole: [NameRegistry](rec-name-registry.html),
 
 ## bankon on ar.io is another thing
 
-bankon.ar.io is a name on ar.io, owned by the Solflare wallet on Solana. It shares a word with bankon.eth and nothing else. See [Permanent pages and ar.io names](permaweb.md).
+bankon.ar.io is a name on ar.io, owned by the Solflare wallet on Solana. It shares a word with bankon.eth and nothing else: not a network, not a key, not a contract, not a price. Names are minted under bankon.ar.io; none are minted under bankon.eth.
+
+See [bankon.ar.io and its minter](bankon-ario.md) for the two side by side, and [Permanent pages and ar.io names](permaweb.md).
 
 
 ---
@@ -1068,6 +1299,23 @@ PAIbridge carries PAI between Base and Hedera. **It is not on a mainnet.** It ha
 | State | **live**, stage beta1 | **not deployed**; alpha1 when it launches |
 | Money | test money | real USDC, under small limits |
 | Page | [watcher.pythai.net](https://watcher.pythai.net) | the same, once launched |
+
+## The crossing is the proof
+
+The proof of PAIbridge is a crossing: PAI that leaves one chain, arrives on the other, and leaves the books equal on both. Nothing else is claimed for it.
+
+**Base and Hedera are the two chains because the first crossing was made between them.** On 2026-12-04, on the test networks:
+
+| | Out | Back |
+|---|---|---|
+| Direction | Base Sepolia to Hedera Testnet | Hedera Testnet to Base Sepolia |
+| Amount | 1 PAI on Base became 1 PAI on Hedera (hbarPAI) | 1 hbarPAI became 1 PAI on Base |
+| Sent | [burned on Base](https://sepolia.basescan.org/tx/0x211cb4ff394bed6bcf6fe71e5a16efc28776bc7456f4ce7e09c4493ad51ced97) | [burned on Hedera](https://hashscan.io/testnet/transaction/0xf7f318258973ae889af29934cbe40af78a6c30ec6f1b1f6d6b04280cb15ac494) |
+| Arrived | [minted on Hedera](https://hashscan.io/testnet/transaction/0x0f0ccd708721d36b965a45cf28d3b7ae6bbb8b459fe0d63e5fd993b80a9c9830) | [minted on Base](https://sepolia.basescan.org/tx/0x4d861c6a2661d4bc3232583067bd5323d59f364ad3a7764f64576517d69365d0) |
+
+That PAI began as 1 USDC deposited on Base and ended as 1 USDC redeemed there. The first bridge carried its messages over LayerZero; it is kept in [the test network book](testnet.md). PAIbridge today carries them over its own messenger, between the same two chains, and repeated the proof on 2026-12-28 with six crossings, three each way.
+
+A mainnet launch is the same proof with real money: the first crossing there, under the limits below.
 
 ## What it does
 
@@ -1255,6 +1503,26 @@ Nothing in that book is a statement about mainnet. This table says what each par
 | ERC-8004 agentId 222 on Hedera testnet | agents are listed on Base. Hedera's mainnet has no ERC-8004 registry |
 | The Uniswap fee hook, the agent runtime, x402 payments | stay in the test network book |
 
+## The whole of that book, part by part
+
+Every part of the test network book is either carried into this one or kept there as a record. Nothing is left between the two.
+
+| Part of the test network book | In this book | Otherwise |
+|---|---|---|
+| 1. Start here: the submission, pre-existing work, architecture | [What is live, and where](mainnet.md), [Who signs](signers.md) | the submission papers stay there, as the record of the event |
+| The 100 year plan | named in [Two versions of the minter](versions.md) as planned | a roadmap, not built |
+| 2. The agent: the runtime, x402, the vault, the markets page | [Run your own agent](builders.md) | the runtime and its ledger stay there; they ran on test networks |
+| 3. The bridge: design, the Drawbridge, audits, findings, load | [The PAI bridge](bridge.md), [The bridge's contracts](bridge-contracts.md), [Records](records.md) | the first bridge, over LayerZero, stays there |
+| 4. Identity and contracts: iNFT, THOT, Agency, Create3d | [The contracts on Base](base.md), [Sources](sources.md), [Mint an iNFT](inft.md), [Mint a THOT](thot.md), [Mint a dNFT](dnft.md) | THOT_v1 stays there; it was on Hedera testnet only |
+| ENS: the plan, the records, the scripts, the tests | [The prefix minter](prefix-minter.md), [ENS underneath](ens-v2.md), [Mint yourname.mindx.eth](name.md) | the Sepolia scripts and logs stay there |
+| The name desk, NameEscrow and mintPAI | [Paying in PAI: paimint](paimint.md) for what paying in PAI is now | the desk and its contracts were not carried over |
+| bankon.eth on Sepolia, and the bankon.eth records | [bankon.eth today](bankon-eth.md) | the test copy stays there |
+| Slots under overlord, and submissions | [Slots and submissions](slots.md), [bankon.ar.io and its minter](bankon-ario.md) | [the page as written](rec-overlord-slots.html) |
+| The OVERLORD handoff of the suite | [The OVERLORD handoff](handoff.md) | the Hedera testnet section stays there |
+| Cryptonomics, the permagent, what an iNFT can hold | [What it costs](costs.md), [Every part is a mint](mints.md), [Manage what you have minted](manage.md) | the design essays stay there |
+| 5. Partners: Hedera, Uniswap, the prize tracks | none | all of it stays there; it answers the event, not mainnet |
+| 6. Operations: the operator's to-do, the roadmap | [The OVERLORD handoff](handoff.md) | the old to-do is closed by it |
+
 ## The first page of that book for names
 
 [ENS contribution](https://agenticplace.pythai.net/marketspace/docs/ens/README.html) describes the Sepolia work as it stood in early December 2026. Its mainnet counterpart is [The prefix minter](prefix-minter.md) and [ENS underneath](ens-v2.md).
@@ -1324,6 +1592,7 @@ Every contract's Solidity source, whole, each with the description kept beside i
 - [PAIbridge on Hedera: HederaWell](src-bridge-hedera-hedera-well.html): the well on Hedera
 - [PAIbridge on Hedera: HederaSwap](src-bridge-hedera-hedera-swap.html): HBAR to PAI and back
 - [PAIbridge on Hedera: IHTS](src-bridge-hedera-ihts.html): Hedera's token service, as an interface
+- [PaiMint: the prepaid balance for paying in PAI](src-paimint.html): deposit once, pay many mints by signed voucher; draft, not deployed
 
 
 ## Where they come from
@@ -1353,6 +1622,7 @@ Documents of record, shown whole and unchanged. Each was written at its own date
 - [The OVERSEER handoff: opening yourname.mindx.eth](rec-overseer-handoff.html): All nine transactions were signed on 2026-12-25.
 - [From testnet to the real bankon.eth](rec-bankon-handoff.html): Written 2026-12-06 to 2026-12-08. On 2026-12-15 mindx.eth became the prefix minter in place of bankon.eth; see [bankon.eth today](bankon-eth.md).
 - [NameRegistry: a registry of our own for bankon.eth names](rec-name-registry.html): Superseded 2026-12-15. Never deployed.
+- [Slots under overlord, and how to submit a name to the OVERLORD](rec-overlord-slots.html): Written 2026-12-10 for the test network book. Its mainnet chapter is [Slots and submissions](slots.md).
 
 
 ---
@@ -1448,6 +1718,9 @@ The pages have no account system and hold no key. Your browser asks public serve
 | **Attestation** | in a THOT, a fingerprint that identifies who vouched for it or what produced it |
 | **Bound** | a name the holder of mindx.eth can still remove; the contract says "ordinary" |
 | **Base** | a faster, cheaper network that settles on Ethereum; agents live here |
+| **bankon.ar.io** | a name on ar.io, on Solana, with names minted under it. Not bankon.eth |
+| **bankon.eth** | the OVERLORD's name in ENS, on Ethereum: signs deployments, receives payments, mints no names |
+| **Crossing** | PAI leaving one chain and arriving on the other; the proof of the PAI bridge |
 | **DID** | a decentralised identifier: an identity no central register hands out. See [Identity, kept simple](identity.md) |
 | **dNFT** | the token that shows an agent's present state |
 | **Dry run** | a free question to the chain: would this work? Nothing is sent |
@@ -1462,6 +1735,7 @@ The pages have no account system and hold no key. Your browser asks public serve
 | **OVERLORD** | bankon.eth: deploys, and is paid |
 | **OVERSEER** | mindx.eth: holds the name and runs its minter |
 | **PAI** | our unit of account; 1 PAI is 1 USDC |
+| **paimint** | paying for mints in PAI from one deposit, by signed vouchers; drafted, not deployed |
 | **Prefix** | the part you choose: *ada* in ada.mindx.eth |
 | **Prefix minter** | mindx.eth: it mints the prefix you choose as prefix.mindx.eth |
 | **Records** | what a name says: whom it pays, which page it opens, which agent it has |
@@ -1469,8 +1743,10 @@ The pages have no account system and hold no key. Your browser asks public serve
 | **Registrar** | the contract that mints names under mindx.eth |
 | **Resolver** | the contract that holds a name's records |
 | **Service fee** | the small fee on names of 13 characters or more |
+| **Slot** | room for one name under an ar.io name; bankon has 217 |
 | **Soulbound** | can never move to another wallet |
 | **Sovereign** | nobody but its owner can remove it |
+| **Submission** | a signed, free request on Arweave asking the owner of an ar.io name to mint a name under it |
 | **THOT** | one anchored step of an agent's memory |
 | **Token** | an entry on a chain that belongs to an address |
 | **Watcher** | one of six keys, on two machines, that sign what they saw cross the bridge |
