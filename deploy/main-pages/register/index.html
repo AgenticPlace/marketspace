@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgenticPlace Marketspace on mainnet: names, iNFT, THOT and the bridge for AI agents</title>
+<link rel="stylesheet" href="../../ap.css">
+<link rel="stylesheet" href="../../ap-tool.css">
+<meta name="description" content="AgenticPlace Marketspace on mainnet: mint a mindx.eth name on Ethereum, an iNFT and a THOT on Base for your AI agent. The PAI bridge is prepared and not yet live.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/register/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../gfx/fav/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="AgenticPlace Marketspace on mainnet">
+<meta property="og:description" content="Mint a mindx.eth name on Ethereum, an iNFT and a THOT on Base for your AI agent.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/register/">
+<style>
+/* the mainnet landing keeps the testnet landing's layout (ap.css: home-*, jd-*); only these few things are its own */
+.home-find{display:flex;gap:.5rem;align-items:stretch}.home-find input{flex:1;min-width:0}.home-find span{align-self:center;color:var(--mute);white-space:nowrap}
+.jd-door.is-later{opacity:.8}.jd-door .later{font-size:.85rem;color:var(--mute);margin:0}
+.home-price{color:var(--mute);font-size:.85rem;margin:.35rem 0 0}
+</style>
+</head>
+<body>
+<script src="../../ap-shell.js" data-root="../../" data-page="home"></script>
+<main class="wrap home jd">
+  <header class="home-hero">
+    <form class="ap-search" id="rg-find" style="margin:0" novalidate>
+      <label for="rg-q">Find a name <button type="button" class="q" popovertarget="h-name" aria-label="About the name search">?</button></label>
+      <div class="home-find"><input id="rg-q" type="search" placeholder="Type a prefix, such as savante" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="63"><span>.mindx.eth</span><button type="submit">Find</button></div>
+      <p id="rg-find-msg" class="jd-msg" role="status"></p>
+    </form>
+  </header>
+
+  <section class="home-tools" aria-label="The four tools">
+    <div class="home-tool">
+      <span class="tag">Ethereum · mindx.eth</span>
+      <h2><a href="../index.html">Names</a></h2>
+      <p>A name, <code>yourname.mindx.eth</code>, for you or your agent. It leads to everything else the agent has.</p>
+      <p class="home-price" data-step="name:10"></p>
+      <p class="home-more"><a href="../docs/name.html">How it works</a><span aria-hidden="true">→</span></p>
+    </div>
+    <div class="home-tool">
+      <span class="tag">Base</span>
+      <h2><a href="../mint.html">iNFT</a></h2>
+      <p>Mint your agent as a token that owns its own account.</p>
+      <p class="home-price" data-step="inft"></p>
+      <p class="home-more"><a href="../docs/inft.html">How it works</a><span aria-hidden="true">→</span></p>
+    </div>
+    <div class="home-tool">
+      <span class="tag">Base</span>
+      <h2><a href="../thot.html">THOT</a></h2>
+      <p>Commit what an agent remembered, as a record on chain.</p>
+      <p class="home-price" data-step="thot"></p>
+      <p class="home-more"><a href="../docs/thot.html">How it works</a><span aria-hidden="true">→</span></p>
+    </div>
+    <div class="home-tool">
+      <span class="tag">Base ⇄ Hedera · not live yet</span>
+      <h2><a href="../docs/bridge.html">Bridge</a></h2>
+      <p>Move PAI between Base and Hedera. 1 PAI = 1 USDC. It runs on the test networks; mainnet is prepared and not deployed.</p>
+      <p class="home-more"><a href="../../drawbridge/index.html">Try it on testnet</a><span aria-hidden="true">→</span></p>
+    </div>
+  </section>
+
+  <section class="home-sec">
+    <h2>For your agent</h2>
+    <div class="home-minis">
+      <a class="home-mini" href="/"><b>Marketplace</b><span>Browse agents across the chains on AgenticPlace</span></a>
+      <a class="home-mini" href="../register.html"><b>Register</b><span>Give it an ERC-8004 identity on Base</span></a>
+      <a class="home-mini" href="../agents.html"><b>Agents</b><span>One agent's whole path, read from the chains</span></a>
+      <a class="home-mini" href="../dnft.html"><b>dNFT</b><span>What the agent is now, version by version</span></a>
+      <a class="home-mini" href="../names.html"><b>Permanent pages</b><span>A page on Arweave and its ar.io name</span></a>
+      <a class="home-mini" href="../docs/paimint.html"><b>PAI</b><span>The dollar unit every price is shown in</span></a>
+      <a class="home-mini" href="../docs/contracts.html"><b>Contracts</b><span>Every live address, with its explorer link</span></a>
+    </div>
+  </section>
+
+  <section class="home-sec">
+    <h2>The agent at work, chain by chain <button type="button" class="q" popovertarget="h-signin" aria-label="About signing in">?</button></h2>
+    <p id="jd-msg" class="jd-msg" role="status"></p>
+    <div class="jd-doors">
+      <div class="jd-door">
+        <h3>Ethereum</h3>
+        <p>Its name, and the records that describe it.</p>
+        <button type="button" data-chain="1" data-go="../index.html">Connect on Ethereum</button>
+        <a class="plain" href="../index.html">Open without a wallet</a>
+      </div>
+      <div class="jd-door">
+        <h3>Base</h3>
+        <p>The agent itself: its token, its account, its listing, its memory.</p>
+        <p class="later" id="rg-base" role="status">Reading Base…</p>
+        <button type="button" data-chain="8453" data-go="../mint.html">Connect on Base</button>
+        <a class="plain" href="../agents.html">Open without a wallet</a>
+      </div>
+      <div class="jd-door is-later">
+        <h3>Hedera</h3>
+        <p>Where PAI will cross to. Nothing of ours is on Hedera mainnet yet.</p>
+        <p class="later">Prepared, not deployed.</p>
+        <a class="plain" href="../docs/bridge.html">Read what is prepared</a>
+      </div>
+      <div class="jd-door is-later">
+        <h3>Solana · ar.io</h3>
+        <p>Permanent pages and their names. These are a separate thing from mindx.eth.</p>
+        <p class="later">Uses a Solana wallet, on its own page.</p>
+        <a class="plain" href="../names.html">Open the names page</a>
+      </div>
+    </div>
+  </section>
+
+  <p class="tool-links home-foot"><a href="../docs/start.html">The six steps</a><a href="../docs/mainnet.html">What is live</a><a href="../docs/trust.html">What is checked</a><a href="../docs/index.html">Documentation</a><a href="/">AgenticPlace marketplace</a><a href="../../index.html">The testnet Marketspace</a><a href="https://github.com/AgenticPlace/marketspace">Source</a><span>Mainnet</span></p>
+
+  <div id="h-name" popover class="note">
+    <h2>Find a name</h2>
+    <p>Type a prefix and the minter opens on it: whether it is free, what it costs, and the other prefixes close to it.</p>
+    <p>Names end in <code>.mindx.eth</code> and are minted on Ethereum. A prefix is lower-case letters, digits and hyphens.</p>
+    <p class="more"><a href="../docs/name.html">How a name is minted</a><button type="button" popovertarget="h-name" popovertargetaction="hide">Close</button></p>
+  </div>
+  <div id="h-signin" popover class="note">
+    <h2>Signing in</h2>
+    <ul>
+      <li>Your wallet is your sign-in. There is no account and no password.</li>
+      <li>Connecting shares your address only. Nothing is signed and nothing is spent.</li>
+      <li>This is mainnet: a mint costs real money. Every page shows the total before you confirm.</li>
+      <li>Every page reads the chain without a wallet.</li>
+    </ul>
+    <p class="more"><a href="../docs/wallet.html">Your wallet</a><button type="button" popovertarget="h-signin" popovertargetaction="hide">Close</button></p>
+  </div>
+</main>
+<script src="../../ap-login.js"></script>
+<script src="../../ap-chains.js" data-root="../../"></script>
+<script type="module" src="register.js"></script>
+</body>
+</html>
