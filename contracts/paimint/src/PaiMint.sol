@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.24;
 
-/// @notice The three calls PaiMint makes on its token. Tokens that return nothing are accepted too (see `_call`).
+/// @notice The three calls PaiMint makes on its token.
+/// @dev Which tokens work:
+///  - accepted: an ERC-20 whose `transfer` and `transferFrom` return true, and one whose calls return nothing
+///    at all (older tokens such as USDT on Ethereum).
+///  - refused with TokenFailed: a call that reverts, a call that returns false, and an address with no code.
+///  - refused with TokenTookAFee: a token that delivers less than was sent (a fee on transfer), at deposit.
+///  - not to be used: a token whose balances change by themselves (rebasing). The contract cannot detect one,
+///    and its own record of balances would stop matching what it holds.
 interface IERC20Min {
     function balanceOf(address) external view returns (uint256);
     function transfer(address, uint256) external returns (bool);
@@ -32,10 +39,14 @@ interface IPaiMintModule {
 /// @title PaiMint
 /// @notice The prepaid balance behind "paimint as a service". DRAFT: not audited, not deployed.
 ///
-/// A client pays for many small things (publishing a page to Arweave, minting a name, anchoring a THOT) without an
-/// on-chain payment for each. The client deposits PAI once. Each use is paid by a signed voucher, which costs no
-/// gas. The service settles the latest voucher when it likes, and that one transaction covers every use since the
-/// last one.
+/// What it is for: a client uses a service many times (publishing a page to Arweave, minting a name, anchoring a
+/// THOT) and pays on chain once for all of them, not once for each.
+///
+/// How it goes:
+///  1. The client deposits PAI here, once.
+///  2. For each use, the client signs a voucher. Signing costs no gas and sends nothing to the chain.
+///  3. The service sends the newest voucher to `settle` whenever it chooses. That one transaction pays for every
+///     use since the last settlement.
 ///
 /// Terms:
 ///  - PAI: the unit, 1 PAI = 1 USDC. Any standard ERC-20 with no fee on transfer works. Fixed at construction.
