@@ -5,7 +5,9 @@
  * wallet returns is compared with what was asked before it is sent. While paiin.json says open: false, nothing can be paid. */
 import * as PAImint from './paimint.js'; import arweave from './paimint-arweave.js';
 const A = PAImint.use(arweave), $ = (i) => document.getElementById(i), G = 'https://arweave.net'; let C = null, ar = null, busy = false;
-export const problem = (c) => (!c || c.open !== true ? 'PAIin is not open yet. The contract is a draft and is not deployed, so no AR is taken.' : !/^0x[0-9a-fA-F]{40}$/.test(c.contract || '') || !/^[\w-]{43}$/.test(c.arAddress || '') || !PAImint.CHAINS[c.chain] ? 'PAIin\u2019s settings are not complete, so no AR is taken.' : '');
+export const problem = (c) => (!c || c.open !== true ? 'PAIin is not open yet. The contract is a draft and is not deployed, so no AR is taken.' : !/^0x[0-9a-fA-F]{40}$/.test(c.contract || '') || !/^[\w-]{43}$/.test(c.arAddress || '') || !PAImint.CHAINS[c.chain] || !Number.isInteger(c.decimals) ? 'PAIin\u2019s settings are not complete, so no AR is taken.' : '');
+/** an amount in the coin's smallest unit, in PAI, cut (not rounded up) to six places */
+export function inPai(n, decimals) { const one = 10n ** BigInt(decimals), f = (n % one).toString().padStart(decimals, '0').slice(0, 6).replace(/0+$/, ''); return (n / one).toString() + (f ? '.' + f : ''); }
 const say = (t) => { $('pi-msg').textContent = t || ''; }, amount = () => { const v = $('pi-ar').value.trim(); return /^\d+(\.\d{1,12})?$/.test(v) ? v : null; }, account = () => { const v = $('pi-to').value.trim(); return /^0x[0-9a-fA-F]{40}$/.test(v) && !/^0x0{40}$/.test(v) ? v.toLowerCase() : null; };
 function draw() {
   const v = amount(), why = problem(C), n = Number(v); let t = '';
@@ -25,7 +27,7 @@ export async function pay() {
 async function look(id) {
   const out = $('pi-found'); if (!/^[\w-]{43}$/.test(id)) { out.textContent = 'An Arweave transaction id has 43 characters.'; return; } out.textContent = 'Looking\u2026';
   try {
-    if (!problem(C)) { const hex = [...atob(id.replace(/-/g, '+').replace(/_/g, '/') + '=')].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join(''), r = await (await fetch(PAImint.CHAINS[C.chain].rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: C.contract, data: '0xd6621244' + hex }, 'latest'] }) })).json(); const n = BigInt(r.result); if (n > 0n) { out.textContent = 'Credited: ' + Number(n) / 1e6 + ' PAI.'; return; } }
+    if (!problem(C)) { const hex = [...atob(id.replace(/-/g, '+').replace(/_/g, '/') + '=')].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join(''), r = await (await fetch(PAImint.CHAINS[C.chain].rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: C.contract, data: '0xd6621244' + hex }, 'latest'] }) })).json(); const n = BigInt(r.result); if (n > 0n) { out.textContent = 'Credited: ' + inPai(n, C.decimals) + ' PAI.'; return; } }
     const r = await fetch(G + '/tx/' + id + '/status'), t = await r.text(); let s = null; try { s = JSON.parse(t); } catch (e) { /* "Pending" or "Not Found" */ }
     out.textContent = s && s.number_of_confirmations ? 'On Arweave, ' + s.number_of_confirmations + ' confirmations' + (C && s.number_of_confirmations < C.minConfirmations ? ' of the ' + C.minConfirmations + ' needed.' : '. Not credited by PAIin.') : r.status === 404 ? 'Arweave does not know this id.' : 'Sent, and not in a block yet.';
   } catch (e) { out.textContent = 'It could not be read just now.'; }
