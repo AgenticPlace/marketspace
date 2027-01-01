@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What backs PAI · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="A document of record, shown whole as it was written.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-collateral.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="What backs PAI · AgenticPlace main documentation">
+<meta property="og:description" content="A document of record, shown whole as it was written.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-collateral.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"What backs PAI","item":"https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-collateral.html"}]},{"@type":"TechArticle","headline":"What backs PAI","description":"A document of record, shown whole as it was written.","url":"https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-collateral.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html" aria-current=page>Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>What backs PAI</h1>
+<p class="muted">PAIbridge, docs/COLLATERAL.md · sha256 <code>fbccff3defe0b28f…</code></p>
+<p><em>Reviewed and agreed 2026-12-28. Read from the contracts, not from their plan. The decisions are at the end.</em></p>
+<h2 id="the-short-answer">The short answer</h2>
+<p><strong>The concern is right, and it is the reason the exchange works as it does.</strong> If PAI were issued against HBAR or ETH held at its market price, a fall in that price would leave PAI worth less than a dollar.</p>
+<p><strong>PAI here does not carry that risk, because no HBAR or ETH is ever held as backing.</strong> The coin is sold for USDC in the same transaction, and PAI is issued only against the USDC that arrived. If any step fails, the whole transaction is undone.</p>
+<p><strong>One word needs care: "guarantee".</strong> PAI is 1:1 with <em>USDC</em>, by code. It is 1:1 with the <em>dollar</em> only as long as USDC is. The price risk of HBAR and ETH is gone; the risk of USDC and its issuer, Circle, remains.</p>
+<p>("Base" has no coin of its own. On Base the coin is ETH, so "BASE to PAI" is ETH to PAI.)</p>
+<h2 id="what-happens-to-the-coin">What happens to the coin</h2>
+<p>Buying with 100 dollars' worth of HBAR (<code>HederaSwap.buy</code>; on Base, <code>swapPAI.payWith</code> does the same with ETH):</p>
+<div class="table"><table><thead><tr><th>Step</th><th>Where</th><th>Holder of the price risk</th></tr></thead><tbody>
+<tr><td>1. The buyer sends HBAR</td><td>exchange contract</td><td>the buyer</td></tr>
+<tr><td>2. It is sold for USDC</td><td>SaucerSwap on Hedera, Uniswap on Base</td><td>from here, whoever bought the HBAR there</td></tr>
+<tr><td>3. The USDC goes into the well</td><td>the well</td><td>none: it holds USDC</td></tr>
+<tr><td>4. The well issues 1 PAI for each USDC that arrived</td><td>PAI</td><td>none</td></tr>
+</tbody></table></div>
+<p>Selling runs backwards: PAI is burned, the well pays 1 USDC for each, and that USDC buys HBAR or ETH at the price of the moment.</p>
+<p>The exchange keeps nothing. After the test trades on 2026-12-28 it held 0 USDC and 0 coin on both chains.</p>
+<h2 id="usdc-on-base-to-pai-on-hedera-without-any-liquidity">USDC on Base to PAI on Hedera, without any liquidity</h2>
+<p>This is how the first testnet bridge worked (<a href="sources.html">its record</a>), and the same mechanism carries this one:</p>
+<div class="table"><table><thead><tr><th>Step</th><th>What happens</th><th>Pool used</th></tr></thead><tbody>
+<tr><td>1. <code>CreditWell.deposit</code> on Base</td><td>the well keeps the USDC and issues basePAI, 1 for 1</td><td>none</td></tr>
+<tr><td>2. <code>Drawbridge.raise</code></td><td>the basePAI is burned on Base</td><td>none</td></tr>
+<tr><td>3. Delivery on Hedera</td><td>the same amount is minted as hbarPAI</td><td>none</td></tr>
+<tr><td>Back again</td><td>hbarPAI burned, basePAI minted, <code>redeem</code> burns that and pays the USDC</td><td>none</td></tr>
+</tbody></table></div>
+<p>Nobody has to provide funds on the far side, because PAI is made there and not taken from a stock. The page starts with USDC on Base for this reason.</p>
+<p><strong>hbarPAI is not HBAR.</strong> The bridge cannot make HBAR, so turning hbarPAI into HBAR always needs someone who holds HBAR and will sell it. In the first testnet that was a SaucerSwap pool of 2 hbarPAI and about 29 HBAR, seeded by the agent. Here <code>HederaSwap.sell</code> redeems hbarPAI for USDC at Hedera's well, then sells the USDC for HBAR in SaucerSwap's existing pool, so we provide no pool. It needs USDC in Hedera's well, and that is what the 100 USDC below is for.</p>
+<h2 id="a-pai-and-eth-pool-of-our-own-on-base">A PAI and ETH pool of our own on Base</h2>
+<p>It can be made: 50 PAI beside 50 dollars of ETH. But a pool does not mint PAI, and it is not what holds 1:1.</p>
+<ul>
+<li><strong>The well holds 1:1.</strong> It issues and redeems 1 PAI for 1 USDC whatever any pool does.
+</li>
+<li><strong>A pool only changes who owns PAI that already exists.</strong> Its price moves with every trade. Traders bring it back to a dollar by using the well: they deposit USDC when PAI is dear in the pool, and redeem when it is cheap. What they earn comes from whoever owns the pool.
+</li>
+<li><strong>The exchange already does what is wanted.</strong> <code>swapPAI.payWith</code> sells ETH in Uniswap's existing pool and the well mints PAI for the USDC received; <code>redeemAs</code> does the reverse. Both are one transaction.
+</li></ul>
+<p>The cost of one trade, by calculation for a 50 + 50 pool with a 0.3% fee; quoted on the live chains on 2026-12-28 for the pools the exchange uses, before gas:</p>
+<div class="table"><table><thead><tr><th>Trade</th><th>Our own 50 + 50 pool</th><th>Through Base's USDC/ETH pool</th><th>Through Hedera's USDC/HBAR pool</th></tr></thead><tbody>
+<tr><td>1 dollar</td><td>2.2%</td><td>about 0.05%</td><td>about 0.3%</td></tr>
+<tr><td>10 dollars</td><td>16.9%</td><td>about 0.05%</td><td>about 0.3%</td></tr>
+<tr><td>50 dollars</td><td>50.1%</td><td>about 0.05%</td><td>about 0.3%</td></tr>
+</tbody></table></div>
+<p>Whoever owns the pool also carries the price of ETH: if ETH doubles, the 100 dollars become about 141, where simply holding both would have made 150. A pool of our own makes sense later, for PAI to be found and traded on other exchanges.</p>
+<h2 id="if-hbar-falls-30-the-next-day">If HBAR falls 30% the next day</h2>
+<div class="table"><table><thead><tr><th></th><th>PAI issued against held HBAR</th><th>PAI as it is built</th></tr></thead><tbody>
+<tr><td>Bought with</td><td>100 dollars of HBAR</td><td>100 dollars of HBAR</td></tr>
+<tr><td>PAI issued</td><td>100</td><td>about 100, less the pool's fee and slippage</td></tr>
+<tr><td>Behind it the next day</td><td>HBAR worth 70 dollars</td><td>the same USDC as before</td></tr>
+<tr><td>Backing per PAI</td><td>0.70 dollars</td><td>1 USDC</td></tr>
+<tr><td>Who bore the fall</td><td>every holder of PAI</td><td>whoever holds the HBAR</td></tr>
+</tbody></table></div>
+<p>A buyer who later sells PAI back gets <em>more</em> HBAR than they paid in, since HBAR is cheaper. If HBAR had risen they would get less. That is their gain or loss, not PAI's.</p>
+<h2 id="the-rule-that-must-always-hold">The rule that must always hold</h2>
+<p>USDC in every well  ≥  PAI on every chain + PAI in flight</p>
+<p>Read from both test networks on 2026-12-28:</p>
+<div class="table"><table><thead><tr><th></th><th>USDC in its well</th><th>PAI issued there</th></tr></thead><tbody>
+<tr><td>Base Sepolia</td><td>205.153257</td><td>200.153257</td></tr>
+<tr><td>Hedera Testnet</td><td>0.140246</td><td>5.140246</td></tr>
+<tr><td><strong>Together</strong></td><td><strong>205.293503</strong></td><td><strong>205.293503</strong></td></tr>
+</tbody></table></div>
+<p><code>node ops/readback.mjs testnet</code> checks this. The well has no owner and no function that takes USDC out except <code>redeem</code>, which burns the same amount of PAI first. The rate is a constant, not a price feed, so there is no feed to manipulate.</p>
+<h2 id="what-can-still-go-wrong">What can still go wrong</h2>
+<p><strong>1. USDC loses its dollar.</strong> PAI follows it down. In March 2023 USDC traded near 0.87 dollars for about two days, when part of its reserves were in a failed bank. Nothing in PAI prevents that. Worse, deposits stay open: people could turn 0.87-dollar USDC into PAI and sell it to anyone who still takes PAI for a dollar. <em>The brake that exists:</em> the owner or the guardian can pause the well as an issuer (<code>pauseSpan</code>, or <code>lowerSpan</code> to zero). That stops new PAI; redemption stays open. A pause lasts at most 7 days and can be renewed. <em>Who says when:</em> <code>ops/peg.mjs</code> compares four sources every 10 minutes and tells a person; no single source can raise or hide an alarm. It pauses nothing by itself.</p>
+<p><strong>2. Circle freezes a well.</strong> Its USDC cannot move, so redemption there fails and no PAI is burned. The PAI behind it has no backing it can reach until the freeze is lifted. No code of ours can prevent this.</p>
+<p><strong>3. The USDC is on the other chain.</strong> In the table above, Hedera has 5.14 PAI and 0.14 USDC. PAI is fully backed in total, but 5 of those PAI must cross back to Base before they can be redeemed. If the lane is closed, they wait. This is a delay, not a loss, unless the lane is closed for good.</p>
+<p><strong>4. The bridge issues PAI that was never burned.</strong> That would break the rule without any price moving. The defence is the two benches of watchers and the caps: at launch 100 PAI a day each way.</p>
+<p><strong>5. A bad price at the pool.</strong> A thin pool, or someone trading just ahead, can give the buyer less USDC. The buyer names the least they will accept, and the trade is undone below it. This can cost the buyer; it cannot weaken the backing, since PAI is issued only for USDC that arrived.</p>
+<p><strong>6. The market price of PAI.</strong> A pool elsewhere may trade PAI at 0.98. Whoever buys there and redeems for 1 USDC earns the difference, which pulls the price back. This works only where the well holds USDC.</p>
+<h2 id="would-dai-or-several-stablecoins-be-safer">Would DAI, or several stablecoins, be safer?</h2>
+<p>It would spread the risk of one issuer, but no stablecoin is a guarantee, and DAI is not independent of USDC: part of its backing has been USDC, and it fell together with USDC in March 2023.</p>
+<p>A mix at a fixed 1:1 also adds a danger of its own. If PAI can be issued for any of three coins and redeemed for any of them, then the day one falls to 0.90, people deposit that one and take out the good ones. PAI ends up backed by the worst coin. A second coin is therefore safe only with:</p>
+<ul>
+<li>a well of its own, with its own small daily limit and a total cap;
+</li>
+<li>deposits that stop by themselves when its price leaves a narrow band, which brings in a price feed and its risks;
+</li>
+<li>a clear rule for which coin a redeemer receives.
+</li></ul>
+<h2 id="could-hbar-or-eth-ever-back-pai-directly">Could HBAR or ETH ever back PAI directly?</h2>
+<p>Yes, but as a different product: each PAI is a loan against coin worth well over a dollar, and is closed out before the coin falls too far. At 150% backing, a fall of a third uses up the margin. It needs reliable prices, bidders who act during a crash, and a reserve for when they do not. That belongs to <strong>makerPAI</strong>, not to this bridge. The price baskets in <code>oracle/</code> are being built for it, and nothing in this bridge depends on them.</p>
+<h2 id="decided-2026-12-28">Decided, 2026-12-28</h2>
+<ol>
+<li><strong>USDC only at launch.</strong> A second stablecoin is considered after the outside audit, and only in its own capped well as above.
+</li>
+<li><strong>We say "1 PAI is 1 USDC"</strong>, never "guaranteed one dollar".
+</li>
+<li><strong>A person is told when USDC slips.</strong> Under 0.995 for 30 minutes: an alarm. Under 0.98 for 30 minutes: the alarm says to stop issuing, and <code>node ops/peg.mjs pause mainnet</code> prints the two transactions the guardian signs. Redeeming is never stopped. A pause ends by itself after 7 days unless signed again.
+</li>
+<li><strong>Hedera's well starts with 100 USDC</strong>, deposited by the owner for PAI that the owner then holds, so that people there can redeem without crossing first. It helps only while the owner keeps that PAI: redeeming it takes the USDC out again.
+</li>
+<li><strong>PAI is never issued here against held HBAR or ETH.</strong> That is for <a href="https://github.com/PrivateMap/makerPAI" rel="noopener" target="_blank">makerPAI</a>, where these lessons are written up as <code>docs/collateral.md</code> (pull request 3) and set as a USDC-only launch (pull request 4). Both wait to be merged.
+</li></ol>
+<p>The pause was tried on both test networks: the well could issue nothing, and still paid (<a href="rec-bridge-testnet-run.html">the run</a>).</p>
+<h2 id="where-to-check-it">Where to check it</h2>
+<div class="table"><table><thead><tr><th>Claim</th><th>File</th></tr></thead><tbody>
+<tr><td>Coin is sold first, and PAI is issued only for USDC received</td><td><code>core/swap_pai.sol</code> <code>payWith</code>, <code>spans/hedera/hedera_swap.sol</code> <code>buy</code></td></tr>
+<tr><td>1:1, no owner, burn before paying out</td><td><code>core/credit_well.sol</code></td></tr>
+<tr><td>Pausing stops issuing, never redeeming</td><td><code>core/base/span_ledger.sol</code> <code>_enterMint</code>, <code>_enterBurn</code></td></tr>
+<tr><td>Backing holds for any order of deposits and redemptions</td><td><code>testFuzz_depositRedeem_neverBreaksBacking</code> and <code>test_depositBridgeOutBridgeBackRedeem_staysFullyBacked</code> in <code>test/</code></td></tr>
+<tr><td>A frozen well burns nothing</td><td><code>test_usdcFrozen_redeemRevertsWhole</code></td></tr>
+<tr><td>The price alarm, and what the guardian signs</td><td><code>ops/peg.mjs</code>, <code>test/ops/peg.test.mjs</code>, <code>test/live/issuing.mjs</code></td></tr>
+</tbody></table></div>
+<p class="muted src"><a href="records.html">All records</a></p></main></div>
+</body>
+</html>

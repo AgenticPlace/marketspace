@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NameRegistry: a registry of our own for bankon.eth names · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="A document of record, shown whole as it was written.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/rec-name-registry.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="NameRegistry: a registry of our own for bankon.eth names · AgenticPlace main documentation">
+<meta property="og:description" content="A document of record, shown whole as it was written.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/rec-name-registry.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"NameRegistry: a registry of our own for bankon.eth names","item":"https://agenticplace.pythai.net/marketspace/main/docs/rec-name-registry.html"}]},{"@type":"TechArticle","headline":"NameRegistry: a registry of our own for bankon.eth names","description":"A document of record, shown whole as it was written.","url":"https://agenticplace.pythai.net/marketspace/main/docs/rec-name-registry.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html" aria-current=page>Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>NameRegistry: a registry of our own for bankon.eth names</h1>
+<p class="muted">ens/NAME_REGISTRY.md · sha256 <code>e11bbb0a974927bf…</code></p>
+<blockquote><p>Superseded 2026-12-15. Never deployed.</p></blockquote>
+<p>Written 2026-12-07. <strong>Not deployed. Not audited.</strong> Rehearsed on local forks of Ethereum and Base only. The steps to go live, and who signs each, are in <a href="rec-overlord-handoff.html"><code>deploy/OVERLORD_HANDOFF.md</code></a>.</p>
+<p>Source: <a href="src-name-registry.html"><code>contracts/src/name_registry.sol</code></a>. It imports nothing and cannot be upgraded.</p>
+<h2 id="one-contract-three-jobs">One contract, three jobs</h2>
+<div class="table"><table><thead><tr><th>Job</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Registry</td><td>Every name is an ERC-721 token (token id = the name's ENS node). Only its owner, or an account its owner approved, can move it or edit its records. The owner of the contract cannot, and neither can the wallet holding bankon.eth</td></tr>
+<tr><td>Registrar</td><td><code>mint(label, owner)</code> with the exact price: anyone, one transaction, the payment goes straight to the payee. <code>quote(label)</code> tells a page everything about a label in one read. <code>grant(label, to)</code> lets the contract's owner give a name out unpaid, reserved labels included</td></tr>
+<tr><td>Resolver</td><td><code>setAddr</code>, <code>setAddr(node, coinType, bytes)</code> for other chains, <code>setText</code>, <code>setContenthash</code>. <code>resolve(name, data)</code> answers ENS clients for every name under the parent (ENSIP-10)</td></tr>
+</tbody></table></div>
+<p>Prices are by the label's length, nine tiers, in the chain's coin or in one ERC-20 fixed at deployment. Labels are 1 to 63 characters of a-z, 0-9 and hyphen, with no hyphen first or last.</p>
+<h2 id="who-controls-what">Who controls what</h2>
+<div class="table"><table><thead><tr><th></th><th>The name's owner</th><th>The registry's owner (bankon.eth's address)</th><th>The wallet where bankon.eth sits</th></tr></thead><tbody>
+<tr><td>Move the name, edit its records, choose it as a primary name</td><td>Yes, or an account it approved</td><td>No</td><td>No</td></tr>
+<tr><td>Take a name back, replace it, or mint a taken label again</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>Prices, payee, reserved labels, open or close minting, grant an unpaid name</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td>Give the registry's ownership up for good (<code>renounceOwnership</code>)</td><td>No</td><td>Yes, one way</td><td>No</td></tr>
+<tr><td>Decide whether ENS resolves the names (bankon.eth's resolver)</td><td>No</td><td>No</td><td>Yes: one call, undone the same way</td></tr>
+</tbody></table></div>
+<ul>
+<li>A name has no expiry and no renewal fee, as the name desk promises (<a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/NAME_DESK.md" rel="noopener" target="_blank">NAME_DESK.md</a>). ENS resolves it for as long as bankon.eth is registered and points at the registry.
+</li>
+<li>Only direct names are minted (<code>alice.bankon.eth</code>). A name beneath one (<code>x.alice.bankon.eth</code>) does not exist here and resolves to nothing.
+</li>
+<li><code>multicall</code> lets an owner write several records in one transaction, for example the agent records of ENSIP-25 and ENSIP-26. If one entry fails, none is kept.
+</li>
+<li>A label with two hyphens as its third and fourth characters is refused: ENS clients normalise names (ENSIP-15) and reject that pair, so such a name could never be looked up.
+</li></ul>
+<h2 id="defaults-from-the-earlier-specifications">Defaults, from the earlier specifications</h2>
+<p><a href="https://github.com/AgenticPlace/marketspace/blob/main/deploy/name-registry.json" rel="noopener" target="_blank"><code>deploy/name-registry.json</code></a> holds them; the deploy script and the deploy page read that file.</p>
+<ul>
+<li><strong>Priced in dollars, paid in the chain's own coin.</strong> The desk's table (100, 50, 20, 10, 5, 4, 3, 2 and 1 for 1 to 3 characters up to 11 or more) is kept in dollars. The buyer pays in ETH on Ethereum and in HBAR on Hedera, at the rate of the moment, and the payee receives that coin directly. No token is used, so nothing depends on USDC or its issuer.
+</li>
+<li><strong>The rate comes from a small separate contract</strong> that the registry asks (<code>rate</code>, set with <code>setRate</code>):
+</li></ul>
+<div class="table"><table><thead><tr><th>Chain</th><th>Rate contract</th><th>Reads</th><th>Refuses</th></tr></thead><tbody>
+<tr><td>Ethereum</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/contracts/src/coin_rate.sol" rel="noopener" target="_blank"><code>CoinRate</code></a></td><td>the Chainlink "ETH / USD" feed</td><td>an answer older than 3 hours</td></tr>
+<tr><td>Ethereum, priced in bitcoin instead</td><td><code>CoinRate</code></td><td>the Chainlink "BTC / ETH" feed, prices kept in sats</td><td>an answer older than 26 hours</td></tr>
+<tr><td>Hedera</td><td><a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/contracts/src/hbar_rate.sol" rel="noopener" target="_blank"><code>HbarRate</code></a></td><td>Hedera's own exchange rate (system contract <code>0x168</code>)</td><td>no answer</td></tr>
+</tbody></table></div>
+<p>A rate contract has no owner and cannot be changed; to use another source the registry's owner points at another one. With no rate set the prices are plain amounts of the coin. While a feed has no fresh answer nothing can be bought: a stale price is never used.</p>
+<ul>
+<li><strong>The buyer sends the price or a little more.</strong> Exactly the price goes to the payee and the rest returns in the same transaction, so a rate that moved between the quote and the transaction does not fail the mint. The Names page sends 2% over the quote.
+</li>
+<li><strong>The trust this takes on:</strong> whoever runs the feed can move the price of new names (never a minted name). On Ethereum that is Chainlink's feed; on Hedera the network's governing council. The owner can fall back to plain coin prices at any time.
+</li>
+<li><strong>Fixed for good at deployment:</strong> whether a copy is paid in the coin or in one ERC-20. Everything else about price can be changed by the owner.
+</li>
+<li><strong>PAI.</strong> There is no PAI on Ethereum. On Hedera a copy could be paid in hbarPAI instead of HBAR (<code>TOKEN=</code> at deployment); that is not rehearsed, the payee's account would have to be associated with the token first, and hbarPAI rests on the bridge, whose internal audit says an independent audit is still needed before a live network (<a href="https://github.com/AgenticPlace/marketspace/blob/main/bridge/drawbridge/AUDIT.md" rel="noopener" target="_blank">bridge audit</a>). HBAR is the default until then.
+</li>
+<li><strong>Holding bitcoin.</strong> The registry pays ETH or HBAR to the payee. Turning any of it into bitcoin is the payee's own step; the contract holds nothing and swaps nothing.
+</li>
+<li><strong>Reserved labels:</strong> the desk's list in <code>agent/market.json</code>, plus ens, eth, support, help, security and official. The owner may still grant a reserved label.
+</li>
+<li><strong>Owner and payee:</strong> bankon.eth's address, <code>0x10f7…D169</code>.
+</li></ul>
+<h2 id="how-ens-comes-to-resolve-the-names">How ENS comes to resolve the names</h2>
+<p>On Ethereum the wallet holding bankon.eth sets the registry as bankon.eth's resolver: one <code>setResolver</code> call on the Name Wrapper, undone by the same call. ENS clients look for the resolver of <code>alice.bankon.eth</code>, find none, walk up to <code>bankon.eth</code>, find the registry, and ask it through <code>resolve</code>. This is wildcard resolution, the route the ENS documentation gives for a parent with its own logic.</p>
+<p>Questions about <code>bankon.eth</code> itself are passed on to <code>parentResolver</code>, the resolver bankon.eth uses today, so its address and records keep answering.</p>
+<h2 id="every-evm-chain-one-address">Every EVM chain, one address</h2>
+<p>The registry needs nothing from the chain: no ENS registry and no Name Wrapper. Through the Create3d factory, from one account with one salt, it sits at <code>0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888</code> on every chain where the factory is, whatever its constructor arguments (the price currency may differ by chain). It is compiled for the "paris" EVM: <code>FOUNDRY_PROFILE=allchain forge build</code> in <code>contracts/</code>.</p>
+<p>ENS resolves from Ethereum only. A copy on another chain is a name layer for that chain: <code>ownerOf</code>, <code>addr</code>, <code>text</code> and <code>nameOf(address)</code> read there directly. The copies do not know each other.</p>
+<h2 id="beside-namemint">Beside NameMint</h2>
+<p><a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/NAME_MINT.md" rel="noopener" target="_blank">NameMint</a> creates Name Wrapper subnames. Its names can be replaced by the wallet holding bankon.eth (bankon.eth is not Locked), exist on Ethereum only, and would be stranded by a move to ENSv2. NameRegistry has none of the three limits. Its names are not Name Wrapper tokens, so the ENS app does not list them. Deploy one of the two, not both. The Names page works with either: both answer <code>quote(string)</code> and <code>mint(string,address)</code>.</p>
+<h2 id="rehearsed">Rehearsed</h2>
+<p><a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/test/rehearse-name-registry.sh" rel="noopener" target="_blank"><code>test/rehearse-name-registry.sh</code></a>: 135 checks, 0 failing (<a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/test/logs/2026-12-07/rehearse-name-registry.log" rel="noopener" target="_blank">log</a>). What they cover, the gas figures and what was not rehearsed are listed in the handoff.</p>
+<h2 id="documentation-read">Documentation read</h2>
+<p>From the local mirror of docs.ens.domains (fetched 2026-12-02): <a href="https://docs.ens.domains/web/subdomains" rel="noopener" target="_blank">Subdomains</a>, <a href="https://docs.ens.domains/ensv2/subnames" rel="noopener" target="_blank">Issuing Subnames in ENSv2</a>, <a href="https://docs.ens.domains/wrapper/creating-subname-registrar" rel="noopener" target="_blank">Creating a Subname Registrar</a>, <a href="https://docs.ens.domains/resolvers/writing" rel="noopener" target="_blank">Writing a Resolver</a>, <a href="https://docs.ens.domains/resolvers/ccip-read" rel="noopener" target="_blank">Offchain / L2 Resolvers</a>, <a href="https://docs.ens.domains/registry/ens" rel="noopener" target="_blank">The Registry</a>, <a href="https://docs.ens.domains/ensv2/registry-hierarchy" rel="noopener" target="_blank">Registry Hierarchy</a>, <a href="https://docs.ens.domains/ensip/10" rel="noopener" target="_blank">ENSIP-10</a>. Read again 2026-12-07, with <a href="https://docs.ens.domains/web/reverse" rel="noopener" target="_blank">Primary Names</a>, <a href="https://docs.ens.domains/ensip/19" rel="noopener" target="_blank">ENSIP-19</a>, <a href="https://docs.ens.domains/ensip/22" rel="noopener" target="_blank">ENSIP-22</a>, <a href="https://docs.ens.domains/ensip/23" rel="noopener" target="_blank">ENSIP-23</a>, <a href="https://docs.ens.domains/ensv2/migration" rel="noopener" target="_blank">Migration</a> and <a href="https://docs.ens.domains/learn/deployments" rel="noopener" target="_blank">Deployments</a>: the default-address rule of ENSIP-19 was added to the address reads, and ENS primary names were found to work and rehearsed. The full list is in <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/reference/REFERENCES.md" rel="noopener" target="_blank"><code>docs/reference/REFERENCES.md</code></a>.</p>
+<p class="muted src"><a href="records.html">All records</a></p></main></div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "network": "testnet",
+  "label": "testnet",
+  "messenger": "house",
+  "version": "h1",
+  "chains": [
+    84532,
+    296
+  ],
+  "laneDelay": 600,
+  "minVerifiers": 2,
+  "overlord": "0x80040C8C06B886654bCc48fFf648514b7A2dC9F0",
+  "minCrossing": "1000000000000000000",
+  "window": 86400,
+  "laneLimit": "100000000000000000000",
+  "wellLimit": "1000000000000000000000",
+  "reclaimGas": 600000,
+  "ackGas": 250000,
+  "verifier": {
+    "first": [
+      "0x635aA9969C4D7f55eC24A95A72B1Ac0D96B20f09",
+      "0xCad7bB119A5003B7b1074abFd7f785f6c852a5bc",
+      "0x9508104c547CE2B97ba4458A502Cca87976f805d"
+    ],
+    "firstQuorum": 2,
+    "second": [
+      "0x75c6F1cBAb4221A993a4a9dE79d9E14E37151261",
+      "0x0fe5502a2d52C0Eb4C2650Cc317bC3EAd77fa65E",
+      "0x363Fb141719216aa72EE0D3cEa5273F557130f68"
+    ],
+    "secondQuorum": 2
+  }
+}

@@ -11,6 +11,8 @@ You end up with an agent that people and other agents can find by name, that you
 | 5. dNFT | its present state | Base | [Open the dNFT](https://agenticplace.pythai.net/marketspace/main/dnft.html) |
 | 6. THOT | the memory of that state, linked to the first | Base | [Mint a THOT](https://agenticplace.pythai.net/marketspace/main/thot.html) |
 
+Each row is a mint of your own: see [Every part is a mint](mints.md).
+
 **Only want a name?** Stop after step 1. Each step is useful alone, and each is its own transaction from your wallet.
 
 ## How it goes

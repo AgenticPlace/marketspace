@@ -1,0 +1,25 @@
+{
+  "network": "mainnet",
+  "label": "unaudited, capped",
+  "messenger": "house",
+  "version": "v1",
+  "chains": [
+    8453,
+    295
+  ],
+  "laneDelay": 86400,
+  "minVerifiers": 2,
+  "overlord": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+  "minCrossing": "1000000000000000000",
+  "window": 86400,
+  "laneLimit": "100000000000000000000",
+  "wellLimit": "1000000000000000000000",
+  "reclaimGas": 600000,
+  "ackGas": 250000,
+  "verifier": {
+    "first": [],
+    "firstQuorum": 2,
+    "second": [],
+    "secondQuorum": 2
+  }
+}

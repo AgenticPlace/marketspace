@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bridge&#x27;s contracts · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="Each contract&#x27;s job, with its whole source.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/bridge-contracts.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="The bridge&#x27;s contracts · AgenticPlace main documentation">
+<meta property="og:description" content="Each contract&#x27;s job, with its whole source.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/bridge-contracts.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"The bridge's contracts","item":"https://agenticplace.pythai.net/marketspace/main/docs/bridge-contracts.html"}]},{"@type":"TechArticle","headline":"The bridge's contracts","description":"Each contract's job, with its whole source.","url":"https://agenticplace.pythai.net/marketspace/main/docs/bridge-contracts.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details open><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html" aria-current=page>The bridge&#x27;s contracts</a></div></details><details><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>The bridge&#x27;s contracts</h1>
+<p class="muted">Each contract&#x27;s job, with its whole source.</p><p class="muted">On this page: <a href="#on-hedera">On Hedera</a> · <a href="#what-they-are-built-from">What they are built from</a> · <a href="#how-a-forged-message-fails">How a forged message fails</a> · <a href="#checking-the-bytes">Checking the bytes</a></p>
+<p>Eight contracts on each chain, at the same eight addresses on both. Each page below shows the whole Solidity source, with the description kept beside it: every function, event and refusal.</p>
+<div class="table"><table><thead><tr><th>Contract</th><th>Its job</th><th>Source</th></tr></thead><tbody>
+<tr><td><strong>PAI</strong></td><td>the token. It keeps a ledger for each bridge that may make it, with a daily limit, so one faulty bridge can cost only its own allowance</td><td><a href="src-bridge-pai.html">pai.sol</a></td></tr>
+<tr><td><strong>Drawbridge</strong></td><td>takes PAI on this chain, sends the message, and makes PAI when a verified message arrives</td><td><a href="src-bridge-drawbridge.html">drawbridge.sol</a></td></tr>
+<tr><td><strong>Nuntius</strong></td><td>the messenger: numbers each message, and hands an arriving one to the Drawbridge only after the verifier agrees</td><td><a href="src-bridge-nuntius.html">nuntius.sol</a></td></tr>
+<tr><td><strong>PAIVerifier</strong></td><td>checks the two benches' signatures on a message</td><td><a href="src-bridge-verifier.html">verifier.sol</a></td></tr>
+<tr><td><strong>CreditWell</strong></td><td>USDC in, PAI out, one for one, and back</td><td><a href="src-bridge-creditwell.html">credit_well.sol</a></td></tr>
+<tr><td><strong>Troll</strong></td><td>the toll of a crossing, and the moat</td><td><a href="src-bridge-troll.html">troll.sol</a></td></tr>
+<tr><td><strong>Treasury</strong></td><td>holds what the bridge earns, for the owner</td><td><a href="src-bridge-treasury.html">treasury.sol</a></td></tr>
+<tr><td><strong>swapPAI</strong></td><td>ETH or another token to PAI and back, through USDC</td><td><a href="src-bridge-swap.html">swap_pai.sol</a></td></tr>
+</tbody></table></div>
+<h2 id="on-hedera">On Hedera</h2>
+<p>Hedera's tokens are made by its own token service, so three contracts differ there:</p>
+<div class="table"><table><thead><tr><th>Contract</th><th>Its job</th><th>Source</th></tr></thead><tbody>
+<tr><td><strong>hbarPAI</strong></td><td>PAI on Hedera, in front of the token service. It has 6 decimals there, because Hedera's amounts are 63-bit</td><td><a href="src-bridge-hedera-hbar-pai.html">hbar_pai.sol</a></td></tr>
+<tr><td><strong>HederaWell</strong></td><td>the well on Hedera</td><td><a href="src-bridge-hedera-hedera-well.html">hedera_well.sol</a></td></tr>
+<tr><td><strong>HederaSwap</strong></td><td>HBAR to PAI and back</td><td><a href="src-bridge-hedera-hedera-swap.html">hedera_swap.sol</a></td></tr>
+</tbody></table></div>
+<h2 id="what-they-are-built-from">What they are built from</h2>
+<p>Small shared parts: <a href="src-bridge-base-owned.html">owned</a>, <a href="src-bridge-base-governed.html">governed</a>, <a href="src-bridge-base-limits.html">limits</a>, <a href="src-bridge-base-phi.html">phi</a>, <a href="src-bridge-base-coin.html">coin</a>, <a href="src-bridge-base-token.html">token</a>, <a href="src-bridge-base-span-ledger.html">span ledger</a>, and <a href="src-bridge-breaker.html">Breaker</a>.</p>
+<h2 id="how-a-forged-message-fails">How a forged message fails</h2>
+<p>A delivery needs signatures from both benches over the same message: its number, its lane, its sender and its contents. A message for another chain, another Drawbridge, an old number or a changed amount gives another hash, and the signatures do not fit. Each case is refused with its own named error.</p>
+<h2 id="checking-the-bytes">Checking the bytes</h2>
+<p>The launch refuses any contract whose bytecode is not the one pinned in the repository's record. Solidity 0.8.26, Apache-2.0. The source shown here was copied from the PAIbridge repository at the commit named in <a href="sources.html">the list of sources</a>.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/bridge-contracts.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="bridge.html"><small>Previous</small>The PAI bridge</a><a href="handoff.html"><small>Next</small>The OVERLORD handoff</a></nav></main></div>
+</body>
+</html>

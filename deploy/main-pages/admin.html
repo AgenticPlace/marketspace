@@ -11,6 +11,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../gfx/fav/favicon.ico" sizes="48x48">
 <style>
+.ad-scroll{overflow-x:auto}.ad-buyer{border-collapse:collapse;width:100%;font-size:.9rem}.ad-buyer th,.ad-buyer td{text-align:left;padding:.25rem .6rem .25rem 0;border-bottom:1px solid var(--line)}
 .ad-grid{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
 .ad-grid .tool-f input.changed,.tool-f input.changed{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .ad-chips{display:flex;flex-wrap:wrap;gap:.35rem}
@@ -48,7 +49,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <h2>Prices <button type="button" class="q" popovertarget="g-prices" aria-label="About prices">?</button></h2>
     <p class="tool-msg">In ETH, by the length of the label. A changed field is outlined; nothing is sent until you press its Save. <em>Changed by the controller.</em></p>
     <div class="ad-grid" id="ad-prices"></div>
-    <p><button type="button" id="ad-prices-save" class="cta" data-role="controller" disabled>Save prices</button> <button type="button" id="ad-prices-reset" class="link">Put back what the chain says</button></p>
+    <p><button type="button" id="ad-prices-save" class="cta" data-role="controller" disabled>Save prices</button> <button type="button" id="ad-ladder" class="link">Fill in the ladder of 2026-12-31</button> <button type="button" id="ad-prices-reset" class="link">Put back what the chain says</button></p>
     <p id="ad-prices-say" class="tool-msg" role="status" aria-live="polite"></p>
     <div class="ad-grid">
       <div class="tool-f"><label for="ad-free">Free from this length <span class="opt">0 means no length is free</span></label>
@@ -57,6 +58,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <div class="tool-with"><input id="ad-sov" inputmode="decimal" autocomplete="off"><button type="button" id="ad-sov-save" data-role="controller" disabled>Save</button></div></div>
     </div>
     <p id="ad-fee-say" class="tool-msg" role="status" aria-live="polite"></p>
+    <h3>What a buyer will pay, from the fields above</h3>
+    <div class="ad-scroll"><table class="ad-buyer"><thead><tr><th>Letters</th><th>Price</th><th>In PAI</th><th>The name is</th></tr></thead><tbody id="ad-buyer"></tbody></table></div>
+    <p class="tool-msg">The contract keeps one price for 1 to 3 letters and one for 11 and more. The ladder of 2026-12-31 asks 0.1, 0.09 and 0.08 ETH for 1, 2 and 3 letters, and 0.009 and 0.008 for 11 and 12: where one field serves several lengths it is filled with the lowest. The sovereign fee is an amount of ETH; set it again when ETH has moved far from 0.67 dollars.</p>
   </div>
 
   <div class="tool-card">
@@ -123,6 +127,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="g-prices" popover class="note"><h2>Prices</h2>
 <p>A name pays the price for its length. From the free length upward a name has no price and pays the service fee only. A name with a price is sovereign from its mint.</p>
 <p class="more"><button type="button" popovertarget="g-prices" popovertargetaction="hide">Close</button></p></div>
-<script type="module" src="admin.js?v=d037b201ef"></script>
+<script type="module" src="admin.js?v=93a86ca92c"></script>
 </body>
 </html>

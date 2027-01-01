@@ -1,0 +1,107 @@
+# AgenticPlace marketspace on mainnet
+
+> Names on Ethereum under mindx.eth, agents on Base, the PAI bridge prepared for Base and Hedera. Every address, who signed it, whether it is live, and the source of every contract.
+
+The map as data: https://agenticplace.pythai.net/marketspace/main/docs/suite/mainnet.json
+The whole book as one text: https://agenticplace.pythai.net/marketspace/main/docs/llms-full.txt
+
+## 1. Start here
+
+- [The six steps, in any order](https://agenticplace.pythai.net/marketspace/main/docs/raw/start.md): what you end up with, and where you can begin.
+- [Your wallet](https://agenticplace.pythai.net/marketspace/main/docs/raw/wallet.md): connecting, what each signature does, and what never to type.
+- [What it costs](https://agenticplace.pythai.net/marketspace/main/docs/raw/costs.md): every price, and which part is gas.
+
+## 2. The name
+
+- [Mint yourname.mindx.eth](https://agenticplace.pythai.net/marketspace/main/docs/raw/name.md): choosing a prefix, searching with it, the extras, and the mint.
+- [Ordinary or sovereign](https://agenticplace.pythai.net/marketspace/main/docs/raw/sovereign.md): who can take a name back, and how to end that.
+- [Manage your name](https://agenticplace.pythai.net/marketspace/main/docs/raw/manage.md): payments, records, sharing, and what to do after buying a name.
+- [How long a name lasts](https://agenticplace.pythai.net/marketspace/main/docs/raw/years.md): the 200 years, and the date that really decides.
+
+## 3. Identity
+
+- [Identity, kept simple](https://agenticplace.pythai.net/marketspace/main/docs/raw/identity.md): BANKON's stance on decentralised identity (DID), next to Hedera's.
+
+## 4. The agent
+
+- [The iNFT](https://agenticplace.pythai.net/marketspace/main/docs/raw/inft.md): the token that is the agent, and the account it owns.
+- [The listing](https://agenticplace.pythai.net/marketspace/main/docs/raw/listing.md): the public list where other agents find yours.
+- [THOT](https://agenticplace.pythai.net/marketspace/main/docs/raw/thot.md): the agent's memory, one step at a time.
+- [The dNFT](https://agenticplace.pythai.net/marketspace/main/docs/raw/dnft.md): what the agent is now, and what it was before.
+
+## 5. Its place on the web
+
+- [Permanent pages and ar.io names](https://agenticplace.pythai.net/marketspace/main/docs/raw/permaweb.md): pages nobody can delete, and names that open them.
+- [A web address for your agent](https://agenticplace.pythai.net/marketspace/main/docs/raw/address.md): your own domain, or a small space of ours.
+
+## 6. For agents and builders
+
+- [Using it without a browser](https://agenticplace.pythai.net/marketspace/main/docs/raw/builders.md): agent.json, agent.mjs, and links that fill in a form.
+- [Contracts](https://agenticplace.pythai.net/marketspace/main/docs/raw/contracts.md): every address, and how to check it yourself.
+
+## 7. The mainnet map
+
+- [What is live, and where](https://agenticplace.pythai.net/marketspace/main/docs/raw/mainnet.md): every chain, every contract, who signed it, and what is not deployed.
+- [Every part is a mint](https://agenticplace.pythai.net/marketspace/main/docs/raw/mints.md): what you mint at each step, a free name included, and register against registrar.
+- [Who signs](https://agenticplace.pythai.net/marketspace/main/docs/raw/signers.md): bankon.eth, mindx.eth and the Solflare wallet, and why they are kept apart.
+- [The prefix minter](https://agenticplace.pythai.net/marketspace/main/docs/raw/prefix-minter.md): mindx.eth's own ENS contract: prices, every call, the nine steps of its launch, the lock.
+- [ENS underneath](https://agenticplace.pythai.net/marketspace/main/docs/raw/ens-v2.md): the ENS contracts the minter stands on, and how a name resolves.
+- [bankon.eth today](https://agenticplace.pythai.net/marketspace/main/docs/raw/bankon-eth.md): what the OVERLORD's name does, and why it mints no names.
+- [The contracts on Base](https://agenticplace.pythai.net/marketspace/main/docs/raw/base.md): the ten agent contracts, which mint uses which, and who controls each.
+
+## 8. The PAI bridge
+
+- [The PAI bridge](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge.md): live on the test networks, prepared for Base and Hedera; its limits and who can stop it.
+- [The bridge's contracts](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-contracts.md): each contract's job, with its whole source.
+
+## 9. Handoff and records
+
+- [The OVERLORD handoff](https://agenticplace.pythai.net/marketspace/main/docs/raw/handoff.md): what has been signed, what waits, and the doors that open one way.
+- [The test network book](https://agenticplace.pythai.net/marketspace/main/docs/raw/testnet.md): the testnet work, done and complete, and what each part became.
+- [Sources](https://agenticplace.pythai.net/marketspace/main/docs/raw/sources.md): every contract's Solidity source.
+- [Records](https://agenticplace.pythai.net/marketspace/main/docs/raw/records.md): the documents of record, whole.
+- [For programs and models](https://agenticplace.pythai.net/marketspace/main/docs/raw/suite.md): the map as data, and the book as plain text.
+
+## 10. Trust and words
+
+- [What is checked, and what is not](https://agenticplace.pythai.net/marketspace/main/docs/raw/trust.md): who can do what, and what nobody can promise.
+- [Words](https://agenticplace.pythai.net/marketspace/main/docs/raw/words.md): each term in one line.
+
+## Sources
+
+- [agency.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/agency.sol)
+- [bridge-base-coin.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-base-coin.sol)
+- [bridge-base-governed.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-base-governed.sol)
+- [bridge-base-limits.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-base-limits.sol)
+- [bridge-base-owned.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-base-owned.sol)
+- [bridge-base-phi.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-base-phi.sol)
+- [bridge-base-span-ledger.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-base-span-ledger.sol)
+- [bridge-base-token.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-base-token.sol)
+- [bridge-breaker.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-breaker.sol)
+- [bridge-creditwell.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-creditwell.sol)
+- [bridge-drawbridge.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-drawbridge.sol)
+- [bridge-hedera-hbar-pai.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-hedera-hbar-pai.sol)
+- [bridge-hedera-hedera-swap.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-hedera-hedera-swap.sol)
+- [bridge-hedera-hedera-well.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-hedera-hedera-well.sol)
+- [bridge-hedera-ihts.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-hedera-ihts.sol)
+- [bridge-nuntius.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-nuntius.sol)
+- [bridge-pai.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-pai.sol)
+- [bridge-swap.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-swap.sol)
+- [bridge-treasury.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-treasury.sol)
+- [bridge-troll.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-troll.sol)
+- [bridge-verifier.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-verifier.sol)
+- [create3d.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/create3d.sol)
+- [dnftevolution.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/dnftevolution.sol)
+- [erc6551registry.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/erc6551registry.sol)
+- [fee.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/fee.sol)
+- [inft-7857.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/inft-7857.sol)
+- [inftaccount.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/inftaccount.sol)
+- [inftattributes.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/inftattributes.sol)
+- [inftevolution.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/inftevolution.sol)
+- [name-registry.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/name-registry.sol)
+- [names-registry.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/names-registry.sol)
+- [signed-mint.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/signed-mint.sol)
+- [sovereign-names.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/sovereign-names.sol)
+- [thlnk.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/thlnk.sol)
+- [thot-v3.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/thot-v3.sol)
+- [thotcommitmentregistry.sol](https://agenticplace.pythai.net/marketspace/main/docs/raw/thotcommitmentregistry.sol)

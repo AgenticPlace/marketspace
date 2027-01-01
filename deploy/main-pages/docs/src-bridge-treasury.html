@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of Treasury, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-treasury.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Treasury: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of Treasury, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-treasury.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Treasury: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-treasury.html"}]},{"@type":"TechArticle","headline":"Treasury: the source","description":"The Solidity source of Treasury, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-treasury.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Treasury: the source</h1>
+<p class="muted">PAIbridge, core/treasury.sol · sha256 <code>3c71455a8dd2f64d…</code> · 69 lines · <a href="raw/bridge-treasury.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Receives 38.2% of every Tfee (<a href="src-bridge-troll.html"><code>Troll</code></a>) and swapPAI's phi fee. Anyone may pay in. Only the <strong>OVERLORD</strong> takes out. It holds fees only, never the USDC behind PAI.</p>
+<ul>
+<li><code>offerOverlord(next)</code> then <code>acceptOverlord()</code>: the right moves in two steps, so it cannot go to an address that cannot act. It cannot be given up.
+</li>
+<li><code>redeem(to, amount)</code> sends coin; <code>redeemToken(token, to, amount)</code> sends an ERC-20 that landed here.
+</li>
+<li><code>received</code> and <code>redeemed</code> are running totals of coin. Coin forced in by a self-destructing contract is not in <code>received</code> but can be redeemed.
+</li></ul>
+<p><code>receive()</code> writes storage and needs more than 2,300 gas: pay in with a call, not with Solidity's <code>transfer</code>. On Hedera a plain HBAR transfer does not run <code>receive()</code>, so it is held but not counted.</p>
+<p>The Troll pays the Treasury inside every crossing, so this contract must never refuse coin. It cannot: <code>receive()</code> has no condition.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>acceptOverlord()</code></td><td>changes</td><td><code>0x0b7d91dc</code></td></tr>
+<tr><td><code>offerOverlord(address next)</code></td><td>changes</td><td><code>0x05491ca6</code></td></tr>
+<tr><td><code>redeem(address to, uint256 amount)</code></td><td>changes</td><td><code>0x1e9a6950</code></td></tr>
+<tr><td><code>redeemToken(address token, address to, uint256 amount)</code></td><td>changes</td><td><code>0x0d71bdc3</code></td></tr>
+<tr><td><code>overlord()</code> → address</td><td>view</td><td><code>0xd82671c9</code></td></tr>
+<tr><td><code>pendingOverlord()</code> → address</td><td>view</td><td><code>0xba0b49b9</code></td></tr>
+<tr><td><code>received()</code> → uint256</td><td>view</td><td><code>0x83a6deb5</code></td></tr>
+<tr><td><code>redeemed()</code> → uint256</td><td>view</td><td><code>0xe231bff0</code></td></tr>
+<tr><td><code>receive()</code></td><td>payable</td><td></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>OverlordChanged(address previous, address overlord)</code> · <code>OverlordOffered(address overlord, address next)</code> · <code>Paid(address from, uint256 amount)</code> · <code>Redeemed(address to, uint256 amount)</code> · <code>RedeemedToken(address token, address to, uint256 amount)</code></p>
+<p><strong>Errors:</strong> <code>CoinNotSent(address to, uint256 amount)</code> · <code>NotOffered()</code> · <code>NotOverlord()</code> · <code>TokenCallFailed(address token)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {Coin} from &quot;./base/coin.sol&quot;;
+
+/// @title Treasury: holds the fees. Only the OVERLORD redeems.
+/// @notice receive() writes storage: pay in with a call, not transfer().
+/// @dev Full description: treasury.md
+/// @author Professor Codephreak
+contract Treasury {
+    address public overlord;
+    address public pendingOverlord;
+    uint256 public received;
+    uint256 public redeemed;
+
+    event Paid(address indexed from, uint256 amount);
+    event Redeemed(address indexed to, uint256 amount);
+    event RedeemedToken(address indexed token, address indexed to, uint256 amount);
+    event OverlordOffered(address indexed overlord, address indexed next);
+    event OverlordChanged(address indexed previous, address indexed overlord);
+
+    error NotOverlord();
+    error NotOffered();
+
+    constructor(address _overlord) {
+        require(_overlord != address(0), &quot;TREASURY/zero&quot;);
+        overlord = _overlord;
+        emit OverlordChanged(address(0), _overlord);
+    }
+
+    modifier onlyOverlord() {
+        if (msg.sender != overlord) revert NotOverlord();
+        _;
+    }
+
+    receive() external payable {
+        received += msg.value;
+        emit Paid(msg.sender, msg.value);
+    }
+
+    /// @notice OVERLORD. Offer the right; zero withdraws the offer.
+    function offerOverlord(address next) external onlyOverlord {
+        pendingOverlord = next;
+        emit OverlordOffered(msg.sender, next);
+    }
+
+    /// @notice The offered address only.
+    function acceptOverlord() external {
+        if (msg.sender != pendingOverlord || msg.sender == address(0)) revert NotOffered();
+        emit OverlordChanged(overlord, msg.sender);
+        overlord = msg.sender;
+        pendingOverlord = address(0);
+    }
+
+    /// @notice OVERLORD. Send coin.
+    function redeem(address payable to, uint256 amount) external onlyOverlord {
+        require(to != address(0), &quot;TREASURY/zero&quot;);
+        redeemed += amount;
+        Coin.send(to, amount);
+        emit Redeemed(to, amount);
+    }
+
+    /// @notice OVERLORD. Send an ERC-20 held here.
+    function redeemToken(address token, address to, uint256 amount) external onlyOverlord {
+        require(to != address(0), &quot;TREASURY/zero&quot;);
+        Coin.transfer(token, to, amount);
+        emit RedeemedToken(token, to, amount);
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

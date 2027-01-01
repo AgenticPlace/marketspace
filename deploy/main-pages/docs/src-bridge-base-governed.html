@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIbridge base: governed: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of PAIbridge base: governed, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-governed.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PAIbridge base: governed: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of PAIbridge base: governed, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-governed.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"PAIbridge base: governed: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-governed.html"}]},{"@type":"TechArticle","headline":"PAIbridge base: governed: the source","description":"The Solidity source of PAIbridge base: governed, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-governed.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>PAIbridge base: governed: the source</h1>
+<p class="muted">PAIbridge, core/base/governed.sol · sha256 <code>6d5838574dd3ccbb…</code> · 101 lines · <a href="raw/bridge-base-governed.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Base of every contract with settings that matter: PAI, the Drawbridge, PAIVerifier, PriceIndex. It extends <a href="src-bridge-base-owned.html"><code>Owned</code></a>.</p>
+<h2 id="two-roles">Two roles</h2>
+<div class="table"><table><thead><tr><th></th><th>Owner</th><th>Guardian</th></tr></thead><tbody>
+<tr><td>Propose something new or looser</td><td>yes, while it holds that power; it waits the public delay</td><td>no</td></tr>
+<tr><td>Brake: pause, freeze, lower, cancel</td><td>yes</td><td>yes</td></tr>
+<tr><td>End a pause early</td><td>only while there is no guardian</td><td>yes</td></tr>
+<tr><td>End every owner power</td><td><code>renounce</code>, <code>renounceOwnership</code></td><td><code>lockdown</code></td></tr>
+<tr><td>Mint, move or freeze anyone's PAI</td><td>no</td><td>no</td></tr>
+</tbody></table></div>
+<p><strong>Powers are bits.</strong> The inheriting contract numbers what its owner may do (<code>POWER_…</code>) and lists them all in <code>_allPowers()</code>. <code>renounced</code> collects the bits given up. Bits are only ever added, so renounced is renounced: for this owner and for every later one. A proposal made before a power was given up cannot be applied afterwards, because every <code>apply…</code> function asks for the power again.</p>
+<p><strong>Braking is not a power</strong> and cannot be given up. It only takes away; it can never create PAI.</p>
+<h2 id="functions-in-detail">Functions in detail</h2>
+<ul>
+<li><code>renounce(powers)</code>: owner. Reverts <code>GOV/powers</code> on zero or on a bit that does not exist, so a typing error cannot pass for a promise kept.
+</li>
+<li><code>renounceOwnership()</code>: owner. Gives up all powers, then the ownership. The guardian stays and can still brake.
+</li>
+<li><code>setGuardian(g)</code>: owner, while it holds <code>POWER_GUARDIAN</code>. With no guardian the first is named at once. Later ones wait <code>_delay()</code> in <code>nextGuardian</code> / <code>nextGuardianAt</code>. Naming the zero address proposes having none.
+</li>
+<li><code>applyGuardian()</code>: anyone, after the delay.
+</li>
+<li><code>lockdown()</code>: guardian. Sets <code>renounced</code> to every power.
+</li>
+<li><code>_pauseEnd(current, seconds)</code>: when a pause ends. Zero, or more than <code>MAX_PAUSE</code> (7 days), reverts. A pause never shortens one that already runs.
+</li></ul>
+<h2 id="trust">Trust</h2>
+<p>The owner is trusted as the owner: its key is kept apart, and what it proposes is public for the delay. What the owner and the guardian can do is written above; nobody else can do any of it.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>acceptOwnership()</code></td><td>changes</td><td><code>0x79ba5097</code></td></tr>
+<tr><td><code>applyGuardian()</code></td><td>changes</td><td><code>0xb9b43944</code></td></tr>
+<tr><td><code>lockdown()</code></td><td>changes</td><td><code>0x3e8a0bc9</code></td></tr>
+<tr><td><code>renounce(uint256 powers)</code></td><td>changes</td><td><code>0x7de6b1db</code></td></tr>
+<tr><td><code>renounceOwnership()</code></td><td>changes</td><td><code>0x715018a6</code></td></tr>
+<tr><td><code>setGuardian(address g)</code></td><td>changes</td><td><code>0x8a0dac4a</code></td></tr>
+<tr><td><code>transferOwnership(address next)</code></td><td>changes</td><td><code>0xf2fde38b</code></td></tr>
+<tr><td><code>MAX_PAUSE()</code> → uint64</td><td>view</td><td><code>0x999d55fb</code></td></tr>
+<tr><td><code>POWER_GUARDIAN()</code> → uint256</td><td>view</td><td><code>0x0af6353c</code></td></tr>
+<tr><td><code>guardian()</code> → address</td><td>view</td><td><code>0x452a9320</code></td></tr>
+<tr><td><code>nextGuardian()</code> → address</td><td>view</td><td><code>0x4818e84d</code></td></tr>
+<tr><td><code>nextGuardianAt()</code> → uint64</td><td>view</td><td><code>0xbd67c9f7</code></td></tr>
+<tr><td><code>owner()</code> → address</td><td>view</td><td><code>0x8da5cb5b</code></td></tr>
+<tr><td><code>pendingOwner()</code> → address</td><td>view</td><td><code>0xe30c3978</code></td></tr>
+<tr><td><code>renounced()</code> → uint256</td><td>view</td><td><code>0xd232c220</code></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>GuardianProposed(address guardian, uint64 appliesAt)</code> · <code>GuardianSet(address guardian)</code> · <code>Lockdown(address guardian)</code> · <code>OwnershipTransferStarted(address previousOwner, address newOwner)</code> · <code>OwnershipTransferred(address previousOwner, address newOwner)</code> · <code>PowersRenounced(uint256 powers, uint256 renounced)</code></p>
+<p><strong>Errors:</strong> <code>OwnableInvalidOwner(address owner)</code> · <code>OwnableUnauthorizedAccount(address account)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {Owned} from &quot;./owned.sol&quot;;
+
+/// @title Governed: an owner whose powers can be given up, and a guardian who can only brake.
+/// @dev Full description: governed.md
+/// @author Professor Codephreak
+abstract contract Governed is Owned {
+    /// @notice Name or replace the guardian.
+    uint256 public constant POWER_GUARDIAN = 16;
+    /// @notice The longest one pause may last.
+    uint64 public constant MAX_PAUSE = 7 days;
+
+    /// @notice Powers given up for good, as a sum of POWER_ bits.
+    uint256 public renounced;
+    address public guardian;
+
+    /// @notice A proposed guardian, and when it may be applied (0 = none).
+    address public nextGuardian;
+    uint64 public nextGuardianAt;
+
+    event PowersRenounced(uint256 powers, uint256 renounced);
+    event GuardianSet(address indexed guardian);
+    event GuardianProposed(address indexed guardian, uint64 appliesAt);
+    event Lockdown(address indexed guardian);
+
+    function _allPowers() internal pure virtual returns (uint256);
+
+    function _delay() internal view virtual returns (uint64);
+
+    function _holds(uint256 power) internal view returns (bool) {
+        return renounced &amp; power == 0;
+    }
+
+    modifier onlyBrake() {
+        require(msg.sender == owner || msg.sender == guardian, &quot;GOV/not-brake&quot;);
+        _;
+    }
+
+    /// @dev The guardian; the owner only while there is none.
+    modifier onlyRelease() {
+        require(msg.sender == (guardian == address(0) ? owner : guardian), &quot;GOV/not-release&quot;);
+        _;
+    }
+
+    /// @notice Owner. Give up powers for good.
+    function renounce(uint256 powers) external onlyOwner {
+        require(powers != 0 &amp;&amp; powers | _allPowers() == _allPowers(), &quot;GOV/powers&quot;);
+        renounced |= powers;
+        emit PowersRenounced(powers, renounced);
+    }
+
+    /// @notice Owner. Give up ownership and every power for good.
+    function renounceOwnership() public override onlyOwner {
+        renounced = _allPowers();
+        emit PowersRenounced(renounced, renounced);
+        super.renounceOwnership();
+    }
+
+    /// @notice Owner. The first guardian at once; a later one after the delay.
+    function setGuardian(address g) external onlyOwner {
+        require(_holds(POWER_GUARDIAN), &quot;GOV/renounced&quot;);
+        if (guardian == address(0)) {
+            _setGuardian(g);
+        } else {
+            nextGuardian = g;
+            nextGuardianAt = uint64(block.timestamp) + _delay();
+            emit GuardianProposed(g, nextGuardianAt);
+        }
+    }
+
+    /// @notice Anyone, after the delay.
+    function applyGuardian() external {
+        require(_holds(POWER_GUARDIAN), &quot;GOV/renounced&quot;);
+        require(nextGuardianAt != 0 &amp;&amp; block.timestamp &gt;= nextGuardianAt, &quot;GOV/delay&quot;);
+        _setGuardian(nextGuardian);
+    }
+
+    function _setGuardian(address g) private {
+        guardian = g;
+        nextGuardian = address(0);
+        nextGuardianAt = 0;
+        emit GuardianSet(g);
+    }
+
+    /// @notice Guardian. End every owner power for good; pending proposals die with them.
+    function lockdown() external {
+        require(msg.sender == guardian, &quot;GOV/not-guardian&quot;);
+        renounced = _allPowers();
+        emit Lockdown(msg.sender);
+        emit PowersRenounced(renounced, renounced);
+    }
+
+    /// @dev Never past MAX_PAUSE, never sooner than `current`.
+    function _pauseEnd(uint64 current, uint64 seconds_) internal view returns (uint64 end) {
+        require(seconds_ != 0 &amp;&amp; seconds_ &lt;= MAX_PAUSE, &quot;GOV/pause-length&quot;);
+        end = uint64(block.timestamp) + seconds_;
+        if (end &lt; current) end = current;
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

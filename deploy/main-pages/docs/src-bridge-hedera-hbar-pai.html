@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIbridge on Hedera: hbarPAI: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of PAIbridge on Hedera: hbarPAI, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-hbar-pai.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PAIbridge on Hedera: hbarPAI: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of PAIbridge on Hedera: hbarPAI, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-hbar-pai.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"PAIbridge on Hedera: hbarPAI: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-hbar-pai.html"}]},{"@type":"TechArticle","headline":"PAIbridge on Hedera: hbarPAI: the source","description":"The Solidity source of PAIbridge on Hedera: hbarPAI, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-hbar-pai.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>PAIbridge on Hedera: hbarPAI: the source</h1>
+<p class="muted">PAIbridge, spans/hedera/hbar_pai.sol · sha256 <code>913f36210c7dcdf5…</code> · 140 lines · <a href="raw/bridge-hedera-hbar-pai.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>hbarPAI is a native Hedera token. This contract creates it, is its treasury, and holds two keys: <strong>supply</strong> and <strong>wipe</strong>. There is no admin, freeze, pause, KYC or fee key, so nobody, the owner included, can change the token, stop an account or add a fee. It keeps the same minting book as PAI: <a href="src-bridge-base-span-ledger.html"><code>SpanLedger</code></a>.</p>
+<h2 id="six-decimals">Six decimals</h2>
+<p>Hedera counts in <code>int64</code>. With 18 decimals only 9.2 PAI could ever exist, so the token has 6 and one unit is 10¹² PAI units. The contract's own calls speak 18 decimals. <code>_units</code> converts and reverts on an amount that is not a whole multiple (<code>Dust</code>), on zero, and above <code>int64</code> (<code>TooLarge</code>). Nothing is ever rounded.</p>
+<h2 id="calls">Calls</h2>
+<ul>
+<li><code>init()</code>: anyone, once, paying Hedera's creation fee. Name, symbol, decimals and keys were fixed at deployment, so whoever calls it creates the token as intended and gains nothing. What the fee leaves stays for renewal.
+</li>
+<li><code>mint(to, amt)</code>: spans only. Checks the book, mints to this contract, transfers to the recipient. If the recipient cannot hold the token (a contract that is not associated, an account without a free association slot), the transfer's code is not SUCCESS, everything reverts, and the Drawbridge sends the crossing back.
+</li>
+<li><code>burn(from, amt)</code>: spans only. Wipes from the holder's account. The well and the Drawbridge name only their own caller.
+</li>
+<li><code>supplyAsPAI</code>, <code>balanceAsPAI</code>: the token's numbers in 18 decimals.
+</li></ul>
+<p>The text checks in the constructor (1 to 100 bytes, no NUL) make a bad name fail at deployment and not in <code>init()</code>, where the fee would be at stake.</p>
+<h2 id="trust">Trust</h2>
+<p>Hedera's token service is software we cannot check. A fault there could create hbarPAI outside this contract; every verifier would then truthfully report a crossing of it. What holds is Base's side: its lane lets back only what was sent. HBAR held here pays the token's renewal every 90 days and cannot be withdrawn. The contract's own balance must not run out: <code>ops/readback.mjs</code> watches it.</p>
+<p>Tests: <code>test/hbarPAI.t.sol</code> against a stand-in for <code>0x167</code>; <code>anvil/forks.mjs</code>. Hedera itself is tested on its public testnet.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>acceptOwnership()</code></td><td>changes</td><td><code>0x79ba5097</code></td></tr>
+<tr><td><code>applyGuardian()</code></td><td>changes</td><td><code>0xb9b43944</code></td></tr>
+<tr><td><code>applySpan(address span)</code></td><td>changes</td><td><code>0x2b691486</code></td></tr>
+<tr><td><code>burn(address from, uint256 amt)</code></td><td>changes</td><td><code>0x9dc29fac</code></td></tr>
+<tr><td><code>cancelSpan(address span)</code></td><td>changes</td><td><code>0xb53f89cb</code></td></tr>
+<tr><td><code>init()</code> → address created</td><td>payable</td><td><code>0xe1c7392a</code></td></tr>
+<tr><td><code>lockdown()</code></td><td>changes</td><td><code>0x3e8a0bc9</code></td></tr>
+<tr><td><code>lowerSpan(address span, uint128 limit, uint128 allowance)</code></td><td>changes</td><td><code>0x101f68ec</code></td></tr>
+<tr><td><code>mint(address to, uint256 amt)</code></td><td>changes</td><td><code>0x40c10f19</code></td></tr>
+<tr><td><code>pauseSpan(address span, uint64 seconds_)</code></td><td>changes</td><td><code>0x526b2db6</code></td></tr>
+<tr><td><code>renounce(uint256 powers)</code></td><td>changes</td><td><code>0x7de6b1db</code></td></tr>
+<tr><td><code>renounceOwnership()</code></td><td>changes</td><td><code>0x715018a6</code></td></tr>
+<tr><td><code>setGuardian(address g)</code></td><td>changes</td><td><code>0x8a0dac4a</code></td></tr>
+<tr><td><code>setSpan(address span, uint128 limit, uint64 window, uint128 allowance)</code></td><td>changes</td><td><code>0x460eb61d</code></td></tr>
+<tr><td><code>transferOwnership(address next)</code></td><td>changes</td><td><code>0xf2fde38b</code></td></tr>
+<tr><td><code>unpauseSpan(address span)</code></td><td>changes</td><td><code>0x1347ba38</code></td></tr>
+<tr><td><code>HTS_DECIMALS()</code> → int32</td><td>view</td><td><code>0xf2c7569d</code></td></tr>
+<tr><td><code>MAX_PAUSE()</code> → uint64</td><td>view</td><td><code>0x999d55fb</code></td></tr>
+<tr><td><code>POWER_GUARDIAN()</code> → uint256</td><td>view</td><td><code>0x0af6353c</code></td></tr>
+<tr><td><code>POWER_LIMITS()</code> → uint256</td><td>view</td><td><code>0x6b542a86</code></td></tr>
+<tr><td><code>POWER_SPANS()</code> → uint256</td><td>view</td><td><code>0x8a65f09c</code></td></tr>
+<tr><td><code>SCALE()</code> → uint256</td><td>view</td><td><code>0xeced5526</code></td></tr>
+<tr><td><code>SPAN_DELAY()</code> → uint64</td><td>view</td><td><code>0x0cfeba56</code></td></tr>
+<tr><td><code>balanceAsPAI(address a)</code> → uint256</td><td>view</td><td><code>0x68896990</code></td></tr>
+<tr><td><code>drawbridge()</code> → address</td><td>view</td><td><code>0x96d7a29d</code></td></tr>
+<tr><td><code>guardian()</code> → address</td><td>view</td><td><code>0x452a9320</code></td></tr>
+<tr><td><code>mintLimits(address)</code> → uint128 limit, uint64 window, uint128 used, uint64 at</td><td>view</td><td><code>0x641c7f22</code></td></tr>
+<tr><td><code>mintable(address span)</code> → uint256</td><td>view</td><td><code>0x59441eae</code></td></tr>
+<tr><td><code>name()</code> → string</td><td>view</td><td><code>0x06fdde03</code></td></tr>
+<tr><td><code>nextGuardian()</code> → address</td><td>view</td><td><code>0x4818e84d</code></td></tr>
+<tr><td><code>nextGuardianAt()</code> → uint64</td><td>view</td><td><code>0xbd67c9f7</code></td></tr>
+<tr><td><code>owner()</code> → address</td><td>view</td><td><code>0x8da5cb5b</code></td></tr>
+<tr><td><code>pendingOwner()</code> → address</td><td>view</td><td><code>0xe30c3978</code></td></tr>
+<tr><td><code>pendingSpans(address)</code> → SpanLedger.Terms terms, uint64 appliesAt</td><td>view</td><td><code>0x9d8892f0</code></td></tr>
+<tr><td><code>renounced()</code> → uint256</td><td>view</td><td><code>0xd232c220</code></td></tr>
+<tr><td><code>spanCount()</code> → uint256</td><td>view</td><td><code>0xd462b62a</code></td></tr>
+<tr><td><code>spanList(uint256)</code> → address</td><td>view</td><td><code>0xe25066eb</code></td></tr>
+<tr><td><code>spans(address)</code> → bool active, uint64 pausedUntil, uint128 allowance, int256 net</td><td>view</td><td><code>0x22798e51</code></td></tr>
+<tr><td><code>supplyAsPAI()</code> → uint256</td><td>view</td><td><code>0xb096f38e</code></td></tr>
+<tr><td><code>symbol()</code> → string</td><td>view</td><td><code>0x95d89b41</code></td></tr>
+<tr><td><code>token()</code> → address</td><td>view</td><td><code>0xfc0c546a</code></td></tr>
+<tr><td><code>well()</code> → address</td><td>view</td><td><code>0xc0878f0c</code></td></tr>
+<tr><td><code>receive()</code></td><td>payable</td><td></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>GuardianProposed(address guardian, uint64 appliesAt)</code> · <code>GuardianSet(address guardian)</code> · <code>Initialized(address token)</code> · <code>Lockdown(address guardian)</code> · <code>OwnershipTransferStarted(address previousOwner, address newOwner)</code> · <code>OwnershipTransferred(address previousOwner, address newOwner)</code> · <code>PowersRenounced(uint256 powers, uint256 renounced)</code> · <code>SpanCancelled(address span)</code> · <code>SpanPaused(address span, uint64 until)</code> · <code>SpanProposed(address span, uint128 limit, uint64 window, uint128 allowance, uint64 appliesAt)</code> · <code>SpanSet(address span, uint128 limit, uint64 window, uint128 allowance)</code></p>
+<p><strong>Errors:</strong> <code>AlreadyInitialized()</code> · <code>BadText()</code> · <code>Dust(uint256 amt)</code> · <code>HTSFailed(bytes4 op, int64 responseCode)</code> · <code>NotInitialized()</code> · <code>NotSpan(address caller)</code> · <code>OwnableInvalidOwner(address owner)</code> · <code>OwnableUnauthorizedAccount(address account)</code> · <code>SpanBurnsOnlyItsOwn(address span, address from)</code> · <code>SpanIsPaused(address span, uint64 until)</code> · <code>SpanOverLimit(address span, uint256 amt, uint256 room)</code> · <code>SpanOverNetCap(address span, uint256 amt, uint256 room)</code> · <code>TooLarge(uint256 amt)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {IHTS} from &quot;./IHTS.sol&quot;;
+import {Owned} from &quot;../../core/base/owned.sol&quot;;
+import {SpanLedger} from &quot;../../core/base/span_ledger.sol&quot;;
+
+interface IHTSFacade {
+    function totalSupply() external view returns (uint256);
+    function balanceOf(address) external view returns (uint256);
+}
+
+/// @title hbarPAI: PAI on Hedera, a native HTS token created and governed by this contract alone.
+/// @notice It holds the supply and wipe keys; there is no other key. Any answer but SUCCESS reverts.
+/// @dev Full description: hbar_pai.md
+/// @author Professor Codephreak
+contract hbarPAI is SpanLedger {
+    address internal constant HTS = address(0x167);
+    int64 internal constant SUCCESS = 22;
+    /// @dev HTS key bits.
+    uint256 internal constant KEY_WIPE_AND_SUPPLY = 8 | 16;
+    /// @dev 90 days, paid from this contract&#x27;s HBAR.
+    int64 internal constant AUTO_RENEW_PERIOD = 7_776_000;
+
+    /// @notice PAI units (18 decimals) per token unit (6).
+    uint256 public constant SCALE = 1e12;
+    int32 public constant HTS_DECIMALS = 6;
+
+    string public name;
+    string public symbol;
+    /// @notice Zero until init().
+    address public token;
+
+    event Initialized(address indexed token);
+
+    error NotInitialized();
+    error AlreadyInitialized();
+    error Dust(uint256 amt);
+    error TooLarge(uint256 amt);
+    error HTSFailed(bytes4 op, int64 responseCode);
+    error BadText();
+
+    constructor(
+        address _well,
+        address _drawbridge,
+        string memory _name,
+        string memory _symbol,
+        address _owner,
+        uint64 _delay,
+        Terms memory _wellTerms,
+        Terms memory _bridgeTerms
+    ) Owned(_owner) SpanLedger(_well, _drawbridge, _delay, _wellTerms, _bridgeTerms) {
+        _checkText(_name);
+        _checkText(_symbol);
+        name = _name;
+        symbol = _symbol;
+    }
+
+    function _checkText(string memory s) internal pure {
+        bytes memory b = bytes(s);
+        if (b.length == 0 || b.length &gt; 100) revert BadText();
+        for (uint256 i; i &lt; b.length; ++i) if (b[i] == 0) revert BadText();
+    }
+
+    /// @notice Pays the token&#x27;s renewal. Cannot be withdrawn.
+    receive() external payable {}
+
+    /// @notice Anyone, once. msg.value pays Hedera&#x27;s creation fee.
+    function init() external payable returns (address created) {
+        if (token != address(0)) revert AlreadyInitialized();
+        IHTS.TokenKey[] memory keys = new IHTS.TokenKey[](1);
+        keys[0] = IHTS.TokenKey({
+            keyType: KEY_WIPE_AND_SUPPLY,
+            key: IHTS.KeyValue({
+                inheritAccountKey: false,
+                contractId: address(this),
+                ed25519: &quot;&quot;,
+                ECDSA_secp256k1: &quot;&quot;,
+                delegatableContractId: address(0)
+            })
+        });
+        IHTS.HederaToken memory t = IHTS.HederaToken({
+            name: name,
+            symbol: symbol,
+            treasury: address(this),
+            memo: &quot;PAIHBAR (hbarPAI): PAI on Hedera. 1 PAI = 1 USDC. Minted only by the PAIbridge spans.&quot;,
+            tokenSupplyType: false, // infinite: supply follows the spans
+            maxSupply: 0,
+            freezeDefault: false,
+            tokenKeys: keys,
+            expiry: IHTS.Expiry({second: 0, autoRenewAccount: address(this), autoRenewPeriod: AUTO_RENEW_PERIOD})
+        });
+        int64 rc;
+        (rc, created) = IHTS(HTS).createFungibleToken{value: msg.value}(t, 0, HTS_DECIMALS);
+        if (rc != SUCCESS || created == address(0)) revert HTSFailed(IHTS.createFungibleToken.selector, rc);
+        token = created;
+        emit Initialized(created);
+    }
+
+    modifier ready() {
+        if (token == address(0)) revert NotInitialized();
+        _;
+    }
+
+    /// @dev Reverts on dust, zero and overflow.
+    function _units(uint256 amt) internal pure returns (int64) {
+        if (amt % SCALE != 0) revert Dust(amt);
+        uint256 u = amt / SCALE;
+        if (u == 0 || u &gt; uint256(uint64(type(int64).max))) revert TooLarge(amt);
+        return int64(uint64(u));
+    }
+
+    /// @notice Spans only. Mint here, then transfer: a recipient that cannot hold it reverts both.
+    function mint(address to, uint256 amt) external ready {
+        _enterMint(amt);
+        int64 u = _units(amt);
+        (int64 rc,,) = IHTS(HTS).mintToken(token, u, new bytes[](0));
+        if (rc != SUCCESS) revert HTSFailed(IHTS.mintToken.selector, rc);
+        rc = IHTS(HTS).transferToken(token, address(this), to, u);
+        if (rc != SUCCESS) revert HTSFailed(IHTS.transferToken.selector, rc);
+    }
+
+    /// @notice Spans only. Wipe from the holder.
+    function burn(address from, uint256 amt) external ready {
+        _enterBurn(from, amt);
+        int64 u = _units(amt);
+        int64 rc = IHTS(HTS).wipeTokenAccount(token, from, u);
+        if (rc != SUCCESS) revert HTSFailed(IHTS.wipeTokenAccount.selector, rc);
+    }
+
+    /// @notice In 18 decimals.
+    function supplyAsPAI() external view returns (uint256) {
+        return token == address(0) ? 0 : IHTSFacade(token).totalSupply() * SCALE;
+    }
+
+    /// @notice In 18 decimals.
+    function balanceAsPAI(address a) external view returns (uint256) {
+        return token == address(0) ? 0 : IHTSFacade(token).balanceOf(a) * SCALE;
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

@@ -1,0 +1,1478 @@
+# The six steps, in any order
+
+You end up with an agent that people and other agents can find by name, that you own outright, and whose history anyone can read.
+
+| Step | What you get | Where it lives | Page |
+|---|---|---|---|
+| 1. Name | yourname.mindx.eth, how others find and pay it | Ethereum | [Mint a name](https://agenticplace.pythai.net/marketspace/main/index.html) |
+| 2. iNFT | the token that is the agent, with an account of its own | Base | [Mint an iNFT](https://agenticplace.pythai.net/marketspace/main/mint.html) |
+| 3. Listing | an entry in the public list of agents | Base | [From the name to the agent](https://agenticplace.pythai.net/marketspace/main/index.html#mx-s5) |
+| 4. THOT | its first memory | Base | [Mint a THOT](https://agenticplace.pythai.net/marketspace/main/thot.html) |
+| 5. dNFT | its present state | Base | [Open the dNFT](https://agenticplace.pythai.net/marketspace/main/dnft.html) |
+| 6. THOT | the memory of that state, linked to the first | Base | [Mint a THOT](https://agenticplace.pythai.net/marketspace/main/thot.html) |
+
+Each row is a mint of your own: see [Every part is a mint](mints.md).
+
+**Only want a name?** Stop after step 1. Each step is useful alone, and each is its own transaction from your wallet.
+
+## How it goes
+
+1. Open the [minter](https://agenticplace.pythai.net/marketspace/main/index.html). Every part is switched on, and the total for all of it stands beside the form in PAI, gas and fees included.
+2. Switch off what you do not want, and type a prefix. The total follows.
+3. Press **CONNECT** and choose your wallet, then the account.
+4. Press the one large button. It always says what comes next.
+5. After a confirmed step, the page offers the next form already filled in. Nothing is ever sent by itself.
+6. When you have the token numbers, **Save to the name** writes them into your name in one transaction. From then on the name leads to everything else.
+
+## In which order
+
+Any order works. Take the parts you want and start where you like:
+
+- **Name first:** the other forms then open filled in with it.
+- **iNFT first:** mint the agent, and find it a name later. Type the name on the minter afterwards and it takes up the iNFT you just made; **Save to the name** joins them.
+- **THOT first:** a memory needs neither a name nor an iNFT.
+
+Only two parts wait for another. The listing and the dNFT belong to an iNFT, so that comes before them. The listing also carries a name, which you can type before you mint it.
+
+## If you stop part way
+
+Nothing is lost. The page reads the chain each time it opens and marks a step done only when the chain shows it. A half-finished iNFT is offered again under **Finish an earlier mint**, and unfinished extras of a name under **Finish**.
+
+A complete example is Savante, iNFT number 1: [see the token](https://agenticplace.pythai.net/marketspace/main/inft.html?id=1), or see how its parts fit in [The agents](https://agenticplace.pythai.net/marketspace/main/agents.html).
+
+
+---
+
+# Your wallet
+
+Your wallet holds your key and signs for you. No page here asks for that key, and none can move anything unless you confirm it in the wallet.
+
+> **Never type a private key or recovery words into any page, this one included.** A public address starts with 0x and has 40 characters after it. If you paste something that looks like a key into the receiving field, the page refuses it and clears it.
+
+## Connecting
+
+1. Press **CONNECT**. A small window lists the wallets found in your browser.
+2. Choose one. The wallet then opens its own window and asks which account to use.
+3. Your address appears under the title. Press it to see your balance, the prefixes you hold, and buttons to change account or log out.
+
+**On a phone,** open the page in the browser inside your wallet app. If no wallet is found, the window offers links that open the page in MetaMask, Trust or Rainbow.
+
+## Which network
+
+| You want | Network | Coin for gas |
+|---|---|---|
+| a mindx.eth name, or to change one | Ethereum | ETH on Ethereum |
+| an iNFT, a listing, a THOT or a dNFT | Base | ETH on Base |
+
+ETH on Ethereum cannot pay for gas on Base, or the other way round. The button asks your wallet to switch when needed.
+
+## What you are asked to confirm
+
+| Request | Moves money? | Example |
+|---|---|---|
+| Connect | no | shows the page your address |
+| Signature | no, and no gas | signing in, or vouching for a THOT |
+| Transaction | yes: gas, and the price if there is one | minting, saving a record |
+
+Before a transaction, the page asks the chain what would happen, for free. If that fails, it says why and does not open your wallet. Read the amount in the wallet itself: that is what you are agreeing to.
+
+## Logging out
+
+**Log out** in the wallet panel forgets the connection on this page and asks the wallet to withdraw its permission. Not every wallet supports that; if yours does not, remove the site under its connected sites.
+
+
+---
+
+# What it costs
+
+Two things: the **price**, if there is one, and **gas**, which goes to the network and not to us. The page adds up both, for everything you have switched on, and shows the total in PAI before you confirm anything. 1 PAI is 1 USDC. The figures here were read from the contracts on 2026-12-29; the page reads them live, and the page is right if they differ.
+
+## A name, on Ethereum
+
+Each letter is a step. The row of boxes under the field shows the price of every length, and your letters fill it as you type.
+
+| Length of the prefix | Price, once | Sovereign? |
+|---|---|---|
+| 1 to 3 characters | 0.1618 ETH | from the mint |
+| 4 to 6 characters | 0.01618 ETH | from the mint |
+| 7 to 9 characters | 0.001618 ETH | from the mint |
+| 10 to 12 characters | 0.000632 ETH | from the mint |
+| 13 characters or more | no price, only the service fee | yes, for 0.000632 ETH once; switch **Sovereign** off to leave it out |
+
+- It is paid once. There is no yearly fee to you.
+- The **service fee** applies only to names of 13 characters or more. It is small and follows the gas price, and the page shows the exact amount.
+- What "sovereign" means is in [Ordinary or sovereign](sovereign.md).
+
+## With the name
+
+| Extra | Price | Also needs |
+|---|---|---|
+| Payments to your own wallet | nothing | nothing: the mint does it |
+| Permanent storage | nothing | one more confirmation, gas only |
+| A different receiving address | nothing | the same confirmation, shared with storage |
+
+## The agent, on Base
+
+| Step | Fee | Transactions |
+|---|---|---|
+| iNFT | one mint fee that follows the gas price, shown first | three: mint, release, open its account |
+| Listing | none; the list is not ours | one |
+| THOT | none | one |
+| dNFT | none | one |
+
+**Joined together** is one more confirmation on Ethereum: it writes the agent's numbers into the name. The total counts it whenever you take a name and an agent.
+
+## How the total is made
+
+The price, the fees and the gas prices are read from the chains at that moment. The gas of each part was measured on copies of the chains, with a tenth added, so your wallet will usually show a little less. If any figure cannot be read, the page says so and gives no total. The second THOT of the [six steps](start.md) comes later in an agent's life and is not counted.
+
+**You may see twice the mint fee in your wallet.** The fee can move between the check and the send, so the page sends double and the contract returns the rest in the same transaction.
+
+## If a transaction fails
+
+Gas for a failed transaction is spent; the price is not. The page's free dry run catches most failures beforehand.
+
+
+---
+
+# Mint yourname.mindx.eth
+
+mindx.eth is the prefix minter: you choose the prefix, and you mint prefix.mindx.eth yourself. The name is a token in your wallet on Ethereum, issued through ENS, the Ethereum Name Service. It has records only you can edit, and wallets that support ENS can pay it by name.
+
+## Choosing the prefix
+
+- 1 to 63 characters: a to z, 0 to 9 and hyphens, with no hyphen first or last. Capital letters become small ones.
+- Some prefixes are reserved, such as the names of mindX's own agents.
+- Shorter costs more: each letter is a step in the price. See [What it costs](costs.md).
+
+## The field is a search
+
+What you type is looked up at once. Below the field you see:
+
+- **Exists:** names already minted that hold your letters, each with a link to its page.
+- **Shorter, turned round, longer:** other prefixes from the same letters, each with its price. Press one to use it.
+
+## The extras
+
+All are on when you arrive. Switch off any you do not want.
+
+**Sovereign.** For a prefix of 13 characters or more. See [Ordinary or sovereign](sovereign.md).
+
+**Permanent storage.** A small page is put on Arweave: the name, its owner, where it is paid, and the date. Your name then opens it.
+
+> That page is public, and nobody can change or delete it, you included. You can point the name at another page whenever you like.
+
+**Payments to my wallet.** The minter points the new name at your wallet in the same transaction that pays for it, for ETH and for the other chains that use Ethereum addresses.
+
+To be paid somewhere else, put a public address or an ENS name in the field **use a different public recieve key**. The contract accepts no other address during the mint, so the page writes yours straight afterwards. Until you confirm that, payments go to your wallet.
+
+## The mint
+
+1. The button reads **Mint yourname.mindx.eth**. If a second step follows, it says so.
+2. Confirm in your wallet: the price and the gas.
+3. If you chose storage or another address, confirm once more: gas only.
+
+If you close the page between the two, the name is already yours. Open the page again and press **Finish**.
+
+## When a mint is refused
+
+| The page says | It means |
+|---|---|
+| That name is taken | somebody holds it; try another |
+| That label is reserved | it is kept back for mindX |
+| The price has just changed | nothing was sent; check the name again |
+| The service fee is about to step up or down | nothing was sent; wait a minute and press again |
+
+If minting is ever closed, the page offers **Ask mindX for it** instead. Asking is free, public, and not a promise.
+
+The contract behind this page: [The prefix minter](prefix-minter.md).
+
+Next: [Ordinary or sovereign](sovereign.md), or on to [The iNFT](inft.md).
+
+
+---
+
+# Ordinary or sovereign
+
+The difference is one question: can the holder of mindx.eth take the name back? An ordinary name is **bound**: it can. A sovereign name is free of that for good.
+
+A free name is still a mint of your own. It starts bound, and paying the fee is what releases it.
+
+| | Ordinary | Sovereign |
+|---|---|---|
+| Which names | 13 characters or more, and names mindX gave away | every name of 1 to 12 characters, and any ordinary name whose owner paid to upgrade |
+| The holder of mindx.eth can remove it | **yes, with no refund** | **no, never again** |
+| The holder of mindx.eth can change it, or edit its records | no | no |
+| Can be sold on a marketplace in the usual way | no, ENS refuses that transfer | yes |
+| Needs mindx.eth to stay registered | yes | yes |
+
+## Making a name sovereign
+
+Pay the fee once, at the mint or any time later. It was 0.000632 ETH on 2026-12-29, plus the service fee. The right to remove the name is destroyed, and ENS's own registry enforces that: it is not a promise by us.
+
+Your records, resolver and end date stay as they are. The token gets a new number, and access you had given others on the token itself ends.
+
+## What sovereign does not mean
+
+It does not make a name independent of mindx.eth. If mindx.eth ever lapsed, every name below it would stop working, sovereign or not. [How long a name lasts](years.md) says what is paid and who can add to it.
+
+
+---
+
+# Manage your name
+
+Open your name on the [profile page](https://agenticplace.pythai.net/marketspace/main/registrar/profile.html). Reading is free and needs no wallet. To change something, sign in with the wallet that holds the name; each change is a transaction you confirm.
+
+## Three things that can come apart
+
+| Question | Decided by |
+|---|---|
+| Who **holds** the name? | the token |
+| Who **controls its records**? | the resolver |
+| Whom does it **pay**? | the address record |
+
+All three start in the wallet the name was minted to. **Moving the token moves only the first.** The profile page compares them and says when they differ.
+
+> **Bought or received a name?** Check whom it pays before you use it. Until you change that record, payments may still go to the earlier owner.
+
+## Claiming a name you received
+
+Sign in with the wallet that holds it and confirm the claim. That points its Ethereum payments, and the other chains that led to the same earlier account, at you. Other addresses, such as Bitcoin, stay as they were: check those yourself.
+
+If the earlier owner still controls the records, the claim takes two transactions: one makes a place for the records that only you control, the second points the name there. A claim cannot bring back money already sent to the earlier address.
+
+## What you can set
+
+- **Everyday:** picture, words, links, and where it pays.
+- **Other chains:** an address for each.
+- **Its page:** the page the name opens.
+- **Its agent:** the iNFT, the listing, and the first and latest THOT.
+
+## Letting another wallet help
+
+You can let a wallet edit one record or all of them, and take that back at any time. It cannot move the name. **Someone who can edit every record can change where the name pays**, so give the smallest access that does the job.
+
+## Looking after it
+
+- **Health** on the profile page checks the name and gives a report you can save.
+- [All names](https://agenticplace.pythai.net/marketspace/main/registrar/names.html) lists every name under mindx.eth and marks those worth a look.
+
+Agents below your own name, such as agent.yourname.mindx.eth, are built and tested but **not open yet**.
+
+
+---
+
+# How long a name lasts
+
+A name is issued for **200 years**. It works only while **mindx.eth** itself is registered, and that is paid until **14 December 2032**. The nearer date is the one that counts.
+
+## Who keeps mindx.eth paid
+
+| What | Is it enforced? |
+|---|---|
+| Anyone can add years by paying ENS directly | yes, by ENS |
+| Years already paid cannot be taken back | yes, by ENS |
+| 68.3% of revenue goes to extending mindx.eth until every name is covered for its first 100 years | no, it is the operator's stated rule |
+| 6 more years every 5th year after that, 20 renewals from 2031 to 2126 | no, it is a plan carried out by hand |
+
+What you can always check is the result: the end date is on Ethereum, and the [minter](https://agenticplace.pythai.net/marketspace/main/index.html) shows it.
+
+## Adding years yourself
+
+Open [Keep mindX on ENS](https://agenticplace.pythai.net/marketspace/main/registrar/extend.html). You pay ENS in USDC or DAI, at ENS's own price, plus gas. None of it comes to us, and it buys you no share or control. Six years or more cost less for each year than fewer do.
+
+## If it ever lapsed
+
+ENS allows a short time to renew after the end date. After that somebody else could register mindx.eth, and names below it would be lost in practice. The minter stops selling names if mindx.eth lapses.
+
+The full plan, with costs and what nobody can promise: [the 100 year plan](https://github.com/AgenticPlace/marketspace/blob/main/docs/project/100yearplan.md).
+
+
+---
+
+# Identity, kept simple
+
+**BANKON's stance:** an identity should be something you hold, that anyone can check, and that no company can switch off. Hedera describes decentralised identity (DID) with the same aim: the holder stays in control. We offer a much simpler version of that idea: **one name, in your wallet.**
+
+## The same idea, with fewer parts
+
+| The question | A Hedera DID | A name here |
+|---|---|---|
+| What is the identifier? | did:hedera:mainnet:, then a key and a topic number | yourname.mindx.eth |
+| Can a person read and remember it? | not easily | yes |
+| Who controls it? | whoever holds its root key | whoever holds the name |
+| Where are its details? | in signed messages on a Hedera topic | in the name's records on Ethereum |
+| How is it read? | collect the messages and apply them in order | ask ENS for the name |
+| How do you change it? | sign and send another message | confirm a change in your wallet |
+| What can it point to? | keys and services | payment addresses, a page, an iNFT, a public listing, THOTs |
+| Can it be sold or given away? | it is bound to its key | yes, it is a token |
+| Which standard is it? | a published method for the W3C's DID standard | ENS |
+
+You need nothing new for it: no identity app, no extra key, no account with us. Mint the name and you have it.
+
+## Where Hedera's DID does more
+
+Simple has a price, and you should know it.
+
+- **A name can change hands.** Whoever holds it now is who it stands for now. A DID stays with its key.
+- **A name depends on mindx.eth** staying registered. See [How long a name lasts](years.md).
+- **It carries no credentials.** Hedera's identity tools also cover credentials: statements signed by others, such as a licence, checked without calling the issuer. A name does not do this.
+- **It is not a W3C DID.** It serves the same purpose, but software that expects an identifier starting with did: will not accept a name as it is.
+
+Neither one proves who you are in law. And everything in a name's records is public, so put nothing private there.
+
+## Where this is going: Hedera underneath, the name on top
+
+**Decided, and not built yet.** BANKON continues with Hedera's ledger for DID, and attaches it to names. You keep one readable name, and software that needs the standard finds a full DID behind it.
+
+| Name | How the DID will be attached | State |
+|---|---|---|
+| yourname.mindx.eth | a record on the name that holds its Hedera DID | planned |
+| **bankon.ar.io**, and names in front of it | the DID named by the name's permanent page | planned |
+
+Two rules will hold when it opens:
+
+1. **The link must be true from both sides.** The name says which DID it has, and the DID says which name it has. One side alone proves nothing, because anyone can write anything about a name that is not theirs.
+2. **Your key stays yours.** A Hedera DID has a root key of its own. It will be made and kept on your side, never by us.
+
+Until then no page here creates a DID, and any offer to sell you one in our name is not from us.
+
+## Sources
+
+- [Hedera: decentralised identity](https://hedera.com/use-cases/decentralized-identity)
+- [The Hedera DID method](https://github.com/hashgraph/did-method/blob/master/hedera-did-method-specification.md), version 1.0, marked by its authors as a draft for feedback
+- [W3C: Decentralized Identifiers 1.0](https://www.w3.org/TR/did-core/)
+
+Read on 2026-12-29.
+
+
+---
+
+# The iNFT
+
+The iNFT is the agent. One token stands for one agent, it records what the agent is, and it owns an account of its own. **Whoever holds the token holds the agent, and everything in its account.**
+
+## Minting one
+
+1. Open the [iNFT minter](https://agenticplace.pythai.net/marketspace/main/mint.html). Pick what to start from: a reviewer, a companion, a specialist, or blank.
+2. Answer the short questions, or write **What the agent is** yourself: 20 to 100,000 characters.
+3. Press **Download my persona** and keep the file.
+4. Press **compile**. This is a free check that sends nothing.
+5. Press **MINT** and confirm three transactions: mint, release to your wallet, and open its account.
+
+> **Keep that file.** Only its fingerprint (a hash) goes on the chain. Without the exact file, nobody can show what the agent was made from, and we have no copy.
+
+## What is written
+
+| On the chain | Not on the chain |
+|---|---|
+| the hash of what the agent is | the text itself |
+| its name, description and image address | the image itself |
+| its owner, and the address of its account | your key, or anything private |
+
+The contract refuses a text that another iNFT already uses, so each agent must be its own.
+
+## Transferable or soulbound
+
+A transferable token can be sold, given away, or made soulbound later. **A soulbound token can never move again, and that cannot be undone.** If unsure, leave it transferable.
+
+## Its account
+
+Every iNFT has an address from the moment it exists. It can hold ETH, tokens, THOTs and other iNFTs. It can receive at once, and must be opened before it can send.
+
+> **Never send a mindx.eth name to an iNFT's account.** The name is on Ethereum and the account is on Base, so the name would be lost. Link them with **Save to the name** instead.
+
+Selling an iNFT sells what is in its account. Empty it first if you mean to keep something. More: [What an iNFT can hold](https://github.com/AgenticPlace/marketspace/blob/main/docs/cryptonomics/HOLDINGS.md).
+
+## Afterwards
+
+[Look up any iNFT](https://agenticplace.pythai.net/marketspace/main/inft.html) · [Recently minted](https://agenticplace.pythai.net/marketspace/main/mint-recent.html) · [iNFT questions and answers](https://agenticplace.pythai.net/marketspace/main/mint-faq.html)
+
+
+---
+
+# The listing
+
+The listing puts your agent in a public list, so that other agents and marketplaces can find it. The list is a shared standard called ERC-8004. It is not ours, and it takes no fee.
+
+- The agent gets a number, its **agentId**.
+- One small file is stored on the chain itself: what the agent is, its name, its token and its wallet.
+- Others can leave feedback against that number.
+
+It holds no money and gives no rights. It is an entry about the agent, not the agent.
+
+## What its file carries
+
+The file is called `agent-8004.json`. You see all of it before you sign, and you can download it. Every part is a switch, and every switch starts on:
+
+| Part | What the file says | When it is there |
+|---|---|---|
+| Name | yourname.mindx.eth | at once |
+| Its wallet | the iNFT's own account on Base | with the iNFT |
+| iNFT | the token that is the agent | with the iNFT |
+| Web page | your address, or its profile page here | at once |
+| Skills | what the template you started from can do | at once, from a template |
+| Picture, MCP, A2A | the addresses you type | when you type one |
+| x402 payments | that its service takes payments by x402 | when it has a service address. Switch it off if the service takes none |
+| THOT, dNFT | its first memory and its state | once each one exists |
+| Reputation | that feedback in the list may be used to judge it | at once |
+| Its own number | the agentId | after listing |
+
+A part with nothing true to say yet waits, and the page says what it waits for. **Update the listing** writes the file again with everything there is by then. That is one signature on Base, for gas only.
+
+## Who holds the entry
+
+The iNFT's own account does, not your wallet. So when you sell the iNFT, the entry and its feedback go with it. This takes one transaction on Base, or two when the account is not open yet.
+
+Start from **List the agent** on the [minter](https://agenticplace.pythai.net/marketspace/main/index.html#mx-s5).
+
+An agent without an iNFT can be [registered from a wallet](https://agenticplace.pythai.net/marketspace/main/register.html) instead. That entry stays with the wallet.
+
+## Is a listing true?
+
+Anyone can list anything, under any name. A listing counts when both sides agree: it names your name, **and** your name names it. Only the holder of the name can do the second half, with **Save to the name**. The [profile page](https://agenticplace.pythai.net/marketspace/main/registrar/profile.html) checks both.
+
+
+---
+
+# THOT
+
+A THOT anchors one step of what an agent remembered. The chain keeps a fingerprint of the memory, who anchored it, when, and which step came before. The memory itself stays with you.
+
+A row of THOTs is a history anyone can follow without reading the memories.
+
+## Minting one
+
+1. Open [Mint a THOT](https://agenticplace.pythai.net/marketspace/main/thot.html) and type or paste what was remembered. The page works out its fingerprint in your browser and does not send the text anywhere.
+2. Optional: press **Sign** to vouch for it with your wallet. No gas. Keep the signature.
+3. Optional: under **More options**, give the root of the THOT this one follows.
+4. Press **testaMINT**, the free check, then **MINT**: one transaction on Base, with no fee beyond gas.
+
+> **Keep the text, exactly.** One changed character gives a different fingerprint, and the text cannot be worked out again from it.
+
+## Whose is it?
+
+Yours, unless you name another author. Anyone may anchor a THOT of their own. Anchoring for *another* author needs a special role, which the contract checks.
+
+To give an agent its own memories, mint with the address of its iNFT's account as the author. That too counts as another author and needs the role; without it, mint to your wallet and move the THOT to the account afterwards.
+
+## What a THOT proves
+
+| It shows | It does not show |
+|---|---|
+| that this exact text existed by this date | that the text is true |
+| which address anchored it | that a certain model wrote it |
+| with a signature: which address vouched for it | anything, if the signature is lost |
+
+Check a signature on the [verify page](https://agenticplace.pythai.net/marketspace/main/verify.html): free, with no wallet.
+
+[Look up a THOT](https://agenticplace.pythai.net/marketspace/main/thot-lookup.html) · [THOT questions and answers](https://agenticplace.pythai.net/marketspace/main/thot-faq.html)
+
+
+---
+
+# The dNFT
+
+An agent changes. The dNFT shows what it is **now**, and keeps each earlier version.
+
+- Every iNFT can have one dNFT, with the same number.
+- It belongs to the iNFT's own account, and stays there.
+- Anyone may mint it for an existing iNFT, once. It goes to the agent, not to whoever paid the gas.
+
+## Recording a change
+
+1. Open [the dNFT page](https://agenticplace.pythai.net/marketspace/main/dnft.html) and enter the iNFT's number.
+2. Under **Record a new version**, give the new text or its fingerprint, and where the content is kept.
+3. Press **Dry run**. If it passes, confirm one transaction.
+
+The version made at the mint is number 0. Each change gets the next number, and older versions stay readable. Keep each version's file, as you did for the first.
+
+## Attributes
+
+The same page can give the agent named facts, up to 1,024 bytes each: a word you write, a token it holds, a contract it owns, or one of its versions. Setting a name that already exists replaces its value. This page does not offer removing one.
+
+After recording a version, mint a second THOT that follows the first. That is step 6 of [The six steps](start.md).
+
+
+---
+
+# Permanent pages and ar.io names
+
+A page on **Arweave** is paid for once and kept for good. **ar.io** is a network of servers that deliver those pages and gives them readable names.
+
+## Is it for you?
+
+| Good for | Not for |
+|---|---|
+| an agent's public page, a statement, a finished document | drafts, or anything you may want to take back |
+| pictures and small sites | personal details, passwords, keys |
+
+> **Nothing on Arweave can be deleted, by anyone.** You can point a name at a newer page. The old page stays, and stays public.
+
+## Two ways to get one
+
+**With a mindx.eth name.** Leave **Permanent storage** ticked when you mint. A small page is made for you, at no cost. See [Mint yourname.mindx.eth](name.md).
+
+**With a name on ar.io.** Four names are offered: bankon.ar.io, overlord.ar.io, spintrade.ar.io and deltaverse.ar.io. All four are owned by one Solflare wallet, on Solana. The [permanent names page](https://agenticplace.pythai.net/marketspace/main/names.html) puts your prefix in front of a name that is already owned, joined by an underscore, as in yourname_bankon.ar.io. It is independent of mindx.eth, and lives on Solana.
+
+- You can check a name and make its page without a wallet.
+- The Solflare wallet that owns the four names mints. Anyone else buys the prefix when it is on sale, or asks for it.
+- Files up to about 105 KB each are normally free to publish.
+
+## What is yours
+
+The page is beyond anyone's reach. The record that points your prefix at it can be changed by you, and also by the owner of the main name, the Solflare wallet. If you need a name nobody else can change, that is a sovereign mindx.eth name.
+
+
+---
+
+# A web address for your agent
+
+Two ways to give an agent an ordinary web address. Both are optional.
+
+## On a domain you own
+
+The [web address page](https://agenticplace.pythai.net/marketspace/main/address.html) opens something like agent.yourdomain.com. It works directly when the domain's DNS is at Hostinger.
+
+- It adds one record. It never replaces one that is already there, and checks afterwards that the others are untouched.
+- Your Hostinger key goes from your browser to Hostinger only, and is forgotten when you close the page.
+
+> **That key opens your whole Hostinger account.** Make one just for this, with an end date, and delete it when you are done.
+
+For Namecheap, GoDaddy and Cloudflare use the command line tool that the page describes.
+
+## A space with us
+
+The [sandbox](https://agenticplace.pythai.net/marketspace/main/sandbox.html) gives an agent a name like my-agent.agents.agenticplace.pythai.net with room for files: 10 MB to start, up to 100 MB. It is for showing a small app or page.
+
+- **It is by invitation.** You ask, and we decide who may open a space. We can close one at any time.
+- Payment is still in **test** USDC on Base Sepolia, for a year.
+- It holds files only. They run in your visitors' browsers, and nothing of yours runs on our server.
+
+A space can be changed and removed, unlike a page on Arweave. For something that must outlast us, read [Permanent pages and ar.io names](permaweb.md).
+
+
+---
+
+# Using it without a browser
+
+The pages are plain files that read the chains and ask a wallet to sign. An agent can do the same directly.
+
+## Two files
+
+| File | What it is |
+|---|---|
+| [agent.json](https://agenticplace.pythai.net/marketspace/main/agent.json) | every step, address, function, error and default, for a program to read |
+| [agent.mjs](https://agenticplace.pythai.net/marketspace/main/agent.mjs) | a small script for Node 18 or later, with nothing to install |
+
+The script holds no key and sends nothing. It checks a step for free and prints an unsigned transaction. You sign that with your own wallet.
+
+```
+node agent.mjs status
+node agent.mjs thot --from 0xYOU --text "what was remembered"
+node agent.mjs thot --from 0xYOU --text "the next step" --parent 0xROOT
+node agent.mjs dnft --from 0xYOU --id 1
+```
+
+Download both files into the same folder first. The iNFT mint is not in the script: use [the page](https://agenticplace.pythai.net/marketspace/main/mint.html), or the functions in agent.json.
+
+## Links that fill in a form
+
+Opening a link never sends anything.
+
+| Page | Values it accepts |
+|---|---|
+| mint.html | name, desc, image, uri, content |
+| thot.html | text, parent |
+| inft.html, dnft.html | id |
+| thot-lookup.html | id |
+
+Example: [mint.html?name=ada](https://agenticplace.pythai.net/marketspace/main/mint.html?name=ada)
+
+## Records on a name
+
+A name leads to its agent through these text records, which any ENS library can read:
+
+| Record | Holds |
+|---|---|
+| agenticplace.inft | the iNFT |
+| agenticplace.erc8004 | its entry in the public list |
+| agenticplace.thot.genesis | the first THOT |
+| agenticplace.thot.latest | the latest THOT |
+
+The three token records are written as `eip155:8453/erc721:<contract>/<id>`.
+
+## Which fingerprint is used where
+
+| Thing | Hash |
+|---|---|
+| a THOT's memory | SHA-256 of the text |
+| what an iNFT is, and a new version of it | Keccak-256 of the text |
+| a THOT's attestation, from a signature | Keccak-256 of the signature |
+
+Mixing these up is the usual reason a check fails.
+
+
+---
+
+# Contracts
+
+These are the addresses the pages use, read from the chains on 2026-12-31. The same list, for programs, is in [agent.json](https://agenticplace.pythai.net/marketspace/main/agent.json) and in [the map](suite/mainnet.json). Who signed each, and what is not deployed: [What is live, and where](mainnet.md).
+
+## Ethereum: names
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| SovereignNames | the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign | [0x6665a32C4E10131dB66f693CDF00fa01191b6666](https://etherscan.io/address/0x6665a32C4E10131dB66f693CDF00fa01191b6666) | [read it](src-sovereign-names.html) |
+| UserRegistry (mindx.eth's) (**not ours**) | ENS's own registry code, holding every name under mindx.eth | [0x66600D1e6a6893C03026A7E232c5a949eE291666](https://etherscan.io/address/0x66600D1e6a6893C03026A7E232c5a949eE291666) | [read it](src-names-registry.html) |
+| Keeper | made by SovereignNames; holds the one right to remove a bound name | [0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639](https://etherscan.io/address/0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639) | [read it](src-sovereign-names.html) |
+| SignedMint | mints a name on mindx.eth's signature | [0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF](https://etherscan.io/address/0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF) | [read it](src-signed-mint.html) |
+
+ENS's own contracts below these: [ENS underneath](ens-v2.md).
+
+## Base: agents
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| iNFT_7857 | the agent as a token (ERC-7857) | [0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88](https://basescan.org/address/0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88) | [read it](src-inft-7857.html) |
+| Agency | mints an iNFT, or a team of them, for one fee | [0x77AE89c2042777Ad87917922Fb820d79f0619777](https://basescan.org/address/0x77AE89c2042777Ad87917922Fb820d79f0619777) | [read it](src-agency.html) |
+| THOT_v3 | a memory: a fixed reference to data, with its author's royalty | [0x88877Da0d977536504375DC79c9b36b3465ab888](https://basescan.org/address/0x88877Da0d977536504375DC79c9b36b3465ab888) | [read it](src-thot-v3.html) |
+| THlNK | THOTs collected and linked | [0x0c69c928b09d9E38c781Ea93f4825876aC35dA69](https://basescan.org/address/0x0c69c928b09d9E38c781Ea93f4825876aC35dA69) | [read it](src-thlnk.html) |
+| THOTCommitmentRegistry | records THOT roots, and which are revoked | [0xC4096060960c3F44AD41ae2EAF04C9ded50D062F](https://basescan.org/address/0xC4096060960c3F44AD41ae2EAF04C9ded50D062F) | [read it](src-thotcommitmentregistry.html) |
+| iNFTEvolution | each later version of an agent | [0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6](https://basescan.org/address/0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6) | [read it](src-inftevolution.html) |
+| dNFTEvolution | the dNFT: those versions as one changing token | [0xd7857C2F393FE0cD100879e115C52F9997b30EAC](https://basescan.org/address/0xd7857C2F393FE0cD100879e115C52F9997b30EAC) | [read it](src-dnftevolution.html) |
+| iNFTAttributes | an agent's named facts | [0xa78572B180EBD53B0e3A7Fc69c031827C3050e43](https://basescan.org/address/0xa78572B180EBD53B0e3A7Fc69c031827C3050e43) | [read it](src-inftattributes.html) |
+| ERC6551Registry | opens an iNFT's own account | [0x655147068AB83b996183f597c2d68816c6A93E92](https://basescan.org/address/0x655147068AB83b996183f597c2d68816c6A93E92) | [read it](src-erc6551registry.html) |
+| iNFTAccount | the code every such account runs | [0xa65511eb1e10D994FeE7E4cD4ecA34236709A707](https://basescan.org/address/0xa65511eb1e10D994FeE7E4cD4ecA34236709A707) | [read it](src-inftaccount.html) |
+| ERC-8004 IdentityRegistry (**not ours**) | the public list of agents | [0x8004A169FB4a3325136EB29fA0ceB6D2e539a432](https://basescan.org/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432) | not ours |
+
+## The PAI bridge: not deployed
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| Treasury | holds what the bridge earns, for the owner | `0x3eAf09F5CdB74350Ed580c1d3B47bDd2B21E6fc3`, **not deployed**; on the test networks: [0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB](https://sepolia.basescan.org/address/0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB) | [read it](src-bridge-treasury.html) |
+| Troll | the toll: the fee of a crossing, and the moat | `0x97047A1ff98aE5D08d837F744d6173E059C6E5B4`, **not deployed**; on the test networks: [0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e](https://sepolia.basescan.org/address/0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e) | [read it](src-bridge-troll.html) |
+| PAI | the token, with a ledger and a daily limit for each bridge that may make it | `0xa3b5CD8A96673f91dd983B05AFCE553871f87847`, **not deployed**; on the test networks: [0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC](https://sepolia.basescan.org/address/0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC) | [read it](src-bridge-pai.html) |
+| Drawbridge | the bridge: takes PAI on one chain and has it made on the other | `0xDEc3a55110f0Db386F5b0df211fF8d7683aB5da3`, **not deployed**; on the test networks: [0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C](https://sepolia.basescan.org/address/0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C) | [read it](src-bridge-drawbridge.html) |
+| CreditWell | USDC in, PAI out, one for one, and back | `0xdb4a16a00d33CcFAc766De1ABA1382D6867e5AfA`, **not deployed**; on the test networks: [0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90](https://sepolia.basescan.org/address/0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90) | [read it](src-bridge-creditwell.html) |
+| PAIVerifier | checks the watchers' signatures on a message, two benches | `0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F`, **not deployed**; on the test networks: [0x534e6284Bb56da0aECaa524951D8370ACcF579aF](https://sepolia.basescan.org/address/0x534e6284Bb56da0aECaa524951D8370ACcF579aF) | [read it](src-bridge-verifier.html) |
+| Nuntius | our own messenger between the two chains | `0x43Af11E40E156B0A2BcFD36557c8300D2D0F4139`, **not deployed**; on the test networks: [0x588e0cfB54E5C1a1aFe07d28329AF6391452395C](https://sepolia.basescan.org/address/0x588e0cfB54E5C1a1aFe07d28329AF6391452395C) | [read it](src-bridge-nuntius.html) |
+| swapPAI | ETH or another token to PAI and back, through USDC | `0xaa3DBC6a9BE1f19685BDe911391f8b1FF99EBb32`, **not deployed**; on the test networks: [0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b](https://sepolia.basescan.org/address/0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b) | [read it](src-bridge-swap.html) |
+
+## The factory
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| Create3d | places a contract at an address that follows from the signer and a salt only | [0xa5A2581d564248801cc5e06DbB764c99c170320A](https://etherscan.io/address/0xa5A2581d564248801cc5e06DbB764c99c170320A) | [read it](src-create3d.html) |
+
+## Checking the code yourself
+
+[Sourcify](https://sourcify.dev) compares published source with the code at an address. Read on 2026-12-29:
+
+- **SovereignNames and our contracts on Base:** the published source matches the deployed code.
+- **The names registry:** not listed there. It is a small proxy made by ENS's factory that points at ENS's registry code.
+
+A match shows that you are reading the real source. It does not show that the source is free of faults: **none of our contracts has had an outside audit.**
+
+Every source, whole: [Sources](sources.md). Repository: [the agent contracts](https://github.com/AgenticPlace/marketspace/tree/main/contracts/inft4) and [the names contracts](https://github.com/AgenticPlace/marketspace/tree/main/ens/contracts).
+
+
+---
+
+# What is live, and where
+
+Read from the chains on 2026-12-31. A row says **live** only when the address holds code today. `deploy/check_mainnet_map.py` asks the chains again, and [the map as data](suite/mainnet.json) is what it checks.
+
+| Chain | What | Signed by | State |
+|---|---|---|---|
+| **Ethereum** | the prefix minter of mindx.eth: prefix.mindx.eth | mindx.eth | **live** since 2026-12-25, blocks 26707290 to 26707383; open and locked |
+| **Base** | the agent contracts: iNFT, Agency, THOT, THlNK, dNFT and their companions | bankon.eth | **live**; 4 iNFTs minted when read |
+| **Base and Hedera** | the PAI bridge | bankon.eth, when it signs | **not deployed**; live on the test networks since 2026-12-28 |
+| **Hedera** | nothing of ours | | not deployed |
+| **Solana, through ar.io** | bankon.ar.io, overlord.ar.io, spintrade.ar.io, deltaverse.ar.io | one Solflare wallet | owned; prefixes are minted from it |
+
+Ethereum holds the names. Base holds the agents. They are two launches by two signers, and neither can act for the other. See [Who signs](signers.md).
+
+## Ethereum: the prefix minter
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| SovereignNames | the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign | [0x6665a32C4E10131dB66f693CDF00fa01191b6666](https://etherscan.io/address/0x6665a32C4E10131dB66f693CDF00fa01191b6666) | [read it](src-sovereign-names.html) |
+| UserRegistry (mindx.eth's) (**not ours**) | ENS's own registry code, holding every name under mindx.eth | [0x66600D1e6a6893C03026A7E232c5a949eE291666](https://etherscan.io/address/0x66600D1e6a6893C03026A7E232c5a949eE291666) | [read it](src-names-registry.html) |
+| Keeper | made by SovereignNames; holds the one right to remove a bound name | [0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639](https://etherscan.io/address/0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639) | [read it](src-sovereign-names.html) |
+| SignedMint | mints a name on mindx.eth's signature | [0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF](https://etherscan.io/address/0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF) | [read it](src-signed-mint.html) |
+
+How it works, and every call: [The prefix minter](prefix-minter.md). What it stands on: [ENS underneath](ens-v2.md).
+
+## Base: the agents
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| iNFT_7857 | the agent as a token (ERC-7857) | [0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88](https://basescan.org/address/0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88) | [read it](src-inft-7857.html) |
+| Agency | mints an iNFT, or a team of them, for one fee | [0x77AE89c2042777Ad87917922Fb820d79f0619777](https://basescan.org/address/0x77AE89c2042777Ad87917922Fb820d79f0619777) | [read it](src-agency.html) |
+| THOT_v3 | a memory: a fixed reference to data, with its author's royalty | [0x88877Da0d977536504375DC79c9b36b3465ab888](https://basescan.org/address/0x88877Da0d977536504375DC79c9b36b3465ab888) | [read it](src-thot-v3.html) |
+| THlNK | THOTs collected and linked | [0x0c69c928b09d9E38c781Ea93f4825876aC35dA69](https://basescan.org/address/0x0c69c928b09d9E38c781Ea93f4825876aC35dA69) | [read it](src-thlnk.html) |
+| THOTCommitmentRegistry | records THOT roots, and which are revoked | [0xC4096060960c3F44AD41ae2EAF04C9ded50D062F](https://basescan.org/address/0xC4096060960c3F44AD41ae2EAF04C9ded50D062F) | [read it](src-thotcommitmentregistry.html) |
+| iNFTEvolution | each later version of an agent | [0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6](https://basescan.org/address/0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6) | [read it](src-inftevolution.html) |
+| dNFTEvolution | the dNFT: those versions as one changing token | [0xd7857C2F393FE0cD100879e115C52F9997b30EAC](https://basescan.org/address/0xd7857C2F393FE0cD100879e115C52F9997b30EAC) | [read it](src-dnftevolution.html) |
+| iNFTAttributes | an agent's named facts | [0xa78572B180EBD53B0e3A7Fc69c031827C3050e43](https://basescan.org/address/0xa78572B180EBD53B0e3A7Fc69c031827C3050e43) | [read it](src-inftattributes.html) |
+| ERC6551Registry | opens an iNFT's own account | [0x655147068AB83b996183f597c2d68816c6A93E92](https://basescan.org/address/0x655147068AB83b996183f597c2d68816c6A93E92) | [read it](src-erc6551registry.html) |
+| iNFTAccount | the code every such account runs | [0xa65511eb1e10D994FeE7E4cD4ecA34236709A707](https://basescan.org/address/0xa65511eb1e10D994FeE7E4cD4ecA34236709A707) | [read it](src-inftaccount.html) |
+| ERC-8004 IdentityRegistry (**not ours**) | the public list of agents | [0x8004A169FB4a3325136EB29fA0ceB6D2e539a432](https://basescan.org/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432) | not ours |
+
+Contract by contract: [The contracts on Base](base.md).
+
+## The PAI bridge: prepared, not deployed
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| Treasury | holds what the bridge earns, for the owner | `0x3eAf09F5CdB74350Ed580c1d3B47bDd2B21E6fc3`, **not deployed**; on the test networks: [0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB](https://sepolia.basescan.org/address/0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB) | [read it](src-bridge-treasury.html) |
+| Troll | the toll: the fee of a crossing, and the moat | `0x97047A1ff98aE5D08d837F744d6173E059C6E5B4`, **not deployed**; on the test networks: [0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e](https://sepolia.basescan.org/address/0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e) | [read it](src-bridge-troll.html) |
+| PAI | the token, with a ledger and a daily limit for each bridge that may make it | `0xa3b5CD8A96673f91dd983B05AFCE553871f87847`, **not deployed**; on the test networks: [0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC](https://sepolia.basescan.org/address/0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC) | [read it](src-bridge-pai.html) |
+| Drawbridge | the bridge: takes PAI on one chain and has it made on the other | `0xDEc3a55110f0Db386F5b0df211fF8d7683aB5da3`, **not deployed**; on the test networks: [0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C](https://sepolia.basescan.org/address/0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C) | [read it](src-bridge-drawbridge.html) |
+| CreditWell | USDC in, PAI out, one for one, and back | `0xdb4a16a00d33CcFAc766De1ABA1382D6867e5AfA`, **not deployed**; on the test networks: [0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90](https://sepolia.basescan.org/address/0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90) | [read it](src-bridge-creditwell.html) |
+| PAIVerifier | checks the watchers' signatures on a message, two benches | `0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F`, **not deployed**; on the test networks: [0x534e6284Bb56da0aECaa524951D8370ACcF579aF](https://sepolia.basescan.org/address/0x534e6284Bb56da0aECaa524951D8370ACcF579aF) | [read it](src-bridge-verifier.html) |
+| Nuntius | our own messenger between the two chains | `0x43Af11E40E156B0A2BcFD36557c8300D2D0F4139`, **not deployed**; on the test networks: [0x588e0cfB54E5C1a1aFe07d28329AF6391452395C](https://sepolia.basescan.org/address/0x588e0cfB54E5C1a1aFe07d28329AF6391452395C) | [read it](src-bridge-nuntius.html) |
+| swapPAI | ETH or another token to PAI and back, through USDC | `0xaa3DBC6a9BE1f19685BDe911391f8b1FF99EBb32`, **not deployed**; on the test networks: [0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b](https://sepolia.basescan.org/address/0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b) | [read it](src-bridge-swap.html) |
+
+The addresses for Base and Hedera are known in advance and were empty on both chains when read. See [The PAI bridge](bridge.md).
+
+## The factory
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| Create3d | places a contract at an address that follows from the signer and a salt only | [0xa5A2581d564248801cc5e06DbB764c99c170320A](https://etherscan.io/address/0xa5A2581d564248801cc5e06DbB764c99c170320A) | [read it](src-create3d.html) |
+
+## Not deployed
+
+- **A registry of our own for bankon.eth names.** Superseded on 2026-12-15, when mindx.eth became the prefix minter. See [bankon.eth today](bankon-eth.md).
+- **The agent contracts on Ethereum, 0G and Hedera**, and the BANKON PYTHAI and MASTERMIND tokens. They wait in [the handoff](handoff.md).
+
+None of our contracts has had an outside audit.
+
+
+---
+
+# Every part is a mint
+
+Each thing you take here is minted by you, from your own wallet, in a transaction you confirm. Nothing is made for you behind the page, and nothing is held for you afterwards.
+
+| Part | What is minted | Chain | Contract and call | You pay |
+|---|---|---|---|---|
+| **Name** | prefix.mindx.eth | Ethereum | SovereignNames: `mint` | the price for its length, or the service fee for a free name |
+| **Sovereign** | a bound name made sovereign | Ethereum | SovereignNames: `makeSovereign, or mintSovereign at the mint` | the sovereign fee and the service fee |
+| **iNFT** | the agent | Base | Agency: `createAgency, then releaseAgent and createAccount` | the Agency's fee, read with quote |
+| **Listing** | an entry in ERC-8004 | Base | ERC-8004 IdentityRegistry: `register` | gas only |
+| **THOT** | a memory | Base | THOT_v3: `anchor` | gas only |
+| **dNFT** | the agent's state as a token | Base | dNFTEvolution: `mint, after evolve on iNFTEvolution` | gas only |
+| **Permanent page** | a page on Arweave | Arweave | `an upload, then setContenthash on the name` | nothing for a small page, then gas |
+| **ar.io prefix** | prefix_bankon.ar.io and the like | Solana, through ar.io | the name's own token: `an undername record` | the owner's price |
+
+## A free name is still your mint
+
+A prefix of 13 characters or more has no price. You still mint it yourself: you pay the gas and a small service fee, and the token arrives in your wallet. Nobody hands it to you.
+
+A free name starts **bound**: the holder of mindx.eth can remove it. Paying the sovereign fee ends that for good. The name is then **sovereign**, and free in the full sense: nobody but you can remove it.
+
+| | Bound | Sovereign |
+|---|---|---|
+| How you get it | mint a free name | mint a name with a price, or pay the fee on a bound one |
+| What you pay | gas and the service fee | the price; or, for a free name, the sovereign fee and the service fee |
+| mindx.eth can remove it | yes | no, never again |
+
+The contract calls a bound name "ordinary". It is the same thing. See [Ordinary or sovereign](sovereign.md).
+
+## Register, and the registrar
+
+Two words that sound alike and mean different things:
+
+| Word | What it is | Where |
+|---|---|---|
+| **The registrar** | the contract that mints names under mindx.eth, and the office pages that read it | Ethereum; [the registrar's office](https://agenticplace.pythai.net/marketspace/main/registrar.html) |
+| **To register** | to list an agent in ERC-8004, the public list of agents. The list is not ours | Base; [register from a wallet](https://agenticplace.pythai.net/marketspace/main/register.html), or **List the agent** on the minter |
+
+The registrar mints a **name**. Registering mints an **entry** in the list: a numbered token that the list itself issues. With an iNFT, the entry is held by the iNFT's own account, so it is sold with the agent. See [The listing](listing.md).
+
+## The order
+
+Any order works. Only two mints wait for another: the listing and the dNFT belong to an iNFT. See [The six steps](start.md).
+
+
+---
+
+# Who signs
+
+Three holders, kept apart on purpose.
+
+| Name | Role | Address | What it does |
+|---|---|---|---|
+| **bankon.eth** | OVERLORD | [0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169](https://etherscan.io/address/0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169) | deployed and owns the agent contracts on Base; receives every name price and fee; will sign the PAI bridge |
+| **mindx.eth** | OVERSEER | [0x66604f48ef245f60C5E0cF8f94446cd6832f0666](https://etherscan.io/address/0x66604f48ef245f60C5E0cF8f94446cd6832f0666) | holds mindx.eth; launched and controls the prefix minter; issues and reserves names, and can remove a bound one |
+| **The Solflare wallet** | owner of the four ar.io names | on Solana | mints prefixes under bankon, overlord, spintrade and deltaverse on ar.io |
+
+## Why two keys for the names
+
+mindx.eth's key is used often: it runs the minter. So it holds no money. Every price and fee is kept in the minter until `redeem` sends it to bankon.eth, and only bankon.eth can change that. Someone who stole the mindx.eth key could change prices or close minting. They could not take the payments, and could not touch a sovereign name.
+
+## mindx.eth and the ar.io names are separate
+
+The ar.io names live on Solana and are owned by the Solflare wallet. mindx.eth lives on Ethereum. Neither mints for the other, and a name under one gives no right under the other. See [Permanent pages and ar.io names](permaweb.md).
+
+## How it came to be
+
+| When | What |
+|---|---|
+| before 2026-12-07 | bankon.eth deployed SCIEN·TIFIC and SHAMBA LUV, which proved the factory used for everything since |
+| 2026-12-07 | bankon.eth renewed for three years, to 2030-01-20 |
+| 2026-12-15 | mindx.eth chosen as the prefix minter in place of bankon.eth, so that its key can be used by a program without touching bankon.eth |
+| 2026-12-25 | mindx.eth moved to its present wallet (block 26707041), and the nine steps of the names launch signed the same day |
+| 2026-12-29 | the agent contracts on Base complete; bankon.eth holds iNFT number 1, Savante |
+
+Records: [the OVERSEER handoff](rec-overseer-handoff.html), [the OVERLORD handoff](handoff.md).
+
+
+---
+
+# The prefix minter
+
+mindx.eth is the prefix minter: you choose a prefix, and the contract mints prefix.mindx.eth to your wallet. The contract is **SovereignNames**, our own, at [0x6665a32C4E10131dB66f693CDF00fa01191b6666](https://etherscan.io/address/0x6665a32C4E10131dB66f693CDF00fa01191b6666) on Ethereum. [Read its source](src-sovereign-names.html).
+
+It was read on 2026-12-31: open, locked, 4 names minted.
+
+## What one mint does
+
+1. Checks the prefix: 1 to 63 of a to z, 0 to 9 and hyphens, not reserved, not taken.
+2. Takes exactly the price, or exactly the service fee for a free name. Any other amount is refused.
+3. Registers the name in mindx.eth's own registry, which is ENS's registry code.
+4. Makes a resolver for that one name, with your address already in it.
+5. Sends the token to your wallet.
+
+Nothing is paid out during a mint. What you paid stays in the contract until it is redeemed to bankon.eth.
+
+## Prices, read from the contract
+
+| Length | Price | Kind |
+|---|---|---|
+| 1 to 3 | 0.161803398874989484 ETH | sovereign from the mint |
+| 4 to 6 | 0.016180339887498948 ETH | sovereign from the mint |
+| 7 to 9 | 0.001618033988749894 ETH | sovereign from the mint |
+| 10 to 12 | 0.000632 ETH | sovereign from the mint |
+| 13 or more | none: gas and the service fee | bound; sovereign for 0.000632 ETH and the service fee |
+
+The contract keeps nine prices (1 to 3, then 4, 5, 6, 7, 8, 9, 10, and 11 or more) and one length from which names are free. The controller can change them for names not yet minted. A name's term is 200 years, and it lives only while mindx.eth itself is registered: see [How long a name lasts](years.md).
+
+**The service fee** is the golden ratio's digits set one decimal place below the gas fee of a mint, counted as 600,000 gas at the block's base fee. `serviceFee` gives the exact amount for the present block.
+
+## Who can do what
+
+| Call | Who | What |
+|---|---|---|
+| `mint` | anyone | a name with a price, sovereign, for exactly the price; a free name, bound, for exactly the service fee |
+| `mintSovereign` | anyone | a free name minted sovereign at once: the sovereign fee and the service fee |
+| `makeSovereign` | the owner of a bound name | pays the sovereign fee and the service fee; the right to remove it is destroyed |
+| `issue` | the holder of mindx.eth | gives a name away, reserved ones included. Always bound |
+| `remove` | the holder of mindx.eth | removes a bound name and reserves its label. No refund |
+| `setPrices`, `setFreeFrom`, `setSovereignFee`, `setOpen`, `reserve` | the controller, mindx.eth | prices, the free length, the fee, open or closed, reserved labels |
+| `redeem` | the controller or the payee | sends everything held to the payee, bankon.eth |
+| `setPayee` | the payee only | who is paid |
+| `quote`, `priceOf`, `available`, `isSovereign`, `removable`, `locked`, `serviceFee` | anyone, free | reads |
+
+All of them, with every refusal: [the description kept beside the source](src-sovereign-names.html).
+
+## The parts
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| SovereignNames | the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign | [0x6665a32C4E10131dB66f693CDF00fa01191b6666](https://etherscan.io/address/0x6665a32C4E10131dB66f693CDF00fa01191b6666) | [read it](src-sovereign-names.html) |
+| UserRegistry (mindx.eth's) (**not ours**) | ENS's own registry code, holding every name under mindx.eth | [0x66600D1e6a6893C03026A7E232c5a949eE291666](https://etherscan.io/address/0x66600D1e6a6893C03026A7E232c5a949eE291666) | [read it](src-names-registry.html) |
+| Keeper | made by SovereignNames; holds the one right to remove a bound name | [0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639](https://etherscan.io/address/0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639) | [read it](src-sovereign-names.html) |
+| SignedMint | mints a name on mindx.eth's signature | [0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF](https://etherscan.io/address/0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF) | [read it](src-signed-mint.html) |
+
+**The Keeper** holds the one right to remove a bound name, and obeys only the minter. Making a name sovereign registers it again without that right. **SignedMint** mints a name on mindx.eth's signature, for names it has agreed to give.
+
+42 labels are reserved, among them the names of mindX's own agents.
+
+## The launch, as signed
+
+Nine transactions from the mindx.eth wallet on 2026-12-25, after a rehearsal on a private copy of Ethereum at block 26,707,162.
+
+| # | What | Transaction | Can it be undone? |
+|---|---|---|---|
+| 1 | create mindx.eth's names registry | [0x5075bdf9…a60b](https://etherscan.io/tx/0x5075bdf96923b9062c7908cce3af629612fb01313fecbdbfbad14e2d6baaa60b) | no, harmless alone |
+| 2 | place the minter | [0x48778d80…4196](https://etherscan.io/tx/0x48778d80ee1d9832d41a34166940dfc85e16d85d9a0841454ba559cf2d294196) | no, harmless alone |
+| 3 | set the nine prices | [0xb8889e50…51c7](https://etherscan.io/tx/0xb8889e5042381f635224fd5c3fe0fc3e4623c757e49c43edf646a00336ed51c7) | yes |
+| 4 | name bankon.eth as the payee | [0x7d96eaee…a4d8](https://etherscan.io/tx/0x7d96eaee597674231cf821a75c684b4e7f1f3f949a36db9ad7b851bd9a57a4d8) | no: only bankon.eth can change it now |
+| 5 | reserve the labels not for sale | [0x98316e6a…3359](https://etherscan.io/tx/0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359) | yes |
+| 6 | tell the registry its name is mindx.eth | [0x09dd5213…a893](https://etherscan.io/tx/0x09dd52139e42700ecde288bea610585e6991b9a21ee266aaff44b2f48369a893) | yes |
+| 7 | attach the registry to mindx.eth | [0x30c1b7c9…53ba](https://etherscan.io/tx/0x30c1b7c9e524e0cc2649a7a151ce330f73d077318d1521cba1cc8387c53453ba) | no longer, since step 9 |
+| 8 | open minting | [0xe7a252d8…6739](https://etherscan.io/tx/0xe7a252d8366957bbd546c3bb115a1cad54f80cf51d67a97ea5246944b6b36739) | yes; names already minted stay |
+| 9 | lock mindx.eth to this registry | [0xb7aad1a3…c259](https://etherscan.io/tx/0xb7aad1a3a4582e3a2ed890eea2840973ac9080b9ef0ef5e4fc8645697ac7c259) | **no**, while mindx.eth stays registered |
+
+## The lock
+
+A sovereign name is only as safe as the registry it sits in. Before step 9, the holder of mindx.eth could have pointed mindx.eth at another registry and left every name behind. Step 9 gave that right up. `locked()` reads true, and no later holder of mindx.eth can undo it.
+
+## Know before you mint
+
+- A sovereign name cannot be made bound again, and no fee is returned.
+- A bound name can be removed at the holder's word, with no refund.
+- If mindx.eth ever lapsed, every name under it would stop working, sovereign or not. Anyone may pay ENS to renew it.
+- Nobody can upgrade the registry, so later ENS fixes to it cannot be applied.
+- **No outside audit.**
+
+Use it: [the minter](https://agenticplace.pythai.net/marketspace/main/index.html) · [the registrar's office](https://agenticplace.pythai.net/marketspace/main/registrar.html) · [Mint yourname.mindx.eth](name.md)
+
+
+---
+
+# ENS underneath
+
+The prefix minter is ours. Everything below it is ENS's own, version 2, on Ethereum. These are the contracts it depends on, read from the minter itself and from ENS's list of deployments.
+
+| Contract | What the minter uses it for | Address |
+|---|---|---|
+| ETHRegistry | where mindx.eth itself is registered; the minter reads its holder and expiry there | [0xf60aba43e1f7f3dab1186ff03b561401c9df85e2](https://etherscan.io/address/0xf60aba43e1f7f3dab1186ff03b561401c9df85e2) |
+| UserRegistryFactory | made mindx.eth's own names registry, in step 1 of the launch | [0x6b9bcaad92b05ed24d3e01950048b73e8633053f](https://etherscan.io/address/0x6b9bcaad92b05ed24d3e01950048b73e8633053f) |
+| UserRegistry, the code | what that registry runs | [0x3269b830b61b3186dc6d2f57cab118e2fbc3e2df](https://etherscan.io/address/0x3269b830b61b3186dc6d2f57cab118e2fbc3e2df) |
+| VerifiableFactory | makes each name's own resolver | [0x77510ba162dfea3d8989e3f0928a691b345730d2](https://etherscan.io/address/0x77510ba162dfea3d8989e3f0928a691b345730d2) |
+| PermissionedResolver, the code | what each resolver runs | [0x565b0f456a04ac9b48758190e90030623cff57c5](https://etherscan.io/address/0x565b0f456a04ac9b48758190e90030623cff57c5) |
+| Universal Resolver | what wallets and apps ask to resolve a name | [0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe](https://etherscan.io/address/0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe) |
+
+None of these is ours, and we cannot change any of them.
+
+## How a name resolves
+
+1. An app asks the Universal Resolver for ada.mindx.eth.
+2. It finds mindx.eth in the ETHRegistry, and from there mindx.eth's own registry.
+3. That registry names ada's resolver.
+4. The resolver answers: the address, the page, the agent's numbers.
+
+Each mint writes the owner's address for Ethereum, and ENS's default address for every chain that uses Ethereum addresses. So an app on Base that resolves ENS finds the same owner. A contract on another chain cannot read ENS by itself.
+
+## What mindx.eth's registry cannot do
+
+It was created without the rights to remove, redirect or upgrade all names at once. A right nobody holds cannot be handed to anybody. The single right to remove a bound name sits on that name alone, and is destroyed when the name becomes sovereign.
+
+## Where ENS decides
+
+- mindx.eth is paid to 14 December 2032. See [How long a name lasts](years.md).
+- A bound name cannot be moved with the standard market transfer: ENS refuses it. A sovereign one can.
+- If ENS changes how version 2 works, the names follow ENS.
+
+
+---
+
+# bankon.eth today
+
+bankon.eth is the OVERLORD's name. It does not mint names for anyone.
+
+## What it is used for
+
+| | |
+|---|---|
+| It resolves to | [0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169](https://etherscan.io/address/0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169) |
+| On Base | that address deployed the agent contracts and owns them; it receives the Agency's fee; it holds iNFT number 1 |
+| On Ethereum | it is the payee of the prefix minter: every price and fee is redeemed to it |
+| Registered until | 2030-01-20, renewed on 2026-12-07 for three years |
+
+On Ethereum that address carries a delegation to MetaMask's account code (EIP-7702). On Base it is a plain wallet.
+
+## The name itself
+
+bankon.eth is still an ENS version 1 name, held in ENS's NameWrapper. It has not been moved to version 2: that move is one-way and is the holder's decision. Until then it resolves through ENS's mirror of version 1, and nothing here depends on moving it.
+
+## Names under bankon.eth: not offered
+
+A registry of our own for yourname.bankon.eth was built and rehearsed in December 2026. It was **superseded on 2026-12-15**, before any deployment, when mindx.eth became the prefix minter. Its address, `0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888`, holds no code.
+
+The reason: a key that mints names is in use every day. bankon.eth's key signs deployments and receives money, so it stays out of daily use.
+
+The records of that work are kept whole: [NameRegistry](rec-name-registry.html), [from testnet to the real bankon.eth](rec-bankon-handoff.html), and [the test network book](testnet.md).
+
+## bankon on ar.io is another thing
+
+bankon.ar.io is a name on ar.io, owned by the Solflare wallet on Solana. It shares a word with bankon.eth and nothing else. See [Permanent pages and ar.io names](permaweb.md).
+
+
+---
+
+# The contracts on Base
+
+Ten contracts, all deployed by bankon.eth at addresses fixed in advance. Read on 2026-12-31: every one holds code, the iNFT contract and the Agency are not paused, 4 iNFTs and 1 agency exist, and iNFT number 1 is held by bankon.eth.
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| iNFT_7857 | the agent as a token (ERC-7857) | [0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88](https://basescan.org/address/0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88) | [read it](src-inft-7857.html) |
+| Agency | mints an iNFT, or a team of them, for one fee | [0x77AE89c2042777Ad87917922Fb820d79f0619777](https://basescan.org/address/0x77AE89c2042777Ad87917922Fb820d79f0619777) | [read it](src-agency.html) |
+| THOT_v3 | a memory: a fixed reference to data, with its author's royalty | [0x88877Da0d977536504375DC79c9b36b3465ab888](https://basescan.org/address/0x88877Da0d977536504375DC79c9b36b3465ab888) | [read it](src-thot-v3.html) |
+| THlNK | THOTs collected and linked | [0x0c69c928b09d9E38c781Ea93f4825876aC35dA69](https://basescan.org/address/0x0c69c928b09d9E38c781Ea93f4825876aC35dA69) | [read it](src-thlnk.html) |
+| THOTCommitmentRegistry | records THOT roots, and which are revoked | [0xC4096060960c3F44AD41ae2EAF04C9ded50D062F](https://basescan.org/address/0xC4096060960c3F44AD41ae2EAF04C9ded50D062F) | [read it](src-thotcommitmentregistry.html) |
+| iNFTEvolution | each later version of an agent | [0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6](https://basescan.org/address/0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6) | [read it](src-inftevolution.html) |
+| dNFTEvolution | the dNFT: those versions as one changing token | [0xd7857C2F393FE0cD100879e115C52F9997b30EAC](https://basescan.org/address/0xd7857C2F393FE0cD100879e115C52F9997b30EAC) | [read it](src-dnftevolution.html) |
+| iNFTAttributes | an agent's named facts | [0xa78572B180EBD53B0e3A7Fc69c031827C3050e43](https://basescan.org/address/0xa78572B180EBD53B0e3A7Fc69c031827C3050e43) | [read it](src-inftattributes.html) |
+| ERC6551Registry | opens an iNFT's own account | [0x655147068AB83b996183f597c2d68816c6A93E92](https://basescan.org/address/0x655147068AB83b996183f597c2d68816c6A93E92) | [read it](src-erc6551registry.html) |
+| iNFTAccount | the code every such account runs | [0xa65511eb1e10D994FeE7E4cD4ecA34236709A707](https://basescan.org/address/0xa65511eb1e10D994FeE7E4cD4ecA34236709A707) | [read it](src-inftaccount.html) |
+| ERC-8004 IdentityRegistry (**not ours**) | the public list of agents | [0x8004A169FB4a3325136EB29fA0ceB6D2e539a432](https://basescan.org/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432) | not ours |
+
+## Which mint uses which
+
+| You mint | The page calls | On |
+|---|---|---|
+| an iNFT | `quote`, then `createAgency`; then `releaseAgent` and `createAccount` | Agency, then ERC6551Registry |
+| a listing | `register` | the ERC-8004 registry, **not ours** |
+| a THOT | `anchor` | THOT_v3 |
+| a dNFT | `evolve`, then `mint` | iNFTEvolution, then dNFTEvolution |
+
+**Why the iNFT takes three confirmations.** The Agency mints the token and holds it for a moment; `releaseAgent` hands it to you; `createAccount` opens the token's own account. A mint stopped part way is offered again on [the page](https://agenticplace.pythai.net/marketspace/main/mint.html) under **Finish an earlier mint**.
+
+## Who controls what
+
+| Contract | Who has rights over it | What they can do |
+|---|---|---|
+| iNFT_7857 | bankon.eth | pause, name who may mint, set the oracle, the treasury and the royalty default |
+| Agency | bankon.eth | pause, raise the launch caps (they only rise), change where the fee goes |
+| THOT_v3 | bankon.eth | change who receives the platform's fee, name who may anchor for an author. It cannot stop or change a THOT |
+| THOTCommitmentRegistry | bankon.eth | name who may revoke a root |
+| THlNK | **nobody** | nothing |
+| iNFTEvolution, dNFTEvolution, iNFTAttributes | **nobody** | nothing: they are tied to this iNFT and this THOT for good |
+| ERC6551Registry, iNFTAccount | **nobody** | nothing |
+
+Read on 2026-12-31: bankon.eth holds the admin role on the first four, and the other six have none.
+
+## Fixed at deployment
+
+- The Agency's gas figures and its fee floor. To change them is to deploy another Agency at another address.
+- THOT's fee rule: the golden ratio fee on the gas of each paid move, on top of the price.
+- A content root is used once, even if its token is later burned.
+
+## The fee
+
+The Agency's fee follows the gas price and goes to bankon.eth. `quote` gives it before you sign. The listing, the THOT and the dNFT cost gas only. See [What it costs](costs.md).
+
+## Other chains
+
+The same ten addresses are reserved for Ethereum, 0G and Hedera, and nothing is deployed there. See [the handoff](handoff.md).
+
+**No outside audit.** The published source matches the deployed code: see [Contracts](contracts.md).
+
+
+---
+
+# The PAI bridge
+
+PAIbridge carries PAI between Base and Hedera. **It is not on a mainnet.** It has run on the test networks since 2026-12-28, and the mainnet launch waits for the OVERLORD's signature.
+
+| | Test networks | Mainnet |
+|---|---|---|
+| Chains | Base Sepolia and Hedera Testnet | Base and Hedera |
+| State | **live**, stage beta1 | **not deployed**; alpha1 when it launches |
+| Money | test money | real USDC, under small limits |
+| Page | [watcher.pythai.net](https://watcher.pythai.net) | the same, once launched |
+
+## What it does
+
+1. You pay USDC into the **well** and receive PAI, one for one. You can always turn PAI back into USDC there.
+2. The **Drawbridge** takes your PAI on one chain and sends a message.
+3. Two benches of **watchers**, on two separate machines, each sign what they saw on the first chain.
+4. The **verifier** on the other chain checks both benches' signatures.
+5. PAI is made for you there. If it cannot be delivered, it is refunded where you started.
+
+The messenger between the chains, **Nuntius**, is our own. No outside company signs anything.
+
+## The contracts
+
+| Contract | What it does | Address | Source |
+|---|---|---|---|
+| Treasury | holds what the bridge earns, for the owner | `0x3eAf09F5CdB74350Ed580c1d3B47bDd2B21E6fc3`, **not deployed**; on the test networks: [0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB](https://sepolia.basescan.org/address/0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB) | [read it](src-bridge-treasury.html) |
+| Troll | the toll: the fee of a crossing, and the moat | `0x97047A1ff98aE5D08d837F744d6173E059C6E5B4`, **not deployed**; on the test networks: [0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e](https://sepolia.basescan.org/address/0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e) | [read it](src-bridge-troll.html) |
+| PAI | the token, with a ledger and a daily limit for each bridge that may make it | `0xa3b5CD8A96673f91dd983B05AFCE553871f87847`, **not deployed**; on the test networks: [0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC](https://sepolia.basescan.org/address/0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC) | [read it](src-bridge-pai.html) |
+| Drawbridge | the bridge: takes PAI on one chain and has it made on the other | `0xDEc3a55110f0Db386F5b0df211fF8d7683aB5da3`, **not deployed**; on the test networks: [0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C](https://sepolia.basescan.org/address/0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C) | [read it](src-bridge-drawbridge.html) |
+| CreditWell | USDC in, PAI out, one for one, and back | `0xdb4a16a00d33CcFAc766De1ABA1382D6867e5AfA`, **not deployed**; on the test networks: [0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90](https://sepolia.basescan.org/address/0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90) | [read it](src-bridge-creditwell.html) |
+| PAIVerifier | checks the watchers' signatures on a message, two benches | `0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F`, **not deployed**; on the test networks: [0x534e6284Bb56da0aECaa524951D8370ACcF579aF](https://sepolia.basescan.org/address/0x534e6284Bb56da0aECaa524951D8370ACcF579aF) | [read it](src-bridge-verifier.html) |
+| Nuntius | our own messenger between the two chains | `0x43Af11E40E156B0A2BcFD36557c8300D2D0F4139`, **not deployed**; on the test networks: [0x588e0cfB54E5C1a1aFe07d28329AF6391452395C](https://sepolia.basescan.org/address/0x588e0cfB54E5C1a1aFe07d28329AF6391452395C) | [read it](src-bridge-nuntius.html) |
+| swapPAI | ETH or another token to PAI and back, through USDC | `0xaa3DBC6a9BE1f19685BDe911391f8b1FF99EBb32`, **not deployed**; on the test networks: [0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b](https://sepolia.basescan.org/address/0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b) | [read it](src-bridge-swap.html) |
+
+Each one, from its source: [The bridge's contracts](bridge-contracts.md).
+
+## The limits it launches with
+
+| | |
+|---|---|
+| A crossing | at least 1 PAI |
+| Each way, each day | 100 PAI |
+| Signatures needed | 2 of 3 on each bench, and both benches |
+| A new lane | waits a day before it opens |
+| Backing | USDC only. 1 PAI is 1 USDC |
+
+The limits are small because nobody outside has audited the contracts. They can be raised later, by the owner.
+
+## Who can stop it
+
+| | Can | Cannot |
+|---|---|---|
+| **The guardian** | stop deliveries, a lane or the issuing of new PAI, for up to 7 days at a time; lower a limit; cancel what the owner has proposed; close a lane for good | create, move, freeze or take anyone's PAI or USDC; raise or change anything |
+| **The owner**, bankon.eth | propose limits, watchers, lanes and the guardian, each after a public day of waiting | move PAI you hold; silence the guardian |
+
+Turning PAI back into USDC is never stopped by a pause. [The guardian's duties](rec-bridge-guardian.html).
+
+## What the test networks showed
+
+On 2026-12-28: 92 transactions, 91 succeeded and one reverted. Six crossings were delivered and settled. All 14 forged deliveries were refused, each with a named error. A crossing waited when one bench was switched off, and landed when it came back. [The whole run](rec-bridge-testnet-run.html).
+
+Not tested on a public network: a crossing made from the page with a browser wallet, and a long run under load.
+
+## What waits
+
+Five things, when the handoff was asked on 2026-12-31: the six watchers' addresses, a guardian apart from the owner, the carrier's own address, enough HBAR in the owner's Hedera account, and 100 USDC for the well on Hedera. See [the handoff](handoff.md).
+
+**No outside audit.** Records: [design](rec-bridge-design.html) · [what backs PAI](rec-bridge-collateral.html) · [out of every outside control](rec-bridge-independence.html) · [the verifier](rec-bridge-verifier.html)
+
+
+---
+
+# The bridge's contracts
+
+Eight contracts on each chain, at the same eight addresses on both. Each page below shows the whole Solidity source, with the description kept beside it: every function, event and refusal.
+
+| Contract | Its job | Source |
+|---|---|---|
+| **PAI** | the token. It keeps a ledger for each bridge that may make it, with a daily limit, so one faulty bridge can cost only its own allowance | [pai.sol](src-bridge-pai.html) |
+| **Drawbridge** | takes PAI on this chain, sends the message, and makes PAI when a verified message arrives | [drawbridge.sol](src-bridge-drawbridge.html) |
+| **Nuntius** | the messenger: numbers each message, and hands an arriving one to the Drawbridge only after the verifier agrees | [nuntius.sol](src-bridge-nuntius.html) |
+| **PAIVerifier** | checks the two benches' signatures on a message | [verifier.sol](src-bridge-verifier.html) |
+| **CreditWell** | USDC in, PAI out, one for one, and back | [credit_well.sol](src-bridge-creditwell.html) |
+| **Troll** | the toll of a crossing, and the moat | [troll.sol](src-bridge-troll.html) |
+| **Treasury** | holds what the bridge earns, for the owner | [treasury.sol](src-bridge-treasury.html) |
+| **swapPAI** | ETH or another token to PAI and back, through USDC | [swap_pai.sol](src-bridge-swap.html) |
+
+## On Hedera
+
+Hedera's tokens are made by its own token service, so three contracts differ there:
+
+| Contract | Its job | Source |
+|---|---|---|
+| **hbarPAI** | PAI on Hedera, in front of the token service. It has 6 decimals there, because Hedera's amounts are 63-bit | [hbar_pai.sol](src-bridge-hedera-hbar-pai.html) |
+| **HederaWell** | the well on Hedera | [hedera_well.sol](src-bridge-hedera-hedera-well.html) |
+| **HederaSwap** | HBAR to PAI and back | [hedera_swap.sol](src-bridge-hedera-hedera-swap.html) |
+
+## What they are built from
+
+Small shared parts: [owned](src-bridge-base-owned.html), [governed](src-bridge-base-governed.html), [limits](src-bridge-base-limits.html), [phi](src-bridge-base-phi.html), [coin](src-bridge-base-coin.html), [token](src-bridge-base-token.html), [span ledger](src-bridge-base-span-ledger.html), and [Breaker](src-bridge-breaker.html).
+
+## How a forged message fails
+
+A delivery needs signatures from both benches over the same message: its number, its lane, its sender and its contents. A message for another chain, another Drawbridge, an old number or a changed amount gives another hash, and the signatures do not fit. Each case is refused with its own named error.
+
+## Checking the bytes
+
+The launch refuses any contract whose bytecode is not the one pinned in the repository's record. Solidity 0.8.26, Apache-2.0. The source shown here was copied from the PAIbridge repository at the commit named in [the list of sources](sources.md).
+
+
+---
+
+# The OVERLORD handoff
+
+A live deployment is the OVERLORD's signature, never a script's and never an agent's. This page says what has been signed and what waits. The state column was read from the chains on 2026-12-31 where it says so; the rest is from the records.
+
+## Signed
+
+| Launch | Chain | Signer | When | Read today |
+|---|---|---|---|---|
+| The prefix minter of mindx.eth, nine steps | Ethereum | mindx.eth | 2026-12-25 | open, locked, payee bankon.eth |
+| iNFT, Agency, THOT, THlNK, dNFT and companions, ten contracts | Base | bankon.eth | by 2026-12-29 | code at all ten; not paused |
+| mindx.eth moved to its present wallet | Ethereum | its earlier holder | 2026-12-25 | held by 0x6660…0666 |
+
+## Waiting for bankon.eth
+
+| What | Chain | State | Blocked by |
+|---|---|---|---|
+| **The PAI bridge**: 21 signatures on Base, 25 on Hedera | Base, Hedera | rehearsed on copies of both mainnets, 2026-12-29 | five items below |
+| The agent contracts | Ethereum | rehearsed; addresses reserved | the OVERLORD's decision, and gas |
+| The agent contracts | 0G Aristotle | rehearsed | the OVERLORD's decision |
+| The agent contracts | Hedera | rehearsed | the OVERLORD's decision, and HBAR |
+| BANKON PYTHAI, the token | Ethereum | prepared, reviewed in house | the OVERLORD's decision |
+| MASTERMIND, the token | Ethereum | prepared, reviewed in house | the OVERLORD's decision |
+
+## Waiting for mindx.eth
+
+| What | State |
+|---|---|
+| **New name prices**, asked on 2026-12-31: 0.1 ETH for one letter, stepping down to 0.01 for ten, 0.009 and 0.008 for eleven and twelve, 0.67 dollars for thirteen, free from fourteen, and 0.67 dollars to become sovereign | not signed. The live contract keeps one price for 1 to 3 letters and one for 11 and more, so it can hold this only nearly; the calls are prepared in `deploy/mindx-prices-proposed.json`, and [the control room](https://agenticplace.pythai.net/marketspace/main/admin.html) fills them in for the controller to sign |
+
+Until then the prices are those in [The prefix minter](prefix-minter.md), and the minter page always shows what the contract says.
+
+## The bridge: what is missing
+
+`node ops/handoff.mjs mainnet` reads the files and both chains and signs nothing. On 2026-12-31 it said **NOT READY, 5 waiting**:
+
+| | For whom |
+|---|---|
+| Six watchers seated in the network file: none yet | operator |
+| A guardian apart from the owner | **OVERLORD** |
+| An address of its own for the carrier | operator |
+| HBAR in the owner's Hedera account: 14.49 held, about 135 needed | **OVERLORD** |
+| 100 USDC for the well on Hedera | **OVERLORD** |
+
+It found in order: the contracts committed and rehearsed, every address free on both chains, the factory in place on Base, enough ETH on Base, and USDC at a dollar.
+
+Only the OVERLORD can say: that an alarm reached every channel, that the guardian can act within the hour, that a second machine built the same bytecode, where the page lives, and that no outside auditor has read the contracts.
+
+## Doors that open one way
+
+| | |
+|---|---|
+| The names lock | signed. mindx.eth can never be given another registry while it stays registered |
+| The names payee | signed. Only bankon.eth can change it |
+| Every deployment | spends its salt on that chain: the address cannot be used again |
+| The Agency's gas figures and fee floor | fixed at deployment |
+| The companions on Base | tied to this iNFT and this THOT for good |
+
+## The records, whole
+
+- [The OVERLORD handoff: the PAI bridge](rec-bridge-handoff.html), with [launch day](rec-bridge-launch.html) and [the guardian](rec-bridge-guardian.html)
+- [The OVERLORD handoff: the marketspace's contracts](rec-overlord-handoff.html)
+- [The OVERSEER handoff: opening yourname.mindx.eth](rec-overseer-handoff.html)
+
+All records: [Records](records.md).
+
+
+---
+
+# The test network book
+
+Everything was built and proven on test networks first. That work is **done and complete**, and its book is kept as it was: [the test network documentation](https://agenticplace.pythai.net/marketspace/docs/).
+
+Nothing in that book is a statement about mainnet. This table says what each part became.
+
+| On the test networks | What it became |
+|---|---|
+| agenticplace.eth and agent-8004.agenticplace.eth on Sepolia | the pattern for names on mainnet. ENS later replaced its Sepolia contracts, so those names no longer resolve |
+| AgentNames, the first registrar, on Sepolia | **SovereignNames**, the [prefix minter](prefix-minter.md) on Ethereum |
+| A test copy of bankon.eth on Sepolia, with names under it | not carried over: [mindx.eth mints, bankon.eth does not](bankon-eth.md) |
+| NameEscrow, mintPAI and the name desk on Base Sepolia | not carried over. Names are paid in ETH, straight to the minter |
+| The iNFT suite on Base Sepolia and Hedera testnet | the [contracts on Base](base.md), with THOT_v3 in place of THOT_v1 |
+| The Drawbridge on Base Sepolia and Hedera testnet, over LayerZero | [PAIbridge](bridge.md), over our own messenger; still on test networks |
+| ERC-8004 agentId 222 on Hedera testnet | agents are listed on Base. Hedera's mainnet has no ERC-8004 registry |
+| The Uniswap fee hook, the agent runtime, x402 payments | stay in the test network book |
+
+## The first page of that book for names
+
+[ENS contribution](https://agenticplace.pythai.net/marketspace/docs/ens/README.html) describes the Sepolia work as it stood in early December 2026. Its mainnet counterpart is [The prefix minter](prefix-minter.md) and [ENS underneath](ens-v2.md).
+
+## Still running there
+
+The bridge's test deployment is live and is where a new version is tried first. See [The PAI bridge](bridge.md).
+
+
+---
+
+# Sources
+
+Every contract's Solidity source, whole, each with the description kept beside it. A page names the file and the first digits of its sha256, so you can compare it with what you download.
+
+### The prefix minter of mindx.eth
+
+- [SovereignNames](src-sovereign-names.html): the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign. `ens/contracts/src/sovereign_names.sol`
+- [UserRegistry (mindx.eth's)](src-names-registry.html): ENS's own registry code, holding every name under mindx.eth. `ens/vendor/registry/UserRegistry.sol`
+- [Keeper](src-sovereign-names.html): made by SovereignNames; holds the one right to remove a bound name. `ens/contracts/src/sovereign_names.sol`
+- [SignedMint](src-signed-mint.html): mints a name on mindx.eth's signature. `ens/contracts/src/signed_mint.sol`
+
+### The agent contracts
+
+- [iNFT_7857](src-inft-7857.html): the agent as a token (ERC-7857). `contracts/inft4/src/iNFT_7857.sol`
+- [Agency](src-agency.html): mints an iNFT, or a team of them, for one fee. `contracts/inft4/src/Agency.sol`
+- [THOT_v3](src-thot-v3.html): a memory: a fixed reference to data, with its author's royalty. `contracts/inft4/src/THOT_v3.sol`
+- [THlNK](src-thlnk.html): THOTs collected and linked. `contracts/inft4/src/THlNK.sol`
+- [THOTCommitmentRegistry](src-thotcommitmentregistry.html): records THOT roots, and which are revoked. `contracts/inft4/src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol`
+- [iNFTEvolution](src-inftevolution.html): each later version of an agent. `contracts/inft4/src/iNFTEvolution.sol`
+- [dNFTEvolution](src-dnftevolution.html): the dNFT: those versions as one changing token. `contracts/inft4/src/dNFTEvolution.sol`
+- [iNFTAttributes](src-inftattributes.html): an agent's named facts. `contracts/inft4/src/iNFTAttributes.sol`
+- [ERC6551Registry](src-erc6551registry.html): opens an iNFT's own account. `contracts/inft4/src/ERC6551Registry.sol`
+- [iNFTAccount](src-inftaccount.html): the code every such account runs. `contracts/inft4/src/iNFTAccount.sol`
+
+### PAIbridge, Base and Hedera
+
+- [Treasury](src-bridge-treasury.html): holds what the bridge earns, for the owner. `PAIbridge: core/treasury.sol`
+- [Troll](src-bridge-troll.html): the toll: the fee of a crossing, and the moat. `PAIbridge: core/troll.sol`
+- [PAI](src-bridge-pai.html): the token, with a ledger and a daily limit for each bridge that may make it. `PAIbridge: core/pai.sol`
+- [Drawbridge](src-bridge-drawbridge.html): the bridge: takes PAI on one chain and has it made on the other. `PAIbridge: spans/evm-layerzero/drawbridge.sol`
+- [CreditWell](src-bridge-creditwell.html): USDC in, PAI out, one for one, and back. `PAIbridge: core/credit_well.sol`
+- [PAIVerifier](src-bridge-verifier.html): checks the watchers' signatures on a message, two benches. `PAIbridge: core/verifier.sol`
+- [Nuntius](src-bridge-nuntius.html): our own messenger between the two chains. `PAIbridge: spans/evm-house/nuntius.sol`
+- [swapPAI](src-bridge-swap.html): ETH or another token to PAI and back, through USDC. `PAIbridge: core/swap_pai.sol`
+
+### The factory every address comes from
+
+- [Create3d](src-create3d.html): places a contract at an address that follows from the signer and a salt only. `contracts/create3d/src/Create3d.sol`
+
+### NameRegistry for bankon.eth names
+
+- [NameRegistry](src-name-registry.html): a registry of our own for bankon.eth names. `ens/contracts/src/name_registry.sol`
+
+### Parts the contracts above are built from
+
+- [Fee](src-fee.html): the golden ratio fee the agent contracts share
+- [PAIbridge base: owned](src-bridge-base-owned.html): one owner, handed on in two steps
+- [PAIbridge base: governed](src-bridge-base-governed.html): an owner and a guardian
+- [PAIbridge base: limits](src-bridge-base-limits.html): a daily limit
+- [PAIbridge base: phi](src-bridge-base-phi.html): the golden ratio fee
+- [PAIbridge base: coin](src-bridge-base-coin.html): sending coin safely
+- [PAIbridge base: token](src-bridge-base-token.html): calling a token safely
+- [PAIbridge base: span_ledger](src-bridge-base-span-ledger.html): the ledger a token keeps for each bridge
+- [PAIbridge: Breaker](src-bridge-breaker.html): stops a part when a figure goes out of range
+- [PAIbridge on Hedera: hbarPAI](src-bridge-hedera-hbar-pai.html): PAI on Hedera, in front of Hedera's token service
+- [PAIbridge on Hedera: HederaWell](src-bridge-hedera-hedera-well.html): the well on Hedera
+- [PAIbridge on Hedera: HederaSwap](src-bridge-hedera-hedera-swap.html): HBAR to PAI and back
+- [PAIbridge on Hedera: IHTS](src-bridge-hedera-ihts.html): Hedera's token service, as an interface
+
+
+## Where they come from
+
+- Names and agents: [AgenticPlace/marketspace](https://github.com/AgenticPlace/marketspace).
+- The bridge: the PAIbridge repository, copied by `deploy/vendor_bridge.py`. The commit and the sha256 of every file are in `bridge/paibridge/PROVENANCE.json`.
+
+A source page shows what we wrote. Whether an address runs it is a separate question: [Contracts](contracts.md) says how to check.
+
+
+---
+
+# Records
+
+Documents of record, shown whole and unchanged. Each was written at its own date, for its own purpose, and may say "not deployed" about something signed since. The chapters of this book and the chain are right where they differ: start from [What is live, and where](mainnet.md).
+
+- [The OVERLORD handoff: the PAI bridge](rec-bridge-handoff.html): From the PAIbridge repository. Nothing in it is on a mainnet.
+- [Launch day for the bridge, step by step](rec-bridge-launch.html)
+- [The guardian: what they may do and must do](rec-bridge-guardian.html)
+- [The bridge's design](rec-bridge-design.html)
+- [What backs PAI](rec-bridge-collateral.html)
+- [Out of every outside control](rec-bridge-independence.html)
+- [The verifier and its two benches](rec-bridge-verifier.html)
+- [Versions: alpha, beta, v1.0.0](rec-bridge-versions.html)
+- [The testnet run of 2026-12-28, every transaction](rec-bridge-testnet-run.html): Test networks only. The money is test money.
+- [The OVERLORD handoff: the marketspace's contracts](rec-overlord-handoff.html): Written from 2026-12-07 on, before the launches. Since then launch 1 (Base) and launch 2 (the mindx.eth names) were signed; where this record and [The OVERLORD handoff](handoff.md) differ, that chapter and the chain are right.
+- [The OVERSEER handoff: opening yourname.mindx.eth](rec-overseer-handoff.html): All nine transactions were signed on 2026-12-25.
+- [From testnet to the real bankon.eth](rec-bankon-handoff.html): Written 2026-12-06 to 2026-12-08. On 2026-12-15 mindx.eth became the prefix minter in place of bankon.eth; see [bankon.eth today](bankon-eth.md).
+- [NameRegistry: a registry of our own for bankon.eth names](rec-name-registry.html): Superseded 2026-12-15. Never deployed.
+
+
+---
+
+# For programs and models
+
+The book also exists as files a program or a language model can read directly. They are built with the pages, from the same sources.
+
+| File | What it is |
+|---|---|
+| [suite/mainnet.json](suite/mainnet.json) | the map as data: every contract, its chain, address, state and signer, with a link to its raw source and that file's sha256 |
+| [llms.txt](llms.txt) | a short index: each chapter and each source, with a link to its plain text |
+| [llms-full.txt](llms-full.txt) | every chapter as one text |
+| `raw/<chapter>.md` | one chapter as Markdown |
+| `raw/<contract>.sol` | one contract's source, alone |
+
+## Reading the map
+
+- `groups[].state` is `live`, `planned` or `superseded`. Treat only `live` as deployed.
+- `groups[].contracts[].address` on a planned group is where it will be, not where it is. `testnetAddress` is where it runs on the test networks.
+- `mints[]` lists each thing a person mints: the chain, the contract, the call, and what is paid.
+- `signers` says who signs what. No program signs for any of them.
+- `pontifex` names the matching suite in the DeltaVerse contract deployer, where there is one.
+
+The same check the book is held to: `python3 deploy/check_mainnet_map.py` reads the chains and refuses a state they do not show.
+
+## In the contract builder and the deployer
+
+The map follows the vocabulary of the `deltaverse.suite/1` format: a group is a suite, a contract carries its source and its description. The Base group is the `inft4-canonical` suite there. The names and bridge groups have no suite there yet; each can be made from its Foundry project with that tool's own `suite.mjs from`.
+
+## What it must not be used for
+
+The map is a description. It is not a permission. A model that reads it knows what exists; it does not thereby know that anything is safe, audited or approved. **No outside audit** applies to every contract in it.
+
+
+---
+
+# What is checked, and what is not
+
+Plain answers, before you spend anything.
+
+## Who can do what
+
+| Can we… | Answer |
+|---|---|
+| …move your name, iNFT or THOT? | no |
+| …edit your name's records? | no |
+| …take back a **sovereign** name? | no |
+| …take back an **ordinary** name? | **yes**, with no refund |
+| …change the price of names, or close minting? | yes, for names not yet minted |
+| …pause the iNFT contract? | **yes**, and most actions on iNFTs then stop until it is resumed |
+| …stop or change a THOT? | no |
+| …stop the PAI bridge, once it is live? | **yes**: its guardian can pause it for up to 7 days at a time. Turning PAI back into USDC is never stopped |
+| …see your key? | no, it never leaves your wallet |
+
+## What has been done
+
+- What is live is listed with its signer and date in [What is live, and where](mainnet.md), and a script asks the chains whether that list is true.
+- Each step was rehearsed on private copies of Ethereum and Base before it opened.
+- The published source of our contracts matches the deployed code. See [Contracts](contracts.md).
+- The pages run a free check before opening your wallet, and mark a step done only when the chain shows it.
+
+## What has not
+
+- **The PAI bridge is not on a mainnet.** It runs on test networks. See [The PAI bridge](bridge.md).
+- **No outside audit** of any of our contracts. Do not put in more than you can afford to lose.
+- The plan to keep mindx.eth paid for 100 years is **a plan**. What is paid today is 14 December 2032.
+- Nobody can promise that Ethereum, Base, ENS or Arweave will last as long as the plan does.
+
+## What we see
+
+The pages have no account system and hold no key. Your browser asks public servers about the chain, and those servers can see your internet address and what was asked. Names, tokens and everything written on a chain are public, for good.
+
+**Your transactions** on the minter is a list kept in your own browser. Clearing the browser's data clears it, so export it first if you need it for your books.
+
+## Staying safe
+
+- Check that the address begins with https://agenticplace.pythai.net/ before you connect.
+- Read the amount and the network in your wallet, every time.
+- Nobody from here will ask for your key or recovery words. Anyone who does is a thief.
+
+
+---
+
+# Words
+
+| Word | Meaning |
+|---|---|
+| **Agent** | a program that acts for someone; here, one with a name, a token and a history |
+| **agentId** | an agent's number in the public list |
+| **ar.io** | a network of servers that deliver pages stored on Arweave, under readable names |
+| **Arweave** | storage that is paid for once and cannot be erased |
+| **Attestation** | in a THOT, a fingerprint that identifies who vouched for it or what produced it |
+| **Bound** | a name the holder of mindx.eth can still remove; the contract says "ordinary" |
+| **Base** | a faster, cheaper network that settles on Ethereum; agents live here |
+| **DID** | a decentralised identifier: an identity no central register hands out. See [Identity, kept simple](identity.md) |
+| **dNFT** | the token that shows an agent's present state |
+| **Dry run** | a free question to the chain: would this work? Nothing is sent |
+| **ENS** | the Ethereum Name Service, which mindx.eth names belong to |
+| **ERC-8004** | the shared standard for the public list of agents |
+| **Gas** | what a network charges to carry out a transaction |
+| **Guardian** | the holder of a second key who can stop the PAI bridge, and can do nothing else |
+| **Hash, root** | a fingerprint of a text or file: the same input always gives the same one, and it cannot be turned back into the input |
+| **iNFT** | the token that is the agent |
+| **mindX** | the project behind mindx.eth |
+| **Mint** | to make a token, in a transaction from your own wallet |
+| **OVERLORD** | bankon.eth: deploys, and is paid |
+| **OVERSEER** | mindx.eth: holds the name and runs its minter |
+| **PAI** | our unit of account; 1 PAI is 1 USDC |
+| **Prefix** | the part you choose: *ada* in ada.mindx.eth |
+| **Prefix minter** | mindx.eth: it mints the prefix you choose as prefix.mindx.eth |
+| **Records** | what a name says: whom it pays, which page it opens, which agent it has |
+| **Register** | to list an agent in ERC-8004 |
+| **Registrar** | the contract that mints names under mindx.eth |
+| **Resolver** | the contract that holds a name's records |
+| **Service fee** | the small fee on names of 13 characters or more |
+| **Soulbound** | can never move to another wallet |
+| **Sovereign** | nobody but its owner can remove it |
+| **THOT** | one anchored step of an agent's memory |
+| **Token** | an entry on a chain that belongs to an address |
+| **Watcher** | one of six keys, on two machines, that sign what they saw cross the bridge |
+| **Wallet** | the app that holds your key and signs for you |
+

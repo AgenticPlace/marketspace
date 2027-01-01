@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>swapPAI: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of swapPAI, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-swap.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="swapPAI: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of swapPAI, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-swap.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"swapPAI: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-swap.html"}]},{"@type":"TechArticle","headline":"swapPAI: the source","description":"The Solidity source of swapPAI, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-swap.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>swapPAI: the source</h1>
+<p class="muted">PAIbridge, core/swap_pai.sol · sha256 <code>cc5ffcb2822fa53c…</code> · 172 lines · <a href="raw/bridge-swap.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p><strong>Not part of the launch.</strong> A helper beside the CreditWell; it has no right to mint and the bridge does not know it.</p>
+<div class="table"><table><thead><tr><th>Call</th><th>Path</th></tr></thead><tbody>
+<tr><td><code>redeemAs</code></td><td>PAI → <code>CreditWell.redeem</code> 1:1 → USDC → Uniswap v3 → the coin asked for, optionally unwrapped to the chain's coin</td></tr>
+<tr><td><code>payWith</code></td><td>a coin → Uniswap v3 → USDC → <code>CreditWell.deposit</code> 1:1 → PAI</td></tr>
+</tbody></table></div>
+<h2 id="what-protects-the-caller">What protects the caller</h2>
+<ul>
+<li><strong>The least they accept.</strong> <code>minOut</code> or <code>minPai</code> is passed to the router and checked again on what came back. There is no oracle: the pool sets the price and the caller sets the floor. A floor of zero invites sandwiching.
+</li>
+<li><strong>A deadline</strong>, checked here because SwapRouter02 takes none.
+</li>
+<li><strong>Nothing left behind.</strong> Approvals are for the exact amount, and the call reverts if the router did not spend all of it (<code>SWAP/unspent</code>).
+</li>
+<li><strong>A reentrancy lock</strong> around both calls. A path may lead through hostile tokens; they can fail the call, not enter it again.
+</li>
+<li>Only the caller's own approval is spent, and only what actually arrived.
+</li>
+<li><code>receive()</code> takes coin from WETH alone.
+</li></ul>
+<h2 id="the-phi-fee">The phi fee</h2>
+<p>Charged on the gas the call used plus <code>FEE_OVERHEAD_GAS</code>, by the rule in <a href="src-bridge-base-phi.html"><code>phi.sol</code></a>, and sent to the Treasury. <code>phiFee(gasUsed, gasPrice)</code> quotes it. The caller sends a budget; the rest returns in the same transaction. If the caller is a contract that refuses coin, send the exact fee or the call reverts.</p>
+<h2 id="path-format">Path format</h2>
+<p>Uniswap v3: token (20 bytes), then one or more of fee (3 bytes) and token (20 bytes). <code>redeemAs</code> must start with USDC and <code>payWith</code> must end with it; neither may name PAI or USDC at the other end.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>payWith(bytes path, uint256 amountIn, uint256 minPai, address to, bool withEth, uint256 deadline)</code> → uint256 paiOut</td><td>payable</td><td><code>0xb77820d9</code></td></tr>
+<tr><td><code>redeemAs(uint256 paiIn, bytes path, uint256 minOut, address to, bool asEth, uint256 deadline)</code> → uint256 amountOut</td><td>payable</td><td><code>0x82c52ea7</code></td></tr>
+<tr><td><code>FEE_OVERHEAD_GAS()</code> → uint256</td><td>view</td><td><code>0x956ecbf0</code></td></tr>
+<tr><td><code>PHI_WAD()</code> → uint256</td><td>view</td><td><code>0x3acccfa0</code></td></tr>
+<tr><td><code>SCALE()</code> → uint256</td><td>view</td><td><code>0xeced5526</code></td></tr>
+<tr><td><code>pai()</code> → address</td><td>view</td><td><code>0xdd432107</code></td></tr>
+<tr><td><code>phiFee(uint256 gasUsed, uint256 gasPrice)</code> → uint256</td><td>pure</td><td><code>0x0dd4f203</code></td></tr>
+<tr><td><code>router()</code> → address</td><td>view</td><td><code>0xf887ea40</code></td></tr>
+<tr><td><code>treasury()</code> → address</td><td>view</td><td><code>0x61d027b3</code></td></tr>
+<tr><td><code>usdc()</code> → address</td><td>view</td><td><code>0x3e413bee</code></td></tr>
+<tr><td><code>well()</code> → address</td><td>view</td><td><code>0xc0878f0c</code></td></tr>
+<tr><td><code>weth()</code> → address</td><td>view</td><td><code>0x3fc8cef3</code></td></tr>
+<tr><td><code>receive()</code></td><td>payable</td><td></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>PaidWith(address from, address to, address tokenIn, uint256 amountIn, uint256 usdcMid, uint256 paiOut)</code> · <code>PhiFee(address payer, uint256 gasFee, uint256 fee)</code> · <code>RedeemedAs(address from, address to, address tokenOut, uint256 paiIn, uint256 usdcMid, uint256 amountOut)</code></p>
+<p><strong>Errors:</strong> <code>CoinNotSent(address to, uint256 amount)</code> · <code>TokenCallFailed(address token)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {Coin, IERC20} from &quot;./base/coin.sol&quot;;
+import {Phi} from &quot;./base/phi.sol&quot;;
+
+interface IWellSwap {
+    function usdc() external view returns (address);
+    function pai() external view returns (address);
+    function deposit(uint256 usdcIn, address to) external returns (uint256 paiOut);
+    function redeem(uint256 paiIn, address to) external returns (uint256 usdcOut);
+}
+
+/// @dev Uniswap SwapRouter02: no deadline of its own.
+interface IV3SwapRouter {
+    struct ExactInputParams {
+        bytes path;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+    }
+
+    function exactInput(ExactInputParams calldata params) external payable returns (uint256 amountOut);
+}
+
+interface IWETH9 {
+    function deposit() external payable;
+    function withdraw(uint256) external;
+}
+
+/// @title swapPAI: PAI to and from another coin in one transaction, through the CreditWell and Uniswap v3.
+/// @notice No owner. Holds nothing between transactions. The caller names the least they accept.
+/// @dev Full description: swap_pai.md
+/// @author Professor Codephreak
+contract swapPAI {
+    uint256 public constant SCALE = 1e12;
+    uint256 public constant PHI_WAD = 1_618033988749894848;
+    /// @notice Gas the call cannot measure itself.
+    uint256 public constant FEE_OVERHEAD_GAS = 42_000;
+    IWellSwap public immutable well;
+    IERC20 public immutable pai;
+    IERC20 public immutable usdc;
+    IV3SwapRouter public immutable router;
+    address public immutable weth;
+    address payable public immutable treasury;
+
+    /// @dev 1 free, 2 held.
+    uint256 private locked = 1;
+
+    event RedeemedAs(address indexed from, address indexed to, address indexed tokenOut, uint256 paiIn, uint256 usdcMid, uint256 amountOut);
+    event PhiFee(address indexed payer, uint256 gasFee, uint256 fee);
+    event PaidWith(address indexed from, address indexed to, address indexed tokenIn, uint256 amountIn, uint256 usdcMid, uint256 paiOut);
+
+    constructor(address _well, address _router, address _weth, address payable _treasury) {
+        require(_well != address(0) &amp;&amp; _router != address(0) &amp;&amp; _weth != address(0) &amp;&amp; _treasury != address(0), &quot;SWAP/zero&quot;);
+        treasury = _treasury;
+        well = IWellSwap(_well);
+        pai = IERC20(well.pai());
+        usdc = IERC20(well.usdc());
+        require(address(usdc) != address(0), &quot;SWAP/no-well-here&quot;);
+        router = IV3SwapRouter(_router);
+        weth = _weth;
+    }
+
+    modifier lock() {
+        require(locked == 1, &quot;SWAP/reentered&quot;);
+        locked = 2;
+        _;
+        locked = 1;
+    }
+
+    modifier live(uint256 deadline) {
+        require(block.timestamp &lt;= deadline, &quot;SWAP/late&quot;);
+        _;
+    }
+
+    /// @dev Fee on the gas used since `g0`, to the Treasury; the rest of `budget` back to the caller.
+    function _phiFee(uint256 g0, uint256 budget) private {
+        uint256 gasFee = (g0 - gasleft() + FEE_OVERHEAD_GAS) * tx.gasprice;
+        uint256 fee = Phi.fee(gasFee);
+        require(budget &gt;= fee, &quot;SWAP/fee&quot;);
+        if (fee &gt; 0) Coin.send(treasury, fee);
+        if (budget &gt; fee) Coin.send(msg.sender, budget - fee);
+        emit PhiFee(msg.sender, gasFee, fee);
+    }
+
+    /// @notice Send at least this; what is not used returns.
+    function phiFee(uint256 gasUsed, uint256 gasPrice) external pure returns (uint256) {
+        return Phi.fee((gasUsed + FEE_OVERHEAD_GAS) * gasPrice);
+    }
+
+    receive() external payable {
+        require(msg.sender == weth, &quot;SWAP/only-weth&quot;); // coin arrives only from unwrapping WETH
+    }
+
+    /// @notice PAI → USDC 1:1 → the last coin of `path`, to `to`. msg.value is the fee budget.
+    function redeemAs(uint256 paiIn, bytes calldata path, uint256 minOut, address to, bool asEth, uint256 deadline)
+        external
+        payable
+        lock
+        live(deadline)
+        returns (uint256 amountOut)
+    {
+        uint256 g0 = gasleft();
+        require(to != address(0) &amp;&amp; paiIn &gt; 0 &amp;&amp; paiIn % SCALE == 0, &quot;SWAP/bad-args&quot;);
+        require(_first(path) == address(usdc), &quot;SWAP/path-start&quot;);
+        address tokenOut = _last(path);
+        require(tokenOut != address(usdc) &amp;&amp; tokenOut != address(pai), &quot;SWAP/path-end&quot;);
+        require(!asEth || tokenOut == weth, &quot;SWAP/not-weth&quot;);
+
+        Coin.transferFrom(address(pai), msg.sender, address(this), paiIn);
+        uint256 usdcMid = well.redeem(paiIn, address(this));
+        Coin.approve(address(usdc), address(router), usdcMid);
+        amountOut = router.exactInput(
+            IV3SwapRouter.ExactInputParams({path: path, recipient: asEth ? address(this) : to, amountIn: usdcMid, amountOutMinimum: minOut})
+        );
+        require(amountOut &gt;= minOut, &quot;SWAP/min-out&quot;);
+        require(usdc.allowance(address(this), address(router)) == 0, &quot;SWAP/unspent&quot;); // the router took all of it
+        if (asEth) {
+            IWETH9(weth).withdraw(amountOut);
+            Coin.send(to, amountOut);
+        }
+        emit RedeemedAs(msg.sender, to, asEth ? address(0) : tokenOut, paiIn, usdcMid, amountOut);
+        _phiFee(g0, msg.value);
+    }
+
+    /// @notice The first coin of `path` → USDC → PAI 1:1, to `to`. With coin, msg.value is `amountIn` + the fee budget.
+    function payWith(bytes calldata path, uint256 amountIn, uint256 minPai, address to, bool withEth, uint256 deadline)
+        external
+        payable
+        lock
+        live(deadline)
+        returns (uint256 paiOut)
+    {
+        uint256 g0 = gasleft();
+        uint256 feeBudget = msg.value;
+        require(to != address(0) &amp;&amp; amountIn &gt; 0, &quot;SWAP/bad-args&quot;);
+        require(_last(path) == address(usdc), &quot;SWAP/path-end&quot;);
+        address tokenIn = _first(path);
+        require(tokenIn != address(usdc) &amp;&amp; tokenIn != address(pai), &quot;SWAP/path-start&quot;);
+        if (withEth) {
+            require(tokenIn == weth &amp;&amp; msg.value &gt;= amountIn, &quot;SWAP/eth&quot;);
+            feeBudget = msg.value - amountIn;
+            IWETH9(weth).deposit{value: amountIn}();
+        } else {
+            uint256 before = IERC20(tokenIn).balanceOf(address(this));
+            Coin.transferFrom(tokenIn, msg.sender, address(this), amountIn);
+            amountIn = IERC20(tokenIn).balanceOf(address(this)) - before; // spend only what arrived
+        }
+        Coin.approve(tokenIn, address(router), amountIn);
+        uint256 usdcMid = router.exactInput(
+            IV3SwapRouter.ExactInputParams({path: path, recipient: address(this), amountIn: amountIn, amountOutMinimum: minPai / SCALE})
+        );
+        require(IERC20(tokenIn).allowance(address(this), address(router)) == 0, &quot;SWAP/unspent&quot;);
+        Coin.approve(address(usdc), address(well), usdcMid);
+        paiOut = well.deposit(usdcMid, to);
+        require(paiOut &gt;= minPai, &quot;SWAP/min-out&quot;);
+        emit PaidWith(msg.sender, to, withEth ? address(0) : tokenIn, amountIn, usdcMid, paiOut);
+        _phiFee(g0, feeBudget);
+    }
+
+    /// @dev token (20) then one or more of fee (3) + token (20).
+    function _first(bytes calldata path) private pure returns (address a) {
+        require(path.length &gt;= 43 &amp;&amp; (path.length - 20) % 23 == 0, &quot;SWAP/path&quot;);
+        a = address(bytes20(path[:20]));
+    }
+
+    function _last(bytes calldata path) private pure returns (address a) {
+        require(path.length &gt;= 43 &amp;&amp; (path.length - 20) % 23 == 0, &quot;SWAP/path&quot;);
+        a = address(bytes20(path[path.length - 20:]));
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

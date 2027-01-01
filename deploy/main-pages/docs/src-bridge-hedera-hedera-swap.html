@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIbridge on Hedera: HederaSwap: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of PAIbridge on Hedera: HederaSwap, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-hedera-swap.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PAIbridge on Hedera: HederaSwap: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of PAIbridge on Hedera: HederaSwap, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-hedera-swap.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"PAIbridge on Hedera: HederaSwap: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-hedera-swap.html"}]},{"@type":"TechArticle","headline":"PAIbridge on Hedera: HederaSwap: the source","description":"The Solidity source of PAIbridge on Hedera: HederaSwap, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-hedera-swap.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>PAIbridge on Hedera: HederaSwap: the source</h1>
+<p class="muted">PAIbridge, spans/hedera/hedera_swap.sol · sha256 <code>506afd082513d965…</code> · 127 lines · <a href="raw/bridge-hedera-hedera-swap.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>The Hedera sibling of <a href="src-bridge-swap.html"><code>core/swap_pai.sol</code></a>. A helper beside the HederaWell: it has no right to mint, the bridge does not know it, and nothing depends on it.</p>
+<div class="table"><table><thead><tr><th>Call</th><th>Path</th></tr></thead><tbody>
+<tr><td><code>buy</code></td><td>HBAR → SaucerSwap V1 → USDC → <code>HederaWell.deposit</code> 1:1 → PAI</td></tr>
+<tr><td><code>sell</code></td><td>PAI → <code>HederaWell.redeem</code> 1:1 → USDC → SaucerSwap V1 → HBAR</td></tr>
+</tbody></table></div>
+<p>PAI needs no pool of its own: the well turns PAI into USDC and back at 1:1 without limit of depth, so the only price paid is that of the HBAR/USDC pool.</p>
+<h2 id="why-it-differs-from-swappai">Why it differs from <code>swapPAI</code></h2>
+<ul>
+<li><strong>HTS tokens.</strong> This contract must be associated with USDC and with PAI's token before it can hold them. <code>associate()</code> does both, by anyone, and is harmless twice.
+</li>
+<li><strong>HBAR is not wrapped here.</strong> SaucerSwap's V1 router takes and gives HBAR itself. The pair is fixed (HBAR/USDC); no path comes from the caller, so no foreign token is ever called.
+</li>
+<li><strong>Two units.</strong> Amounts of PAI are in 18 decimals, as everywhere in this repo. The caller approves the PAI <em>token</em> (<code>hbarPAI.token()</code>), which counts in 6. HBAR inside a contract counts in 8 decimals, while a wallet's <code>value</code> counts in 18.
+</li></ul>
+<h2 id="what-protects-the-caller">What protects the caller</h2>
+<ul>
+<li><strong>The least they accept</strong>, handed to the router and checked again on what came back. There is no oracle: a floor of zero invites sandwiching.
+</li>
+<li><strong>A deadline</strong> and <strong>a reentrancy lock</strong> on both calls.
+</li>
+<li><strong>Nothing left behind.</strong> Approvals are exact, <code>buy</code> deposits only what arrived, and <code>sell</code> reverts if the router left some of the USDC.
+</li>
+<li>It has no <code>receive()</code>: stray HBAR sent by a call is refused.
+</li></ul>
+<h2 id="the-phi-fee">The phi fee</h2>
+<p>As in <code>swapPAI</code>: on the gas the call used plus <code>FEE_OVERHEAD_GAS</code>, by the rule in <a href="src-bridge-base-phi.html"><code>phi.sol</code></a>, to the Treasury. Send a budget; the rest returns in the same transaction.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>associate()</code></td><td>changes</td><td><code>0x0a754de6</code></td></tr>
+<tr><td><code>buy(uint256 hbarIn, uint256 minPai, address to, uint256 deadline)</code> → uint256 paiOut</td><td>payable</td><td><code>0x8945257c</code></td></tr>
+<tr><td><code>sell(uint256 paiIn, uint256 minHbar, address to, uint256 deadline)</code> → uint256 hbarOut</td><td>payable</td><td><code>0x8a038a54</code></td></tr>
+<tr><td><code>FEE_OVERHEAD_GAS()</code> → uint256</td><td>view</td><td><code>0x956ecbf0</code></td></tr>
+<tr><td><code>SCALE()</code> → uint256</td><td>view</td><td><code>0xeced5526</code></td></tr>
+<tr><td><code>pai()</code> → address</td><td>view</td><td><code>0xdd432107</code></td></tr>
+<tr><td><code>phiFee(uint256 gasUsed, uint256 gasPrice)</code> → uint256</td><td>pure</td><td><code>0x0dd4f203</code></td></tr>
+<tr><td><code>router()</code> → address</td><td>view</td><td><code>0xf887ea40</code></td></tr>
+<tr><td><code>treasury()</code> → address</td><td>view</td><td><code>0x61d027b3</code></td></tr>
+<tr><td><code>usdc()</code> → address</td><td>view</td><td><code>0x3e413bee</code></td></tr>
+<tr><td><code>well()</code> → address</td><td>view</td><td><code>0xc0878f0c</code></td></tr>
+<tr><td><code>whbar()</code> → address</td><td>view</td><td><code>0xa74d5086</code></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>Bought(address from, address to, uint256 hbarIn, uint256 usdcMid, uint256 paiOut)</code> · <code>PhiFee(address payer, uint256 gasFee, uint256 fee)</code> · <code>Sold(address from, address to, uint256 paiIn, uint256 usdcMid, uint256 hbarOut)</code></p>
+<p><strong>Errors:</strong> <code>AssociationFailed(address token, uint256 responseCode)</code> · <code>CoinNotSent(address to, uint256 amount)</code> · <code>TokenCallFailed(address token)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {Coin, IERC20} from &quot;../../core/base/coin.sol&quot;;
+import {Phi} from &quot;../../core/base/phi.sol&quot;;
+import {IHRC719} from &quot;./hedera_well.sol&quot;;
+
+interface IWellSwap {
+    function usdc() external view returns (address);
+    function pai() external view returns (address);
+    function deposit(uint256 usdcIn, address to) external returns (uint256 paiOut);
+    function redeem(uint256 paiIn, address to) external returns (uint256 usdcOut);
+}
+
+interface IHbarPAI {
+    function token() external view returns (address);
+}
+
+/// @dev SaucerSwap V1 router, the Uniswap v2 shape. HBAR goes in and comes out as itself.
+interface IV2Router {
+    function swapExactETHForTokens(uint256 minOut, address[] calldata path, address to, uint256 deadline) external payable returns (uint256[] memory);
+    function swapExactTokensForETH(uint256 amountIn, uint256 minOut, address[] calldata path, address to, uint256 deadline) external returns (uint256[] memory);
+}
+
+/// @title HederaSwap: HBAR to and from PAI in one transaction, through SaucerSwap and the HederaWell.
+/// @notice No owner. Holds nothing between transactions. The caller names the least they accept.
+/// @dev Full description: hedera_swap.md
+/// @author Professor Codephreak
+contract HederaSwap {
+    uint256 public constant SCALE = 1e12;
+    /// @notice Gas the call cannot measure itself.
+    uint256 public constant FEE_OVERHEAD_GAS = 42_000;
+    IWellSwap public immutable well;
+    address public immutable pai;
+    address public immutable usdc;
+    IV2Router public immutable router;
+    address public immutable whbar;
+    address payable public immutable treasury;
+
+    /// @dev 1 free, 2 held.
+    uint256 private locked = 1;
+
+    event Bought(address indexed from, address indexed to, uint256 hbarIn, uint256 usdcMid, uint256 paiOut);
+    event Sold(address indexed from, address indexed to, uint256 paiIn, uint256 usdcMid, uint256 hbarOut);
+    event PhiFee(address indexed payer, uint256 gasFee, uint256 fee);
+
+    error AssociationFailed(address token, uint256 responseCode);
+
+    constructor(address _well, address _router, address _whbar, address payable _treasury) {
+        require(_well != address(0) &amp;&amp; _router != address(0) &amp;&amp; _whbar != address(0) &amp;&amp; _treasury != address(0), &quot;SWAP/zero&quot;);
+        well = IWellSwap(_well);
+        pai = well.pai();
+        usdc = well.usdc();
+        require(usdc != address(0), &quot;SWAP/no-well-here&quot;);
+        router = IV2Router(_router);
+        whbar = _whbar;
+        treasury = _treasury;
+    }
+
+    modifier guarded(uint256 deadline) {
+        require(locked == 1, &quot;SWAP/reentered&quot;);
+        require(block.timestamp &lt;= deadline, &quot;SWAP/late&quot;);
+        locked = 2;
+        _;
+        locked = 1;
+    }
+
+    /// @notice Anyone. A contract must be associated before it can hold an HTS token.
+    function associate() external {
+        _associate(usdc);
+        _associate(IHbarPAI(pai).token());
+    }
+
+    function _associate(address t) private {
+        uint256 rc = IHRC719(t).associate();
+        if (rc != 22 &amp;&amp; rc != 194) revert AssociationFailed(t, rc); // SUCCESS, already associated
+    }
+
+    /// @notice HBAR → USDC → PAI 1:1, to `to`. msg.value is `hbarIn` and the fee budget; what is not used returns.
+    function buy(uint256 hbarIn, uint256 minPai, address to, uint256 deadline) external payable guarded(deadline) returns (uint256 paiOut) {
+        uint256 g0 = gasleft();
+        require(to != address(0) &amp;&amp; hbarIn &gt; 0 &amp;&amp; msg.value &gt;= hbarIn, &quot;SWAP/bad-args&quot;);
+        uint256 before = IERC20(usdc).balanceOf(address(this));
+        router.swapExactETHForTokens{value: hbarIn}((minPai + SCALE - 1) / SCALE, _path(whbar, usdc), address(this), deadline);
+        uint256 usdcMid = IERC20(usdc).balanceOf(address(this)) - before; // only what arrived
+        Coin.approve(usdc, address(well), usdcMid);
+        paiOut = well.deposit(usdcMid, to);
+        require(paiOut &gt;= minPai, &quot;SWAP/min-out&quot;);
+        emit Bought(msg.sender, to, hbarIn, usdcMid, paiOut);
+        _phiFee(g0, msg.value - hbarIn);
+    }
+
+    /// @notice PAI → USDC 1:1 → HBAR, to `to`. Approve this contract on the PAI token first. msg.value is the fee budget.
+    function sell(uint256 paiIn, uint256 minHbar, address to, uint256 deadline) external payable guarded(deadline) returns (uint256 hbarOut) {
+        uint256 g0 = gasleft();
+        require(to != address(0) &amp;&amp; to != address(this) &amp;&amp; paiIn &gt; 0 &amp;&amp; paiIn % SCALE == 0, &quot;SWAP/bad-args&quot;);
+        Coin.transferFrom(IHbarPAI(pai).token(), msg.sender, address(this), paiIn / SCALE);
+        uint256 usdcMid = well.redeem(paiIn, address(this));
+        Coin.approve(usdc, address(router), usdcMid);
+        uint256[] memory out = router.swapExactTokensForETH(usdcMid, minHbar, _path(usdc, whbar), to, deadline);
+        hbarOut = out[out.length - 1];
+        require(hbarOut &gt;= minHbar, &quot;SWAP/min-out&quot;);
+        require(IERC20(usdc).allowance(address(this), address(router)) == 0, &quot;SWAP/unspent&quot;); // the router took all of it
+        emit Sold(msg.sender, to, paiIn, usdcMid, hbarOut);
+        _phiFee(g0, msg.value);
+    }
+
+    /// @notice Send at least this; what is not used returns.
+    function phiFee(uint256 gasUsed, uint256 gasPrice) external pure returns (uint256) {
+        return Phi.fee((gasUsed + FEE_OVERHEAD_GAS) * gasPrice);
+    }
+
+    /// @dev Fee on the gas used since `g0`, to the Treasury; the rest of `budget` back to the caller.
+    function _phiFee(uint256 g0, uint256 budget) private {
+        uint256 gasFee = (g0 - gasleft() + FEE_OVERHEAD_GAS) * tx.gasprice;
+        uint256 fee = Phi.fee(gasFee);
+        require(budget &gt;= fee, &quot;SWAP/fee&quot;);
+        if (fee &gt; 0) Coin.send(treasury, fee);
+        if (budget &gt; fee) Coin.send(msg.sender, budget - fee);
+        emit PhiFee(msg.sender, gasFee, fee);
+    }
+
+    function _path(address a, address b) private pure returns (address[] memory p) {
+        p = new address[](2);
+        (p[0], p[1]) = (a, b);
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

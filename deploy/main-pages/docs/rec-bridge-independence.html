@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Out of every outside control · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="A document of record, shown whole as it was written.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-independence.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Out of every outside control · AgenticPlace main documentation">
+<meta property="og:description" content="A document of record, shown whole as it was written.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-independence.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Out of every outside control","item":"https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-independence.html"}]},{"@type":"TechArticle","headline":"Out of every outside control","description":"A document of record, shown whole as it was written.","url":"https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-independence.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html" aria-current=page>Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Out of every outside control</h1>
+<p class="muted">PAIbridge, docs/INDEPENDENCE.md · sha256 <code>540886c1024bfb79…</code></p>
+<p>PAI depends on nobody else's keys. This page says what that means today, what was set aside to get there, and what is still outside our hands.</p>
+<h2 id="the-decision">The decision</h2>
+<p>On 2026-12-28 the operator decided: <strong>no outside party signs for PAI.</strong> Not LayerZero Labs, not Twinstake. The launch therefore runs on Nuntius (<code>spans/evm-house/nuntius.sol</code>), PAI's own messenger, and on PAI's own verifier (<code>core/verifier.sol</code>, explained in <a href="rec-bridge-verifier.html">VERIFIER.md</a>). No LayerZero contract, verifier or executor is named, called or needed.</p>
+<p><strong>What a verifier is.</strong> When PAI is burned on one chain, the other chain cannot see it. Watchers read the first chain and sign, for the second, "this message was really sent". Ours sit on two benches. A message counts only with a quorum of <strong>both</strong>: two of three on each.</p>
+<h2 id="what-pai-depends-on-today">What PAI depends on today</h2>
+<div class="table"><table><thead><tr><th>What</th><th>Who controls it</th><th>What they could do</th><th>Way out</th></tr></thead><tbody>
+<tr><td>The watchers' keys</td><td>Us: bench one on the VPS, bench two on the laptop</td><td>A quorum of both benches can forge, up to the lane's ceiling</td><td>More operators: see below</td></tr>
+<tr><td>The messenger and verifier</td><td>Us. The deployed code cannot be changed; benches change only after a public day</td><td>A fault in it is ours alone</td><td>An outside audit</td></tr>
+<tr><td>Delivery</td><td>Our carrier. It cannot forge or alter</td><td>Only delay: anyone may deliver a signed message</td><td>None needed</td></tr>
+<tr><td>Backing</td><td>Circle, which issues USDC</td><td>Freeze a well</td><td>makerPAI</td></tr>
+<tr><td>Nodes the watchers read</td><td>Public RPC operators; on Hedera, Hedera's own relay and mirror node</td><td>Lie to a watcher that trusts them. Each watcher needs every one of its sources to agree</td><td>Our own nodes, different per bench</td></tr>
+<tr><td>Dollar prices</td><td>Chainlink, for reading only. No PAI moves by them</td><td>Mislead a reader</td><td>Begun: the house basket in <code>oracle/baskets</code> uses pools only</td></tr>
+<tr><td>hbarPAI</td><td>Hedera's token service</td><td>A fault there could create tokens</td><td>None while PAI is native on Hedera. Base accepts back only what it sent</td></tr>
+<tr><td>The chains</td><td>Base's sequencer, Hedera's council</td><td>Stop or reorder</td><td>None. More chains spread it</td></tr>
+<tr><td>The machines</td><td>Hostinger (the VPS), the laptop's owner</td><td>Stop a bench: crossings wait</td><td>A second machine per bench</td></tr>
+</tbody></table></div>
+<h2 id="what-was-set-aside-and-what-bounds-it">What was set aside, and what bounds it</h2>
+<p>This page used to say Nuntius goes live only when four things are true. Two are not, and the launch goes ahead on the operator's decision:</p>
+<div class="table"><table><thead><tr><th>Condition</th><th>Today</th></tr></thead><tbody>
+<tr><td>An outside party has audited Nuntius and the verifier</td><td><strong>No.</strong> Reviewed in-house only: tests, a mutation run, fork rehearsals, a model-checked storm (<code>docs/HAMMER.md</code>), and a run on public testnets</td></tr>
+<tr><td>Different people, machines and nodes on each bench</td><td><strong>Machines: yes. People: no.</strong> One operator holds both benches</td></tr>
+<tr><td>The lane's limits are at launch size</td><td>Yes: 100 PAI a day each way, 500 PAI at most living on Hedera</td></tr>
+<tr><td>There is a deployer for it</td><td>Yes: <code>script/DeployHouse.s.sol</code>, through <code>PAIbridge.deployer/server.mjs</code></td></tr>
+</tbody></table></div>
+<p><strong>What that can cost.</strong> Whoever takes both machines, or the operator's hand on both, can sign a message that was never sent. On local chains with all six keys stolen, six forged arrivals of 200 PAI brought in 200: the ceiling of 500 stopped the rest, and on Base nothing can arrive that did not leave. So the most a forger takes is the lane's ceiling, at the daily limit, until the guardian halts the verifier. <strong>That is why the caps stay where they are until an outside audit, however well it runs.</strong></p>
+<p>One machine alone can forge nothing. It can stop crossings by going silent.</p>
+<p>Kelp lost $292M in April 2026 through a single verifier (<a href="sources.html">our record</a>). Two benches are two locks only while they are kept apart.</p>
+<h2 id="to-make-it-stronger">To make it stronger</h2>
+<ol>
+<li><strong>An outside audit</strong> of <code>nuntius.sol</code>, <code>verifier.sol</code> and the Drawbridge on it. Until then the caps do not move.
+</li>
+<li><strong>A second operator on one bench</strong>: a person who is not the operator, with a machine of their own. Then no single person can forge.
+</li>
+<li><strong>Nodes of our own</strong>, different for each bench, and a mirror node on Hedera, so that no node operator can lie to both.
+</li>
+<li><strong>makerPAI</strong> for backing beyond USDC. It will be the definitive source of PAI; the baskets in <code>oracle/</code> are its prices in the making.
+</li></ol>
+<p>Other limits of Nuntius: a stolen owner key cannot forge, and new benches wait a day in public where the guardian can cancel them (<code>ops/readback.mjs</code> alarms the moment one is proposed); but it can set a price that stops crossings.</p>
+<h2 id="the-other-stack">The other stack</h2>
+<p><strong>Since 2026-12-29 it can be launched again, as an option:</strong> <a href="sources.html">LAYERZERO.md</a>. The decision above stays the default. What follows is why.</p>
+<p>A first design crossed over LayerZero V2, with LayerZero Labs and a second outside verifier required together. It is still in the repo and still tested (<code>spans/evm-layerzero/</code>), and its settings are kept in <code>records/mainnet-layerzero/</code>. What we learned about the outside verifiers: Horizen signed 3 messages on Hedera in 30 days; Twinstake's verifier needs one of two keys, was run by Nethermind until August 2026, and we found no public statement of who holds its keys now. Our own Watch (<code>spans/evm-layerzero/watch.sol</code>) was to stand beside LayerZero Labs. The operator chose to depend on neither.</p>
+<h2 id="whose-code">Whose code</h2>
+<p>LayerZero's verifier contracts (<code>DVN.sol</code>, <code>MultiSig.sol</code>) are published under LZBL-1.2, which is not an open source licence. <strong>None of it is copied here.</strong> Nuntius keeps the packet layout and the call names the Drawbridge already used, so one set of tools reads both routes. The code is our own, under Apache-2.0.</p>
+<h2 id="what-was-run">What was run</h2>
+<p><code>checks/all.sh --forks</code>. In it: <code>anvil/house.mjs</code> (the real Drawbridge over Nuntius on two local chains with the real service: answers, refunds, missing watchers, forged messages, stolen keys, a lying node, signatures handed between machines), <code>anvil/forks.mjs</code> (launch day on copies of Base and Hedera mainnet with our own watchers only) and <code>PAIbridge.deployer/check.mjs</code> (the same through the deployer, stopped and resumed).</p>
+<p>On public networks since 2026-12-28: Base Sepolia and Hedera Testnet, with the benches on two real machines. Crossings both ways, a bench taken away, a halt, forged deliveries, all as meant (<a href="rec-bridge-testnet-run.html">the run</a>). Not yet on a mainnet: see <a href="rec-bridge-launch.html">LAUNCH.md</a>.</p>
+<p class="muted src"><a href="records.html">All records</a></p></main></div>
+</body>
+</html>

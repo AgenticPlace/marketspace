@@ -104,19 +104,19 @@ transaction of the launch. **That is permanent for as long as mindx.eth stays re
 
 | | |
 |---|---|
-| Chain and signer | Ethereum, by the wallet that holds mindx.eth, transaction 2 of the names launch |
-| Address | `0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b`, not deployed yet |
-| Factory and salt | Create3d, salt label `mindx.agent.names.3rgxla`. The address follows from that wallet and the salt only, not from the code or the arguments |
-| `REGISTRY` | mindx.eth's own names registry, `0xD5821d21e2cF4d1B1819aCED75114d195eFb8335`, made in transaction 1 |
+| Chain and signer | Ethereum, by the wallet that holds mindx.eth, transaction 2 of the names launch, 2026-12-25 |
+| Address | `0x6665a32C4E10131dB66f693CDF00fa01191b6666`, live since 2026-12-25; open and locked |
+| Factory and salt | Create3d, salt label `mindx.agent.names.w1gw5`. The address follows from that wallet and the salt only, not from the code or the arguments |
+| `REGISTRY` | mindx.eth's own names registry, `0x66600D1e6a6893C03026A7E232c5a949eE291666`, made in transaction 1 |
 | `PARENT`, `parentLabel` | ENS's .eth registry, and `mindx` in it |
 | `FACTORY`, `RESOLVER_IMPL` | ENS's VerifiableFactory and PermissionedResolver: each name's resolver is a new one |
-| `KEEPER` | made in the same transaction |
+| `KEEPER` | made in the same transaction, `0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639` |
 | `parentDns` | `mindx.eth` in DNS form |
 | `TERM` | the term in the plan, 200 years. A name still lives only while mindx.eth is registered |
 | `controller` | the same wallet: it sets the prices, the fee, the reserved labels, and open or closed, and names the payee once |
 | `sovereignFee` | 0.000632 ETH, above |
 
-All but the last two can never change. `payee` starts empty and is set in transaction 4; nothing can be sold or redeemed without one.
+All but the last two can never change. `payee` started empty and was set in transaction 4 to bankon.eth, `0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169`.
 
 ## Every call
 
@@ -183,4 +183,4 @@ Removing a sovereign name is refused by ENS's registry itself.
 - The payee must be able to receive ETH, or `redeem` fails until the payee names another. Sales go on. Payments must be exact.
 - Whoever has the controller's key cannot change the payee or take what is held, but commands the settings and every contract the minter owns. Whoever has the payee's key commands the payments.
 
-Tested 2026-12-24, after names with a price became sovereign from their mint and bankon.eth became the payee of every price and fee, with short random runs only (the full-length run has not finished on this machine since): `ens/test/rehearse-mindx-mainnet.sh` (191 checks on a copy of Ethereum), `ens/contracts/test/sovereign_execute.t.sol` (Foundry, 15 tests that attack `execute`) and `ens/contracts/test/sovereign_names.t.sol` (Foundry, 33 tests of the rest, with random buyers; 48 in all). Not run again since that change, and written for the rule before it: `ens/test/mindx-opener-fork.mjs`, `ens/test/mindx-page-fork.mjs`, `ens/test/mindx-login-fork.mjs` and `ens/test/subminter-fork.mjs`. New: it has not been live on a testnet. Its older sibling without sovereign names, [AgentNames](agent_names.md), is live on Sepolia. **No outside audit.**
+Tested 2026-12-24, after names with a price became sovereign from their mint and bankon.eth became the payee of every price and fee, with short random runs only (the full-length run has not finished on this machine since): `ens/test/rehearse-mindx-mainnet.sh` (191 checks on a copy of Ethereum), `ens/contracts/test/sovereign_execute.t.sol` (Foundry, 15 tests that attack `execute`) and `ens/contracts/test/sovereign_names.t.sol` (Foundry, 33 tests of the rest, with random buyers; 48 in all). Not run again since that change, and written for the rule before it: `ens/test/mindx-opener-fork.mjs`, `ens/test/mindx-page-fork.mjs`, `ens/test/mindx-login-fork.mjs` and `ens/test/subminter-fork.mjs`. It went live on Ethereum on 2026-12-25 without a testnet run of its own. Its older sibling without sovereign names, [AgentNames](agent_names.md), is live on Sepolia. **No outside audit.**

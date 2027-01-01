@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The OVERLORD handoff: the marketspace&#x27;s contracts · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="A document of record, shown whole as it was written.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/rec-overlord-handoff.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="The OVERLORD handoff: the marketspace&#x27;s contracts · AgenticPlace main documentation">
+<meta property="og:description" content="A document of record, shown whole as it was written.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/rec-overlord-handoff.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"The OVERLORD handoff: the marketspace's contracts","item":"https://agenticplace.pythai.net/marketspace/main/docs/rec-overlord-handoff.html"}]},{"@type":"TechArticle","headline":"The OVERLORD handoff: the marketspace's contracts","description":"A document of record, shown whole as it was written.","url":"https://agenticplace.pythai.net/marketspace/main/docs/rec-overlord-handoff.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html" aria-current=page>Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>The OVERLORD handoff: the marketspace&#x27;s contracts</h1>
+<p class="muted">deploy/OVERLORD_HANDOFF.md · sha256 <code>14065f4719a58672…</code></p>
+<blockquote><p>Written from 2026-12-07 on, before the launches. Since then launch 1 (Base) and launch 2 (the mindx.eth names) were signed; where this record and <a href="handoff.html">The OVERLORD handoff</a> differ, that chapter and the chain are right.</p></blockquote>
+<p>Written 2026-12-07 01:40 UTC. Document of record for what goes to live chains, in the order it goes. Start with section 0. A live deployment is the OVERLORD's signature, never a script's and never an agent's: every script named here prints by default and sends only with <code>--send</code> and a signer the operator supplies.</p>
+<p>Machine twins: <a href="https://github.com/AgenticPlace/marketspace/blob/main/deploy/name-registry.json" rel="noopener" target="_blank"><code>name-registry.json</code></a> and <a href="https://github.com/AgenticPlace/marketspace/blob/main/deploy/handoff.json" rel="noopener" target="_blank"><code>handoff.json</code></a>, the step tables below as requests waiting, which the OVERLORD page shows under <em>Requests waiting</em> after sign-in (through the server gate, never from the site's files). Artifact: <a href="https://github.com/AgenticPlace/marketspace/blob/main/deploy/artifacts/name-registry/NameRegistry.json" rel="noopener" target="_blank"><code>artifacts/name-registry/NameRegistry.json</code></a>.</p>
+<p>Nothing in this document is deployed. Nothing in it is audited.</p>
+<h2 id="the-rail-these-deployments-ride">The rail these deployments ride</h2>
+<p>Every contract here is placed through <strong>Create3d</strong> at <code>0xa5A2581d564248801cc5e06DbB764c99c170320A</code> (<a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/create3d/README.md" rel="noopener" target="_blank"><code>contracts/create3d/README.md</code></a>). The address of a contract placed through it depends on the factory, the deploying account and a salt, and on nothing else, so one account and one salt give one address on every chain where the factory is.</p>
+<p>Two earlier projects of this estate proved the rail on live networks, and this handoff follows them:</p>
+<div class="table"><table><thead><tr><th></th><th>What it proved</th><th>Read from the chain 2026-12-07</th></tr></thead><tbody>
+<tr><td><strong>SCIEN·TIFIC</strong>, the create3d pioneer</td><td>One address on several chains</td><td><code>0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79</code> has code on Ethereum, Optimism, Arbitrum One and Base (<code>name()</code> = SCIEN, <code>symbol()</code> = TIFIC on Ethereum). No code on Polygon</td></tr>
+<tr><td><strong>SHAMBA LUV</strong>, which followed it to a live market</td><td>Price and value on Ethereum</td><td>The LUV token <code>0x2711111111683B8708cb9a48cBf36a51315F8254</code> (<code>name()</code> = SHAMBA, <code>symbol()</code> = LUV) and its launcher <code>0xBAAc0a44698230661018A9eED48b4e52F14d7523</code> have code on Ethereum. That it trades and that its liquidity is locked is from the DeltaVerse record (<code>deploy/OVERLORD_HANDOFF.md</code> there, read at block 26,513,117); not re-read today</td></tr>
+</tbody></table></div>
+<p>Both were deployed from bankon.eth's address <code>0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</code>. The plan below uses the same account.</p>
+<h2 id="0-the-mainnet-launch-check-deploy-open">0. The mainnet launch: check, deploy, open</h2>
+<p>Written 2026-12-15 UTC. One page walks every launch below in three buttons: &lt;<a href="https://agenticplace.pythai.net/overlord/?tool=launch&gt;" rel="noopener" target="_blank">https://agenticplace.pythai.net/overlord/?tool=launch&gt</a>; (live since 2026-12-15, bankon.eth only), or on your own machine <code>python3 deploy/local.py</code> and <code>http://127.0.0.1:8790/overlord/launch.html</code>.</p>
+<div class="table"><table><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody>
+<tr><td><strong>1 Check</strong></td><td>Signs nothing. Proves every byte, salt and address, the factory, the signer, the balance and the gas price</td></tr>
+<tr><td><strong>2 Deploy</strong></td><td>Locked until Check passes and you have ticked each line you accept. One wallet confirmation per transaction. It stops at the first refusal and goes on from what the chain shows, also after a closed tab. It never opens public minting</td></tr>
+<tr><td><strong>3 Open</strong></td><td>Locked until the chain shows everything in place and the sources are published. One transaction</td></tr>
+</tbody></table></div>
+<div class="table"><table><thead><tr><th>Order</th><th>Launch</th><th>Chain</th><th>Signer</th><th>Deploy + open</th><th>Cost, about (live gas price, 2026-12-15 23:47 UTC for the suite)</th><th>Signer holds</th></tr></thead><tbody>
+<tr><td>1</td><td>iNFT, dNFT, THOT, Agency (section 3)</td><td>Base</td><td>bankon.eth</td><td>15 + 1</td><td>0.00017 ETH</td><td>0.0213 ETH</td></tr>
+<tr><td>2</td><td><code>yourname.mindx.eth</code></td><td>Ethereum</td><td>the mindx.eth wallet alone: the 666 wallet, <code>0x66604f48ef245f60C5E0cF8f94446cd6832f0666</code>. mindx.eth was transferred to it from <code>0x92d7795EF1e654543b15a3945ABe9a6B620b4871</code> on 2026-12-25 (block 26707041)</td><td><strong>Done 2026-12-25</strong>: all nine steps, blocks 26707290 to 26707383; open and locked. The nine transactions are in <code>deploy/mindx-names.json</code> under <code>receipts</code></td><td>0.0117 ETH paid (gas near 2 gwei; the estimate was 0.0004 ETH at 0.075 gwei)</td><td>0.0093 ETH on 2026-12-25, after the nine steps and one redeem call</td></tr>
+<tr><td>3</td><td>BANKON PYTHAI (section 4)</td><td>Ethereum</td><td>bankon.eth</td><td>1</td><td>0.0002 ETH</td><td>0.0360 ETH</td></tr>
+<tr><td>4</td><td>MASTERMIND, MIND (section 5)</td><td>Ethereum</td><td>bankon.eth</td><td>1</td><td>0.0002 ETH</td><td>0.0360 ETH</td></tr>
+<tr><td>5</td><td>iNFT, dNFT, THOT, Agency</td><td>Ethereum</td><td>bankon.eth</td><td>15 + 1</td><td>0.0040 ETH</td><td>0.0360 ETH</td></tr>
+<tr><td>6</td><td>iNFT, dNFT, THOT, Agency</td><td>0G Aristotle</td><td>bankon.eth</td><td>16 + 1</td><td>0.11 0G</td><td>224.27 0G</td></tr>
+<tr><td>7</td><td>iNFT, dNFT, THOT, Agency</td><td>Hedera</td><td>bankon.eth</td><td>16 + 1</td><td>51 HBAR</td><td>488.58 HBAR</td></tr>
+</tbody></table></div>
+<p><strong>Ethereum's gas price ran from 0.04 to 17 gwei in the week to 2026-12-15.</strong> The suite would have cost 0.47 ETH at the top of that. What bankon.eth holds covers it up to about 1.3 gwei. Check shows the price before you sign.</p>
+<p><strong>For each launch, in order</strong></p>
+<ol>
+<li>Press Check, read what it says, tick what you accept, press Deploy. Save the deployment record, as data and as text. The page fills it as you sign, from the chain: each address, hash, block, time, cost, and whether the source is published. If a browser loses the hashes, load the saved file or paste a hash: it is taken only if the chain confirms it.
+</li>
+<li>Publish the sources: <code>python3 deploy/verify_sources.py suite:8453</code> (or <code>names:1</code>, <code>token:1</code>, <code>mind:1</code>, <code>suite:1</code>, <code>suite:16661</code>, <code>suite:295</code>). It sends them to Sourcify, which covers all four chains and needs no key. That makes the source public for good.
+</li>
+<li>Press Open.
+</li>
+<li>For a suite, write the record: <code>python3 contracts/inft4/script/receipt.py &lt;chainId&gt; --page &lt;the saved record&gt;</code>. It looks up each transaction and refuses one that is not the rehearsed call.
+</li>
+<li>Buy one small agency from an ordinary wallet, then wire the site: <code>python3 deploy/wire_site.py inft &lt;chainId&gt;</code>, then <code>python3 deploy/publish_mindx.py</code>, which moves the names page's agent steps to Base once Base is wired.
+</li></ol>
+<p><strong>Know before signing</strong></p>
+<ul>
+<li><strong>Names are signed by the mindx.eth wallet alone.</strong> It deploys the minter, runs it (prices, fee, payee, reserved labels, open and closed) and receives what it earns. bankon.eth has no part in it, so the mindx.eth key can be used by a program without touching bankon.eth. Stay signed in to these pages as bankon.eth, and connect the mindx.eth wallet for this launch. Nobody has a right over all names to remove, redirect or upgrade them.
+</li>
+<li><strong>mindx.eth mints first.</strong> After transaction 7, sign in on the <a href="https://agenticplace.pythai.net/marketspace/mindx.html" rel="noopener" target="_blank">mindX names page</a> with the mindx.eth wallet and mint a name there. It costs gas only and works while public minting is closed. Clients ask for a name on the same page; mindx.eth confirms and mints it to them. Open stays locked until the chain shows a name minted by mindx.eth.
+</li>
+<li><strong>Ordinary and sovereign names.</strong> The holder of mindx.eth can remove an ordinary name, and nothing more. Its owner can pay the φ fee, 0.001618033988749894 ETH, and that right is destroyed for good. mindx.eth can change the fee later. A name made before the lock can be made sovereign after it. What it does: <a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/contracts/src/sovereign_names.md" rel="noopener" target="_blank"><code>sovereign_names.md</code></a>.
+</li>
+<li><strong>The minter can own other contracts,</strong> so features can be added beside it. Nothing to sign for that at launch. Guide: <a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/reference/CONTRACT_OWNERSHIP.md" rel="noopener" target="_blank">How a contract can own another contract</a>.
+</li>
+<li><strong>The lock is transaction 9, after Open, signed by the mindx.eth wallet, and it cannot be undone.</strong> While mindx.eth stays registered it can never be given another names registry, by a later owner either. Nothing sovereign is sold before it. Names sell normally without it, so there is time to see the minter work first.
+</li>
+<li><strong>The names addresses changed on 2026-12-16</strong>, because they follow from the account that deploys, now mindx.eth: registry <code>0xD5821d21e2cF4d1B1819aCED75114d195eFb8335</code>, minter <code>0xA9E475Bee8487eFcA94f68A61ebE9A93330fCC7b</code>. Nothing was ever deployed at the earlier ones.
+</li>
+<li><strong>The name prices were set by the operator on 2026-12-16:</strong> 0.1 ETH for 1 to 3 characters, then 0.02, 0.008, 0.004, 0.002, 0.0016, 0.0012, 0.0008, and 0.0004 for 11 or more. Payments stay in the minter until they are redeemed to the mindx.eth wallet, which can change that address and the prices later on the names page. The same page has the Redeem button.
+</li>
+<li><strong>iNFT_7857 will show as "match", not "exact match".</strong> The prepared source builds the same code with another metadata hash, as on the testnet. The other contracts reproduce exactly (<code>verify_sources.py &lt;launch&gt; --match</code>).
+</li>
+<li><strong>On Ethereum bankon.eth has MetaMask's delegator code</strong> (EIP-7702). The page names it as a line to accept, and refuses if the code is ever a different one.
+</li></ul>
+<p><strong>Rehearsed 2026-12-15</strong> in a real browser with a stand-in wallet, on copies of all four chains (<code>node deploy/test_launch_page.mjs suite:8453</code>): a wrong signer, too few coins, one changed byte, a declined signature, a reverted transaction, a tab closed while a transaction was waiting, and Open staying locked. 126 checks, 0 failed. Nothing was sent to a live network. Not shown by a copy: Hedera's real charges, and a sealed mint, which needs the kairos-oracle's key online.</p>
+<p><strong>Superseded:</strong> section 1. The subname minter is mindx.eth; NameRegistry for bankon.eth is kept for the record.</p>
+<h2 id="1-ens-our-own-registry-for-bankoneth-names-superseded-2026-12-15-by-section-0">1. ENS: our own registry for bankon.eth names (superseded 2026-12-15 by section 0)</h2>
+<p><strong>What it is.</strong> <a href="src-name-registry.html"><code>NameRegistry</code></a>: one contract that is the registry (each name an ERC-721 token), the registrar (anyone mints by paying the price) and the resolver (the name's owner writes its records). Full description: <a href="rec-name-registry.html"><code>ens/NAME_REGISTRY.md</code></a>.</p>
+<p><strong>Why our own registry.</strong> The ENS documentation gives three kinds of subname: on Ethereum through the Name Wrapper, on a layer 2, or offchain, and for a parent that wants its own logic it gives the custom resolver with wildcard resolution (<a href="https://docs.ens.domains/web/subdomains" rel="noopener" target="_blank">Subdomains</a>, <a href="https://docs.ens.domains/resolvers/writing" rel="noopener" target="_blank">Writing a Resolver</a>, <a href="https://docs.ens.domains/ensip/10" rel="noopener" target="_blank">ENSIP-10</a>). The same pages say "New projects should not build on the Name Wrapper". A wrapped subname of bankon.eth could also be replaced by the wallet holding bankon.eth, because bankon.eth is not Locked. In our own registry a minted name belongs to its owner and nobody else can move it.</p>
+<p><strong>Where it goes.</strong> One address everywhere: <code>0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888</code> (deployer <code>0x10f7…D169</code>, salt <code>bankon.names.11wof0o</code>). The salt was chosen on 2026-12-07 from the candidates the DeltaVerse salt grinder had already ground, and recorded with its chooser as <code>~/DeltaVerse/deploy/bankon-names-salt.json</code>: the address opens <code>888888</code>. An 8 on its side is the sign for forever: the number stands for the eternal registry of bankon.eth names (the operator's choice). The chooser found it free on every chain it checks. Read 2026-12-07 01:26 UTC:</p>
+<div class="table"><table><thead><tr><th>Chain</th><th>Create3d there</th><th>Registry there</th><th>Role</th></tr></thead><tbody>
+<tr><td>Ethereum (1)</td><td>yes</td><td>no</td><td>Canonical. The only chain where ENS resolves the names. The public sale opens here</td></tr>
+<tr><td>Optimism (10), Polygon (137), Arbitrum One (42161), Base (8453)</td><td>yes</td><td>no</td><td>A local copy each. Owner grants only, until a cross-chain rule exists (see "Open decisions")</td></tr>
+<tr><td>Base Sepolia (84532), Hedera testnet (296)</td><td>yes</td><td>no</td><td>Testnets: deploy here first</td></tr>
+<tr><td>BNB Smart Chain (56), Avalanche (43114), Sepolia (11155111)</td><td><strong>no</strong></td><td>no</td><td>Place the Create3d factory first</td></tr>
+</tbody></table></div>
+<p>It is compiled for the "paris" EVM and its code was scanned for newer opcodes (none), so it does not need a recent fork of the EVM. Runtime code 16,480 bytes (limit 24,576).</p>
+<h3 id="ensv2-is-live-and-what-that-means-here-docs-read-again-2026-12-07">ENSv2 is live, and what that means here (docs read again 2026-12-07)</h3>
+<p>The deployments page now says ENSv2 is live on Ethereum mainnet and is the default; the ENSv1 contracts only back names that have not migrated. bankon.eth has not migrated: the live Universal Resolver finds <code>ENSV1Resolver</code> (<code>0x394D…c398</code>) for it, which falls back to the ENSv1 registry. So the <code>setResolver</code> on the Name Wrapper below is still the step that makes names resolve, and the rehearsal ran against that live Universal Resolver.</p>
+<p>There are now two routes to <code>label.bankon.eth</code>, and they are a choice:</p>
+<div class="table"><table><thead><tr><th></th><th>(a) NameRegistry, this section</th><th>(b) the ENSv2 way: migrate, UserRegistry, a registrar</th></tr></thead><tbody>
+<tr><td>Needs bankon.eth migrated to ENSv2</td><td>No</td><td>Yes, first (<code>UnlockedMigrationController</code>; the old resolver is cleared)</td></tr>
+<tr><td>The name is</td><td>a token in our own contract</td><td>a token in bankon.eth's own ENS registry</td></tr>
+<tr><td>Listed as an ENS name in the ENS app and wallets</td><td>No</td><td>Yes</td></tr>
+<tr><td>Expiry</td><td>none</td><td>a term set at mint (100 years on the test copy)</td></tr>
+<tr><td>Can the holder of bankon.eth take a name back</td><td>No, by construction</td><td>Only if it keeps root roles on the registry; emancipation gives them up</td></tr>
+<tr><td>State</td><td>built, 135 fork checks, not deployed</td><td><strong>live on Sepolia</strong> for the test copy of bankon.eth: <code>AgentNames</code> <code>0x0410b4d0b73a54d0e6679d43e6aba68ea8fd43cc</code>, first name <code>agent-8004.bankon.eth</code>; the Names page mints through it. Rehearsed on a mainnet fork 2026-12-08 with the real bankon.eth: migration, registry, registrar, a paid mint, 65 checks, 0 failing (<a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/test/logs/2026-12-08/rehearse-bankon-names-mainnet.log" rel="noopener" target="_blank">log</a>). Not sent on mainnet</td></tr>
+</tbody></table></div>
+<p>Route (a) survives a later migration: the names stay in our contract and bankon.eth's v2 resolver is set to it.</p>
+<h3 id="what-was-rehearsed">What was rehearsed</h3>
+<p><a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/test/rehearse-name-registry.sh" rel="noopener" target="_blank"><code>ens/test/rehearse-name-registry.sh</code></a>, 135 checks, 0 failing, on local forks of Ethereum and Base (<a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/test/logs/2026-12-07/rehearse-name-registry.log" rel="noopener" target="_blank">log</a>). With the real bankon.eth, the real Name Wrapper and the real Universal Resolver:</p>
+<ul>
+<li>deployed through Create3d from bankon.eth's address, at the predicted address; another account using the same salt lands elsewhere;
+</li>
+<li>before the owner acts nothing works; after set-up a buyer mints with one payment and the payee receives exactly the price;
+</li>
+<li>the owner of the contract and the wallet holding bankon.eth are both refused when they try to move or edit a minted name;
+</li>
+<li>after one <code>setResolver</code> on the Name Wrapper, the Universal Resolver resolves <code>alice1.bankon.eth</code> and its text record, a name minted afterwards resolves with no further step, and <code>bankon.eth</code> itself still resolves to <code>0x10f7…D169</code> with its avatar record;
+</li>
+<li>the undo (<code>setResolver</code> back) restores the old state; the tokens stay in the registry;
+</li>
+<li>a copy priced in a token; the same address on the Base fork with different constructor arguments.
+</li>
+<li>a holder sets <code>alice1.bankon.eth</code> as its reverse record on ENS's own L1 Reverse Registrar, and the Universal Resolver gives it back as that address's primary name;
+</li>
+<li>the default address (ENSIP-19): once a holder sets one, every EVM chain with no address of its own answers with it; a coin that is not an EVM chain does not.
+</li></ul>
+<p>Gas on the fork: 3,742,098 to deploy, 156,750 for a mint paid in ETH, 37,659 for the <code>setResolver</code>.</p>
+<p>Not rehearsed: a real wallet and signature, mainnet itself, Hedera's gas rules, the Names page against this contract (it uses the same two calls as NameMint, <code>quote(string)</code> <code>0x088f0dc2</code> and <code>mint(string,address)</code> <code>0x1c351a9d</code>).</p>
+<h3 id="armed-2026-12-07-2350-utc">Armed 2026-12-07 (23:50 UTC)</h3>
+<p>Read from Ethereum: Create3d is at its address with the recorded code hash; nothing is at <code>0x137B…8888</code> yet; bankon.eth still resolves through <code>0x231b…8E63</code>; the wrapped name sits in <code>0x5416…2A99</code>; the ETH / USD feed answers (1,454.81). <code>deploy/publish.py</code> was run again and the page's record did not change.</p>
+<p>The deployer page itself was then driven on a fresh fork of Ethereum with a stand-in wallet:</p>
+<ul>
+<li>as bankon.eth, 8 transactions: deploy the registry (3,848,336 gas estimated), deploy the rate contract and point the registry at it, the nine prices in dollars, the payee, 37 reserved labels (965,482 gas), bankon.eth's own resolver, open. The page ended at "open" with the registry at <code>0x137B…8888</code> and the rate contract at <code>0x99A4…1F4e</code>;
+</li>
+<li>as <code>0x5416…2A99</code>, 1 transaction: the page's ENS step. The ENS registry then gave the registry as bankon.eth's resolver.
+</li></ul>
+<p>The 135-check rehearsal was run again the same hour: 135 passed, 0 failed.</p>
+<p><strong>Money.</strong> The nine transactions used 0.00089 ETH on the fork at about 1.06 gwei. bankon.eth holds 0.00588 ETH. That is enough at today's price and not at a busy hour: the page's own estimate for the deployment alone was 0.0045 ETH, because a wallet reserves more than is spent. Holding 0.02 ETH removes the risk. <code>0x5416…2A99</code> holds 0.0646 ETH.</p>
+<p><strong>To fire.</strong> <code>python3 deploy/local.py</code>, open <code>http://127.0.0.1:8790/overlord/deploy.html</code>, connect bankon.eth on Ethereum: Deploy, then the six set-up buttons in order. Then connect <code>0x5416…2A99</code> for the ENS step. Then step 6.</p>
+<h3 id="the-steps-and-what-each-costs-that-cannot-be-taken-back">The steps, and what each costs that cannot be taken back</h3>
+<p><code>ens/scripts/deploy-name-registry.sh</code> prints every call below with its data for the chain it is pointed at.</p>
+<div class="table"><table><thead><tr><th>#</th><th>Who signs</th><th>What</th><th>Can it be undone</th></tr></thead><tbody>
+<tr><td>0</td><td>anyone</td><td><strong>Done 2026-12-07.</strong> bankon.eth renewed by its own address for three years: registration now ends 2030-01-20 (<a href="https://etherscan.io/tx/0x8dfb99f61884288eff79d35fcafceafd3aeba0d355ba24f67a976f67aaeb4f11" rel="noopener" target="_blank">tx</a>, block 26,576,391; <code>nameExpires</code> read back as 1895097983). The names resolve in ENS only while it lives (<a href="rec-bankon-handoff.html">HANDOFF_BANKON.md</a> step 1)</td><td>n/a</td></tr>
+<tr><td>1</td><td><code>0x10f7…D169</code></td><td>Deploy on a testnet first (Base Sepolia or Hedera testnet), run steps 2 to 4 there, mint one name</td><td>The testnet copy stays; harmless</td></tr>
+<tr><td>2</td><td><code>0x10f7…D169</code></td><td>Deploy on Ethereum: <code>Create3d.deploy(salt, code)</code></td><td><strong>No.</strong> The salt is spent on that chain. A mistake means a new salt and a different address there</td></tr>
+<tr><td>3</td><td>owner (<code>0x10f7…D169</code>)</td><td><code>setPrices</code>, <code>setPayee</code>, <code>reserve</code>, <code>setParentResolver(0x231b…8E63)</code></td><td>Yes, each with the same call</td></tr>
+<tr><td>4</td><td>owner</td><td><code>setOpen(true)</code></td><td>Yes: <code>setOpen(false)</code>. Names already minted stay with their owners, permanently</td></tr>
+<tr><td>5</td><td><code>0x5416…2A99</code>, the wallet where the wrapped name sits</td><td><code>setResolver(bankon.eth, registry)</code> on the Name Wrapper. From this moment ENS resolves the names</td><td>Yes: <code>setResolver</code> back to <code>0x231b…8E63</code></td></tr>
+<tr><td>6</td><td>operator</td><td><code>python3 deploy/wire_site.py names</code> reads the registry, the open sale and step 5 from Ethereum, and writes <code>www/name-mint.json</code> only if all hold. Upload it with <code>www/eth.html</code> (the ETH minter; the Names page is ar.io only), link it from the Names page, mint one name, read it back</td><td>Yes</td></tr>
+<tr><td>7</td><td><code>0x10f7…D169</code></td><td>Other chains, one at a time, same script with <code>RPC=</code></td><td>No per chain, as step 2</td></tr>
+</tbody></table></div>
+<p>bankon.eth's address <code>0x10f7…D169</code> cannot sign step 5 today: the Name Wrapper answers only to the wallet that holds the token, <code>0x5416…2A99</code>. Moving the name to <code>0x10f7…D169</code> first (a <code>safeTransferFrom</code> on the Name Wrapper, reversible) would let one wallet sign everything.</p>
+<h3 id="what-a-buyer-gets-stated-plainly">What a buyer gets, stated plainly</h3>
+<ul>
+<li>A token in our registry for <code>label.bankon.eth</code>, theirs to keep, transfer and edit. It does not expire.
+</li>
+<li>It resolves in ENS on Ethereum while bankon.eth points at the registry. The wallet holding bankon.eth can point it elsewhere; that would stop ENS resolution, not ownership.
+</li>
+<li>It is not a Name Wrapper token, so it will not be listed as an ENS name in the ENS app or in wallets that list ENS names by token. Addresses and records resolve everywhere ENS resolution is used.
+</li>
+<li>An ENS primary name on Ethereum works: the holder sets the reverse record on ENS's Reverse Registrar and ENS checks it against the name's address (rehearsed). On a layer 2 it needs the name to have an address for that chain, or a default address; that lookup could not be rehearsed on a fork. The registry's own <code>setPrimary</code> and <code>nameOf</code> are separate and ENS clients do not read them.
+</li>
+<li>A new name has an Ethereum address only (its owner). One call, <code>setAddr(node, 0x80000000, address)</code>, gives it the same address on every EVM chain (ENSIP-19). It is not set at mint, because an owner that is a contract may not exist on other chains.
+</li></ul>
+<h3 id="open-decisions-for-the-overlord">Open decisions for the OVERLORD</h3>
+<ol>
+<li><strong>Prices and currency (operator, 2026-12-07: collect in ETH, or the chain's own coin, not in USDC).</strong> Names are priced in dollars with the name desk's table and paid for in the chain's coin through a rate contract: <code>CoinRate</code> on Ethereum (Chainlink ETH / USD), <code>HbarRate</code> on Hedera (the network's own rate). The script prints two extra steps for it, 0b (place the rate contract through Create3d) and 0c (<code>setRate</code>), before the prices; the deploy page has the same step. <strong>Still to choose:</strong> dollars or bitcoin as the pricing unit on Ethereum. Both are rehearsed; dollars is the default, and bitcoin pricing uses the BTC / ETH feed with prices in sats (<code>deploy/name-registry.json</code>, "alternative"). It can be changed after deployment with <code>setRate</code> and <code>setPrices</code>. What cannot be changed after deployment: coin or token as the means of payment.
+</li>
+<li><strong>Sales off Ethereum.</strong> The copies do not know each other: the same label could be bought on two chains by two people, and ENS would show only the Ethereum one. Recommended: open the public sale on Ethereum only; on other chains the owner grants names that mirror Ethereum. A trust-minimised bridge of names to a layer 2 (CCIP Read, <a href="https://docs.ens.domains/resolvers/ccip-read" rel="noopener" target="_blank">docs</a>) is not built.
+</li>
+<li><strong>NameMint.</strong> The Name Wrapper route (<a href="https://github.com/AgenticPlace/marketspace/blob/main/ens/NAME_MINT.md" rel="noopener" target="_blank"><code>ens/NAME_MINT.md</code></a>) stays written and rehearsed but should not be deployed beside this: two sources of names under one parent would conflict.
+</li>
+<li><strong>The one existing subname</strong> of bankon.eth (created 2024, HANDOFF_BANKON.md section 1) has its own entry in the ENS registry and keeps resolving as it does now.
+</li>
+<li><strong>ENSv2.</strong> If bankon.eth moves to ENSv2 later, its resolver is set again there to this registry. The names stay, because they live in our contract and not in the Name Wrapper.
+</li>
+<li><strong>Editing bankon.eth's own records after step 5.</strong> The ENS app will address the registry, which does not store the parent's records. They are edited on the old resolver directly. Not rehearsed.
+</li>
+<li><strong>Giving up ownership.</strong> <code>renounceOwnership()</code> freezes prices, payee, reserved labels and the open state for good, and ends grants. Names are unaffected. One way; not needed to go live.
+</li></ol>
+<h3 id="checked-against-the-earlier-specifications-2026-12-07">Checked against the earlier specifications (2026-12-07)</h3>
+<ul>
+<li><strong>Control:</strong> a name can be moved or edited only by its owner or an account it approved. The registry's owner and the wallet where bankon.eth sits are both refused (rehearsed). This is what the desk promises a paid name: transferable, edited only by its owner, no renewal fee.
+</li>
+<li><strong>Label rule:</strong> a-z, 0-9 and hyphen, 1 to 63 characters, no hyphen first or last, and now no two hyphens as the third and fourth characters (ENSIP-15: ENS clients refuse such a label, so it could be sold but never resolved).
+</li>
+<li><strong>Records in one transaction:</strong> <code>multicall</code> added, so an agent's ENSIP-25 and ENSIP-26 records are written in one wallet step, as on the Sepolia names.
+</li>
+<li><strong>Payment:</strong> priced in dollars, collected in the chain's coin, excess returned in the same transaction; a stale rate stops sales and is never used (rehearsed with the real feeds on the fork, and Hedera's rate read live on testnet).
+</li>
+<li><strong>Reserved labels:</strong> the default list is now the desk's (<code>agent/market.json</code>) plus ens, eth, support, help, security and official: 37 labels.
+</li>
+<li><strong>Not in this contract, by design:</strong> soulbound names (the earlier Name Wrapper plan needed bankon.eth Locked, which is one way), the free tier (a separate contract, <code>FreeNames</code>), request-and-accept (the escrow on Base; an accepted request can be honoured here with <code>grant</code>), names beneath a name.
+</li></ul>
+<h2 id="2-the-bridge-and-pai-base-and-hedera">2. The bridge and PAI: Base and Hedera</h2>
+<p>Prepared 2026-12-07 (UTC). Not deployed. Not audited from outside. Everything here was run on local copies (forks) of Base mainnet and Hedera mainnet with bankon.eth impersonated; nothing was sent to a live chain.</p>
+<h3 id="the-short-way-to-deploy">The short way to deploy</h3>
+<ol>
+<li>On your own machine: <code>python3 deploy/local.py</code>, then open <code>http://127.0.0.1:8790/overlord/bridge.html</code>. It needs no server and no sign-in, and nothing operator-only leaves the machine. (The same page is served by the gate at <code>/overlord/?tool=bridge</code> behind the sign-in.)
+</li>
+<li>Connect bankon.eth, pick a chain, and press the one button: once to arm the next step, once to sign it. The page reads the chain to see which steps are done, dry-runs each step from your address before the wallet opens, and refuses to offer a deployment step to any wallet but bankon.eth.
+</li>
+<li>Day one: steps up to "propose the verifiers" on both chains. Day two, 24 hours later: apply the verifiers, switch the lane on, fund the moat. The page shows the exact minute the wait ends.
+</li></ol>
+<p>The command line does the same deployments: <code>BRIDGE_CONFIG=config/mainnet.json ALLOW_MAINNET=1 forge script script/DeployDrawbridge.s.sol --rpc-url &lt;chain&gt; --ledger --sender 0x10f7…D169 --broadcast</code> in <code>bridge/drawbridge</code> (on Hedera add <code>HTS_INIT_SEPARATE=1</code> and send <code>init()</code> by hand, as on testnet). It does not pin the verifiers; the page does.</p>
+<h3 id="where-it-lands">Where it lands</h3>
+<p>The same addresses on both chains, and only if bankon.eth signs the deployments (Create3d: factory, deployer, salt).</p>
+<div class="table"><table><thead><tr><th>Contract</th><th>Address</th><th>Base</th><th>Hedera</th></tr></thead><tbody>
+<tr><td>Drawbridge</td><td><code>0x0a52b5fD272eB4dd988B54233D24B9328c1C01AD</code></td><td>yes</td><td>yes</td></tr>
+<tr><td>Troll</td><td><code>0x0576DB780BBD5CC74B8A97E80e61f4890aE0a640</code></td><td>yes</td><td>yes</td></tr>
+<tr><td>Treasury</td><td><code>0x8f4147272C7b920168248934EaD54fF2dfa5b746</code></td><td>yes</td><td>yes</td></tr>
+<tr><td>PAI</td><td><code>0x4E6FC0cbF9e95484f961ec588b3a701dC3A6d24e</code></td><td>basePAI (ERC-20)</td><td>hbarPAI (the contract; it creates the HTS token)</td></tr>
+<tr><td>CreditWell</td><td><code>0xb383D3A0EFb1FF279a8c8Db5ee19a6143DD9039e</code></td><td>yes, over Base USDC <code>0x8335…2913</code></td><td>none: hbarPAI arrives only by the bridge</td></tr>
+</tbody></table></div>
+<h3 id="what-the-rehearsal-found">What the rehearsal found</h3>
+<div class="table"><table><thead><tr><th>Finding</th><th>What it means</th><th>What was done</th></tr></thead><tbody>
+<tr><td>LayerZero's default verifier for Base and Hedera on mainnet is its dead placeholder (LZDeadDVN)</td><td>With defaults the bridge deploys and then refuses every quote: "Please set your OApp's DVNs and/or Executor". Testnet has working defaults, so testnet never showed this</td><td>The deployer pins two verifiers on each side through <code>proposeConfig</code> and <code>applyConfig</code>: LayerZero Labs and Horizen, 10 confirmations from Base, 20 from Hedera. This is the pinning the bridge review asked for (finding 2)</td></tr>
+<tr><td>The deploy script refuses a lane delay under one day on a live network</td><td>The first crossing is possible 24 hours after deployment at the earliest; verifiers wait the same day</td><td><code>laneDelay</code> is 86,400 in <code>config/mainnet.json</code>; both waits run side by side</td></tr>
+<tr><td>One answer from Hedera to Base costs 57.8 HBAR at LayerZero's mainnet prices (2.1 HBAR on testnet)</td><td>The script's 20 HBAR moat seed pays for none: the Hedera gate would read <code>UP:MOAT_DRY</code>. Nearly all of it is LayerZero's delivery charge on Base; the verifiers are 0.06 HBAR</td><td>The page funds the moat last, from the fare the chain quotes at that moment, for as many fares as you choose (default 25)</td></tr>
+<tr><td>Create3d is not on Hedera mainnet</td><td>Nothing can be deployed there until it is</td><td>Step 1 on Hedera places it through the CREATE2 proxy (present), 305,124 gas; the page checks the code hash</td></tr>
+<tr><td>bankon.eth holds 10 HBAR on Hedera mainnet, in an account with no key yet</td><td>Not enough to deploy. The first transaction it signs completes the account</td><td>See costs below</td></tr>
+</tbody></table></div>
+<h3 id="what-it-costs">What it costs</h3>
+<div class="table"><table><thead><tr><th></th><th>Base</th><th>Hedera</th></tr></thead><tbody>
+<tr><td>Transactions to sign</td><td>14 (Create3d is there)</td><td>15</td></tr>
+<tr><td>Gas, measured on the fork</td><td>6,319,141</td><td>6,727,576</td></tr>
+<tr><td>Gas price read 2026-12-07</td><td>0.0169 gwei</td><td>171 tinybar per gas</td></tr>
+<tr><td>Gas cost at that price</td><td>about 0.00011 ETH</td><td>about 11.5 HBAR</td></tr>
+<tr><td>Sent with a step</td><td>nothing</td><td>35 HBAR to create the token (testnet charged 27.46 and kept the rest in the contract for renewal)</td></tr>
+<tr><td>One return fare, quoted on the fork</td><td>0.000199 ETH</td><td>57.8 HBAR</td></tr>
+<tr><td>Moat for 25 fares</td><td>about 0.005 ETH</td><td>about 1,445 HBAR</td></tr>
+<tr><td>bankon.eth holds</td><td>0.0213 ETH: enough</td><td>10 HBAR: about 50 needed to deploy, then the moat</td></tr>
+</tbody></table></div>
+<h3 id="checked-on-the-forks">Checked on the forks</h3>
+<ul>
+<li>The whole deployment ran three ways: the forge script on each chain, and the deployer page itself on fresh forks of each chain (14 and 15 signatures, one day skipped forward), ending with both gates reading <code>DOWN</code> (open) and 25 fares in each moat.
+</li>
+<li>Real USDC through the new CreditWell on the Base fork: 5 USDC in, 5 basePAI out; 2 basePAI in, 2 USDC out; 3 and 3 left.
+</li>
+<li>A wallet that is not bankon.eth is told it can sign the "anyone" steps only.
+</li>
+<li>Six verifier choices were quoted from Base; a second verifier adds about 3% to a fare, except Canary, which quadruples it.
+</li>
+<li>Not checked, because a fork cannot: a real message crossing between the two live chains, and Hedera's real token service (the fork used the test stand-in; the real <code>init()</code> ran on testnet).
+</li></ul>
+<p>The transactions are kept in <code>bridge/drawbridge/deployments/mainnet-rehearsal/</code>, the settings in <code>bridge/drawbridge/config/mainnet.json</code>, and <code>deploy/publish_bridge.py</code> turns them into the list the page signs.</p>
+<h3 id="open-decisions-for-the-overlord-1">Open decisions for the OVERLORD</h3>
+<ol>
+<li><strong>Go without an outside audit, or wait.</strong> The bridge's own review still says an independent audit is needed. The limits bound a fault to 1,000 PAI a day each way.
+</li>
+<li><strong>The verifiers.</strong> LayerZero Labs and Horizen were rehearsed. Any pair on both chains works the same way: edit <code>config/mainnet.json</code>, run <code>deploy/publish_bridge.py</code>, sign.
+</li>
+<li><strong>The limits.</strong> 1,000 PAI a day each way, as on testnet. Raising later waits a day; lowering is instant.
+</li>
+<li><strong>The Hedera return fare.</strong> 57.8 HBAR an answer is 27 times testnet. Decide how many fares to fund, and whether the fare a traveller prepays covers it, before opening the lane to others.
+</li>
+<li><strong>A guardian.</strong> None is set by these steps. On testnet the guardian is bankon.eth and the owner is the governed account. With bankon.eth as owner on mainnet, a guardian should be a different key.
+</li>
+<li><strong>The owner.</strong> bankon.eth owns the bridge on both chains after these steps. Moving Base to a governed account needs that account on Base mainnet first.
+</li></ol>
+<h3 id="our-own-executor-and-verifier-built-and-rehearsed-2026-12-08-not-deployed">Our own executor and verifier: built and rehearsed, 2026-12-08 (not deployed)</h3>
+<p>LayerZero's default executor charges about 57.6 HBAR to carry one message out of Hedera. The bridge can name its own.</p>
+<div class="table"><table><thead><tr><th>Part</th><th>Contract</th><th>Service</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Porter (executor)</td><td><code>bridge/drawbridge/src/porter.sol</code></td><td><code>script/porter.mjs</code></td><td>Paid on the sending chain; delivers on the other. It cannot change a message. If it stops, anyone can deliver.</td></tr>
+<tr><td>Watch (verifier)</td><td><code>bridge/drawbridge/src/watch.sol</code></td><td><code>script/watch.mjs</code></td><td>A third required verifier beside LayerZero Labs and Horizen. It can only withhold. Never name it alone.</td></tr>
+</tbody></table></div>
+<p>Run <code>bridge/drawbridge/script/rehearse-suite.sh</code> (about ten minutes, copies of both mainnets, no key). Two crossings went both ways with answers, and nothing was delivered until all three verifiers had attested.</p>
+<div class="table"><table><thead><tr><th>Message</th><th>LayerZero's executor</th><th>Porter + Watch, at the first prices</th></tr></thead><tbody>
+<tr><td>Hedera to Base, 700,000 gas</td><td>57.74 HBAR</td><td>3.41 HBAR</td></tr>
+<tr><td>An answer from Hedera (what the moat pays)</td><td>57.81 HBAR</td><td>1.49 HBAR</td></tr>
+<tr><td>Base to Hedera, 1,500,000 gas</td><td>0.000279 ETH</td><td>0.000137 ETH</td></tr>
+<tr><td>An answer from Base</td><td>0.000199 ETH</td><td>0.000042 ETH</td></tr>
+</tbody></table></div>
+<p>With these, 25 return fares in the Hedera moat cost about 37 HBAR, not 1,445. Prices are in <code>bridge/drawbridge/config/porter.mainnet.json</code> and are yours to set; each contract has a ceiling fixed at deployment.</p>
+<p><strong>In the suite since 2026-12-08.</strong> The deployer page's list (<code>deploy/docroot/overlord/src/bridge.json</code>, written by <code>deploy/publish_bridge.py</code>) now places the Porter and names it as the executor: 17 steps a chain, 7.7 million gas on Base and 7.8 million on Hedera. <code>bridge/drawbridge/script/rehearse-suite.sh</code> writes that list, replays it step by step on copies of both chains (<code>deploy/replay_bridge.py</code>) and then crosses PAI both ways: 18 checks pass with two verifiers, 20 with the Watch as a third (<code>WATCH=0</code> or not).</p>
+<p>To deploy:</p>
+<ol>
+<li><code>python3 deploy/local.py</code>, open <code>/overlord/?tool=bridge</code>, connect bankon.eth, sign the steps for Base, then Hedera. The verifier and executor steps wait one day between "propose" and "apply".
+</li>
+<li>Before the lane is switched on, start the delivery service with a funded key that is not bankon.eth: <code>node bridge/drawbridge/script/porter.mjs --config bridge/drawbridge/config/porter.mainnet.json --keystore &lt;file&gt; --password-file &lt;file&gt;</code>. Without it messages wait; anyone may deliver them, nothing is lost.
+</li>
+<li>Fees go to bankon.eth (<code>collect()</code>, anyone may call). The service's key pays the delivery gas and any native drop out of its own balance: top it up from those fees.
+</li></ol>
+<p>The Watch is left out until watchers are named. Put their addresses and the quorum in <code>watch.watchers</code> and <code>watch.quorum</code> of <code>config/porter.mainnet.json</code>, run <code>python3 deploy/publish_bridge.py</code>, and the list gains three steps a chain and a third verifier. Each watcher runs <code>script/watch.mjs</code> with its own key and its own nodes.</p>
+<p>Still open: no one but their author has reviewed the two contracts; delivery and fee withdrawal have not run on the real Hedera network (its token service is a stand-in on a copy); the gated pages are on the site since 2026-12-15.</p>
+<h2 id="3-the-inft-suite-thot-the-agent-companions-and-the-thot-commitment-registry">3. The iNFT suite, THOT, the agent companions and the THOT commitment registry</h2>
+<p>Prepared 2026-12-09 (UTC), changed 2026-12-15: <strong>THOT_v3 replaces THOT_v1 and THlNK is added</strong>. Armed for a capped launch. Not deployed on any mainnet. Not audited from outside. The same code was deployed and used on Base Sepolia on 2026-12-15: 62 transactions, 43 checks, all hold (<a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/testnet/base-sepolia.json" rel="noopener" target="_blank"><code>base-sepolia.json</code></a>). Everything here was run on local copies (forks) of Base, Ethereum, 0G Aristotle and Hedera mainnet with bankon.eth impersonated; nothing was sent to a live chain. The suite's own record: <a href="https://github.com/AgenticPlace/marketspace/tree/main/contracts/inft4" rel="noopener" target="_blank"><code>contracts/inft4/</code></a> (v4.4.0, <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/CHANGELOG.md" rel="noopener" target="_blank"><code>CHANGELOG.md</code></a>, <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/audit.json" rel="noopener" target="_blank"><code>audit.json</code></a>).</p>
+<p><strong>What it is.</strong> Ten contracts, placed by bankon.eth and held by bankon.eth (OVERLORD-direct: no second account, so no handoff step that can be forgotten). <code>iNFT_7857</code> is the agent token (ERC-7857, with per-token soulbound or transferable and an enforced royalty). <code>THOT_v3</code> anchors data anyone can prove: no role is needed, and a THOT moves only when its royalty is paid. <code>THlNK</code> collects and links THOTs as one token, and every paid move pays their authors. <code>Agency</code> sells agents in bulk for the φ/10 fee, all of which goes to bankon.eth. <code>ERC6551Registry</code> and <code>iNFTAccount</code> give every agent its own account. <code>iNFTEvolution</code>, <code>dNFTEvolution</code> and <code>iNFTAttributes</code> record what an agent becomes and carries; they have no owner. The <code>THOTCommitmentRegistry</code> is mindX's own, unedited: the iNFT accepts a THOT root only if that registry issued it.</p>
+<h3 id="the-short-way-to-deploy-1">The short way to deploy</h3>
+<ol>
+<li>On your own machine: <code>python3 deploy/local.py</code>, then open <code>http://127.0.0.1:8790/overlord/inft.html</code>. (The gate serves the same page at <code>/overlord/?tool=inft</code>, behind the sign-in.)
+</li>
+<li><strong>Load.</strong> Pick a chain and connect bankon.eth. The page reads the chain and marks what is already done, so a run that stopped half way continues where it stopped.
+</li>
+<li><strong>Verify.</strong> Press "Verify this list". The page rebuilds every deployment call from its parts and checks that the bytes hash to what was recorded from a build of the source, that each lands at the address shown, that the factory on the chain is the canonical one, and that nothing else rides along. Until this passes, nothing can be armed. The same proof against a fresh build on your machine: <code>python3 contracts/inft4/preflight/preflight.py</code>.
+</li>
+<li><strong>Arm, then launch.</strong> One button, pressed twice per step: once to arm, once to sign. Before the wallet opens the step is dry-run from your address. A wallet that is not bankon.eth is refused every deployment.
+</li>
+<li><strong>The Agency opens last.</strong> Steps 2 to 13 place and wire the contracts; the Agency exists but cannot mint. Steps 14 to 16 mint the canonical tokens to bankon.eth. Step 17 grants the Agency its right to mint: from that signature the public can buy. Stopping before step 17 is a complete, closed deployment.
+</li>
+<li><strong>Then verify on the explorer, the same day.</strong> A chain is done when the source shows there, not before: <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/AFTER_SIGNATURE.md" rel="noopener" target="_blank"><code>contracts/inft4/AFTER_SIGNATURE.md</code></a>.
+</li></ol>
+<p>Base first: the factory is there, bankon.eth is a plain account there, and the whole list costs about 0.00017 ETH. Each chain is independent.</p>
+<p>The command line does the same deployments (<code>forge script script/DeployINFT4.s.sol --rpc-url &lt;chain&gt; --ledger --sender 0x10f7…D169 --broadcast</code> in <code>contracts/inft4</code>, with the values of <code>config/mainnet.json</code> in the environment, as <code>script/rehearse-suite.sh</code> sets them). It does not mint the canonical tokens or open the Agency; the page does.</p>
+<h3 id="where-it-lands-1">Where it lands</h3>
+<p>The same ten addresses on all four chains, and only if bankon.eth signs (Create3d: factory, deployer, salt).</p>
+<div class="table"><table><thead><tr><th>Contract</th><th>Address</th><th>Salt label</th><th>Size (limit 24,576)</th></tr></thead><tbody>
+<tr><td>iNFT_7857</td><td><code>0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88</code></td><td><code>deltaverse.inft7857.pisfuu8j</code></td><td>24,076</td></tr>
+<tr><td>THOT_v3</td><td><code>0x88877Da0d977536504375DC79c9b36b3465ab888</code></td><td><code>deltaverse.thot.pisd1vol</code></td><td>16,685</td></tr>
+<tr><td>Agency</td><td><code>0x77AE89c2042777Ad87917922Fb820d79f0619777</code></td><td><code>deltaverse.agency.inft4.nm63</code></td><td>15,859</td></tr>
+<tr><td>ERC6551Registry</td><td><code>0x655147068AB83b996183f597c2d68816c6A93E92</code></td><td><code>deltaverse.erc6551registry.203g</code> (provisional)</td><td>806</td></tr>
+<tr><td>iNFTAccount</td><td><code>0xa65511eb1e10D994FeE7E4cD4ecA34236709A707</code></td><td><code>deltaverse.inftaccount.g9y</code> (provisional)</td><td>10,237</td></tr>
+<tr><td>iNFTEvolution</td><td><code>0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6</code></td><td><code>deltaverse.inftevolution.2e0fc</code> (provisional)</td><td>8,229</td></tr>
+<tr><td>dNFTEvolution</td><td><code>0xd7857C2F393FE0cD100879e115C52F9997b30EAC</code></td><td><code>deltaverse.dnftevolution.xfeu</code> (provisional)</td><td>6,823</td></tr>
+<tr><td>iNFTAttributes</td><td><code>0xa78572B180EBD53B0e3A7Fc69c031827C3050e43</code></td><td><code>deltaverse.inftattributes.zqhv</code> (provisional)</td><td>7,183</td></tr>
+<tr><td>THlNK</td><td><code>0x0c69c928b09d9E38c781Ea93f4825876aC35dA69</code></td><td><code>deltaverse.thlnk.v3</code> (provisional, not a vanity address)</td><td>14,107</td></tr>
+<tr><td>THOTCommitmentRegistry</td><td><code>0xC4096060960c3F44AD41ae2EAF04C9ded50D062F</code></td><td><code>deltaverse.thotcommitment.u1rk</code> (provisional)</td><td>7,695</td></tr>
+</tbody></table></div>
+<p>The first three labels are the operator's choices of 2026-08-28 and 2026-10-03. The other six are picks of 2026-12-09 from <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/config/salt-candidates.json" rel="noopener" target="_blank"><code>contracts/inft4/config/salt-candidates.json</code></a>; the choice is yours. The first nine addresses were empty on all four chains when read on 2026-12-10; Check on the launch page reads all ten again.</p>
+<h3 id="what-changed-to-make-it-ready-v440">What changed to make it ready (v4.4.0)</h3>
+<p><code>iNFT_7857</code> is byte for byte what runs on Hedera testnet. (THOT_v1 was too; THOT_v3 replaced it on 2026-12-15.) The iNFT has 500 bytes of room, so every change is in the Agency or in the deploy run.</p>
+<div class="table"><table><thead><tr><th>Was open</th><th>What was done</th></tr></thead><tbody>
+<tr><td><strong>N-3</strong>: anyone could take a canonical content root through the Agency before you minted it</td><td>The Agency is deployed without the right to mint. The canonical tokens are minted first; the last step grants the right</td></tr>
+<tr><td><strong>N-6</strong>: at a gas price of nothing the Agency's fee was nothing</td><td>A gas-price floor, fixed per chain at deployment. Below it the fee is priced at the floor</td></tr>
+<tr><td><strong>B-4</strong>: the gas figures the fee is built from were constants measured on a test node</td><td>They are given per chain at deployment and read back. Measured on each fork: an agency of two uses 785,000 to 794,000 gas, against 842,400 by the figures</td></tr>
+<tr><td><strong>B-2</strong>: no THOT commitment registry existed anywhere</td><td>The run places mindX's registry and points the iNFT at it. On every fork a root was issued and attached to canonical token 1, and a root never issued was refused</td></tr>
+<tr><td>No bound on a first day</td><td>Launch caps: 25 agencies a day, 10 agents each. You can raise them, never lower them; pausing is the brake</td></tr>
+<tr><td>The companions were not in any run</td><td>The run places all five and reads back from each what it was told</td></tr>
+<tr><td><strong>B-3</strong>: soulbound or transferable</td><td>The contract has had both, per token, since v4.1 (your decision of 2026-10-02). Nothing to build; see the open decisions</td></tr>
+<tr><td><strong>B-1</strong>: no independent audit</td><td><strong>Still true.</strong> Signing is your written acceptance of it. What bounds a fault: the caps, the pause, a fee that only ever flows to bankon.eth, and that the Agency can be closed again by revoking its right to mint</td></tr>
+</tbody></table></div>
+<h3 id="what-the-rehearsal-found-1">What the rehearsal found</h3>
+<div class="table"><table><thead><tr><th>Finding</th><th>What it means</th><th>What was done</th></tr></thead><tbody>
+<tr><td>Create3d is not on 0G Aristotle or Hedera</td><td>Nothing can be placed there until it is</td><td>Step 1 on those chains places it through the CREATE2 proxy (present on both), 305,124 gas; the page checks the code hash then and again before every deployment</td></tr>
+<tr><td>On Ethereum bankon.eth carries delegated code (EIP-7702, <code>0xef0100…63c0c19a…e32b</code>)</td><td>Whoever can make that delegate act, acts as bankon.eth: the admin of all nine contracts (audit C21). The run itself works from the delegated account</td><td>Shown by the page and the pre-flight as a warning. Accept it in writing or clear the delegation before signing on Ethereum. Base, 0G and Hedera show a plain account</td></tr>
+<tr><td>Inside Hedera's EVM the gas price is counted in tinybar, not wei</td><td>A floor written in wei would have priced an agency out of reach, for good: the floor cannot be changed after deployment</td><td>The Hedera floor is 100 (tinybar per gas; the network read 174). A fork cannot show this, it counts in wei: the unit is now stated in the config, the page and the pre-flight</td></tr>
+<tr><td><code>iNFTEvolution</code> reads <code>rootOf</code> from THOT, and THOT_v1 has none</td><td>With THOT_v1 an evolution can never cite a THOT memory; it reverts. An evolution that cites none works. <code>iNFTAttributes</code> was written for this and reads a THOT as (contract, id)</td><td><strong>Solved 2026-12-15:</strong> THOT_v3 has <code>rootOf</code>, and an evolution citing a THOT was rehearsed on all four forks and done on Base Sepolia. The THOT_v1 finding stays pinned (<code>test/CompanionsReview.t.sol</code>, K-1)</td></tr>
+<tr><td>bankon.eth holds 10 HBAR on Hedera</td><td>The list costs about 38 HBAR at today's price; the pre-flight says NO-GO until about 45 are there</td><td>See costs</td></tr>
+<tr><td>Hedera's public RPC answered HTTP 500 once in mid-run</td><td>A run can stop half way</td><td>The page reads the chain before every step and goes on from the first one not done. The first attempt on the fork failed this way; the second went through</td></tr>
+<tr><td>A sealed mint and a clone need the kairos-oracle's signature</td><td>They cannot be rehearsed without that key, and this work does not touch it</td><td>Not rehearsed on the forks. Covered by the unit tests and by the Hedera testnet proofs. The canonical tokens are open, so no step of the list needs the oracle</td></tr>
+</tbody></table></div>
+<h3 id="what-it-costs-1">What it costs</h3>
+<p>Gas counts from the rehearsal of 2026-12-15; gas prices read 2026-12-10 02:16 UTC.</p>
+<div class="table"><table><thead><tr><th></th><th>Base</th><th>Ethereum</th><th>0G Aristotle</th><th>Hedera</th></tr></thead><tbody>
+<tr><td>Transactions to sign</td><td>16 (Create3d is there)</td><td>16</td><td>17</td><td>17</td></tr>
+<tr><td>Gas, measured on the fork</td><td>27,599,610</td><td>27,612,906</td><td>27,484,734</td><td>27,484,686</td></tr>
+<tr><td>Largest single transaction</td><td>5,635,438 (the iNFT)</td><td>the same</td><td>the same</td><td>the same</td></tr>
+<tr><td>Gas price read</td><td>0.006 gwei</td><td>0.109 gwei</td><td>4.0 gwei</td><td>174 tinybar per gas</td></tr>
+<tr><td>Cost at that price</td><td>about 0.00017 ETH</td><td>about 0.0030 ETH</td><td>about 0.11 0G</td><td>about 47.8 HBAR</td></tr>
+<tr><td>bankon.eth holds</td><td>0.0213 ETH: enough</td><td>0.0360 ETH: enough</td><td>224 0G: enough</td><td>488 HBAR: enough (balances read 2026-12-15)</td></tr>
+<tr><td>Fee floor for the Agency</td><td>0.005 gwei</td><td>0.05 gwei</td><td>1 gwei</td><td>100 tinybar per gas</td></tr>
+<tr><td>Fee for an agency of two, at the floor</td><td>0.00000049 ETH</td><td>0.0000049 ETH</td><td>0.000097 0G</td><td>0.097 HBAR</td></tr>
+<tr><td>Pre-flight</td><td>GO</td><td>GO, with the delegation to accept</td><td>GO</td><td>Run again: it last read 10 HBAR</td></tr>
+</tbody></table></div>
+<h3 id="the-one-way-doors-together">The one-way doors, together</h3>
+<ul>
+<li><strong>Every deployment spends its salt on that chain.</strong> Ten per chain.
+</li>
+<li><strong>THOT's fee rule is fixed at deployment:</strong> the φ fee on the gas of each paid move, on top of the price, priced at no less than the Agency's gas-price floor. 0.001 of gas adds 0.000161803398874989. Only the payee can change.
+</li>
+<li><strong>The Agency's gas figures and its fee floor are fixed at deployment.</strong> To change them is to deploy another Agency at another address.
+</li>
+<li><strong>The caps only rise.</strong>
+</li>
+<li><strong>A canonical mint is final.</strong> A content root is used once, even if the token is later burned.
+</li>
+<li><strong>The canonical tokens are minted without a record.</strong> Steps 14 to 16 pass an empty <code>tokenURI</code> and a zero <code>metadataRoot</code>, as rehearsed, so <code>tokenURI()</code> returns nothing until a record is set. **Decided 2026-12-11 (operator):** keep the steps as rehearsed; bankon.eth sets each record later with <code>setTokenURI</code>, once the bundle is uploaded and has an image (ERC-721, or HIP-412 with <code>name</code>, <code>image</code>, <code>type</code>). <code>metadataRoot</code> stays zero: no record was committed at mint. See <code>contracts/inft4/AFTER_SIGNATURE.md</code> §3a.
+</li>
+<li><strong>The companions are tied to this iNFT, this THOT and this account implementation for good.</strong> They have no owner.
+</li>
+<li>Everything else can be taken back by bankon.eth: the Agency's right to mint, the registry the iNFT reads, the pillar role on THOT, the oracle, the treasury, the royalty default, a pause.
+</li></ul>
+<h3 id="checked-on-the-forks-1">Checked on the forks</h3>
+<ul>
+<li>The whole deployment ran three ways on each of the four chains: the forge script as bankon.eth; the page's own list replayed on a fresh fork with each step's check read from the chain (<code>contracts/inft4/script/rehearse-suite.sh</code>, 180 checks on 2026-12-15, all passing); and the launch page pressed through in a real browser on all four (<code>deploy/test_launch_page.mjs</code>: 30 checks each on 2026-12-16).
+</li>
+<li>The page loads nothing from another site: its one library, viem 2.58.8, is a local bundle of the ten functions it uses (<code>deploy/docroot/overlord/src/viem.js</code>, rebuilt by <code>vendor-viem.sh</code>), and the test runs against that same file.
+</li>
+<li>From the page: nothing can be armed before Verify passes; a list with one byte of code changed fails Verify; a call with bytes added after the deployment fails Verify; a wallet that is not bankon.eth is refused, by the page itself and not only by a greyed button.
+</li>
+<li>On each chain an outsider bought an agency of two at the chain's own gas price: the fee reached bankon.eth, all of it, priced at the floor where the gas price was under it, and the change came back. An agency over the cap was refused. An outsider could not raise the caps or mint. A released agent moved to a new holder.
+</li>
+<li>bankon.eth holds the admin role of the iNFT, THOT, the Agency and the registry; the oracle is the kairos-oracle <code>0x8eFf…22dF</code>, a separate key; the three canonical tokens are bankon.eth's.
+</li>
+<li>Tests: counts are in <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/audit.json" rel="noopener" target="_blank"><code>contracts/inft4/audit.json</code></a> (<code>v4_4_0</code>).
+</li>
+<li><strong>From the rehearsal of 2026-12-15</strong> (the site's own pages in a browser, after the 16 signatures): a mint sent with the exact gas estimate ran out of gas, because the Agency's fee arithmetic follows the gas price. The pages now name the estimate and a fifth. The deployer page already did.
+</li>
+<li>Not checked, because a fork cannot: Hedera's own gas schedule and its tinybar accounting (the testnet deployment of the earlier build used the same gas, to the unit, for the iNFT and THOT), the explorers' verification, and the kairos-oracle's signature. The Hedera testnet suite (296) is the earlier Agency; it has not been replaced.
+</li></ul>
+<p>The transactions are kept in <code>contracts/inft4/deployments/mainnet-rehearsal/</code>, the settings in <code>contracts/inft4/config/mainnet.json</code>, and <code>deploy/publish_inft.py</code> turns them into the list the page signs (<code>deploy/docroot/overlord/src/inft.json</code>). Change a setting, then run <code>script/rehearse-suite.sh</code> and <code>deploy/publish_inft.py</code> again: the publisher refuses to write a list whose deployments are not what the tree builds.</p>
+<h3 id="open-decisions-for-the-overlord-2">Open decisions for the OVERLORD</h3>
+<ol>
+<li><strong>Go without an outside audit, or wait.</strong> Three machine reviews by the house, 522 tests and this rehearsal are not an audit. <code>audit.json</code> still reads <code>cleared: false</code> for that one reason, and will until you record your acceptance or an audit is done.
+</li>
+<li><strong>The delegation on Ethereum.</strong> Accept it or clear it before signing there.
+</li>
+<li><strong>Decided 2026-12-15: THOT_v3 ships, and its fee is the φ fee on the gas</strong>, paid to bankon.eth. It takes nothing from the sale price.
+</li>
+<li><strong>The launch values.</strong> Floors, 25 agencies a day, 10 agents each: mine, provisional. The floor and the gas figures are for good.
+</li>
+<li><strong>The canonical tokens.</strong> The three canon manifests (savante, jaimla, luvai), minted to bankon.eth as open and transferable. Their manifests say "referenced": nothing is uploaded yet, so the token's storage address says where the bytes will be. Confirm the list, change it, or mint none (then N-3 is closed only for roots you mint before step 17).
+</li>
+<li><strong>Soulbound or transferable.</strong> The contract does both per token. The canonical three are prepared transferable.
+</li>
+<li><strong>The seven new salt labels.</strong> Provisional picks; yours to change.
+</li>
+<li><strong>The oracle.</strong> The kairos-oracle key must be online for sealed mints and clones, and it is a single key.
+</li>
+<li><strong>A pauser held apart from the admin, and where the roles go later</strong> (a multisig, the DAIO). Not part of these steps. Today one key holds everything.
+</li>
+<li><strong>Who may issue THOT roots.</strong> The registry's gate is bankon.eth: it names the issuers.
+</li></ol>
+<h2 id="4-bankon-pythai-the-token">4. BANKON PYTHAI: the token</h2>
+<p>Prepared 2026-12-09 (UTC). Not deployed. Not audited from outside. Review: <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/bankon-pythai/AUDIT.md" rel="noopener" target="_blank"><code>contracts/bankon-pythai/AUDIT.md</code></a>.</p>
+<p><strong>What it is.</strong> <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/bankon-pythai/src/BankonPythai.sol" rel="noopener" target="_blank"><code>BankonPythai</code></a>: name BANKON, symbol PYTHAI, 18 decimals, a fixed supply of 111,111.111111111111111111 minted once to bankon.eth. No mint, no burn, no fee. Trade caps on registered pairs only, which the overlord can raise and never lower below 1,000; wallet to wallet is never capped. 8,925 bytes. The earlier <code>BKPY.sol</code> is retired: under Create3d it would have minted the supply to the factory's one-use proxy.</p>
+<div class="table"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td>Address</td><td><code>0x1111114b410DbD1d47B874a211Df1BF025487999</code>, salt label <code>bankon.pythai.p0wtm</code>: chosen by the OVERLORD 2026-12-10 (six leading 1s, eleven in all; read back from the live factory on Ethereum and Base, empty on both)</td></tr>
+<tr><td>Chain</td><td><strong>Ethereum only.</strong> The same address on another chain would be a second supply</td></tr>
+<tr><td>Steps</td><td>One signature: <code>http://127.0.0.1:8790/overlord/inft.html?list=token</code></td></tr>
+<tr><td>Gas</td><td>2,243,305, measured on a fork of Ethereum; about 0.00025 ETH at 0.109 gwei</td></tr>
+<tr><td>Can it be undone</td><td>No. The salt is spent and the supply is fixed</td></tr>
+<tr><td>Rehearsed</td><td><code>contracts/bankon-pythai/script/rehearse.sh</code>: the supply is bankon.eth's, the proxy holds nothing, wBTC is the first pair asset on Ethereum, a transfer moves. From the page with a stand-in wallet: one signature</td></tr>
+<tr><td>Tests</td><td>25 pass (2 invariants); the first 13 also at 20,000 fuzz runs</td></tr>
+</tbody></table></div>
+<p><strong>Decided 2026-12-10 (operator):</strong> BANKON PYTHAI, this contract (name BANKON, symbol PYTHAI), is the token that represents PYTHAI. The BKPY token in <code>thot_proposal/</code> (v1.0.1) is not adopted; see <code>thot_proposal/ASSESSMENT.md</code>.</p>
+<p><strong>Open decisions.</strong> (1) <del>The salt label</del>: chosen 2026-12-10. (2) Other chains: leave the address unused there, or bridge later; do not deploy the same contract twice. (3) The delegation on Ethereum, as in section 3: bankon.eth is the overlord of the token and holds the whole supply. (4) After deployment, explorer verification the same day (<code>contracts/bankon-pythai/standard-input/BankonPythai.json</code>, constructor argument: bankon.eth's address).</p>
+<h2 id="5-mastermind-the-token-master-symbol-mind">5. MASTERMIND: the token (MASTER, symbol MIND)</h2>
+<p>Prepared 2026-12-14 (UTC). Not deployed on any live chain. Not audited from outside. Review: <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/mastermind-token/AUDIT.md" rel="noopener" target="_blank"><code>contracts/mastermind-token/AUDIT.md</code></a>.</p>
+<p><strong>What it is.</strong> <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/mastermind-token/src/mastermind.sol" rel="noopener" target="_blank"><code>MasterMind</code></a>: a fixed supply of 221,200,200, the number struck on the MASTERMIND MINT coin, minted once to bankon.eth. No mint, no fee. Its controller can run campaigns (batches of calls) from the contract's own treasury. The controller is bankon.eth until <code>bindAgent</code> hands it to the owner of an iNFT. The MASTERMIND and MINDZ NFTs on Polygon are live already and are separate contracts; this is the token.</p>
+<div class="table"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td>Address</td><td><code>0xDE35C92c9382d161B1212bd17537f48c4e2A75C0</code>, salt label <code>deltaverse.mastermind.v1</code>: <strong>provisional</strong>. Read from the live factory on Ethereum, Polygon and Base 2026-12-14; empty on all three</td></tr>
+<tr><td>Chain</td><td><strong>Ethereum only</strong>, as for BANKON PYTHAI: the same address on another chain would be a second supply</td></tr>
+<tr><td>Steps</td><td>One signature: <code>http://127.0.0.1:8790/overlord/inft.html?list=mind</code></td></tr>
+<tr><td>Gas</td><td>2,336,972, measured on a fork of Ethereum</td></tr>
+<tr><td>Can it be undone</td><td>No. The salt is spent and the supply is fixed</td></tr>
+<tr><td>Rehearsed</td><td><code>contracts/mastermind-token/script/rehearse.sh</code>: 10 checks pass. From the page with a stand-in wallet: one signature</td></tr>
+<tr><td>Tests</td><td>24 pass. The creation code is the same 10,515 bytes as the audited artifact in the DeltaVerse repository</td></tr>
+</tbody></table></div>
+<p><strong>Open decisions.</strong> (1) The salt label: keep <code>deltaverse.mastermind.v1</code>, or grind one that starts with 1s as for PYTHAI. (2) The chain: Ethereum is assumed; the lineage NFTs are on Polygon. (3) The DeltaVerse plan had the BANKON DAIO hold this deployment. The DAIO is not deployed, so bankon.eth signs, and the address differs from a DAIO one. (4) The agent: none is bound. Bind one only after the iNFT suite is live with a real oracle (section 3). (5) The delegation on Ethereum, as in section 3: bankon.eth holds the whole supply and controls the treasury.</p>
+<h2 id="6-scientific-injective-0g-hedera-polygon-and-avalanche">6. SCIEN·TIFIC: Injective, 0G, Hedera, Polygon and Avalanche</h2>
+<p>Prepared 2026-12-14 (UTC). Not deployed on these chains. Not audited from outside. Record: <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/scientific/README.md" rel="noopener" target="_blank"><code>contracts/scientific/README.md</code></a>.</p>
+<p><strong>What it is.</strong> The creation call bankon.eth already signed on Ethereum, Optimism, Base and Arbitrum One on 2026-07-22, sent unchanged to five more networks. It goes through the CREATE2 proxy <code>0x4e59b448…956C</code>, not Create3d. The address comes from the bytes, so the same bytes give the same address: <code>0x99999923fAb5D50Df0F3b2F89a49d18EC82Bea79</code>.</p>
+<div class="table"><table><thead><tr><th>Order</th><th>Chain</th><th>Cost, about</th><th>bankon.eth holds (2026-12-14)</th></tr></thead><tbody>
+<tr><td>1</td><td>Injective testnet (1439), the rehearsal</td><td>0.0002 test INJ</td><td>1</td></tr>
+<tr><td>2</td><td>0G Aristotle (16661)</td><td>0.003 0G</td><td>224.27</td></tr>
+<tr><td>3</td><td>Hedera (295)</td><td>1.4 HBAR</td><td>488.58</td></tr>
+<tr><td>4</td><td>Polygon (137)</td><td>0.21 POL</td><td>21.58</td></tr>
+<tr><td>5</td><td>Avalanche C-Chain (43114)</td><td>0.006 AVAX</td><td>3.14</td></tr>
+<tr><td>6</td><td>Injective (1776)</td><td>0.0002 INJ</td><td><strong>0: fund it first</strong></td></tr>
+</tbody></table></div>
+<p>Steps: one signature per chain, from <code>http://127.0.0.1:8790/overlord/inft.html?list=scien</code>. Any order works; this one puts a free rehearsal first and the one unfunded chain last. It cannot be undone: the address is spent on that chain and the supply is fixed.</p>
+<p><strong>Rehearsed.</strong> <code>contracts/scientific/script/rehearse.sh</code>, on copies of all six networks: the code equals Ethereum's, the supply is bankon.eth's, and the page signs it with a stand-in wallet and refuses a changed byte, salt, receiver or value. The live networks each answered a dry run of the call with the address above.</p>
+<p><strong>Know before signing.</strong></p>
+<ul>
+<li><strong>Every chain mints its own full supply,</strong> 2^256-1 units, as the first four did. Nothing joins them: this is not one supply spread over ten chains, and no contract is the parent of another.
+</li>
+<li><strong>On Injective this is a normal ERC-20, not a MultiVM token.</strong> It tests deploying, the address, the explorer and the wallet. It does not test the Bank precompile, the native orderbook or a bridge (<code>~/injective/docs/multimv.md</code> covers the token that would).
+</li>
+<li><strong>0G is Aristotle, the mainnet.</strong> The earlier DeltaVerse plan listed Galileo, the testnet.
+</li></ul>
+<h2 id="7-next-not-prepared-here">7. Next, not prepared here</h2>
+<ul>
+<li><strong>The BankonPAI basket.</strong> Its review holds 27 defect proofs that have not been triaged.
+</li>
+<li><strong>THOTSeal and THOTRails.</strong> THOTSeal, the private field, runs on Base Sepolia; who runs its oracle is not decided. THOTRails has no v3 deployment.
+</li>
+<li><strong>Replacing the earlier Agency and THOT_v1 on Hedera testnet.</strong> The present code is on Base Sepolia.
+</li></ul>
+<p class="muted src"><a href="records.html">All records</a></p></main></div>
+</body>
+</html>

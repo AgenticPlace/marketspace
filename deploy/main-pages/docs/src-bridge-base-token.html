@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIbridge base: token: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of PAIbridge base: token, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-token.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PAIbridge base: token: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of PAIbridge base: token, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-token.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"PAIbridge base: token: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-token.html"}]},{"@type":"TechArticle","headline":"PAIbridge base: token: the source","description":"The Solidity source of PAIbridge base: token, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-token.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>PAIbridge base: token: the source</h1>
+<p class="muted">PAIbridge, core/base/token.sol · sha256 <code>2660cf01a45856ee…</code> · 66 lines · <a href="raw/bridge-base-token.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Balances, allowances, <code>transfer</code>, <code>transferFrom</code>, <code>approve</code>, and internal <code>_mint</code> and <code>_burn</code>. Nothing else, on purpose:</p>
+<ul>
+<li><strong>No <code>permit()</code>.</strong> Only a transaction from the holder approves. There is no signature that could be phished, replayed or kept.
+</li>
+<li><strong>No hooks, no <code>approveAndCall</code>, no outgoing call of any kind.</strong> The Sandbox lost its bridge in August 2026 through a token that would call any address.
+</li>
+<li><strong>No fee, blocklist or pause.</strong> What is sent arrives.
+</li></ul>
+<p><code>totalSupply</code> is always the sum of all balances. That is why three additions and one subtraction are unchecked: a balance can never exceed a supply that was itself checked. Spending more than a balance or an allowance underflows and reverts. An allowance of the largest <code>uint256</code> is never reduced.</p>
+<p>Tokens sent to the token's own address, or to any contract that cannot send them on, stay there.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>approve(address spender, uint256 amount)</code> → bool</td><td>changes</td><td><code>0x095ea7b3</code></td></tr>
+<tr><td><code>transfer(address to, uint256 amount)</code> → bool</td><td>changes</td><td><code>0xa9059cbb</code></td></tr>
+<tr><td><code>transferFrom(address from, address to, uint256 amount)</code> → bool</td><td>changes</td><td><code>0x23b872dd</code></td></tr>
+<tr><td><code>allowance(address, address)</code> → uint256</td><td>view</td><td><code>0xdd62ed3e</code></td></tr>
+<tr><td><code>balanceOf(address)</code> → uint256</td><td>view</td><td><code>0x70a08231</code></td></tr>
+<tr><td><code>decimals()</code> → uint8</td><td>view</td><td><code>0x313ce567</code></td></tr>
+<tr><td><code>name()</code> → string</td><td>view</td><td><code>0x06fdde03</code></td></tr>
+<tr><td><code>symbol()</code> → string</td><td>view</td><td><code>0x95d89b41</code></td></tr>
+<tr><td><code>totalSupply()</code> → uint256</td><td>view</td><td><code>0x18160ddd</code></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>Approval(address owner, address spender, uint256 amount)</code> · <code>Transfer(address from, address to, uint256 amount)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+/// @title Token: a plain ERC-20. No permit(), no hooks.
+/// @dev Full description: token.md
+/// @author Professor Codephreak
+abstract contract Token {
+    string public name;
+    string public symbol;
+    uint8 public immutable decimals;
+
+    uint256 public totalSupply;
+    mapping(address =&gt; uint256) public balanceOf;
+    mapping(address =&gt; mapping(address =&gt; uint256)) public allowance;
+
+    event Transfer(address indexed from, address indexed to, uint256 amount);
+    event Approval(address indexed owner, address indexed spender, uint256 amount);
+
+    constructor(string memory _name, string memory _symbol, uint8 _decimals) {
+        name = _name;
+        symbol = _symbol;
+        decimals = _decimals;
+    }
+
+    function approve(address spender, uint256 amount) external returns (bool) {
+        allowance[msg.sender][spender] = amount;
+        emit Approval(msg.sender, spender, amount);
+        return true;
+    }
+
+    function transfer(address to, uint256 amount) external returns (bool) {
+        _move(msg.sender, to, amount);
+        return true;
+    }
+
+    function transferFrom(address from, address to, uint256 amount) public virtual returns (bool) {
+        uint256 allowed = allowance[from][msg.sender];
+        if (allowed != type(uint256).max) allowance[from][msg.sender] = allowed - amount;
+        _move(from, to, amount);
+        return true;
+    }
+
+    function _move(address from, address to, uint256 amount) private {
+        balanceOf[from] -= amount;
+        unchecked {
+            balanceOf[to] += amount;
+        }
+        emit Transfer(from, to, amount);
+    }
+
+    function _mint(address to, uint256 amount) internal {
+        totalSupply += amount;
+        unchecked {
+            balanceOf[to] += amount;
+        }
+        emit Transfer(address(0), to, amount);
+    }
+
+    function _burn(address from, uint256 amount) internal {
+        balanceOf[from] -= amount;
+        unchecked {
+            totalSupply -= amount;
+        }
+        emit Transfer(from, address(0), amount);
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

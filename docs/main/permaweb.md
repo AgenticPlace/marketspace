@@ -15,12 +15,12 @@ A page on **Arweave** is paid for once and kept for good. **ar.io** is a network
 
 **With a mindx.eth name.** Leave **Permanent storage** ticked when you mint. A small page is made for you, at no cost. See [Mint yourname.mindx.eth](name.md).
 
-**With a name on ar.io.** The [permanent names page](https://agenticplace.pythai.net/marketspace/main/names.html) puts your prefix in front of a name that is already owned, joined by an underscore, as in yourname_bankon.ar.io. It is independent of mindx.eth, and lives on Solana.
+**With a name on ar.io.** Four names are offered: bankon.ar.io, overlord.ar.io, spintrade.ar.io and deltaverse.ar.io. All four are owned by one Solflare wallet, on Solana. The [permanent names page](https://agenticplace.pythai.net/marketspace/main/names.html) puts your prefix in front of a name that is already owned, joined by an underscore, as in yourname_bankon.ar.io. It is independent of mindx.eth, and lives on Solana.
 
 - You can check a name and make its page without a wallet.
-- The owner of the main name mints. Anyone else buys the prefix when it is on sale, or asks for it.
+- The Solflare wallet that owns the four names mints. Anyone else buys the prefix when it is on sale, or asks for it.
 - Files up to about 105 KB each are normally free to publish.
 
 ## What is yours
 
-The page is beyond anyone's reach. The record that points your prefix at it can be changed by you, and also by the owner of the main name. If you need a name nobody else can change, that is a sovereign mindx.eth name.
+The page is beyond anyone's reach. The record that points your prefix at it can be changed by you, and also by the owner of the main name, the Solflare wallet. If you need a name nobody else can change, that is a sovereign mindx.eth name.

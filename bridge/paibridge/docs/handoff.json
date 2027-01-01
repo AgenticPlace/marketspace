@@ -1,0 +1,281 @@
+{
+  "$what": "Machine twin of docs/OVERLORD_HANDOFF.md, written by ops/handoff.mjs --record from a rehearsal of launch day on copies of both mainnets. Nothing here says a step was signed on a live chain: deployments/mainnet.json does.",
+  "signer": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+  "commit": "61ec9eb677a0b55cb88ae961ebaac62a181c29ad",
+  "rehearsed": "2026-12-29",
+  "addresses": {
+    "treasury": "0x3eAf09F5CdB74350Ed580c1d3B47bDd2B21E6fc3",
+    "troll": "0x97047A1ff98aE5D08d837F744d6173E059C6E5B4",
+    "pai": "0xa3b5CD8A96673f91dd983B05AFCE553871f87847",
+    "drawbridge": "0xDEc3a55110f0Db386F5b0df211fF8d7683aB5da3",
+    "creditwell": "0xdb4a16a00d33CcFAc766De1ABA1382D6867e5AfA",
+    "verifier": "0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F",
+    "nuntius": "0x43Af11E40E156B0A2BcFD36557c8300D2D0F4139",
+    "swap": "0xaa3DBC6a9BE1f19685BDe911391f8b1FF99EBb32"
+  },
+  "steps": {
+    "295": [
+      {
+        "n": 1,
+        "what": "Deploy the Create3d factory",
+        "gas": 305124
+      },
+      {
+        "n": 2,
+        "what": "Deploy verifier",
+        "gas": 1582130
+      },
+      {
+        "n": 3,
+        "what": "Seat the two benches of watchers",
+        "on": "verifier",
+        "gas": 396615
+      },
+      {
+        "n": 4,
+        "what": "Name the guardian",
+        "on": "verifier",
+        "gas": 51773
+      },
+      {
+        "n": 5,
+        "what": "Deploy nuntius",
+        "gas": 1850670
+      },
+      {
+        "n": 6,
+        "what": "Set how deep a watcher waits on the other chain",
+        "on": "nuntius",
+        "gas": 47903
+      },
+      {
+        "n": 7,
+        "what": "Set the messenger's price for a lane",
+        "on": "nuntius",
+        "gas": 72287
+      },
+      {
+        "n": 8,
+        "what": "Name the Drawbridge as the messenger's one client",
+        "on": "nuntius",
+        "gas": 47170
+      },
+      {
+        "n": 9,
+        "what": "Deploy treasury",
+        "gas": 405198
+      },
+      {
+        "n": 10,
+        "what": "Deploy troll",
+        "gas": 415273
+      },
+      {
+        "n": 11,
+        "what": "Deploy creditwell",
+        "gas": 534161
+      },
+      {
+        "n": 12,
+        "what": "Deploy pai",
+        "gas": 2628071
+      },
+      {
+        "n": 13,
+        "what": "Deploy drawbridge",
+        "gas": 4838017
+      },
+      {
+        "n": 14,
+        "what": "Create hbarPAI",
+        "on": "pai",
+        "gas": 691647
+      },
+      {
+        "n": 15,
+        "what": "Propose the lane",
+        "on": "drawbridge",
+        "gas": 117557
+      },
+      {
+        "n": 16,
+        "what": "Set its daily limits",
+        "on": "drawbridge",
+        "gas": 149531
+      },
+      {
+        "n": 17,
+        "what": "Set its return fare",
+        "on": "drawbridge",
+        "gas": 50997
+      },
+      {
+        "n": 18,
+        "what": "Set its delivery gas",
+        "on": "drawbridge",
+        "gas": 109946
+      },
+      {
+        "n": 19,
+        "what": "Fill the moat",
+        "on": "troll",
+        "gas": 43231
+      },
+      {
+        "n": 20,
+        "what": "Name the guardian",
+        "on": "drawbridge",
+        "gas": 52368
+      },
+      {
+        "n": 21,
+        "what": "Name the guardian",
+        "on": "pai",
+        "gas": 51831
+      },
+      {
+        "n": 22,
+        "what": "Associate the well with USDC",
+        "on": "creditwell",
+        "gas": 50009
+      },
+      {
+        "n": 23,
+        "what": "Open the lane",
+        "on": "drawbridge",
+        "gas": 82123
+      },
+      {
+        "n": 24,
+        "what": "Deploy the exchange",
+        "gas": 1077151
+      },
+      {
+        "n": 25,
+        "what": "Associate the exchange with USDC and PAI",
+        "on": "swap",
+        "gas": 87037
+      }
+    ],
+    "8453": [
+      {
+        "n": 1,
+        "what": "Deploy verifier",
+        "gas": 1582130
+      },
+      {
+        "n": 2,
+        "what": "Seat the two benches of watchers",
+        "on": "verifier",
+        "gas": 396615
+      },
+      {
+        "n": 3,
+        "what": "Name the guardian",
+        "on": "verifier",
+        "gas": 51773
+      },
+      {
+        "n": 4,
+        "what": "Deploy nuntius",
+        "gas": 1850694
+      },
+      {
+        "n": 5,
+        "what": "Set how deep a watcher waits on the other chain",
+        "on": "nuntius",
+        "gas": 47903
+      },
+      {
+        "n": 6,
+        "what": "Set the messenger's price for a lane",
+        "on": "nuntius",
+        "gas": 72323
+      },
+      {
+        "n": 7,
+        "what": "Name the Drawbridge as the messenger's one client",
+        "on": "nuntius",
+        "gas": 47170
+      },
+      {
+        "n": 8,
+        "what": "Deploy treasury",
+        "gas": 405198
+      },
+      {
+        "n": 9,
+        "what": "Deploy troll",
+        "gas": 415273
+      },
+      {
+        "n": 10,
+        "what": "Deploy creditwell",
+        "gas": 480459
+      },
+      {
+        "n": 11,
+        "what": "Deploy pai",
+        "gas": 2254370
+      },
+      {
+        "n": 12,
+        "what": "Deploy drawbridge",
+        "gas": 4838017
+      },
+      {
+        "n": 13,
+        "what": "Propose the lane",
+        "on": "drawbridge",
+        "gas": 117557
+      },
+      {
+        "n": 14,
+        "what": "Set its daily limits",
+        "on": "drawbridge",
+        "gas": 129547
+      },
+      {
+        "n": 15,
+        "what": "Set its return fare",
+        "on": "drawbridge",
+        "gas": 50997
+      },
+      {
+        "n": 16,
+        "what": "Set its delivery gas",
+        "on": "drawbridge",
+        "gas": 109946
+      },
+      {
+        "n": 17,
+        "what": "Fill the moat",
+        "on": "troll",
+        "gas": 43231
+      },
+      {
+        "n": 18,
+        "what": "Name the guardian",
+        "on": "drawbridge",
+        "gas": 52368
+      },
+      {
+        "n": 19,
+        "what": "Name the guardian",
+        "on": "pai",
+        "gas": 51920
+      },
+      {
+        "n": 20,
+        "what": "Open the lane",
+        "on": "drawbridge",
+        "gas": 82123
+      },
+      {
+        "n": 21,
+        "what": "Deploy the exchange",
+        "gas": 1336854
+      }
+    ]
+  }
+}

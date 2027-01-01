@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fee: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of Fee, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-fee.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Fee: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of Fee, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-fee.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Fee: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-fee.html"}]},{"@type":"TechArticle","headline":"Fee: the source","description":"The Solidity source of Fee, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-fee.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Fee: the source</h1>
+<p class="muted">contracts/inft4/src/Fee.sol · sha256 <code>9b52960be36fd85a…</code> · 213 lines · <a href="raw/fee.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>One library, one document. Every fee formula in the agent economy lives in <code>Fee.sol</code>; the recipients and the routing live in the contracts that call it.</p>
+<p>Callers: <code>Agency</code> (creating an agency) and, since 2026-12-15, <code>THOT_v3</code> and <code>THlNK</code> (each paid move).</p>
+<pre><code>place = 10^⌊log10(cost)⌋      the cost&#x27;s leading digit place  (0 for a zero cost)
+fee   = place × φ/10          φ/10 = 0.161803398874989484…   (18 dp)
+total = cost + fee</code></pre>
+<h2 id="the-leading-digit-rule-operator-decision-2026-12-01">The leading-digit rule (operator decision, 2026-12-01)</h2>
+<p><strong>φ's digits start one decimal place after the FIRST digit of the cost.</strong> The fee depends only on the cost's order of magnitude: every cost with the same leading place pays the same fee, and one place up pays ten times as much. Until 2026-12-01 the fee was <code>cost × φ/10</code>; on an exact power of ten the two agree to the wei, and between powers of ten the rule is the smaller.</p>
+<p>Integer form, exactly as <code>Fee.leadingPlace</code> / <code>Fee.goldenFee</code> implement it:</p>
+<pre><code class=language-solidity>if (cost == 0) return 0;
+uint256 place = 1;
+while (cost / place &gt;= 10) place *= 10;
+fee = (PHI_WAD * place) / (10 * WAD);</code></pre>
+<p>Worked examples, at 18 decimals:</p>
+<div class="table"><table><thead><tr><th>cost (ether)</th><th>leading place</th><th>fee (wei)</th><th>fee (ether)</th><th><strong>total</strong> (ether)</th></tr></thead><tbody>
+<tr><td>0.001</td><td>0.001</td><td><code>161803398874989</code></td><td>0.000161803398874989</td><td><strong>0.001161803398874989</strong></td></tr>
+<tr><td>0.0013</td><td>0.001</td><td><code>161803398874989</code></td><td>0.000161803398874989</td><td><strong>0.001461803398874989</strong></td></tr>
+<tr><td>0.0001</td><td>0.0001</td><td><code>16180339887498</code></td><td>0.000016180339887498</td><td><strong>0.000116180339887498</strong></td></tr>
+<tr><td>0.01</td><td>0.01</td><td><code>1618033988749894</code></td><td>0.001618033988749894</td><td><strong>0.011618033988749894</strong></td></tr>
+</tbody></table></div>
+<p>Per-side and per-seat forms (<code>goldenFeeSides</code>, <code>agencyFee</code>, <code>agencyFeePerSeatSum</code>) apply the rule to the <strong>per-side cost</strong>, then multiply by the count — never to <code>cost × sides</code>, which would move the leading place and undercharge a large batch. The overflow boundary moves with the rule: <code>PHI_WAD × place</code> overflows from place <code>1e59</code>, so a cost <code>≥ 1e59</code> wei reverts (it used to be <code>≈ 7.156e58</code>).</p>
+<h2 id="addition-not-multiplication">Addition, not multiplication</h2>
+<p><code>cost × 1.1618…</code> gives the same number and is still wrong, because <strong>the fee and the cost go to different recipients</strong>: the cost to the chain (gas) or to the registry (mint price), the fee to bankon.eth. Two payments, never one scaled payment. <code>BankonBatchWrapper.mintThrough</code> already works this way — it forwards <code>contractFee</code> to the registry and keeps <code>fee</code> for the treasury.</p>
+<p><code>Fee.goldenTotalMultiplicativeForm</code> (now <code>cost + place × φ/10</code> as one expression) exists so the equivalence is written down and named, and it is documented as display-or-quote only. A single total invites a single transfer, and a single transfer cannot pay two parties.</p>
+<h2 id="the-ordering-rule">The ordering rule</h2>
+<pre><code class=language-solidity>fee = (PHI_WAD * place) / (10 * WAD);   // multiply first, divide last</code></pre>
+<p><code>PHI_WAD / (10 * WAD)</code> is <strong>zero</strong> in integer arithmetic. Dividing early discards the eighteen decimals the design exists to preserve: at <code>1e15</code> wei the correct fee is <code>161803398874989</code>, and the naive ordering returns <code>0</code>.</p>
+<h2 id="two-constants-one-frozen">Two constants, one frozen</h2>
+<div class="table"><table><thead><tr><th>Source</th><th>φ/10 as</th><th>fee on 0.001 ETH</th></tr></thead><tbody>
+<tr><td><code>Fee.goldenFee</code> / <code>cp2048_constants.PHI_OVER_TEN_WAD</code></td><td>18 dp</td><td><code>161803398874989</code></td></tr>
+<tr><td><code>Fee.legacyPhiFee</code> / deployed <code>BankonBatchWrapper.GOLDEN_BPS = 1618/10000</code></td><td>4 sig figs</td><td><code>161800000000000</code></td></tr>
+</tbody></table></div>
+<p>They differ by ~3.4 gwei per 0.001 ETH. <strong>New contracts use <code>goldenFee</code>. The legacy constant must never be "fixed."</strong> It is frozen by deployment topology, not by taste: <code>BankonBatchWrapper</code> is CREATE2-deployed with a constants-only constructor precisely so its address is identical on every chain. Change the constant → change the initcode → change the address → break the chain of custody that leads back to the origin. Parity with a deployed contract is a feature; drift from it is a bug.</p>
+<h2 id="decimals-below-18">Decimals below 18</h2>
+<p>The arithmetic is unchanged; the truncation is not.</p>
+<div class="table"><table><thead><tr><th>Chain</th><th>Unit</th><th>cost</th><th>fee</th><th>total</th><th>dropped</th></tr></thead><tbody>
+<tr><td>EVM</td><td>wei (18)</td><td><code>1000000000000000</code></td><td><code>161803398874989</code></td><td><code>1161803398874989</code></td><td>0</td></tr>
+<tr><td>Algorand</td><td>µALGO (6)</td><td><code>1000</code></td><td><code>161</code></td><td><code>1161</code></td><td><code>0.803398874989484</code> µALGO</td></tr>
+</tbody></table></div>
+<p>(Both costs are exact powers of ten, so the leading-digit rule gives the same fee as <code>cost × φ/10</code>.)</p>
+<p><code>0.0011618</code> needs a seventh decimal that µALGO cannot hold — which is exactly why 18 dp preserves it on EVM and Algorand records a documented truncation. <strong>We floor, never round up</strong>: the fee sits on top of a cost the payer already owes, so the house absorbs the sub-unit, not the payer. <code>goldenFeeWithRemainder</code> returns the discarded part for any caller that must account for it.</p>
+<h2 id="rounding-an-agency-once-or-once-per-seat">Rounding an agency: once, or once per seat</h2>
+<p>These are not the same number:</p>
+<div class="table"><table><thead><tr><th></th><th>10 seats at 0.001 ETH</th><th>rounds</th></tr></thead><tbody>
+<tr><td><code>agencyFee(seatCost, seats)</code></td><td><code>1618033988749894</code></td><td>once, at the end</td></tr>
+<tr><td><code>agencyFeePerSeatSum(seatCost, seats)</code></td><td><code>1618033988749890</code></td><td>once per seat</td></tr>
+</tbody></table></div>
+<p>The gap is at most <code>seats − 1</code> wei and <strong>always falls the same way</strong>: the batch form is the larger, so under it the payer pays the extra wei. That is the opposite of how this library floors everywhere else, which is why both forms are named instead of one being chosen silently.</p>
+<p><code>agencyFeePerSeatSum</code> charges an agency exactly what the same agents would have cost minted one at a time — a property a participant can check for themselves, which matters more than four wei.</p>
+<h2 id="the-fibonacci-ladder">The Fibonacci ladder</h2>
+<p>The rate is φ/10. The <strong>ladder</strong> is how agency size enters:</p>
+<pre><code>k   = fibIndex(n)          // largest k with F(k) ≤ n:  1→2, 5→5, 13→7, 55→10
+fee = fibLadder(agencyFee(seatCost, seats), k, k+1)</code></pre>
+<p><code>fibLadder(fee, k, k+1)</code> is a per-seat volume <strong>discount</strong> converging to 1/φ = 0.618; <code>fibLadder(fee, k+1, k)</code> is a <strong>surcharge</strong> converging to φ. The direction is a parameter, not a baked-in constant, because it is an operator decision and a library is the wrong place to make one silently. Fibonacci and φ are the same curve — the ratio of consecutive Fibonacci numbers converges to φ — sampled discretely rather than continuously.</p>
+<h2 id="what-is-not-here">What is not here</h2>
+<p>Recipients, the OVERLORD 61.8 / OVERSEER 38.2 split, per-chain minimum floors, and any treasury state. A library holds no funds and knows no addresses. <code>OVERSEER_BPS</code> is present as a constant so callers do not re-derive it, and <code>atLeast(fee, minWei)</code> is provided so a floor is one call away — but choosing the floor per chain, and paying anyone, belongs to the contract that has the money.</p>
+<h2 id="test-vectors">Test vectors</h2>
+<p>Asserted in <code>test/Fee.t.sol</code>, and matching values already passing elsewhere in the tree (<code>test/cp2048/gas_service_test.sol</code>, <code>BankonBatchWrapper.t.sol</code>) — those vectors are at 0.001 ether, a power of ten, so the leading-digit rule leaves them unchanged:</p>
+<pre><code>goldenFee(0.001 ether)                   == 161803398874989
+goldenFee(0.0013 ether)                  == 161803398874989      (same leading place, same fee)
+goldenTotal(0.0013 ether)                == 1461803398874989
+goldenFee(0.0001 ether)                  == 16180339887498
+goldenFee(0.01 ether)                    == 1618033988749894     (one place up, ten times)
+goldenTotal(0.001 ether)                 == 1161803398874989
+goldenFeeSides(0.001 ether, 2)           == 323606797749978
+legacyPhiFee(0.001 ether)                == 161800000000000      (0.0001618 ether, frozen, NOT the rule)</code></pre>
+<p>Run: <code>FOUNDRY_PROFILE=fee forge test -vv</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title  Fee — the BANKON φ fee, in one place
+/// @notice Every fee formula in the agent economy, and nothing else. No storage, no treasury, no
+///         routing: a library cannot hold funds, and keeping the arithmetic separate from the
+///         recipients is what makes both auditable.
+///
+/// @dev THE FEE IS AN ADDEND, NOT A MULTIPLIER.
+///
+///      ```
+///      place = 10^⌊log10(cost)⌋      the cost&#x27;s LEADING digit place   (cost &gt; 0)
+///      fee   = place × φ/10          φ/10 = 0.161803398874989484…   (18 dp)
+///      total = cost + fee
+///      ```
+///
+///      THE LEADING-DIGIT RULE (operator decision, 2026-12-01). φ&#x27;s digits start one decimal place
+///      after the FIRST digit of the cost. The fee depends only on the cost&#x27;s order of magnitude:
+///      every cost with the same leading place pays the same fee, and one place up pays ten times.
+///      cost 0.0013 ether (1.3e15) → fee 0.000161803398874989 → total 0.001461803398874989;
+///      cost 0.0001 ether (1e14)   → fee 0.000016180339887498. On an exact power of ten the rule
+///      and the old `cost × φ/10` agree to the wei; between powers of ten the rule is the smaller.
+///      Integer form: `place = 1; while (cost / place &gt;= 10) place *= 10;` then
+///      `fee = (PHI_WAD * place) / (10 * WAD)` — `leadingPlace` and `goldenFee` below.
+///
+///      The distinction is not notation. The fee and the cost go to DIFFERENT RECIPIENTS — the cost
+///      to the chain (gas) or to the registry (mint price), the fee to bankon.eth — so they are two
+///      separately computed, separately routed line items. `BankonBatchWrapper.mintThrough` already
+///      behaves this way: it forwards `contractFee` to the registry and keeps `fee` for the treasury.
+///      A single scaled payment would collapse two recipients into one transfer and lose the split.
+///
+///      ORDERING RULE: multiply by PHI_WAD FIRST, divide by 10·WAD LAST. `PHI_WAD / (10 * WAD)` is
+///      zero in integer math, and dividing early throws away the 18 decimals the whole design is
+///      about. Lifted from cp2048/scientific_math.sol, which carries the same note.
+///
+///      PRECISION: two shipped implementations disagree, and both are kept here under distinct names.
+///      `goldenFee` uses the 18-dp constant; `legacyPhiFee` uses the 4-significant-figure 1618/10000
+///      of the DEPLOYED BankonBatchWrapper. On 0.001 ether they differ by ~3.4 gwei. The legacy value
+///      is FROZEN BY DEPLOYMENT TOPOLOGY, not by preference: that wrapper is CREATE2-deployed with a
+///      constants-only constructor precisely so its address is identical on every chain, so changing
+///      the constant changes the initcode, changes the address, and breaks the hierarchy that leads
+///      back to the origin. New contracts use `goldenFee`; nothing may &quot;fix&quot; the legacy one.
+library Fee {
+    /* ───── Constants ─────────────────────────────────────────────── */
+
+    uint256 internal constant WAD = 1e18;
+
+    /// φ = (1+√5)/2, 18 dp.
+    uint256 internal constant PHI_WAD = 1_618033988749894848;
+
+    /// φ/10 — the BANKON rate, 0.161803398874989484. Mirrors cp2048_constants.PHI_OVER_TEN_WAD.
+    uint256 internal constant PHI_OVER_TEN_WAD = 161803398874989484;
+
+    /// φ−1 = 1/φ = 0.618033988749894848 — the OVERLORD share of a fee, and the limit of F(k)/F(k+1).
+    uint256 internal constant PHI_MINUS_ONE_WAD = 618033988749894848;
+
+    /// The DEPLOYED BankonBatchWrapper approximation. Present for bit-exact parity only. FROZEN.
+    uint256 internal constant GOLDEN_BPS_LEGACY = 1618;
+    uint256 internal constant BPS_DENOM = 10000;
+
+    /// 1/φ² ≈ 38.2% — the OVERSEER share where a chain has one. Routing lives in the caller.
+    uint256 internal constant OVERSEER_BPS = 3820;
+
+    /* ───── The canonical charge ──────────────────────────────────── */
+
+    /// @notice The leading digit place of `cost`: the largest power of ten ≤ `cost` (1 for 1..9,
+    ///         10 for 10..99, …). Zero for a zero cost.
+    /// @dev The loop runs at most 77 times (10^77 is the largest power of ten in uint256) and
+    ///      `place *= 10` cannot overflow: it only runs while `cost / place &gt;= 10`, i.e. while
+    ///      `place * 10 &lt;= cost`.
+    function leadingPlace(uint256 cost) internal pure returns (uint256 place) {
+        if (cost == 0) return 0;
+        place = 1;
+        while (cost / place &gt;= 10) place *= 10;
+    }
+
+    /// @notice The bankon.eth fee on a cost, by the LEADING-DIGIT RULE: `place × φ/10`, floored,
+    ///         where `place` is the cost&#x27;s leading digit place. Zero for a zero cost.
+    /// @dev Reverts on overflow (Solidity ≥0.8) rather than wrapping: a silently wrapped fee is a
+    ///      free mint. `PHI_WAD × place` overflows from place = 1e59, so a cost ≥ 1e59 wei is the only
+    ///      input that can trip it.
+    function goldenFee(uint256 cost) internal pure returns (uint256) {
+        return (PHI_WAD * leadingPlace(cost)) / (10 * WAD);   // leadingPlace(0) = 0 → fee 0
+    }
+
+    /// @notice The fee across `sides` — 1 for same-chain, 2 for each side of a bridge, or the seat
+    ///         count of a batch. Per-seat rather than flat, so a 3-seat batch is not overcharged and
+    ///         a 500-seat one is not undercharged: the rule is applied to the PER-SIDE cost (never to
+    ///         `cost × sides`, which would move the leading place and undercharge a large batch),
+    ///         then multiplied by `sides` and floored ONCE.
+    function goldenFeeSides(uint256 cost, uint256 sides) internal pure returns (uint256) {
+        return (leadingPlace(cost) * sides * PHI_WAD) / (10 * WAD);
+    }
+
+    /// @notice What the payer sends: cost + fee. THE canonical charge.
+    function goldenTotal(uint256 cost) internal pure returns (uint256) {
+        return cost + goldenFee(cost);
+    }
+
+    /// @notice The fee plus the sub-unit remainder that flooring discarded, and the divisor it was
+    ///         taken over. Chains with fewer than 18 decimals drop real value here (ALGO has 6, so
+    ///         161.803… µALGO becomes 161 µALGO); a caller that must account for the difference can
+    ///         record `remainder / divisor` rather than pretend it was zero.
+    /// @dev We floor, never round up: the fee is charged on top of a cost the payer already owes, so
+    ///      the house takes the loss on the sub-unit rather than the payer.
+    function goldenFeeWithRemainder(uint256 cost)
+        internal
+        pure
+        returns (uint256 fee, uint256 remainder, uint256 divisor)
+    {
+        divisor = 10 * WAD;
+        uint256 num = leadingPlace(cost) * PHI_WAD;
+        fee = num / divisor;
+        remainder = num % divisor;
+    }
+
+    /* ───── The same number, the wrong shape ──────────────────────── */
+
+    /// @notice `cost + place × φ/10` as one expression (the leading-digit rule; before 2026-12-01 this
+    ///         was `cost × (1 + φ/10)` in one multiplication).
+    /// @dev EQUAL to `goldenTotal` (within a wei: PHI_OVER_TEN_WAD drops φ&#x27;s 19th digit), OPERATIONALLY
+    ///      WRONG, and kept here named so that
+    ///      nobody reinvents it by accident. It yields the total as a single number, which invites a
+    ///      single transfer — and a single transfer cannot pay the chain and bankon.eth separately.
+    ///      Use it for display or for a quote, never for settlement.
+    function goldenTotalMultiplicativeForm(uint256 cost) internal pure returns (uint256) {
+        return (cost * WAD + PHI_OVER_TEN_WAD * leadingPlace(cost)) / WAD;
+    }
+
+    /* ───── Legacy parity — frozen ────────────────────────────────── */
+
+    /// @notice `cost × 1618/10000`, bit-exact with the deployed BankonBatchWrapper.
+    /// @dev Do not &quot;improve&quot; this. See the contract-level note: its constant is load-bearing for a
+    ///      CREATE2 address that must be identical on every chain.
+    function legacyPhiFee(uint256 cost) internal pure returns (uint256) {
+        return (cost * GOLDEN_BPS_LEGACY) / BPS_DENOM;
+    }
+
+    /* ───── Fibonacci ladder, by agency size ──────────────────────── */
+
+    /// @notice F(k) — 0,1,1,2,3,5,8,… Reverts above k=90 (F(91) exceeds uint64 territory well before
+    ///         any plausible agency size, and an unbounded loop here would be a gas trap).
+    function fib(uint256 k) internal pure returns (uint256) {
+        require(k &lt;= 90, &quot;Fee: fib index too large&quot;);
+        if (k &lt; 2) return k;
+        uint256 a = 0;
+        uint256 b = 1;
+        for (uint256 i = 2; i &lt;= k; i++) {
+            (a, b) = (b, a + b);
+        }
+        return b;
+    }
+
+    /// @notice The size bucket of an agency of `n` agents: the largest k with F(k) ≤ n.
+    ///         n = 1→2, 2→3, 3→4, 4→4, 5→5, 8→6, 13→7, 21→8, 34→9, 55→10.
+    /// @dev Fibonacci buckets are the ladder because agency size is the axis being priced, and the
+    ///      ratio between consecutive rungs converges to φ — the same curve the fee rate already
+    ///      uses, sampled discretely instead of continuously.
+    function fibIndex(uint256 n) internal pure returns (uint256 k) {
+        if (n == 0) return 0;
+        uint256 a = 0;
+        uint256 b = 1;
+        k = 1;
+        while (b &lt;= n) {
+            (a, b) = (b, a + b);
+            k++;
+        }
+        return k - 1;
+    }
+
+    /// @notice The fee for an agency of `seats`, before any ladder adjustment: `seats × place(seatCost)
+    ///         × φ/10`, rounded ONCE at the end.
+    /// @dev    This is the more accurate total, and it is NOT equal to `agencyFeePerSeatSum` — see
+    ///         that function for the difference and who pays it.
+    function agencyFee(uint256 seatCost, uint256 seats) internal pure returns (uint256) {
+        return goldenFeeSides(seatCost, seats);
+    }
+
+    /// @notice The same agency priced seat by seat: `seats × goldenFee(seatCost)`, i.e.
+    ///         `seats × floor(place(seatCost) × φ/10)`.
+    /// @dev    Differs from `agencyFee` by up to `seats − 1` wei, because that one floors once and
+    ///         this one floors per seat, and the gap always falls the SAME way: `agencyFee` is the
+    ///         larger, so under it the payer pays the extra wei. Both are named because the choice is
+    ///         real. This variant charges an agency exactly what the same agents would have cost if
+    ///         minted one at a time — a property a participant can verify for themselves — and it is
+    ///         the one consistent with this library flooring in the payer&#x27;s favour everywhere else.
+    ///         At 0.001 ether and 10 seats: 1618033988749894 vs 1618033988749890.
+    function agencyFeePerSeatSum(uint256 seatCost, uint256 seats) internal pure returns (uint256) {
+        return goldenFee(seatCost) * seats;
+    }
+
+    /// @notice Apply the size ladder to a fee, as a ratio of consecutive Fibonacci numbers.
+    /// @param  fee   the unadjusted fee
+    /// @param  num_k index of the numerator F(num_k)
+    /// @param  den_k index of the denominator F(den_k)
+    /// @dev    The DIRECTION is the caller&#x27;s choice and is deliberately not baked in here:
+    ///         `(k, k+1)` is a volume DISCOUNT converging to 1/φ = 0.618, `(k+1, k)` is a SURCHARGE
+    ///         converging to φ. Pinning it is an operator decision, and a library is the wrong place
+    ///         to make one silently. `fibIndex` gives k from the agency size.
+    function fibLadder(uint256 fee, uint256 num_k, uint256 den_k) internal pure returns (uint256) {
+        uint256 den = fib(den_k);
+        require(den != 0, &quot;Fee: zero denominator&quot;);
+        return (fee * fib(num_k)) / den;
+    }
+
+    /* ───── Floors ────────────────────────────────────────────────── */
+
+    /// @notice Never zero, never below the chain&#x27;s floor. A fee that rounds to nothing on a cheap
+    ///         chain is not a discount, it is a bug that makes the service free.
+    function atLeast(uint256 fee, uint256 minWei) internal pure returns (uint256) {
+        return fee &lt; minWei ? minWei : fee;
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

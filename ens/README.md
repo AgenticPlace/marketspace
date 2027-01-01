@@ -1,5 +1,7 @@
 # ENS contribution
 
+> **Test network record, complete.** This page describes the Sepolia work of December 2026 and is kept as it was. For mainnet see [The prefix minter](https://agenticplace.pythai.net/marketspace/main/docs/prefix-minter.html) and [What is live, and where](https://agenticplace.pythai.net/marketspace/main/docs/mainnet.html).
+
 > Prize pool: [ethglobal.com/events/agenticmarkets/prizes#ens](https://ethglobal.com/events/agenticmarkets/prizes#ens) · Track: **Best Integration of AI Agents with ENSv2**
 
 ## What we are building with ENS

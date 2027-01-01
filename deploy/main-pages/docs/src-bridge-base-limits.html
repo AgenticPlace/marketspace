@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIbridge base: limits: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of PAIbridge base: limits, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-limits.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PAIbridge base: limits: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of PAIbridge base: limits, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-limits.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"PAIbridge base: limits: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-limits.html"}]},{"@type":"TechArticle","headline":"PAIbridge base: limits: the source","description":"The Solidity source of PAIbridge base: limits, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-base-limits.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>PAIbridge base: limits: the source</h1>
+<p class="muted">PAIbridge, core/base/limits.sol · sha256 <code>6b86324a433153e8…</code> · 51 lines · <a href="raw/bridge-base-limits.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Used for what a span may add (PAI) and for what a lane may carry out and in (Drawbridge).</p>
+<h2 id="the-arithmetic">The arithmetic</h2>
+<p><code>used</code> falls in a straight line to zero over one <code>window</code>:</p>
+<p>used now  =  used  −  limit × (now − at) / window        never below zero room      =  limit − used now                            never below zero</p>
+<p>So at most <code>limit</code> can pass at once, and <strong>at most twice <code>limit</code> in any one window</strong>: a full use, then a day's refill used as it comes. "100 PAI a day" means at most 200 in the worst 24 hours. The division rounds the refill down, by less than one unit of 10⁻¹⁸ PAI per call; that never favours the caller.</p>
+<div class="table"><table><thead><tr><th>Function</th><th>What</th></tr></thead><tbody>
+<tr><td><code>decayed</code></td><td><code>used</code> now. A window of zero means it was never set up; nothing decays</td></tr>
+<tr><td><code>room</code></td><td>what may pass now</td></tr>
+<tr><td><code>take</code></td><td>counts an amount if it fits and says so. If not, it changes nothing</td></tr>
+<tr><td><code>give</code></td><td>takes an amount back off: PAI that was destroyed again, or a crossing that was refunded</td></tr>
+<tr><td><code>set</code></td><td>brings <code>used</code> up to date at the old rate first, then writes the new limit, so changing a limit never forgives what was just used</td></tr>
+</tbody></table></div>
+<p>A limit of zero lets nothing pass. That is also what an unset limit is: nothing is open by default (ChainSwap, July 2021, gave unknown addresses a default quota).</p>
+<h2 id="why-give-exists">Why <code>give</code> exists</h2>
+<p>Without it a stranger could deposit 1,000 USDC and redeem it in the same transaction, get everything back, and leave the day's limit used up for everyone. <code>test/Outsider.t.sol</code> has that attack, and the same one over a lane.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<p>Internal functions only: it is compiled into the contracts that use it.</p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+struct Limit {
+    uint128 limit; // PAI units (18 decimals) per window; 0 = nothing may pass
+    uint64 window; // seconds
+    uint128 used; // as of `at`
+    uint64 at; // block time of the last update
+}
+
+/// @title Limits: an amount per time window that refills evenly.
+/// @dev Full description: limits.md
+/// @author Professor Codephreak
+library Limits {
+    /// @dev What still counts as used now.
+    function decayed(Limit storage l) internal view returns (uint256) {
+        if (l.window == 0) return l.used;
+        uint256 decay = uint256(l.limit) * (block.timestamp - l.at) / l.window;
+        return decay &gt;= l.used ? 0 : l.used - decay;
+    }
+
+    /// @dev What may pass now.
+    function room(Limit storage l) internal view returns (uint256) {
+        uint256 u = decayed(l);
+        return l.limit &gt; u ? l.limit - u : 0;
+    }
+
+    /// @dev Count `amt` if it fits; otherwise false, and nothing changes.
+    function take(Limit storage l, uint256 amt) internal returns (bool) {
+        uint256 u = decayed(l) + amt;
+        if (u &gt; l.limit) return false;
+        l.used = uint128(u);
+        l.at = uint64(block.timestamp);
+        return true;
+    }
+
+    /// @dev Take `amt` back off what was counted.
+    function give(Limit storage l, uint256 amt) internal {
+        uint256 u = decayed(l);
+        l.used = uint128(u &gt; amt ? u - amt : 0);
+        l.at = uint64(block.timestamp);
+    }
+
+    /// @dev Settle at the old rate, then write the new limit.
+    function set(Limit storage l, uint128 limit, uint64 window) internal {
+        l.used = uint128(decayed(l));
+        l.at = uint64(block.timestamp);
+        l.limit = limit;
+        l.window = window;
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

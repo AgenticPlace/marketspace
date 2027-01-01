@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENS underneath · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The ENS contracts the minter stands on, and how a name resolves.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/ens-v2.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="ENS underneath · AgenticPlace main documentation">
+<meta property="og:description" content="The ENS contracts the minter stands on, and how a name resolves.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/ens-v2.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"ENS underneath","item":"https://agenticplace.pythai.net/marketspace/main/docs/ens-v2.html"}]},{"@type":"TechArticle","headline":"ENS underneath","description":"The ENS contracts the minter stands on, and how a name resolves.","url":"https://agenticplace.pythai.net/marketspace/main/docs/ens-v2.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details open><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html" aria-current=page>ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>ENS underneath</h1>
+<p class="muted">The ENS contracts the minter stands on, and how a name resolves.</p><p class="muted">On this page: <a href="#how-a-name-resolves">How a name resolves</a> · <a href="#what-mindxeths-registry-cannot-do">What mindx.eth's registry cannot do</a> · <a href="#where-ens-decides">Where ENS decides</a></p>
+<p>The prefix minter is ours. Everything below it is ENS's own, version 2, on Ethereum. These are the contracts it depends on, read from the minter itself and from ENS's list of deployments.</p>
+<div class="table"><table><thead><tr><th>Contract</th><th>What the minter uses it for</th><th>Address</th></tr></thead><tbody>
+<tr><td>ETHRegistry</td><td>where mindx.eth itself is registered; the minter reads its holder and expiry there</td><td><a href="https://etherscan.io/address/0xf60aba43e1f7f3dab1186ff03b561401c9df85e2" rel="noopener" target="_blank">0xf60aba43e1f7f3dab1186ff03b561401c9df85e2</a></td></tr>
+<tr><td>UserRegistryFactory</td><td>made mindx.eth's own names registry, in step 1 of the launch</td><td><a href="https://etherscan.io/address/0x6b9bcaad92b05ed24d3e01950048b73e8633053f" rel="noopener" target="_blank">0x6b9bcaad92b05ed24d3e01950048b73e8633053f</a></td></tr>
+<tr><td>UserRegistry, the code</td><td>what that registry runs</td><td><a href="https://etherscan.io/address/0x3269b830b61b3186dc6d2f57cab118e2fbc3e2df" rel="noopener" target="_blank">0x3269b830b61b3186dc6d2f57cab118e2fbc3e2df</a></td></tr>
+<tr><td>VerifiableFactory</td><td>makes each name's own resolver</td><td><a href="https://etherscan.io/address/0x77510ba162dfea3d8989e3f0928a691b345730d2" rel="noopener" target="_blank">0x77510ba162dfea3d8989e3f0928a691b345730d2</a></td></tr>
+<tr><td>PermissionedResolver, the code</td><td>what each resolver runs</td><td><a href="https://etherscan.io/address/0x565b0f456a04ac9b48758190e90030623cff57c5" rel="noopener" target="_blank">0x565b0f456a04ac9b48758190e90030623cff57c5</a></td></tr>
+<tr><td>Universal Resolver</td><td>what wallets and apps ask to resolve a name</td><td><a href="https://etherscan.io/address/0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe" rel="noopener" target="_blank">0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe</a></td></tr>
+</tbody></table></div>
+<p>None of these is ours, and we cannot change any of them.</p>
+<h2 id="how-a-name-resolves">How a name resolves</h2>
+<ol>
+<li>An app asks the Universal Resolver for ada.mindx.eth.
+</li>
+<li>It finds mindx.eth in the ETHRegistry, and from there mindx.eth's own registry.
+</li>
+<li>That registry names ada's resolver.
+</li>
+<li>The resolver answers: the address, the page, the agent's numbers.
+</li></ol>
+<p>Each mint writes the owner's address for Ethereum, and ENS's default address for every chain that uses Ethereum addresses. So an app on Base that resolves ENS finds the same owner. A contract on another chain cannot read ENS by itself.</p>
+<h2 id="what-mindxeths-registry-cannot-do">What mindx.eth's registry cannot do</h2>
+<p>It was created without the rights to remove, redirect or upgrade all names at once. A right nobody holds cannot be handed to anybody. The single right to remove a bound name sits on that name alone, and is destroyed when the name becomes sovereign.</p>
+<h2 id="where-ens-decides">Where ENS decides</h2>
+<ul>
+<li>mindx.eth is paid to 14 December 2032. See <a href="years.html">How long a name lasts</a>.
+</li>
+<li>A bound name cannot be moved with the standard market transfer: ENS refuses it. A sovereign one can.
+</li>
+<li>If ENS changes how version 2 works, the names follow ENS.
+</li></ul>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/ens-v2.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="prefix-minter.html"><small>Previous</small>The prefix minter</a><a href="bankon-eth.html"><small>Next</small>bankon.eth today</a></nav></main></div>
+</body>
+</html>

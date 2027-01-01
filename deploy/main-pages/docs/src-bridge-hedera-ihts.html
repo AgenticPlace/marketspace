@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIbridge on Hedera: IHTS: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of PAIbridge on Hedera: IHTS, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-ihts.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PAIbridge on Hedera: IHTS: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of PAIbridge on Hedera: IHTS, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-ihts.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"PAIbridge on Hedera: IHTS: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-ihts.html"}]},{"@type":"TechArticle","headline":"PAIbridge on Hedera: IHTS: the source","description":"The Solidity source of PAIbridge on Hedera: IHTS, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-hedera-ihts.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>PAIbridge on Hedera: IHTS: the source</h1>
+<p class="muted">PAIbridge, spans/hedera/IHTS.sol · sha256 <code>3002f5e7b0f7fa9a…</code> · 52 lines · <a href="raw/bridge-hedera-ihts.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>The interface of the system contract at <code>0x167</code>. Four calls: create a token, mint, transfer, wipe. Structs and signatures match Hedera's <code>IHederaTokenService.sol</code> field for field, and <strong>their order is the ABI</strong>: swap two fields and the call means something else.</p>
+<p>Every call returns a response code instead of reverting. 22 is SUCCESS. <a href="src-bridge-hedera-hbar-pai.html"><code>hbarPAI</code></a> checks each one; an unchecked code would be a transfer that "worked" without happening.</p>
+<p>Amounts are <code>int64</code> and decimals <code>int32</code>. Key types are bits: 0 admin, 1 KYC, 2 freeze, 3 wipe, 4 supply, 5 fee schedule, 6 pause. <code>tokenSupplyType</code> false means no fixed maximum.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>createFungibleToken(IHTS.HederaToken token, int64 initialTotalSupply, int32 decimals)</code> → int64 responseCode, address tokenAddress</td><td>payable</td><td><code>0x0fb65bf3</code></td></tr>
+<tr><td><code>mintToken(address token, int64 amount, bytes[] metadata)</code> → int64 responseCode, int64 newTotalSupply, int64[] serialNumbers</td><td>changes</td><td><code>0xe0f4059a</code></td></tr>
+<tr><td><code>transferToken(address token, address sender, address recipient, int64 amount)</code> → int64 responseCode</td><td>changes</td><td><code>0xeca36917</code></td></tr>
+<tr><td><code>wipeTokenAccount(address token, address account, int64 amount)</code> → int64 responseCode</td><td>changes</td><td><code>0xefef57f9</code></td></tr>
+</tbody></table></div></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+/// @title IHTS: the part of the Hedera Token Service (0x167) that hbarPAI calls.
+/// @dev   Field order is the ABI: never reorder. 22 is SUCCESS. Full description: IHTS.md
+interface IHTS {
+    struct Expiry {
+        int64 second;
+        address autoRenewAccount;
+        int64 autoRenewPeriod;
+    }
+
+    struct KeyValue {
+        bool inheritAccountKey;
+        address contractId;
+        bytes ed25519;
+        bytes ECDSA_secp256k1;
+        address delegatableContractId;
+    }
+
+    struct TokenKey {
+        uint256 keyType; // bits: 0 admin, 1 kyc, 2 freeze, 3 wipe, 4 supply, 5 feeSchedule, 6 pause
+        KeyValue key;
+    }
+
+    struct HederaToken {
+        string name;
+        string symbol;
+        address treasury;
+        string memo;
+        bool tokenSupplyType; // false = INFINITE
+        int64 maxSupply;
+        bool freezeDefault;
+        TokenKey[] tokenKeys;
+        Expiry expiry;
+    }
+
+    function createFungibleToken(HederaToken memory token, int64 initialTotalSupply, int32 decimals)
+        external
+        payable
+        returns (int64 responseCode, address tokenAddress);
+
+    function mintToken(address token, int64 amount, bytes[] memory metadata)
+        external
+        returns (int64 responseCode, int64 newTotalSupply, int64[] memory serialNumbers);
+
+    function transferToken(address token, address sender, address recipient, int64 amount)
+        external
+        returns (int64 responseCode);
+
+    function wipeTokenAccount(address token, address account, int64 amount) external returns (int64 responseCode);
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

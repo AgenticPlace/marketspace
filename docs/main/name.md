@@ -1,6 +1,6 @@
 # Mint yourname.mindx.eth
 
-A name is a token in your wallet on Ethereum, issued through ENS, the Ethereum Name Service. It has records only you can edit, and wallets that support ENS can pay it by name.
+mindx.eth is the prefix minter: you choose the prefix, and you mint prefix.mindx.eth yourself. The name is a token in your wallet on Ethereum, issued through ENS, the Ethereum Name Service. It has records only you can edit, and wallets that support ENS can pay it by name.
 
 ## Choosing the prefix
 
@@ -47,5 +47,7 @@ If you close the page between the two, the name is already yours. Open the page 
 | The service fee is about to step up or down | nothing was sent; wait a minute and press again |
 
 If minting is ever closed, the page offers **Ask mindX for it** instead. Asking is free, public, and not a promise.
+
+The contract behind this page: [The prefix minter](prefix-minter.md).
 
 Next: [Ordinary or sovereign](sovereign.md), or on to [The iNFT](inft.md).

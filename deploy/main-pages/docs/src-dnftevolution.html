@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dNFTEvolution: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of dNFTEvolution, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-dnftevolution.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="dNFTEvolution: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of dNFTEvolution, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-dnftevolution.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"dNFTEvolution: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-dnftevolution.html"}]},{"@type":"TechArticle","headline":"dNFTEvolution: the source","description":"The Solidity source of dNFTEvolution, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-dnftevolution.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>dNFTEvolution: the source</h1>
+<p class="muted">contracts/inft4/src/dNFTEvolution.sol · sha256 <code>6d6aa1dfc2cb8cac…</code> · 117 lines · <a href="raw/dnftevolution.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Source: <a href="src-dnftevolution.html"><code>dNFTEvolution.sol</code></a>. Reads <a href="src-inftevolution.html"><code>iNFTEvolution.md</code></a>.</p>
+<p>One token for each iNFT, with the same number. Its picture of the agent is written on chain from the agent's current version, so it changes each time the agent evolves. Name <code>iNFT Evolution</code>, symbol <code>dEVO</code>.</p>
+<p>The token is minted to the iNFT's own account and <strong>never moves</strong> (ERC-5192). The account goes with the iNFT, so the history goes with it too.</p>
+<div class="table"><table><thead><tr><th>Call</th><th>Who</th><th>What</th></tr></thead><tbody>
+<tr><td><code>mint</code></td><td>anyone, once for each iNFT</td><td>makes its token, in the iNFT's account</td></tr>
+<tr><td><code>refresh</code></td><td>anyone</td><td>tells marketplaces to read the metadata again (ERC-4906); changes nothing</td></tr>
+<tr><td><code>tokenURI</code>, <code>versionOf</code>, <code>locked</code>, <code>inft</code>, <code>evolution</code>, <code>supportsInterface</code></td><td>anyone, free</td><td>reads</td></tr>
+</tbody></table></div>
+<p>The usual ERC-721 calls exist (<code>transferFrom</code>, <code>safeTransferFrom</code>, <code>approve</code>, <code>setApprovalForAll</code>, <code>ownerOf</code>, <code>balanceOf</code>, <code>getApproved</code>, <code>isApprovedForAll</code>, <code>name</code>, <code>symbol</code>), but every transfer is refused.</p>
+<p>Deployed with two fixed addresses: the iNFT and iNFTEvolution. No owner, no settings, no money. Nobody who mints or refreshes can change what the metadata says. The storage address in it is the holder's own text, escaped. <strong>No outside audit.</strong></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: MIT
+pragma solidity 0.8.24;
+
+import {ERC721} from &quot;@openzeppelin/contracts/token/ERC721/ERC721.sol&quot;;
+import {Base64} from &quot;@openzeppelin/contracts/utils/Base64.sol&quot;;
+import {Strings} from &quot;@openzeppelin/contracts/utils/Strings.sol&quot;;
+
+interface IDnftInft {
+    function ownerOf(uint256 tokenId) external view returns (address);
+}
+
+interface IDnftEvolution {
+    function accountOf(uint256 tokenId) external view returns (address);
+    function versionCount(uint256 tokenId) external view returns (uint256);
+    function current(uint256 tokenId)
+        external
+        view
+        returns (uint256 version, bytes32 contentRoot, string memory storageURI, bytes32 sealedKeyHash, bool keyCurrent);
+}
+
+/// @title  dNFTEvolution — an iNFT&#x27;s evolution, shown as a dynamic NFT its own account holds
+/// @notice iNFT_7857 fixes an agent&#x27;s genesis for ever, and iNFTEvolution records what it becomes. This contract
+///         makes that visible to anything that understands an NFT: one token per iNFT, with the same token id,
+///         whose metadata is built on chain from the agent&#x27;s current version and so changes each time the agent
+///         evolves (ERC-4906 tells indexers to read it again).
+///
+///         The token is minted to the iNFT&#x27;s own account and never moves (ERC-5192: locked). The account goes
+///         with the iNFT, so the evolution token goes with it too: whoever holds the iNFT holds its history.
+///         Anyone may mint an iNFT&#x27;s token, once, and anyone may call `refresh`; neither can change what the
+///         metadata says, which only iNFTEvolution decides.
+///
+/// @dev    Ownerless and immutable. It reads iNFT_7857 and iNFTEvolution and changes neither.
+contract dNFTEvolution is ERC721 {
+    using Strings for uint256;
+
+    error Bound();
+    error NoSuchAgent(uint256 tokenId);
+
+    /// @dev ERC-4906
+    event MetadataUpdate(uint256 _tokenId);
+    /// @dev ERC-5192
+    event Locked(uint256 tokenId);
+
+    IDnftInft public immutable inft;
+    IDnftEvolution public immutable evolution;
+
+    constructor(address inft_, address evolution_) ERC721(&quot;iNFT Evolution&quot;, &quot;dEVO&quot;) {
+        inft = IDnftInft(inft_);
+        evolution = IDnftEvolution(evolution_);
+    }
+
+    /// @notice Mint the evolution token of iNFT `tokenId` to that iNFT&#x27;s own account. Once per iNFT.
+    function mint(uint256 tokenId) external {
+        if (inft.ownerOf(tokenId) == address(0)) revert NoSuchAgent(tokenId);
+        _mint(evolution.accountOf(tokenId), tokenId);
+        emit Locked(tokenId);
+        emit MetadataUpdate(tokenId);
+    }
+
+    /// @notice Tell indexers the metadata changed. Call after the agent evolves; harmless at any other time.
+    function refresh(uint256 tokenId) external {
+        _requireOwned(tokenId);
+        emit MetadataUpdate(tokenId);
+    }
+
+    /// @notice ERC-5192: the token never leaves the iNFT&#x27;s account.
+    function locked(uint256 tokenId) external view returns (bool) {
+        _requireOwned(tokenId);
+        return true;
+    }
+
+    /// @notice The agent&#x27;s current version (0 = still the genesis).
+    function versionOf(uint256 tokenId) external view returns (uint256) {
+        _requireOwned(tokenId);
+        return evolution.versionCount(tokenId);
+    }
+
+    function _update(address to, uint256 tokenId, address auth) internal override returns (address from) {
+        from = super._update(to, tokenId, auth);
+        if (from != address(0)) revert Bound(); // only the mint moves it
+    }
+
+    function tokenURI(uint256 tokenId) public view override returns (string memory) {
+        _requireOwned(tokenId);
+        (uint256 version, bytes32 root, string memory uri,, bool keyCurrent) = evolution.current(tokenId);
+        string memory json = string.concat(
+            &#x27;{&quot;name&quot;:&quot;iNFT #&#x27;, tokenId.toString(), &quot; evolution, version &quot;, version.toString(),
+            &#x27;&quot;,&quot;description&quot;:&quot;What this agent is now. Version 0 is its genesis; each later version is an evolution recorded in iNFTEvolution.&quot;,&#x27;,
+            &#x27;&quot;attributes&quot;:[{&quot;trait_type&quot;:&quot;version&quot;,&quot;display_type&quot;:&quot;number&quot;,&quot;value&quot;:&#x27;, version.toString(),
+            &#x27;},{&quot;trait_type&quot;:&quot;content root&quot;,&quot;value&quot;:&quot;&#x27;, Strings.toHexString(uint256(root), 32),
+            &#x27;&quot;},{&quot;trait_type&quot;:&quot;storage&quot;,&quot;value&quot;:&quot;&#x27;, _escape(uri),
+            &#x27;&quot;},{&quot;trait_type&quot;:&quot;key current&quot;,&quot;value&quot;:&quot;&#x27;, keyCurrent ? &quot;yes&quot; : &quot;no&quot;, &#x27;&quot;}]}&#x27;
+        );
+        return string.concat(&quot;data:application/json;base64,&quot;, Base64.encode(bytes(json)));
+    }
+
+    /// @dev JSON-escape a holder-written string: quotes and backslashes are escaped, control bytes dropped.
+    function _escape(string memory s) private pure returns (string memory) {
+        bytes memory b = bytes(s);
+        bytes memory out = new bytes(b.length * 2);
+        uint256 n;
+        for (uint256 i; i &lt; b.length; ++i) {
+            bytes1 ch = b[i];
+            if (ch &lt; 0x20) continue;
+            if (ch == &#x27;&quot;&#x27; || ch == &quot;\\&quot;) out[n++] = &quot;\\&quot;;
+            out[n++] = ch;
+        }
+        assembly {
+            mstore(out, n)
+        }
+        return string(out);
+    }
+
+    function supportsInterface(bytes4 id) public view override returns (bool) {
+        return id == 0x49064906 || id == 0xb45a3c0e || super.supportsInterface(id); // ERC-4906, ERC-5192
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

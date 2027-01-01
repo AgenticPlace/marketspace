@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuntius: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of Nuntius, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-nuntius.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Nuntius: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of Nuntius, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-nuntius.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Nuntius: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-nuntius.html"}]},{"@type":"TechArticle","headline":"Nuntius: the source","description":"The Solidity source of Nuntius, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-nuntius.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Nuntius: the source</h1>
+<p class="muted">PAIbridge, spans/evm-house/nuntius.sol · sha256 <code>f777829eb38cd1a6…</code> · 254 lines · <a href="raw/bridge-nuntius.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Carries the Drawbridge's messages between chains with nobody else's contracts, keys or service. One per chain. It answers the same calls as LayerZero's endpoint, so the same Drawbridge runs on either; which one is fixed when the Drawbridge is deployed. No LayerZero code is used.</p>
+<h2 id="a-messages-way">A message's way</h2>
+<ol>
+<li><strong><code>send</code></strong>: only <code>client</code>, the Drawbridge, may call. The receiver must be the client's own address, which is the same on every chain. The fee must match <code>quote</code> exactly. A nonce per destination is counted up and <code>PacketSent</code> is emitted. Nothing else is stored.
+</li>
+<li><strong>Off chain</strong>: each watcher finds the event on its own nodes, waits <code>depth</code> blocks, checks it, and signs.
+</li>
+<li><strong><code>deliver</code></strong>: anyone brings header, message and both benches' signatures. In order: the header is ours and for us; that chain is served; not delivered before; <a href="src-bridge-verifier.html"><code>PAIVerifier</code></a> accepts. The message is marked delivered <strong>before</strong> the client is called, so a client that calls back in cannot have it twice. If the client reverts, the mark is undone with everything else and the message may be brought again.
+</li></ol>
+<h2 id="the-bytes">The bytes</h2>
+<div class="table"><table><thead><tr><th>Header (81 bytes, exactly)</th><th></th></tr></thead><tbody>
+<tr><td>version</td><td>1 byte, always 1</td></tr>
+<tr><td>nonce</td><td>8</td></tr>
+<tr><td>source endpoint id</td><td>4</td></tr>
+<tr><td>sender</td><td>32, must be the client</td></tr>
+<tr><td>destination endpoint id</td><td>4, must be this chain</td></tr>
+<tr><td>receiver</td><td>32, must be the client</td></tr>
+</tbody></table></div>
+<p>guid       =  keccak256(nonce ++ source ++ client ++ destination ++ client)        all fixed width statement  =  keccak256(abi.encode("PAI Nuntius v1", keccak256(header), keccak256(guid ++ message), depth))</p>
+<p><code>guid ++ message</code> is packed, but only the last part varies in length, so two different messages cannot give the same bytes. (Packing two variable fields is what emptied Butter in May and Wanchain in July 2026.) A message counts as used by its <strong>header</strong>, every byte of which is signed and fixed; bytes added at the end are refused. Aramid paid one withdrawal up to 18 times in November 2026 because its key covered unsigned bytes.</p>
+<p><code>options</code> are not signed. They only say what the sender paid for. The coin a delivery must carry is written in the message itself and the Drawbridge insists on it.</p>
+<h2 id="price">Price</h2>
+<p>fee  =  (gas asked + overhead) × gasPrice  +  coin handed over × coinRate / 10¹⁸        rounded up</p>
+<p>per destination, in this chain's own unit. Above <code>MAX_FEE</code> it reverts; so does more coin than <code>maxDrop</code>, a price of zero, or a request without gas. Options are LayerZero type 3 with one kind of instruction; anything else, a wrong size or a byte left over is <code>BadOptions</code>. Several instructions add up.</p>
+<p><code>collect()</code> sends all fees to <code>payee</code>, which pays for the deliveries. Anyone may call it; only the payee gains.</p>
+<h2 id="settings">Settings</h2>
+<div class="table"><table><thead><tr><th></th><th>Who</th><th>Bound</th></tr></thead><tbody>
+<tr><td><code>nameClient</code></td><td>owner</td><td>once</td></tr>
+<tr><td><code>raiseDepth</code></td><td>owner</td><td>only upward, at most <code>MAX_DEPTH</code>. Depth is part of what is signed, so messages in flight are signed again</td></tr>
+<tr><td><code>setPrice</code></td><td>owner, keeper</td><td><code>MAX_FEE</code></td></tr>
+<tr><td><code>setKeeper</code>, <code>setPayee</code></td><td>owner</td><td></td></tr>
+</tbody></table></div>
+<p>The verifier, the endpoint id and the highest fee are fixed for good. Who may vouch is the verifier's part.</p>
+<h2 id="the-endpoints-face">The endpoint's face</h2>
+<p><code>getSendLibrary</code>, <code>getReceiveLibrary</code>, <code>isDefaultSendLibrary</code> and <code>getAppUlnConfig</code> answer what the Drawbridge asks before it opens a lane: this contract is both libraries, there are no defaults, and the two benches appear as required verifiers 1 and 2. Until benches sit and a depth is set, no lane opens.</p>
+<h2 id="what-a-stranger-can-do">What a stranger can do</h2>
+<p>Deliver a true message, early or late, and pay for it. Not forge, change, repeat, redirect or reorder to any effect: the Drawbridge accepts messages in any order.</p>
+<p>Tests: <code>test/Nuntius.t.sol</code>, <code>test/Pound.t.sol</code>, <code>test/Outsider.t.sol</code>; on local chains <code>anvil/house.mjs</code>, <code>anvil/hammer.mjs</code>; on copies of both mainnets <code>anvil/forks.mjs</code>.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>acceptOwnership()</code></td><td>changes</td><td><code>0x79ba5097</code></td></tr>
+<tr><td><code>collect()</code></td><td>changes</td><td><code>0xe5225381</code></td></tr>
+<tr><td><code>deliver(bytes header, bytes message, bytes[] first, bytes[] second)</code></td><td>payable</td><td><code>0x1af21330</code></td></tr>
+<tr><td><code>nameClient(address c)</code></td><td>changes</td><td><code>0x049f88d4</code></td></tr>
+<tr><td><code>raiseDepth(uint32 there, uint64 d)</code></td><td>changes</td><td><code>0x703244df</code></td></tr>
+<tr><td><code>renounceOwnership()</code></td><td>changes</td><td><code>0x715018a6</code></td></tr>
+<tr><td><code>send(MessagingParams p, address)</code> → MessagingReceipt r</td><td>payable</td><td><code>0x2637a450</code></td></tr>
+<tr><td><code>setKeeper(address k)</code></td><td>changes</td><td><code>0x748747e6</code></td></tr>
+<tr><td><code>setPayee(address p)</code></td><td>changes</td><td><code>0x410459ad</code></td></tr>
+<tr><td><code>setPrice(uint32 there, Nuntius.Price p)</code></td><td>changes</td><td><code>0xb0f9b5dc</code></td></tr>
+<tr><td><code>transferOwnership(address next)</code></td><td>changes</td><td><code>0xf2fde38b</code></td></tr>
+<tr><td><code>EID()</code> → uint32</td><td>view</td><td><code>0xfab35d70</code></td></tr>
+<tr><td><code>MAX_DEPTH()</code> → uint64</td><td>view</td><td><code>0xa27154ba</code></td></tr>
+<tr><td><code>MAX_FEE()</code> → uint256</td><td>view</td><td><code>0xbc063e1a</code></td></tr>
+<tr><td><code>VERIFIER()</code> → address</td><td>view</td><td><code>0x08c84e70</code></td></tr>
+<tr><td><code>client()</code> → address</td><td>view</td><td><code>0x109e94cf</code></td></tr>
+<tr><td><code>delivered(bytes32)</code> → bool</td><td>view</td><td><code>0xe495f1d4</code></td></tr>
+<tr><td><code>depth(uint32 there)</code> → uint64</td><td>view</td><td><code>0xf37e9b81</code></td></tr>
+<tr><td><code>eid()</code> → uint32</td><td>view</td><td><code>0x416ecebf</code></td></tr>
+<tr><td><code>getAppUlnConfig(address app, uint32 there)</code> → UlnConfig c</td><td>view</td><td><code>0x39e3f938</code></td></tr>
+<tr><td><code>getReceiveLibrary(address, uint32)</code> → address, bool</td><td>view</td><td><code>0x402f8468</code></td></tr>
+<tr><td><code>getSendLibrary(address, uint32)</code> → address</td><td>view</td><td><code>0xb96a277f</code></td></tr>
+<tr><td><code>isDefaultSendLibrary(address, uint32)</code> → bool</td><td>pure</td><td><code>0xdc93c8a2</code></td></tr>
+<tr><td><code>keeper()</code> → address</td><td>view</td><td><code>0xaced1661</code></td></tr>
+<tr><td><code>outNonce(uint32 there)</code> → uint64</td><td>view</td><td><code>0xaa901210</code></td></tr>
+<tr><td><code>owner()</code> → address</td><td>view</td><td><code>0x8da5cb5b</code></td></tr>
+<tr><td><code>payee()</code> → address</td><td>view</td><td><code>0xae90b213</code></td></tr>
+<tr><td><code>pendingOwner()</code> → address</td><td>view</td><td><code>0xe30c3978</code></td></tr>
+<tr><td><code>prices(uint32 there)</code> → uint128 gasPrice, uint128 coinRate, uint64 overhead, uint128 maxDrop</td><td>view</td><td><code>0x655750ac</code></td></tr>
+<tr><td><code>quote(MessagingParams p, address)</code> → MessagingFee</td><td>view</td><td><code>0xddc28c58</code></td></tr>
+<tr><td><code>statement(bytes header, bytes message)</code> → bytes32</td><td>view</td><td><code>0x268d73a8</code></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>ClientNamed(address client)</code> · <code>Collected(address payee, uint256 amount)</code> · <code>Delivered(bytes32 guid, uint32 srcEid, uint64 nonce, address by)</code> · <code>DepthSet(uint32 there, uint64 depth)</code> · <code>KeeperSet(address keeper)</code> · <code>OwnershipTransferStarted(address previousOwner, address newOwner)</code> · <code>OwnershipTransferred(address previousOwner, address newOwner)</code> · <code>PacketSent(bytes encodedPayload, bytes options, address sendLibrary)</code> · <code>PayeeSet(address payee)</code> · <code>PriceSet(uint32 there, uint128 gasPrice, uint128 coinRate, uint64 overhead, uint128 maxDrop)</code></p>
+<p><strong>Errors:</strong> <code>AlreadyDelivered(bytes32 headerHash)</code> · <code>BadHeader()</code> · <code>BadOptions()</code> · <code>CollectFailed()</code> · <code>DropTooLarge(uint256 drop, uint256 maxDrop)</code> · <code>FeeAboveMax(uint256 fee, uint256 maxFee)</code> · <code>NotClient(address who)</code> · <code>NotServed(uint32 there)</code> · <code>OwnableInvalidOwner(address owner)</code> · <code>OwnableUnauthorizedAccount(address account)</code> · <code>WrongFee(uint256 sent, uint256 fee)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {Owned} from &quot;../../core/base/owned.sol&quot;;
+import {PAIVerifier} from &quot;../../core/verifier.sol&quot;;
+
+struct Origin {
+    uint32 srcEid;
+    bytes32 sender;
+    uint64 nonce;
+}
+
+struct MessagingParams {
+    uint32 dstEid;
+    bytes32 receiver;
+    bytes message;
+    bytes options;
+    bool payInLzToken;
+}
+
+struct MessagingFee {
+    uint256 nativeFee;
+    uint256 lzTokenFee;
+}
+
+struct MessagingReceipt {
+    bytes32 guid;
+    uint64 nonce;
+    MessagingFee fee;
+}
+
+struct UlnConfig {
+    uint64 confirmations;
+    uint8 requiredDVNCount;
+    uint8 optionalDVNCount;
+    uint8 optionalDVNThreshold;
+    address[] requiredDVNs;
+    address[] optionalDVNs;
+}
+
+interface IClient {
+    function lzReceive(Origin calldata o, bytes32 guid, bytes calldata message, address executor, bytes calldata extra) external payable;
+}
+
+/// @title Nuntius: PAI&#x27;s own messenger. One per chain; answers the calls the Drawbridge makes to an endpoint.
+/// @notice Delivers a message once, when PAIVerifier accepts both benches&#x27; signatures for it.
+/// @dev Full description: nuntius.md
+/// @author Professor Codephreak
+contract Nuntius is Owned {
+    struct Price {
+        uint128 gasPrice; // this chain&#x27;s unit, per gas there
+        uint128 coinRate; // this chain&#x27;s unit for 1e18 of the coin there
+        uint64 overhead; // gas beyond what the message asks
+        uint128 maxDrop; // most coin handed over with one delivery
+    }
+
+    /// @notice About a day of two-second blocks.
+    uint64 public constant MAX_DEPTH = 50_000;
+
+    uint32 public immutable EID;
+    PAIVerifier public immutable VERIFIER;
+    /// @notice No message is priced above this.
+    uint256 public immutable MAX_FEE;
+
+    /// @notice The one application served, at the same address on every chain. Named once.
+    address public client;
+    address public payee;
+    /// @notice May set prices only.
+    address public keeper;
+    /// @notice Blocks a watcher waits. Only raised. Zero: not served.
+    mapping(uint32 there =&gt; uint64) public depth;
+    mapping(uint32 there =&gt; Price) public prices;
+    mapping(uint32 there =&gt; uint64) public outNonce;
+    /// @notice By header hash.
+    mapping(bytes32 =&gt; bool) public delivered;
+
+    /// @dev LayerZero&#x27;s packet layout.
+    event PacketSent(bytes encodedPayload, bytes options, address sendLibrary);
+    event Delivered(bytes32 indexed guid, uint32 indexed srcEid, uint64 nonce, address by);
+    event ClientNamed(address indexed client);
+    event DepthSet(uint32 indexed there, uint64 depth);
+    event PriceSet(uint32 indexed there, uint128 gasPrice, uint128 coinRate, uint64 overhead, uint128 maxDrop);
+    event KeeperSet(address indexed keeper);
+    event PayeeSet(address indexed payee);
+    event Collected(address indexed payee, uint256 amount);
+
+    error NotClient(address who);
+    error NotServed(uint32 there);
+    error WrongFee(uint256 sent, uint256 fee);
+    error FeeAboveMax(uint256 fee, uint256 maxFee);
+    error DropTooLarge(uint256 drop, uint256 maxDrop);
+    error BadOptions();
+    error BadHeader();
+    error AlreadyDelivered(bytes32 headerHash);
+    error CollectFailed();
+
+    constructor(address _owner, uint32 _eid, PAIVerifier verifier, address _payee, uint256 maxFee) Owned(_owner) {
+        require(_eid != 0 &amp;&amp; _payee != address(0) &amp;&amp; maxFee != 0 &amp;&amp; address(verifier).code.length != 0, &quot;NUN/zero&quot;);
+        (EID, VERIFIER, MAX_FEE, payee) = (_eid, verifier, maxFee, _payee);
+        emit PayeeSet(_payee);
+    }
+
+    function eid() external view returns (uint32) {
+        return EID;
+    }
+
+    // ── sending ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+    function quote(MessagingParams calldata p, address) public view returns (MessagingFee memory) {
+        return MessagingFee(_price(p.dstEid, p.options), 0);
+    }
+
+    /// @notice Client only. The fee must be exact.
+    function send(MessagingParams calldata p, address) external payable returns (MessagingReceipt memory r) {
+        if (msg.sender != client) revert NotClient(msg.sender);
+        if (p.receiver != _asBytes(client)) revert NotClient(address(uint160(uint256(p.receiver))));
+        if (p.payInLzToken) revert BadOptions();
+        uint256 fee = _price(p.dstEid, p.options);
+        if (msg.value != fee) revert WrongFee(msg.value, fee);
+        uint64 nonce = ++outNonce[p.dstEid];
+        bytes32 guid = _guid(nonce, EID, p.receiver, p.dstEid);
+        emit PacketSent(
+            abi.encodePacked(uint8(1), nonce, EID, _asBytes(msg.sender), p.dstEid, p.receiver, guid, p.message), p.options, address(this)
+        );
+        return MessagingReceipt(guid, nonce, MessagingFee(fee, 0));
+    }
+
+    // ── delivering ──────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// @notice What the watchers sign through VERIFIER.digest: header, message and depth.
+    function statement(bytes calldata header, bytes calldata message) public view returns (bytes32) {
+        (uint32 src, uint64 nonce) = _readHeader(header);
+        return keccak256(abi.encode(&quot;PAI Nuntius v1&quot;, keccak256(header), keccak256(abi.encodePacked(_guid(nonce, src, _asBytes(client), EID), message)), depth[src]));
+    }
+
+    /// @notice Anyone, with both benches&#x27; signatures. If the client refuses, it may be brought again.
+    function deliver(bytes calldata header, bytes calldata message, bytes[] calldata first, bytes[] calldata second) external payable {
+        (uint32 src, uint64 nonce) = _readHeader(header);
+        if (depth[src] == 0) revert NotServed(src);
+        bytes32 h = keccak256(header);
+        if (delivered[h]) revert AlreadyDelivered(h);
+        VERIFIER.verify(statement(header, message), first, second);
+        delivered[h] = true; // before the call, so a client that calls back in cannot have it twice
+        bytes32 guid = _guid(nonce, src, _asBytes(client), EID);
+        emit Delivered(guid, src, nonce, msg.sender);
+        IClient(client).lzReceive{value: msg.value}(Origin(src, _asBytes(client), nonce), guid, message, msg.sender, &quot;&quot;);
+    }
+
+    /// @dev version 1 · nonce 8 · source 4 · sender 32 · destination 4 · receiver 32. Exactly 81 bytes.
+    function _readHeader(bytes calldata b) private view returns (uint32 src, uint64 nonce) {
+        bytes32 c = _asBytes(client);
+        if (client == address(0) || b.length != 81 || uint8(b[0]) != 1) revert BadHeader();
+        nonce = uint64(bytes8(b[1:9]));
+        src = uint32(bytes4(b[9:13]));
+        if (src == EID || uint32(bytes4(b[45:49])) != EID || bytes32(b[13:45]) != c || bytes32(b[49:81]) != c) revert BadHeader();
+    }
+
+    function _guid(uint64 nonce, uint32 src, bytes32 app, uint32 dst) private pure returns (bytes32) {
+        return keccak256(abi.encodePacked(nonce, src, app, dst, app));
+    }
+
+    function _asBytes(address a) private pure returns (bytes32) {
+        return bytes32(uint256(uint160(a)));
+    }
+
+    // ── what the Drawbridge asks before it opens a lane ─────────────────────────────────────────────────────────
+
+    function getSendLibrary(address, uint32) external view returns (address) {
+        return address(this);
+    }
+
+    function isDefaultSendLibrary(address, uint32) external pure returns (bool) {
+        return false; // there are no defaults here
+    }
+
+    function getReceiveLibrary(address, uint32) external view returns (address, bool) {
+        return (address(this), false);
+    }
+
+    /// @notice The two benches as verifiers 1 and 2, and the depth. No benches: no lane opens.
+    function getAppUlnConfig(address app, uint32 there) external view returns (UlnConfig memory c) {
+        uint256 n = app == client &amp;&amp; VERIFIER.seated() ? 2 : 0; // both are seated together
+        c.confirmations = depth[there];
+        c.requiredDVNCount = uint8(n);
+        c.requiredDVNs = new address[](n);
+        for (uint256 i; i &lt; n; ++i) c.requiredDVNs[i] = address(uint160(i + 1));
+    }
+
+    // ── settings ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// @notice Owner, once.
+    function nameClient(address c) external onlyOwner {
+        require(client == address(0) &amp;&amp; c != address(0), &quot;NUN/named&quot;);
+        client = c;
+        emit ClientNamed(c);
+    }
+
+    /// @notice Owner. Never lowered.
+    function raiseDepth(uint32 there, uint64 d) external onlyOwner {
+        require(there != EID &amp;&amp; d &gt; depth[there] &amp;&amp; d &lt;= MAX_DEPTH, &quot;NUN/depth&quot;);
+        depth[there] = d;
+        emit DepthSet(there, d);
+    }
+
+    /// @notice Owner or keeper.
+    function setPrice(uint32 there, Price calldata p) external {
+        require(msg.sender == owner || msg.sender == keeper, &quot;NUN/not-pricer&quot;);
+        prices[there] = p;
+        emit PriceSet(there, p.gasPrice, p.coinRate, p.overhead, p.maxDrop);
+    }
+
+    function setKeeper(address k) external onlyOwner {
+        keeper = k;
+        emit KeeperSet(k);
+    }
+
+    function setPayee(address p) external onlyOwner {
+        require(p != address(0), &quot;NUN/zero&quot;);
+        payee = p;
+        emit PayeeSet(p);
+    }
+
+    /// @notice Anyone. All fees to the payee.
+    function collect() external {
+        uint256 amount = address(this).balance;
+        (bool ok,) = payee.call{value: amount}(&quot;&quot;);
+        if (!ok) revert CollectFailed();
+        emit Collected(payee, amount);
+    }
+
+    /// @dev (gas + overhead) × gasPrice + coin × coinRate, rounded up.
+    function _price(uint32 there, bytes calldata options) private view returns (uint256 fee) {
+        Price memory p = prices[there];
+        if (p.gasPrice == 0 || depth[there] == 0) revert NotServed(there);
+        (uint256 gas_, uint256 drop) = _readOptions(options);
+        if (gas_ == 0) revert BadOptions();
+        if (drop &gt; p.maxDrop || (drop != 0 &amp;&amp; p.coinRate == 0)) revert DropTooLarge(drop, p.maxDrop);
+        fee = (gas_ + p.overhead) * p.gasPrice + (drop * p.coinRate + 1e18 - 1) / 1e18;
+        if (fee &gt; MAX_FEE) revert FeeAboveMax(fee, MAX_FEE);
+    }
+
+    /// @dev Type 3, then [worker 1][size 2][kind 1][gas 16, maybe coin 16], repeated.
+    function _readOptions(bytes calldata o) private pure returns (uint256 gas_, uint256 drop) {
+        if (o.length &lt; 2 || uint16(bytes2(o[:2])) != 3) revert BadOptions();
+        for (uint256 i = 2; i &lt; o.length;) {
+            if (i + 4 &gt; o.length) revert BadOptions();
+            uint256 size = uint16(bytes2(o[i + 1:i + 3]));
+            if (uint8(o[i]) != 1 || uint8(o[i + 3]) != 1 || (size != 17 &amp;&amp; size != 33) || i + 3 + size &gt; o.length) revert BadOptions();
+            gas_ += uint128(bytes16(o[i + 4:i + 20]));
+            if (size == 33) drop += uint128(bytes16(o[i + 20:i + 36]));
+            i += 3 + size;
+        }
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THlNK: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of THlNK, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-thlnk.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="THlNK: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of THlNK, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-thlnk.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"THlNK: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-thlnk.html"}]},{"@type":"TechArticle","headline":"THlNK: the source","description":"The Solidity source of THlNK, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-thlnk.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>THlNK: the source</h1>
+<p class="muted">contracts/inft4/src/THlNK.sol · sha256 <code>4f426ef78c1e32e7…</code> · 373 lines · <a href="raw/thlnk.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Source: <a href="src-thot-v3.html"><code>THOT_v3.sol</code></a> and <a href="src-thlnk.html"><code>THlNK.sol</code></a>. THlNK also has its own page: <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/src/THlNK.md" rel="noopener" target="_blank"><code>THlNK.md</code></a>.</p>
+<p>Both are new (2026-12-15), tested, and have had no outside audit. Neither can be upgraded or paused.</p>
+<h2 id="thot_v3sol">THOT_v3.sol</h2>
+<p>A THOT is a fixed reference to data. It records the sha256 of the bytes, the array they form (up to four axes built from THOT8), an optional embedding with its model, what it descends from, and the author's royalty.</p>
+<div class="table"><table><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>anchor(holder, a)</code></td><td>Anyone anchors their own THOT, minted to the holder they name, such as an agent's account</td></tr>
+<tr><td><code>commit(author, holder, a)</code></td><td>A pillar anchors for an author. The id includes the sender, so a pillar cannot take an author's id</td></tr>
+<tr><td><code>setPrice</code>, <code>buy(id, price)</code></td><td>Sale at the price the buyer names, plus the φ fee. Anything more comes back. Author, platform and seller are credited, and withdraw</td></tr>
+<tr><td><code>phiFee(gasUnits)</code></td><td>The platform's fee on that much gas</td></tr>
+<tr><td><code>payRoyalty</code></td><td>Pays the royalty and the φ fee and opens one move, usable only by whoever paid</td></tr>
+<tr><td><code>addLocator</code></td><td>Adds a home for the bytes. None can be removed</td></tr>
+<tr><td><code>recordCommit</code>, <code>recordStorage</code>, <code>recordAttestation</code></td><td>Evidence of permanence, each naming who claimed it</td></tr>
+<tr><td><code>guard</code></td><td>The one contract that may move the THOT. An encrypted THOT names THOTSeal</td></tr>
+<tr><td><code>rootOf</code></td><td>The hash, as <code>iNFTEvolution</code> and <code>iNFTAttributes</code> read it</td></tr>
+</tbody></table></div>
+<p>Policies: <code>ROYAL</code> (default, locked until paid), <code>OPEN</code> (moves freely), <code>BOUND</code> (never moves).</p>
+<p><strong>The platform takes nothing from the price.</strong> On each paid move bankon.eth is owed the φ fee on the gas, on top: φ's digits one decimal place after the first digit of the gas cost. 0.001 of gas adds 0.000161803398874989, 0.001161803398874989 in all. The gas is a fixed 120,000 units at the transaction's gas price, and never below the chain's floor. The admin (bankon.eth) can name pillars and attesters and change who the platform's share is paid to. It cannot move, stop or change a THOT, and it can renounce.</p>
+<h2 id="the-rest-of-thot_v3sol">The rest of THOT_v3.sol</h2>
+<div class="table"><table><thead><tr><th>Call</th><th>Who</th><th>What</th></tr></thead><tbody>
+<tr><td><code>setPayout</code></td><td>an author</td><td>where their royalties go from now on, when not to their own address</td></tr>
+<tr><td><code>withdraw</code></td><td>anyone owed</td><td>takes what the contract holds for them</td></tr>
+<tr><td><code>setPlatform</code></td><td>admin</td><td>who receives the platform's fee</td></tr>
+<tr><td><code>referenceOf</code>, <code>evidenceOf</code>, <code>permanenceOf</code></td><td>anyone, free</td><td>the whole record; the claims that the bytes are kept; and how strong those are: referenced, committed, stored or attested</td></tr>
+<tr><td><code>authorOf</code>, <code>payoutOf</code>, <code>isBound</code>, <code>locked</code>, <code>cellsOf</code>, <code>locatorCount</code>, <code>locatorAt</code>, <code>priceOf</code>, <code>clearedBy</code>, <code>balanceDue</code>, <code>platform</code></td><td>anyone, free</td><td>reads</td></tr>
+<tr><td><code>royaltyDue</code>, <code>royaltyInfo</code></td><td>anyone, free</td><td>what one move owes; ERC-2981, where a ROYAL THOT answers zero because it collects its own</td></tr>
+<tr><td><code>idOf</code></td><td>anyone, free</td><td>the id an anchor will get</td></tr>
+<tr><td><code>hashIndex</code></td><td>anyone, free</td><td>the first THOT that recorded a hash. An aid for looking up, not proof of authorship</td></tr>
+<tr><td><code>GAS_PRICE_FLOOR</code>, <code>MOVE_GAS_UNITS</code>, <code>MAX_ROYALTY_BPS</code>, <code>MAX_URI_LENGTH</code>, <code>PILLAR_ROLE</code>, <code>ATTESTER_ROLE</code></td><td>anyone, free</td><td>constants</td></tr>
+</tbody></table></div>
+<p>The usual ERC-721 calls: <code>ownerOf</code>, <code>balanceOf</code>, <code>approve</code>, <code>getApproved</code>, <code>setApprovalForAll</code>, <code>isApprovedForAll</code>, <code>transferFrom</code>, <code>safeTransferFrom</code>, <code>name</code>, <code>symbol</code>, <code>tokenURI</code>, <code>supportsInterface</code>.</p>
+<p><code>grantRole</code>, <code>revokeRole</code> (the admin), <code>renounceRole</code> (anyone, for their own), <code>hasRole</code>, <code>getRoleAdmin</code>, <code>DEFAULT_ADMIN_ROLE</code>: OpenZeppelin's roles.</p>
+<h2 id="thlnksol">THlNK.sol</h2>
+<p>A THlNK collects up to 64 THOTs and links them: temporal, causal, correlative, predictive or composite. It has no owner and no role.</p>
+<div class="table"><table><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>create</code>, <code>collect</code>, <code>link</code></td><td>Collect by reference; the THOT stays with its holder. Entries and links are only added</td></tr>
+<tr><td><code>putIn</code>, <code>buyIn</code>, <code>takeOut</code></td><td>Keep THOTs inside, so they change hands with the THlNK</td></tr>
+<tr><td><code>setPrice</code>, <code>buy(id, state, price)</code>, <code>payRoyalty</code></td><td>The same rule as a THOT. The buyer names the contents they saw</td></tr>
+</tbody></table></div>
+<p>Each paid move credits the author of every collected THOT, by that THOT's own terms on an equal share of the price, then the curator. The φ fee is on top, on 110,000 units of gas and 36,000 for each collected THOT. Wrapping a THOT does not get around its author.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The chain does not check the bytes, the shape, the model or a link's strength. Those are statements by whoever made them.
+</li>
+<li>Percentages follow the price the payer declares. Only an author's fixed amount and the φ fee are certain.
+</li>
+<li>The φ fee covers the gas price the chain reports. On Base that leaves out the fee for posting to Ethereum.
+</li>
+<li>Selling an agent, or any account, that holds THOTs does not pay the THOTs' authors.
+</li>
+<li>A full THlNK of 64 authors costs about 2.7 million gas to sell.
+</li></ul></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {ERC721} from &quot;@openzeppelin/contracts/token/ERC721/ERC721.sol&quot;;
+import {ReentrancyGuard} from &quot;@openzeppelin/contracts/utils/ReentrancyGuard.sol&quot;;
+import {Strings} from &quot;@openzeppelin/contracts/utils/Strings.sol&quot;;
+
+/// @notice What THlNK uses of THOT v3.
+interface ILinkedThot {
+    function ownerOf(uint256 id) external view returns (address);
+    function authorOf(uint256 id) external view returns (address);
+    function payoutOf(address author) external view returns (address);
+    function priceOf(uint256 id) external view returns (uint256);
+    function locked(uint256 id) external view returns (bool);
+    function royaltyDue(uint256 id, uint256 price) external view returns (uint256 toAuthor, uint256 toPlatform);
+    function platform() external view returns (address);
+    function phiFee(uint256 gasUnits) external view returns (uint256);
+    function payRoyalty(uint256 id, uint256 declaredPrice) external payable;
+    function buy(uint256 id, uint256 price) external payable;
+    function transferFrom(address from, address to, uint256 id) external;
+    function safeTransferFrom(address from, address to, uint256 id) external;
+}
+
+/// @title  THlNK: THOTs collected and linked, exchangeable as one token
+/// @notice A THlNK collects up to 64 THOTs and records how they relate: in time, by cause, by likeness, by what one
+///         predicts of another, or as parts of a new insight. Collecting is by reference: the THOT stays with its
+///         holder. The holder of a THlNK can also put THOTs inside it, and those then change hands with it.
+///
+///         A THlNK is soulbound until its royalty is paid, and each paid move pays:
+///         - the author of EVERY collected THOT, by that THOT&#x27;s own terms, on an equal share of the price. So a THOT
+///           cannot be wrapped in a THlNK and resold past its author;
+///         - the curator who made the THlNK;
+///         - the platform, its φ fee on the gas of the move, on top of the price, by THOT v3&#x27;s rule.
+///
+/// @dev    No owner, role, pause or upgrade. Entries and links are only ever added. Links and their strengths are the
+///         curator&#x27;s statements. A buyer names the state they saw, so contents cannot be changed under a purchase.
+///         As with THOT v3, percentages follow the declared price and only the fixed amounts are certain.
+contract THlNK is ERC721, ReentrancyGuard {
+    using Strings for uint256;
+    using Strings for address;
+
+    uint256 public constant MAX_THOTS = 64;
+    uint256 public constant MAX_CURATOR_BPS = 1000;
+    /// @notice The gas one paid move is priced at: this much, and this much more for each collected THOT. Sales
+    ///         measure about 220,000 with three and 2,700,000 with 64, so the first digit&#x27;s place comes out right.
+    uint256 public constant MOVE_GAS_UNITS = 110_000;
+    uint256 public constant GAS_UNITS_PER_THOT = 36_000;
+
+    enum Relation { TEMPORAL, CAUSAL, CORRELATIVE, PREDICTIVE, COMPOSITE }
+
+    struct Link {
+        uint8 from;          // positions in the collection, counted from 0
+        uint8 to;
+        Relation relation;
+        uint16 strengthBps;  // 0 to 10000
+    }
+    struct Terms {
+        address curator;
+        uint96 fixedWei;
+        uint16 bps;
+        uint40 createdAt;
+    }
+
+    ILinkedThot public immutable thot;
+    uint256 public count;
+
+    mapping(uint256 =&gt; Terms) public termsOf;
+    mapping(uint256 =&gt; string) public titleOf;
+    mapping(uint256 =&gt; uint256[]) private _thots;
+    mapping(uint256 =&gt; Link[]) private _links;
+    mapping(uint256 =&gt; mapping(uint256 =&gt; bool)) public collects;
+    /// @notice Which THlNK holds a THOT inside it; 0 = none.
+    mapping(uint256 =&gt; uint256) public insideOf;
+    /// @notice Changes with every entry, link, deposit and removal. Name it when buying.
+    mapping(uint256 =&gt; bytes32) public stateOf;
+    mapping(uint256 =&gt; uint256) public priceOf;
+    mapping(uint256 =&gt; address) public clearedBy;
+    mapping(address =&gt; uint256) public balanceDue;
+
+    event Created(uint256 indexed id, address indexed curator, string title);
+    event Collected(uint256 indexed id, uint256 indexed thotId, uint256 position);
+    event Linked(uint256 indexed id, uint256 indexed fromThot, uint256 indexed toThot, Relation relation, uint16 strengthBps);
+    event PutIn(uint256 indexed id, uint256 indexed thotId);
+    event TakenOut(uint256 indexed id, uint256 indexed thotId, address to);
+    event Listed(uint256 indexed id, address indexed seller, uint256 price);
+    event Sold(uint256 indexed id, address indexed seller, address indexed buyer, uint256 price);
+    event SourcePaid(uint256 indexed id, uint256 indexed thotId, address indexed payee, uint256 amount);
+    event RoyaltyPaid(uint256 indexed id, address indexed payer, uint256 price, uint256 toSources, uint256 toCurator, uint256 toPlatform);
+    event Withdrawn(address indexed payee, address indexed to, uint256 amount);
+    event Locked(uint256 tokenId);   // ERC-5192
+    event Unlocked(uint256 tokenId); // ERC-5192
+
+    error ZeroAddress();
+    error NotHolder(address caller);
+    error NotAllowed(address caller);
+    error BadTitle();
+    error BadLink();
+    error Full(uint256 id);
+    error AlreadyCollected(uint256 thotId);
+    error NotInside(uint256 thotId);
+    error RoyaltyTooHigh(uint256 bps);
+    error RoyaltyNotPaid(uint256 id);
+    error RoyaltyNotDue(uint256 id);
+    error NotForSale(uint256 id);
+    error StateChanged(uint256 id, bytes32 now_);
+    error PriceBelowRoyalty(uint256 price, uint256 royalty);
+    error PriceChanged(uint256 id, uint256 price);
+    error WrongPayment(uint256 sent, uint256 due);
+    error RefundFailed();
+    error NothingToWithdraw();
+    error WithdrawFailed();
+
+    constructor(address thot_) ERC721(&quot;THlNK&quot;, &quot;THLNK&quot;) {
+        if (thot_ == address(0)) revert ZeroAddress();
+        thot = ILinkedThot(thot_);
+    }
+
+    // ───────────────────────── collect and link ─────────────────────────
+
+    /// @notice Make a THlNK. `fixedWei` and `bps` are the curator&#x27;s royalty on each later move, for good.
+    function create(address holder, string calldata title, uint96 fixedWei, uint16 bps, uint256[] calldata thotIds)
+        external
+        nonReentrant
+        returns (uint256 id)
+    {
+        if (bps &gt; MAX_CURATOR_BPS) revert RoyaltyTooHigh(bps);
+        _checkTitle(title);
+        id = ++count;
+        termsOf[id] = Terms(msg.sender, fixedWei, bps, uint40(block.timestamp));
+        titleOf[id] = title;
+        for (uint256 i; i &lt; thotIds.length; ++i) _collect(id, thotIds[i]);
+        emit Created(id, msg.sender, title);
+        emit Locked(id);
+        _safeMint(holder, id);
+    }
+
+    /// @notice Add THOTs by reference. They stay where they are; their authors share in every later move of this THlNK.
+    function collect(uint256 id, uint256[] calldata thotIds) external {
+        _requireHolder(id);
+        for (uint256 i; i &lt; thotIds.length; ++i) _collect(id, thotIds[i]);
+    }
+
+    /// @notice Record how collected THOTs relate.
+    function link(uint256 id, Link[] calldata links) external {
+        _requireHolder(id);
+        uint256[] storage list = _thots[id];
+        for (uint256 i; i &lt; links.length; ++i) {
+            Link calldata l = links[i];
+            if (l.from == l.to || l.from &gt;= list.length || l.to &gt;= list.length || l.strengthBps &gt; 10_000) revert BadLink();
+            _links[id].push(l);
+            _touch(id, keccak256(abi.encode(&quot;link&quot;, l)));
+            emit Linked(id, list[l.from], list[l.to], l.relation, l.strengthBps);
+        }
+    }
+
+    // ───────────────────────── THOTs held inside ─────────────────────────
+
+    /// @notice Put your THOT inside your THlNK. Approve this contract on the THOT first. Pays the THOT&#x27;s fixed
+    ///         royalty and φ fee; what is sent beyond them comes back.
+    ///         A bound or sealed THOT cannot go in; collect it by reference.
+    function putIn(uint256 id, uint256 thotId) external payable nonReentrant {
+        _requireHolder(id);
+        if (thot.ownerOf(thotId) != msg.sender) revert NotAllowed(msg.sender);
+        uint256 due = _payThotMove(thotId);
+        thot.transferFrom(msg.sender, address(this), thotId);
+        _placed(id, thotId);
+        _settle(due);
+    }
+
+    /// @notice Buy a THOT at the price you saw straight into your THlNK: one move, one royalty, one φ fee.
+    function buyIn(uint256 id, uint256 thotId, uint256 price) external payable nonReentrant {
+        _requireHolder(id);
+        (, uint256 fee) = thot.royaltyDue(thotId, price);
+        uint256 due = price + fee;
+        if (msg.value &lt; due) revert WrongPayment(msg.value, due);
+        thot.buy{value: due}(thotId, price);
+        _placed(id, thotId);
+        _settle(due);
+    }
+
+    /// @notice Take a THOT out. Pays its fixed royalty and φ fee. It stays collected by reference.
+    function takeOut(uint256 id, uint256 thotId, address to) external payable nonReentrant {
+        _requireHolder(id);
+        if (insideOf[thotId] != id) revert NotInside(thotId);
+        delete insideOf[thotId];
+        _touch(id, keccak256(abi.encode(&quot;out&quot;, thotId)));
+        uint256 due = _payThotMove(thotId);
+        emit TakenOut(id, thotId, to);
+        thot.safeTransferFrom(address(this), to, thotId);
+        _settle(due);
+    }
+
+    /// @dev Only a purchase made by this contract may deliver a token here; anything else would be stuck.
+    function onERC721Received(address operator, address, uint256, bytes calldata) external view returns (bytes4) {
+        if (msg.sender != address(thot) || operator != address(this)) revert NotAllowed(operator);
+        return this.onERC721Received.selector;
+    }
+
+    // ───────────────────────── exchange ─────────────────────────
+
+    /// @notice What one move at `price` owes. On a sale the authors and the curator are paid out of the price, and the
+    ///         platform&#x27;s φ fee is on top of it.
+    function royaltyDue(uint256 id, uint256 price) public view returns (uint256 toSources, uint256 toCurator, uint256 toPlatform) {
+        _requireOwned(id);
+        uint256[] storage list = _thots[id];
+        uint256 n = list.length;
+        for (uint256 i; i &lt; n; ++i) toSources += _sourceDue(list[i], price / n);
+        Terms storage t = termsOf[id];
+        toCurator = _larger(t.fixedWei, (price * t.bps) / 10_000);
+        toPlatform = thot.phiFee(MOVE_GAS_UNITS + n * GAS_UNITS_PER_THOT);
+    }
+
+    /// @notice Offer it at a price; 0 withdraws the offer.
+    function setPrice(uint256 id, uint256 price) external {
+        _requireHolder(id);
+        if (price != 0) {
+            (uint256 toSources, uint256 toCurator,) = royaltyDue(id, price);
+            if (toSources + toCurator &gt; price) revert PriceBelowRoyalty(price, toSources + toCurator);
+        }
+        priceOf[id] = price;
+        emit Listed(id, msg.sender, price);
+    }
+
+    /// @notice Buy with the contents and at the price you saw: pass `stateOf(id)` and `priceOf(id)` as you read them, and
+    ///         send the φ fee with the price. What is sent beyond both comes back.
+    function buy(uint256 id, bytes32 state, uint256 price) external payable nonReentrant {
+        address seller = _requireOwned(id);
+        if (priceOf[id] == 0) revert NotForSale(id);
+        if (priceOf[id] != price) revert PriceChanged(id, priceOf[id]);
+        if (stateOf[id] != state) revert StateChanged(id, stateOf[id]);
+        if (msg.sender == seller) revert NotAllowed(msg.sender);
+        (uint256 royalty, uint256 fee) = _credit(id, price);
+        if (royalty &gt; price) revert PriceBelowRoyalty(price, royalty);
+        balanceDue[seller] += price - royalty;
+        _clear(id);
+        _safeTransfer(seller, msg.sender, id);
+        emit Sold(id, seller, msg.sender, price);
+        _settle(price + fee);
+    }
+
+    /// @notice Pay the royalties and the φ fee and open one move, usable only by whoever paid. The holder or an operator.
+    function payRoyalty(uint256 id, uint256 declaredPrice) external payable nonReentrant {
+        if (!_isAuthorized(_requireOwned(id), msg.sender, id)) revert NotAllowed(msg.sender);
+        if (clearedBy[id] == msg.sender) revert RoyaltyNotDue(id);
+        (uint256 royalty, uint256 fee) = _credit(id, declaredPrice);
+        _clear(id);
+        _settle(royalty + fee);
+    }
+
+    function withdraw(address payable to) external nonReentrant {
+        if (to == address(0)) revert ZeroAddress();
+        uint256 amount = balanceDue[msg.sender];
+        if (amount == 0) revert NothingToWithdraw();
+        delete balanceDue[msg.sender];
+        emit Withdrawn(msg.sender, to, amount);
+        (bool ok,) = to.call{value: amount}(&quot;&quot;);
+        if (!ok) revert WithdrawFailed();
+    }
+
+    // ───────────────────────── reads ─────────────────────────
+
+    function thotsOf(uint256 id) external view returns (uint256[] memory) { return _thots[id]; }
+    function linkCount(uint256 id) external view returns (uint256) { return _links[id].length; }
+    function linkAt(uint256 id, uint256 i) external view returns (Link memory) { return _links[id][i]; }
+    /// @notice For THOTRails, which rents and shares access: the curator is the author of a THlNK.
+    function authorOf(uint256 id) external view returns (address) { _requireOwned(id); return termsOf[id].curator; }
+    /// @notice How many of its THOTs are inside and would move with it.
+    function heldCount(uint256 id) public view returns (uint256 n) {
+        uint256[] storage list = _thots[id];
+        for (uint256 i; i &lt; list.length; ++i) if (insideOf[list[i]] == id) ++n;
+    }
+    /// @notice ERC-5192: true until a move has been paid for.
+    function locked(uint256 id) external view returns (bool) { _requireOwned(id); return clearedBy[id] == address(0); }
+
+    function tokenURI(uint256 id) public view override returns (string memory) {
+        _requireOwned(id);
+        return string.concat(
+            &#x27;data:application/json;utf8,{&quot;name&quot;:&quot;&#x27;, titleOf[id], &#x27;&quot;,&quot;curator&quot;:&quot;&#x27;, termsOf[id].curator.toHexString(),
+            &#x27;&quot;,&quot;thots&quot;:&#x27;, _thots[id].length.toString(), &#x27;,&quot;inside&quot;:&#x27;, heldCount(id).toString(), &#x27;,&quot;links&quot;:&#x27;,
+            _links[id].length.toString(), &#x27;,&quot;state&quot;:&quot;&#x27;, uint256(stateOf[id]).toHexString(32), &#x27;&quot;}&#x27;
+        );
+    }
+
+    function supportsInterface(bytes4 interfaceId) public view override returns (bool) {
+        return interfaceId == 0xb45a3c0e /* ERC-5192 */ || super.supportsInterface(interfaceId);
+    }
+
+    // ───────────────────────── internals ─────────────────────────
+
+    function _update(address to, uint256 id, address auth) internal override returns (address from) {
+        from = _ownerOf(id);
+        if (from != address(0)) {
+            if (to == address(this)) revert NotAllowed(to);
+            if (clearedBy[id] != msg.sender) revert RoyaltyNotPaid(id);
+            delete clearedBy[id];
+            delete priceOf[id];
+            emit Locked(id);
+        }
+        return super._update(to, id, auth);
+    }
+
+    function _collect(uint256 id, uint256 thotId) private {
+        uint256[] storage list = _thots[id];
+        if (list.length == MAX_THOTS) revert Full(id);
+        if (collects[id][thotId]) revert AlreadyCollected(thotId);
+        thot.ownerOf(thotId); // reverts when there is no such THOT
+        collects[id][thotId] = true;
+        list.push(thotId);
+        _touch(id, keccak256(abi.encode(&quot;thot&quot;, thotId)));
+        emit Collected(id, thotId, list.length - 1);
+    }
+
+    function _placed(uint256 id, uint256 thotId) private {
+        if (!collects[id][thotId]) _collect(id, thotId);
+        insideOf[thotId] = id;
+        _touch(id, keccak256(abi.encode(&quot;in&quot;, thotId)));
+        emit PutIn(id, thotId);
+    }
+
+    /// @dev A locked THOT&#x27;s fixed royalty and φ fee, exactly; an open THOT moves for nothing.
+    function _payThotMove(uint256 thotId) private returns (uint256 due) {
+        if (!thot.locked(thotId)) return 0;
+        (uint256 a, uint256 p) = thot.royaltyDue(thotId, 0);
+        due = a + p;
+        if (msg.value &lt; due) revert WrongPayment(msg.value, due);
+        thot.payRoyalty{value: due}(thotId, 0);
+    }
+
+    /// @dev Enough was sent, and the rest goes back. Last, after every effect.
+    function _settle(uint256 due) private {
+        if (msg.value &lt; due) revert WrongPayment(msg.value, due);
+        if (msg.value == due) return;
+        (bool ok,) = msg.sender.call{value: msg.value - due}(&quot;&quot;);
+        if (!ok) revert RefundFailed();
+    }
+
+    function _credit(uint256 id, uint256 price) private returns (uint256 royalty, uint256 fee) {
+        (uint256 toSources, uint256 toCurator, uint256 toPlatform) = royaltyDue(id, price);
+        uint256[] storage list = _thots[id];
+        uint256 n = list.length;
+        for (uint256 i; i &lt; n; ++i) {
+            uint256 amount = _sourceDue(list[i], price / n);
+            if (amount == 0) continue;
+            address payee = _payee(thot.authorOf(list[i]));
+            balanceDue[payee] += amount;
+            emit SourcePaid(id, list[i], payee, amount);
+        }
+        balanceDue[_payee(termsOf[id].curator)] += toCurator;
+        balanceDue[thot.platform()] += toPlatform;
+        emit RoyaltyPaid(id, msg.sender, price, toSources, toCurator, toPlatform);
+        return (toSources + toCurator, toPlatform);
+    }
+
+    function _sourceDue(uint256 thotId, uint256 share) private view returns (uint256 toAuthor) { (toAuthor,) = thot.royaltyDue(thotId, share); }
+
+    /// @dev One payout address for an author&#x27;s THOTs and THlNKs: the one named in THOT v3.
+    function _payee(address author) private view returns (address) {
+        address p = thot.payoutOf(author);
+        return p == address(0) ? author : p;
+    }
+
+    function _touch(uint256 id, bytes32 change) private { stateOf[id] = keccak256(abi.encode(stateOf[id], change)); }
+    function _clear(uint256 id) private { clearedBy[id] = msg.sender; emit Unlocked(id); }
+    function _larger(uint256 a, uint256 b) private pure returns (uint256) { return a &gt; b ? a : b; }
+    function _requireHolder(uint256 id) private view { if (_requireOwned(id) != msg.sender) revert NotHolder(msg.sender); }
+
+    /// @dev The title goes into JSON as it is: no quote, backslash or control byte.
+    function _checkTitle(string calldata title) private pure {
+        bytes calldata b = bytes(title);
+        if (b.length == 0 || b.length &gt; 128) revert BadTitle();
+        for (uint256 i; i &lt; b.length; ++i) if (b[i] &lt; 0x20 || b[i] == &#x27;&quot;&#x27; || b[i] == &quot;\\&quot; || b[i] == 0x7f) revert BadTitle();
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

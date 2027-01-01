@@ -1,0 +1,412 @@
+{
+ "$what": "The mainnet map of the AgenticPlace marketspace: every contract, where it is, who signed it, and whether it is live. Hand-kept in docs/main/mainnet.json; deploy/check_mainnet_map.py reads the chains and refuses a state the chain does not show. The book's build copies it, with a hash of each source, to docs/suite/mainnet.json.",
+ "schema": "agenticplace.mainnet-map/1",
+ "read": "2026-12-31",
+ "signers": {
+  "bankon.eth": {
+   "address": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+   "role": "OVERLORD",
+   "does": "deploys and owns the agent contracts on Base; receives every name price and fee; will sign the PAI bridge"
+  },
+  "mindx.eth": {
+   "address": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+   "role": "OVERSEER",
+   "does": "holds mindx.eth; launched and controls the prefix minter; issues, reserves, and may remove a bound name"
+  },
+  "ar.io": {
+   "wallet": "Solflare, on Solana",
+   "role": "owner of bankon.ar.io, overlord.ar.io, spintrade.ar.io and deltaverse.ar.io",
+   "does": "mints prefixes under those four names; kept apart from mindx.eth"
+  }
+ },
+ "chains": {
+  "1": {
+   "name": "Ethereum",
+   "rpc": "https://ethereum-rpc.publicnode.com",
+   "explorer": "https://etherscan.io/address/"
+  },
+  "8453": {
+   "name": "Base",
+   "rpc": "https://mainnet.base.org",
+   "explorer": "https://basescan.org/address/"
+  },
+  "295": {
+   "name": "Hedera",
+   "rpc": "https://mainnet.hashio.io/api",
+   "explorer": "https://hashscan.io/mainnet/address/"
+  },
+  "84532": {
+   "name": "Base Sepolia",
+   "rpc": "https://sepolia.base.org",
+   "explorer": "https://sepolia.basescan.org/address/",
+   "testnet": true
+  },
+  "296": {
+   "name": "Hedera Testnet",
+   "rpc": "https://testnet.hashio.io/api",
+   "explorer": "https://hashscan.io/testnet/address/",
+   "testnet": true
+  }
+ },
+ "groups": [
+  {
+   "id": "names",
+   "title": "The prefix minter of mindx.eth",
+   "chain": "1",
+   "signer": "mindx.eth",
+   "state": "live",
+   "since": "2026-12-25",
+   "blocks": [
+    26707290,
+    26707383
+   ],
+   "audited": false,
+   "pontifex": null,
+   "contracts": [
+    {
+     "id": "sovereign-names",
+     "name": "SovereignNames",
+     "does": "the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign",
+     "address": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+     "sol": "ens/contracts/src/sovereign_names.sol",
+     "mint": "mint, mintSovereign, makeSovereign, issue"
+    },
+    {
+     "id": "names-registry",
+     "name": "UserRegistry (mindx.eth's)",
+     "does": "ENS's own registry code, holding every name under mindx.eth",
+     "address": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+     "sol": "ens/vendor/registry/UserRegistry.sol",
+     "ours": false
+    },
+    {
+     "id": "names-keeper",
+     "name": "Keeper",
+     "does": "made by SovereignNames; holds the one right to remove a bound name",
+     "address": "0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639",
+     "sol": "ens/contracts/src/sovereign_names.sol"
+    },
+    {
+     "id": "signed-mint",
+     "name": "SignedMint",
+     "does": "mints a name on mindx.eth's signature",
+     "address": "0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF",
+     "sol": "ens/contracts/src/signed_mint.sol",
+     "mint": "mint on a signature"
+    }
+   ]
+  },
+  {
+   "id": "agents",
+   "title": "The agent contracts",
+   "chain": "8453",
+   "signer": "bankon.eth",
+   "state": "live",
+   "audited": false,
+   "pontifex": "inft4-canonical",
+   "contracts": [
+    {
+     "id": "inft-7857",
+     "name": "iNFT_7857",
+     "does": "the agent as a token (ERC-7857)",
+     "address": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88",
+     "sol": "contracts/inft4/src/iNFT_7857.sol",
+     "md": "contracts/inft4/src/iNFT_7857.md"
+    },
+    {
+     "id": "agency",
+     "name": "Agency",
+     "does": "mints an iNFT, or a team of them, for one fee",
+     "address": "0x77AE89c2042777Ad87917922Fb820d79f0619777",
+     "sol": "contracts/inft4/src/Agency.sol",
+     "md": "contracts/inft4/src/Agency.md"
+    },
+    {
+     "id": "thot-v3",
+     "name": "THOT_v3",
+     "does": "a memory: a fixed reference to data, with its author's royalty",
+     "address": "0x88877Da0d977536504375DC79c9b36b3465ab888",
+     "sol": "contracts/inft4/src/THOT_v3.sol",
+     "md": "contracts/inft4/src/THOT_v3.md"
+    },
+    {
+     "id": "thlnk",
+     "name": "THlNK",
+     "does": "THOTs collected and linked",
+     "address": "0x0c69c928b09d9E38c781Ea93f4825876aC35dA69",
+     "sol": "contracts/inft4/src/THlNK.sol",
+     "md": "contracts/inft4/src/THOT_v3.md"
+    },
+    {
+     "id": "thotcommitmentregistry",
+     "name": "THOTCommitmentRegistry",
+     "does": "records THOT roots, and which are revoked",
+     "address": "0xC4096060960c3F44AD41ae2EAF04C9ded50D062F",
+     "sol": "contracts/inft4/src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol",
+     "md": "contracts/inft4/src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.md"
+    },
+    {
+     "id": "inftevolution",
+     "name": "iNFTEvolution",
+     "does": "each later version of an agent",
+     "address": "0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6",
+     "sol": "contracts/inft4/src/iNFTEvolution.sol",
+     "md": "contracts/inft4/src/iNFTEvolution.md"
+    },
+    {
+     "id": "dnftevolution",
+     "name": "dNFTEvolution",
+     "does": "the dNFT: those versions as one changing token",
+     "address": "0xd7857C2F393FE0cD100879e115C52F9997b30EAC",
+     "sol": "contracts/inft4/src/dNFTEvolution.sol",
+     "md": "contracts/inft4/src/dNFTEvolution.md"
+    },
+    {
+     "id": "inftattributes",
+     "name": "iNFTAttributes",
+     "does": "an agent's named facts",
+     "address": "0xa78572B180EBD53B0e3A7Fc69c031827C3050e43",
+     "sol": "contracts/inft4/src/iNFTAttributes.sol",
+     "md": "contracts/inft4/src/iNFTAttributes.md"
+    },
+    {
+     "id": "erc6551registry",
+     "name": "ERC6551Registry",
+     "does": "opens an iNFT's own account",
+     "address": "0x655147068AB83b996183f597c2d68816c6A93E92",
+     "sol": "contracts/inft4/src/ERC6551Registry.sol",
+     "md": "contracts/inft4/src/ERC6551Registry.md"
+    },
+    {
+     "id": "inftaccount",
+     "name": "iNFTAccount",
+     "does": "the code every such account runs",
+     "address": "0xa65511eb1e10D994FeE7E4cD4ecA34236709A707",
+     "sol": "contracts/inft4/src/iNFTAccount.sol",
+     "md": "contracts/inft4/src/iNFTAccount.md"
+    },
+    {
+     "id": "erc-8004",
+     "name": "ERC-8004 IdentityRegistry",
+     "does": "the public list of agents",
+     "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+     "ours": false
+    }
+   ]
+  },
+  {
+   "id": "bridge",
+   "title": "PAIbridge, Base and Hedera",
+   "chain": "8453",
+   "alsoOn": [
+    "295"
+   ],
+   "signer": "bankon.eth",
+   "state": "planned",
+   "testnet": {
+    "chains": [
+     "84532",
+     "296"
+    ],
+    "state": "live",
+    "since": "2026-12-28"
+   },
+   "audited": false,
+   "pontifex": null,
+   "contracts": [
+    {
+     "id": "bridge-treasury",
+     "name": "Treasury",
+     "does": "holds what the bridge earns, for the owner",
+     "address": "0x3eAf09F5CdB74350Ed580c1d3B47bDd2B21E6fc3",
+     "testnetAddress": "0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB",
+     "sol": "bridge/paibridge/core/treasury.sol",
+     "md": "bridge/paibridge/core/treasury.md"
+    },
+    {
+     "id": "bridge-troll",
+     "name": "Troll",
+     "does": "the toll: the fee of a crossing, and the moat",
+     "address": "0x97047A1ff98aE5D08d837F744d6173E059C6E5B4",
+     "testnetAddress": "0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e",
+     "sol": "bridge/paibridge/core/troll.sol",
+     "md": "bridge/paibridge/core/troll.md"
+    },
+    {
+     "id": "bridge-pai",
+     "name": "PAI",
+     "does": "the token, with a ledger and a daily limit for each bridge that may make it",
+     "address": "0xa3b5CD8A96673f91dd983B05AFCE553871f87847",
+     "testnetAddress": "0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC",
+     "sol": "bridge/paibridge/core/pai.sol",
+     "md": "bridge/paibridge/core/pai.md"
+    },
+    {
+     "id": "bridge-drawbridge",
+     "name": "Drawbridge",
+     "does": "the bridge: takes PAI on one chain and has it made on the other",
+     "address": "0xDEc3a55110f0Db386F5b0df211fF8d7683aB5da3",
+     "testnetAddress": "0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C",
+     "sol": "bridge/paibridge/spans/evm-layerzero/drawbridge.sol",
+     "md": "bridge/paibridge/spans/evm-layerzero/drawbridge.md"
+    },
+    {
+     "id": "bridge-creditwell",
+     "name": "CreditWell",
+     "does": "USDC in, PAI out, one for one, and back",
+     "address": "0xdb4a16a00d33CcFAc766De1ABA1382D6867e5AfA",
+     "testnetAddress": "0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90",
+     "sol": "bridge/paibridge/core/credit_well.sol",
+     "md": "bridge/paibridge/core/credit_well.md"
+    },
+    {
+     "id": "bridge-verifier",
+     "name": "PAIVerifier",
+     "does": "checks the watchers' signatures on a message, two benches",
+     "address": "0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F",
+     "testnetAddress": "0x534e6284Bb56da0aECaa524951D8370ACcF579aF",
+     "sol": "bridge/paibridge/core/verifier.sol",
+     "md": "bridge/paibridge/core/verifier.md"
+    },
+    {
+     "id": "bridge-nuntius",
+     "name": "Nuntius",
+     "does": "our own messenger between the two chains",
+     "address": "0x43Af11E40E156B0A2BcFD36557c8300D2D0F4139",
+     "testnetAddress": "0x588e0cfB54E5C1a1aFe07d28329AF6391452395C",
+     "sol": "bridge/paibridge/spans/evm-house/nuntius.sol",
+     "md": "bridge/paibridge/spans/evm-house/nuntius.md"
+    },
+    {
+     "id": "bridge-swap",
+     "name": "swapPAI",
+     "does": "ETH or another token to PAI and back, through USDC",
+     "address": "0xaa3DBC6a9BE1f19685BDe911391f8b1FF99EBb32",
+     "testnetAddress": "0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b",
+     "sol": "bridge/paibridge/core/swap_pai.sol",
+     "md": "bridge/paibridge/core/swap_pai.md"
+    }
+   ]
+  },
+  {
+   "id": "factory",
+   "title": "The factory every address comes from",
+   "chain": "1",
+   "alsoOn": [
+    "8453"
+   ],
+   "signer": "anyone",
+   "state": "live",
+   "contracts": [
+    {
+     "id": "create3d",
+     "name": "Create3d",
+     "does": "places a contract at an address that follows from the signer and a salt only",
+     "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+     "sol": "contracts/create3d/src/Create3d.sol"
+    }
+   ]
+  },
+  {
+   "id": "bankon-names",
+   "title": "NameRegistry for bankon.eth names",
+   "chain": "1",
+   "signer": "bankon.eth",
+   "state": "superseded",
+   "note": "superseded 2026-12-15 by the mindx.eth prefix minter; never deployed",
+   "contracts": [
+    {
+     "id": "name-registry",
+     "name": "NameRegistry",
+     "does": "a registry of our own for bankon.eth names",
+     "address": "0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888",
+     "sol": "ens/contracts/src/name_registry.sol"
+    }
+   ]
+  }
+ ],
+ "mints": [
+  {
+   "part": "Name",
+   "what": "prefix.mindx.eth",
+   "chain": "1",
+   "contract": "SovereignNames",
+   "call": "mint",
+   "pays": "the price for its length, or the service fee for a free name",
+   "page": "index.html"
+  },
+  {
+   "part": "Sovereign",
+   "what": "a bound name made sovereign",
+   "chain": "1",
+   "contract": "SovereignNames",
+   "call": "makeSovereign, or mintSovereign at the mint",
+   "pays": "the sovereign fee and the service fee",
+   "page": "index.html"
+  },
+  {
+   "part": "iNFT",
+   "what": "the agent",
+   "chain": "8453",
+   "contract": "Agency",
+   "call": "createAgency, then releaseAgent and createAccount",
+   "pays": "the Agency's fee, read with quote",
+   "page": "mint.html"
+  },
+  {
+   "part": "Listing",
+   "what": "an entry in ERC-8004",
+   "chain": "8453",
+   "contract": "ERC-8004 IdentityRegistry",
+   "call": "register",
+   "pays": "gas only",
+   "page": "index.html#mx-s5"
+  },
+  {
+   "part": "THOT",
+   "what": "a memory",
+   "chain": "8453",
+   "contract": "THOT_v3",
+   "call": "anchor",
+   "pays": "gas only",
+   "page": "thot.html"
+  },
+  {
+   "part": "dNFT",
+   "what": "the agent's state as a token",
+   "chain": "8453",
+   "contract": "dNFTEvolution",
+   "call": "mint, after evolve on iNFTEvolution",
+   "pays": "gas only",
+   "page": "dnft.html"
+  },
+  {
+   "part": "Permanent page",
+   "what": "a page on Arweave",
+   "chain": "arweave",
+   "contract": null,
+   "call": "an upload, then setContenthash on the name",
+   "pays": "nothing for a small page, then gas",
+   "page": "index.html"
+  },
+  {
+   "part": "ar.io prefix",
+   "what": "prefix_bankon.ar.io and the like",
+   "chain": "solana",
+   "contract": "the name's own token",
+   "call": "an undername record",
+   "pays": "the owner's price",
+   "page": "names.html"
+  }
+ ],
+ "arns": {
+  "names": [
+   "bankon",
+   "overlord",
+   "spintrade",
+   "deltaverse"
+  ],
+  "owner": "one Solflare wallet, on Solana",
+  "rule": "that wallet mints; anyone else buys a prefix when it is on sale, or asks"
+ }
+}

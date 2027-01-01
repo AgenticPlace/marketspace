@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iNFTAttributes: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of iNFTAttributes, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-inftattributes.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="iNFTAttributes: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of iNFTAttributes, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-inftattributes.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"iNFTAttributes: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-inftattributes.html"}]},{"@type":"TechArticle","headline":"iNFTAttributes: the source","description":"The Solidity source of iNFTAttributes, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-inftattributes.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>iNFTAttributes: the source</h1>
+<p class="muted">contracts/inft4/src/iNFTAttributes.sol · sha256 <code>03801ff28a6be71a…</code> · 266 lines · <a href="raw/inftattributes.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Source: <a href="src-inftattributes.html"><code>iNFTAttributes.sol</code></a>.</p>
+<p>Gives named attributes to an iNFT without touching it. Another contract can then read one with a single call. An attribute is one of:</p>
+<div class="table"><table><thead><tr><th>Kind</th><th>What it names</th><th>Counts while</th></tr></thead><tbody>
+<tr><td>Value</td><td>bytes written here, up to 1,024</td><td>until replaced</td></tr>
+<tr><td>Thot</td><td>a THOT</td><td>the iNFT's account holds it</td></tr>
+<tr><td>Token721, Token1155</td><td>a token of another contract</td><td>the iNFT's account holds it</td></tr>
+<tr><td>Owned</td><td>a contract</td><td>that contract says the iNFT's account owns it</td></tr>
+<tr><td>Version</td><td>a version in iNFTEvolution</td><td>that version exists</td></tr>
+</tbody></table></div>
+<div class="table"><table><thead><tr><th>Call</th><th>Who</th><th>What</th></tr></thead><tbody>
+<tr><td><code>set</code></td><td>the iNFT's holder, an approved operator, or the iNFT's own account</td><td>names or replaces an attribute. Keys up to 64 bytes, 256 for each iNFT</td></tr>
+<tr><td><code>clear</code></td><td>the same</td><td>removes one</td></tr>
+<tr><td><code>get</code></td><td>anyone, free</td><td>does it count, the record, and its present value</td></tr>
+<tr><td><code>has</code></td><td>anyone, free</td><td>does it count</td></tr>
+<tr><td><code>hasFromHolder</code></td><td>anyone, free</td><td>does it count, and did the present holder or the iNFT's account set it</td></tr>
+<tr><td><code>keysOf</code>, <code>accountOf</code>, <code>inft</code>, <code>thot</code>, <code>registry</code>, <code>accountImplementation</code>, <code>accountSalt</code>, <code>evolution</code>, <code>MAX_KEY</code>, <code>MAX_VALUE</code>, <code>MAX_KEYS</code>, <code>VIEW_GAS</code></td><td>anyone, free</td><td>reads</td></tr>
+</tbody></table></div>
+<p>Deployed with six fixed values: the iNFT, THOT v3, the ERC-6551 registry, the account code, its salt (zero) and iNFTEvolution. No owner, no settings, no money. It reads other contracts with a gas limit and takes one word of the answer, so a bad token can spoil only its own attribute.</p>
+<h2 id="know-before-signing">Know before signing</h2>
+<ul>
+<li>A held attribute stops counting the moment the token leaves the account.
+</li>
+<li><strong>Values set by an earlier holder stay until replaced.</strong> Anything that depends on the present holder should use <code>hasFromHolder</code>.
+</li>
+<li>A Value is the holder's own claim, not a proof.
+</li>
+<li><strong>No outside audit.</strong>
+</li></ul></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: MIT
+pragma solidity 0.8.24;
+
+interface IAttrAccountRegistry {
+    function account(address implementation, bytes32 salt, uint256 chainId, address tokenContract, uint256 tokenId)
+        external
+        view
+        returns (address);
+}
+
+interface IAttr721 {
+    function ownerOf(uint256 tokenId) external view returns (address);
+    function getApproved(uint256 tokenId) external view returns (address);
+    function isApprovedForAll(address holder, address operator) external view returns (bool);
+}
+
+interface IAttr1155 {
+    function balanceOf(address account, uint256 id) external view returns (uint256);
+}
+
+interface IAttrThot {
+    function ownerOf(uint256 tokenId) external view returns (address);
+    function rootOf(uint256 tokenId) external view returns (bytes32);
+}
+
+interface IAttrEvolution {
+    function versionCount(uint256 tokenId) external view returns (uint256);
+}
+
+/// @title  iNFTAttributes — one place to ask &quot;what is attribute X of this iNFT?&quot;
+/// @notice iNFT_7857 is not upgradeable, so it cannot gain new stored fields. What an agent becomes lives
+///         around it: THOT tokens and other tokens held by the iNFT&#x27;s own account, and plain values. This
+///         registry gives each of those a name per iNFT, so another contract can read an attribute with one
+///         call and without knowing where it is kept.
+///
+///         An attribute is one of:
+///         - Value:     bytes written here;
+///         - Thot:      a THOT token; it counts only while the iNFT&#x27;s account holds it, and reads as its root;
+///         - Token721:  a token of another ERC-721 contract (for example a dNFT); counts only while held;
+///         - Token1155: a token id of an ERC-1155 contract; counts only while the account&#x27;s balance is not zero;
+///         - Owned:     a contract the iNFT&#x27;s account owns (for example a dNFT collection the agent issues, or a
+///                      tool it deployed); counts only while that contract itself says so, through `owner()` or
+///                      AccessControl&#x27;s default admin role;
+///         - Version:   a version of the agent in iNFTEvolution (an evolutionary action); counts while that
+///                      version exists, and reads as its number and whether it is the latest.
+///
+///         **The iNFT is never touched.** This contract only reads. Every read of another contract is a
+///         staticcall with a gas cap that copies one word of the answer, so a token or an owned contract that
+///         misbehaves can make its own attribute stop counting and nothing else. An attribute cannot name the
+///         iNFT contract, the iNFT&#x27;s account or this registry as an owned contract.
+///
+///         Who may name an attribute: the iNFT&#x27;s holder, an approved operator, or the iNFT&#x27;s own account
+///         (the agent acting for itself). A held attribute stops counting the moment the token leaves the
+///         account, with no transaction here. Values written by an earlier holder stay until replaced; every
+///         attribute records who set it and when, so a reader can require the present holder.
+///
+/// @dev    Ownerless and immutable. It reads iNFT_7857, THOT and the ERC-6551 registry and changes none of them.
+contract iNFTAttributes {
+    enum Kind {
+        None,
+        Value,
+        Thot,
+        Token721,
+        Token1155,
+        Owned,
+        Version
+    }
+
+    struct Attribute {
+        Kind kind;
+        address source; // the token contract (zero for Value)
+        uint256 id;     // the token id (zero for Value)
+        uint40 setAt;
+        address setBy;
+        bytes value;    // Value only
+    }
+
+    error NotAuthorized();
+    error BadKey();
+    error BadAttribute();
+    error ValueTooLong();
+    error NotHeld();
+    error NoSuchAttribute();
+
+    event AttributeSet(uint256 indexed tokenId, string key, Kind kind, address indexed source, uint256 id, address indexed setBy);
+    event AttributeCleared(uint256 indexed tokenId, string key, address indexed clearedBy);
+
+    uint256 public constant MAX_KEY = 64;
+    uint256 public constant MAX_VALUE = 1024;
+    uint256 public constant MAX_KEYS = 256;
+    uint256 public constant VIEW_GAS = 100_000;
+
+    IAttr721 public immutable inft;
+    IAttrThot public immutable thot;
+    IAttrAccountRegistry public immutable registry;
+    address public immutable accountImplementation;
+    bytes32 public immutable accountSalt;
+    address public immutable evolution; // iNFTEvolution, or zero when versions are not offered
+
+    mapping(uint256 =&gt; mapping(bytes32 =&gt; Attribute)) private _attr;
+    mapping(uint256 =&gt; string[]) private _keys;
+    mapping(uint256 =&gt; mapping(bytes32 =&gt; uint256)) private _index; // position in _keys, plus one
+
+    constructor(
+        address inft_,
+        address thot_,
+        address registry_,
+        address accountImplementation_,
+        bytes32 accountSalt_,
+        address evolution_
+    ) {
+        if (inft_ == address(0) || thot_ == address(0) || registry_ == address(0) || accountImplementation_ == address(0)) {
+            revert BadAttribute();
+        }
+        inft = IAttr721(inft_);
+        thot = IAttrThot(thot_);
+        registry = IAttrAccountRegistry(registry_);
+        accountImplementation = accountImplementation_;
+        accountSalt = accountSalt_;
+        evolution = evolution_;
+    }
+
+    /// @notice The iNFT&#x27;s own account: the iNFT as a wallet (created or not yet).
+    function accountOf(uint256 tokenId) public view returns (address) {
+        return registry.account(accountImplementation, accountSalt, block.chainid, address(inft), tokenId);
+    }
+
+    function _authorized(uint256 tokenId) private view returns (bool) {
+        address holder = inft.ownerOf(tokenId);
+        return msg.sender == holder || msg.sender == inft.getApproved(tokenId)
+            || inft.isApprovedForAll(holder, msg.sender) || msg.sender == accountOf(tokenId);
+    }
+
+    /// @dev staticcall with a gas cap; copies one word of the answer, whatever the target returns.
+    function _word(address target, bytes memory data) private view returns (bool ok, uint256 word) {
+        uint256 g = VIEW_GAS;
+        assembly {
+            let success := staticcall(g, target, add(data, 32), mload(data), 0, 0)
+            if and(success, iszero(lt(returndatasize(), 32))) {
+                returndatacopy(0, 0, 32)
+                word := mload(0)
+                ok := 1
+            }
+        }
+    }
+
+    function _versions(uint256 tokenId) private view returns (uint256) {
+        if (evolution == address(0)) return 0;
+        (bool ok, uint256 n) = _word(evolution, abi.encodeWithSelector(IAttrEvolution.versionCount.selector, tokenId));
+        return ok ? n : 0;
+    }
+
+    function _held(uint256 tokenId, Kind kind, address source, uint256 id) private view returns (bool) {
+        if (kind == Kind.Value) return true;
+        if (kind == Kind.Version) return id != 0 &amp;&amp; id &lt;= _versions(tokenId);
+        address account = accountOf(tokenId);
+        bool ok;
+        uint256 w;
+        if (kind == Kind.Token1155) {
+            (ok, w) = _word(source, abi.encodeWithSelector(IAttr1155.balanceOf.selector, account, id));
+            return ok &amp;&amp; w != 0;
+        }
+        if (kind == Kind.Owned) {
+            (ok, w) = _word(source, abi.encodeWithSelector(0x8da5cb5b)); // owner()
+            if (ok &amp;&amp; w == uint256(uint160(account))) return true;
+            (ok, w) = _word(source, abi.encodeWithSelector(0x91d14854, bytes32(0), account)); // hasRole(DEFAULT_ADMIN_ROLE, account)
+            return ok &amp;&amp; w == 1;
+        }
+        (ok, w) = _word(source, abi.encodeWithSelector(IAttr721.ownerOf.selector, id));
+        return ok &amp;&amp; w == uint256(uint160(account));
+    }
+
+    /// @notice Name an attribute of `tokenId`, or replace the one already under `key`.
+    /// @param source The contract for Token721, Token1155 and Owned; ignored for Value, Thot and Version.
+    /// @param id     The token id for Thot, Token721 and Token1155; the version number for Version.
+    /// @param value  The bytes for Value; must be empty otherwise.
+    function set(uint256 tokenId, string calldata key, Kind kind, address source, uint256 id, bytes calldata value) external {
+        if (!_authorized(tokenId)) revert NotAuthorized();
+        uint256 klen = bytes(key).length;
+        if (klen == 0 || klen &gt; MAX_KEY) revert BadKey();
+        if (kind == Kind.None) revert BadAttribute();
+        if (kind == Kind.Value) {
+            if (value.length &gt; MAX_VALUE) revert ValueTooLong();
+            source = address(0);
+            id = 0;
+        } else {
+            if (value.length != 0) revert BadAttribute();
+            if (kind == Kind.Thot) source = address(thot);
+            if (kind == Kind.Version) source = evolution;
+            if (kind == Kind.Owned) {
+                id = 0;
+                if (source == address(inft) || source == address(this) || source == accountOf(tokenId)) revert BadAttribute();
+            }
+            if (source == address(0) || source.code.length == 0) revert BadAttribute();
+            if (!_held(tokenId, kind, source, id)) revert NotHeld();
+        }
+        bytes32 k = keccak256(bytes(key));
+        if (_index[tokenId][k] == 0) {
+            if (_keys[tokenId].length &gt;= MAX_KEYS) revert BadKey();
+            _keys[tokenId].push(key);
+            _index[tokenId][k] = _keys[tokenId].length;
+        }
+        _attr[tokenId][k] = Attribute(kind, source, id, uint40(block.timestamp), msg.sender, value);
+        emit AttributeSet(tokenId, key, kind, source, id, msg.sender);
+    }
+
+    function clear(uint256 tokenId, string calldata key) external {
+        if (!_authorized(tokenId)) revert NotAuthorized();
+        bytes32 k = keccak256(bytes(key));
+        uint256 at = _index[tokenId][k];
+        if (at == 0) revert NoSuchAttribute();
+        string[] storage keys = _keys[tokenId];
+        uint256 last = keys.length;
+        if (at != last) {
+            string memory moved = keys[last - 1];
+            keys[at - 1] = moved;
+            _index[tokenId][keccak256(bytes(moved))] = at;
+        }
+        keys.pop();
+        delete _index[tokenId][k];
+        delete _attr[tokenId][k];
+        emit AttributeCleared(tokenId, key, msg.sender);
+    }
+
+    /// @notice The attribute under `key`. `counts` is false when there is none, or when it names a token the
+    ///         iNFT&#x27;s account no longer holds. `current` is the value: the bytes for Value, the THOT&#x27;s root
+    ///         for Thot (abi-encoded bytes32; or (source, id) when the THOT contract has no rootOf), abi.encode(version, isLatest) for Version, and
+    ///         abi.encode(source, id) for the other kinds.
+    function get(uint256 tokenId, string calldata key)
+        external
+        view
+        returns (bool counts, Attribute memory attribute, bytes memory current)
+    {
+        attribute = _attr[tokenId][keccak256(bytes(key))];
+        if (attribute.kind == Kind.None) return (false, attribute, current);
+        counts = _held(tokenId, attribute.kind, attribute.source, attribute.id);
+        if (attribute.kind == Kind.Value) {
+            current = attribute.value;
+        } else if (attribute.kind == Kind.Thot) {
+            (bool ok, uint256 root) = _word(address(thot), abi.encodeWithSelector(IAttrThot.rootOf.selector, attribute.id));
+            // A THOT contract without rootOf (THOT_v1) still counts while held; it reads as (source, id).
+            current = ok ? abi.encode(bytes32(root)) : abi.encode(attribute.source, attribute.id);
+        } else if (attribute.kind == Kind.Version) {
+            current = abi.encode(attribute.id, attribute.id == _versions(tokenId));
+        } else {
+            current = abi.encode(attribute.source, attribute.id);
+        }
+    }
+
+    /// @notice True when `key` is set and, for a held attribute, the iNFT&#x27;s account still holds the token.
+    function has(uint256 tokenId, string calldata key) external view returns (bool) {
+        Attribute storage a = _attr[tokenId][keccak256(bytes(key))];
+        return a.kind != Kind.None &amp;&amp; _held(tokenId, a.kind, a.source, a.id);
+    }
+
+    /// @notice True when `key` counts and was set by the iNFT&#x27;s present holder or its account.
+    function hasFromHolder(uint256 tokenId, string calldata key) external view returns (bool) {
+        Attribute storage a = _attr[tokenId][keccak256(bytes(key))];
+        if (a.kind == Kind.None || !_held(tokenId, a.kind, a.source, a.id)) return false;
+        return a.setBy == inft.ownerOf(tokenId) || a.setBy == accountOf(tokenId);
+    }
+
+    function keysOf(uint256 tokenId) external view returns (string[] memory) {
+        return _keys[tokenId];
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

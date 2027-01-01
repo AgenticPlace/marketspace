@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create3d: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of Create3d, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-create3d.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Create3d: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of Create3d, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-create3d.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Create3d: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-create3d.html"}]},{"@type":"TechArticle","headline":"Create3d: the source","description":"The Solidity source of Create3d, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-create3d.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Create3d: the source</h1>
+<p class="muted">contracts/create3d/src/Create3d.sol · sha256 <code>cc2642cd4f26e826…</code> · 85 lines · <a href="raw/create3d.sol">the file alone</a></p>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/**
+ * @title Create3d — DeltaVerse deterministic deploy (a CREATE3 variant).
+ * @notice ONE address on EVERY chain for a given (deployer, salt) — **independent of the deployed
+ *         contract&#x27;s bytecode AND its constructor arguments.** This is the property CREATE2 lacks:
+ *         a CREATE2 address is `f(factory, salt, initCode)`, so changing the ctor args (e.g. the
+ *         SCIENTIFIC `overlord`) or the bytecode changes the address. create3d fixes the address to
+ *         `f(this factory, deployer, salt)` only.
+ *
+ * HOW (the CREATE3 technique):
+ *   1. CREATE2-deploy a tiny FIXED proxy (constant initcode → constant CREATE2 address for a salt).
+ *   2. The proxy CREATEs the real contract from the creationCode you pass. A plain CREATE address is
+ *      `f(proxy, nonce=1)`, and the proxy address is `f(factory, salt)` — so the final address depends
+ *      on neither your bytecode nor your ctor args. Same salt ⇒ same address, any code, any chain.
+ *
+ * SAME ADDRESS ACROSS CHAINS: deploy THIS factory itself via CREATE2 (Nick&#x27;s factory `0x4e59…956C`)
+ * with a fixed salt + empty ctor, so `Create3d` sits at one address on every chain; then every
+ * create3d deployment inherits one address everywhere. Salts are namespaced by `msg.sender`, so
+ * different deployers can never collide or grief each other&#x27;s addresses.
+ *
+ * Clean-room; the 16-byte proxy is the canonical CREATE3 child bytecode (Solmate / 0xSequence).
+ */
+contract Create3d {
+    // proxy initcode: returns runtime `36 3d 3d 37 36 3d 34 f0` = CALLDATACOPY(target code) then CREATE it.
+    bytes internal constant PROXY_INITCODE = hex&quot;67363d3d37363d34f03d5260086018f3&quot;;
+    bytes32 internal constant PROXY_INITCODE_HASH = keccak256(PROXY_INITCODE);
+
+    event Deployed(address indexed deployer, bytes32 indexed salt, address deployed);
+
+    error ProxyFailed();
+    error InitFailed();
+    error AlreadyDeployed(address at);
+
+    /// Deploy `creationCode` (contract bytecode ++ abi.encode(ctorArgs)) to the deterministic address
+    /// for (msg.sender, salt). Forwards `msg.value` to a payable constructor. Reverts if that address
+    /// is already occupied on this chain (idempotency is the caller&#x27;s to check via `addressOf`).
+    function deploy(bytes32 salt, bytes calldata creationCode) external payable returns (address deployed) {
+        bytes32 ns = _namespaced(msg.sender, salt);
+        deployed = _addressOf(ns);
+        if (deployed.code.length != 0) revert AlreadyDeployed(deployed);
+
+        // 1) CREATE2 the fixed proxy at the namespaced salt
+        bytes memory init = PROXY_INITCODE;
+        address proxy;
+        assembly {
+            proxy := create2(0, add(init, 0x20), mload(init), ns)
+        }
+        if (proxy == address(0)) revert ProxyFailed();
+
+        // 2) proxy CREATEs the target from the creationCode (with any value)
+        (bool ok, ) = proxy.call{value: msg.value}(creationCode);
+        if (!ok || deployed.code.length == 0) revert InitFailed();
+
+        emit Deployed(msg.sender, salt, deployed);
+    }
+
+    /// Predict the deterministic address for (deployer, salt) — same on every chain, before deploy.
+    function addressOf(address deployer, bytes32 salt) external view returns (address) {
+        return _addressOf(_namespaced(deployer, salt));
+    }
+
+    /// Whether that address is already occupied on THIS chain.
+    function isDeployed(address deployer, bytes32 salt) external view returns (bool) {
+        return _addressOf(_namespaced(deployer, salt)).code.length != 0;
+    }
+
+    // ───────────────────────── internals ─────────────────────────
+
+    function _namespaced(address deployer, bytes32 salt) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked(deployer, salt));
+    }
+
+    function _addressOf(bytes32 ns) internal view returns (address) {
+        // CREATE2 address of the proxy
+        address proxy = address(uint160(uint256(keccak256(
+            abi.encodePacked(bytes1(0xff), address(this), ns, PROXY_INITCODE_HASH)
+        ))));
+        // CREATE address of the target = keccak(rlp([proxy, nonce=1])); 0xd694 = RLP(list, 20-byte addr, 0x01)
+        return address(uint160(uint256(keccak256(
+            abi.encodePacked(bytes1(0xd6), bytes1(0x94), proxy, bytes1(0x01))
+        ))));
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

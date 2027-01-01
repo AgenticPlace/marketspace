@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="Every contract&#x27;s Solidity source.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/sources.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Sources · AgenticPlace main documentation">
+<meta property="og:description" content="Every contract&#x27;s Solidity source.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/sources.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Sources","item":"https://agenticplace.pythai.net/marketspace/main/docs/sources.html"}]},{"@type":"TechArticle","headline":"Sources","description":"Every contract's Solidity source.","url":"https://agenticplace.pythai.net/marketspace/main/docs/sources.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Sources</h1>
+<p class="muted">Every contract&#x27;s Solidity source.</p>
+<p>Every contract's Solidity source, whole, each with the description kept beside it. A page names the file and the first digits of its sha256, so you can compare it with what you download.</p>
+<h3 id="the-prefix-minter-of-mindxeth">The prefix minter of mindx.eth</h3>
+<ul>
+<li><a href="src-sovereign-names.html">SovereignNames</a>: the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign. <code>ens/contracts/src/sovereign_names.sol</code>
+</li>
+<li><a href="src-names-registry.html">UserRegistry (mindx.eth's)</a>: ENS's own registry code, holding every name under mindx.eth. <code>ens/vendor/registry/UserRegistry.sol</code>
+</li>
+<li><a href="src-sovereign-names.html">Keeper</a>: made by SovereignNames; holds the one right to remove a bound name. <code>ens/contracts/src/sovereign_names.sol</code>
+</li>
+<li><a href="src-signed-mint.html">SignedMint</a>: mints a name on mindx.eth's signature. <code>ens/contracts/src/signed_mint.sol</code>
+</li></ul>
+<h3 id="the-agent-contracts">The agent contracts</h3>
+<ul>
+<li><a href="src-inft-7857.html">iNFT_7857</a>: the agent as a token (ERC-7857). <code>contracts/inft4/src/iNFT_7857.sol</code>
+</li>
+<li><a href="src-agency.html">Agency</a>: mints an iNFT, or a team of them, for one fee. <code>contracts/inft4/src/Agency.sol</code>
+</li>
+<li><a href="src-thot-v3.html">THOT_v3</a>: a memory: a fixed reference to data, with its author's royalty. <code>contracts/inft4/src/THOT_v3.sol</code>
+</li>
+<li><a href="src-thlnk.html">THlNK</a>: THOTs collected and linked. <code>contracts/inft4/src/THlNK.sol</code>
+</li>
+<li><a href="src-thotcommitmentregistry.html">THOTCommitmentRegistry</a>: records THOT roots, and which are revoked. <code>contracts/inft4/src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol</code>
+</li>
+<li><a href="src-inftevolution.html">iNFTEvolution</a>: each later version of an agent. <code>contracts/inft4/src/iNFTEvolution.sol</code>
+</li>
+<li><a href="src-dnftevolution.html">dNFTEvolution</a>: the dNFT: those versions as one changing token. <code>contracts/inft4/src/dNFTEvolution.sol</code>
+</li>
+<li><a href="src-inftattributes.html">iNFTAttributes</a>: an agent's named facts. <code>contracts/inft4/src/iNFTAttributes.sol</code>
+</li>
+<li><a href="src-erc6551registry.html">ERC6551Registry</a>: opens an iNFT's own account. <code>contracts/inft4/src/ERC6551Registry.sol</code>
+</li>
+<li><a href="src-inftaccount.html">iNFTAccount</a>: the code every such account runs. <code>contracts/inft4/src/iNFTAccount.sol</code>
+</li></ul>
+<h3 id="paibridge-base-and-hedera">PAIbridge, Base and Hedera</h3>
+<ul>
+<li><a href="src-bridge-treasury.html">Treasury</a>: holds what the bridge earns, for the owner. <code>PAIbridge: core/treasury.sol</code>
+</li>
+<li><a href="src-bridge-troll.html">Troll</a>: the toll: the fee of a crossing, and the moat. <code>PAIbridge: core/troll.sol</code>
+</li>
+<li><a href="src-bridge-pai.html">PAI</a>: the token, with a ledger and a daily limit for each bridge that may make it. <code>PAIbridge: core/pai.sol</code>
+</li>
+<li><a href="src-bridge-drawbridge.html">Drawbridge</a>: the bridge: takes PAI on one chain and has it made on the other. <code>PAIbridge: spans/evm-layerzero/drawbridge.sol</code>
+</li>
+<li><a href="src-bridge-creditwell.html">CreditWell</a>: USDC in, PAI out, one for one, and back. <code>PAIbridge: core/credit_well.sol</code>
+</li>
+<li><a href="src-bridge-verifier.html">PAIVerifier</a>: checks the watchers' signatures on a message, two benches. <code>PAIbridge: core/verifier.sol</code>
+</li>
+<li><a href="src-bridge-nuntius.html">Nuntius</a>: our own messenger between the two chains. <code>PAIbridge: spans/evm-house/nuntius.sol</code>
+</li>
+<li><a href="src-bridge-swap.html">swapPAI</a>: ETH or another token to PAI and back, through USDC. <code>PAIbridge: core/swap_pai.sol</code>
+</li></ul>
+<h3 id="the-factory-every-address-comes-from">The factory every address comes from</h3>
+<ul>
+<li><a href="src-create3d.html">Create3d</a>: places a contract at an address that follows from the signer and a salt only. <code>contracts/create3d/src/Create3d.sol</code>
+</li></ul>
+<h3 id="nameregistry-for-bankoneth-names">NameRegistry for bankon.eth names</h3>
+<ul>
+<li><a href="src-name-registry.html">NameRegistry</a>: a registry of our own for bankon.eth names. <code>ens/contracts/src/name_registry.sol</code>
+</li></ul>
+<h3 id="parts-the-contracts-above-are-built-from">Parts the contracts above are built from</h3>
+<ul>
+<li><a href="src-fee.html">Fee</a>: the golden ratio fee the agent contracts share
+</li>
+<li><a href="src-bridge-base-owned.html">PAIbridge base: owned</a>: one owner, handed on in two steps
+</li>
+<li><a href="src-bridge-base-governed.html">PAIbridge base: governed</a>: an owner and a guardian
+</li>
+<li><a href="src-bridge-base-limits.html">PAIbridge base: limits</a>: a daily limit
+</li>
+<li><a href="src-bridge-base-phi.html">PAIbridge base: phi</a>: the golden ratio fee
+</li>
+<li><a href="src-bridge-base-coin.html">PAIbridge base: coin</a>: sending coin safely
+</li>
+<li><a href="src-bridge-base-token.html">PAIbridge base: token</a>: calling a token safely
+</li>
+<li><a href="src-bridge-base-span-ledger.html">PAIbridge base: span_ledger</a>: the ledger a token keeps for each bridge
+</li>
+<li><a href="src-bridge-breaker.html">PAIbridge: Breaker</a>: stops a part when a figure goes out of range
+</li>
+<li><a href="src-bridge-hedera-hbar-pai.html">PAIbridge on Hedera: hbarPAI</a>: PAI on Hedera, in front of Hedera's token service
+</li>
+<li><a href="src-bridge-hedera-hedera-well.html">PAIbridge on Hedera: HederaWell</a>: the well on Hedera
+</li>
+<li><a href="src-bridge-hedera-hedera-swap.html">PAIbridge on Hedera: HederaSwap</a>: HBAR to PAI and back
+</li>
+<li><a href="src-bridge-hedera-ihts.html">PAIbridge on Hedera: IHTS</a>: Hedera's token service, as an interface
+</li></ul>
+<h2 id="where-they-come-from">Where they come from</h2>
+<ul>
+<li>Names and agents: <a href="https://github.com/AgenticPlace/marketspace" rel="noopener" target="_blank">AgenticPlace/marketspace</a>.
+</li>
+<li>The bridge: the PAIbridge repository, copied by <code>deploy/vendor_bridge.py</code>. The commit and the sha256 of every file are in <code>bridge/paibridge/PROVENANCE.json</code>.
+</li></ul>
+<p>A source page shows what we wrote. Whether an address runs it is a separate question: <a href="contracts.html">Contracts</a> says how to check.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/sources.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="testnet.html"><small>Previous</small>The test network book</a><a href="records.html"><small>Next</small>Records</a></nav></main></div>
+</body>
+</html>

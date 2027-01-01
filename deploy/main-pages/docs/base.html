@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The contracts on Base · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The ten agent contracts, which mint uses which, and who controls each.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/base.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="The contracts on Base · AgenticPlace main documentation">
+<meta property="og:description" content="The ten agent contracts, which mint uses which, and who controls each.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/base.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"The contracts on Base","item":"https://agenticplace.pythai.net/marketspace/main/docs/base.html"}]},{"@type":"TechArticle","headline":"The contracts on Base","description":"The ten agent contracts, which mint uses which, and who controls each.","url":"https://agenticplace.pythai.net/marketspace/main/docs/base.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details open><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html" aria-current=page>The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>The contracts on Base</h1>
+<p class="muted">The ten agent contracts, which mint uses which, and who controls each.</p><p class="muted">On this page: <a href="#which-mint-uses-which">Which mint uses which</a> · <a href="#who-controls-what">Who controls what</a> · <a href="#fixed-at-deployment">Fixed at deployment</a> · <a href="#the-fee">The fee</a> · <a href="#other-chains">Other chains</a></p>
+<p>Ten contracts, all deployed by bankon.eth at addresses fixed in advance. Read on 2026-12-31: every one holds code, the iNFT contract and the Agency are not paused, 4 iNFTs and 1 agency exist, and iNFT number 1 is held by bankon.eth.</p>
+<div class="table"><table><thead><tr><th>Contract</th><th>What it does</th><th>Address</th><th>Source</th></tr></thead><tbody>
+<tr><td>iNFT_7857</td><td>the agent as a token (ERC-7857)</td><td><a href="https://basescan.org/address/0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88" rel="noopener" target="_blank">0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88</a></td><td><a href="src-inft-7857.html">read it</a></td></tr>
+<tr><td>Agency</td><td>mints an iNFT, or a team of them, for one fee</td><td><a href="https://basescan.org/address/0x77AE89c2042777Ad87917922Fb820d79f0619777" rel="noopener" target="_blank">0x77AE89c2042777Ad87917922Fb820d79f0619777</a></td><td><a href="src-agency.html">read it</a></td></tr>
+<tr><td>THOT_v3</td><td>a memory: a fixed reference to data, with its author's royalty</td><td><a href="https://basescan.org/address/0x88877Da0d977536504375DC79c9b36b3465ab888" rel="noopener" target="_blank">0x88877Da0d977536504375DC79c9b36b3465ab888</a></td><td><a href="src-thot-v3.html">read it</a></td></tr>
+<tr><td>THlNK</td><td>THOTs collected and linked</td><td><a href="https://basescan.org/address/0x0c69c928b09d9E38c781Ea93f4825876aC35dA69" rel="noopener" target="_blank">0x0c69c928b09d9E38c781Ea93f4825876aC35dA69</a></td><td><a href="src-thlnk.html">read it</a></td></tr>
+<tr><td>THOTCommitmentRegistry</td><td>records THOT roots, and which are revoked</td><td><a href="https://basescan.org/address/0xC4096060960c3F44AD41ae2EAF04C9ded50D062F" rel="noopener" target="_blank">0xC4096060960c3F44AD41ae2EAF04C9ded50D062F</a></td><td><a href="src-thotcommitmentregistry.html">read it</a></td></tr>
+<tr><td>iNFTEvolution</td><td>each later version of an agent</td><td><a href="https://basescan.org/address/0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6" rel="noopener" target="_blank">0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6</a></td><td><a href="src-inftevolution.html">read it</a></td></tr>
+<tr><td>dNFTEvolution</td><td>the dNFT: those versions as one changing token</td><td><a href="https://basescan.org/address/0xd7857C2F393FE0cD100879e115C52F9997b30EAC" rel="noopener" target="_blank">0xd7857C2F393FE0cD100879e115C52F9997b30EAC</a></td><td><a href="src-dnftevolution.html">read it</a></td></tr>
+<tr><td>iNFTAttributes</td><td>an agent's named facts</td><td><a href="https://basescan.org/address/0xa78572B180EBD53B0e3A7Fc69c031827C3050e43" rel="noopener" target="_blank">0xa78572B180EBD53B0e3A7Fc69c031827C3050e43</a></td><td><a href="src-inftattributes.html">read it</a></td></tr>
+<tr><td>ERC6551Registry</td><td>opens an iNFT's own account</td><td><a href="https://basescan.org/address/0x655147068AB83b996183f597c2d68816c6A93E92" rel="noopener" target="_blank">0x655147068AB83b996183f597c2d68816c6A93E92</a></td><td><a href="src-erc6551registry.html">read it</a></td></tr>
+<tr><td>iNFTAccount</td><td>the code every such account runs</td><td><a href="https://basescan.org/address/0xa65511eb1e10D994FeE7E4cD4ecA34236709A707" rel="noopener" target="_blank">0xa65511eb1e10D994FeE7E4cD4ecA34236709A707</a></td><td><a href="src-inftaccount.html">read it</a></td></tr>
+<tr><td>ERC-8004 IdentityRegistry (<strong>not ours</strong>)</td><td>the public list of agents</td><td><a href="https://basescan.org/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432" rel="noopener" target="_blank">0x8004A169FB4a3325136EB29fA0ceB6D2e539a432</a></td><td>not ours</td></tr>
+</tbody></table></div>
+<h2 id="which-mint-uses-which">Which mint uses which</h2>
+<div class="table"><table><thead><tr><th>You mint</th><th>The page calls</th><th>On</th></tr></thead><tbody>
+<tr><td>an iNFT</td><td><code>quote</code>, then <code>createAgency</code>; then <code>releaseAgent</code> and <code>createAccount</code></td><td>Agency, then ERC6551Registry</td></tr>
+<tr><td>a listing</td><td><code>register</code></td><td>the ERC-8004 registry, <strong>not ours</strong></td></tr>
+<tr><td>a THOT</td><td><code>anchor</code></td><td>THOT_v3</td></tr>
+<tr><td>a dNFT</td><td><code>evolve</code>, then <code>mint</code></td><td>iNFTEvolution, then dNFTEvolution</td></tr>
+</tbody></table></div>
+<p><strong>Why the iNFT takes three confirmations.</strong> The Agency mints the token and holds it for a moment; <code>releaseAgent</code> hands it to you; <code>createAccount</code> opens the token's own account. A mint stopped part way is offered again on <a href="../mint.html">the page</a> under <strong>Finish an earlier mint</strong>.</p>
+<h2 id="who-controls-what">Who controls what</h2>
+<div class="table"><table><thead><tr><th>Contract</th><th>Who has rights over it</th><th>What they can do</th></tr></thead><tbody>
+<tr><td>iNFT_7857</td><td>bankon.eth</td><td>pause, name who may mint, set the oracle, the treasury and the royalty default</td></tr>
+<tr><td>Agency</td><td>bankon.eth</td><td>pause, raise the launch caps (they only rise), change where the fee goes</td></tr>
+<tr><td>THOT_v3</td><td>bankon.eth</td><td>change who receives the platform's fee, name who may anchor for an author. It cannot stop or change a THOT</td></tr>
+<tr><td>THOTCommitmentRegistry</td><td>bankon.eth</td><td>name who may revoke a root</td></tr>
+<tr><td>THlNK</td><td><strong>nobody</strong></td><td>nothing</td></tr>
+<tr><td>iNFTEvolution, dNFTEvolution, iNFTAttributes</td><td><strong>nobody</strong></td><td>nothing: they are tied to this iNFT and this THOT for good</td></tr>
+<tr><td>ERC6551Registry, iNFTAccount</td><td><strong>nobody</strong></td><td>nothing</td></tr>
+</tbody></table></div>
+<p>Read on 2026-12-31: bankon.eth holds the admin role on the first four, and the other six have none.</p>
+<h2 id="fixed-at-deployment">Fixed at deployment</h2>
+<ul>
+<li>The Agency's gas figures and its fee floor. To change them is to deploy another Agency at another address.
+</li>
+<li>THOT's fee rule: the golden ratio fee on the gas of each paid move, on top of the price.
+</li>
+<li>A content root is used once, even if its token is later burned.
+</li></ul>
+<h2 id="the-fee">The fee</h2>
+<p>The Agency's fee follows the gas price and goes to bankon.eth. <code>quote</code> gives it before you sign. The listing, the THOT and the dNFT cost gas only. See <a href="costs.html">What it costs</a>.</p>
+<h2 id="other-chains">Other chains</h2>
+<p>The same ten addresses are reserved for Ethereum, 0G and Hedera, and nothing is deployed there. See <a href="handoff.html">the handoff</a>.</p>
+<p><strong>No outside audit.</strong> The published source matches the deployed code: see <a href="contracts.html">Contracts</a>.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/base.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="bankon-eth.html"><small>Previous</small>bankon.eth today</a><a href="bridge.html"><small>Next</small>The PAI bridge</a></nav></main></div>
+</body>
+</html>

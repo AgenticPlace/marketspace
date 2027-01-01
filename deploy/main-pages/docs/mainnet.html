@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is live, and where · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="Every chain, every contract, who signed it, and what is not deployed.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/mainnet.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="What is live, and where · AgenticPlace main documentation">
+<meta property="og:description" content="Every chain, every contract, who signed it, and what is not deployed.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/mainnet.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"What is live, and where","item":"https://agenticplace.pythai.net/marketspace/main/docs/mainnet.html"}]},{"@type":"TechArticle","headline":"What is live, and where","description":"Every chain, every contract, who signed it, and what is not deployed.","url":"https://agenticplace.pythai.net/marketspace/main/docs/mainnet.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details open><summary>7. The mainnet map</summary><div><a href="mainnet.html" aria-current=page>What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>What is live, and where</h1>
+<p class="muted">Every chain, every contract, who signed it, and what is not deployed.</p><p class="muted">On this page: <a href="#ethereum-the-prefix-minter">Ethereum: the prefix minter</a> · <a href="#base-the-agents">Base: the agents</a> · <a href="#the-pai-bridge-prepared-not-deployed">The PAI bridge: prepared, not deployed</a> · <a href="#the-factory">The factory</a> · <a href="#not-deployed">Not deployed</a></p>
+<p>Read from the chains on 2026-12-31. A row says <strong>live</strong> only when the address holds code today. <code>deploy/check_mainnet_map.py</code> asks the chains again, and <a href="suite/mainnet.json">the map as data</a> is what it checks.</p>
+<div class="table"><table><thead><tr><th>Chain</th><th>What</th><th>Signed by</th><th>State</th></tr></thead><tbody>
+<tr><td><strong>Ethereum</strong></td><td>the prefix minter of mindx.eth: prefix.mindx.eth</td><td>mindx.eth</td><td><strong>live</strong> since 2026-12-25, blocks 26707290 to 26707383; open and locked</td></tr>
+<tr><td><strong>Base</strong></td><td>the agent contracts: iNFT, Agency, THOT, THlNK, dNFT and their companions</td><td>bankon.eth</td><td><strong>live</strong>; 4 iNFTs minted when read</td></tr>
+<tr><td><strong>Base and Hedera</strong></td><td>the PAI bridge</td><td>bankon.eth, when it signs</td><td><strong>not deployed</strong>; live on the test networks since 2026-12-28</td></tr>
+<tr><td><strong>Hedera</strong></td><td>nothing of ours</td><td></td><td>not deployed</td></tr>
+<tr><td><strong>Solana, through ar.io</strong></td><td>bankon.ar.io, overlord.ar.io, spintrade.ar.io, deltaverse.ar.io</td><td>one Solflare wallet</td><td>owned; prefixes are minted from it</td></tr>
+</tbody></table></div>
+<p>Ethereum holds the names. Base holds the agents. They are two launches by two signers, and neither can act for the other. See <a href="signers.html">Who signs</a>.</p>
+<h2 id="ethereum-the-prefix-minter">Ethereum: the prefix minter</h2>
+<div class="table"><table><thead><tr><th>Contract</th><th>What it does</th><th>Address</th><th>Source</th></tr></thead><tbody>
+<tr><td>SovereignNames</td><td>the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign</td><td><a href="https://etherscan.io/address/0x6665a32C4E10131dB66f693CDF00fa01191b6666" rel="noopener" target="_blank">0x6665a32C4E10131dB66f693CDF00fa01191b6666</a></td><td><a href="src-sovereign-names.html">read it</a></td></tr>
+<tr><td>UserRegistry (mindx.eth's) (<strong>not ours</strong>)</td><td>ENS's own registry code, holding every name under mindx.eth</td><td><a href="https://etherscan.io/address/0x66600D1e6a6893C03026A7E232c5a949eE291666" rel="noopener" target="_blank">0x66600D1e6a6893C03026A7E232c5a949eE291666</a></td><td><a href="src-names-registry.html">read it</a></td></tr>
+<tr><td>Keeper</td><td>made by SovereignNames; holds the one right to remove a bound name</td><td><a href="https://etherscan.io/address/0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639" rel="noopener" target="_blank">0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639</a></td><td><a href="src-sovereign-names.html">read it</a></td></tr>
+<tr><td>SignedMint</td><td>mints a name on mindx.eth's signature</td><td><a href="https://etherscan.io/address/0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF" rel="noopener" target="_blank">0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF</a></td><td><a href="src-signed-mint.html">read it</a></td></tr>
+</tbody></table></div>
+<p>How it works, and every call: <a href="prefix-minter.html">The prefix minter</a>. What it stands on: <a href="ens-v2.html">ENS underneath</a>.</p>
+<h2 id="base-the-agents">Base: the agents</h2>
+<div class="table"><table><thead><tr><th>Contract</th><th>What it does</th><th>Address</th><th>Source</th></tr></thead><tbody>
+<tr><td>iNFT_7857</td><td>the agent as a token (ERC-7857)</td><td><a href="https://basescan.org/address/0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88" rel="noopener" target="_blank">0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88</a></td><td><a href="src-inft-7857.html">read it</a></td></tr>
+<tr><td>Agency</td><td>mints an iNFT, or a team of them, for one fee</td><td><a href="https://basescan.org/address/0x77AE89c2042777Ad87917922Fb820d79f0619777" rel="noopener" target="_blank">0x77AE89c2042777Ad87917922Fb820d79f0619777</a></td><td><a href="src-agency.html">read it</a></td></tr>
+<tr><td>THOT_v3</td><td>a memory: a fixed reference to data, with its author's royalty</td><td><a href="https://basescan.org/address/0x88877Da0d977536504375DC79c9b36b3465ab888" rel="noopener" target="_blank">0x88877Da0d977536504375DC79c9b36b3465ab888</a></td><td><a href="src-thot-v3.html">read it</a></td></tr>
+<tr><td>THlNK</td><td>THOTs collected and linked</td><td><a href="https://basescan.org/address/0x0c69c928b09d9E38c781Ea93f4825876aC35dA69" rel="noopener" target="_blank">0x0c69c928b09d9E38c781Ea93f4825876aC35dA69</a></td><td><a href="src-thlnk.html">read it</a></td></tr>
+<tr><td>THOTCommitmentRegistry</td><td>records THOT roots, and which are revoked</td><td><a href="https://basescan.org/address/0xC4096060960c3F44AD41ae2EAF04C9ded50D062F" rel="noopener" target="_blank">0xC4096060960c3F44AD41ae2EAF04C9ded50D062F</a></td><td><a href="src-thotcommitmentregistry.html">read it</a></td></tr>
+<tr><td>iNFTEvolution</td><td>each later version of an agent</td><td><a href="https://basescan.org/address/0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6" rel="noopener" target="_blank">0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6</a></td><td><a href="src-inftevolution.html">read it</a></td></tr>
+<tr><td>dNFTEvolution</td><td>the dNFT: those versions as one changing token</td><td><a href="https://basescan.org/address/0xd7857C2F393FE0cD100879e115C52F9997b30EAC" rel="noopener" target="_blank">0xd7857C2F393FE0cD100879e115C52F9997b30EAC</a></td><td><a href="src-dnftevolution.html">read it</a></td></tr>
+<tr><td>iNFTAttributes</td><td>an agent's named facts</td><td><a href="https://basescan.org/address/0xa78572B180EBD53B0e3A7Fc69c031827C3050e43" rel="noopener" target="_blank">0xa78572B180EBD53B0e3A7Fc69c031827C3050e43</a></td><td><a href="src-inftattributes.html">read it</a></td></tr>
+<tr><td>ERC6551Registry</td><td>opens an iNFT's own account</td><td><a href="https://basescan.org/address/0x655147068AB83b996183f597c2d68816c6A93E92" rel="noopener" target="_blank">0x655147068AB83b996183f597c2d68816c6A93E92</a></td><td><a href="src-erc6551registry.html">read it</a></td></tr>
+<tr><td>iNFTAccount</td><td>the code every such account runs</td><td><a href="https://basescan.org/address/0xa65511eb1e10D994FeE7E4cD4ecA34236709A707" rel="noopener" target="_blank">0xa65511eb1e10D994FeE7E4cD4ecA34236709A707</a></td><td><a href="src-inftaccount.html">read it</a></td></tr>
+<tr><td>ERC-8004 IdentityRegistry (<strong>not ours</strong>)</td><td>the public list of agents</td><td><a href="https://basescan.org/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432" rel="noopener" target="_blank">0x8004A169FB4a3325136EB29fA0ceB6D2e539a432</a></td><td>not ours</td></tr>
+</tbody></table></div>
+<p>Contract by contract: <a href="base.html">The contracts on Base</a>.</p>
+<h2 id="the-pai-bridge-prepared-not-deployed">The PAI bridge: prepared, not deployed</h2>
+<div class="table"><table><thead><tr><th>Contract</th><th>What it does</th><th>Address</th><th>Source</th></tr></thead><tbody>
+<tr><td>Treasury</td><td>holds what the bridge earns, for the owner</td><td><code>0x3eAf09F5CdB74350Ed580c1d3B47bDd2B21E6fc3</code>, <strong>not deployed</strong>; on the test networks: <a href="https://sepolia.basescan.org/address/0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB" rel="noopener" target="_blank">0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB</a></td><td><a href="src-bridge-treasury.html">read it</a></td></tr>
+<tr><td>Troll</td><td>the toll: the fee of a crossing, and the moat</td><td><code>0x97047A1ff98aE5D08d837F744d6173E059C6E5B4</code>, <strong>not deployed</strong>; on the test networks: <a href="https://sepolia.basescan.org/address/0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e" rel="noopener" target="_blank">0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e</a></td><td><a href="src-bridge-troll.html">read it</a></td></tr>
+<tr><td>PAI</td><td>the token, with a ledger and a daily limit for each bridge that may make it</td><td><code>0xa3b5CD8A96673f91dd983B05AFCE553871f87847</code>, <strong>not deployed</strong>; on the test networks: <a href="https://sepolia.basescan.org/address/0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC" rel="noopener" target="_blank">0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC</a></td><td><a href="src-bridge-pai.html">read it</a></td></tr>
+<tr><td>Drawbridge</td><td>the bridge: takes PAI on one chain and has it made on the other</td><td><code>0xDEc3a55110f0Db386F5b0df211fF8d7683aB5da3</code>, <strong>not deployed</strong>; on the test networks: <a href="https://sepolia.basescan.org/address/0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C" rel="noopener" target="_blank">0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C</a></td><td><a href="src-bridge-drawbridge.html">read it</a></td></tr>
+<tr><td>CreditWell</td><td>USDC in, PAI out, one for one, and back</td><td><code>0xdb4a16a00d33CcFAc766De1ABA1382D6867e5AfA</code>, <strong>not deployed</strong>; on the test networks: <a href="https://sepolia.basescan.org/address/0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90" rel="noopener" target="_blank">0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90</a></td><td><a href="src-bridge-creditwell.html">read it</a></td></tr>
+<tr><td>PAIVerifier</td><td>checks the watchers' signatures on a message, two benches</td><td><code>0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F</code>, <strong>not deployed</strong>; on the test networks: <a href="https://sepolia.basescan.org/address/0x534e6284Bb56da0aECaa524951D8370ACcF579aF" rel="noopener" target="_blank">0x534e6284Bb56da0aECaa524951D8370ACcF579aF</a></td><td><a href="src-bridge-verifier.html">read it</a></td></tr>
+<tr><td>Nuntius</td><td>our own messenger between the two chains</td><td><code>0x43Af11E40E156B0A2BcFD36557c8300D2D0F4139</code>, <strong>not deployed</strong>; on the test networks: <a href="https://sepolia.basescan.org/address/0x588e0cfB54E5C1a1aFe07d28329AF6391452395C" rel="noopener" target="_blank">0x588e0cfB54E5C1a1aFe07d28329AF6391452395C</a></td><td><a href="src-bridge-nuntius.html">read it</a></td></tr>
+<tr><td>swapPAI</td><td>ETH or another token to PAI and back, through USDC</td><td><code>0xaa3DBC6a9BE1f19685BDe911391f8b1FF99EBb32</code>, <strong>not deployed</strong>; on the test networks: <a href="https://sepolia.basescan.org/address/0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b" rel="noopener" target="_blank">0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b</a></td><td><a href="src-bridge-swap.html">read it</a></td></tr>
+</tbody></table></div>
+<p>The addresses for Base and Hedera are known in advance and were empty on both chains when read. See <a href="bridge.html">The PAI bridge</a>.</p>
+<h2 id="the-factory">The factory</h2>
+<div class="table"><table><thead><tr><th>Contract</th><th>What it does</th><th>Address</th><th>Source</th></tr></thead><tbody>
+<tr><td>Create3d</td><td>places a contract at an address that follows from the signer and a salt only</td><td><a href="https://etherscan.io/address/0xa5A2581d564248801cc5e06DbB764c99c170320A" rel="noopener" target="_blank">0xa5A2581d564248801cc5e06DbB764c99c170320A</a></td><td><a href="src-create3d.html">read it</a></td></tr>
+</tbody></table></div>
+<h2 id="not-deployed">Not deployed</h2>
+<ul>
+<li><strong>A registry of our own for bankon.eth names.</strong> Superseded on 2026-12-15, when mindx.eth became the prefix minter. See <a href="bankon-eth.html">bankon.eth today</a>.
+</li>
+<li><strong>The agent contracts on Ethereum, 0G and Hedera</strong>, and the BANKON PYTHAI and MASTERMIND tokens. They wait in <a href="handoff.html">the handoff</a>.
+</li></ul>
+<p>None of our contracts has had an outside audit.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/mainnet.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="contracts.html"><small>Previous</small>Contracts</a><a href="mints.html"><small>Next</small>Every part is a mint</a></nav></main></div>
+</body>
+</html>

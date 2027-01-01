@@ -1,5 +1,7 @@
 # AgenticPlace marketspace: the documentation
 
+> **Test network record, complete.** This book is the work on the test networks, kept as it was. Mainnet has its own book: [Names and agents](https://agenticplace.pythai.net/marketspace/main/docs/).
+
 This is the table of contents of the whole project, in reading order. Read it top to bottom like a book, or jump to a part. Every Markdown file in the repository is listed here exactly once.
 
 - **On the site** the same book is at `www/docs/` (one page per chapter, with previous and next).

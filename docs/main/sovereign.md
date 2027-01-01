@@ -1,6 +1,8 @@
 # Ordinary or sovereign
 
-The difference is one question: can the holder of mindx.eth take the name back?
+The difference is one question: can the holder of mindx.eth take the name back? An ordinary name is **bound**: it can. A sovereign name is free of that for good.
+
+A free name is still a mint of your own. It starts bound, and paying the fee is what releases it.
 
 | | Ordinary | Sovereign |
 |---|---|---|

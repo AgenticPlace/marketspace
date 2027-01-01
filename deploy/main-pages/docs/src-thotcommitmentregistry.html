@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THOTCommitmentRegistry: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of THOTCommitmentRegistry, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-thotcommitmentregistry.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="THOTCommitmentRegistry: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of THOTCommitmentRegistry, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-thotcommitmentregistry.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"THOTCommitmentRegistry: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-thotcommitmentregistry.html"}]},{"@type":"TechArticle","headline":"THOTCommitmentRegistry: the source","description":"The Solidity source of THOTCommitmentRegistry, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-thotcommitmentregistry.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>THOTCommitmentRegistry: the source</h1>
+<p class="muted">contracts/inft4/src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol · sha256 <code>936cbc323284248a…</code> · 415 lines · <a href="raw/thotcommitmentregistry.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Source: <a href="src-thotcommitmentregistry.html"><code>THOTCommitmentRegistry.sol</code></a>, with the proof code in <a href="https://github.com/AgenticPlace/marketspace/blob/main/contracts/inft4/src/vendor/mindX/THOT/libraries/THOTLib.sol" rel="noopener" target="_blank"><code>THOTLib.sol</code></a>. mindX's contract, Apache-2.0, unedited.</p>
+<p>Records the Merkle root of a 4,096-dimension THOT, who issued it and where it is stored. Shorter versions of the same THOT (768, 1,024 or 2,048 dimensions) are accepted only with a proof that they are its beginning. It also records how THOTs derive from one another.</p>
+<p><strong>Why the suite needs it:</strong> the iNFT asks <code>isRevoked</code> before a sealed iNFT moves. A revoked root stops the move.</p>
+<div class="table"><table><thead><tr><th>Call</th><th>Who</th><th>What</th></tr></thead><tbody>
+<tr><td><code>issueTHOT4096</code></td><td>an authorised issuer</td><td>records a root, once</td></tr>
+<tr><td><code>recordEdge</code></td><td>an authorised issuer</td><td>records that one THOT came from another: distillation, projection or federation</td></tr>
+<tr><td><code>registerPrefix</code></td><td>anyone with the proof</td><td>records a shorter version</td></tr>
+<tr><td><code>authorizeIssuer</code>, <code>revokeIssuer</code></td><td>the identity gate</td><td>chooses issuers</td></tr>
+<tr><td><code>revoke</code>, <code>unrevoke</code></td><td><code>CENSURA_ROLE</code></td><td>marks a recorded root as revoked, with a reason, or lifts it. The record stays</td></tr>
+<tr><td><code>setBankonIdentityGate</code></td><td>admin</td><td>replaces the gate</td></tr>
+<tr><td><code>grantRole</code>, <code>revokeRole</code>, <code>renounceRole</code></td><td>admin; anyone for their own</td><td>OpenZeppelin's roles</td></tr>
+<tr><td><code>isRegistered</code>, <code>isRevoked</code>, <code>ternaryHeadOf</code>, <code>getPrefix</code>, <code>getPrefixRecord</code>, <code>parents</code>, <code>prefixes</code>, <code>edges</code>, <code>authorizedIssuers</code>, <code>revokedRoots</code>, <code>revocationReasons</code>, <code>bankonIdentityGate</code>, <code>hasRole</code>, <code>getRoleAdmin</code>, <code>supportsInterface</code>, <code>CENSURA_ROLE</code>, <code>DEFAULT_ADMIN_ROLE</code></td><td>anyone, free</td><td>reads</td></tr>
+</tbody></table></div>
+<p>Deployed with bankon.eth as both the identity gate and the admin, who also holds <code>CENSURA_ROLE</code>.</p>
+<h2 id="know-before-signing">Know before signing</h2>
+<ul>
+<li><strong>Whoever holds <code>CENSURA_ROLE</code> can stop sealed iNFTs with a recorded root from moving.</strong> At launch that is bankon.eth alone. The source's own notes ask for a 2-of-3 and a 3-of-5 group. The role can be moved to one, or renounced.
+</li>
+<li>Only a root recorded here can be revoked. Open iNFTs are not affected.
+</li>
+<li>Nobody is an issuer until the gate authorises one.
+</li>
+<li>It stores the issuer's word: it does not check that a root matches real data.
+</li>
+<li><strong>No outside audit.</strong>
+</li></ul></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+// (c) 2026 BANKON / AgenticPlace — Apache 2.0
+pragma solidity ^0.8.24;
+
+import {AccessControl} from &quot;@openzeppelin/contracts/access/AccessControl.sol&quot;;
+
+import {ITHOTCommitmentRegistry} from &quot;../interfaces/ITHOTCommitmentRegistry.sol&quot;;
+import {THOTLib} from &quot;../libraries/THOTLib.sol&quot;;
+
+/**
+ * @title THOTCommitmentRegistry
+ * @notice Canonical, append-only-ish registry for the cryptographic
+ *         substrate of the THOT family.
+ *
+ *         Append-only-ish, not append-only: a CENSURA_ROLE can revoke
+ *         a previously-registered root (see revoke()). Revocation does
+ *         not delete the registration; it sets a flag that downstream
+ *         consumers (iNFT_7857.transferWithSealedKey via
+ *         ITHOTCommitmentRegistry.isRevoked) honour to block trust
+ *         flows tied to that root.
+ *
+ *         Issuers commit a THOT4096 root with its CID, ternary head, and
+ *         optional metadata. Smaller prefix variants are registered as
+ *         cryptographically derived from the parent (Matryoshka
+ *         prefix-binding theorem via THOTLib.verifyPrefix). Diagonal
+ *         edges (distillation / projection / federation) form a DAG.
+ *
+ *         Adapted from `docs/operations/thotconsiderations.zip` →
+ *         `THOTRegistry.sol`, with security patches:
+ *           - AccessControl (DEFAULT_ADMIN_ROLE + CENSURA_ROLE)
+ *           - revoke() + isRevoked()
+ *           - recordEdge access control + no-overwrite
+ *           - registerPrefix length validation via THOTLib helper
+ *           - ITHOTCommitmentRegistry interface conformance
+ *
+ *         Coexists with the discovery `ITHOTRegistry`
+ *         (THOT/interfaces/ITHOTRegistry.sol) — different concerns.
+ */
+contract THOTCommitmentRegistry is ITHOTCommitmentRegistry, AccessControl {
+    using THOTLib for bytes32;
+
+    // -----------------------------------------------------------------
+    //                            Roles
+    // -----------------------------------------------------------------
+
+    /// @notice Holds the right to revoke a registered THOT4096 root.
+    ///         Operationally this is the `Censura` 2-of-3 sub-quorum of
+    ///         the BONAFIDE substrate (see THOTS.md §E).
+    bytes32 public constant CENSURA_ROLE = keccak256(&quot;CENSURA_ROLE&quot;);
+
+    // -----------------------------------------------------------------
+    //                            Types
+    // -----------------------------------------------------------------
+
+    struct THOT4096Record {
+        bytes32 root;             // Canonical Merkle root.
+        bytes32 ternaryHead;      // Dedicated THOT8 sub-leaf hash.
+        uint256 ternaryHeadIndex; // Position of the ternary head leaf.
+        address issuer;           // Bound to msg.sender at issuance.
+        uint64  timestamp;        // Block.timestamp at issuance.
+        string  cid;              // ipfs:// or 0g:// CID for the payload.
+        string  metadataURI;      // Off-chain metadata (training run, etc.).
+        bool    exists;
+    }
+
+    struct PrefixRecord {
+        bytes32 parentRoot;
+        bytes32 prefixRoot;
+        uint16  prefixDim;        // One of {768, 1024, 2048}. THOT8 lives
+                                  // in the parent record&#x27;s ternaryHead.
+        uint64  timestamp;
+        bool    exists;
+    }
+
+    enum EdgeKind { Distillation, Projection, Federation }
+
+    struct DiagonalEdge {
+        bytes32 fromRoot;
+        bytes32 toRoot;
+        EdgeKind kind;
+        bytes32 attestationHash;
+        address recorder;
+        uint64  timestamp;
+    }
+
+    // -----------------------------------------------------------------
+    //                            Storage
+    // -----------------------------------------------------------------
+
+    /// parentRoot =&gt; THOT4096 record
+    mapping(bytes32 =&gt; THOT4096Record) public parents;
+
+    /// keccak256(parentRoot ‖ prefixDim) =&gt; PrefixRecord
+    mapping(bytes32 =&gt; PrefixRecord) public prefixes;
+
+    /// edgeId =&gt; DiagonalEdge (edgeId = keccak256(fromRoot ‖ toRoot ‖ kind ‖ recorder))
+    mapping(bytes32 =&gt; DiagonalEdge) public edges;
+
+    /// Authorized issuers (gate-managed).
+    mapping(address =&gt; bool) public authorizedIssuers;
+
+    /// Revoked roots — see revoke().
+    mapping(bytes32 =&gt; bool) public revokedRoots;
+    mapping(bytes32 =&gt; string) public revocationReasons;
+
+    /// The BANKON identity gate (an AlgoIDNFT-bound EOA / multisig). Holds
+    /// the right to grant/revoke issuer status. Distinct from
+    /// DEFAULT_ADMIN_ROLE (which holds the right to grant CENSURA_ROLE).
+    address public bankonIdentityGate;
+
+    // -----------------------------------------------------------------
+    //                            Events
+    // -----------------------------------------------------------------
+
+    event THOT4096Issued(
+        bytes32 indexed root,
+        address indexed issuer,
+        bytes32 ternaryHead,
+        string  cid
+    );
+
+    event PrefixRegistered(
+        bytes32 indexed parentRoot,
+        uint16  indexed prefixDim,
+        bytes32 prefixRoot
+    );
+
+    event DiagonalEdgeRecorded(
+        bytes32 indexed fromRoot,
+        bytes32 indexed toRoot,
+        EdgeKind kind,
+        bytes32  attestationHash,
+        address  recorder
+    );
+
+    event IssuerAuthorized(address indexed issuer);
+    event IssuerRevoked(address indexed issuer);
+
+    event THOTRevoked(bytes32 indexed root, string reason);
+    event THOTUnrevoked(bytes32 indexed root);
+
+    event BankonGateUpdated(address indexed oldGate, address indexed newGate);
+
+    // -----------------------------------------------------------------
+    //                            Errors
+    // -----------------------------------------------------------------
+
+    error NotAuthorizedIssuer(address sender);
+    error THOTAlreadyExists(bytes32 root);
+    error THOTNotFound(bytes32 root);
+    error THOTRevokedAtIssuance(bytes32 root);
+    error PrefixAlreadyRegistered(bytes32 parentRoot, uint16 prefixDim);
+    error PrefixVerificationFailed();
+    error InvalidPrefixDimension(uint16 dim);
+    error NotIdentityGate(address sender);
+    error EdgeAlreadyRecorded(bytes32 edgeId);
+    error ZeroAddress();
+
+    // -----------------------------------------------------------------
+    //                          Construction
+    // -----------------------------------------------------------------
+
+    /// @param identityGate The BANKON identity gate (EOA or multisig that
+    ///                     authorizes issuers).
+    /// @param admin        Holds DEFAULT_ADMIN_ROLE + CENSURA_ROLE at
+    ///                     deployment. In production this is a 3-of-5
+    ///                     multisig.
+    constructor(address identityGate, address admin) {
+        if (identityGate == address(0)) revert ZeroAddress();
+        if (admin == address(0)) revert ZeroAddress();
+        bankonIdentityGate = identityGate;
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
+        _grantRole(CENSURA_ROLE, admin);
+        emit BankonGateUpdated(address(0), identityGate);
+    }
+
+    modifier onlyGate() {
+        if (msg.sender != bankonIdentityGate) revert NotIdentityGate(msg.sender);
+        _;
+    }
+
+    modifier onlyAuthorized() {
+        if (!authorizedIssuers[msg.sender]) revert NotAuthorizedIssuer(msg.sender);
+        _;
+    }
+
+    // -----------------------------------------------------------------
+    //                       Gate management
+    // -----------------------------------------------------------------
+
+    /// @notice Rotate the identity gate. Reserved for DEFAULT_ADMIN_ROLE
+    ///         because if the gate is lost or compromised the recovery
+    ///         path is multisig-driven.
+    function setBankonIdentityGate(address newGate)
+        external
+        onlyRole(DEFAULT_ADMIN_ROLE)
+    {
+        if (newGate == address(0)) revert ZeroAddress();
+        address old = bankonIdentityGate;
+        bankonIdentityGate = newGate;
+        emit BankonGateUpdated(old, newGate);
+    }
+
+    // -----------------------------------------------------------------
+    //                       Issuer authorization
+    // -----------------------------------------------------------------
+
+    function authorizeIssuer(address issuer) external onlyGate {
+        if (issuer == address(0)) revert ZeroAddress();
+        authorizedIssuers[issuer] = true;
+        emit IssuerAuthorized(issuer);
+    }
+
+    function revokeIssuer(address issuer) external onlyGate {
+        authorizedIssuers[issuer] = false;
+        emit IssuerRevoked(issuer);
+    }
+
+    // -----------------------------------------------------------------
+    //                       Canonical issuance
+    // -----------------------------------------------------------------
+
+    /**
+     * @notice Issue a new canonical THOT4096.
+     * @param  root              Merkle root (computed off-chain from 64 leaves).
+     * @param  ternaryHead       Dedicated THOT8 sub-leaf hash.
+     * @param  ternaryHeadIndex  Leaf position of the ternary head.
+     * @param  cid               IPFS/0G CID for the encrypted payload.
+     * @param  metadataURI       Off-chain metadata pointer.
+     */
+    function issueTHOT4096(
+        bytes32 root,
+        bytes32 ternaryHead,
+        uint256 ternaryHeadIndex,
+        string calldata cid,
+        string calldata metadataURI
+    ) external onlyAuthorized {
+        if (parents[root].exists) revert THOTAlreadyExists(root);
+        if (revokedRoots[root]) revert THOTRevokedAtIssuance(root);
+
+        parents[root] = THOT4096Record({
+            root: root,
+            ternaryHead: ternaryHead,
+            ternaryHeadIndex: ternaryHeadIndex,
+            issuer: msg.sender,
+            timestamp: uint64(block.timestamp),
+            cid: cid,
+            metadataURI: metadataURI,
+            exists: true
+        });
+
+        emit THOT4096Issued(root, msg.sender, ternaryHead, cid);
+    }
+
+    // -----------------------------------------------------------------
+    //                       Revocation (Censura)
+    // -----------------------------------------------------------------
+
+    /**
+     * @notice Revoke a registered THOT4096 root. Operational use:
+     *         backdoor discovered, training-data licensing violation,
+     *         constitutional violation per BONAFIDE substrate.
+     *
+     *         Revocation does not erase the registration; it flips a
+     *         flag that downstream consumers honour. iNFT_7857.transfer
+     *         path checks isRevoked() and refuses to move sealed keys.
+     */
+    function revoke(bytes32 root, string calldata reason)
+        external
+        onlyRole(CENSURA_ROLE)
+    {
+        if (!parents[root].exists) revert THOTNotFound(root);
+        revokedRoots[root] = true;
+        revocationReasons[root] = reason;
+        emit THOTRevoked(root, reason);
+    }
+
+    /// @notice Lift a revocation. Useful for false-positive cases or
+    ///         where the constitutional review concludes the root may
+    ///         remain in service.
+    function unrevoke(bytes32 root) external onlyRole(CENSURA_ROLE) {
+        if (!parents[root].exists) revert THOTNotFound(root);
+        revokedRoots[root] = false;
+        delete revocationReasons[root];
+        emit THOTUnrevoked(root);
+    }
+
+    // -----------------------------------------------------------------
+    //                ITHOTCommitmentRegistry views
+    // -----------------------------------------------------------------
+
+    function isRegistered(bytes32 root) external view returns (bool) {
+        return parents[root].exists;
+    }
+
+    function isRevoked(bytes32 root) external view returns (bool) {
+        return revokedRoots[root];
+    }
+
+    function ternaryHeadOf(bytes32 root) external view returns (bytes32) {
+        return parents[root].ternaryHead;
+    }
+
+    function getPrefix(bytes32 parentRoot, uint16 prefixDim)
+        external
+        view
+        returns (bytes32 prefixRoot, bool exists)
+    {
+        PrefixRecord storage p = prefixes[
+            keccak256(abi.encodePacked(parentRoot, prefixDim))
+        ];
+        return (p.prefixRoot, p.exists);
+    }
+
+    /// @notice Original lookup retained for compatibility with downstream
+    ///         tooling that wants the full PrefixRecord struct.
+    function getPrefixRecord(bytes32 parentRoot, uint16 prefixDim)
+        external
+        view
+        returns (PrefixRecord memory)
+    {
+        return prefixes[keccak256(abi.encodePacked(parentRoot, prefixDim))];
+    }
+
+    // -----------------------------------------------------------------
+    //                Matryoshka prefix registration
+    // -----------------------------------------------------------------
+
+    /**
+     * @notice Register a prefix variant of an existing THOT4096.
+     * @dev    Verifies the asserted prefixRoot is the canonical Matryoshka
+     *         prefix of parentRoot at dim via THOTLib.verifyPrefix.
+     *         Reverts on any mismatch.
+     */
+    function registerPrefix(
+        bytes32 parentRoot,
+        uint16 prefixDim,
+        bytes32 prefixRoot,
+        bytes32[] calldata prefixLeaves,
+        bytes32[] calldata coWitnessLeaves,
+        bytes32[] calldata rightSiblings
+    ) external {
+        if (!parents[parentRoot].exists) revert THOTNotFound(parentRoot);
+        if (prefixDim != 768 &amp;&amp; prefixDim != 1024 &amp;&amp; prefixDim != 2048) {
+            // THOT8 is registered via the parent&#x27;s ternaryHead field, not here.
+            revert InvalidPrefixDimension(prefixDim);
+        }
+
+        bytes32 key = keccak256(abi.encodePacked(parentRoot, prefixDim));
+        if (prefixes[key].exists) revert PrefixAlreadyRegistered(parentRoot, prefixDim);
+
+        // Cheap upfront length sanity (the library reasserts but we want
+        // a friendly error before any memory copy).
+        THOTLib.assertPrefixLeavesLength(prefixDim, prefixLeaves.length);
+
+        // Copy calldata arrays to memory for the library call.
+        bytes32[] memory leaves = new bytes32[](prefixLeaves.length);
+        for (uint256 i = 0; i &lt; prefixLeaves.length; i++) leaves[i] = prefixLeaves[i];
+
+        bytes32[] memory coWit = new bytes32[](coWitnessLeaves.length);
+        for (uint256 i = 0; i &lt; coWitnessLeaves.length; i++) coWit[i] = coWitnessLeaves[i];
+
+        bytes32[] memory siblings = new bytes32[](rightSiblings.length);
+        for (uint256 i = 0; i &lt; rightSiblings.length; i++) siblings[i] = rightSiblings[i];
+
+        bool ok = THOTLib.verifyPrefix(parentRoot, prefixDim, prefixRoot, leaves, coWit, siblings);
+        if (!ok) revert PrefixVerificationFailed();
+
+        prefixes[key] = PrefixRecord({
+            parentRoot: parentRoot,
+            prefixRoot: prefixRoot,
+            prefixDim:  prefixDim,
+            timestamp:  uint64(block.timestamp),
+            exists:     true
+        });
+
+        emit PrefixRegistered(parentRoot, prefixDim, prefixRoot);
+    }
+
+    // -----------------------------------------------------------------
+    //                    Diagonal edge recording
+    // -----------------------------------------------------------------
+
+    /**
+     * @notice Record a diagonal edge (distillation / projection / federation).
+     *
+     *         Authorized-only to keep the DAG spam-resistant. Duplicate
+     *         edges from the same recorder with the same (from, to, kind)
+     *         tuple are rejected — the recorder must use a fresh kind or
+     *         a different recorder address to update an attestation.
+     */
+    function recordEdge(
+        bytes32 fromRoot,
+        bytes32 toRoot,
+        EdgeKind kind,
+        bytes32 attestationHash
+    ) external onlyAuthorized returns (bytes32 edgeId) {
+        if (!parents[fromRoot].exists) revert THOTNotFound(fromRoot);
+        if (!parents[toRoot].exists)   revert THOTNotFound(toRoot);
+
+        edgeId = keccak256(abi.encodePacked(fromRoot, toRoot, kind, msg.sender));
+        if (edges[edgeId].timestamp != 0) revert EdgeAlreadyRecorded(edgeId);
+
+        edges[edgeId] = DiagonalEdge({
+            fromRoot: fromRoot,
+            toRoot:   toRoot,
+            kind:     kind,
+            attestationHash: attestationHash,
+            recorder: msg.sender,
+            timestamp: uint64(block.timestamp)
+        });
+
+        emit DiagonalEdgeRecorded(fromRoot, toRoot, kind, attestationHash, msg.sender);
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

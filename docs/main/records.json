@@ -1,0 +1,169 @@
+{
+ "$what": "Documents of record shown whole in the main book, and source files that belong to no single address. Read by deploy/build_main_docs.py.",
+ "records": [
+  {
+   "id": "bridge-handoff",
+   "title": "The OVERLORD handoff: the PAI bridge",
+   "md": "bridge/paibridge/docs/OVERLORD_HANDOFF.md",
+   "note": "From the PAIbridge repository. Nothing in it is on a mainnet."
+  },
+  {
+   "id": "bridge-launch",
+   "title": "Launch day for the bridge, step by step",
+   "md": "bridge/paibridge/docs/LAUNCH.md"
+  },
+  {
+   "id": "bridge-guardian",
+   "title": "The guardian: what they may do and must do",
+   "md": "bridge/paibridge/docs/GUARDIAN.md"
+  },
+  {
+   "id": "bridge-design",
+   "title": "The bridge's design",
+   "md": "bridge/paibridge/docs/DESIGN.md"
+  },
+  {
+   "id": "bridge-collateral",
+   "title": "What backs PAI",
+   "md": "bridge/paibridge/docs/COLLATERAL.md"
+  },
+  {
+   "id": "bridge-independence",
+   "title": "Out of every outside control",
+   "md": "bridge/paibridge/docs/INDEPENDENCE.md"
+  },
+  {
+   "id": "bridge-verifier",
+   "title": "The verifier and its two benches",
+   "md": "bridge/paibridge/docs/VERIFIER.md"
+  },
+  {
+   "id": "bridge-versions",
+   "title": "Versions: alpha, beta, v1.0.0",
+   "md": "bridge/paibridge/docs/VERSIONS.md"
+  },
+  {
+   "id": "bridge-testnet-run",
+   "title": "The testnet run of 2026-12-28, every transaction",
+   "md": "bridge/paibridge/docs/runs/2026-12-28-testnet-house.md",
+   "note": "Test networks only. The money is test money."
+  },
+  {
+   "id": "overlord-handoff",
+   "title": "The OVERLORD handoff: the marketspace's contracts",
+   "md": "deploy/OVERLORD_HANDOFF.md",
+   "note": "Written from 2026-12-07 on, before the launches. Since then launch 1 (Base) and launch 2 (the mindx.eth names) were signed; where this record and [The OVERLORD handoff](handoff.md) differ, that chapter and the chain are right."
+  },
+  {
+   "id": "overseer-handoff",
+   "title": "The OVERSEER handoff: opening yourname.mindx.eth",
+   "md": "deploy/OVERSEER_HANDOFF.md",
+   "note": "All nine transactions were signed on 2026-12-25."
+  },
+  {
+   "id": "bankon-handoff",
+   "title": "From testnet to the real bankon.eth",
+   "md": "ens/HANDOFF_BANKON.md",
+   "note": "Written 2026-12-06 to 2026-12-08. On 2026-12-15 mindx.eth became the prefix minter in place of bankon.eth; see [bankon.eth today](bankon-eth.md)."
+  },
+  {
+   "id": "name-registry",
+   "title": "NameRegistry: a registry of our own for bankon.eth names",
+   "md": "ens/NAME_REGISTRY.md",
+   "note": "Superseded 2026-12-15. Never deployed."
+  }
+ ],
+ "sources": [
+  {
+   "id": "fee",
+   "title": "Fee",
+   "sol": "contracts/inft4/src/Fee.sol",
+   "md": "contracts/inft4/src/Fee.md",
+   "does": "the golden ratio fee the agent contracts share"
+  },
+  {
+   "id": "bridge-base-owned",
+   "title": "PAIbridge base: owned",
+   "sol": "bridge/paibridge/core/base/owned.sol",
+   "md": "bridge/paibridge/core/base/owned.md",
+   "does": "one owner, handed on in two steps"
+  },
+  {
+   "id": "bridge-base-governed",
+   "title": "PAIbridge base: governed",
+   "sol": "bridge/paibridge/core/base/governed.sol",
+   "md": "bridge/paibridge/core/base/governed.md",
+   "does": "an owner and a guardian"
+  },
+  {
+   "id": "bridge-base-limits",
+   "title": "PAIbridge base: limits",
+   "sol": "bridge/paibridge/core/base/limits.sol",
+   "md": "bridge/paibridge/core/base/limits.md",
+   "does": "a daily limit"
+  },
+  {
+   "id": "bridge-base-phi",
+   "title": "PAIbridge base: phi",
+   "sol": "bridge/paibridge/core/base/phi.sol",
+   "md": "bridge/paibridge/core/base/phi.md",
+   "does": "the golden ratio fee"
+  },
+  {
+   "id": "bridge-base-coin",
+   "title": "PAIbridge base: coin",
+   "sol": "bridge/paibridge/core/base/coin.sol",
+   "md": "bridge/paibridge/core/base/coin.md",
+   "does": "sending coin safely"
+  },
+  {
+   "id": "bridge-base-token",
+   "title": "PAIbridge base: token",
+   "sol": "bridge/paibridge/core/base/token.sol",
+   "md": "bridge/paibridge/core/base/token.md",
+   "does": "calling a token safely"
+  },
+  {
+   "id": "bridge-base-span-ledger",
+   "title": "PAIbridge base: span_ledger",
+   "sol": "bridge/paibridge/core/base/span_ledger.sol",
+   "md": "bridge/paibridge/core/base/span_ledger.md",
+   "does": "the ledger a token keeps for each bridge"
+  },
+  {
+   "id": "bridge-breaker",
+   "title": "PAIbridge: Breaker",
+   "sol": "bridge/paibridge/core/breaker.sol",
+   "md": "bridge/paibridge/core/breaker.md",
+   "does": "stops a part when a figure goes out of range"
+  },
+  {
+   "id": "bridge-hedera-hbar-pai",
+   "title": "PAIbridge on Hedera: hbarPAI",
+   "sol": "bridge/paibridge/spans/hedera/hbar_pai.sol",
+   "md": "bridge/paibridge/spans/hedera/hbar_pai.md",
+   "does": "PAI on Hedera, in front of Hedera's token service"
+  },
+  {
+   "id": "bridge-hedera-hedera-well",
+   "title": "PAIbridge on Hedera: HederaWell",
+   "sol": "bridge/paibridge/spans/hedera/hedera_well.sol",
+   "md": "bridge/paibridge/spans/hedera/hedera_well.md",
+   "does": "the well on Hedera"
+  },
+  {
+   "id": "bridge-hedera-hedera-swap",
+   "title": "PAIbridge on Hedera: HederaSwap",
+   "sol": "bridge/paibridge/spans/hedera/hedera_swap.sol",
+   "md": "bridge/paibridge/spans/hedera/hedera_swap.md",
+   "does": "HBAR to PAI and back"
+  },
+  {
+   "id": "bridge-hedera-ihts",
+   "title": "PAIbridge on Hedera: IHTS",
+   "sol": "bridge/paibridge/spans/hedera/IHTS.sol",
+   "md": "bridge/paibridge/spans/hedera/IHTS.md",
+   "does": "Hedera's token service, as an interface"
+  }
+ ]
+}

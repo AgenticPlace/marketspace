@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who signs · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="Bankon.eth, mindx.eth and the Solflare wallet, and why they are kept apart.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/signers.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Who signs · AgenticPlace main documentation">
+<meta property="og:description" content="Bankon.eth, mindx.eth and the Solflare wallet, and why they are kept apart.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/signers.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Who signs","item":"https://agenticplace.pythai.net/marketspace/main/docs/signers.html"}]},{"@type":"TechArticle","headline":"Who signs","description":"Bankon.eth, mindx.eth and the Solflare wallet, and why they are kept apart.","url":"https://agenticplace.pythai.net/marketspace/main/docs/signers.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details open><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html" aria-current=page>Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Who signs</h1>
+<p class="muted">Bankon.eth, mindx.eth and the Solflare wallet, and why they are kept apart.</p><p class="muted">On this page: <a href="#why-two-keys-for-the-names">Why two keys for the names</a> · <a href="#mindxeth-and-the-ario-names-are-separate">mindx.eth and the ar.io names are separate</a> · <a href="#how-it-came-to-be">How it came to be</a></p>
+<p>Three holders, kept apart on purpose.</p>
+<div class="table"><table><thead><tr><th>Name</th><th>Role</th><th>Address</th><th>What it does</th></tr></thead><tbody>
+<tr><td><strong>bankon.eth</strong></td><td>OVERLORD</td><td><a href="https://etherscan.io/address/0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169" rel="noopener" target="_blank">0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</a></td><td>deployed and owns the agent contracts on Base; receives every name price and fee; will sign the PAI bridge</td></tr>
+<tr><td><strong>mindx.eth</strong></td><td>OVERSEER</td><td><a href="https://etherscan.io/address/0x66604f48ef245f60C5E0cF8f94446cd6832f0666" rel="noopener" target="_blank">0x66604f48ef245f60C5E0cF8f94446cd6832f0666</a></td><td>holds mindx.eth; launched and controls the prefix minter; issues and reserves names, and can remove a bound one</td></tr>
+<tr><td><strong>The Solflare wallet</strong></td><td>owner of the four ar.io names</td><td>on Solana</td><td>mints prefixes under bankon, overlord, spintrade and deltaverse on ar.io</td></tr>
+</tbody></table></div>
+<h2 id="why-two-keys-for-the-names">Why two keys for the names</h2>
+<p>mindx.eth's key is used often: it runs the minter. So it holds no money. Every price and fee is kept in the minter until <code>redeem</code> sends it to bankon.eth, and only bankon.eth can change that. Someone who stole the mindx.eth key could change prices or close minting. They could not take the payments, and could not touch a sovereign name.</p>
+<h2 id="mindxeth-and-the-ario-names-are-separate">mindx.eth and the ar.io names are separate</h2>
+<p>The ar.io names live on Solana and are owned by the Solflare wallet. mindx.eth lives on Ethereum. Neither mints for the other, and a name under one gives no right under the other. See <a href="permaweb.html">Permanent pages and ar.io names</a>.</p>
+<h2 id="how-it-came-to-be">How it came to be</h2>
+<div class="table"><table><thead><tr><th>When</th><th>What</th></tr></thead><tbody>
+<tr><td>before 2026-12-07</td><td>bankon.eth deployed SCIEN·TIFIC and SHAMBA LUV, which proved the factory used for everything since</td></tr>
+<tr><td>2026-12-07</td><td>bankon.eth renewed for three years, to 2030-01-20</td></tr>
+<tr><td>2026-12-15</td><td>mindx.eth chosen as the prefix minter in place of bankon.eth, so that its key can be used by a program without touching bankon.eth</td></tr>
+<tr><td>2026-12-25</td><td>mindx.eth moved to its present wallet (block 26707041), and the nine steps of the names launch signed the same day</td></tr>
+<tr><td>2026-12-29</td><td>the agent contracts on Base complete; bankon.eth holds iNFT number 1, Savante</td></tr>
+</tbody></table></div>
+<p>Records: <a href="rec-overseer-handoff.html">the OVERSEER handoff</a>, <a href="handoff.html">the OVERLORD handoff</a>.</p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/signers.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="mints.html"><small>Previous</small>Every part is a mint</a><a href="prefix-minter.html"><small>Next</small>The prefix minter</a></nav></main></div>
+</body>
+</html>

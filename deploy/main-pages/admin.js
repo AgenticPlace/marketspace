@@ -41,6 +41,15 @@ export function fold(events, names = new Map(), reserved = new Set()) {
   }
   return { names, reserved };
 }
+/** The operator's ladder of 2026-12-31, as near as this contract holds it: one price serves 1 to 3 letters and one serves 11 and more, so each takes
+ *  the lowest the rule gives those lengths. Names are free from 13, and the sovereign fee is 0.67 dollars, which makes a sovereign 13-letter name 0.67. */
+export const LADDER = { prices: ['0.08', '0.07', '0.06', '0.05', '0.04', '0.03', '0.02', '0.01', '0.008'], freeFrom: 13, sovereignUsd: '0.67',
+  rule: { 1: '0.1', 2: '0.09', 3: '0.08', 11: '0.009', 12: '0.008' } };
+/** dollars as ETH to six places, at a price of ETH in dollars; null when there is no price to go by */
+export const usdToEth = (usd, perEth) => { const u = Math.round(Number(usd) * 100), e = Math.round(Number(perEth) * 100); if (!(u > 0) || !(e > 0)) return null; const micro = (BigInt(u) * 10n ** 6n + BigInt(e) / 2n) / BigInt(e); return formatEther(micro * 10n ** 12n); };
+/** what a buyer pays at each length, 1 to `upTo`, from nine prices, the free length and the fee: SovereignNames.priceOf, row by row */
+export const buyerRows = (prices, freeFrom, fee, upTo = 14) => Array.from({ length: upTo }, (_, k) => { const n = k + 1, free = !!freeFrom && n >= freeFrom, wei = free ? 0n : prices[n <= 3 ? 0 : n >= 11 ? 8 : n - 3];
+  return { n, wei, free, kind: free ? 'bound; sovereign for the fee' : wei ? 'sovereign from the mint' : 'not for sale', fee: free ? fee : 0n }; });
 export const ethIn = (s) => { const v = String(s).trim(); if (!/^\d+(\.\d{1,18})?$/.test(v)) throw new Error('Write an amount in ETH, such as 0.001618.'); return parseEther(v); };
 
 const role = () => ({ holder: same(S.account, S.v && S.v.holder), controller: same(S.account, S.v && S.v.controller), payee: same(S.account, S.v && S.v.payee) });
@@ -98,6 +107,9 @@ function gate() {
   const v = S.v; if (!v) return; let changed = 0, bad = 0;
   LENGTHS.forEach((_, i) => { const inp = $('ad-p' + i), w = tryEth(inp.value), diff = w === null || w !== v.prices[i]; inp.classList.toggle('changed', diff); if (w === null) bad++; else if (diff) changed++;
     $('ad-p' + i + '-pai').textContent = w === null ? 'not an amount' : (i + 3 >= v.freeFrom && v.freeFrom && i < 8 ? 'free at this length' : w ? pai(w).replace(/[()]/g, '').trim() : 'no price'); });
+  const pv = LENGTHS.map((_, i) => tryEth($('ad-p' + i).value)), fv = Number($('ad-free').value.trim()), sv0 = tryEth($('ad-sov').value), tb = $('ad-buyer');
+  if (tb) { tb.textContent = ''; if (pv.every((w) => w !== null) && Number.isInteger(fv) && sv0 !== null) for (const r of buyerRows(pv, fv, sv0)) { const tr = el('tr');
+    tr.append(el('td', r.n === 14 ? '14 and more' : String(r.n)), el('td', r.free ? 'free: gas and the service fee' : r.wei ? formatEther(r.wei) + ' ETH' : 'no price'), el('td', r.free ? (pai(r.fee).replace(/[()]/g, '').trim() || formatEther(r.fee) + ' ETH') + ' to be sovereign' : pai(r.wei).replace(/[()]/g, '').trim()), el('td', r.kind)); tb.append(tr); } }
   const off = (id, cond) => { const b = $(id); b.disabled = S.busy || cond || !allowed(b); };
   off('ad-prices-save', !changed || bad > 0);
   const fr = $('ad-free').value.trim(), frOk = /^\d{1,3}$/.test(fr) && Number(fr) <= 255, frDiff = !frOk || Number(fr) !== v.freeFrom; $('ad-free').classList.toggle('changed', frDiff); off('ad-free-save', !frOk || !frDiff);
@@ -168,6 +180,9 @@ function wire() {
   const C = () => calls(S.C.registrar), on = (id, fn) => $(id).addEventListener('click', fn);
   on('ad-connect', connect);
   on('ad-open', async () => { const to = !S.v.open; if (await send(C().setOpen(to), $('ad-open-say'), to ? 'open minting' : 'close minting')) after('ad-open-say'); });
+  on('ad-ladder', () => { LENGTHS.forEach((_, i) => { $('ad-p' + i).value = LADDER.prices[i]; }); $('ad-free').value = String(LADDER.freeFrom);
+    const f = S.rate && usdToEth(LADDER.sovereignUsd, S.rate.perEth); if (f) $('ad-sov').value = f; gate();
+    say($('ad-prices-say'), 'Filled in, nothing sent. Read the table, then press each Save: prices' + (Number($('ad-free').value) !== S.v.freeFrom ? ', the free length' : '') + ' and the sovereign fee are separate signatures.' + (f ? '' : ' The price of ETH could not be read, so the sovereign fee is unchanged.'), f ? '' : 'bad'); });
   on('ad-prices-reset', reset);
   on('ad-prices-save', async () => { let p; try { p = LENGTHS.map((_, i) => ethIn($('ad-p' + i).value)); } catch (e) { return say($('ad-prices-say'), e.message, 'bad'); } const n = p.filter((w, i) => w !== S.v.prices[i]).length; if (await send(C().setPrices(p), $('ad-prices-say'), 'set the prices (' + n + ' changed)')) after('ad-prices-say'); });
   on('ad-free-save', async () => { const n = Number($('ad-free').value.trim()); if (await send(C().setFreeFrom(n), $('ad-fee-say'), n ? 'make names free from ' + n + ' characters' : 'make no length free')) after('ad-fee-say'); });

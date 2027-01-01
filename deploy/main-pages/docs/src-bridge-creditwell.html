@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreditWell: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of CreditWell, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-creditwell.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="CreditWell: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of CreditWell, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-creditwell.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"CreditWell: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-creditwell.html"}]},{"@type":"TechArticle","headline":"CreditWell: the source","description":"The Solidity source of CreditWell, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-creditwell.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>CreditWell: the source</h1>
+<p class="muted">PAIbridge, core/credit_well.sol · sha256 <code>f9853e9a688b5d11…</code> · 55 lines · <a href="raw/bridge-creditwell.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>One USDC in, one PAI out; one PAI in, one USDC out. No owner, fee, pause, limit setting or upgrade: the rate is the code.</p>
+<p>USDC in every well × 10¹²  ≥  PAI on every chain + PAI in flight</p>
+<h2 id="depositusdcin-to"><code>deposit(usdcIn, to)</code></h2>
+<ol>
+<li>Refuses zero, a zero recipient, and a chain without a well (<code>WELL/none-here</code>).
+</li>
+<li>Notes its USDC balance, pulls <code>usdcIn</code> from the caller, and requires that <strong>exactly</strong> that much arrived (<code>WELL/fee-on-transfer</code>). The amount minted is what was counted, never what was claimed.
+</li>
+<li>Mints <code>usdcIn × 10¹²</code> PAI to <code>to</code>. PAI's own <a href="src-bridge-base-span-ledger.html">ledger</a> may refuse: 1,000 PAI a day at launch.
+</li></ol>
+<p>A nested deposit from a token hook would make the outer balance check fail. USDC has no hook.</p>
+<h2 id="redeempaiin-to"><code>redeem(paiIn, to)</code></h2>
+<ol>
+<li>Refuses zero, a zero recipient, and anything that is not a whole multiple of 10¹² (the smallest USDC unit).
+</li>
+<li>Burns the caller's PAI. No approval is needed, since the well names only its own caller.
+</li>
+<li>Pays the USDC. If USDC refuses (a blocked address), everything reverts and the PAI is not burned.
+</li></ol>
+<p>Redeeming has no limit and cannot be paused. Its only bound is the USDC in <strong>this</strong> well: PAI that came over the bridge has its USDC in the other chain's well and may have to cross back first.</p>
+<h2 id="approvals">Approvals</h2>
+<p>The well spends only its caller's approval. The page asks for the exact amount, so nothing stays open.</p>
+<h2 id="outside-our-control">Outside our control</h2>
+<p>Circle can freeze an address, including a well. USDC sent here by mistake, without <code>deposit</code>, stays as extra backing; nobody can take it out.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>deposit(uint256 usdcIn, address to)</code> → uint256 paiOut</td><td>changes</td><td><code>0x6e553f65</code></td></tr>
+<tr><td><code>redeem(uint256 paiIn, address to)</code> → uint256 usdcOut</td><td>changes</td><td><code>0x7bde82f2</code></td></tr>
+<tr><td><code>SCALE()</code> → uint256</td><td>view</td><td><code>0xeced5526</code></td></tr>
+<tr><td><code>pai()</code> → address</td><td>view</td><td><code>0xdd432107</code></td></tr>
+<tr><td><code>usdc()</code> → address</td><td>view</td><td><code>0x3e413bee</code></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>Deposited(address from, address to, uint256 usdcIn, uint256 paiOut)</code> · <code>Redeemed(address from, address to, uint256 paiIn, uint256 usdcOut)</code></p>
+<p><strong>Errors:</strong> <code>TokenCallFailed(address token)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {Coin, IERC20} from &quot;./base/coin.sol&quot;;
+
+interface IPAI {
+    function mint(address to, uint256 amt) external;
+    function burn(address from, uint256 amt) external;
+}
+
+/// @title CreditWell: the peg. USDC in, PAI out, 1:1, and back.
+/// @notice No owner, fee, pause or upgrade.
+/// @dev Full description: credit_well.md
+/// @author Professor Codephreak
+contract CreditWell {
+    /// @notice PAI units (18 decimals) per USDC unit (6).
+    uint256 public constant SCALE = 1e12;
+    /// @notice Zero: no well on this chain.
+    IERC20 public immutable usdc;
+    IPAI public immutable pai;
+
+    event Deposited(address indexed from, address indexed to, uint256 usdcIn, uint256 paiOut);
+    event Redeemed(address indexed from, address indexed to, uint256 paiIn, uint256 usdcOut);
+
+    constructor(address _usdc, address _pai) {
+        require(_pai != address(0), &quot;WELL/zero-pai&quot;);
+        usdc = IERC20(_usdc);
+        pai = IPAI(_pai);
+    }
+
+    modifier hasWell() {
+        require(address(usdc) != address(0), &quot;WELL/none-here&quot;);
+        _;
+    }
+
+    /// @notice Take exactly `usdcIn` from the caller and mint usdcIn × 1e12 PAI to `to`.
+    function deposit(uint256 usdcIn, address to) external hasWell returns (uint256 paiOut) {
+        require(usdcIn &gt; 0 &amp;&amp; to != address(0), &quot;WELL/bad-args&quot;);
+        uint256 before = usdc.balanceOf(address(this));
+        Coin.transferFrom(address(usdc), msg.sender, address(this), usdcIn);
+        require(usdc.balanceOf(address(this)) - before == usdcIn, &quot;WELL/fee-on-transfer&quot;);
+        paiOut = usdcIn * SCALE;
+        pai.mint(to, paiOut);
+        emit Deposited(msg.sender, to, usdcIn, paiOut);
+    }
+
+    /// @notice Burn the caller&#x27;s PAI, a multiple of 1e12, and pay USDC to `to`.
+    function redeem(uint256 paiIn, address to) external hasWell returns (uint256 usdcOut) {
+        require(paiIn &gt; 0 &amp;&amp; paiIn % SCALE == 0 &amp;&amp; to != address(0), &quot;WELL/bad-args&quot;);
+        usdcOut = paiIn / SCALE;
+        pai.burn(msg.sender, paiIn); // burn before paying out
+        Coin.transfer(address(usdc), to, usdcOut);
+        emit Redeemed(msg.sender, to, paiIn, usdcOut);
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

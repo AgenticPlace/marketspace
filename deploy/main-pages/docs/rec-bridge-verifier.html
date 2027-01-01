@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The verifier and its two benches · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="A document of record, shown whole as it was written.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-verifier.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="The verifier and its two benches · AgenticPlace main documentation">
+<meta property="og:description" content="A document of record, shown whole as it was written.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-verifier.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"The verifier and its two benches","item":"https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-verifier.html"}]},{"@type":"TechArticle","headline":"The verifier and its two benches","description":"A document of record, shown whole as it was written.","url":"https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-verifier.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html" aria-current=page>Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>The verifier and its two benches</h1>
+<p class="muted">PAIbridge, docs/VERIFIER.md · sha256 <code>89663253185ecabf…</code></p>
+<p><code>core/verifier.sol</code>, contract <strong>PAIVerifier</strong>. One per chain, for every PAI. Our own code, Apache-2.0, no imports from outside this repo.</p>
+<h2 id="in-one-paragraph">In one paragraph</h2>
+<p>A blockchain cannot see another blockchain. When PAI is burned on Base, nothing on Hedera knows. Somebody has to watch Base and tell Hedera. That somebody is a <strong>watcher</strong>: a program with a key. The verifier is the contract on Hedera that decides whether enough of the right watchers have said the same thing. If yes, the contract that asked goes on and mints. If no, the call reverts and nothing happens.</p>
+<h2 id="who-pai-is-the-verifier">Who: PAI is the verifier</h2>
+<p>With an outside verifier, such as Twinstake or LayerZero Labs, the answer to "who says this burn happened?" is a company. With this contract the answer is <strong>PAI</strong>. In practice "PAI" is these parts, and each has its own key:</p>
+<div class="table"><table><thead><tr><th>Who</th><th>Part of PAI</th><th>Does</th></tr></thead><tbody>
+<tr><td><strong>PAIVerifier</strong></td><td>The voice</td><td>The one address on each chain that speaks for PAI on "did it happen?" The same address on every chain</td></tr>
+<tr><td><strong>First bench, second bench</strong></td><td>The eyes</td><td>People and machines PAI appoints to watch the chains</td></tr>
+<tr><td><strong>Owner</strong></td><td>The hand that appoints</td><td>Proposes who sits on the benches. Never vouches</td></tr>
+<tr><td><strong>Guardian</strong></td><td>The brake</td><td>Stops, cancels, locks. Never appoints</td></tr>
+<tr><td><strong>Watch, Nuntius</strong></td><td>The askers</td><td>PAI's messengers. The launch uses Nuntius, in-house; the Watch belongs to the LayerZero route, which was set aside</td></tr>
+<tr><td><strong>Drawbridge</strong></td><td>The mint</td><td>Acts on the answer, inside its own limits</td></tr>
+<tr><td><strong>Carrier</strong></td><td>The feet</td><td>Brings signatures. Can be anyone, needs no trust</td></tr>
+<tr><td>basePAI, hbarPAI, ethPAI, later makerPAI's PAI</td><td>Those served</td><td>Every PAI asks the same verifier, and is told apart by the asker's address in the digest</td></tr>
+</tbody></table></div>
+<p>PAI is therefore its own witness. That is the independence wanted, and also its price: when an outside company vouches, a thief must fool them; when PAI vouches for itself, <strong>a thief must become PAI</strong>, by taking enough of its keys. So who holds the benches matters more than any line of code. Today one operator holds every key. The launch goes ahead with that, on the operator's decision, and is capped because of it: see <a href="rec-bridge-independence.html">INDEPENDENCE.md</a>.</p>
+<h2 id="why-it-exists">Why it exists</h2>
+<div class="table"><table><thead><tr><th>Why</th><th></th></tr></thead><tbody>
+<tr><td>The dangerous moment of a bridge is the mint</td><td>PAI minted on one chain without a burn on the other has no dollar behind it. The only thing in between is the claim "it was burned". Most large bridge losses are a false claim that was believed: see <a href="sources.html">exploits</a></td></tr>
+<tr><td>Kelp, April 2026, $292M</td><td>The route needed one verifier. That one was fooled, and that was enough. So here two groups must agree</td></tr>
+<tr><td>Outside verifiers belong to others</td><td>They can stop, change hands or leave. LayerZero's testnet verifier stopped signing on Hedera on 2026-12-25, and two crossings of our first testnet stack were left waiting because of it. See <a href="rec-bridge-independence.html">INDEPENDENCE.md</a></td></tr>
+<tr><td>One contract, not one per bridge</td><td>The code that says yes or no is written, tested and audited once. Every PAI uses the same one, and one halt stops them all</td></tr>
+</tbody></table></div>
+<h2 id="where-it-sits">Where it sits</h2>
+<pre><code> SENDING CHAIN (Base)                                RECEIVING CHAIN (Hedera)
+
+ PAI burned                                          PAIVerifier  &lt;--- benches of watchers
+   |                                                     ^
+ Drawbridge ---&gt; messenger emits PacketSent              | verify(statement, first, second)
+                      |                                  |
+        watchers read | it from their own nodes      Watch  or  Nuntius  (the &quot;asker&quot;)
+                      |                                  ^            |
+                      +--- sign ---&gt; carrier brings -----+            v
+                                     message + signatures        Drawbridge ---&gt; PAI minted</code></pre>
+<p>Two contracts are written to ask it. Only Nuntius is deployed with it:</p>
+<div class="table"><table><thead><tr><th>Asker</th><th>For</th><th>What it does with a yes</th></tr></thead><tbody>
+<tr><td><strong>Watch</strong> (<code>spans/evm-layerzero/watch.sol</code>)</td><td>PAI over LayerZero</td><td>Tells LayerZero's library that our verifier attests the message. LayerZero Labs must attest it too</td></tr>
+<tr><td><strong>Nuntius</strong> (<code>spans/evm-house/nuntius.sol</code>)</td><td>In-house PAI, no LayerZero</td><td>Delivers the message to the Drawbridge itself</td></tr>
+</tbody></table></div>
+<p>It is in <code>core/</code> because it knows no bridge method: it is handed 32 bytes and does not know what they mean. A later asker, makerPAI for one, needs no change here.</p>
+<h2 id="what-it-holds">What it holds</h2>
+<p>It holds no coin and no PAI, and cannot mint, move or redirect anything. It stores:</p>
+<ul>
+<li><strong>Two benches.</strong> Each is a list of up to 15 watcher addresses and a quorum, the number that must sign.
+</li>
+<li><strong>Proposed benches</strong> and when each may take its seat.
+</li>
+<li><strong>The halt:</strong> until when nothing passes, and when each watcher last used its halt.
+</li>
+<li><strong>Owner, guardian, and the powers given up</strong> (from <code>core/base/governed.sol</code>).
+</li></ul>
+<p>It keeps <strong>no list of what it has verified</strong>. Whether a statement counts once is the asker's duty: Nuntius marks each message delivered before it hands it on; LayerZero's endpoint does the same for the Watch.</p>
+<h2 id="how-a-message-is-verified-step-by-step">How a message is verified, step by step</h2>
+<ol>
+<li><strong>It is sent.</strong> The Drawbridge burns PAI and gives its message to the messenger, which emits <code>PacketSent</code>. The packet has an 81-byte header (version, number, source chain, sender, destination chain, receiver), an id (<code>guid</code>) and the message.
+</li>
+<li><strong>A watcher sees it.</strong> It asks <em>every</em> node on its list. All must show the same bytes, in the same block, in a transaction that succeeded. One that differs: it does not sign.
+</li>
+<li><strong>It waits.</strong> The block must be as deep as the receiving chain asks (<code>depth</code>, or LayerZero's <code>confirmations</code>), and still be the block at that height. This guards against a chain that drops recent blocks.
+</li>
+<li><strong>It makes the statement</strong>, the 32 bytes that stand for exactly this message at exactly this depth:<pre><code>in-house   keccak256(abi.encode(&quot;PAI Nuntius v1&quot;,      headerHash, payloadHash, depth))
+LayerZero  keccak256(abi.encode(&quot;Drawbridge Watch v2&quot;, headerHash, payloadHash, confirmations))</code></pre> <code>payloadHash</code> is the hash of <code>guid</code> and message together.
+</li>
+<li><strong>It makes the digest and signs it</strong> as an ordinary Ethereum signed message:<pre><code>digest = keccak256(abi.encode(&quot;PAI Verifier v1&quot;, chainId, verifier, asker, statement))</code></pre> The watcher works this out itself. It never signs a hash that a node handed to it.
+</li>
+<li><strong>Somebody carries it.</strong> Signatures are public and good for nothing but this one message, so the carrier needs no trust. Anyone may be the carrier.
+</li>
+<li><strong>The asker asks.</strong> <code>verify(statement, first, second)</code>, with one list of signatures for each bench. The verifier builds the digest again with <code>msg.sender</code> as asker, and checks, in order:
+</li></ol>
+<div class="table"><table><thead><tr><th>Check</th><th>If it fails</th><th>What it stops</th></tr></thead><tbody>
+<tr><td>Not halted</td><td><code>Halt</code></td><td>Anything, while an alarm is looked into</td></tr>
+<tr><td>Benches are seated</td><td><code>NoBenches</code></td><td>A new verifier with nobody on it saying yes</td></tr>
+<tr><td>At least a quorum of signatures, per bench</td><td><code>TooFewSignatures</code></td><td>One bench, or one key, deciding alone</td></tr>
+<tr><td>Each is 65 bytes, in its one valid form, and recovers to an address</td><td><code>BadSignature</code></td><td>One signature dressed up as two; the zero address passing as a signer</td></tr>
+<tr><td>Each signer sits on <em>this</em> bench</td><td><code>NotOnBench</code></td><td>Strangers, removed watchers, first-bench keys counted for the second</td></tr>
+<tr><td>Signers strictly ascending</td><td><code>NotOnBench</code></td><td>The same watcher counted twice. One comparison does it, with no storage</td></tr>
+</tbody></table></div>
+<ol start="8">
+<li><strong>It returns nothing, or reverts.</strong> There is no true/false to forget to look at: a caller that ignores the result is still safe.
+</li></ol>
+<h2 id="why-it-is-built-this-way">Why it is built this way</h2>
+<p><strong>Two benches, not one list.</strong> With one list of six and a quorum of four, any four keys will do, even four held by one careless person. Two benches say <em>which</em> keys: some from here <strong>and</strong> some from there. Put different people, machines and nodes on each, and a thief must break into both. The contract makes sure no key sits on both. It cannot see whether two keys belong to one person; that part is up to us.</p>
+<p><strong>A quorum of more than half.</strong> With two of four, one pair could sign one story and the other pair another. With more than half, any two quorums share a watcher.</p>
+<p><strong>Why the digest names so much.</strong> Each part closes one way to reuse a signature:</p>
+<div class="table"><table><thead><tr><th>Part</th><th>Without it</th></tr></thead><tbody>
+<tr><td><code>chainId</code></td><td>A signature for Hedera would also pass on Base</td></tr>
+<tr><td><code>verifier</code></td><td>It would pass on an older or a test copy of the verifier</td></tr>
+<tr><td><code>asker</code></td><td>A signature for the Watch would also pass for Nuntius</td></tr>
+<tr><td><code>headerHash</code></td><td>It would pass for another message number, chain or receiver</td></tr>
+<tr><td><code>payloadHash</code></td><td>The amount or the receiver of the PAI could be swapped</td></tr>
+<tr><td><code>depth</code></td><td>A signature made after 2 blocks would still count after we ask for 20</td></tr>
+</tbody></table></div>
+<p><strong>No upgrade.</strong> The code cannot be changed after deployment. Nuntius and the Watch each fix their verifier's address for good. A new verifier means a new messenger, in public.</p>
+<p><strong>Signatures, not one transaction per watcher.</strong> Watchers need no coin on any chain and send nothing, so their keys can sit on a machine that only signs. One transaction carries them all.</p>
+<h2 id="who-can-do-what">Who can do what</h2>
+<div class="table"><table><thead><tr><th>Who</th><th>Can</th><th>Cannot</th></tr></thead><tbody>
+<tr><td>A watcher</td><td>Sign. Halt everything for up to a day, once a week</td><td>Pass anything alone. End a halt</td></tr>
+<tr><td>Owner</td><td>Seat the first benches. Propose others. Halt for up to 7 days. Give powers up</td><td>Vouch for a message. Change benches without the public delay. End a halt while there is a guardian</td></tr>
+<tr><td>Guardian</td><td>Halt, end a halt, cancel proposed benches, <code>lockdown()</code></td><td>Propose or seat benches, or vouch</td></tr>
+<tr><td>Anyone</td><td>Bring signatures. Seat proposed benches once the delay is over</td><td></td></tr>
+</tbody></table></div>
+<p><strong>Changing benches:</strong> <code>proposeBenches</code> → the delay passes in public (one day on mainnet, ten minutes on testnet) → anyone calls <code>seatBenches</code>. Before that, <code>cancelBenches</code> stops it. The very first benches sit at once, because there is nothing yet to protect.</p>
+<p><strong><code>lockdown()</code></strong> is the guardian's answer to a stolen owner key. It ends the owner's power over benches for good. The present benches go on working, but can never be changed again.</p>
+<h2 id="what-if">What if</h2>
+<div class="table"><table><thead><tr><th></th><th>What happens</th></tr></thead><tbody>
+<tr><td>One watcher is off</td><td>Nothing, if its bench has a spare. With one watcher on a bench, that lane waits</td></tr>
+<tr><td>A whole bench is off</td><td>Messages wait. Nothing is lost, and they pass when it returns</td></tr>
+<tr><td>A whole bench's keys are stolen</td><td>The thief can pass nothing without the other bench. Halt, then propose a new bench</td></tr>
+<tr><td><strong>Both benches' quorums are stolen</strong></td><td><strong>The thief can vouch for a lie.</strong> The verifier cannot stop it; the asker's limits do. Local test: six forged arrivals of 200 PAI, 200 got in, a ceiling of 500 stopped the rest. Over LayerZero, LayerZero Labs must be fooled as well</td></tr>
+<tr><td>The owner's key is stolen</td><td>New benches can only be proposed, and wait. The guardian cancels or locks down</td></tr>
+<tr><td>Owner and guardian are both stolen and nobody notices for the whole delay</td><td>The thief seats his own benches. Only watching prevents this</td></tr>
+<tr><td>A node lies</td><td>The watcher's nodes disagree and it does not sign. If <em>all</em> of a watcher's nodes lie alike, it is fooled: give each different ones</td></tr>
+<tr><td>A stolen watcher key halts again and again</td><td>One day in seven. Propose a bench without it</td></tr>
+<tr><td><code>depth</code> is raised while a message waits</td><td>Old signatures stop counting. The watchers sign again by themselves</td></tr>
+</tbody></table></div>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li>It does not prove anything mathematically. It trusts a majority of each bench. A light client or a validity proof would need no trust in people; it costs much more, is far more code to get wrong, and Hedera offers no simple way to do it for Base. It could later become another asker or a third check.
+</li>
+<li>It does not check that the message makes sense: amount, limits and age are the Drawbridge's part.
+</li>
+<li>It does not know who is behind a key.
+</li>
+<li>It is <strong>not audited</strong> by an outside party.
+</li></ul>
+<h2 id="where-it-runs">Where it runs</h2>
+<div class="table"><table><thead><tr><th>Network</th><th>Address</th><th>State</th></tr></thead><tbody>
+<tr><td>Base Sepolia and Hedera Testnet</td><td><code>0x534e6284Bb56da0aECaa524951D8370ACcF579aF</code></td><td>Live since 2026-12-28, asked by Nuntius. Two of three on each bench: bench one on the server, bench two on the laptop (<a href="rec-bridge-testnet-run.html">the run</a>)</td></tr>
+<tr><td>Base and Hedera, mainnet</td><td><code>0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F</code>, once deployed</td><td><strong>Not deployed.</strong> Its six watchers have no keys yet (<a href="rec-bridge-handoff.html">the handoff</a>)</td></tr>
+</tbody></table></div>
+<h2 id="run-it">Run it</h2>
+<pre><code># a bench: one program; repeat --keystore and --password-file for each of its keys. Give each bench its own nodes
+node ops/house.mjs watch --config &lt;file&gt; --keystore &lt;file&gt; --password-file &lt;file&gt;
+node ops/house.mjs carry --config &lt;file&gt; --keystore &lt;file&gt; --password-file &lt;file&gt;             # the carrier</code></pre>
+<p>As services: <a href="sources.html">ops/units</a>. <code>ops/watch.mjs</code> is the watcher of the LayerZero route.</p>
+<div class="table"><table><thead><tr><th>File</th><th>What</th></tr></thead><tbody>
+<tr><td><code>core/verifier.sol</code></td><td>The contract</td></tr>
+<tr><td><code>ops/verifier.mjs</code></td><td>The same digest and statements for the services, and putting signatures in order</td></tr>
+<tr><td><code>script/DeployVerifier.s.sol</code></td><td>For the LayerZero route: deploys it and the Watch. The launch uses <code>script/DeployHouse.s.sol</code>, which on mainnet refuses a quorum under two</td></tr>
+<tr><td><code>test/Verifier.t.sol</code>, <code>Watch.t.sol</code>, <code>Nuntius.t.sol</code></td><td>53 tests</td></tr>
+<tr><td><code>checks/mutants.sh</code></td><td>Takes out each check above, one at a time: a test must then fail</td></tr>
+<tr><td><code>test/Pound.t.sol</code></td><td>Anyone does anything in any order; a separate model says what must happen, and one disagreement fails it</td></tr>
+<tr><td><code>anvil/hammer.mjs 10000 --house</code></td><td>Many crossings, each signed by both benches, with lies thrown in</td></tr>
+<tr><td><code>anvil/chaos-hammer.mjs</code></td><td>The real bridge while benches change, watchers halt, the moat is emptied, gas is starved, strangers call everything, and reclaims race late deliveries</td></tr>
+<tr><td><code>checks/chisel.py</code></td><td>Chips every comparison, number and statement, one at a time. What no test feels is a fracture. Usage and settings of all these: <a href="sources.html">HAMMER.md</a></td></tr>
+<tr><td><code>anvil/house.mjs</code></td><td>The whole path on two local chains, with stolen keys, lies and a lying node</td></tr>
+<tr><td><code>test/live/forgery.mjs</code></td><td>Forged deliveries against the live testnets, each beside a real one that is accepted</td></tr>
+</tbody></table></div>
+<p class="muted src"><a href="records.html">All records</a></p></main></div>
+</body>
+</html>

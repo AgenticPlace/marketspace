@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERC6551Registry: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of ERC6551Registry, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-erc6551registry.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="ERC6551Registry: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of ERC6551Registry, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-erc6551registry.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"ERC6551Registry: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-erc6551registry.html"}]},{"@type":"TechArticle","headline":"ERC6551Registry: the source","description":"The Solidity source of ERC6551Registry, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-erc6551registry.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>ERC6551Registry: the source</h1>
+<p class="muted">contracts/inft4/src/ERC6551Registry.sol · sha256 <code>aecd06fc4af55450…</code> · 69 lines · <a href="raw/erc6551registry.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Source: <a href="src-erc6551registry.html"><code>ERC6551Registry.sol</code></a>, 69 lines. Written from the ERC-6551 text; the standard's calls and address rule.</p>
+<p>For any token it derives one account address, and creates the account there when asked. For an iNFT that account is the agent's own wallet (<a href="src-inftaccount.html"><code>iNFTAccount.md</code></a>).</p>
+<div class="table"><table><thead><tr><th>Call</th><th>Who</th><th>What</th></tr></thead><tbody>
+<tr><td><code>account</code></td><td>anyone, free</td><td>the address, before or after it exists</td></tr>
+<tr><td><code>createAccount</code></td><td>anyone, pays the gas</td><td>creates it; if it is already there, returns it</td></tr>
+</tbody></table></div>
+<p>The address follows from this registry's own address, the account code, a salt, the chain id, the token contract and the token id. The account is a minimal proxy (ERC-1167) whose code ends with the last four values, so it always knows its token.</p>
+<p>No constructor arguments, no owner, no settings, no money. <strong>Creating an account gives nobody control of it:</strong> the account answers to whoever holds the token.</p>
+<p>Know before signing: accounts made here have different addresses from those of the public ERC-6551 registry, because the registry's own address is part of the rule. Tools must be pointed at this one. <strong>No outside audit.</strong></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {IERC6551Registry} from &quot;./interfaces/IERC6551.sol&quot;;
+
+/// @title  ERC6551Registry — the token-bound account registry, written clean-room from the EIP (CC0).
+/// @notice Deploys one account per (implementation, salt, chainId, tokenContract, tokenId) with CREATE2.
+///         The account is an ERC-1167 minimal proxy to `implementation`, with the four values appended
+///         after its code, exactly as the EIP lays them out. So for the same registry address the
+///         account addresses equal those of the canonical registry, and any ERC-6551 tooling can read them.
+/// @dev    Ownerless and permissionless: anyone may create any account, and creating one changes nothing
+///         about who controls it (the account answers to the token&#x27;s holder). The proxy delegates to an
+///         implementation fixed in its own bytecode at deploy (hardening standard: &quot;no delegatecall to
+///         anything not fixed at deploy&quot;).
+contract ERC6551Registry is IERC6551Registry {
+    /// @inheritdoc IERC6551Registry
+    function createAccount(
+        address implementation,
+        bytes32 salt,
+        uint256 chainId,
+        address tokenContract,
+        uint256 tokenId
+    ) external returns (address account_) {
+        bytes memory code = _creationCode(implementation, salt, chainId, tokenContract, tokenId);
+        account_ = _computeAddress(salt, keccak256(code));
+        // Idempotent, as the EIP requires: an existing account is returned, not an error. This reads code
+        // presence to decide whether to deploy; it is not an access-control check.
+        if (account_.code.length != 0) return account_;
+
+        address deployed;
+        assembly {
+            deployed := create2(0, add(code, 0x20), mload(code), salt)
+        }
+        if (deployed == address(0) || deployed != account_) revert AccountCreationFailed();
+        emit ERC6551AccountCreated(account_, implementation, salt, chainId, tokenContract, tokenId);
+    }
+
+    /// @inheritdoc IERC6551Registry
+    function account(
+        address implementation,
+        bytes32 salt,
+        uint256 chainId,
+        address tokenContract,
+        uint256 tokenId
+    ) external view returns (address) {
+        return _computeAddress(salt, keccak256(_creationCode(implementation, salt, chainId, tokenContract, tokenId)));
+    }
+
+    /// @dev ERC-1167 init + runtime with the EIP&#x27;s 128-byte footer: salt, chainId, tokenContract, tokenId.
+    ///      Runtime length 0xad = 45 (proxy) + 128 (footer); the account reads the footer at offset 0x4d.
+    function _creationCode(
+        address implementation,
+        bytes32 salt,
+        uint256 chainId,
+        address tokenContract,
+        uint256 tokenId
+    ) internal pure returns (bytes memory) {
+        return abi.encodePacked(
+            hex&quot;3d60ad80600a3d3981f3363d3d373d3d3d363d73&quot;,
+            implementation,
+            hex&quot;5af43d82803e903d91602b57fd5bf3&quot;,
+            abi.encode(salt, chainId, tokenContract, tokenId)
+        );
+    }
+
+    function _computeAddress(bytes32 salt, bytes32 codeHash) internal view returns (address) {
+        return address(uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), address(this), salt, codeHash)))));
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

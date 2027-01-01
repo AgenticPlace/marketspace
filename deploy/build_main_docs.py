@@ -40,6 +40,7 @@ def linker(src):
             return posixpath.normpath('../' + t.split('?')[0].split('#')[0]) + t[len(t.split('?')[0].split('#')[0]):]
         if re.match(r'https?:|#', u): return u
         name, _, frag = u.partition('#')
+        if name in EXTRA: return u
         if name != 'index.md' and name not in FILES: bad.append(f'{src}: no chapter {name}')
         links.append((src, name, frag)); return out_of(name) + ('#' + frag if frag else '')
     return link
@@ -54,7 +55,7 @@ def pager(cur):
     i = FILES.index(cur); a = lambda c, w: f'<a href="{out_of(c[0])}"><small>{w}</small>{E(c[1])}</a>' if c else '<span></span>'
     return f'<nav class="pager" aria-label="Previous and next">{a(CHAPTERS[i - 1] if i else None, "Previous")}{a(CHAPTERS[i + 1] if i + 1 < len(CHAPTERS) else None, "Next")}</nav>'
 
-def page(name, title, desc, main):
+def page(name, title, desc, main, cur=None):
     url = LIVE + 'docs/' + ('' if name == 'index.html' else name); img = LIVE.replace('main/', '') + 'gfx/og-drawbridge.png'
     crumbs = [('AgenticPlace Marketspace', LIVE.replace('main/', '')), ('mindX names and agents', LIVE), ('Documentation', LIVE + 'docs/')] + ([] if name == 'index.html' else [(title, url)])
     ld = {'@context': 'https://schema.org', '@graph': [{'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(crumbs)]},
@@ -89,15 +90,102 @@ def page(name, title, desc, main):
 <body>
 <script src="../{stamp('../ap-shell.js')}" data-root="../../" data-page="docs"></script>
 <script src="docs-bar.js"></script>
-<div class="wrap layout">{side(None if name == 'index.html' else name[:-5] + '.md')}
+<div class="wrap layout">{side(None if name == 'index.html' else cur or name[:-5] + '.md')}
 <main class="doc">{main}</main></div>
 </body>
 </html>
 '''
 
-made, anchors = {}, {}
+# ---- the mainnet map, the sources and the records: pages written from files, never by hand ----
+import hashlib
+MAP = json.loads((SRC / 'mainnet.json').read_text()); RECORDS = json.loads((SRC / 'records.json').read_text())
+sha = lambda rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+SOL = {}                                                     # source file -> (page, title, companion description)
+for g in MAP['groups']:
+    for c in g['contracts']:
+        if c.get('sol') and c['sol'] not in SOL: SOL[c['sol']] = ('src-' + c['id'] + '.html', c['name'], c.get('md'))
+for r in RECORDS.get('sources', []): SOL.setdefault(r['sol'], ('src-' + r['id'] + '.html', r['title'], r.get('md')))
+REC = {r['md']: ('rec-' + r['id'] + '.html', r['title'], r.get('note', '')) for r in RECORDS['records']}
+BYPATH = {**{k: v[0] for k, v in SOL.items()}, **{k: v[0] for k, v in REC.items()}, **{v[2]: v[0] for v in SOL.values() if v[2]}}
+EXTRA = set(BYPATH.values()) | {'suite/mainnet.json', 'llms.txt', 'llms-full.txt'}
+def chain_link(chain, a): return f'[{a}]({MAP["chains"][chain]["explorer"]}{a})'
+def table(gid):
+    g = next(x for x in MAP['groups'] if x['id'] == gid); rows = ['| Contract | What it does | Address | Source |', '|---|---|---|---|']
+    for c in g['contracts']:
+        src = f'[read it]({SOL[c["sol"]][0]})' if c.get('sol') else 'not ours'
+        if g['state'] == 'live': a = chain_link(g['chain'], c['address'])
+        elif g['state'] == 'planned': a = f'`{c["address"]}`, **not deployed**' + (f'; on the test networks: {chain_link(g["testnet"]["chains"][0], c["testnetAddress"])}' if c.get('testnetAddress') else '')
+        else: a = f'`{c["address"]}`, never deployed'
+        rows.append(f'| {c["name"]}{"" if c.get("ours", True) else " (**not ours**)"} | {c["does"]} | {a} | {src} |')
+    return '\n'.join(rows)
+def mints():
+    where = {'1': 'Ethereum', '8453': 'Base', 'arweave': 'Arweave', 'solana': 'Solana, through ar.io'}
+    rows = ['| Part | What is minted | Chain | Contract and call | You pay |', '|---|---|---|---|---|']
+    return '\n'.join(rows + [f'| **{m["part"]}** | {m["what"]} | {where[m["chain"]]} | {(m["contract"] + ": ") if m["contract"] else ""}`{m["call"]}` | {m["pays"]} |' for m in MAP['mints']])
+def sources_index():
+    out = []
+    for g in MAP['groups']:
+        mine = [c for c in g['contracts'] if c.get('sol')]
+        if mine: out += [f'### {g["title"]}', ''] + [f'- [{c["name"]}]({SOL[c["sol"]][0]}): {c["does"]}. `{c["sol"].replace("bridge/paibridge/", "PAIbridge: ")}`' for c in mine] + ['']
+    extra = [r for r in RECORDS.get('sources', [])]
+    if extra: out += ['### Parts the contracts above are built from', ''] + [f'- [{r["title"]}]({SOL[r["sol"]][0]}): {r["does"]}' for r in extra] + ['']
+    return '\n'.join(out)
+def records_index(): return '\n'.join(f'- [{t}]({pg}){": " + n if n else ""}' for _, (pg, t, n) in REC.items())
+def expand(md):
+    md = re.sub(r'<!-- map:([\w-]+) -->', lambda m: table(m.group(1)), md)
+    return md.replace('<!-- mints -->', mints()).replace('<!-- sources -->', sources_index()).replace('<!-- records -->', records_index())
+def foreign(rel):
+    """Links inside a file written for another place: to its page here when it has one, to the public repository when the file is there, else to the list of sources."""
+    base = posixpath.dirname(rel)
+    def link(u):
+        if re.match(r'https?:|mailto:', u): return u
+        if u.startswith('#'): return u
+        name, _, frag = u.partition('#'); t = posixpath.normpath(posixpath.join(base, name))
+        if t in BYPATH: return BYPATH[t] + ('#' + frag if frag and t.endswith('.md') else '')
+        if (ROOT / t).exists() and not t.startswith('bridge/paibridge/'): return REPO + ('tree' if (ROOT / t).is_dir() else 'blob') + '/main/' + t
+        return 'sources.html'
+    return link
+def meta(rel, extra=''):
+    where = ('PAIbridge, ' + rel[len('bridge/paibridge/'):]) if rel.startswith('bridge/paibridge/') else rel
+    return f'<p class="muted">{E(where)} · sha256 <code>{sha(rel)[:16]}…</code>{extra}</p>\n'
+def generated():
+    out = {}
+    for rel, (pg, title, md) in SOL.items():
+        text = (ROOT / rel).read_text(); body = f'<h1>{E(title)}: the source</h1>\n' + meta(rel, f' · {text.count(chr(10))} lines · <a href="raw/{pg[4:-5]}.sol">the file alone</a>')
+        if md and (ROOT / md).exists():
+            r = Renderer(foreign(md)); body += '<details open><summary>Its description, as kept beside the source</summary>\n' + strip_h1(r.render((ROOT / md).read_text())) + '</details>\n'
+        body += f'<h2 id="source">Source</h2>\n<pre class="sol"><code>{html.escape(text)}</code></pre>\n<p class="muted src"><a href="sources.html">All sources</a></p>'
+        out[pg] = page(pg, title + ': the source', f'The Solidity source of {title}, whole, with its description.', body, 'sources.md')
+    for rel, (pg, title, note) in REC.items():
+        r = Renderer(foreign(rel)); inner = strip_h1(r.render((ROOT / rel).read_text()))
+        body = f'<h1>{E(title)}</h1>\n' + meta(rel) + (f'<blockquote><p>{Renderer(lambda u: out_of(u) if u.endswith(".md") else u).inline(note)}</p></blockquote>\n' if note else '') + inner + '\n<p class="muted src"><a href="records.html">All records</a></p>'
+        out[pg] = page(pg, title, 'A document of record, shown whole as it was written.', body, 'records.md')
+    return out
+def suite(texts):
+    """What a program or a model reads instead of the pages: the map with a hash of every source, and the book as plain text."""
+    m = json.loads(json.dumps(MAP)); m['$built'] = 'by deploy/build_main_docs.py from docs/main/mainnet.json; hashes are sha256 of the files as published under raw/'
+    m['book'] = LIVE + 'docs/'; raw = {}
+    for g in m['groups']:
+        for c in g['contracts']:
+            if c.get('sol'):
+                pg = SOL[c['sol']][0]; name = pg[4:-5] + '.sol'; raw[name] = (ROOT / c['sol']).read_text()
+                c['source'] = {'file': c.pop('sol'), 'raw': LIVE + 'docs/raw/' + name, 'page': LIVE + 'docs/' + pg, 'sha256': sha(SOL_REV[pg])}
+            if c.get('md'): c['description'] = c.pop('md')
+    for r in RECORDS.get('sources', []): raw[SOL[r['sol']][0][4:-5] + '.sol'] = (ROOT / r['sol']).read_text()
+    m['chapters'] = [{'file': f, 'title': t, 'about': d, 'page': LIVE + 'docs/' + out_of(f), 'text': LIVE + 'docs/raw/' + f} for f, t, d in CHAPTERS]
+    m['records'] = [{'title': t, 'page': LIVE + 'docs/' + pg, 'file': rel} for rel, (pg, t, _) in REC.items()]
+    index = ['# AgenticPlace marketspace on mainnet', '', '> Names on Ethereum under mindx.eth, agents on Base, the PAI bridge prepared for Base and Hedera. Every address, who signed it, whether it is live, and the source of every contract.', '',
+             f'The map as data: {LIVE}docs/suite/mainnet.json', f'The whole book as one text: {LIVE}docs/llms-full.txt', '']
+    for title, cs in PARTS: index += [f'## {title}', ''] + [f'- [{t}]({LIVE}docs/raw/{f}): {d}' for f, t, d in cs] + ['']
+    index += ['## Sources', ''] + [f'- [{n}]({LIVE}docs/raw/{n})' for n in sorted(raw)] + ['']
+    full = '\n\n---\n\n'.join(texts[f] for f in FILES)
+    files = {'suite/mainnet.json': json.dumps(m, indent=1, ensure_ascii=False) + '\n', 'llms.txt': '\n'.join(index), 'llms-full.txt': full + '\n'}
+    files.update({'raw/' + n: t for n, t in raw.items()}); files.update({'raw/' + f: texts[f] for f in FILES}); return files
+SOL_REV = {v[0]: k for k, v in SOL.items()}
+
+made, anchors, texts = {}, {}, {}
 for f in ['index.md'] + FILES:
-    r = Renderer(linker(f)); body = r.render((SRC / f).read_text()); title = html.unescape(plain(r.toc[0][1])); anchors[f] = {s for _, _, s in r.toc}
+    texts[f] = expand((SRC / f).read_text()); r = Renderer(linker(f)); body = r.render(texts[f]); title = html.unescape(plain(r.toc[0][1])); anchors[f] = {s for _, _, s in r.toc}
     body = strip_h1(body); top = f'<h1>{E(title)}</h1>\n'
     if f == 'index.md': desc = 'How to get a mindx.eth name, an agent token, its memory and its page, what each costs, and what is and is not checked.'
     else:
@@ -105,10 +193,13 @@ for f in ['index.md'] + FILES:
         top += f'<p class="muted">{E(desc)}</p>' + ('<p class="muted">On this page: ' + ' · '.join(f'<a href="#{s}">{plain(t)}</a>' for t, s in h2) + '</p>' if len(h2) > 2 else '') + '\n'
         body += f'\n<p class="muted src"><a href="{REPO}blob/main/docs/main/{f}" rel="noopener" target="_blank">The source of this page</a></p>\n' + pager(f)
     made[out_of(f)] = page(out_of(f), title, desc, top + body)
+made.update(generated()); other = suite(texts)
 bad += [f'{s}: no #{a} in {n}' for s, n, a in links if a and a not in anchors.get(n, ())]
 if bad: raise SystemExit('\n'.join(bad))
-stale = [n for n, t in made.items() if not (OUT / n).exists() or (OUT / n).read_text() != t] + [p.name for p in OUT.glob('*.html') if p.name not in made]
+stale = [n for n, t in {**made, **other}.items() if not (OUT / n).exists() or (OUT / n).read_text() != t] + [p.name for p in OUT.glob('*.html') if p.name not in made] + [p.relative_to(OUT).as_posix() for d in ('raw', 'suite') for p in (OUT / d).glob('*') if p.relative_to(OUT).as_posix() not in other]
 if '--check' in sys.argv: raise SystemExit('out of date: ' + ', '.join(stale) if stale else 0)
 OUT.mkdir(exist_ok=True)
-for n, t in made.items(): (OUT / n).write_text(t)
-print(f'{len(made)} pages in {OUT.relative_to(ROOT)}, {len(links)} links between chapters' + (f'; not made here any more: {[s for s in stale if s not in made]}' if [s for s in stale if s not in made] else ''))
+for n, t in {**made, **other}.items(): (OUT / n).parent.mkdir(exist_ok=True); (OUT / n).write_text(t)
+for n in stale:
+    if n not in made and n not in other and (OUT / n).is_file(): (OUT / n).unlink()
+print(f'{len(made)} pages in {OUT.relative_to(ROOT)}, {len(links)} links between chapters' + (f'; not made here any more: {[s for s in stale if s not in made and s not in other]}' if [s for s in stale if s not in made and s not in other] else ''))

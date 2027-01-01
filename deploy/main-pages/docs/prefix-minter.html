@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The prefix minter · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="Mindx.eth&#x27;s own ENS contract: prices, every call, the nine steps of its launch, the lock.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/prefix-minter.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="The prefix minter · AgenticPlace main documentation">
+<meta property="og:description" content="Mindx.eth&#x27;s own ENS contract: prices, every call, the nine steps of its launch, the lock.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/prefix-minter.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"The prefix minter","item":"https://agenticplace.pythai.net/marketspace/main/docs/prefix-minter.html"}]},{"@type":"TechArticle","headline":"The prefix minter","description":"Mindx.eth's own ENS contract: prices, every call, the nine steps of its launch, the lock.","url":"https://agenticplace.pythai.net/marketspace/main/docs/prefix-minter.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details open><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html" aria-current=page>The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>The prefix minter</h1>
+<p class="muted">Mindx.eth&#x27;s own ENS contract: prices, every call, the nine steps of its launch, the lock.</p><p class="muted">On this page: <a href="#what-one-mint-does">What one mint does</a> · <a href="#prices-read-from-the-contract">Prices, read from the contract</a> · <a href="#who-can-do-what">Who can do what</a> · <a href="#the-parts">The parts</a> · <a href="#the-launch-as-signed">The launch, as signed</a> · <a href="#the-lock">The lock</a> · <a href="#know-before-you-mint">Know before you mint</a></p>
+<p>mindx.eth is the prefix minter: you choose a prefix, and the contract mints prefix.mindx.eth to your wallet. The contract is <strong>SovereignNames</strong>, our own, at <a href="https://etherscan.io/address/0x6665a32C4E10131dB66f693CDF00fa01191b6666" rel="noopener" target="_blank">0x6665a32C4E10131dB66f693CDF00fa01191b6666</a> on Ethereum. <a href="src-sovereign-names.html">Read its source</a>.</p>
+<p>It was read on 2026-12-31: open, locked, 4 names minted.</p>
+<h2 id="what-one-mint-does">What one mint does</h2>
+<ol>
+<li>Checks the prefix: 1 to 63 of a to z, 0 to 9 and hyphens, not reserved, not taken.
+</li>
+<li>Takes exactly the price, or exactly the service fee for a free name. Any other amount is refused.
+</li>
+<li>Registers the name in mindx.eth's own registry, which is ENS's registry code.
+</li>
+<li>Makes a resolver for that one name, with your address already in it.
+</li>
+<li>Sends the token to your wallet.
+</li></ol>
+<p>Nothing is paid out during a mint. What you paid stays in the contract until it is redeemed to bankon.eth.</p>
+<h2 id="prices-read-from-the-contract">Prices, read from the contract</h2>
+<div class="table"><table><thead><tr><th>Length</th><th>Price</th><th>Kind</th></tr></thead><tbody>
+<tr><td>1 to 3</td><td>0.161803398874989484 ETH</td><td>sovereign from the mint</td></tr>
+<tr><td>4 to 6</td><td>0.016180339887498948 ETH</td><td>sovereign from the mint</td></tr>
+<tr><td>7 to 9</td><td>0.001618033988749894 ETH</td><td>sovereign from the mint</td></tr>
+<tr><td>10 to 12</td><td>0.000632 ETH</td><td>sovereign from the mint</td></tr>
+<tr><td>13 or more</td><td>none: gas and the service fee</td><td>bound; sovereign for 0.000632 ETH and the service fee</td></tr>
+</tbody></table></div>
+<p>The contract keeps nine prices (1 to 3, then 4, 5, 6, 7, 8, 9, 10, and 11 or more) and one length from which names are free. The controller can change them for names not yet minted. A name's term is 200 years, and it lives only while mindx.eth itself is registered: see <a href="years.html">How long a name lasts</a>.</p>
+<p><strong>The service fee</strong> is the golden ratio's digits set one decimal place below the gas fee of a mint, counted as 600,000 gas at the block's base fee. <code>serviceFee</code> gives the exact amount for the present block.</p>
+<h2 id="who-can-do-what">Who can do what</h2>
+<div class="table"><table><thead><tr><th>Call</th><th>Who</th><th>What</th></tr></thead><tbody>
+<tr><td><code>mint</code></td><td>anyone</td><td>a name with a price, sovereign, for exactly the price; a free name, bound, for exactly the service fee</td></tr>
+<tr><td><code>mintSovereign</code></td><td>anyone</td><td>a free name minted sovereign at once: the sovereign fee and the service fee</td></tr>
+<tr><td><code>makeSovereign</code></td><td>the owner of a bound name</td><td>pays the sovereign fee and the service fee; the right to remove it is destroyed</td></tr>
+<tr><td><code>issue</code></td><td>the holder of mindx.eth</td><td>gives a name away, reserved ones included. Always bound</td></tr>
+<tr><td><code>remove</code></td><td>the holder of mindx.eth</td><td>removes a bound name and reserves its label. No refund</td></tr>
+<tr><td><code>setPrices</code>, <code>setFreeFrom</code>, <code>setSovereignFee</code>, <code>setOpen</code>, <code>reserve</code></td><td>the controller, mindx.eth</td><td>prices, the free length, the fee, open or closed, reserved labels</td></tr>
+<tr><td><code>redeem</code></td><td>the controller or the payee</td><td>sends everything held to the payee, bankon.eth</td></tr>
+<tr><td><code>setPayee</code></td><td>the payee only</td><td>who is paid</td></tr>
+<tr><td><code>quote</code>, <code>priceOf</code>, <code>available</code>, <code>isSovereign</code>, <code>removable</code>, <code>locked</code>, <code>serviceFee</code></td><td>anyone, free</td><td>reads</td></tr>
+</tbody></table></div>
+<p>All of them, with every refusal: <a href="src-sovereign-names.html">the description kept beside the source</a>.</p>
+<h2 id="the-parts">The parts</h2>
+<div class="table"><table><thead><tr><th>Contract</th><th>What it does</th><th>Address</th><th>Source</th></tr></thead><tbody>
+<tr><td>SovereignNames</td><td>the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign</td><td><a href="https://etherscan.io/address/0x6665a32C4E10131dB66f693CDF00fa01191b6666" rel="noopener" target="_blank">0x6665a32C4E10131dB66f693CDF00fa01191b6666</a></td><td><a href="src-sovereign-names.html">read it</a></td></tr>
+<tr><td>UserRegistry (mindx.eth's) (<strong>not ours</strong>)</td><td>ENS's own registry code, holding every name under mindx.eth</td><td><a href="https://etherscan.io/address/0x66600D1e6a6893C03026A7E232c5a949eE291666" rel="noopener" target="_blank">0x66600D1e6a6893C03026A7E232c5a949eE291666</a></td><td><a href="src-names-registry.html">read it</a></td></tr>
+<tr><td>Keeper</td><td>made by SovereignNames; holds the one right to remove a bound name</td><td><a href="https://etherscan.io/address/0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639" rel="noopener" target="_blank">0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639</a></td><td><a href="src-sovereign-names.html">read it</a></td></tr>
+<tr><td>SignedMint</td><td>mints a name on mindx.eth's signature</td><td><a href="https://etherscan.io/address/0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF" rel="noopener" target="_blank">0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF</a></td><td><a href="src-signed-mint.html">read it</a></td></tr>
+</tbody></table></div>
+<p><strong>The Keeper</strong> holds the one right to remove a bound name, and obeys only the minter. Making a name sovereign registers it again without that right. <strong>SignedMint</strong> mints a name on mindx.eth's signature, for names it has agreed to give.</p>
+<p>42 labels are reserved, among them the names of mindX's own agents.</p>
+<h2 id="the-launch-as-signed">The launch, as signed</h2>
+<p>Nine transactions from the mindx.eth wallet on 2026-12-25, after a rehearsal on a private copy of Ethereum at block 26,707,162.</p>
+<div class="table"><table><thead><tr><th>#</th><th>What</th><th>Transaction</th><th>Can it be undone?</th></tr></thead><tbody>
+<tr><td>1</td><td>create mindx.eth's names registry</td><td><a href="https://etherscan.io/tx/0x5075bdf96923b9062c7908cce3af629612fb01313fecbdbfbad14e2d6baaa60b" rel="noopener" target="_blank">0x5075bdf9…a60b</a></td><td>no, harmless alone</td></tr>
+<tr><td>2</td><td>place the minter</td><td><a href="https://etherscan.io/tx/0x48778d80ee1d9832d41a34166940dfc85e16d85d9a0841454ba559cf2d294196" rel="noopener" target="_blank">0x48778d80…4196</a></td><td>no, harmless alone</td></tr>
+<tr><td>3</td><td>set the nine prices</td><td><a href="https://etherscan.io/tx/0xb8889e5042381f635224fd5c3fe0fc3e4623c757e49c43edf646a00336ed51c7" rel="noopener" target="_blank">0xb8889e50…51c7</a></td><td>yes</td></tr>
+<tr><td>4</td><td>name bankon.eth as the payee</td><td><a href="https://etherscan.io/tx/0x7d96eaee597674231cf821a75c684b4e7f1f3f949a36db9ad7b851bd9a57a4d8" rel="noopener" target="_blank">0x7d96eaee…a4d8</a></td><td>no: only bankon.eth can change it now</td></tr>
+<tr><td>5</td><td>reserve the labels not for sale</td><td><a href="https://etherscan.io/tx/0x98316e6a92aa1ae6ab21b82a40d0b63ea91da504398660379f2c07366ea53359" rel="noopener" target="_blank">0x98316e6a…3359</a></td><td>yes</td></tr>
+<tr><td>6</td><td>tell the registry its name is mindx.eth</td><td><a href="https://etherscan.io/tx/0x09dd52139e42700ecde288bea610585e6991b9a21ee266aaff44b2f48369a893" rel="noopener" target="_blank">0x09dd5213…a893</a></td><td>yes</td></tr>
+<tr><td>7</td><td>attach the registry to mindx.eth</td><td><a href="https://etherscan.io/tx/0x30c1b7c9e524e0cc2649a7a151ce330f73d077318d1521cba1cc8387c53453ba" rel="noopener" target="_blank">0x30c1b7c9…53ba</a></td><td>no longer, since step 9</td></tr>
+<tr><td>8</td><td>open minting</td><td><a href="https://etherscan.io/tx/0xe7a252d8366957bbd546c3bb115a1cad54f80cf51d67a97ea5246944b6b36739" rel="noopener" target="_blank">0xe7a252d8…6739</a></td><td>yes; names already minted stay</td></tr>
+<tr><td>9</td><td>lock mindx.eth to this registry</td><td><a href="https://etherscan.io/tx/0xb7aad1a3a4582e3a2ed890eea2840973ac9080b9ef0ef5e4fc8645697ac7c259" rel="noopener" target="_blank">0xb7aad1a3…c259</a></td><td><strong>no</strong>, while mindx.eth stays registered</td></tr>
+</tbody></table></div>
+<h2 id="the-lock">The lock</h2>
+<p>A sovereign name is only as safe as the registry it sits in. Before step 9, the holder of mindx.eth could have pointed mindx.eth at another registry and left every name behind. Step 9 gave that right up. <code>locked()</code> reads true, and no later holder of mindx.eth can undo it.</p>
+<h2 id="know-before-you-mint">Know before you mint</h2>
+<ul>
+<li>A sovereign name cannot be made bound again, and no fee is returned.
+</li>
+<li>A bound name can be removed at the holder's word, with no refund.
+</li>
+<li>If mindx.eth ever lapsed, every name under it would stop working, sovereign or not. Anyone may pay ENS to renew it.
+</li>
+<li>Nobody can upgrade the registry, so later ENS fixes to it cannot be applied.
+</li>
+<li><strong>No outside audit.</strong>
+</li></ul>
+<p>Use it: <a href="../index.html">the minter</a> · <a href="../registrar.html">the registrar's office</a> · <a href="name.html">Mint yourname.mindx.eth</a></p>
+<p class="muted src"><a href="https://github.com/AgenticPlace/marketspace/blob/main/docs/main/prefix-minter.md" rel="noopener" target="_blank">The source of this page</a></p>
+<nav class="pager" aria-label="Previous and next"><a href="signers.html"><small>Previous</small>Who signs</a><a href="ens-v2.html"><small>Next</small>ENS underneath</a></nav></main></div>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIVerifier: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of PAIVerifier, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-verifier.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="PAIVerifier: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of PAIVerifier, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-verifier.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"PAIVerifier: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-verifier.html"}]},{"@type":"TechArticle","headline":"PAIVerifier: the source","description":"The Solidity source of PAIVerifier, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-verifier.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>PAIVerifier: the source</h1>
+<p class="muted">PAIbridge, core/verifier.sol · sha256 <code>2e770968fecd0962…</code> · 179 lines · <a href="raw/bridge-verifier.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>PAIVerifier answers one question for any contract on its chain: did PAI's own watchers see this? It knows no bridge, holds no coin and mints nothing. <a href="src-bridge-nuntius.html"><code>Nuntius</code></a> asks it before every delivery.</p>
+<h2 id="benches">Benches</h2>
+<p>Two groups of watchers, seated together. Each has a quorum of <strong>more than half</strong>, so two halves of one bench can never sign two different things. No key may sit on both. The launch has three watchers on each bench, two of which must sign. The benches run on different machines: one broken machine can forge nothing.</p>
+<h2 id="what-is-signed">What is signed</h2>
+<p>digest  =  keccak256(abi.encode("PAI Verifier v1", chain id, this contract, asker, statement))</p>
+<p>wrapped as an Ethereum signed message. Every field has a fixed width, so no two statements share a digest. A signature is therefore worth nothing on another chain, for another verifier, or for another asker.</p>
+<p><code>verify(statement, first, second)</code> returns or reverts:</p>
+<ol>
+<li><code>Halt</code>: halted now.
+</li>
+<li><code>NoBenches</code>: never seated.
+</li>
+<li>For each bench: at least a quorum of signatures (<code>TooFewSignatures</code>); each exactly 65 bytes, in the lower half of the curve, and recovering to an address (<code>BadSignature</code>); each signer on that bench and <strong>strictly ascending</strong> (<code>NotOnBench</code>), so nobody counts twice.
+</li></ol>
+<p>It keeps no record. <strong>The asker must make sure a statement counts once.</strong> Nuntius does so by the message's header.</p>
+<h2 id="changing-the-benches">Changing the benches</h2>
+<ul>
+<li><code>proposeBenches</code>: owner, while it holds <code>POWER_BENCHES</code>. If nobody sits yet, they sit at once; that is the launch. Later proposals wait <code>DELAY</code>.
+</li>
+<li><strong>One proposal waits at a time.</strong> <code>pendingBenches</code> is its hash and a new proposal replaces it. Before the audit of 2026-12-28 every proposal ever made stayed open, and since anyone may call <code>seatBenches</code>, a stranger could have seated a forgotten one years later.
+</li>
+<li><code>seatBenches</code>: anyone, after the delay, with the same lists. The old benches lose their seats in the same call.
+</li>
+<li><code>cancelBenches</code>: owner or guardian.
+</li></ul>
+<p><code>_checkBench</code> refuses an empty bench, a quorum of zero, of half or less, or above the number of watchers, and more than 15 watchers. <code>_fill</code> refuses the zero address and anyone named twice or on both benches. A quorum that is silently zero cost Nomad and Ronin their bridges; here it cannot be written.</p>
+<h2 id="halting">Halting</h2>
+<p><code>halt(seconds)</code>: owner or guardian for up to 7 days; any single watcher for up to one day, once a week. Nothing is delivered and nothing is lost, because signatures stay valid. <code>unhalt</code> is the guardian's.</p>
+<h2 id="what-it-rests-on">What it rests on</h2>
+<p>Whoever holds a quorum of <strong>both</strong> benches can vouch for something that never happened. What that brings is bounded by the asker: the lane's net cap and limits. What the watchers check before signing is in <code>ops/house.mjs</code>: the right contract, a successful transaction, every one of their nodes in agreement, the depth, and on Base the chain's own <code>safe</code> mark.</p>
+<p>Tests: <code>test/Verifier.t.sol</code>; <code>test/Pound.t.sol</code> plays random proposals, halts, signers and lies against a model.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>acceptOwnership()</code></td><td>changes</td><td><code>0x79ba5097</code></td></tr>
+<tr><td><code>applyGuardian()</code></td><td>changes</td><td><code>0xb9b43944</code></td></tr>
+<tr><td><code>cancelBenches(bytes32 id)</code></td><td>changes</td><td><code>0x111b6d06</code></td></tr>
+<tr><td><code>halt(uint64 seconds_)</code></td><td>changes</td><td><code>0x1b0aa93b</code></td></tr>
+<tr><td><code>lockdown()</code></td><td>changes</td><td><code>0x3e8a0bc9</code></td></tr>
+<tr><td><code>proposeBenches(address[] a, uint256 qa, address[] b, uint256 qb)</code></td><td>changes</td><td><code>0x1f17dbd5</code></td></tr>
+<tr><td><code>renounce(uint256 powers)</code></td><td>changes</td><td><code>0x7de6b1db</code></td></tr>
+<tr><td><code>renounceOwnership()</code></td><td>changes</td><td><code>0x715018a6</code></td></tr>
+<tr><td><code>seatBenches(address[] a, uint256 qa, address[] b, uint256 qb)</code></td><td>changes</td><td><code>0x2fe18fe1</code></td></tr>
+<tr><td><code>setGuardian(address g)</code></td><td>changes</td><td><code>0x8a0dac4a</code></td></tr>
+<tr><td><code>transferOwnership(address next)</code></td><td>changes</td><td><code>0xf2fde38b</code></td></tr>
+<tr><td><code>unhalt()</code></td><td>changes</td><td><code>0xcb3e64fd</code></td></tr>
+<tr><td><code>DELAY()</code> → uint64</td><td>view</td><td><code>0x69b41170</code></td></tr>
+<tr><td><code>MAX_BENCH()</code> → uint256</td><td>view</td><td><code>0xce665fe9</code></td></tr>
+<tr><td><code>MAX_PAUSE()</code> → uint64</td><td>view</td><td><code>0x999d55fb</code></td></tr>
+<tr><td><code>POWER_BENCHES()</code> → uint256</td><td>view</td><td><code>0x81d48262</code></td></tr>
+<tr><td><code>POWER_GUARDIAN()</code> → uint256</td><td>view</td><td><code>0x0af6353c</code></td></tr>
+<tr><td><code>benchAt(uint8 bench)</code> → address[] watchers, uint256 quorum</td><td>view</td><td><code>0x79ad301c</code></td></tr>
+<tr><td><code>benchOf(address)</code> → uint8</td><td>view</td><td><code>0x39b505a9</code></td></tr>
+<tr><td><code>benchesReadyAt(bytes32 id)</code> → uint64</td><td>view</td><td><code>0xaf8c43b6</code></td></tr>
+<tr><td><code>digest(address asker, bytes32 statement)</code> → bytes32</td><td>view</td><td><code>0xc1daa9f0</code></td></tr>
+<tr><td><code>guardian()</code> → address</td><td>view</td><td><code>0x452a9320</code></td></tr>
+<tr><td><code>haltedUntil()</code> → uint64</td><td>view</td><td><code>0x5c89dc29</code></td></tr>
+<tr><td><code>lastHalt(address)</code> → uint64</td><td>view</td><td><code>0xe9fb2576</code></td></tr>
+<tr><td><code>nextGuardian()</code> → address</td><td>view</td><td><code>0x4818e84d</code></td></tr>
+<tr><td><code>nextGuardianAt()</code> → uint64</td><td>view</td><td><code>0xbd67c9f7</code></td></tr>
+<tr><td><code>owner()</code> → address</td><td>view</td><td><code>0x8da5cb5b</code></td></tr>
+<tr><td><code>pendingBenches()</code> → bytes32</td><td>view</td><td><code>0x8a86e372</code></td></tr>
+<tr><td><code>pendingOwner()</code> → address</td><td>view</td><td><code>0xe30c3978</code></td></tr>
+<tr><td><code>renounced()</code> → uint256</td><td>view</td><td><code>0xd232c220</code></td></tr>
+<tr><td><code>seated()</code> → bool</td><td>view</td><td><code>0x57f26561</code></td></tr>
+<tr><td><code>verify(bytes32 statement, bytes[] first, bytes[] second)</code></td><td>view</td><td><code>0xe5aef5b5</code></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>BenchesCancelled(bytes32 id)</code> · <code>BenchesProposed(bytes32 id, address[] first, uint256 firstQuorum, address[] second, uint256 secondQuorum, uint64 readyAt)</code> · <code>BenchesSeated(address[] first, uint256 firstQuorum, address[] second, uint256 secondQuorum)</code> · <code>GuardianProposed(address guardian, uint64 appliesAt)</code> · <code>GuardianSet(address guardian)</code> · <code>Halted(address by, uint64 until)</code> · <code>Lockdown(address guardian)</code> · <code>OwnershipTransferStarted(address previousOwner, address newOwner)</code> · <code>OwnershipTransferred(address previousOwner, address newOwner)</code> · <code>PowersRenounced(uint256 powers, uint256 renounced)</code></p>
+<p><strong>Errors:</strong> <code>BadBench()</code> · <code>BadSignature()</code> · <code>Halt(uint64 until)</code> · <code>NoBenches()</code> · <code>NotOnBench(address signer, uint8 bench)</code> · <code>NotReady()</code> · <code>OwnableInvalidOwner(address owner)</code> · <code>OwnableUnauthorizedAccount(address account)</code> · <code>TooFewSignatures(uint8 bench, uint256 got, uint256 need)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {Governed} from &quot;./base/governed.sol&quot;;
+import {Owned} from &quot;./base/owned.sol&quot;;
+
+/// @title PAIVerifier: says whether PAI&#x27;s own watchers saw something. One per chain.
+/// @notice A statement counts only when both benches sign it, for this asker, on this chain. Holds nothing, mints nothing.
+/// @dev Full description: verifier.md
+/// @author Professor Codephreak
+contract PAIVerifier is Governed {
+    struct Bench {
+        address[] watchers;
+        uint256 quorum;
+    }
+
+    uint256 public constant POWER_BENCHES = 1;
+    uint256 public constant MAX_BENCH = 15;
+
+    /// @notice Seconds a change of benches waits in public.
+    uint64 public immutable DELAY;
+    /// @notice 1, 2, or 0 for neither.
+    mapping(address =&gt; uint8) public benchOf;
+    Bench[2] private _benches;
+    /// @notice The one proposal that waits. A new one replaces it.
+    bytes32 public pendingBenches;
+    uint64 private _pendingAt;
+    uint64 public haltedUntil;
+    mapping(address =&gt; uint64) public lastHalt;
+
+    event BenchesProposed(bytes32 indexed id, address[] first, uint256 firstQuorum, address[] second, uint256 secondQuorum, uint64 readyAt);
+    event BenchesCancelled(bytes32 indexed id);
+    event BenchesSeated(address[] first, uint256 firstQuorum, address[] second, uint256 secondQuorum);
+    event Halted(address indexed by, uint64 until);
+
+    error Halt(uint64 until);
+    error NoBenches();
+    error BadBench();
+    error BadSignature();
+    error NotOnBench(address signer, uint8 bench);
+    error TooFewSignatures(uint8 bench, uint256 got, uint256 need);
+    error NotReady();
+
+    constructor(address _owner, uint64 delay) Owned(_owner) {
+        DELAY = delay;
+    }
+
+    // ── the question ────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// @notice What a watcher signs, as an Ethereum signed message.
+    function digest(address asker, bytes32 statement) public view returns (bytes32) {
+        return keccak256(abi.encode(&quot;PAI Verifier v1&quot;, block.chainid, address(this), asker, statement));
+    }
+
+    /// @notice Reverts unless both benches signed. Signers ascending. The caller must count a statement once.
+    function verify(bytes32 statement, bytes[] calldata first, bytes[] calldata second) external view {
+        if (block.timestamp &lt; haltedUntil) revert Halt(haltedUntil);
+        if (!seated()) revert NoBenches();
+        bytes32 h = keccak256(abi.encodePacked(&quot;\x19Ethereum Signed Message:\n32&quot;, digest(msg.sender, statement)));
+        _requireBench(1, h, first);
+        _requireBench(2, h, second);
+    }
+
+    function _requireBench(uint8 bench, bytes32 h, bytes[] calldata sigs) private view {
+        uint256 need = _benches[bench - 1].quorum;
+        if (sigs.length &lt; need) revert TooFewSignatures(bench, sigs.length, need);
+        address last;
+        for (uint256 i; i &lt; sigs.length; ++i) {
+            address s = _recover(h, sigs[i]);
+            if (benchOf[s] != bench || s &lt;= last) revert NotOnBench(s, bench);
+            last = s;
+        }
+    }
+
+    function _recover(bytes32 h, bytes calldata sig) private pure returns (address s) {
+        if (sig.length != 65) revert BadSignature();
+        bytes32 v = bytes32(sig[32:64]);
+        // one form per signature: the upper half of the curve is refused
+        if (uint256(v) &gt; 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) revert BadSignature();
+        s = ecrecover(h, uint8(sig[64]), bytes32(sig[:32]), v);
+        if (s == address(0)) revert BadSignature();
+    }
+
+    // ── benches ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// @notice Both benches are always seated together.
+    function seated() public view returns (bool) {
+        return _benches[0].quorum != 0;
+    }
+
+    function benchAt(uint8 bench) external view returns (address[] memory watchers, uint256 quorum) {
+        Bench storage x = _benches[bench - 1];
+        return (x.watchers, x.quorum);
+    }
+
+    /// @notice Owner. The first benches sit at once; later ones wait DELAY.
+    function proposeBenches(address[] calldata a, uint256 qa, address[] calldata b, uint256 qb) external onlyOwner {
+        require(_holds(POWER_BENCHES), &quot;GOV/renounced&quot;);
+        _checkBench(a, qa);
+        _checkBench(b, qb);
+        if (!seated()) return _seat(a, qa, b, qb);
+        bytes32 id = keccak256(abi.encode(a, qa, b, qb));
+        (pendingBenches, _pendingAt) = (id, uint64(block.timestamp) + DELAY);
+        emit BenchesProposed(id, a, qa, b, qb, _pendingAt);
+    }
+
+    /// @notice When the benches with this hash may sit. Zero: not proposed.
+    function benchesReadyAt(bytes32 id) public view returns (uint64) {
+        return id == pendingBenches ? _pendingAt : 0;
+    }
+
+    /// @notice Anyone, after the delay.
+    function seatBenches(address[] calldata a, uint256 qa, address[] calldata b, uint256 qb) external {
+        require(_holds(POWER_BENCHES), &quot;GOV/renounced&quot;);
+        bytes32 id = keccak256(abi.encode(a, qa, b, qb));
+        uint64 at = benchesReadyAt(id);
+        if (at == 0 || block.timestamp &lt; at) revert NotReady();
+        (pendingBenches, _pendingAt) = (0, 0);
+        _seat(a, qa, b, qb);
+    }
+
+    /// @notice Owner or guardian.
+    function cancelBenches(bytes32 id) external onlyBrake {
+        if (benchesReadyAt(id) == 0) revert NotReady();
+        (pendingBenches, _pendingAt) = (0, 0);
+        emit BenchesCancelled(id);
+    }
+
+    /// @dev More than half must sign: a bench cannot say two things.
+    function _checkBench(address[] calldata w, uint256 q) private pure {
+        if (q == 0 || q &gt; w.length || 2 * q &lt;= w.length || w.length &gt; MAX_BENCH) revert BadBench();
+    }
+
+    function _seat(address[] calldata a, uint256 qa, address[] calldata b, uint256 qb) private {
+        for (uint256 k; k &lt; 2; ++k) {
+            address[] storage old = _benches[k].watchers;
+            for (uint256 i; i &lt; old.length; ++i) delete benchOf[old[i]];
+        }
+        _fill(1, a, qa);
+        _fill(2, b, qb);
+        emit BenchesSeated(a, qa, b, qb);
+    }
+
+    function _fill(uint8 bench, address[] calldata w, uint256 q) private {
+        for (uint256 i; i &lt; w.length; ++i) {
+            if (w[i] == address(0) || benchOf[w[i]] != 0) revert BadBench(); // twice, or on both benches
+            benchOf[w[i]] = bench;
+        }
+        _benches[bench - 1] = Bench(w, q);
+    }
+
+    // ── brakes ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// @notice Owner or guardian: 7 days at most. A watcher: one day, once a week.
+    function halt(uint64 seconds_) external {
+        if (msg.sender != owner &amp;&amp; msg.sender != guardian) {
+            if (benchOf[msg.sender] == 0) revert NotOnBench(msg.sender, 0);
+            require(seconds_ &lt;= 1 days, &quot;VER/one-day&quot;);
+            require(lastHalt[msg.sender] == 0 || block.timestamp &gt;= lastHalt[msg.sender] + 7 days, &quot;VER/once-a-week&quot;);
+            lastHalt[msg.sender] = uint64(block.timestamp);
+        }
+        haltedUntil = _pauseEnd(haltedUntil, seconds_);
+        emit Halted(msg.sender, haltedUntil);
+    }
+
+    /// @notice Guardian; the owner only while there is none.
+    function unhalt() external onlyRelease {
+        haltedUntil = 0;
+        emit Halted(msg.sender, 0);
+    }
+
+    function _allPowers() internal pure override returns (uint256) {
+        return POWER_BENCHES | POWER_GUARDIAN;
+    }
+
+    function _delay() internal view override returns (uint64) {
+        return DELAY;
+    }
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

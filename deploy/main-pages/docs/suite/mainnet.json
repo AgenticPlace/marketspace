@@ -1,0 +1,827 @@
+{
+ "$what": "The mainnet map of the AgenticPlace marketspace: every contract, where it is, who signed it, and whether it is live. Hand-kept in docs/main/mainnet.json; deploy/check_mainnet_map.py reads the chains and refuses a state the chain does not show. The book's build copies it, with a hash of each source, to docs/suite/mainnet.json.",
+ "schema": "agenticplace.mainnet-map/1",
+ "read": "2026-12-31",
+ "signers": {
+  "bankon.eth": {
+   "address": "0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169",
+   "role": "OVERLORD",
+   "does": "deploys and owns the agent contracts on Base; receives every name price and fee; will sign the PAI bridge"
+  },
+  "mindx.eth": {
+   "address": "0x66604f48ef245f60C5E0cF8f94446cd6832f0666",
+   "role": "OVERSEER",
+   "does": "holds mindx.eth; launched and controls the prefix minter; issues, reserves, and may remove a bound name"
+  },
+  "ar.io": {
+   "wallet": "Solflare, on Solana",
+   "role": "owner of bankon.ar.io, overlord.ar.io, spintrade.ar.io and deltaverse.ar.io",
+   "does": "mints prefixes under those four names; kept apart from mindx.eth"
+  }
+ },
+ "chains": {
+  "1": {
+   "name": "Ethereum",
+   "rpc": "https://ethereum-rpc.publicnode.com",
+   "explorer": "https://etherscan.io/address/"
+  },
+  "8453": {
+   "name": "Base",
+   "rpc": "https://mainnet.base.org",
+   "explorer": "https://basescan.org/address/"
+  },
+  "295": {
+   "name": "Hedera",
+   "rpc": "https://mainnet.hashio.io/api",
+   "explorer": "https://hashscan.io/mainnet/address/"
+  },
+  "84532": {
+   "name": "Base Sepolia",
+   "rpc": "https://sepolia.base.org",
+   "explorer": "https://sepolia.basescan.org/address/",
+   "testnet": true
+  },
+  "296": {
+   "name": "Hedera Testnet",
+   "rpc": "https://testnet.hashio.io/api",
+   "explorer": "https://hashscan.io/testnet/address/",
+   "testnet": true
+  }
+ },
+ "groups": [
+  {
+   "id": "names",
+   "title": "The prefix minter of mindx.eth",
+   "chain": "1",
+   "signer": "mindx.eth",
+   "state": "live",
+   "since": "2026-12-25",
+   "blocks": [
+    26707290,
+    26707383
+   ],
+   "audited": false,
+   "pontifex": null,
+   "contracts": [
+    {
+     "id": "sovereign-names",
+     "name": "SovereignNames",
+     "does": "the registrar: mints prefix.mindx.eth, holds the prices, makes a name sovereign",
+     "address": "0x6665a32C4E10131dB66f693CDF00fa01191b6666",
+     "mint": "mint, mintSovereign, makeSovereign, issue",
+     "source": {
+      "file": "ens/contracts/src/sovereign_names.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/sovereign-names.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-sovereign-names.html",
+      "sha256": "9c903e5c389aead9510b287193dc3dadfce6387c00ed8e46980ce86dea0548ba"
+     }
+    },
+    {
+     "id": "names-registry",
+     "name": "UserRegistry (mindx.eth's)",
+     "does": "ENS's own registry code, holding every name under mindx.eth",
+     "address": "0x66600D1e6a6893C03026A7E232c5a949eE291666",
+     "ours": false,
+     "source": {
+      "file": "ens/vendor/registry/UserRegistry.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/names-registry.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-names-registry.html",
+      "sha256": "16ea2f83f9671f487048d2b0825cff6286583466abcc7f2dd8701b3d583d386a"
+     }
+    },
+    {
+     "id": "names-keeper",
+     "name": "Keeper",
+     "does": "made by SovereignNames; holds the one right to remove a bound name",
+     "address": "0x4ab8eD971A74827B925aF184c9C80Bf01b7B5639",
+     "source": {
+      "file": "ens/contracts/src/sovereign_names.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/sovereign-names.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-sovereign-names.html",
+      "sha256": "9c903e5c389aead9510b287193dc3dadfce6387c00ed8e46980ce86dea0548ba"
+     }
+    },
+    {
+     "id": "signed-mint",
+     "name": "SignedMint",
+     "does": "mints a name on mindx.eth's signature",
+     "address": "0xaD9c610CaFcFff07A34d176Ab9EA4453d93898dF",
+     "mint": "mint on a signature",
+     "source": {
+      "file": "ens/contracts/src/signed_mint.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/signed-mint.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-signed-mint.html",
+      "sha256": "a82335cf6a6f7bec05d4bf7315e3bdc4e58fc2ff9a39d6b1ad04adf63f00c02c"
+     }
+    }
+   ]
+  },
+  {
+   "id": "agents",
+   "title": "The agent contracts",
+   "chain": "8453",
+   "signer": "bankon.eth",
+   "state": "live",
+   "audited": false,
+   "pontifex": "inft4-canonical",
+   "contracts": [
+    {
+     "id": "inft-7857",
+     "name": "iNFT_7857",
+     "does": "the agent as a token (ERC-7857)",
+     "address": "0x78574539373cbCA9B2BfbF9df15C97A6e3BD5d88",
+     "source": {
+      "file": "contracts/inft4/src/iNFT_7857.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/inft-7857.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-inft-7857.html",
+      "sha256": "e59baab0dc804f56459e93d5810b78290f9c9051cf35daeb6728b467abdda065"
+     },
+     "description": "contracts/inft4/src/iNFT_7857.md"
+    },
+    {
+     "id": "agency",
+     "name": "Agency",
+     "does": "mints an iNFT, or a team of them, for one fee",
+     "address": "0x77AE89c2042777Ad87917922Fb820d79f0619777",
+     "source": {
+      "file": "contracts/inft4/src/Agency.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/agency.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-agency.html",
+      "sha256": "05db92debc66318c421418b24942715ce0b8a76d0c6783bd436d5940e0fef1b0"
+     },
+     "description": "contracts/inft4/src/Agency.md"
+    },
+    {
+     "id": "thot-v3",
+     "name": "THOT_v3",
+     "does": "a memory: a fixed reference to data, with its author's royalty",
+     "address": "0x88877Da0d977536504375DC79c9b36b3465ab888",
+     "source": {
+      "file": "contracts/inft4/src/THOT_v3.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/thot-v3.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-thot-v3.html",
+      "sha256": "67e4f2622775b488165d895cbc28e42d40f52d4a73cdcc6238075ee0341bdf55"
+     },
+     "description": "contracts/inft4/src/THOT_v3.md"
+    },
+    {
+     "id": "thlnk",
+     "name": "THlNK",
+     "does": "THOTs collected and linked",
+     "address": "0x0c69c928b09d9E38c781Ea93f4825876aC35dA69",
+     "source": {
+      "file": "contracts/inft4/src/THlNK.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/thlnk.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-thlnk.html",
+      "sha256": "4f426ef78c1e32e7116d40d22fb7956889a312cb20d52b3057f64952bc9e3746"
+     },
+     "description": "contracts/inft4/src/THOT_v3.md"
+    },
+    {
+     "id": "thotcommitmentregistry",
+     "name": "THOTCommitmentRegistry",
+     "does": "records THOT roots, and which are revoked",
+     "address": "0xC4096060960c3F44AD41ae2EAF04C9ded50D062F",
+     "source": {
+      "file": "contracts/inft4/src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/thotcommitmentregistry.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-thotcommitmentregistry.html",
+      "sha256": "936cbc323284248a17c07a098d19965f5d04cee5932515d5e16ba66bf2e3c2dd"
+     },
+     "description": "contracts/inft4/src/vendor/mindX/THOT/commitment/THOTCommitmentRegistry.md"
+    },
+    {
+     "id": "inftevolution",
+     "name": "iNFTEvolution",
+     "does": "each later version of an agent",
+     "address": "0xe7857743B0998523E0D327bFE9A4d08f9A0Db7D6",
+     "source": {
+      "file": "contracts/inft4/src/iNFTEvolution.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/inftevolution.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-inftevolution.html",
+      "sha256": "48460c8609159a986a88c75c20c8f3b427eef2fc45a7523042ff18b833b1bf8a"
+     },
+     "description": "contracts/inft4/src/iNFTEvolution.md"
+    },
+    {
+     "id": "dnftevolution",
+     "name": "dNFTEvolution",
+     "does": "the dNFT: those versions as one changing token",
+     "address": "0xd7857C2F393FE0cD100879e115C52F9997b30EAC",
+     "source": {
+      "file": "contracts/inft4/src/dNFTEvolution.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/dnftevolution.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-dnftevolution.html",
+      "sha256": "6d6aa1dfc2cb8cac0f034cbb9af70317e4fc96be13b15866762d552bf7aab39a"
+     },
+     "description": "contracts/inft4/src/dNFTEvolution.md"
+    },
+    {
+     "id": "inftattributes",
+     "name": "iNFTAttributes",
+     "does": "an agent's named facts",
+     "address": "0xa78572B180EBD53B0e3A7Fc69c031827C3050e43",
+     "source": {
+      "file": "contracts/inft4/src/iNFTAttributes.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/inftattributes.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-inftattributes.html",
+      "sha256": "03801ff28a6be71aa2453384d83573d2471bb0c7a76c3a4f897633fd6e7cf7c5"
+     },
+     "description": "contracts/inft4/src/iNFTAttributes.md"
+    },
+    {
+     "id": "erc6551registry",
+     "name": "ERC6551Registry",
+     "does": "opens an iNFT's own account",
+     "address": "0x655147068AB83b996183f597c2d68816c6A93E92",
+     "source": {
+      "file": "contracts/inft4/src/ERC6551Registry.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/erc6551registry.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-erc6551registry.html",
+      "sha256": "aecd06fc4af554504dc25cb6251e27db83a4b488b5a6180814003cb99075ca9a"
+     },
+     "description": "contracts/inft4/src/ERC6551Registry.md"
+    },
+    {
+     "id": "inftaccount",
+     "name": "iNFTAccount",
+     "does": "the code every such account runs",
+     "address": "0xa65511eb1e10D994FeE7E4cD4ecA34236709A707",
+     "source": {
+      "file": "contracts/inft4/src/iNFTAccount.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/inftaccount.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-inftaccount.html",
+      "sha256": "8f933782b43ff6c3333fc881d6a8895e8c4ad518f45583f375a0b552bedabaf9"
+     },
+     "description": "contracts/inft4/src/iNFTAccount.md"
+    },
+    {
+     "id": "erc-8004",
+     "name": "ERC-8004 IdentityRegistry",
+     "does": "the public list of agents",
+     "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+     "ours": false
+    }
+   ]
+  },
+  {
+   "id": "bridge",
+   "title": "PAIbridge, Base and Hedera",
+   "chain": "8453",
+   "alsoOn": [
+    "295"
+   ],
+   "signer": "bankon.eth",
+   "state": "planned",
+   "testnet": {
+    "chains": [
+     "84532",
+     "296"
+    ],
+    "state": "live",
+    "since": "2026-12-28"
+   },
+   "audited": false,
+   "pontifex": null,
+   "contracts": [
+    {
+     "id": "bridge-treasury",
+     "name": "Treasury",
+     "does": "holds what the bridge earns, for the owner",
+     "address": "0x3eAf09F5CdB74350Ed580c1d3B47bDd2B21E6fc3",
+     "testnetAddress": "0xB27EeF21E6EED366A0b3226A60A888a536Bf50EB",
+     "source": {
+      "file": "bridge/paibridge/core/treasury.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-treasury.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-treasury.html",
+      "sha256": "3c71455a8dd2f64d4a31d057c14fd8676879e0b7930cb83e7c7771bcc50ffcd5"
+     },
+     "description": "bridge/paibridge/core/treasury.md"
+    },
+    {
+     "id": "bridge-troll",
+     "name": "Troll",
+     "does": "the toll: the fee of a crossing, and the moat",
+     "address": "0x97047A1ff98aE5D08d837F744d6173E059C6E5B4",
+     "testnetAddress": "0xBE78c4302d8D5FcEE9cF67E47773E26635C1B32e",
+     "source": {
+      "file": "bridge/paibridge/core/troll.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-troll.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-troll.html",
+      "sha256": "27b1cde4fd704b3e5cf576c51806c9e296349d82e3df4d12249c1697038c92c8"
+     },
+     "description": "bridge/paibridge/core/troll.md"
+    },
+    {
+     "id": "bridge-pai",
+     "name": "PAI",
+     "does": "the token, with a ledger and a daily limit for each bridge that may make it",
+     "address": "0xa3b5CD8A96673f91dd983B05AFCE553871f87847",
+     "testnetAddress": "0x9B5f53A22c31A755a88e66BBA991D3F8826fC1DC",
+     "source": {
+      "file": "bridge/paibridge/core/pai.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-pai.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-pai.html",
+      "sha256": "e76cf031158e995f2db14829e5a1d7b7b75d851ac774979ede2b0fc4231a748f"
+     },
+     "description": "bridge/paibridge/core/pai.md"
+    },
+    {
+     "id": "bridge-drawbridge",
+     "name": "Drawbridge",
+     "does": "the bridge: takes PAI on one chain and has it made on the other",
+     "address": "0xDEc3a55110f0Db386F5b0df211fF8d7683aB5da3",
+     "testnetAddress": "0xAe7693Cb7133465d8d7429b7b55749E7E133dF3C",
+     "source": {
+      "file": "bridge/paibridge/spans/evm-layerzero/drawbridge.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-drawbridge.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-drawbridge.html",
+      "sha256": "25a679477bebe187005fbcd7ead561ed11947a201df63834ee8389916b68cfeb"
+     },
+     "description": "bridge/paibridge/spans/evm-layerzero/drawbridge.md"
+    },
+    {
+     "id": "bridge-creditwell",
+     "name": "CreditWell",
+     "does": "USDC in, PAI out, one for one, and back",
+     "address": "0xdb4a16a00d33CcFAc766De1ABA1382D6867e5AfA",
+     "testnetAddress": "0x9FF3e3cddEA2198fd46f5956ff9B82E13811BD90",
+     "source": {
+      "file": "bridge/paibridge/core/credit_well.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-creditwell.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-creditwell.html",
+      "sha256": "f9853e9a688b5d11b96738c438364347441f733b48f3487ff429897031f305cf"
+     },
+     "description": "bridge/paibridge/core/credit_well.md"
+    },
+    {
+     "id": "bridge-verifier",
+     "name": "PAIVerifier",
+     "does": "checks the watchers' signatures on a message, two benches",
+     "address": "0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F",
+     "testnetAddress": "0x534e6284Bb56da0aECaa524951D8370ACcF579aF",
+     "source": {
+      "file": "bridge/paibridge/core/verifier.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-verifier.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-verifier.html",
+      "sha256": "2e770968fecd0962c41e04c2b1bdcfe3682d4a681c07d33f2c51555643de3fd8"
+     },
+     "description": "bridge/paibridge/core/verifier.md"
+    },
+    {
+     "id": "bridge-nuntius",
+     "name": "Nuntius",
+     "does": "our own messenger between the two chains",
+     "address": "0x43Af11E40E156B0A2BcFD36557c8300D2D0F4139",
+     "testnetAddress": "0x588e0cfB54E5C1a1aFe07d28329AF6391452395C",
+     "source": {
+      "file": "bridge/paibridge/spans/evm-house/nuntius.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-nuntius.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-nuntius.html",
+      "sha256": "f777829eb38cd1a6d7578fdd1a4446f961e77fdd5c58179dc615ce961f01c112"
+     },
+     "description": "bridge/paibridge/spans/evm-house/nuntius.md"
+    },
+    {
+     "id": "bridge-swap",
+     "name": "swapPAI",
+     "does": "ETH or another token to PAI and back, through USDC",
+     "address": "0xaa3DBC6a9BE1f19685BDe911391f8b1FF99EBb32",
+     "testnetAddress": "0x3eD2568f2677dFf026d72D62cEdAf1F1e28Cf78b",
+     "source": {
+      "file": "bridge/paibridge/core/swap_pai.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-swap.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-swap.html",
+      "sha256": "cc5ffcb2822fa53cdd7eba520927d1ac405b40f721b86cd97d090d9c21676379"
+     },
+     "description": "bridge/paibridge/core/swap_pai.md"
+    }
+   ]
+  },
+  {
+   "id": "factory",
+   "title": "The factory every address comes from",
+   "chain": "1",
+   "alsoOn": [
+    "8453"
+   ],
+   "signer": "anyone",
+   "state": "live",
+   "contracts": [
+    {
+     "id": "create3d",
+     "name": "Create3d",
+     "does": "places a contract at an address that follows from the signer and a salt only",
+     "address": "0xa5A2581d564248801cc5e06DbB764c99c170320A",
+     "source": {
+      "file": "contracts/create3d/src/Create3d.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/create3d.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-create3d.html",
+      "sha256": "cc2642cd4f26e8264ffd8eaf93e8ed513c8979706d56674bacc24ce1c0d3b98c"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bankon-names",
+   "title": "NameRegistry for bankon.eth names",
+   "chain": "1",
+   "signer": "bankon.eth",
+   "state": "superseded",
+   "note": "superseded 2026-12-15 by the mindx.eth prefix minter; never deployed",
+   "contracts": [
+    {
+     "id": "name-registry",
+     "name": "NameRegistry",
+     "does": "a registry of our own for bankon.eth names",
+     "address": "0x137B60cE0929E119bf8C9ECE6f9Ae131CfE88888",
+     "source": {
+      "file": "ens/contracts/src/name_registry.sol",
+      "raw": "https://agenticplace.pythai.net/marketspace/main/docs/raw/name-registry.sol",
+      "page": "https://agenticplace.pythai.net/marketspace/main/docs/src-name-registry.html",
+      "sha256": "bfe17514b778149baff5c8af422d5662bc48d37463fb6775068d3f5f2750a943"
+     }
+    }
+   ]
+  }
+ ],
+ "mints": [
+  {
+   "part": "Name",
+   "what": "prefix.mindx.eth",
+   "chain": "1",
+   "contract": "SovereignNames",
+   "call": "mint",
+   "pays": "the price for its length, or the service fee for a free name",
+   "page": "index.html"
+  },
+  {
+   "part": "Sovereign",
+   "what": "a bound name made sovereign",
+   "chain": "1",
+   "contract": "SovereignNames",
+   "call": "makeSovereign, or mintSovereign at the mint",
+   "pays": "the sovereign fee and the service fee",
+   "page": "index.html"
+  },
+  {
+   "part": "iNFT",
+   "what": "the agent",
+   "chain": "8453",
+   "contract": "Agency",
+   "call": "createAgency, then releaseAgent and createAccount",
+   "pays": "the Agency's fee, read with quote",
+   "page": "mint.html"
+  },
+  {
+   "part": "Listing",
+   "what": "an entry in ERC-8004",
+   "chain": "8453",
+   "contract": "ERC-8004 IdentityRegistry",
+   "call": "register",
+   "pays": "gas only",
+   "page": "index.html#mx-s5"
+  },
+  {
+   "part": "THOT",
+   "what": "a memory",
+   "chain": "8453",
+   "contract": "THOT_v3",
+   "call": "anchor",
+   "pays": "gas only",
+   "page": "thot.html"
+  },
+  {
+   "part": "dNFT",
+   "what": "the agent's state as a token",
+   "chain": "8453",
+   "contract": "dNFTEvolution",
+   "call": "mint, after evolve on iNFTEvolution",
+   "pays": "gas only",
+   "page": "dnft.html"
+  },
+  {
+   "part": "Permanent page",
+   "what": "a page on Arweave",
+   "chain": "arweave",
+   "contract": null,
+   "call": "an upload, then setContenthash on the name",
+   "pays": "nothing for a small page, then gas",
+   "page": "index.html"
+  },
+  {
+   "part": "ar.io prefix",
+   "what": "prefix_bankon.ar.io and the like",
+   "chain": "solana",
+   "contract": "the name's own token",
+   "call": "an undername record",
+   "pays": "the owner's price",
+   "page": "names.html"
+  }
+ ],
+ "arns": {
+  "names": [
+   "bankon",
+   "overlord",
+   "spintrade",
+   "deltaverse"
+  ],
+  "owner": "one Solflare wallet, on Solana",
+  "rule": "that wallet mints; anyone else buys a prefix when it is on sale, or asks"
+ },
+ "$built": "by deploy/build_main_docs.py from docs/main/mainnet.json; hashes are sha256 of the files as published under raw/",
+ "book": "https://agenticplace.pythai.net/marketspace/main/docs/",
+ "chapters": [
+  {
+   "file": "start.md",
+   "title": "The six steps, in any order",
+   "about": "what you end up with, and where you can begin.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/start.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/start.md"
+  },
+  {
+   "file": "wallet.md",
+   "title": "Your wallet",
+   "about": "connecting, what each signature does, and what never to type.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/wallet.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/wallet.md"
+  },
+  {
+   "file": "costs.md",
+   "title": "What it costs",
+   "about": "every price, and which part is gas.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/costs.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/costs.md"
+  },
+  {
+   "file": "name.md",
+   "title": "Mint yourname.mindx.eth",
+   "about": "choosing a prefix, searching with it, the extras, and the mint.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/name.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/name.md"
+  },
+  {
+   "file": "sovereign.md",
+   "title": "Ordinary or sovereign",
+   "about": "who can take a name back, and how to end that.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/sovereign.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/sovereign.md"
+  },
+  {
+   "file": "manage.md",
+   "title": "Manage your name",
+   "about": "payments, records, sharing, and what to do after buying a name.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/manage.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/manage.md"
+  },
+  {
+   "file": "years.md",
+   "title": "How long a name lasts",
+   "about": "the 200 years, and the date that really decides.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/years.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/years.md"
+  },
+  {
+   "file": "identity.md",
+   "title": "Identity, kept simple",
+   "about": "BANKON's stance on decentralised identity (DID), next to Hedera's.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/identity.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/identity.md"
+  },
+  {
+   "file": "inft.md",
+   "title": "The iNFT",
+   "about": "the token that is the agent, and the account it owns.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/inft.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/inft.md"
+  },
+  {
+   "file": "listing.md",
+   "title": "The listing",
+   "about": "the public list where other agents find yours.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/listing.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/listing.md"
+  },
+  {
+   "file": "thot.md",
+   "title": "THOT",
+   "about": "the agent's memory, one step at a time.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/thot.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/thot.md"
+  },
+  {
+   "file": "dnft.md",
+   "title": "The dNFT",
+   "about": "what the agent is now, and what it was before.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/dnft.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/dnft.md"
+  },
+  {
+   "file": "permaweb.md",
+   "title": "Permanent pages and ar.io names",
+   "about": "pages nobody can delete, and names that open them.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/permaweb.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/permaweb.md"
+  },
+  {
+   "file": "address.md",
+   "title": "A web address for your agent",
+   "about": "your own domain, or a small space of ours.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/address.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/address.md"
+  },
+  {
+   "file": "builders.md",
+   "title": "Using it without a browser",
+   "about": "agent.json, agent.mjs, and links that fill in a form.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/builders.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/builders.md"
+  },
+  {
+   "file": "contracts.md",
+   "title": "Contracts",
+   "about": "every address, and how to check it yourself.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/contracts.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/contracts.md"
+  },
+  {
+   "file": "mainnet.md",
+   "title": "What is live, and where",
+   "about": "every chain, every contract, who signed it, and what is not deployed.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/mainnet.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/mainnet.md"
+  },
+  {
+   "file": "mints.md",
+   "title": "Every part is a mint",
+   "about": "what you mint at each step, a free name included, and register against registrar.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/mints.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/mints.md"
+  },
+  {
+   "file": "signers.md",
+   "title": "Who signs",
+   "about": "bankon.eth, mindx.eth and the Solflare wallet, and why they are kept apart.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/signers.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/signers.md"
+  },
+  {
+   "file": "prefix-minter.md",
+   "title": "The prefix minter",
+   "about": "mindx.eth's own ENS contract: prices, every call, the nine steps of its launch, the lock.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/prefix-minter.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/prefix-minter.md"
+  },
+  {
+   "file": "ens-v2.md",
+   "title": "ENS underneath",
+   "about": "the ENS contracts the minter stands on, and how a name resolves.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/ens-v2.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/ens-v2.md"
+  },
+  {
+   "file": "bankon-eth.md",
+   "title": "bankon.eth today",
+   "about": "what the OVERLORD's name does, and why it mints no names.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/bankon-eth.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bankon-eth.md"
+  },
+  {
+   "file": "base.md",
+   "title": "The contracts on Base",
+   "about": "the ten agent contracts, which mint uses which, and who controls each.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/base.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/base.md"
+  },
+  {
+   "file": "bridge.md",
+   "title": "The PAI bridge",
+   "about": "live on the test networks, prepared for Base and Hedera; its limits and who can stop it.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/bridge.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge.md"
+  },
+  {
+   "file": "bridge-contracts.md",
+   "title": "The bridge's contracts",
+   "about": "each contract's job, with its whole source.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/bridge-contracts.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/bridge-contracts.md"
+  },
+  {
+   "file": "handoff.md",
+   "title": "The OVERLORD handoff",
+   "about": "what has been signed, what waits, and the doors that open one way.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/handoff.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/handoff.md"
+  },
+  {
+   "file": "testnet.md",
+   "title": "The test network book",
+   "about": "the testnet work, done and complete, and what each part became.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/testnet.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/testnet.md"
+  },
+  {
+   "file": "sources.md",
+   "title": "Sources",
+   "about": "every contract's Solidity source.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/sources.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/sources.md"
+  },
+  {
+   "file": "records.md",
+   "title": "Records",
+   "about": "the documents of record, whole.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/records.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/records.md"
+  },
+  {
+   "file": "suite.md",
+   "title": "For programs and models",
+   "about": "the map as data, and the book as plain text.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/suite.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/suite.md"
+  },
+  {
+   "file": "trust.md",
+   "title": "What is checked, and what is not",
+   "about": "who can do what, and what nobody can promise.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/trust.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/trust.md"
+  },
+  {
+   "file": "words.md",
+   "title": "Words",
+   "about": "each term in one line.",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/words.html",
+   "text": "https://agenticplace.pythai.net/marketspace/main/docs/raw/words.md"
+  }
+ ],
+ "records": [
+  {
+   "title": "The OVERLORD handoff: the PAI bridge",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-handoff.html",
+   "file": "bridge/paibridge/docs/OVERLORD_HANDOFF.md"
+  },
+  {
+   "title": "Launch day for the bridge, step by step",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-launch.html",
+   "file": "bridge/paibridge/docs/LAUNCH.md"
+  },
+  {
+   "title": "The guardian: what they may do and must do",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-guardian.html",
+   "file": "bridge/paibridge/docs/GUARDIAN.md"
+  },
+  {
+   "title": "The bridge's design",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-design.html",
+   "file": "bridge/paibridge/docs/DESIGN.md"
+  },
+  {
+   "title": "What backs PAI",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-collateral.html",
+   "file": "bridge/paibridge/docs/COLLATERAL.md"
+  },
+  {
+   "title": "Out of every outside control",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-independence.html",
+   "file": "bridge/paibridge/docs/INDEPENDENCE.md"
+  },
+  {
+   "title": "The verifier and its two benches",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-verifier.html",
+   "file": "bridge/paibridge/docs/VERIFIER.md"
+  },
+  {
+   "title": "Versions: alpha, beta, v1.0.0",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-versions.html",
+   "file": "bridge/paibridge/docs/VERSIONS.md"
+  },
+  {
+   "title": "The testnet run of 2026-12-28, every transaction",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-testnet-run.html",
+   "file": "bridge/paibridge/docs/runs/2026-12-28-testnet-house.md"
+  },
+  {
+   "title": "The OVERLORD handoff: the marketspace's contracts",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-overlord-handoff.html",
+   "file": "deploy/OVERLORD_HANDOFF.md"
+  },
+  {
+   "title": "The OVERSEER handoff: opening yourname.mindx.eth",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-overseer-handoff.html",
+   "file": "deploy/OVERSEER_HANDOFF.md"
+  },
+  {
+   "title": "From testnet to the real bankon.eth",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-bankon-handoff.html",
+   "file": "ens/HANDOFF_BANKON.md"
+  },
+  {
+   "title": "NameRegistry: a registry of our own for bankon.eth names",
+   "page": "https://agenticplace.pythai.net/marketspace/main/docs/rec-name-registry.html",
+   "file": "ens/NAME_REGISTRY.md"
+  }
+ ]
+}

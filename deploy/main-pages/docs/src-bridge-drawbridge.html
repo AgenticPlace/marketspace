@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawbridge: the source · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="The Solidity source of Drawbridge, whole, with its description.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-drawbridge.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="Drawbridge: the source · AgenticPlace main documentation">
+<meta property="og:description" content="The Solidity source of Drawbridge, whole, with its description.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-drawbridge.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"Drawbridge: the source","item":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-drawbridge.html"}]},{"@type":"TechArticle","headline":"Drawbridge: the source","description":"The Solidity source of Drawbridge, whole, with its description.","url":"https://agenticplace.pythai.net/marketspace/main/docs/src-bridge-drawbridge.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html" aria-current=page>Sources</a><a href="records.html">Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>Drawbridge: the source</h1>
+<p class="muted">PAIbridge, spans/evm-layerzero/drawbridge.sol · sha256 <code>25a679477bebe187…</code> · 521 lines · <a href="raw/bridge-drawbridge.sol">the file alone</a></p>
+<details open><summary>Its description, as kept beside the source</summary>
+<p>Moves PAI by burning it on one chain and minting it on the other. The same contract stands on every chain at the same address, and each is the others' peer. It holds no PAI and no USDC. It extends <a href="sources.html"><code>LzClient</code></a> for messages and <a href="src-bridge-base-governed.html"><code>Governed</code></a> for its owner and guardian. The launch runs it over <a href="src-bridge-nuntius.html"><code>Nuntius</code></a>.</p>
+<h2 id="a-crossing">A crossing</h2>
+<div class="table"><table><thead><tr><th>Step</th><th>Where</th><th>What</th></tr></thead><tbody>
+<tr><td><code>raise</code></td><td>origin</td><td>burns the sender's PAI, records the crossing, sends <strong>TRANSIT</strong></td></tr>
+<tr><td>arrival</td><td>destination</td><td>mints and answers <strong>CONFIRM</strong>, or mints nothing, cancels for good, and answers <strong>BOUNCE</strong></td></tr>
+<tr><td>CONFIRM</td><td>origin</td><td>closes the crossing; that much may now come back on this lane</td></tr>
+<tr><td>BOUNCE</td><td>origin</td><td>mints the PAI back to the sender, returns the room in the outbound limit, closes the crossing</td></tr>
+<tr><td><code>slam</code></td><td>origin</td><td>only after 30 days without an answer: sends <strong>RECLAIM</strong>. The destination confirms if it minted, or cancels and bounces</td></tr>
+</tbody></table></div>
+<p>The origin never refunds on a timer. Only the destination knows whether it minted, so only its answer settles a crossing. That is why nothing can be both minted and refunded.</p>
+<h3 id="messages">Messages</h3>
+<p><code>abi.encode</code>, fixed width, first word the kind:</p>
+<div class="table"><table><thead><tr><th>Kind</th><th>Fields</th></tr></thead><tbody>
+<tr><td>1 TRANSIT</td><td>id, recipient (32 bytes), amount, time raised, fare</td></tr>
+<tr><td>2 CONFIRM, 3 BOUNCE</td><td>id</td></tr>
+<tr><td>4 RECLAIM</td><td>id, fare</td></tr>
+</tbody></table></div>
+<p><code>id = keccak256(abi.encode(chain id, this contract, nonce, sender, recipient, amount))</code>.</p>
+<h3 id="when-an-arrival-bounces">When an arrival bounces</h3>
+<p>Cancelled before · the lane is frozen · older than <code>RECLAIM_DELAY</code> · the recipient is not a 20-byte address · over the net cap · over the inbound limit · the token refuses the mint.</p>
+<h3 id="when-an-arrival-waits-instead">When an arrival waits instead</h3>
+<p>It reverts, nothing is recorded, and it can be brought again: the lane is paused · the delivery brings less coin than the message's fare · the moat cannot pay the answer · <strong><code>DB/await-confirm</code></strong>, where the amount is over the net cap but PAI sent there may be coming straight back before its own CONFIRM · <strong><code>DB/mint-refused</code></strong>, where the token refused in a transaction sent by a contract.</p>
+<p><code>DB/mint-refused</code> is there because delivering is open to everyone. On Hedera a contract could first use up what the token service allows in one transaction, then deliver someone else's message, and the refused mint would bounce it. A refusal therefore counts only when a plain account made the delivery, with nothing before it. A contract may still deliver whatever the token accepts.</p>
+<h2 id="a-lanes-account">A lane's account</h2>
+<div class="table"><table><thead><tr><th></th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>books[eid].net</code></td><td>confirmed out minus come in</td></tr>
+<tr><td><code>books[eid].inFlight</code></td><td>burned here, not yet settled</td></tr>
+<tr><td><code>allowances[eid]</code></td><td>how far <code>net</code> may go below zero</td></tr>
+<tr><td><code>outLimits</code>, <code>inLimits</code></td><td>value per window, see <a href="src-bridge-base-limits.html"><code>Limit</code></a>. None set: nothing passes</td></tr>
+</tbody></table></div>
+<p><strong>Net cap:</strong> a lane brings in at most what was confirmed to have left on it plus its allowance. If the other chain, its token or its verifiers failed completely, that is all it could take. At launch the allowance is 0 on Base and 500 PAI on Hedera.</p>
+<p><strong>Answers are bound to their lane.</strong> A CONFIRM or BOUNCE counts only from the chain the crossing went to and only while it is open. Otherwise <code>AnswerIgnored</code> is emitted, which is an alarm. <code>landed</code> is kept per source chain, so one lane cannot touch another's arrivals. (Secret Network, June 2026: a missing check of the channel.)</p>
+<h2 id="coin">Coin</h2>
+<p><code>msg.value</code> of <code>raise</code> = messenger fee (with the return fare inside) + toll. Below that it reverts; the rest returns. The toll is described in <a href="src-bridge-troll.html"><code>troll.md</code></a>.</p>
+<p>The <strong>fare</strong> is the coin the far side needs to answer, in that chain's own unit. It is written in the message, so whoever delivers must bring it. It joins the moat, and the moat pays the answer. A change of fare never affects a crossing already raised. A frozen lane may not draw on the moat at all.</p>
+<p><code>quoteRaise</code> gives the messenger's fee. <code>gate(eid)</code> says whether a crossing can be raised now and why not; <code>available(eid)</code> how much may pass out and in. A page reads both chains before it asks for a signature.</p>
+<h2 id="governing">Governing</h2>
+<div class="table"><table><thead><tr><th></th><th>Who</th><th>When</th></tr></thead><tbody>
+<tr><td><code>proposeLane</code> → <code>activateLane</code></td><td>owner, then anyone</td><td>after <code>LANE_DELAY</code>, once verifiers are pinned</td></tr>
+<tr><td><code>setLimits</code> → <code>applyLimits</code></td><td>owner, then anyone</td><td>tighter: at once. Looser on an open lane: after <code>LANE_DELAY</code>. On a lane not yet open: at once, so check the terms when it opens</td></tr>
+<tr><td><code>proposeConfig</code> → <code>applyConfig</code></td><td>owner, then anyone</td><td>after <code>LANE_DELAY</code>; reverts if it would leave an open lane unpinned</td></tr>
+<tr><td><code>setFare</code>, <code>setEnforcedOptions</code></td><td>owner</td><td>at once</td></tr>
+<tr><td><code>pauseLane</code>, <code>lowerLimits</code>, <code>cancelLane</code>, <code>cancelConfig</code></td><td>owner or guardian</td><td>at once. A pause lasts at most 7 days</td></tr>
+<tr><td><code>freezeLane</code></td><td>owner or guardian</td><td>at once and <strong>for good</strong></td></tr>
+<tr><td><code>unpauseLane</code></td><td>guardian; owner while there is none</td><td>at once</td></tr>
+</tbody></table></div>
+<p>An open lane can never be pointed at another peer or removed. Powers are explained in <a href="src-bridge-base-governed.html"><code>governed.md</code></a>.</p>
+<p><strong>Freezing strands PAI that came by bridge.</strong> Its USDC is in the other chain's well, and it cannot go back over a frozen lane. To retire a version: set the outbound limit on Base and the inbound limit on Hedera to zero, leave Hedera → Base open until the PAI on Hedera is no more than the USDC in its well, and only then freeze.</p>
+<h2 id="what-a-stranger-can-do-and-what-it-costs-them">What a stranger can do, and what it costs them</h2>
+<div class="table"><table><thead><tr><th>Attempt</th><th>Result</th></tr></thead><tbody>
+<tr><td>Forge, change or repeat a message</td><td>refused: both benches' signatures, one delivery per header, <code>landed</code> written once</td></tr>
+<tr><td>Choose the gas so that the mint fails and the bounce goes through</td><td>not possible: tried at 1,280 gas amounts, no bounce</td></tr>
+<tr><td>Send to impossible addresses to use up the lane</td><td>each one is refunded and returns its room; the fees are lost</td></tr>
+<tr><td>Cross back and forth to use up the day</td><td>possible with real PAI and real fees; others wait for the refill</td></tr>
+<tr><td>Re-enter through a refund</td><td>the only calls out are to the messenger, the Troll and, last, the sender. The books are done before</td></tr>
+</tbody></table></div>
+<h2 id="accepted-limits">Accepted limits</h2>
+<ul>
+<li>Crossings held up together (a watcher offline for a day) can exceed the inbound limit when they arrive together. The later ones bounce and are refunded.
+</li>
+<li>Coin sent here without a call that uses it stays here.
+</li>
+<li>A recipient that is a contract unable to use PAI keeps it for good. The page warns; the contract cannot know.
+</li></ul>
+<p>Tests: <code>test/Drawbridge.*.t.sol</code>, <code>Caps</code>, <code>ThirdChain</code>, <code>Pinned</code>, <code>Outsider</code>; <code>anvil/hammer.mjs</code> ran 10,000 crossings with 2,574 forged messages on 2026-12-28, none believed, books exact to the unit.</p>
+<h2 id="interface-as-compiled">Interface, as compiled</h2>
+<div class="table"><table><thead><tr><th>Function</th><th></th><th>Selector</th></tr></thead><tbody>
+<tr><td><code>acceptOwnership()</code></td><td>changes</td><td><code>0x79ba5097</code></td></tr>
+<tr><td><code>activateLane(uint32 eid)</code></td><td>changes</td><td><code>0x624da883</code></td></tr>
+<tr><td><code>applyConfig(bytes call)</code></td><td>changes</td><td><code>0x76fd15b7</code></td></tr>
+<tr><td><code>applyGuardian()</code></td><td>changes</td><td><code>0xb9b43944</code></td></tr>
+<tr><td><code>applyLimits(uint32 eid)</code></td><td>changes</td><td><code>0x9239aa3e</code></td></tr>
+<tr><td><code>cancelConfig(bytes32 id)</code></td><td>changes</td><td><code>0x3a76fa92</code></td></tr>
+<tr><td><code>cancelLane(uint32 eid)</code></td><td>changes</td><td><code>0x476fa5c5</code></td></tr>
+<tr><td><code>freezeLane(uint32 eid)</code></td><td>changes</td><td><code>0x9668da72</code></td></tr>
+<tr><td><code>lockdown()</code></td><td>changes</td><td><code>0x3e8a0bc9</code></td></tr>
+<tr><td><code>lowerLimits(uint32 eid, uint128 outLimit, uint128 inLimit, uint128 allowance)</code></td><td>changes</td><td><code>0x886dfd17</code></td></tr>
+<tr><td><code>lzReceive(Origin origin, bytes32 guid, bytes message, address executor, bytes extraData)</code></td><td>payable</td><td><code>0x13137d65</code></td></tr>
+<tr><td><code>pauseLane(uint32 eid, uint64 seconds_)</code></td><td>changes</td><td><code>0xd7911254</code></td></tr>
+<tr><td><code>proposeConfig(bytes call)</code> → bytes32 id</td><td>changes</td><td><code>0x529aaa13</code></td></tr>
+<tr><td><code>proposeLane(uint32 eid, bytes32 peer)</code></td><td>changes</td><td><code>0x5480582f</code></td></tr>
+<tr><td><code>raise(uint32 dstEid, bytes32 to, uint128 amt, bytes options)</code> → bytes32 id</td><td>payable</td><td><code>0xa0434647</code></td></tr>
+<tr><td><code>renounce(uint256 powers)</code></td><td>changes</td><td><code>0x7de6b1db</code></td></tr>
+<tr><td><code>renounceOwnership()</code></td><td>changes</td><td><code>0x715018a6</code></td></tr>
+<tr><td><code>setEnforcedOptions(EnforcedOptionParam[] params)</code></td><td>changes</td><td><code>0xb98bd070</code></td></tr>
+<tr><td><code>setFare(uint32 eid, uint128 fare)</code></td><td>changes</td><td><code>0xc3f40c03</code></td></tr>
+<tr><td><code>setGuardian(address g)</code></td><td>changes</td><td><code>0x8a0dac4a</code></td></tr>
+<tr><td><code>setLimits(uint32 eid, uint128 outLimit, uint128 inLimit, uint64 window, uint128 allowance)</code></td><td>changes</td><td><code>0x8b0ba8cf</code></td></tr>
+<tr><td><code>slam(bytes32 id, bytes options)</code></td><td>payable</td><td><code>0xc39858ac</code></td></tr>
+<tr><td><code>transferOwnership(address next)</code></td><td>changes</td><td><code>0xf2fde38b</code></td></tr>
+<tr><td><code>unpauseLane(uint32 eid)</code></td><td>changes</td><td><code>0x2e86ea17</code></td></tr>
+<tr><td><code>ACK_GAS()</code> → uint128</td><td>view</td><td><code>0xfb55cad4</code></td></tr>
+<tr><td><code>DUST_UNIT()</code> → uint256</td><td>view</td><td><code>0x8774aad6</code></td></tr>
+<tr><td><code>GATE_DOWN()</code> → bytes32</td><td>view</td><td><code>0xefcdd19d</code></td></tr>
+<tr><td><code>GATE_FROZEN()</code> → bytes32</td><td>view</td><td><code>0xeb1433b7</code></td></tr>
+<tr><td><code>GATE_MOAT_DRY()</code> → bytes32</td><td>view</td><td><code>0x090f33fe</code></td></tr>
+<tr><td><code>GATE_NO_LANE()</code> → bytes32</td><td>view</td><td><code>0x5b63c3b4</code></td></tr>
+<tr><td><code>GATE_NO_LIMIT()</code> → bytes32</td><td>view</td><td><code>0xb99892ca</code></td></tr>
+<tr><td><code>GATE_PAUSED()</code> → bytes32</td><td>view</td><td><code>0x0f77f0a9</code></td></tr>
+<tr><td><code>GATE_WINDOW_FULL()</code> → bytes32</td><td>view</td><td><code>0xfb399411</code></td></tr>
+<tr><td><code>LANE_DELAY()</code> → uint64</td><td>view</td><td><code>0x7534f71c</code></td></tr>
+<tr><td><code>MAX_PAUSE()</code> → uint64</td><td>view</td><td><code>0x999d55fb</code></td></tr>
+<tr><td><code>MIN_CROSSING()</code> → uint128</td><td>view</td><td><code>0x55b0a228</code></td></tr>
+<tr><td><code>MIN_VERIFIERS()</code> → uint256</td><td>view</td><td><code>0x53e2ba17</code></td></tr>
+<tr><td><code>POWER_GUARDIAN()</code> → uint256</td><td>view</td><td><code>0x0af6353c</code></td></tr>
+<tr><td><code>POWER_LANES()</code> → uint256</td><td>view</td><td><code>0x97bd9c0d</code></td></tr>
+<tr><td><code>POWER_LIMITS()</code> → uint256</td><td>view</td><td><code>0x6b542a86</code></td></tr>
+<tr><td><code>POWER_OPTIONS()</code> → uint256</td><td>view</td><td><code>0xa7d62bd9</code></td></tr>
+<tr><td><code>POWER_VERIFIERS()</code> → uint256</td><td>view</td><td><code>0xd88f9e74</code></td></tr>
+<tr><td><code>RECLAIM_DELAY()</code> → uint256</td><td>view</td><td><code>0x35f90b29</code></td></tr>
+<tr><td><code>ackCapacity(uint32 eid)</code> → uint256</td><td>view</td><td><code>0x045d900c</code></td></tr>
+<tr><td><code>ackFee(uint32 eid)</code> → uint256</td><td>view</td><td><code>0x80147223</code></td></tr>
+<tr><td><code>allowInitializePath(Origin origin)</code> → bool</td><td>view</td><td><code>0xff7bd03d</code></td></tr>
+<tr><td><code>allowances(uint32)</code> → uint128</td><td>view</td><td><code>0x0f185973</code></td></tr>
+<tr><td><code>available(uint32 eid)</code> → uint256 out_, uint256 in_</td><td>view</td><td><code>0xd57b4fca</code></td></tr>
+<tr><td><code>books(uint32)</code> → int128 net, uint128 inFlight</td><td>view</td><td><code>0x68d748ca</code></td></tr>
+<tr><td><code>combineOptions(uint32 eid, uint16 msgType, bytes extra)</code> → bytes</td><td>view</td><td><code>0xbc70b354</code></td></tr>
+<tr><td><code>configReadyAt(bytes32)</code> → uint64</td><td>view</td><td><code>0x4a52ff06</code></td></tr>
+<tr><td><code>crossings(bytes32)</code> → address from, uint32 dstEid, uint48 openedAt, uint8 gate, uint128 amt</td><td>view</td><td><code>0xfce6baea</code></td></tr>
+<tr><td><code>endpoint()</code> → address</td><td>view</td><td><code>0x5e280f11</code></td></tr>
+<tr><td><code>enforcedOptions(uint32, uint16)</code> → bytes</td><td>view</td><td><code>0x5535d461</code></td></tr>
+<tr><td><code>fares(uint32)</code> → uint128</td><td>view</td><td><code>0x5526203f</code></td></tr>
+<tr><td><code>gate(uint32 eid)</code> → bool down, bytes32 reason, uint256 canSend, uint256 returnFares</td><td>view</td><td><code>0xcfda799d</code></td></tr>
+<tr><td><code>guardian()</code> → address</td><td>view</td><td><code>0x452a9320</code></td></tr>
+<tr><td><code>inFlight()</code> → uint256 sum</td><td>view</td><td><code>0x388b170b</code></td></tr>
+<tr><td><code>inLimits(uint32)</code> → uint128 limit, uint64 window, uint128 used, uint64 at</td><td>view</td><td><code>0x86466dd4</code></td></tr>
+<tr><td><code>isComposeMsgSender(Origin, bytes, address sender)</code> → bool</td><td>view</td><td><code>0x82413eac</code></td></tr>
+<tr><td><code>landed(uint32, bytes32)</code> → uint8</td><td>view</td><td><code>0xbf896472</code></td></tr>
+<tr><td><code>laneCount()</code> → uint256</td><td>view</td><td><code>0x4a55afd1</code></td></tr>
+<tr><td><code>laneEids(uint256)</code> → uint32</td><td>view</td><td><code>0xbb29ca08</code></td></tr>
+<tr><td><code>lanes(uint32)</code> → bytes32 peer, uint64 activatesAt, bool active, bool frozen, uint64 pausedUntil</td><td>view</td><td><code>0x2db165bb</code></td></tr>
+<tr><td><code>nextGuardian()</code> → address</td><td>view</td><td><code>0x4818e84d</code></td></tr>
+<tr><td><code>nextGuardianAt()</code> → uint64</td><td>view</td><td><code>0xbd67c9f7</code></td></tr>
+<tr><td><code>nextNonce(uint32, bytes32)</code> → uint64</td><td>pure</td><td><code>0x7d25a05e</code></td></tr>
+<tr><td><code>nonce()</code> → uint256</td><td>view</td><td><code>0xaffed0e0</code></td></tr>
+<tr><td><code>oAppVersion()</code> → uint64 senderVersion, uint64 receiverVersion</td><td>pure</td><td><code>0x17442b70</code></td></tr>
+<tr><td><code>outLimits(uint32)</code> → uint128 limit, uint64 window, uint128 used, uint64 at</td><td>view</td><td><code>0xeec613cd</code></td></tr>
+<tr><td><code>owner()</code> → address</td><td>view</td><td><code>0x8da5cb5b</code></td></tr>
+<tr><td><code>pai()</code> → address</td><td>view</td><td><code>0xdd432107</code></td></tr>
+<tr><td><code>peers(uint32)</code> → bytes32</td><td>view</td><td><code>0xbb0b6a53</code></td></tr>
+<tr><td><code>pendingLimits(uint32)</code> → uint128 outLimit, uint128 inLimit, uint64 window, uint128 allowance, uint64 appliesAt</td><td>view</td><td><code>0x7fb70dc7</code></td></tr>
+<tr><td><code>pendingOwner()</code> → address</td><td>view</td><td><code>0xe30c3978</code></td></tr>
+<tr><td><code>quoteRaise(uint32 dstEid, bytes options)</code> → uint256</td><td>view</td><td><code>0x245c5577</code></td></tr>
+<tr><td><code>renounced()</code> → uint256</td><td>view</td><td><code>0xd232c220</code></td></tr>
+<tr><td><code>requirePinned(uint32 eid)</code></td><td>view</td><td><code>0x4e2c39db</code></td></tr>
+<tr><td><code>troll()</code> → address</td><td>view</td><td><code>0x86d51252</code></td></tr>
+<tr><td><code>receive()</code></td><td>payable</td><td></td></tr>
+</tbody></table></div>
+<p><strong>Events:</strong> <code>AnswerIgnored(bytes32 id, uint32 srcEid, uint8 kind)</code> · <code>Bounced(bytes32 id)</code> · <code>ConfigApplied(bytes32 id)</code> · <code>ConfigCancelled(bytes32 id)</code> · <code>ConfigProposed(bytes32 id, bytes call, uint64 readyAt)</code> · <code>EnforcedOptionSet(EnforcedOptionParam[] _enforcedOptions)</code> · <code>FareSet(uint32 eid, uint128 fare)</code> · <code>GateClosed(bytes32 id, uint256 inFlightAfter)</code> · <code>GateConfirmed(bytes32 id)</code> · <code>GateOpened(bytes32 id, address from, uint32 dstEid, bytes32 to, uint256 amt)</code> · <code>GuardianProposed(address guardian, uint64 appliesAt)</code> · <code>GuardianSet(address guardian)</code> · <code>InboundLimited(bytes32 id, uint32 srcEid, uint256 amt)</code> · <code>LaneActivated(uint32 eid, bytes32 peer)</code> · <code>LaneCancelled(uint32 eid)</code> · <code>LaneFrozen(uint32 eid)</code> · <code>LanePaused(uint32 eid, uint64 until)</code> · <code>LaneProposed(uint32 eid, bytes32 peer, uint64 activatesAt)</code> · <code>LimitsPending(uint32 eid, uint128 outLimit, uint128 inLimit, uint64 window, uint128 allowance, uint64 appliesAt)</code> · <code>LimitsSet(uint32 eid, uint128 outLimit, uint128 inLimit, uint64 window, uint128 allowance)</code> · <code>Lockdown(address guardian)</code> · <code>Lowered(uint32 srcEid, address to, uint256 amt)</code> · <code>NetCapped(bytes32 id, uint32 srcEid, uint256 amt)</code> · <code>OwnershipTransferStarted(address previousOwner, address newOwner)</code> · <code>OwnershipTransferred(address previousOwner, address newOwner)</code> · <code>PeerSet(uint32 eid, bytes32 peer)</code> · <code>PowersRenounced(uint256 powers, uint256 renounced)</code> · <code>ReclaimRequested(bytes32 id)</code> · <code>Slammed(bytes32 id, address to, uint256 amt)</code></p>
+<p><strong>Errors:</strong> <code>CoinNotSent(address to, uint256 amount)</code> · <code>ConfigFailed()</code> · <code>ConfigNotAllowed()</code> · <code>ConfigNotReady()</code> · <code>InvalidOptions(bytes options)</code> · <code>NoPeer(uint32 eid)</code> · <code>NotEnoughNative(uint256 balance)</code> · <code>NotPinned(uint32 eid, bytes32 what)</code> · <code>OnlyEndpoint(address addr)</code> · <code>OnlyPeer(uint32 eid, bytes32 sender)</code> · <code>OwnableInvalidOwner(address owner)</code> · <code>OwnableUnauthorizedAccount(address account)</code></p></details>
+<h2 id="source">Source</h2>
+<pre class="sol"><code>// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.26;
+
+import {LzClient, Origin, EnforcedOptionParam} from &quot;./lz.sol&quot;;
+import {Owned} from &quot;../../core/base/owned.sol&quot;;
+import {Governed} from &quot;../../core/base/governed.sol&quot;;
+import {Limit, Limits} from &quot;../../core/base/limits.sol&quot;;
+import {Coin} from &quot;../../core/base/coin.sol&quot;;
+
+interface IPAI {
+    function mint(address to, uint256 amt) external;
+    function burn(address from, uint256 amt) external;
+}
+
+interface ITroll {
+    function moat() external view returns (uint256);
+    function collect(address payer, uint256 callFee) external payable returns (uint256);
+    function fundAck(bytes32 crossingId, uint256 fee) external;
+}
+
+/// @title Drawbridge: moves PAI between chains by burning on one and minting on the other.
+/// @notice raise() burns and sends; the far side mints and confirms, or bounces and the sender is refunded.
+///         Each lane has a net cap and limits; an answer counts only from the chain its crossing went to.
+/// @dev Full description: drawbridge.md
+/// @author Professor Codephreak
+contract Drawbridge is LzClient, Governed {
+    using Limits for Limit;
+
+    uint8 constant MSG_TRANSIT = 1; // origin -&gt; destination: mint this crossing
+    uint8 constant MSG_CONFIRM = 2; // destination -&gt; origin: minted, close it
+    uint8 constant MSG_BOUNCE = 3; // destination -&gt; origin: not minted and never will be, refund it
+    uint8 constant MSG_RECLAIM = 4; // origin -&gt; destination: settle this late crossing one way or the other
+
+    uint8 constant LANDED_MINTED = 1;
+    uint8 constant LANDED_CANCELLED = 2;
+
+    enum Gate {
+        NONE,
+        OPEN
+    }
+
+    struct Crossing {
+        address from; // who raised it, and who a bounce refunds
+        uint32 dstEid; // the destination&#x27;s LayerZero endpoint id: the only lane whose answer counts
+        uint48 openedAt; // block time of raise()
+        Gate gate;
+        uint128 amt; // PAI units, 18 decimals
+    }
+
+    /// @notice Amounts are whole multiples of this.
+    uint256 public constant DUST_UNIT = 1e12;
+    IPAI public immutable pai;
+    ITroll public immutable troll;
+    /// @notice Age at which slam() opens and a transit bounces.
+    uint256 public constant RECLAIM_DELAY = 30 days;
+
+    /// @notice Open crossings raised here.
+    mapping(bytes32 =&gt; Crossing) public crossings;
+    uint256 public nonce;
+    /// @notice Arrivals: 0 unseen, 1 minted, 2 cancelled. Written once.
+    mapping(uint32 =&gt; mapping(bytes32 =&gt; uint8)) public landed;
+
+    struct Book {
+        int128 net;
+        uint128 inFlight; // burned here for crossings on this lane that are not yet settled
+    }
+    mapping(uint32 =&gt; Book) public books;
+    /// @notice What a lane may bring in beyond what left on it.
+    mapping(uint32 =&gt; uint128) public allowances;
+    /// @notice Coin each transit carries for its answer, in the far chain&#x27;s own unit.
+    mapping(uint32 =&gt; uint128) public fares;
+    uint128 public immutable MIN_CROSSING;
+
+    struct Lane {
+        bytes32 peer; // the Drawbridge on the other chain
+        uint64 activatesAt; // when it may be activated; 0 = never proposed
+        bool active;
+        bool frozen;
+        uint64 pausedUntil; // messages on this lane wait, both ways, until then
+    }
+
+    mapping(uint32 =&gt; Lane) public lanes;
+    uint32[] public laneEids;
+    /// @notice Seconds a lane, looser limits or settings wait in public.
+    uint64 public immutable LANE_DELAY;
+
+    event GateOpened(bytes32 indexed id, address from, uint32 dstEid, bytes32 to, uint256 amt);
+    event GateConfirmed(bytes32 indexed id);
+    event GateClosed(bytes32 indexed id, uint256 inFlightAfter);
+    event Slammed(bytes32 indexed id, address to, uint256 amt);
+    event Bounced(bytes32 indexed id);
+    event Lowered(uint32 srcEid, address indexed to, uint256 amt);
+    event ReclaimRequested(bytes32 indexed id);
+    event LaneProposed(uint32 indexed eid, bytes32 peer, uint64 activatesAt);
+    event LaneActivated(uint32 indexed eid, bytes32 peer);
+    event LaneFrozen(uint32 indexed eid);
+    event LaneCancelled(uint32 indexed eid);
+    event LanePaused(uint32 indexed eid, uint64 until);
+    event FareSet(uint32 indexed eid, uint128 fare);
+    /// @notice An answer from the wrong chain, or for no open crossing: an alarm.
+    event AnswerIgnored(bytes32 indexed id, uint32 srcEid, uint8 kind);
+    event NetCapped(bytes32 indexed id, uint32 srcEid, uint256 amt);
+    event LimitsSet(uint32 indexed eid, uint128 outLimit, uint128 inLimit, uint64 window, uint128 allowance);
+    event LimitsPending(uint32 indexed eid, uint128 outLimit, uint128 inLimit, uint64 window, uint128 allowance, uint64 appliesAt);
+    event InboundLimited(bytes32 indexed id, uint32 srcEid, uint256 amt);
+
+    struct PendingLimits {
+        uint128 outLimit;
+        uint128 inLimit;
+        uint64 window;
+        uint128 allowance;
+        uint64 appliesAt; // 0 = none
+    }
+    mapping(uint32 =&gt; Limit) public outLimits;
+    mapping(uint32 =&gt; Limit) public inLimits;
+    mapping(uint32 =&gt; PendingLimits) public pendingLimits;
+
+    struct Settings {
+        uint64 laneDelay; // LANE_DELAY, in seconds
+        uint256 minVerifiers; // MIN_VERIFIERS
+        uint128 minCrossing; // MIN_CROSSING, PAI units
+    }
+
+    constructor(address _endpoint, address _pai, address _troll, address _owner, Settings memory s)
+        LzClient(_endpoint, s.minVerifiers)
+        Owned(_owner)
+    {
+        require(_pai != address(0) &amp;&amp; _troll != address(0), &quot;DB/zero&quot;);
+        require(s.minCrossing != 0 &amp;&amp; s.minCrossing % DUST_UNIT == 0, &quot;DB/min-crossing&quot;);
+        pai = IPAI(_pai);
+        troll = ITroll(_troll);
+        LANE_DELAY = s.laneDelay;
+        MIN_CROSSING = s.minCrossing;
+    }
+
+    // ── powers the owner can give up (core/base/governed.sol) ─────────────────────────────────────────────────────
+
+    /// @notice Add a lane.
+    uint256 public constant POWER_LANES = 1;
+    /// @notice Loosen a lane.
+    uint256 public constant POWER_LIMITS = 2;
+    /// @notice Change messenger settings.
+    uint256 public constant POWER_VERIFIERS = 4;
+    /// @notice Set delivery gas and fares.
+    uint256 public constant POWER_OPTIONS = 8;
+
+    function _allPowers() internal pure override returns (uint256) {
+        return POWER_LANES | POWER_LIMITS | POWER_VERIFIERS | POWER_OPTIONS | POWER_GUARDIAN;
+    }
+
+    function _delay() internal view override returns (uint64) {
+        return LANE_DELAY;
+    }
+
+    /// @notice Owner. Least gas per lane and kind: 1 transit, 2 answer, 4 reclaim.
+    function setEnforcedOptions(EnforcedOptionParam[] calldata params) external onlyOwner {
+        require(_holds(POWER_OPTIONS), &quot;DB/renounced&quot;);
+        _setEnforcedOptions(params);
+    }
+
+    /// @notice Owner. Does not touch crossings in flight.
+    function setFare(uint32 eid, uint128 fare) external onlyOwner {
+        require(_holds(POWER_OPTIONS), &quot;DB/renounced&quot;);
+        fares[eid] = fare;
+        emit FareSet(eid, fare);
+    }
+
+    // ── LayerZero settings ─────────────────────────────────────────────────────────────────────────────────────
+
+    /// @notice Owner. Propose one of three endpoint settings calls for this contract.
+    function proposeConfig(bytes calldata call) external onlyOwner returns (bytes32 id) {
+        require(_holds(POWER_VERIFIERS), &quot;DB/renounced&quot;);
+        return _proposeConfig(call, LANE_DELAY);
+    }
+
+    /// @notice Owner or guardian.
+    function cancelConfig(bytes32 id) external onlyBrake {
+        _cancelConfig(id);
+    }
+
+    /// @notice Anyone, after the delay. Every open lane must stay pinned.
+    function applyConfig(bytes calldata call) external {
+        require(_holds(POWER_VERIFIERS), &quot;DB/renounced&quot;);
+        _applyConfig(call);
+        for (uint256 i; i &lt; laneEids.length; ++i) {
+            if (lanes[laneEids[i]].active) requirePinned(laneEids[i]);
+        }
+    }
+
+    // ── lanes ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// @notice Owner. An active lane cannot be repointed.
+    function proposeLane(uint32 eid, bytes32 peer) external onlyOwner {
+        require(_holds(POWER_LANES), &quot;DB/renounced&quot;);
+        require(peer != bytes32(0), &quot;DB/zero-peer&quot;);
+        Lane storage l = lanes[eid];
+        require(!l.active, &quot;DB/lane-active&quot;);
+        if (l.activatesAt == 0) laneEids.push(eid);
+        l.peer = peer;
+        l.activatesAt = uint64(block.timestamp) + LANE_DELAY;
+        emit LaneProposed(eid, peer, l.activatesAt);
+    }
+
+    /// @notice Anyone, after the delay.
+    function activateLane(uint32 eid) external {
+        Lane storage l = lanes[eid];
+        require(_holds(POWER_LANES), &quot;DB/renounced&quot;); // a lane proposed before the power was given up never opens
+        require(l.peer != bytes32(0) &amp;&amp; !l.active, &quot;DB/not-pending&quot;);
+        require(block.timestamp &gt;= l.activatesAt, &quot;DB/lane-delay&quot;);
+        requirePinned(eid);
+        l.active = true;
+        _setPeer(eid, l.peer);
+        emit LaneActivated(eid, l.peer);
+    }
+
+    /// @notice Owner or guardian, before it opens.
+    function cancelLane(uint32 eid) external onlyBrake {
+        require(!lanes[eid].active, &quot;DB/lane-active&quot;);
+        lanes[eid].peer = bytes32(0);
+        emit LaneCancelled(eid);
+    }
+
+    /// @notice Owner or guardian. Messages wait; it ends by itself.
+    function pauseLane(uint32 eid, uint64 seconds_) external onlyBrake {
+        Lane storage l = lanes[eid];
+        require(l.active, &quot;DB/not-active&quot;);
+        l.pausedUntil = _pauseEnd(l.pausedUntil, seconds_);
+        emit LanePaused(eid, l.pausedUntil);
+    }
+
+    /// @notice Guardian; the owner only while there is none.
+    function unpauseLane(uint32 eid) external onlyRelease {
+        lanes[eid].pausedUntil = 0;
+        emit LanePaused(eid, 0);
+    }
+
+    /// @notice Owner or guardian, for good. Transits bounce; answers still settle.
+    function freezeLane(uint32 eid) external onlyBrake {
+        require(lanes[eid].active, &quot;DB/not-active&quot;);
+        lanes[eid].frozen = true;
+        emit LaneFrozen(eid);
+    }
+
+    /// @notice Owner. At once if tighter or the lane is not open; otherwise after LANE_DELAY.
+    function setLimits(uint32 eid, uint128 outLimit, uint128 inLimit, uint64 window, uint128 allowance)
+        external
+        onlyOwner
+    {
+        require(window &gt; 0, &quot;DB/window&quot;);
+        Lane storage l = lanes[eid];
+        require(l.activatesAt != 0, &quot;DB/no-lane&quot;);
+        bool tighter = _tighter(eid, outLimit, inLimit, allowance) &amp;&amp; window &gt;= outLimits[eid].window;
+        require(tighter || _holds(POWER_LIMITS), &quot;DB/renounced&quot;);
+        if (!l.active || tighter) {
+            _applyLimits(eid, outLimit, inLimit, window, allowance);
+        } else {
+            uint64 at = uint64(block.timestamp) + LANE_DELAY;
+            pendingLimits[eid] = PendingLimits(outLimit, inLimit, window, allowance, at);
+            emit LimitsPending(eid, outLimit, inLimit, window, allowance, at);
+        }
+    }
+
+    /// @notice Anyone, after the delay.
+    function applyLimits(uint32 eid) external {
+        PendingLimits memory p = pendingLimits[eid];
+        require(_holds(POWER_LIMITS), &quot;DB/renounced&quot;); // a raise queued before the power was given up never applies
+        require(p.appliesAt != 0 &amp;&amp; block.timestamp &gt;= p.appliesAt, &quot;DB/limits-delay&quot;);
+        _applyLimits(eid, p.outLimit, p.inLimit, p.window, p.allowance);
+    }
+
+    /// @notice Owner or guardian. Tighten now; drops a pending change.
+    function lowerLimits(uint32 eid, uint128 outLimit, uint128 inLimit, uint128 allowance) external onlyBrake {
+        require(_tighter(eid, outLimit, inLimit, allowance), &quot;DB/not-lower&quot;);
+        _applyLimits(eid, outLimit, inLimit, outLimits[eid].window, allowance);
+    }
+
+    function _tighter(uint32 eid, uint128 outLimit, uint128 inLimit, uint128 allowance) internal view returns (bool) {
+        return outLimit &lt;= outLimits[eid].limit &amp;&amp; inLimit &lt;= inLimits[eid].limit &amp;&amp; allowance &lt;= allowances[eid];
+    }
+
+    function _applyLimits(uint32 eid, uint128 outLimit, uint128 inLimit, uint64 window, uint128 allowance) internal {
+        outLimits[eid].set(outLimit, window);
+        inLimits[eid].set(inLimit, window);
+        allowances[eid] = allowance;
+        delete pendingLimits[eid];
+        emit LimitsSet(eid, outLimit, inLimit, window, allowance);
+    }
+
+    function _netRoom(uint32 eid) internal view returns (uint256) {
+        int256 r = int256(books[eid].net) + int256(uint256(allowances[eid]));
+        return r &gt; 0 ? uint256(r) : 0;
+    }
+
+    /// @notice What can cross now, out and in.
+    function available(uint32 eid) external view returns (uint256 out_, uint256 in_) {
+        Lane storage l = lanes[eid];
+        if (!l.active || l.frozen || block.timestamp &lt; l.pausedUntil) return (0, 0);
+        out_ = outLimits[eid].room();
+        in_ = inLimits[eid].room();
+        uint256 n = _netRoom(eid);
+        if (n &lt; in_) in_ = n;
+    }
+
+    /// @notice Burned here and not yet settled.
+    function inFlight() external view returns (uint256 sum) {
+        for (uint256 i; i &lt; laneEids.length; ++i) sum += books[laneEids[i]].inFlight;
+    }
+
+    // ── drawbridge DOWN / UP ────────────────────────────────────────────────────────────────────────────────────
+
+    bytes32 public constant GATE_DOWN = &quot;DOWN&quot;;
+    bytes32 public constant GATE_NO_LANE = &quot;UP:NO_LANE&quot;;
+    bytes32 public constant GATE_FROZEN = &quot;UP:FROZEN&quot;;
+    bytes32 public constant GATE_PAUSED = &quot;UP:PAUSED&quot;;
+    bytes32 public constant GATE_NO_LIMIT = &quot;UP:NO_LIMIT&quot;; // the outbound limit is zero
+    bytes32 public constant GATE_WINDOW_FULL = &quot;UP:WINDOW_FULL&quot;; // the outbound limit is used up for now
+    bytes32 public constant GATE_MOAT_DRY = &quot;UP:MOAT_DRY&quot;; // this side&#x27;s moat cannot pay one answer to `eid`
+
+    /// @notice The fee of one answer to `eid`.
+    function ackFee(uint32 eid) public view returns (uint256) {
+        return _lzFee(eid, abi.encode(MSG_CONFIRM, bytes32(0)), _ackOptions(eid));
+    }
+
+    /// @notice Answers the moat can pay.
+    function ackCapacity(uint32 eid) public view returns (uint256) {
+        if (!lanes[eid].active) return 0;
+        uint256 f = ackFee(eid);
+        return f == 0 ? type(uint256).max : troll.moat() / f;
+    }
+
+    /// @notice Can a crossing be raised here now, and if not why.
+    function gate(uint32 eid) external view returns (bool down, bytes32 reason, uint256 canSend, uint256 returnFares) {
+        Lane memory l = lanes[eid];
+        if (!l.active) return (false, GATE_NO_LANE, 0, 0);
+        returnFares = ackCapacity(eid);
+        if (l.frozen) return (false, GATE_FROZEN, 0, returnFares);
+        if (block.timestamp &lt; l.pausedUntil) return (false, GATE_PAUSED, 0, returnFares);
+        Limit storage o = outLimits[eid];
+        if (o.limit == 0) return (false, GATE_NO_LIMIT, 0, returnFares);
+        canSend = o.room();
+        if (canSend &lt; MIN_CROSSING) return (false, GATE_WINDOW_FULL, canSend, returnFares);
+        if (returnFares == 0) return (false, GATE_MOAT_DRY, canSend, returnFares);
+        return (true, GATE_DOWN, canSend, returnFares);
+    }
+
+    function laneCount() external view returns (uint256) {
+        return laneEids.length;
+    }
+
+    // ── a crossing, from the originating chain ───────────────────────────────────────────────────────────────────
+
+    /// @notice Burn `amt` of the caller&#x27;s PAI and send it to `to` on `dstEid`. msg.value: messenger fee + toll; the rest returns.
+    function raise(uint32 dstEid, bytes32 to, uint128 amt, bytes calldata options)
+        external
+        payable
+        returns (bytes32 id)
+    {
+        uint256 g0 = gasleft();
+        require(amt &gt;= MIN_CROSSING, &quot;DB/too-small&quot;);
+        require(to != bytes32(0), &quot;DB/to-zero&quot;);
+        require(amt % DUST_UNIT == 0, &quot;DB/dust&quot;);
+        require(amt &lt;= uint128(type(int128).max), &quot;DB/too-large&quot;);
+        Lane storage l = lanes[dstEid];
+        require(l.active &amp;&amp; !l.frozen, &quot;DB/lane-closed&quot;);
+        require(block.timestamp &gt;= l.pausedUntil, &quot;DB/paused&quot;);
+        require(outLimits[dstEid].take(amt), &quot;DB/rate-limit&quot;);
+        id = keccak256(abi.encode(block.chainid, address(this), ++nonce, msg.sender, to, amt));
+
+        pai.burn(msg.sender, amt);
+        crossings[id] = Crossing(msg.sender, dstEid, uint48(block.timestamp), Gate.OPEN, amt);
+        books[dstEid].inFlight += amt;
+
+        (bytes memory payload, bytes memory opts) = _transit(dstEid, id, to, amt, options);
+        uint256 lzFee = _lzFee(dstEid, payload, opts);
+        _lzSend(dstEid, payload, opts, lzFee, address(this));
+
+        uint256 callFee = (g0 - gasleft() + 42_000) * tx.gasprice;
+        uint256 refund = troll.collect{value: msg.value - lzFee}(msg.sender, callFee);
+        if (refund &gt; 0) Coin.send(msg.sender, refund);
+
+        emit GateOpened(id, msg.sender, dstEid, to, amt);
+    }
+
+    /// @notice Messenger fee with the return fare. The toll comes on top.
+    function quoteRaise(uint32 dstEid, bytes calldata options) external view returns (uint256) {
+        (bytes memory payload, bytes memory opts) = _transit(dstEid, bytes32(0), bytes32(0), 0, options);
+        return _lzFee(dstEid, payload, opts);
+    }
+
+    function _transit(uint32 dstEid, bytes32 id, bytes32 to, uint128 amt, bytes calldata extra)
+        internal
+        view
+        returns (bytes memory payload, bytes memory opts)
+    {
+        uint128 fare = fares[dstEid];
+        payload = abi.encode(MSG_TRANSIT, id, to, amt, uint64(block.timestamp), fare);
+        opts = _withFare(combineOptions(dstEid, uint16(MSG_TRANSIT), extra), fare);
+    }
+
+    function _withFare(bytes memory opts, uint128 fare) internal pure returns (bytes memory) {
+        return fare == 0 ? opts : bytes.concat(opts, _valueOption(fare));
+    }
+
+    // ── messages ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// @dev A revert leaves the message waiting.
+    function _lzReceive(Origin calldata origin, bytes32, bytes calldata payload, address by, bytes calldata)
+        internal
+        override
+    {
+        uint32 src = origin.srcEid;
+        require(block.timestamp &gt;= lanes[src].pausedUntil, &quot;DB/paused&quot;);
+        if (msg.value &gt; 0) Coin.send(address(troll), msg.value); // the fare joins the moat, which pays the answer
+        uint8 kind = abi.decode(payload, (uint8));
+
+        if (kind == MSG_TRANSIT) {
+            _arrive(src, payload, by);
+        } else if (kind == MSG_RECLAIM) {
+            (, bytes32 id, uint128 fare) = abi.decode(payload, (uint8, bytes32, uint128));
+            require(msg.value &gt;= fare, &quot;DB/fare&quot;);
+            if (landed[src][id] == LANDED_MINTED) _ackBack(src, MSG_CONFIRM, id);
+            else _bounce(src, id);
+        } else if (kind == MSG_CONFIRM || kind == MSG_BOUNCE) {
+            (, bytes32 id) = abi.decode(payload, (uint8, bytes32));
+            Crossing memory c = crossings[id];
+            if (c.gate != Gate.OPEN || c.dstEid != src) {
+                emit AnswerIgnored(id, src, kind);
+                return;
+            }
+            delete crossings[id];
+            Book storage b = books[src];
+            b.inFlight -= c.amt;
+            if (kind == MSG_CONFIRM) {
+                b.net += int128(c.amt); // it is over there now, so that much may come back
+                emit GateConfirmed(id);
+                emit GateClosed(id, b.inFlight);
+            } else {
+                outLimits[src].give(c.amt); // it never left
+                pai.mint(c.from, c.amt); // not minted there and never will be
+                emit Slammed(id, c.from, c.amt);
+            }
+        }
+    }
+
+    /// @dev Mint and confirm, or bounce.
+    function _arrive(uint32 src, bytes calldata payload, address by) internal {
+        (, bytes32 id, bytes32 to, uint128 amt, uint64 openedAt, uint128 fare) =
+            abi.decode(payload, (uint8, bytes32, bytes32, uint128, uint64, uint128));
+        require(msg.value &gt;= fare, &quot;DB/fare&quot;); // whoever delivers must bring the fare the sender paid for
+        if (landed[src][id] == LANDED_MINTED) return; // never mint twice
+
+        if (
+            landed[src][id] == LANDED_CANCELLED || lanes[src].frozen || block.timestamp &gt; openedAt + RECLAIM_DELAY
+                || uint256(to) &gt;&gt; 160 != 0 || amt &gt; uint128(type(int128).max)
+        ) return _bounce(src, id);
+
+        uint256 room = _netRoom(src);
+        if (amt &gt; room) {
+            require(amt &gt; room + books[src].inFlight, &quot;DB/await-confirm&quot;);
+            emit NetCapped(id, src, amt);
+            return _bounce(src, id);
+        }
+        if (amt &gt; inLimits[src].room()) {
+            emit InboundLimited(id, src, amt);
+            return _bounce(src, id);
+        }
+        try pai.mint(address(uint160(uint256(to))), amt) {
+            inLimits[src].take(amt);
+            books[src].net -= int128(amt);
+            landed[src][id] = LANDED_MINTED;
+            emit Lowered(src, address(uint160(uint256(to))), amt);
+            _ackBack(src, MSG_CONFIRM, id);
+        } catch {
+            require(by == tx.origin &amp;&amp; by.code.length == 0, &quot;DB/mint-refused&quot;);
+            _bounce(src, id);
+        }
+    }
+
+    /// @dev Cancel for good; the origin refunds.
+    function _bounce(uint32 src, bytes32 id) internal {
+        landed[src][id] = LANDED_CANCELLED;
+        _ackBack(src, MSG_BOUNCE, id);
+        emit Bounced(id);
+    }
+
+    /// @notice Anyone, after RECLAIM_DELAY: ask the far side to settle a late crossing. It alone knows whether it minted.
+    function slam(bytes32 id, bytes calldata options) external payable {
+        Crossing memory c = crossings[id];
+        require(c.gate == Gate.OPEN, &quot;DB/not-open&quot;);
+        require(block.timestamp &gt; c.openedAt + RECLAIM_DELAY, &quot;DB/too-soon&quot;);
+        uint128 fare = fares[c.dstEid];
+        bytes memory payload = abi.encode(MSG_RECLAIM, id, fare);
+        bytes memory opts = _withFare(combineOptions(c.dstEid, uint16(MSG_RECLAIM), options), fare);
+        uint256 fee = _lzFee(c.dstEid, payload, opts);
+        require(msg.value &gt;= fee, &quot;DB/reclaim-fee&quot;);
+        _lzSend(c.dstEid, payload, opts, fee, msg.sender);
+        if (msg.value &gt; fee) Coin.send(msg.sender, msg.value - fee);
+        emit ReclaimRequested(id);
+    }
+
+    /// @dev Paid from the moat. Reverts if dry, and the message waits.
+    function _ackBack(uint32 dstEid, uint8 kind, bytes32 id) internal {
+        bytes memory payload = abi.encode(kind, id);
+        bytes memory options = _ackOptions(dstEid);
+        uint256 fee = _lzFee(dstEid, payload, options);
+        require(msg.value &gt;= fee || !lanes[dstEid].frozen, &quot;DB/fare&quot;);
+        troll.fundAck(id, fee);
+        _lzSend(dstEid, payload, options, fee, address(this));
+    }
+
+    /// @notice Gas for an answer where no minimum is set.
+    uint128 public constant ACK_GAS = 150_000;
+
+    function _ackOptions(uint32 eid) internal view returns (bytes memory o) {
+        o = enforcedOptions[eid][MSG_CONFIRM];
+        if (o.length == 0) o = _gasOptions(ACK_GAS);
+    }
+
+    /// @dev From the Troll and the messenger.
+    receive() external payable {}
+}
+</code></pre>
+<p class="muted src"><a href="sources.html">All sources</a></p></main></div>
+</body>
+</html>

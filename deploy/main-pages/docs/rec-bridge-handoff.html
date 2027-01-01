@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- written by deploy/build_main_docs.py from docs/main/; edit those files, not this page -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The OVERLORD handoff: the PAI bridge · AgenticPlace main documentation</title>
+<link rel="stylesheet" href="../../ap.css?v=d0396f73da">
+<link rel="stylesheet" href="docs.css">
+<meta name="description" content="A document of record, shown whole as it was written.">
+<link rel="canonical" href="https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-handoff.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../gfx/fav/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="../../gfx/fav/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../gfx/fav/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgenticPlace Marketspace">
+<meta property="og:title" content="The OVERLORD handoff: the PAI bridge · AgenticPlace main documentation">
+<meta property="og:description" content="A document of record, shown whole as it was written.">
+<meta property="og:url" content="https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-handoff.html">
+<meta property="og:image" content="https://agenticplace.pythai.net/marketspace/gfx/og-drawbridge.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AgenticPlace Marketspace","item":"https://agenticplace.pythai.net/marketspace/"},{"@type":"ListItem","position":2,"name":"mindX names and agents","item":"https://agenticplace.pythai.net/marketspace/main/"},{"@type":"ListItem","position":3,"name":"Documentation","item":"https://agenticplace.pythai.net/marketspace/main/docs/"},{"@type":"ListItem","position":4,"name":"The OVERLORD handoff: the PAI bridge","item":"https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-handoff.html"}]},{"@type":"TechArticle","headline":"The OVERLORD handoff: the PAI bridge","description":"A document of record, shown whole as it was written.","url":"https://agenticplace.pythai.net/marketspace/main/docs/rec-bridge-handoff.html","publisher":{"@type":"Organization","name":"AgenticPlace"}}]}</script>
+</head>
+<body>
+<script src="../../ap-shell.js?v=a53c0e3b20" data-root="../../" data-page="docs"></script>
+<script src="docs-bar.js"></script>
+<div class="wrap layout"><nav class="toc" aria-label="The book"><a class="head" href="index.html">Contents</a><details><summary>1. Start here</summary><div><a href="start.html">The six steps, in any order</a><a href="wallet.html">Your wallet</a><a href="costs.html">What it costs</a></div></details><details><summary>2. The name</summary><div><a href="name.html">Mint yourname.mindx.eth</a><a href="sovereign.html">Ordinary or sovereign</a><a href="manage.html">Manage your name</a><a href="years.html">How long a name lasts</a></div></details><details><summary>3. Identity</summary><div><a href="identity.html">Identity, kept simple</a></div></details><details><summary>4. The agent</summary><div><a href="inft.html">The iNFT</a><a href="listing.html">The listing</a><a href="thot.html">THOT</a><a href="dnft.html">The dNFT</a></div></details><details><summary>5. Its place on the web</summary><div><a href="permaweb.html">Permanent pages and ar.io names</a><a href="address.html">A web address for your agent</a></div></details><details><summary>6. For agents and builders</summary><div><a href="builders.html">Using it without a browser</a><a href="contracts.html">Contracts</a></div></details><details><summary>7. The mainnet map</summary><div><a href="mainnet.html">What is live, and where</a><a href="mints.html">Every part is a mint</a><a href="signers.html">Who signs</a><a href="prefix-minter.html">The prefix minter</a><a href="ens-v2.html">ENS underneath</a><a href="bankon-eth.html">bankon.eth today</a><a href="base.html">The contracts on Base</a></div></details><details><summary>8. The PAI bridge</summary><div><a href="bridge.html">The PAI bridge</a><a href="bridge-contracts.html">The bridge&#x27;s contracts</a></div></details><details open><summary>9. Handoff and records</summary><div><a href="handoff.html">The OVERLORD handoff</a><a href="testnet.html">The test network book</a><a href="sources.html">Sources</a><a href="records.html" aria-current=page>Records</a><a href="suite.html">For programs and models</a></div></details><details><summary>10. Trust and words</summary><div><a href="trust.html">What is checked, and what is not</a><a href="words.html">Words</a></div></details></nav>
+<main class="doc"><h1>The OVERLORD handoff: the PAI bridge</h1>
+<p class="muted">PAIbridge, docs/OVERLORD_HANDOFF.md · sha256 <code>e8c22e56286b716a…</code></p>
+<blockquote><p>From the PAIbridge repository. Nothing in it is on a mainnet.</p></blockquote>
+<p>Document of record for what waits for a signature, what is still missing, and what cannot be taken back. A live deployment is the OVERLORD's signature, never a script's and never an agent's. Nothing described here is on a mainnet yet, and no outside auditor has read it.</p>
+<ul>
+<li><strong>Signer:</strong> bankon.eth, <code>0x10f7Ee226B16bea7f365Dc1eDEF159Fc1957D169</code>, on both chains
+</li>
+<li><strong>Steps in full:</strong> <a href="rec-bridge-launch.html">LAUNCH.md</a> · <strong>Machine twin:</strong> <a href="sources.html">handoff.json</a> · <strong>The testnet run:</strong> <a href="rec-bridge-testnet-run.html">2026-12-28</a>
+</li></ul>
+<h2 id="is-it-ready-ask-do-not-trust-this-page">Is it ready? Ask, do not trust this page</h2>
+<pre><code>BRIDGE_GUARDIAN=0x… BRIDGE_HOUSE_PAYEE=0x… node ops/handoff.mjs mainnet</code></pre>
+<p>It reads the files and both chains, signs nothing, and says READY or names what is waiting and for whom.</p>
+<p><strong>The same, in a browser:</strong> <a href="https://watcher.pythai.net" rel="noopener" target="_blank">watcher.pythai.net</a>, signed in as bankon.eth, opens on this handoff (<a href="sources.html">all about that site</a>). The bar on every page leads to the deployer, the DEX, the bridge and the carrier, and its switch goes from <strong>Testnet</strong> to <strong>Mainnet</strong>. Until the contracts are live there, the mainnet DEX says so and sells nothing. The mainnet deployer offers nothing to sign until the watchers, the guardian and the carrier are named.</p>
+<p>To name them there: put the watchers in <code>networks/mainnet.json</code>, commit, and send it (<code>ops/units/watcher/send.sh</code>); write <code>BRIDGE_GUARDIAN</code> and <code>BRIDGE_HOUSE_PAYEE</code> in <code>/etc/paibridge/deployer-mainnet.env</code> on the server; restart <code>pai-deployer@mainnet</code>.</p>
+<p><strong>Two machines should agree on a real launch.</strong> A page from a server is only as honest as that server. During the day of waiting, run <code>BRIDGE_GUARDIAN=0x… node ops/handoff.mjs mainnet --proposed</code> on the laptop: it compares the code and every setting on both chains with the laptop's own files. Open the lanes only when it says "as proposed". Or launch from the laptop altogether, as below.</p>
+<h2 id="what-is-ready">What is ready</h2>
+<div class="table"><table><thead><tr><th></th><th>Shown by</th></tr></thead><tbody>
+<tr><td>The contracts are pinned, byte for byte</td><td><code>records/BYTECODE</code>; the deployer refuses anything else</td></tr>
+<tr><td>It has run on public testnets, both ways, with the watchers on two real machines</td><td><a href="rec-bridge-testnet-run.html">the run</a>: 92 transactions, forged deliveries all refused</td></tr>
+<tr><td>Launch day itself, start to finish, on copies of both mainnets</td><td><code>node PAIbridge.deployer/check.mjs</code>, passed 2026-12-28: stopped after 7 signatures and continued, none asked for twice</td></tr>
+<tr><td>Every address is known and free on both chains</td><td>below; <code>ops/handoff.mjs</code> looks again each time</td></tr>
+</tbody></table></div>
+<h2 id="what-is-waiting">What is waiting</h2>
+<div class="table"><table><thead><tr><th></th><th>Who</th><th>What to do</th></tr></thead><tbody>
+<tr><td>1. The guardian</td><td><strong>OVERLORD</strong></td><td>Name an address that is not bankon.eth, held somewhere else, whose holder can act within the hour. What they may do and must do: <a href="rec-bridge-guardian.html">GUARDIAN.md</a></td></tr>
+<tr><td>2. Six watchers and the carrier, for mainnet</td><td>operator</td><td><code>node ops/key.mjs new &lt;name&gt;</code> on the machine that will use it: <code>one-1..3</code> and <code>carrier</code> on the VPS, <code>two-1..3</code> on the laptop. The testnet keys are not reused. Put the six addresses in <code>networks/mainnet.json</code> and commit</td></tr>
+<tr><td>3. Alarms that reach a person</td><td>operator</td><td><code>ops/alarm.json</code> on both machines, then <code>node ops/alarm.mjs --test</code></td></tr>
+<tr><td>4. 100 USDC on Hedera, in bankon.eth's account</td><td><strong>OVERLORD</strong></td><td>For the Hedera well, on day two</td></tr>
+<tr><td>5. Coin for the carrier</td><td>operator</td><td>A day's deliveries on each chain, no more</td></tr>
+<tr><td>6. The page's home</td><td><strong>OVERLORD</strong></td><td>Say where the bridge page is published</td></tr>
+<tr><td>7. The server's bench and carrier on mainnet</td><td>operator</td><td>They run for testnet now. The steps: <a href="https://github.com/PrivateMap/PAIbridge/blob/house-launch/ops/units/README.md#from-testnet-to-mainnet" rel="noopener" target="_blank">ops/units</a></td></tr>
+<tr><td>8. No outside audit</td><td><strong>OVERLORD</strong></td><td>Accept it, or wait for one. The caps are set for this: 100 PAI a day each way, 500 PAI on Hedera</td></tr>
+</tbody></table></div>
+<h2 id="in-order-read-compile-arm-sign">In order: read, compile, arm, sign</h2>
+<pre><code>node PAIbridge.deployer/launch.mjs                                                          rehearse: no wallet, no money
+BRIDGE_GUARDIAN=0x… BRIDGE_HOUSE_PAYEE=0x… node PAIbridge.deployer/launch.mjs mainnet        the real thing</code></pre>
+<p>Open the address it prints. The bar at the top always says the one next thing.</p>
+<div class="table"><table><thead><tr><th></th><th>Stage</th><th>What you do</th><th>It is done when</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Load</strong></td><td>Read each contract: the <code>.sol</code> on the left, its <code>.md</code> on the right. Tick it as read. <strong>Edit</strong> opens either as a text field, to try a change; <strong>Revert</strong> brings back what is committed, <strong>Download</strong> saves your draft</td><td>Every contract is ticked and no draft is open</td></tr>
+<tr><td>2</td><td><strong>Compile</strong></td><td>Press Compile. It takes a minute or two in your own browser</td><td>All 13 say "the same". With a draft open, it shows which contracts your change touches</td></tr>
+<tr><td>3</td><td><strong>Arm</strong></td><td>Connect bankon.eth, press <strong>Arm both chains</strong> to ask them everything, read the whole sequence, tick the line, press <strong>ARM</strong></td><td>Both chains say GO and the button says ARMED. Nothing has been signed</td></tr>
+<tr><td>4</td><td><strong>Launch</strong></td><td>Sign one step at a time, Base first, then Hedera. Come back a day later for the rest</td><td>Both chains say Live</td></tr>
+<tr><td>5</td><td><strong>Use</strong></td><td>Press Read back</td><td>"As written"</td></tr>
+</tbody></table></div>
+<p><strong>An edit is for review and is never launched.</strong> While a <code>.sol</code> draft is open, ARM and every signature are shut, because what would be signed is the committed source and not what you see. To launch a change: download it, put it in the repository, run <code>checks/build-hashes.sh --write</code>, <code>checks/all.sh --forks</code> and the rehearsal again. A reload disarms the page too.</p>
+<h2 id="the-signatures">The signatures</h2>
+<p>One confirmation at a time. Each is checked on the chain before the next is asked for. Stop whenever you like: it continues where the chain is.</p>
+<div class="table"><table><thead><tr><th></th><th>Base</th><th>Hedera</th></tr></thead><tbody>
+<tr><td>Day one</td><td>19</td><td>22, the first of them the Create3d factory</td></tr>
+<tr><td>One day passes. Anyone can read what was proposed</td><td></td><td></td></tr>
+<tr><td>Day two: open the lane, then the exchange</td><td>2</td><td>3</td></tr>
+<tr><td>Gas used in the rehearsal</td><td>14.4 million</td><td>15.7 million</td></tr>
+<tr><td>Paid in besides gas</td><td>0.001 ETH, the moat</td><td>35 HBAR to create the token, 60 HBAR for the moat</td></tr>
+</tbody></table></div>
+<p>&lt;!-- sequence --&gt; <strong>Day one</strong></p>
+<div class="table"><table><thead><tr><th>Base</th><th>Hedera</th></tr></thead><tbody>
+<tr><td>1. Deploy verifier</td><td>1. Deploy the Create3d factory</td></tr>
+<tr><td>2. Seat the two benches of watchers (verifier)</td><td>2. Deploy verifier</td></tr>
+<tr><td>3. Name the guardian (verifier)</td><td>3. Seat the two benches of watchers (verifier)</td></tr>
+<tr><td>4. Deploy nuntius</td><td>4. Name the guardian (verifier)</td></tr>
+<tr><td>5. Set how deep a watcher waits on the other chain (nuntius)</td><td>5. Deploy nuntius</td></tr>
+<tr><td>6. Set the messenger's price for a lane (nuntius)</td><td>6. Set how deep a watcher waits on the other chain (nuntius)</td></tr>
+<tr><td>7. Name the Drawbridge as the messenger's one client (nuntius)</td><td>7. Set the messenger's price for a lane (nuntius)</td></tr>
+<tr><td>8. Deploy treasury</td><td>8. Name the Drawbridge as the messenger's one client (nuntius)</td></tr>
+<tr><td>9. Deploy troll</td><td>9. Deploy treasury</td></tr>
+<tr><td>10. Deploy creditwell</td><td>10. Deploy troll</td></tr>
+<tr><td>11. Deploy pai</td><td>11. Deploy creditwell</td></tr>
+<tr><td>12. Deploy drawbridge</td><td>12. Deploy pai</td></tr>
+<tr><td>13. Propose the lane (drawbridge)</td><td>13. Deploy drawbridge</td></tr>
+<tr><td>14. Set its daily limits (drawbridge)</td><td>14. Create hbarPAI (pai)</td></tr>
+<tr><td>15. Set its return fare (drawbridge)</td><td>15. Propose the lane (drawbridge)</td></tr>
+<tr><td>16. Set its delivery gas (drawbridge)</td><td>16. Set its daily limits (drawbridge)</td></tr>
+<tr><td>17. Fill the moat (troll)</td><td>17. Set its return fare (drawbridge)</td></tr>
+<tr><td>18. Name the guardian (drawbridge)</td><td>18. Set its delivery gas (drawbridge)</td></tr>
+<tr><td>19. Name the guardian (pai)</td><td>19. Fill the moat (troll)</td></tr>
+<tr><td></td><td>20. Name the guardian (drawbridge)</td></tr>
+<tr><td></td><td>21. Name the guardian (pai)</td></tr>
+<tr><td></td><td>22. Associate the well with USDC (creditwell)</td></tr>
+</tbody></table></div>
+<p><strong>Day two, at least a day later</strong></p>
+<div class="table"><table><thead><tr><th>Base</th><th>Hedera</th></tr></thead><tbody>
+<tr><td>20. Open the lane (drawbridge)</td><td>23. Open the lane (drawbridge)</td></tr>
+<tr><td>21. Deploy the exchange</td><td>24. Deploy the exchange</td></tr>
+<tr><td></td><td>25. Associate the exchange with USDC and PAI (swap)</td></tr>
+</tbody></table></div>
+<p>&lt;!-- /sequence --&gt;</p>
+<p><code>ops/handoff.mjs</code> turns this into coin at the gas price of the moment and compares it with what the owner holds.</p>
+<h2 id="where-it-lands">Where it lands</h2>
+<p>The factory, the signer and the salt decide the address, so it is the same on both chains. Another signer lands somewhere else.</p>
+<div class="table"><table><thead><tr><th>Contract</th><th>Address</th></tr></thead><tbody>
+<tr><td>PAIVerifier</td><td><code>0xf01D8aaB4cca6333DEF38aD933dEB5a7c1E1952F</code></td></tr>
+<tr><td>Nuntius, the messenger</td><td><code>0x43Af11E40E156B0A2BcFD36557c8300D2D0F4139</code></td></tr>
+<tr><td>Treasury</td><td><code>0x3eAf09F5CdB74350Ed580c1d3B47bDd2B21E6fc3</code></td></tr>
+<tr><td>Troll, the toll and the moat</td><td><code>0x97047A1ff98aE5D08d837F744d6173E059C6E5B4</code></td></tr>
+<tr><td>Well: 1 USDC in, 1 PAI out</td><td><code>0xdb4a16a00d33CcFAc766De1ABA1382D6867e5AfA</code></td></tr>
+<tr><td>PAI</td><td><code>0xa3b5CD8A96673f91dd983B05AFCE553871f87847</code></td></tr>
+<tr><td>Drawbridge</td><td><code>0xDEc3a55110f0Db386F5b0df211fF8d7683aB5da3</code></td></tr>
+<tr><td>Exchange</td><td><code>0xaa3DBC6a9BE1f19685BDe911391f8b1FF99EBb32</code></td></tr>
+</tbody></table></div>
+<p>On Hedera the PAI address is the contract in front of the token; the token itself gets its number when it is created.</p>
+<h2 id="what-cannot-be-taken-back">What cannot be taken back</h2>
+<ul>
+<li><strong>A contract, once placed.</strong> Its code cannot be changed. A repair is a new version at a new address.
+</li>
+<li><strong>The coin spent:</strong> gas, and the 35 HBAR for the token.
+</li>
+<li><strong>The guardian's <code>lockdown()</code>.</strong> It ends the owner's powers for good. Redeeming PAI for USDC goes on.
+</li>
+<li><strong>The waiting depth</strong> can be raised, never lowered.
+</li>
+<li><strong>PAI that people hold.</strong> Once the wells are open, 1 USDC is owed for each PAI for as long as it exists.
+</li></ul>
+<p>Until the lanes open on day two, stopping costs only the coin already spent.</p>
+<h2 id="before-the-first-signature">Before the first signature</h2>
+<ul>
+<li class="task open"><span class="box" aria-hidden="true"></span><code>ops/handoff.mjs mainnet</code> says READY, and you can tick the five things it asks
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span><code>checks/all.sh --forks</code> passed on this commit
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span>You rehearsed it yourself once: <code>node PAIbridge.deployer/launch.mjs</code>
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span>The guardian in the deployer is the address you meant, read whole
+</li>
+<li class="task open"><span class="box" aria-hidden="true"></span>The wallet shows bankon.eth, and the chain the page names
+</li></ul>
+<h2 id="afterwards-it-is-done-only-when-the-chain-says-so">Afterwards, it is done only when the chain says so</h2>
+<p><code>node ops/readback.mjs mainnet</code> says "as written", the addresses are in <code>deployments/mainnet.json</code> and committed, the sources show as verified on Basescan and Hashscan, and 1 PAI has gone to Hedera and come back. Then update this page: move the launch to "Live already, do not deploy again".</p>
+<h2 id="what-this-follows">What this follows</h2>
+<div class="table"><table><thead><tr><th>Earlier handoff</th><th>What was kept from it</th></tr></thead><tbody>
+<tr><td>SCIEN·TIFIC and SHAMBA LUV (DeltaVerse)</td><td>The same signer and Create3d factory; one salt, one address on every chain; address and salt recorded before signing; read the state back, never "it compiled"</td></tr>
+<tr><td>The iNFT suite on Base (AgenticPlace, 17 of 17 checks held when read again on 2026-12-27)</td><td>Check, deploy, open, as separate steps; a record that outlives the tab; one-way doors listed together</td></tr>
+<tr><td>DeltaVerse's contract deployer and builder</td><td>Load, compile in your own browser, arm, launch; edited code is refused; a line is green only when the chain shows it</td></tr>
+</tbody></table></div>
+<p>What differs: a bridge has watchers. Their keys, a guardian and an alarm must exist before the first signature, and most of what is waiting above is that.</p>
+<p class="muted src"><a href="records.html">All records</a></p></main></div>
+</body>
+</html>
