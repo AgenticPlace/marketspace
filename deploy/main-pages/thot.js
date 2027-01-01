@@ -11,6 +11,7 @@
  * www/main/: adapted to THOT_v3 on Base by deploy/build_main.py (anchor for yourself, commit as a pillar, sha256 roots).
  * Library: viem 2.58.8 pinned on esm.sh, as the other pages. */
 import { createPublicClient, createWalletClient, custom, http, parseAbi, keccak256, stringToHex, encodePacked, formatUnits, getAddress, isAddress, recoverMessageAddress, zeroAddress, zeroHash } from 'https://esm.sh/viem@2.58.8';
+import * as WH from './wallet-home.js?v=a417cf16b9';
 
 const ABI = parseAbi([
   'function PILLAR_ROLE() view returns (bytes32)',
@@ -60,7 +61,22 @@ function reason(e) {
   if ((e && e.code === 4001) || /user rejected|user denied|rejected the request/i.test(text)) return 'You closed the wallet without confirming. Nothing was sent.';
   return text.split('\n')[0];
 }
-const provider = () => (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || window.ethereum || null;
+// The wallet in use on this page. Arriving from another page, the sign-in is remembered but its wallet is not, and
+// window.ethereum may be another wallet altogether: wallet-home.js finds the one that holds the address, or asks.
+let held = null, onChain = null;
+const signedIn = () => (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || null;
+function use(p) {
+  if (p !== held) { held = p; if (p.on) { p.on('chainChanged', (c) => { if (p === held) { onChain = Number(c); label(); } }); p.on('accountsChanged', (a) => { if (p === held) setAccount(a && a[0] ? a[0] : null); }); } }
+  return p;
+}
+async function provider() { return held || use(await WH.wallet(account, signedIn())); }
+function label() {
+  if (!$('th-connect')) return;
+  const there = !!account && onChain === HOME;
+  $('th-connect').textContent = !account ? 'Connect wallet' : there ? 'Change wallet' : 'Switch wallet to ' + dep.network;
+  $('th-connect').classList.toggle('primary', !there);
+  const c = $('th-chain'); if (c) { c.hidden = !account || onChain === null; c.textContent = there ? 'on ' + dep.network : 'not on ' + dep.network; c.className = 'tag ' + (there ? 'ok' : 'warn'); }
+}
 const read = (functionName, args) => pub.readContract({ address: THOT, abi: ABI, functionName, args: args || [] });
 const tx = (h) => dep.explorer + '/tx/' + h;
 const when = (t) => new Date(Number(t) * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
@@ -116,7 +132,7 @@ async function sign() {
   const s = spec();
   if (!s.root || s.root === zeroHash) { note('Give the memory first. The signature is made over its root hash.', 'bad'); return; }
   if (!account) { note('Connect a wallet first. It signs the root hash.', 'bad'); return; }
-  const p = provider(); if (!p) { note('No browser wallet found.', 'bad'); return; }
+  let p; try { p = await provider(); } catch (e) { note(reason(e), 'bad'); return; }
   $('th-sign').disabled = true; note('Sign the message in your wallet. No gas, nothing is sent…');
   try {
     const message = attestText(s.root);
@@ -174,8 +190,8 @@ async function setAccount(a) {
   if (next === account) return;
   account = next; role = null;
   if (!$('th-form')) return;
-  $('th-connect').textContent = account ? 'Switch wallet to ' + dep.network : 'Connect wallet';
-  $('th-connect').classList.toggle('primary', !account);
+  if (!account) onChain = null; label();
+  if (account && !held) WH.find(account, signedIn()).then(async (p) => { if (p && !held && same(account, next)) { await provider(); onChain = await WH.chainOf(p); label(); } }).catch(() => {});
   tag('th-wallet', account ? short(account) : 'not connected', account ? 'ok' : '');
   $('th-role').hidden = true; changed();
   if (!account || !pillar) return;
@@ -185,8 +201,11 @@ async function setAccount(a) {
 }
 async function connect() {
   say('Waiting for the wallet…');
-  try { await setAccount(await window.APChains.connect(HOME, provider() || undefined)); say(''); }
-  catch (e) { say(reason(e), 'bad'); }
+  try {
+    if (account && onChain === HOME) { const w = await WH.pick(); onChain = null; use(w.provider); }   // already there: the button changes the wallet
+    const p = await provider(), a = await WH.home(p, HOME);
+    onChain = HOME; await setAccount(a); label(); say('Your wallet is on ' + dep.network + '.', 'ok');
+  } catch (e) { onChain = held ? await WH.chainOf(held) : null; label(); say(e && e.closed ? '' : reason(e) + ' Press the button to try again: the wallet opens and asks.', e && e.closed ? '' : 'bad'); }
 }
 
 async function check() {
@@ -218,8 +237,8 @@ async function mint() {
   busy = true; $('th-go').disabled = true; $('th-check').disabled = true;
   const q = quoted;
   try {
-    const p = provider(); if (!p) throw new Error('No browser wallet found. Install one, then reload this page.');
-    const a = getAddress(await window.APChains.connect(HOME, p));
+    const p = await provider();
+    const a = getAddress(await WH.home(p, HOME)); onChain = HOME; label();
     if (a !== account) { await setAccount(a); throw new Error('The wallet is now on ' + short(a) + ', not the address the dry run used. Press testaMINT again.'); }
     const wallet = createWalletClient({ account, transport: custom(p) });
     const ch = { id: HOME, name: chain.name, nativeCurrency: chain.nativeCurrency, rpcUrls: { default: { http: [dep.rpc] } } };

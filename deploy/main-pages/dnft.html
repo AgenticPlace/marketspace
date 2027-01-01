@@ -37,6 +37,24 @@
 <!-- /seo -->
 <link rel="stylesheet" href="../ap-tool.css?v=983e556d00">
 <link rel="stylesheet" href="main.css?v=7c371c5f96">
+<style>
+.dn-map{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.5rem}
+.dn-map li{border-left:3px solid var(--line,#8884);padding:.1rem 0 .1rem .75rem}.dn-map li.done{border-left-color:var(--acc,#2b8a3e)}
+.dn-map h3{margin:0;font-size:1rem}.dn-map h3 b{display:inline-block;min-width:1.5em}.dn-map p{margin:.15rem 0 0;overflow-wrap:anywhere}
+.dn-art{position:relative}.dn-art img.dn-in{max-width:100%;max-height:20rem;object-fit:contain;display:block;animation:dn-in .45s ease both}
+.dn-badge{position:absolute;top:.4rem;left:.4rem;padding:.1rem .45rem;border-radius:.6rem;background:#000b;color:#fff;font:700 .85rem/1.4 var(--mono,monospace)}
+.dn-badge.dn-pop{animation:dn-pop .4s ease}
+.dn-play{display:flex;align-items:center;gap:.4rem;margin:.6rem 0 .2rem}.dn-play[hidden]{display:none}.dn-play input{flex:1;min-width:6rem}
+.dn-pics{display:flex;flex-wrap:wrap;gap:.5rem}
+.dn-pic{padding:.15rem;border:2px solid transparent;border-radius:.5rem;background:none;cursor:pointer;display:grid;gap:.1rem;justify-items:center;font-size:.75rem;color:inherit}
+.dn-pic img{width:64px;height:64px;object-fit:cover;border-radius:.35rem;display:block}.dn-pic.on{border-color:var(--acc,#2b8a3e)}
+#dn-line li.dn-sel{outline:2px solid var(--acc,#2b8a3e);outline-offset:3px;border-radius:.3rem}
+.dn-flash{animation:dn-flash 1.6s ease}
+@keyframes dn-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes dn-pop{from{transform:scale(1.5)}to{transform:none}}
+@keyframes dn-flash{from{box-shadow:0 0 0 3px var(--acc,#2b8a3e)}to{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.dn-art img.dn-in,.dn-badge.dn-pop,.dn-flash{animation:none}}
+</style>
 </head>
 <body>
 <script src="../ap-shell.js?v=a53c0e3b20" data-root="../" data-page="dnft"></script>
@@ -57,6 +75,19 @@
 
 <p id="dn-fail" class="jd-note" hidden></p>
 
+<section class="card dn-own" id="dn-s-own" hidden>
+  <h2>Who holds it <span id="dn-own-state" class="tag">reading…</span> <span id="dn-live" class="tag" role="status"></span></h2>
+  <p id="dn-own-line"></p>
+  <p id="dn-own-you" class="small"></p>
+  <p><button type="button" id="dn-owner-in" class="primary">Sign in as the holder</button> <span id="dn-own-msg" class="jd-msg" role="status" aria-live="polite"></span></p>
+</section>
+
+<section class="card" id="dn-s-map" hidden>
+  <h2>From the name to the agent</h2>
+  <p class="small muted">The five things an agent is made of, in the order they are made, and what Base shows for this iNFT now.</p>
+  <ol id="dn-map" class="dn-map"></ol>
+</section>
+
 
 <section class="card" id="dn-s-dnft">
   <h2>The dNFT <span id="dn-dnft-state" class="tag">reading…</span></h2>
@@ -66,6 +97,18 @@
       <div class="table"><table class="jd-kv"><tbody id="dn-dnft"></tbody></table></div>
     </div>
   </div>
+  <div class="dn-play" id="dn-play" hidden>
+    <button type="button" id="dn-prev" aria-label="The version before">&#8249;</button>
+    <input type="range" id="dn-scrub" min="0" max="0" step="1" value="0" aria-label="Which version is shown">
+    <button type="button" id="dn-next" aria-label="The version after">&#8250;</button>
+    <button type="button" id="dn-auto" aria-pressed="false">Play</button>
+  </div>
+  <p id="dn-verline" class="small" role="status" aria-live="polite"></p>
+  <h3>Its picture</h3>
+  <p id="dn-pics-note" class="small muted">Reading…</p>
+  <div id="dn-pics" class="dn-pics"></div>
+  <p><button type="button" id="dn-pic-use" hidden>Use this picture as the avatar</button></p>
+  <p class="small muted">The contract writes the dNFT's metadata and puts no image in it. The holder can name one on chain as the attribute <span class="mono">avatar</span>; this page then shows it first. The button fills the form below and runs the dry run. Nothing is sent until you press Set.</p>
   <div id="dn-mint-box" hidden>
     <p class="small muted">Anyone may mint the dNFT of an existing iNFT, once. It goes to the iNFT's own account, not to the wallet that sends the transaction.</p>
     <p><button type="button" id="dn-mint-check">Dry run the mint</button> <button type="button" id="dn-mint" disabled>Mint the dNFT</button></p>
@@ -161,7 +204,7 @@
 <section class="card" id="dn-s-links">
   <h2>Links</h2>
   <ul id="dn-links" class="dn-list"></ul>
-  <p class="small muted">The iNFT contracts on Base are new and not audited. Storage links are written by the holder. This page shows them and does not fetch them.</p>
+  <p class="small muted">The iNFT contracts on Base are new and not audited. Storage links are written by the holder. This page shows them. It loads a picture from a permanent page they point at, and fetches nothing else from them.</p>
 </section>
 </aside>
 </div>
@@ -170,7 +213,7 @@
 
 <script src="../ap-login.js?v=2afedd0509"></script>
 <script src="../ap-chains.js?v=7f305f5def" data-root=""></script>
-<script type="module" src="dnft.js?v=8fdfe047c9"></script>
+<script type="module" src="dnft.js?v=57871c7c13"></script>
 <script type="module" async src="flow.js?v=c20c24103d"></script>
 </body>
 </html>

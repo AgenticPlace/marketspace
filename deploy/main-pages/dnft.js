@@ -10,6 +10,7 @@
  * Each write is run as an eth_call from the connected address first; the wallet opens only from the second button.
  * Library: viem 2.58.8 pinned on esm.sh, as the other pages. */
 import { createPublicClient, createWalletClient, custom, http, parseAbi, keccak256, stringToHex, hexToBytes, decodeAbiParameters, getAddress, isAddress, zeroAddress, zeroHash } from 'https://esm.sh/viem@2.58.8';
+import * as WH from './wallet-home.js?v=a417cf16b9';
 
 const CHAIN = 8453;   // Base: www/main/ is the production copy (deploy/build_main.py)
 const DEP = {   // used when chains.json cannot be read; the same addresses as main/chains.json
@@ -96,7 +97,12 @@ function tag(id, text, cls) { const t = $(id); t.textContent = text; t.className
 function say(id, text, cls) { const m = $(id); m.textContent = text || ''; m.className = (m.classList.contains('dn-why') ? 'small dn-why' : 'jd-msg') + (cls ? ' ' + cls : ''); }
 function sub(text) { return el('span', text, 'dn-sub'); }
 function kv(body, k, ...v) { const tr = el('tr'); tr.append(el('td', k)); const td = el('td'); td.append(...v); tr.append(td); body.append(tr); return td; }
-function provider() { return (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || window.ethereum || null; }
+// The wallet in use here. Arriving from another page the sign-in is remembered but its wallet is not, and
+// window.ethereum may be another wallet: wallet-home.js finds the one that holds the address, or opens the chooser.
+let held = null;
+function provider() { return (window.APLogin && window.APLogin.provider && window.APLogin.provider()) || held || null; }
+function use(p) { if (p !== held && p.on) p.on('accountsChanged', (a) => { if (p === held) setAccount(a && a[0]); }); held = p; return p; }
+async function walletNow() { return use(provider() || await WH.wallet(account, null)); }
 function reason(e) {
   let name = null;
   if (e && typeof e.walk === 'function') { const c = e.walk((x) => x && x.data && x.data.errorName); name = c && c.data && c.data.errorName; }
@@ -158,13 +164,15 @@ async function load() {
   if (!owner.ok || !acct.ok) return fail('The holder of iNFT #' + id + ' could not be read just now (' + reason((owner.e || acct.e)) + '). Reload the page to try again.');
   S = { owner: owner.v, acct: acct.v, open: open.ok ? open.v : null, paused: paused.ok ? paused.v : null, payload: payload.ok ? payload.v : null,
     count: count.ok ? count.v : null, cur: cur.ok ? cur.v : null, minted: dOwner.ok, dOwner: dOwner.ok ? dOwner.v : null,
-    dUnread: !dOwner.ok && errName(dOwner.e) !== 'ERC721NonexistentToken' };
+    dUnread: !dOwner.ok && errName(dOwner.e) !== 'ERC721NonexistentToken', keys: keys.ok ? keys.v : null, versions: [], attrs: {}, metaImage: null };
   tag('dn-state', 'read from chain ' + CHAIN + ' just now', 'ok');
   $('dn-fail').hidden = true;
 
   await Promise.all([drawDnft(), drawLine(), drawAttr(keys)].map((p) => p.catch((e) => console.warn(e))));
   drawLinks();
   permit().catch((e) => console.warn(e));
+  for (const f of [drawMap, drawPics, drawPlay]) { try { f(); } catch (e) { console.warn(e); } }
+  sig = sigOf(S.count, S.owner, S.minted, S.keys ? S.keys.length : null); tag('dn-live', 'watching ' + dep.network, 'ok');
 }
 
 function fail(text) {
@@ -237,7 +245,7 @@ async function drawDnft() {
     art.append(el('span', 'metadata not decoded', 'dn-cap')); return;
   }
   const j = meta.json, src = imageSrc(j.image);
-  if (src) { const img = el('img'); img.alt = typeof j.name === 'string' ? j.name : 'dNFT #' + id; img.src = src; img.onerror = () => { art.textContent = ''; art.append(el('span', 'The image in the metadata did not load.', 'dn-cap')); }; art.append(img); }
+  if (src) { S.metaImage = src; const img = el('img'); img.alt = typeof j.name === 'string' ? j.name : 'dNFT #' + id; img.src = src; img.onerror = () => { art.textContent = ''; art.append(el('span', 'The image in the metadata did not load.', 'dn-cap')); }; art.append(img); }
   else { art.append(el('span', 'version', 'dn-cap'), el('b', version.ok ? String(version.v) : '?'), el('span', j.image ? 'The metadata names an image this page will not load.' : 'The metadata carries no image.', 'dn-cap')); nameArt(id, art, version.ok ? String(version.v) : '?'); }
   $('dn-meta-note').textContent = 'tokenURI returns a data: link holding JSON. The contract writes it from iNFTEvolution.current on every read, so there is nothing stored to go stale.';
   const tb = $('dn-traits'); tb.textContent = '';
@@ -255,8 +263,8 @@ async function drawDnft() {
 
 /* ---------- version history ---------- */
 
-function entry(title, now) {
-  const li = el('li'); if (now) li.className = 'dn-now';
+function entry(title, now, v) {
+  const li = el('li'); if (now) li.className = 'dn-now'; li.dataset.v = String(v);
   const h = el('h3', title); if (now) h.append(el('span', 'current', 'tag ok'));
   const at = el('p', '', 'dn-when'), ul = el('ul');
   li.append(h, at, ul); return { li, at, ul, add: (...n) => { const x = el('li'); x.append(...n); ul.append(x); return x; } };
@@ -282,7 +290,7 @@ async function drawLine() {
   tag('dn-line-state', n === 0 ? 'genesis only' : n === 1 ? 'genesis and 1 version' : 'genesis and ' + n + ' versions', 'ok');
 
   // version 0: the genesis on the iNFT itself
-  const g = entry('Version 0: genesis', n === 0), p = S.payload;
+  const g = entry('Version 0: genesis', n === 0, 0), p = S.payload;
   if (p) {
     txLine(g.at, 'Minted ' + when(p.mintedAt), null, findLog(dep.iNFT_7857, p.mintedAt, [TOPIC_TRANSFER, null, null, topicOf(id)], (l) => /^0x0*$/.test(l.topics[1] || '')).then(async (log) => {
       if (!log) return null;
@@ -299,7 +307,7 @@ async function drawLine() {
 
   let prev = from === 1 && p ? { contentRoot: p.contentRoot, storageURI: p.storageURI } : null;
   list.forEach((r, i) => {
-    const v = from + i, e = entry('Version ' + v, v === n);
+    const v = from + i, e = entry('Version ' + v, v === n, v); S.versions.push({ n: v, ok: r.ok, v: r.ok ? r.v : null });
     if (!r.ok) { e.at.textContent = 'This version could not be read just now.'; ol.append(e.li); prev = null; return; }
     const x = r.v;
     txLine(e.at, 'Recorded ' + when(x.evolvedAt), who(x.evolvedBy), findLog(dep.iNFTEvolution, x.evolvedAt, [TOPIC_EVOLVED, topicOf(id), topicOf(v)]).then((log) => log && { hash: log.transaction_hash }));
@@ -355,7 +363,7 @@ async function drawAttr(keys) {
   rows.forEach(([g, h], i) => {
     const tr = el('tr'); tr.append(el('td', keys.v[i]));
     if (!g.ok) { const td = el('td', 'could not be read'); td.colSpan = 4; tr.append(td); body.append(tr); return; }
-    const [counts, a, current] = g.v;
+    const [counts, a, current] = g.v; S.attrs[keys.v[i]] = { a, current };
     if (counts) counting++;
     const v = el('td'); v.append(valueNow(a, current));
     const c = el('td'); c.append(el('span', counts ? 'yes' : 'no', counts ? 'ok' : 'bad'));
@@ -392,7 +400,7 @@ async function permit() {
   const rule = $('dn-rule'); rule.textContent = '';
   rule.append('Who can write for iNFT #' + id + ': its holder ', who(S.owner), ', an address the holder approved for this token or for all its tokens, or the iNFT\'s own account ', who(S.acct), '. The two contracts check the same four callers and refuse everyone else.');
   role = null; evoSim = setSim = null; $('dn-evo').disabled = true; $('dn-set').disabled = true;
-  $('dn-connect').hidden = !!account;
+  $('dn-connect').hidden = !!account; drawOwn();
   if (!account) {
     enable(EVO_IDS, false); enable(SET_IDS, false);
     $('dn-who').textContent = 'No wallet connected.'; tag('dn-act-state', 'read only', '');
@@ -434,7 +442,137 @@ async function permit() {
 function setAccount(a) {
   let next = null; try { next = a ? getAddress(a) : null; } catch (e) { next = null; }
   if (next === account) return;
-  account = next; permit().catch((e) => console.warn(e));
+  account = next; permit().then(() => { try { drawPics(); } catch (e) { console.warn(e); } }).catch((e) => console.warn(e));
+}
+
+/* ---------- who holds it, and signing in as that address ---------- */
+
+function drawOwn() {
+  const box = $('dn-s-own'); if (!box || !S) return; box.hidden = false;
+  const line = $('dn-own-line'); line.textContent = '';
+  line.append('iNFT #' + id + ' is held by ', who(S.owner), '. ', link(dep.explorer + '/token/' + dep.iNFT_7857 + '?a=' + S.owner, 'Its iNFTs on BaseScan', true), '.');
+  const mine = same(account, S.owner), its = same(account, S.acct), you = $('dn-own-you'); you.textContent = '';
+  tag('dn-own-state', !account ? 'not signed in' : mine ? 'you are the holder' : its ? 'you are its account' : 'you are not the holder', !account ? '' : mine || its ? 'ok' : 'warn');
+  if (!account) you.append('No wallet is connected. Reading needs none. To change anything, sign in with the wallet that holds it.');
+  else if (mine) you.append('You are signed in as ', who(account), '. You may record versions, set attributes and choose its picture.');
+  else you.append('You are signed in as ', who(account), its ? '. That is the iNFT\'s own account, which may write.' : '. That is not the holder. You can read everything here; to write, sign in as the holder.');
+  $('dn-owner-in').hidden = mine;
+}
+/* The wallet that already shares the holder's address is used if the browser has one; otherwise the page's chooser
+   opens, and the wallet's own popup asks for its password and account. Then the wallet is put on Base. */
+async function ownerIn() {
+  if (!S) return; const msg = (t, c) => say('dn-own-msg', t, c);
+  msg('Looking for the wallet that holds ' + short(S.owner) + '…');
+  try {
+    let p = await WH.find(S.owner, null); if (!p) p = (await WH.pick()).provider;
+    use(p); let a = getAddress(await WH.home(p, CHAIN));
+    if (!same(a, S.owner)) {   // the wallet answered with another of its accounts: its own chooser is asked for the holder's
+      try { const hit = (await WH.accounts(p)).find((x) => same(x, S.owner)); if (hit) a = getAddress(hit); } catch (e) { /* declined: the message below says what to do */ }
+    }
+    setAccount(a);
+    if (same(a, S.owner)) msg('Signed in as the holder, on ' + dep.network + '.', 'ok');
+    else msg('That wallet shared ' + short(a) + '. The holder is ' + short(S.owner) + '. Choose that account in your wallet, then press the button again.', 'warn');
+  } catch (e) { msg(e && e.closed ? '' : reason(e), 'bad'); }
+}
+
+/* ---------- the flow, as the chain shows it for this iNFT ---------- */
+
+function attrText(key) { const x = S && S.attrs[key]; if (!x || x.a.kind !== 1) return ''; const p = printable(x.current); return p.text || ''; }
+function drawMap() {
+  const ol = $('dn-map'); if (!ol || !S) return; ol.textContent = ''; $('dn-s-map').hidden = false;
+  const given = (new URLSearchParams(location.search).get('name') || '').trim().toLowerCase();
+  const name = /^[a-z0-9-]{1,63}\.mindx\.eth$/.test(given) ? given : '', q = name ? '&name=' + encodeURIComponent(name) : '';
+  const thots = S.versions.filter((x) => x.ok && x.v.thotTokenId !== 0n), n = S.count === null ? null : Number(S.count);
+  const step = (no, title, state, cls, ...body) => { const li = el('li', undefined, cls === 'ok' ? 'done' : ''); const h = el('h3'); h.append(el('b', String(no)), ' ' + title + ' ', el('span', state, 'tag ' + cls)); const p = el('p', undefined, 'small'); p.append(...body); li.append(h, p); ol.append(li); };
+  if (name) step(1, 'Name', 'as given', '', link('profile.html?name=' + encodeURIComponent(name), name), ' is named in the address of this page. Names live on Ethereum, which this page does not read: open the name to see its holder.');
+  else step(1, 'Name', 'not given', '', 'No name came with this page. ', link('index.html', 'Mint or look up a name'), '.');
+  step(2, 'iNFT', 'on Base', 'ok', link('inft.html?id=' + id + q, 'iNFT #' + id), ' held by ', who(S.owner), S.payload ? ', minted ' + when(S.payload.mintedAt) + '.' : '.');
+  if (thots.length) step(3, 'THOT', 'attached', 'ok', link('thot-lookup.html?id=' + thots[0].v.thotTokenId, 'THOT #' + thots[0].v.thotTokenId), ' is attached to version ' + thots[0].n + '.');
+  else step(3, 'THOT', 'none attached', '', 'No version of this iNFT carries a THOT. A THOT minted by a wallet is that wallet\'s own until a version attaches it. ', link('thot.html?' + q.slice(1), 'Mint a THOT'), '.');
+  if (S.minted) step(4, 'dNFT', 'minted', 'ok', 'dNFT #' + id + ' is minted and held by the iNFT\'s own account. It shows ', n ? 'version ' + n : 'the genesis', '.');
+  else step(4, 'dNFT', 'not minted', '', 'Anyone may mint it, once: ', link('#dn-s-dnft', 'the dry run is below'), '.');
+  const last = thots.length > 1 ? thots[thots.length - 1] : null;
+  if (last) step(5, 'The next THOT', 'attached', 'ok', link('thot-lookup.html?id=' + last.v.thotTokenId, 'THOT #' + last.v.thotTokenId), ' is attached to version ' + last.n + '.');
+  else step(5, 'The next THOT', 'not yet', '', thots.length ? 'One THOT so far. ' : '', link('thot.html?' + (thots.length ? 'parent=' + thots[0].v.thotRoot + q : q.slice(1)), thots.length ? 'Mint the THOT that follows it' : 'Mint a THOT'), n ? '. Each new version can carry one.' : '. Then record a version here, so the dNFT moves on.');
+}
+
+/* ---------- its picture: any picture from the earlier steps can stand as the dNFT's ----------
+   The dNFT's own metadata is written by the contract and carries no image. The holder can name one on chain, as the
+   attribute "avatar". Until then the page shows the first of these that loads: the attribute, the metadata's image,
+   the picture of the permanent page each version is kept at (newest first), and a picture carried from the earlier
+   steps in this tab or in the address. Pictures are only shown, never sent anywhere. */
+const hostPic = (u) => { const m = /^https:\/\/(([a-z0-9][a-z0-9-]*)_[a-z0-9-]+\.[a-z0-9.-]+)\//.exec(u || ''); return m ? { host: m[1], srcs: ['https://' + m[1] + '/' + m[2] + '.jpg', 'https://' + m[1] + '/avatar.jpg'] } : null; };
+let PICS = [], picSeq = 0, shown = null, frameAt = 0;
+function drawPics() {
+  const box = $('dn-pics'); if (!box || !S) return; const mine = ++picSeq; artSeq++;   // the older single lookup is not needed once these load
+  box.textContent = ''; PICS = []; shown = null; const seen = new Set();
+  const add = (srcs, from, v, chosen) => { srcs = [].concat(srcs).map(imageSrc).filter(Boolean); if (!srcs.length || seen.has(srcs[0])) return; seen.add(srcs[0]); PICS.push({ srcs, from, v: v === undefined ? null : v, chosen: !!chosen, ok: false, src: null }); };
+  const av = attrText('avatar') || attrText('image'); if (av) add(av, 'the avatar the holder set on chain', undefined, true);
+  if (S.metaImage) add(S.metaImage, 'the dNFT\'s own metadata');
+  const recs = S.versions.filter((x) => x.ok).map((x) => ({ u: x.v.storageURI, v: x.n })).reverse(); if (S.payload) recs.push({ u: S.payload.storageURI, v: 0 });
+  for (const r of recs) { const h = hostPic(r.u); if (h) add(h.srcs, 'the page of ' + h.host + ', where version ' + r.v + ' is kept', r.v); else if (/\.(png|jpe?g|gif|webp)$/i.test(r.u || '')) add(r.u, 'the file version ' + r.v + ' points at', r.v); }
+  const F = window.ApFlow && window.ApFlow.seen ? window.ApFlow.seen() : {}; if (F && F.img) add(F.img, 'the earlier steps, kept in this tab');
+  const qi = new URLSearchParams(location.search).get('image'); if (qi) add(qi, 'the address of this page');
+  $('dn-pics-note').textContent = PICS.length ? 'Looking for pictures from the earlier steps…' : 'No picture was found in the earlier steps: no avatar attribute, no image in the metadata, and no version is kept at a page with a picture.';
+  PICS.forEach((p, i) => { const img = el('img'); let k = 0; img.alt = 'A picture from ' + p.from;
+    img.onerror = () => { k++; if (k < p.srcs.length) { img.src = p.srcs[k]; return; } p.failed = true;
+      if (mine === picSeq && PICS.every((x) => x.ok || x.failed) && !PICS.some((x) => x.ok)) $('dn-pics-note').textContent = 'No picture could be loaded. Looked at: ' + PICS.map((x) => x.from).join('; ') + '.'; };
+    img.onload = () => { if (mine !== picSeq) return; p.ok = true; p.src = p.srcs[k];
+      const b = el('button', undefined, 'dn-pic'); b.type = 'button'; b.title = 'From ' + p.from; b.append(img, el('span', p.chosen ? 'avatar' : p.v === null ? 'earlier' : 'v' + p.v)); b.addEventListener('click', () => stage(i, true)); p.btn = b;
+      box.append(...PICS.filter((x) => x.btn).map((x) => x.btn));
+      const n = PICS.filter((x) => x.ok).length; $('dn-pics-note').textContent = (n === 1 ? 'One picture' : n + ' pictures') + ' from the earlier steps. Press one to see it as the dNFT\'s picture.';
+      if (shown === null || (!PICS[shown].picked && i < shown)) stage(i, false); };
+    img.src = p.srcs[0]; });
+}
+/* put one picture on the dNFT's stage, under the version it is shown for */
+function stage(i, picked) {
+  const p = PICS[i], art = $('dn-art'); if (!p || !p.ok) return; shown = i; p.picked = !!picked;
+  const img = el('img'); img.alt = 'The picture of dNFT #' + id; img.src = p.src; img.className = 'dn-in';
+  const f = frames()[frameAt] || { n: S.count === null ? '?' : Number(S.count) };
+  art.textContent = ''; art.append(img, el('b', 'v' + f.n, 'dn-badge'), el('span', 'from ' + p.from, 'dn-cap'));
+  for (const x of PICS) if (x.btn) x.btn.classList.toggle('on', x === p);
+  const use = $('dn-pic-use'); use.hidden = !role || p.chosen || /^data:/.test(p.src) && p.src.length > 1024;
+  use.onclick = () => { $('dn-key').value = 'avatar'; $('dn-kind').value = '1'; kindFields(); $('dn-val').value = p.src; $('dn-key').scrollIntoView({ block: 'center' }); setCheck().catch((e) => say('dn-set-msg', reason(e), 'bad')); };
+}
+
+/* ---------- the versions, played ---------- */
+
+function frames() { const f = []; if (!S) return f; f.push({ n: 0, x: S.payload, at: S.payload ? S.payload.mintedAt : null }); for (const v of S.versions) if (v.ok) f.push({ n: v.n, x: v.v, at: v.v.evolvedAt }); return f; }
+let playing = null;
+function drawPlay() {
+  const f = frames(), box = $('dn-play'); if (!box) return; stop();
+  box.hidden = f.length < 2; $('dn-scrub').max = String(Math.max(0, f.length - 1)); frame(f.length - 1, false);
+}
+function frame(i, move) {
+  const f = frames(); if (!f.length) return; frameAt = Math.max(0, Math.min(f.length - 1, i)); const x = f[frameAt];
+  $('dn-scrub').value = String(frameAt); $('dn-prev').disabled = frameAt === 0; $('dn-next').disabled = frameAt === f.length - 1;
+  const line = $('dn-verline'); line.textContent = '';
+  line.append(el('b', x.n === 0 ? 'Version 0, the genesis' : 'Version ' + x.n), frameAt === f.length - 1 ? ' · current' : '', x.at ? ' · ' + when(x.at) : '');
+  if (x.x) { line.append(' · root ', el('code', x.x.contentRoot.slice(0, 10) + '…' + x.x.contentRoot.slice(-6))); if (x.n && x.x.thotTokenId !== 0n) line.append(' · THOT #' + x.x.thotTokenId); }
+  // the picture kept with this version, or with the nearest one before it; a picture the visitor pressed stays
+  if (!(shown !== null && PICS[shown] && PICS[shown].picked)) { let best = -1; PICS.forEach((p, k) => { if (p.ok && p.v !== null && p.v <= x.n && (best < 0 || p.v > PICS[best].v)) best = k; }); if (best < 0) best = PICS.findIndex((p) => p.ok); if (best >= 0) stage(best, false); }
+  const b = $('dn-art').querySelector('.dn-badge'); if (b) { b.textContent = 'v' + x.n; b.classList.remove('dn-pop'); void b.offsetWidth; b.classList.add('dn-pop'); }
+  for (const li of $('dn-line').children) li.classList.toggle('dn-sel', li.dataset.v === String(x.n));
+  if (move) { const li = [...$('dn-line').children].find((l) => l.dataset.v === String(x.n)); if (li) li.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+}
+function stop() { if (playing) clearInterval(playing); playing = null; const b = $('dn-auto'); if (b) { b.textContent = 'Play'; b.setAttribute('aria-pressed', 'false'); } }
+function play() {
+  if (playing) return stop(); const f = frames(); if (f.length < 2) return;
+  $('dn-auto').textContent = 'Stop'; $('dn-auto').setAttribute('aria-pressed', 'true'); let i = 0; frame(0, false);
+  playing = setInterval(() => { i++; if (i >= f.length) return stop(); frame(i, false); }, 1600);
+}
+
+/* ---------- watching: the page reads again by itself when the agent changes ----------
+   Four cheap reads every twenty seconds while the tab is in view and nothing is waiting to be sent. */
+let sig = '';
+const sigOf = (count, owner, minted, keys) => [count, owner, minted, keys].join('|');
+async function watch() {
+  if (document.hidden || busy || !S || evoSim || setSim || mintSim || playing) return;
+  const [c, o, d, k] = await Promise.all([soft(read(dep.iNFTEvolution, EVO, 'versionCount', [id])), soft(read(dep.iNFT_7857, INFT, 'ownerOf', [id])), soft(read(dep.dNFTEvolution, DNFT, 'ownerOf', [id])), soft(read(dep.iNFTAttributes, ATTR, 'keysOf', [id]))]);
+  if (!c.ok || !o.ok || !k.ok || (!d.ok && errName(d.e) !== 'ERC721NonexistentToken')) { tag('dn-live', 'not read just now', 'warn'); return; }
+  const now = sigOf(c.v, o.v, d.ok, k.v.length);
+  if (now === sig) { tag('dn-live', 'watching ' + dep.network, 'ok'); return; }
+  await load(); tag('dn-live', 'changed on chain just now', 'ok'); $('dn-s-dnft').classList.remove('dn-flash'); void $('dn-s-dnft').offsetWidth; $('dn-s-dnft').classList.add('dn-flash');
 }
 
 /* ---------- write: dry run, then the wallet ---------- */
@@ -445,8 +583,8 @@ async function send(sim, msgId, done) {
   if (busy || !sim) return; busy = true;
   try {
     say(msgId, 'Opening the wallet on ' + dep.network + '…');
-    const p = provider();
-    const a = getAddress(await window.APChains.connect(CHAIN, p || undefined));
+    const p = await walletNow();
+    const a = getAddress(await WH.home(p, CHAIN));
     if (!same(a, sim.from)) { say(msgId, 'The wallet is now on ' + short(a) + ', not the address the dry run used. Run the dry run again.', 'warn'); setAccount(a); return; }
     const wallet = createWalletClient({ account: a, chain: homeChain(), transport: custom(p) });
     const hash = await wallet.writeContract(sim.request);
@@ -511,7 +649,7 @@ async function setCheck() {
 }
 
 async function connect() {
-  try { setAccount(await window.APChains.connect(CHAIN, provider() || undefined)); }
+  try { setAccount(await WH.home(await walletNow(), CHAIN)); }
   catch (e) { $('dn-who').textContent = reason(e); }
 }
 async function mintCheck() {
@@ -542,10 +680,15 @@ $('dn-set').addEventListener('click', () => send(setSim, 'dn-set-msg', 'The attr
 $('dn-mint-check').addEventListener('click', () => mintCheck().catch((e) => say('dn-mint-msg', reason(e), 'bad')));
 $('dn-mint').addEventListener('click', () => send(mintSim, 'dn-mint-msg', 'The dNFT is minted. The page has read the chain again.'));
 $('dn-connect').addEventListener('click', connect);
+$('dn-owner-in').addEventListener('click', ownerIn);
+$('dn-prev').addEventListener('click', () => { stop(); frame(frameAt - 1, true); });
+$('dn-next').addEventListener('click', () => { stop(); frame(frameAt + 1, true); });
+$('dn-scrub').addEventListener('input', () => { stop(); frame(Number($('dn-scrub').value), true); });
+$('dn-auto').addEventListener('click', play);
+setInterval(() => { watch().catch(() => {}); }, 20000);
 kindFields();
 
 document.addEventListener('aplogin', (e) => { setAccount(e.detail && (e.detail.evm || e.detail.address)); });
-if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => setAccount(a && a[0]));
 
 (async () => {
   try { const d = window.APChains && await window.APChains.inft(CHAIN); if (d && d.iNFTEvolution && d.dNFTEvolution && d.iNFTAttributes) dep = { ...DEP, ...d }; } catch (e) { /* the built-in addresses are used */ }
