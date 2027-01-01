@@ -1,0 +1,9 @@
+{
+  "what": "PAImint's settings for a delivery paid in AR. Edited on paimint-admin.html and published by the operator. Read by paimint-arweave.js.",
+  "arweave": {
+    "minAr": "1",
+    "package": ["name:free", "inft", "listing", "thot", "dnft"],
+    "phiFeePpm": 1618,
+    "note": "phiFeePpm is the micro phi fee in parts per million of the cost of delivery: 1618 is 0.1618%."
+  }
+}

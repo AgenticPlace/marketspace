@@ -100,6 +100,7 @@ An option is added with `PAImint.use(…)`. Each builds messages in another prot
 |---|---|---|
 | **x402** | `paimint-x402.js` | `requirement(quote, { network, asset, payTo, resource })`: the payment requirement an x402 server answers with (HTTP 402). The coin, who is paid and the network are always given by the caller; the file carries no address of its own. The amount is rounded up to the coin's smallest unit |
 | **MCP** | `paimint-mcp.js` | five tools for a Model Context Protocol server: `paimint_steps`, `paimint_quote`, `sale_paths`, `sale_next`, `sale_quote`. The list, and one function that answers a call |
+| **Arweave** | `paimint-arweave.js` | `delivery(ar, …)`: what a payment in AR delivers. See below |
 | **A2A** | `paimint-a2a.js` | an Agent Card with four skills (`paths`, `next`, `quote`, `sale-quote`), and one function that answers a request |
 
 ```js
@@ -110,4 +111,25 @@ const X = Sale.PAImint.use(x402), M = Sale.PAImint.use(mcp(Sale)), A = Sale.PAIm
 ```
 
 These are building blocks. No x402, MCP or A2A server of ours is running on them yet: the options carry no transport, and you mount them in your own server. Paying is still done by the wallet, on the page of the sale.
+
+## Paying in AR: a delivery
+
+A client pays in AR, from 1 AR. That buys a **delivery**: an agent and its environment, loaded with publishing and persistence power, which is storage on Arweave. The price is the cost of delivering it, plus a micro phi fee.
+
+| Part | How it is worked out |
+|---|---|
+| Received | the AR paid, at today's price of AR, in PAI |
+| Cost of delivery | PAImint's quote for the package: a free name, the iNFT, the listing, a THOT, the dNFT |
+| Micro phi fee | a share of the cost, in parts per million. Published at 1,618, which is 0.1618% |
+| Power | everything left. It buys storage on Arweave for the agent, at Arweave's own price |
+
+The package, the starting amount and the fee are settings: [`paimint-settings.json`](https://agenticplace.pythai.net/marketspace/main/paimint-settings.json), edited on the [settings page](https://agenticplace.pythai.net/marketspace/main/paimint-admin.html). That page shows what the settings deliver at today's prices and offers the file to download. Publishing the file is the operator's.
+
+**How the money is meant to move.** The AR is turned into PAI by the PAI off-ramp. That PAI is put in the client's balance in the PaiMint contract (`depositFor`). Each part of the delivery is then paid from that balance by voucher.
+
+**What exists today.** The sum, the settings and the settings page. The off-ramp is not running and PaiMint is a draft that is not deployed, so no delivery can be bought this way yet. The micro phi fee is a setting of this sum; the fee inside the PaiMint contract is fixed in its code at 16.18% and is a different thing.
+
+## Launching PaiMint
+
+PaiMint has its own launcher, `paimint.contract.deployer`: Pontifex with this one suite in it. The same suite is one file, `paimint.suite.json`, that can be dropped onto the Pontifex page, where every file is checked against its pin before it is listed. It is optional: nothing else depends on it. A launch is the OVERLORD's signature.
 

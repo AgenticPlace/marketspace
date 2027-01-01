@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAImint settings: a delivery paid in AR</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../ap.css">
+<link rel="stylesheet" href="../ap-tool.css">
+<style>
+.pm-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.pm-steps{display:grid;gap:.3rem;margin:0;padding:0;border:0}.pm-steps label{display:flex;gap:.5rem;align-items:baseline}
+.pm-sum{width:100%;border-collapse:collapse}.pm-sum td{padding:.3rem 0;border-top:1px solid var(--line)}.pm-sum td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pm-sum tr.total td{font-weight:700}.pm-bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<script src="../ap-shell.js" data-root="../" data-page="mindx"></script>
+<main class="wrap">
+  <h1>PAImint settings</h1>
+  <p class="muted">What a delivery paid in AR contains, and the micro phi fee. This page reads prices and adds up. It signs nothing and sends nothing: the settings are a file, and publishing the file is the operator's.</p>
+  <div class="pm-grid">
+    <form class="tool-card" id="pm-form" onsubmit="return false" novalidate>
+      <h2>Settings</h2>
+      <label for="pm-min">A delivery starts from, in AR</label>
+      <input id="pm-min" inputmode="decimal" autocomplete="off">
+      <label for="pm-ppm">Micro phi fee, in parts per million of the cost of delivery</label>
+      <input id="pm-ppm" inputmode="numeric" autocomplete="off" aria-describedby="pm-ppm-note">
+      <p class="muted" id="pm-ppm-note"></p>
+      <fieldset class="pm-steps" id="pm-steps"><legend>The package: what is delivered</legend></fieldset>
+      <p id="pm-msg" class="pm-bad" role="alert"></p>
+      <p><button type="button" id="pm-save">Download paimint-settings.json</button> <button type="button" id="pm-reset" class="link">Back to what is published</button></p>
+    </form>
+    <section class="tool-card" aria-labelledby="pm-ex-h">
+      <h2 id="pm-ex-h">What that delivers today</h2>
+      <label for="pm-ar">AR paid</label>
+      <input id="pm-ar" inputmode="decimal" autocomplete="off" value="1">
+      <table class="pm-sum" id="pm-sum" aria-live="polite"></table>
+      <p class="muted" id="pm-read" role="status">Reading prices…</p>
+      <p><button type="button" id="pm-again" class="link">Read the prices again</button></p>
+    </section>
+  </div>
+  <section class="tool-card">
+    <h2>How the money is meant to move</h2>
+    <ol>
+      <li>The client pays in AR, from the amount set here.</li>
+      <li>The AR is turned into PAI by the PAI off-ramp.</li>
+      <li>That PAI is put in the client's balance in the PaiMint contract.</li>
+      <li>Each part of the delivery is paid from that balance by a signed voucher. What is left buys storage on Arweave for the agent.</li>
+    </ol>
+    <p class="muted">Steps 2 to 4 are designed and not built: PaiMint is a draft, not audited and not deployed, and no off-ramp is running. The micro phi fee here is a setting of this sum. The fee inside the PaiMint contract is fixed in its code at 16.18% and is a different thing.</p>
+    <p class="tool-links"><a href="docs/paimint.html">Paying in PAI: paimint</a><a href="docs/src-paimint.html">The contract</a><a href="paimint-settings.json">The published settings</a></p>
+  </section>
+</main>
+<script type="module" src="paimint-admin.js"></script>
+</body>
+</html>

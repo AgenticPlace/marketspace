@@ -1,0 +1,13 @@
+import * as PAImint from '../../deploy/main-pages/paimint.js'; import arweave from '../../deploy/main-pages/paimint-arweave.js';
+import { readFileSync } from 'node:fs';
+let n = 0; const ok = (c, t) => { n++; if (!c) { console.log('FAIL', t); process.exitCode = 1; } }, bad = (f, t) => { try { f(); ok(false, t); } catch (e) { ok(true); } };
+const A = PAImint.use(arweave), s = A.check(JSON.parse(readFileSync(new URL('../../deploy/main-pages/paimint-settings.json', import.meta.url), 'utf8')));
+ok(s.minAr === '1' && s.phiFeePpm === 1618 && s.package.length === 5, 'published settings');
+const [m, ar] = await Promise.all([PAImint.read(), A.market()]); ok(ar.usd > 0 && ar.arPerMiB > 0, 'market');
+const d = A.delivery('1', m, ar, s); console.log('1 AR =', d.received.toFixed(3), 'PAI; cost', d.cost.toFixed(4), 'fee', d.fee.toFixed(6), 'power', d.power.pai.toFixed(3), 'PAI =', d.power.mebibytes.toFixed(1), 'MiB');
+ok(Math.abs(d.received - d.cost - d.fee - d.power.pai) < 1e-9 && d.enough, 'the sum closes'); ok(Math.abs(d.fee - d.cost * 0.001618) < 1e-12, 'fee');
+const fixed = { usd: 2, arPerMiB: 0.01, at: 'x' }, d2 = A.delivery('2', m, fixed, { ...s, phiFeePpm: 0 }); ok(d2.received === 4 && d2.fee === 0 && Math.abs(d2.power.mebibytes - (4 - d2.cost) / 2 / 0.01) < 1e-9, 'fixed market');
+const poor = A.delivery('1', m, { usd: 0.00001, arPerMiB: 0.01, at: 'x' }, s); ok(!poor.enough && poor.short > 0 && poor.power.pai === 0, 'short is said, never negative power');
+bad(() => A.delivery('0.5', m, ar, s), 'under the minimum'); bad(() => A.delivery('x', m, ar, s), 'not a number');
+bad(() => A.check({ arweave: { package: ['nope'] } }), 'unknown step'); bad(() => A.check({ arweave: { phiFeePpm: 1.5 } }), 'ppm whole'); bad(() => A.check({ arweave: { phiFeePpm: 1000001 } }), 'ppm range'); bad(() => A.check({ arweave: { minAr: '0' } }), 'min'); bad(() => A.check({ arweave: { package: [] } }), 'empty');
+console.log(n + ' checks', process.exitCode ? 'FAILED' : 'passed');
